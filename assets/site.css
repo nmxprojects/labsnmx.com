@@ -861,3 +861,22 @@ img{max-width:100%;display:block}
   html.mm-lock .nx-dock{visibility:hidden}
 }
 @media (prefers-reduced-motion:reduce){.mobile-menu.mm-v2,.nav-burger span{transition:none}}
+
+/* v18 (28 Nov 2026): the phone menu (same rules as engage.css, for pages that don't load the reader scripts, like the dashboard) */
+/* ---------- v18: the phone menu lists every page and scrolls on short screens (engage.js adds .nx-mm18) ---------- */
+@media (max-width:860px){
+  .mobile-menu.nx-mm18.open{display:flex!important;flex-direction:column;position:fixed!important;inset:0!important;z-index:69;height:100%;height:100dvh;max-height:100dvh;
+    overflow-y:auto!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:var(--bg,#faf9f6);
+    padding:calc(var(--nx-navh,64px) + 12px) 24px calc(28px + env(safe-area-inset-bottom,0px))!important;opacity:1;visibility:visible;pointer-events:auto;transform:none;border:0}
+  .mobile-menu.nx-mm18.open > :first-child{margin-top:0}
+  .mobile-menu.nx-mm18.open > :last-child{margin-bottom:0}
+  .nx-mm18 .mobile-menu-links,.mobile-menu.nx-mm18:not(.mm-v2){align-items:center}
+  .nx-mm18 .mobile-menu-links a,.mobile-menu.nx-mm18:not(.mm-v2) > a{font-size:clamp(19px,calc(2.3vh + 6px),28px);padding:clamp(3px,.7vh,8px) 14px;line-height:1.15;
+    font-weight:800;letter-spacing:-.02em;text-decoration:none;color:var(--ink,#111110)}
+  .nx-mm18 .mobile-menu-links{gap:0}
+  .mobile-menu.nx-mm18 .mm-cta{margin:clamp(8px,1.6vh,18px) auto 0;flex:none}
+  .mobile-menu.nx-mm18 .mobile-menu-social{margin-top:clamp(6px,1.4vh,16px);flex:none}
+  html.nx-menu-open .site-nav{z-index:70}
+  html.nx-menu-open{overflow:hidden}
+  html.nx-menu-open .nx-dock,html.nx-menu-open .nx-root .nx-fab{visibility:hidden}
+}

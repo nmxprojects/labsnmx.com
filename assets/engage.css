@@ -1,3 +1,4 @@
+/* engage.css v18 (28 Nov 2026): adds the complete phone menu, app colours and the Share pointer at the end. */
 /* NMX Labs engage layer (v5): Follow button, reading prompt, end-of-post card, status pill, fix-it guide,
    "Ask NMX Labs" assistant, saved posts, toast.
    Uses the site's tokens where the page defines them; dark look follows the page (set by engage.js). */
@@ -412,3 +413,59 @@ svg.nx-f{ fill:currentColor; stroke:none; overflow:visible; }
 .nx-qmail input:focus{outline:2px solid #ff5a2b;outline-offset:1px}
 .nx-qmail .nx-btn{flex:none}
 .nx-qmail .nx-status{margin-top:8px}
+
+/* ---------- v18: the phone menu lists every page and scrolls on short screens (engage.js adds .nx-mm18) ---------- */
+@media (max-width:860px){
+  .mobile-menu.nx-mm18.open{display:flex!important;flex-direction:column;position:fixed!important;inset:0!important;z-index:69;height:100%;height:100dvh;max-height:100dvh;
+    overflow-y:auto!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:var(--bg,#faf9f6);
+    padding:calc(var(--nx-navh,64px) + 12px) 24px calc(28px + env(safe-area-inset-bottom,0px))!important;opacity:1;visibility:visible;pointer-events:auto;transform:none;border:0}
+  .mobile-menu.nx-mm18.open > :first-child{margin-top:0}
+  .mobile-menu.nx-mm18.open > :last-child{margin-bottom:0}
+  .nx-mm18 .mobile-menu-links,.mobile-menu.nx-mm18:not(.mm-v2){align-items:center}
+  .nx-mm18 .mobile-menu-links a,.mobile-menu.nx-mm18:not(.mm-v2) > a{font-size:clamp(19px,calc(2.3vh + 6px),28px);padding:clamp(3px,.7vh,8px) 14px;line-height:1.15;
+    font-weight:800;letter-spacing:-.02em;text-decoration:none;color:var(--ink,#111110)}
+  .nx-mm18 .mobile-menu-links{gap:0}
+  .mobile-menu.nx-mm18 .mm-cta{margin:clamp(8px,1.6vh,18px) auto 0;flex:none}
+  .mobile-menu.nx-mm18 .mobile-menu-social{margin-top:clamp(6px,1.4vh,16px);flex:none}
+  html.nx-menu-open .site-nav{z-index:70}
+  html.nx-menu-open .nx-dock,html.nx-menu-open .nx-root .nx-fab{visibility:hidden}
+}
+
+/* ---------- v18: every app in its own colour (follow, share, footer and menu icons) ---------- */
+.nx-app.nx-app--instagram{color:#e4405f!important}.nx-app.nx-app--whatsapp{color:#25d366!important}.nx-app.nx-app--youtube{color:#ff0000!important}
+.nx-app.nx-app--linkedin{color:#0a66c2!important}.nx-app.nx-app--pinterest{color:#e60023!important}.nx-app.nx-app--facebook{color:#0866ff!important}
+.nx-app.nx-app--telegram{color:#26a5e4!important}.nx-app.nx-app--google{color:#4285f4!important}.nx-app.nx-app--email{color:#ea4335!important}
+.nx-app.nx-app--rss{color:#f26522!important}.nx-app.nx-app--x,.nx-app.nx-app--twitter,.nx-app.nx-app--threads{color:var(--ink,#111110)!important}
+.nx-app--instagram .nx-logo{background-color:transparent!important;background-image:radial-gradient(circle at 30% 107%,#fdf497 0%,#fdf497 6%,#fd5949 42%,#d6249f 62%,#285aeb 92%)!important}
+.nx-follow a:hover .nx-app--instagram .nx-logo,.nx-share-apps a:hover .nx-app--instagram .nx-logo,.nx-share-list button:hover .nx-app--instagram .nx-logo{background-image:none!important;background-color:currentColor!important}
+a[href*="instagram.com"] > .nx-i,a[href*="instagram.com"] .nx-ti{color:#e4405f}
+a[href*="wa.me"] > .nx-i,a[href*="whatsapp.com"] > .nx-i,a[href*="wa.me"] .nx-ti{color:#25d366}
+a[href*="linkedin.com"] > .nx-i,a[href*="linkedin.com"] .nx-ti{color:#0a66c2}
+a[href*="pinterest."] > .nx-i,a[href*="pinterest."] .nx-ti{color:#e60023}
+a[href*="youtube.com"] > .nx-i,a[href*="youtu.be"] > .nx-i,a[href*="youtube.com"] .nx-ti{color:#ff0000}
+a[href*="facebook.com"] > .nx-i,a[href*="facebook.com"] .nx-ti{color:#0866ff}
+a[href*="t.me/"] > .nx-i{color:#26a5e4}
+a[href*="instagram.com"] .nx-logo{background-image:radial-gradient(circle at 30% 107%,#fdf497 0%,#fdf497 6%,#fd5949 42%,#d6249f 62%,#285aeb 92%)!important;background-color:transparent!important}
+a[href*="wa.me"] .nx-logo,a[href*="whatsapp.com"] .nx-logo{color:#25d366}
+a[href*="linkedin.com"] .nx-logo{color:#0a66c2}a[href*="pinterest."] .nx-logo{color:#e60023}a[href*="youtube.com"] .nx-logo{color:#ff0000}a[href*="facebook.com"] .nx-logo{color:#0866ff}
+.mobile-menu-social a[href*="instagram.com"] .nx-i{color:#e4405f!important}.mobile-menu-social a[href*="wa.me"] .nx-i{color:#25d366!important}
+.mobile-menu-social a[href*="linkedin.com"] .nx-i{color:#0a66c2!important}.mobile-menu-social a[href*="pinterest."] .nx-i{color:#e60023!important}
+.mobile-menu-social a[href*="youtube.com"] .nx-i{color:#ff0000!important}.mobile-menu-social a[href*="facebook.com"] .nx-i{color:#0866ff!important}
+
+/* ---------- v18: "Show me where Share is" (iPhone and iPad) ---------- */
+.nx-point{position:fixed;z-index:2147483000;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;color:#ff5a2b;
+  font:600 15px/1.35 Inter,system-ui,-apple-system,sans-serif;animation:nxPointIn .3s cubic-bezier(.2,.7,.2,1)}
+.nx-point-txt{background:#111110;color:#fff;border-radius:16px;padding:12px 16px;max-width:min(300px,82vw);text-align:center;box-shadow:0 12px 32px rgba(0,0,0,.28)}
+.nx-point-txt small{display:block;margin-top:3px;font-size:12.5px;font-weight:500;color:rgba(255,255,255,.72)}
+.nx-point-arrow{width:46px;height:46px;animation:nxBob 1.1s ease-in-out infinite}
+.nx-point--bottom{bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+.nx-point--top{top:calc(6px + env(safe-area-inset-top,0px));flex-direction:column-reverse}
+.nx-point--top .nx-point-arrow{transform:rotate(180deg);animation-name:nxBobUp}
+.nx-point--center{left:50%;transform:translateX(-50%)}
+.nx-point--right{right:12px;align-items:flex-end}
+.nx-point--right .nx-point-arrow{margin-right:6px}
+.nx-point--out{opacity:0;transition:opacity .25s}
+@keyframes nxBob{0%,100%{transform:translateY(0)}50%{transform:translateY(8px)}}
+@keyframes nxBobUp{0%,100%{transform:rotate(180deg) translateY(0)}50%{transform:rotate(180deg) translateY(8px)}}
+@keyframes nxPointIn{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.nx-point,.nx-point-arrow{animation:none}}

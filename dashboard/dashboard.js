@@ -1,4 +1,8 @@
-/* NMX Labs dashboard (v10: a custom date range, channel cards for Instagram, Google Search (organic), Facebook, Pinterest
+/* NMX Labs dashboard v18 (28 Nov 2026): a bento layout built for phones first, channels in one swipeable row with sorting
+   and Maximize, a "Coming up" card that lists scheduled posts, news stories and timed sends and changes their time, the
+   names and emails readers typed into your forms, tables as cards on phones, and a clearer check for the iPhone app.
+   The "Share links that count" card is gone.
+   v10: a custom date range, channel cards for Instagram, Google Search (organic), Facebook, Pinterest
    and LinkedIn, returning readers with how often they come back, and each reader's journey: every visit, its source, the
    pages read, time on each page and what led them to subscribe. Long tables scroll inside their own box.
    v9: plain-English traffic sources and notifications by topic or region. v7: traffic source classification on every chart and filter, and a "Latest blog post" card that
@@ -479,7 +483,7 @@
     growthChart('growth', MODEL.days, MODEL.series.gained, MODEL.series.lost);
     funnel(MODEL); heat(MODEL); school(MODEL); camps(MODEL);
     Object.keys(MODEL.bars).forEach(function (k) { bars(k, MODEL.bars[k], k === 'pTopics' ? Math.max(1, MODEL.active) : 0); });
-    trafficHead(MODEL); drawChannels(MODEL); drawReaders(MODEL);
+    trafficHead(MODEL); drawChannels(MODEL); drawReaders(MODEL); filterCount();
     $('recentSub').textContent = MODEL.recentSub;
     $('recent').innerHTML = MODEL.recent.length ? MODEL.recent.map(function (r) {
       return '<tr><td>' + when(r.at) + '</td><td>' + esc(r.status) + '</td><td>' + esc(r.topics) + '</td><td>' + esc(r.browser) + '</td><td>' + esc(r.device) + ' · ' + esc(r.os) + '</td><td>' + esc(r.country) + '</td><td>' + esc(r.page) + '</td><td>' + esc(r.source) + '</td><td>' + esc(r.email) + '</td><td class="n">' + num(r.received) + '</td></tr>';
@@ -610,7 +614,8 @@
     if (!m.ch) { box.innerHTML = '<p class="ad-empty">Shows up with Code-Blog.gs v5 or later.</p>'; return; }
     var tot = m.tsTotal || 0;
     var keys = Object.keys(m.ch).filter(function (k) { var x = m.ch[k]; return pinRank(k) < 99 || x.ses || x.prev || k === F.ch; });
-    keys.sort(function (a, b) { return (m.ch[b].ses - m.ch[a].ses) || (m.ch[b].prev - m.ch[a].prev) || (pinRank(a) - pinRank(b)) || (a < b ? -1 : 1); });
+    keys.sort(chSorter(m));                                                                  // v18: sort by what you pick
+    box.classList.toggle('max', CHV.max);
     box.innerHTML = keys.map(function (k) {
       var c = chInfo(k), x = m.ch[k], sel = F.ch === k, n = x.ses, prev = x.prev, delta = '';
       if (F.period !== 'all' && prev) { var p = Math.round((n - prev) / prev * 100); delta = '<em class="' + (p >= 0 ? 'up' : 'down') + '">' + (p >= 0 ? '▲' : '▼') + Math.abs(p) + '%</em>'; }
@@ -618,7 +623,8 @@
       var max = Math.max(1, Math.max.apply(null, x.days)), w = 120, h = 26, len = x.days.length;
       var pts = x.days.map(function (v, i) { return (len > 1 ? i * w / (len - 1) : w / 2).toFixed(1) + ',' + (h - 2 - v / max * (h - 4)).toFixed(1); }).join(' ');
       return '<button type="button" class="ad-chc' + (sel ? ' sel' : '') + '" data-ch="' + esc(k) + '" aria-pressed="' + sel + '" title="' + (sel ? 'Clear this filter' : 'Show only visits from ' + esc(c.name)) + '">' +
-        '<span class="ad-chc-top">' + chTile(k) + '<span class="ad-chc-name">' + esc(c.name) + (c.note ? ' <small>' + esc(c.note) + '</small>' : '') + '</span></span>' +
+        '<span class="ad-chc-top">' + chTile(k) + '<span class="ad-chc-name">' + esc(c.name) + (c.note ? ' <small>' + esc(c.note) + '</small>' : '') + '</span>' +
+        (n ? '<span class="ad-chrank">#' + (keys.indexOf(k) + 1) + '</span>' : '') + '</span>' +
         '<b>' + num(n) + '</b><span class="ad-chc-sub">visits' + delta + '</span>' +
         '<svg class="ad-spark" viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none" aria-hidden="true"><polyline points="' + pts + '"/></svg>' +
         '<span class="ad-chc-meta">' + num(x.people) + ' people · ' + (tot ? Math.round(n / tot * 100) : 0) + '% of visits<br>' +
@@ -628,14 +634,38 @@
       : 'Visits from each channel in this view, against the same length of time before it. A new channel gets its own card as soon as it sends a visit. Tap one to filter the whole dashboard.';
   }
 
+  /* v18: channel order and size */
+  var CHV = { sort: 'visits', max: false };
+  try { var chv = JSON.parse(localStorage.getItem('nmx-dash-ch') || 'null'); if (chv) { CHV.sort = chv.sort || 'visits'; CHV.max = !!chv.max; } } catch (e) {}
+  function chSorter(m) {
+    var g = function (k) { var x = m.ch[k]; return x.prev ? (x.ses - x.prev) / x.prev : (x.ses ? 9 : 0); };
+    var by = { visits: function (k) { return m.ch[k].ses; }, people: function (k) { return m.ch[k].people; }, time: function (k) { var x = m.ch[k]; return x.ses ? x.secs / x.ses : 0; },
+      subs: function (k) { return m.ch[k].subs; }, growth: g };
+    if (CHV.sort === 'name') return function (a, b) { return chInfo(a).name.localeCompare(chInfo(b).name); };
+    var f = by[CHV.sort] || by.visits;
+    return function (a, b) { return (f(b) - f(a)) || (m.ch[b].ses - m.ch[a].ses) || (pinRank(a) - pinRank(b)) || (a < b ? -1 : 1); };
+  }
+  function chSave() { try { localStorage.setItem('nmx-dash-ch', JSON.stringify(CHV)); } catch (e) {} }
+  $('chSort').value = CHV.sort;
+  $('chMax').setAttribute('aria-pressed', String(CHV.max)); $('chMax').textContent = CHV.max ? 'Show as a row' : 'Maximize';
+  $('chSort').addEventListener('change', function () { CHV.sort = this.value; chSave(); if (MODEL) drawChannels(MODEL); });
+  $('chMax').addEventListener('click', function () {
+    CHV.max = !CHV.max; chSave(); this.setAttribute('aria-pressed', String(CHV.max)); this.textContent = CHV.max ? 'Show as a row' : 'Maximize';
+    if (MODEL) drawChannels(MODEL); if (!CHV.max) $('chs').scrollLeft = 0;
+  });
+
   var RD = { mode: 'returning', q: '' };
+  // v18: name, email and phone readers typed into your forms (email sign-up, comment, enquiry, personalise), by reader ID.
+  function whoOf(id) { var p = RAW && RAW.people && RAW.people[id]; return p ? { name: p[0] || '', email: p[1] || '', phone: p[2] || '', from: p[3] || '' } : null; }
   function drawReaders(m) {
     var body = $('readers'); if (!body) return;
     if (!m.readers) { body.innerHTML = '<tr><td colspan="8" class="ad-empty">Shows up with Code-Blog.gs v5 or later.</td></tr>'; return; }
     var q = RD.q.toLowerCase(), list = m.readers.filter(function (r) {
+      var w = whoOf(r.id);
       if (RD.mode === 'returning' && r.visits < 2) return false;
       if (RD.mode === 'subs' && !r.sub) return false;
-      return !q || (r.id + ' ' + r.co + ' ' + r.dev + ' ' + r.br + ' ' + r.src).toLowerCase().indexOf(q) > -1;
+      if (RD.mode === 'known' && !w) return false;
+      return !q || (r.id + ' ' + r.co + ' ' + r.dev + ' ' + r.br + ' ' + r.src + (w ? ' ' + w.name + ' ' + w.email + ' ' + w.phone : '')).toLowerCase().indexOf(q) > -1;
     });
     var ret = m.readers.filter(function (r) { return r.visits >= 2; }), subRet = ret.filter(function (r) { return r.sub; }).length, avgV = 0, avgT = 0;
     ret.forEach(function (r) { avgV += r.visits; avgT += r.secs / r.visits; });
@@ -644,10 +674,12 @@
       [num(subRet), 'of them subscribed']].map(function (x) { return '<span class="ad-chip"><b>' + x[0] + '</b>' + x[1] + '</span>'; }).join('');
     $('rdSub').textContent = num(list.length) + ' readers in this view' + (list.length > 300 ? ', the 300 most frequent shown' : '') + '. Tap a reader to see their whole journey.';
     body.innerHTML = list.length ? list.slice(0, 300).map(function (r) {
-      return '<tr class="ad-rd" data-vid="' + r.vid + '" tabindex="0"><td><b class="ad-rid">' + esc(shortId(r.id)) + '</b><br><small>' + esc([r.dev, r.br, r.co].filter(Boolean).join(' · ')) + '</small></td>' +
+      var w = whoOf(r.id), idCell = w && (w.name || w.email || w.phone) ? '<span class="ad-who">' + esc(w.name || w.email || w.phone) + (w.name && (w.email || w.phone) ? '<small>' + esc(w.email || w.phone) + '</small>' : '') + '</span>'
+        : '<b class="ad-rid">' + esc(shortId(r.id)) + '</b><br>';
+      return '<tr class="ad-rd" data-vid="' + r.vid + '" tabindex="0"><td>' + idCell + '<small>' + esc([r.dev, r.br, r.co].filter(Boolean).join(' · ')) + '</small></td>' +
         '<td class="n"><b>' + num(r.visits) + '</b>' + (r.every ? '<br><small>' + esc(r.every) + '</small>' : '') + '</td><td class="n">' + num(r.days) + '</td><td class="n">' + dur(r.secs) + '</td><td class="n">' + num(r.pv) + '</td>' +
         '<td>' + esc(r.src) + '</td><td>' + when(r.last) + '</td><td>' + (r.sub ? '<span class="ad-pill ok">' + esc(r.sub) + '</span>' : '<span class="ad-pill">Not yet</span>') + '</td></tr>';
-    }).join('') : '<tr><td colspan="8" class="ad-empty">' + (RD.mode === 'returning' ? 'Nobody has come back more than once in this view yet.' : 'No readers match this view.') + '</td></tr>';
+    }).join('') : '<tr><td colspan="8" class="ad-empty">' + (RD.mode === 'returning' ? 'Nobody has come back more than once in this view yet.' : RD.mode === 'known' ? 'Nobody in this view has typed their name or email into one of your forms yet. They show here once they sign up, comment or send an enquiry (needs Code-Blog.gs v13).' : 'No readers match this view.') + '</td></tr>';
   }
 
   // The journey of one reader, across everything the Sheet still holds (up to 120 days), whatever the period.
@@ -683,8 +715,11 @@
     var first = RAW.visits[j.rows[0]], who = latest || first;
     var pages = 0, secs = 0; visits.forEach(function (x) { secs += sesTime(x.s); x.items.forEach(function (it) { if (it.page) pages++; }); });
     var span = visits.length ? Math.max(1, Math.round((visits[visits.length - 1].s.a - visits[0].s.a) / 86400) + 1) : 1;
-    var h = '<div class="ad-jhead"><span class="ad-avatar" aria-hidden="true">' + esc(shortId(D(v)).slice(0, 2).toUpperCase()) + '</span><div><h2 id="drH">Reader ' + esc(shortId(D(v))) + '</h2>' +
-      '<p>' + esc([D(who[9]), D(who[10]), D(who[11]), D(who[12])].filter(Boolean).join(' · ')) + '</p></div></div>';
+    var wk = whoOf(D(v)), nm = wk && (wk.name || wk.email || wk.phone);
+    var h = '<div class="ad-jhead"><span class="ad-avatar" aria-hidden="true">' + esc((nm ? wk.name || wk.email || '?' : shortId(D(v))).slice(0, 2).toUpperCase()) + '</span><div><h2 id="drH">' + (nm ? esc(nm) : 'Reader ' + esc(shortId(D(v)))) + '</h2>' +
+      '<p>' + esc([D(who[9]), D(who[10]), D(who[11]), D(who[12])].filter(Boolean).join(' · ')) + '</p></div></div>' +
+      (wk ? '<div>' + [wk.email ? '<a class="ad-whochip" href="mailto:' + esc(wk.email) + '">' + esc(wk.email) + '</a>' : '', wk.phone ? '<a class="ad-whochip" href="https://wa.me/' + esc(wk.phone.replace(/\D/g, '')) + '" target="_blank" rel="noopener">' + esc(wk.phone) + '</a>' : '',
+        wk.from ? '<span class="ad-whochip">From: ' + esc(wk.from) + '</span>' : ''].join('') + '</div>' : '');
     h += '<div class="ad-chips">' + [[num(visits.length), visits.length === 1 ? 'visit' : 'visits'], [num(span), span === 1 ? 'day' : 'days, first to last'], [dur(secs), 'on the site'],
       [num(pages), 'pages read'], [visits.length ? dur(secs / visits.length) : '–', 'a visit']].map(function (x) { return '<span class="ad-chip"><b>' + x[0] + '</b>' + x[1] + '</span>'; }).join('') +
       (every(j) ? '<span class="ad-chip"><b>↻</b>comes back ' + esc(every(j)) + '</span>' : '') + '</div>';
@@ -763,16 +798,149 @@
   });
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') pollLive(); });
 
+  /* ---------------- v18: phone layout helpers ---------------- */
+  // Tables turn into cards on phones; each cell gets its column name so the card can show it.
+  function labelTable(tb) {
+    var t = tb.closest('table'); if (!t) return;
+    var hs = Array.prototype.map.call(t.querySelectorAll('thead th'), function (th) { return th.textContent.trim(); });
+    Array.prototype.forEach.call(tb.rows, function (tr) { Array.prototype.forEach.call(tr.cells, function (td, i) { if (!td.hasAttribute('colspan')) td.setAttribute('data-l', hs[i] || ''); }); });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.ad-table tbody'), function (tb) {
+    labelTable(tb); if (window.MutationObserver) new MutationObserver(function () { labelTable(tb); }).observe(tb, { childList: true });
+  });
+  // Header actions: all in a row on wide screens, behind "More" on phones.
+  (function () {
+    var more = $('more'); if (!more || !window.matchMedia) return;
+    var mq = matchMedia('(min-width: 761px)');
+    function fit() { more.classList.toggle('is-wide', mq.matches); if (mq.matches) more.setAttribute('open', ''); else more.removeAttribute('open'); }
+    fit(); if (mq.addEventListener) mq.addEventListener('change', fit); else if (mq.addListener) mq.addListener(fit);
+    document.addEventListener('click', function (e) { if (!mq.matches && more.open && !more.contains(e.target)) more.removeAttribute('open'); });
+    more.addEventListener('click', function (e) { if (!mq.matches && e.target.closest('.ad-more-in .ad-btn')) setTimeout(function () { more.removeAttribute('open'); }, 50); });
+  })();
+  // Filters drawer on phones, with a count of the filters in use.
+  $('fToggle').addEventListener('click', function () { var o = !$('fsel').classList.contains('open'); $('fsel').classList.toggle('open', o); this.setAttribute('aria-expanded', String(o)); });
+  function filterCount() {
+    var n = ['dev', 'br', 'co', 'src', 'sec', 'topic', 'ts', 'ch'].filter(function (k) { return F[k]; }).length;
+    $('fCount').textContent = n; $('fCount').hidden = !n;
+  }
+
+  /* ---------------- v18: Coming up (scheduled posts, news stories and timed sends) ---------------- */
+  var UP = null, UPT = null;
+  var IC_NEWS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.6h12a3.4 3.4 0 0 1 3.4 3.4v10a3.4 3.4 0 0 1-3.4 3.4H6A3.4 3.4 0 0 1 2.6 17V7A3.4 3.4 0 0 1 6 3.6zm1.2 3.6a1 1 0 0 0-1 1v1.6a1 1 0 0 0 1 1h9.6a1 1 0 0 0 1-1V8.2a1 1 0 0 0-1-1zm-.15 5.4a.85.85 0 0 0 0 1.7h9.9a.85.85 0 0 0 0-1.7zm0 3.4a.85.85 0 0 0 0 1.7h5.7a.85.85 0 0 0 0-1.7z"/></svg>';
+  var IC_SEND = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.4 4.2c-.2-.9.7-1.6 1.5-1.2l16 8c.8.4.8 1.6 0 2l-16 8c-.8.4-1.7-.3-1.5-1.2L5 13.1l7.6-1.1L5 10.9z"/></svg>';
+  function istParts(ms) { var x = new Date(ms + IST).toISOString(); return { d: x.slice(0, 10), t: x.slice(11, 16) }; }
+  function dayHead(d) {
+    var today = dk(Date.now()), tom = dk(Date.now() + DAY);
+    var nice = new Date(d + 'T12:00:00+05:30').toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' });
+    return d === today ? 'Today · ' + nice : d === tom ? 'Tomorrow · ' + nice : d < today ? 'Waiting since ' + nice : nice;
+  }
+  function inWords(ms) {
+    var s = Math.round((ms - Date.now()) / 1000); if (s <= 0) return 'due now';
+    if (s < 3600) return 'in ' + Math.max(1, Math.round(s / 60)) + ' min';
+    if (s < 86400) return 'in ' + Math.round(s / 3600) + ' h';
+    var n = Math.round(s / 86400); return 'in ' + n + (n === 1 ? ' day' : ' days');
+  }
+  function hm12(hm) { if (!/^\d{2}:\d{2}$/.test(hm || '')) return ''; var h = Number(hm.slice(0, 2)); return ((h % 12) || 12) + ':' + hm.slice(3) + (h < 12 ? ' am' : ' pm'); }
+  function loadUp() {
+    if (!$('upList')) return;
+    return api({ op: 'upcoming' }).then(function (r) {
+      if (!r || !r.ok) {
+        UP = null; $('upList').innerHTML = '';
+        $('upSub').textContent = r && /Unknown request/.test(r.error || '') ? 'Paste Code-Blog.gs v13 into Apps Script and deploy a new version to see what’s coming up.' : (r && r.error) || 'The backend didn’t answer.';
+        return;
+      }
+      UP = r; drawUp();
+      clearTimeout(UPT); if (r.items.some(function (x) { return x.saving || x.due; })) UPT = setTimeout(loadUp, 45000);
+    }).catch(function () { $('upSub').textContent = 'The backend didn’t answer. Tap Refresh to try again.'; });
+  }
+  function drawUp() {
+    var all = UP.items.concat(UP.sends.map(function (j) { var p = istParts(j.at); j.date = p.d; j.time = p.t; return j; }));
+    all.sort(function (a, b) { return (a.at || 0) - (b.at || 0); });
+    var posts = UP.items.filter(function (x) { return x.kind === 'post'; }).length, news = UP.items.length - posts;
+    $('upSub').textContent = all.length ? [posts ? posts + ' blog ' + (posts === 1 ? 'post' : 'posts') : '', news ? news + ' news ' + (news === 1 ? 'story' : 'stories') : '',
+      UP.sends.length ? UP.sends.length + ' timed ' + (UP.sends.length === 1 ? 'send' : 'sends') : ''].filter(Boolean).join(', ') + ' waiting. Times are India time.'
+      : 'Nothing is scheduled. Posts and stories you schedule in Content Blog Creator show up here.';
+    var html = '', day = '';
+    all.forEach(function (x) {
+      if (x.date !== day) { if (day) html += '</ul>'; day = x.date; html += '<p class="ad-upday">' + esc(dayHead(day)) + '</p><ul class="ad-uplist">'; }
+      var kind = x.kind === 'post' ? 'Blog post' : x.kind === 'news' ? 'News' : [x.mail ? 'Email' : '', x.push ? 'Notification' : ''].filter(Boolean).join(' + ') || 'Send';
+      var pic = x.kind === 'post' && x.image ? '<img class="ad-up-pic" src="' + esc(x.image) + '" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">'
+        : '<span class="ad-up-pic">' + (x.kind === 'news' ? IC_NEWS : IC_SEND) + '</span>';
+      var state = x.saving ? '<span class="ad-kind ad-kind--saving">Saving: ' + esc(x.saving.label) + '</span>' : x.due && x.kind !== 'send' ? '<span class="ad-kind ad-kind--due">Going live now</span>' : '';
+      var meta = '<strong>' + esc(hm12(x.time) || 'Any time') + '</strong> · ' + esc(x.at ? inWords(x.at) : '') + (x.category ? ' · ' + esc(x.category) : '') +
+        (x.kind === 'news' && x.push ? ' · instant notification' : '') + (x.kind === 'send' ? ' · for “' + esc(x.title) + '”' : '');
+      var key = x.kind + ':' + x.id;
+      var title = x.kind === 'send' ? (x.mail && x.push ? 'Email and notification' : x.mail ? 'Email to subscribers' : 'Browser notification') : x.title;
+      html += '<li class="ad-up" data-up="' + esc(key) + '">' + (x.url && x.kind !== 'send' ? '<a href="' + esc(x.url) + '" target="_blank" rel="noopener" tabindex="-1">' + pic + '</a>' : pic) +
+        '<div class="ad-up-t"><span class="ad-kind ad-kind--' + x.kind + '">' + esc(kind) + '</span>' + state + '<b>' + esc(title) + '</b><small>' + meta + '</small></div>' +
+        '<div class="ad-up-acts"><button class="ad-btn" type="button" data-up-edit="' + esc(key) + '">Change time</button>' +
+        (x.kind === 'send' ? '<button class="ad-btn" type="button" data-up-cancel="' + esc(x.id) + '">Cancel</button>' : '') + '</div></li>';
+    });
+    if (day) html += '</ul>';
+    $('upList').innerHTML = html;
+  }
+  function upItem(key) {
+    var k = key.split(':'), kind = k[0], id = k.slice(1).join(':');
+    return kind === 'send' ? UP.sends.filter(function (j) { return j.id === id; })[0] : UP.items.filter(function (x) { return x.kind === kind && x.id === id; })[0];
+  }
+  function perDayNote(x, d) {
+    if (x.kind !== 'post' || !UP.perDay) return '';
+    var n = (UP.perDay[d] || 0) - (x.date === d ? 1 : 0);
+    return n >= (UP.maxPerDay || 2) ? 'Two posts already go out that day; the site publishes at most 2 a day. Pick another day.' : n ? 'One other post goes out that day.' : '';
+  }
+  $('upList').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b || !UP || b.closest('.ad-up-edit')) return;
+    var li = b.closest('.ad-up'), st = $('upStatus');
+    if (b.hasAttribute('data-up-edit')) {
+      var open = li.querySelector('.ad-up-edit'); if (open) { open.remove(); return; }
+      var x = upItem(b.getAttribute('data-up-edit')); if (!x) return;
+      var p = x.at ? istParts(Math.max(x.at, Date.now() + 10 * 60000)) : { d: dk(Date.now()), t: '09:00' };
+      var f = document.createElement('form'); f.className = 'ad-up-edit'; f.noValidate = true;
+      f.innerHTML = '<input type="date" name="d" aria-label="Date" min="' + dk(Date.now()) + '" value="' + p.d + '"><input type="time" name="t" step="300" aria-label="Time, India" value="' + p.t + '">' +
+        '<button class="ad-btn ad-btn--go" type="submit">Save</button>' + (x.kind !== 'send' ? '<button class="ad-btn" type="button" data-up-now>Publish now</button>' : '') +
+        '<button class="ad-btn" type="button" data-up-close>Close</button><small></small>';
+      li.appendChild(f);
+      var note = f.querySelector('small');
+      var paint = function () { var w = perDayNote(x, f.elements.d.value); note.textContent = w || 'India time. ' + (x.kind === 'send' ? 'It goes out within 5 minutes of this time.' : 'It goes live within 5 minutes of this time.'); note.className = /already/.test(w) ? 'warn' : ''; };
+      f.elements.d.addEventListener('input', paint); paint(); f.elements.t.focus();
+      f.addEventListener('submit', function (ev) { ev.preventDefault(); saveUp(x, f.elements.d.value, f.elements.t.value, f); });
+      f.addEventListener('click', function (ev) {
+        if (ev.target.hasAttribute('data-up-close')) f.remove();
+        if (ev.target.hasAttribute('data-up-now')) { var n = istParts(Date.now() + 60000); if (confirm('Put “' + x.title + '” live now?')) saveUp(x, n.d, n.t, f); }
+      });
+      return;
+    }
+    if (b.hasAttribute('data-up-cancel')) {
+      if (!confirm('Cancel this timed send? Nothing will go out for that time.')) return;
+      b.disabled = true;
+      api({ op: 'post_cancel', id: b.getAttribute('data-up-cancel') }).then(function (r) { st.textContent = r.ok ? 'Cancelled. Nothing will go out for that time.' : r.error || 'That didn’t work.'; loadUp(); loadPost(); })
+        .catch(function () { b.disabled = false; st.textContent = 'The backend didn’t answer. Try again.'; });
+    }
+  });
+  function saveUp(x, d, t, f) {
+    var st = $('upStatus'), btns = f.querySelectorAll('button'), lock = function (on) { Array.prototype.forEach.call(btns, function (b) { b.disabled = on; }); };
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || !/^\d{2}:\d{2}$/.test(t)) { st.textContent = 'Pick a date and a time.'; return; }
+    var w = perDayNote(x, d); if (/already/.test(w)) { st.textContent = w; return; }
+    lock(true); st.textContent = 'Saving…';
+    var req = x.kind === 'send' ? api({ op: 'send_move', id: x.id, at: d + 'T' + t }) : api({ op: 'schedule_set', kind: x.kind, id: x.id, date: d, time: t });
+    req.then(function (r) {
+      if (!r || !r.ok) { st.textContent = (r && r.error) || 'That didn’t work.'; lock(false); return; }
+      st.textContent = x.kind === 'send' ? 'Moved to ' + r.label + ' India time.' : r.due ? 'Saved. GitHub is putting it live now (about 2 minutes).' : 'Saved for ' + r.label + ' India time. GitHub updates your site within a minute.';
+      loadUp(); if (x.kind === 'send') loadPost();
+    }).catch(function () { st.textContent = 'The backend didn’t answer. Check the list before trying again.'; lock(false); });
+  }
+  $('upRefresh').addEventListener('click', function () { $('upStatus').textContent = ''; loadUp(); });
+
   /* ---------------- loading ---------------- */
   function load(fresh) {
     $('updated').textContent = 'Loading…'; $('dash').classList.add('ad-loading');
     return api({ op: 'raw', days: '120' }).then(function (d) {
-      if (d && d.ok) { RAW = d; STATS = null; renderStatic(d); render(); pollLive(); loadMail(); loadPost(); return; }
+      if (d && d.ok) { RAW = d; STATS = null; renderStatic(d); render(); pollLive(); loadMail(); loadPost(); loadUp(); return; }
       if (d && /Unknown request/.test(d.error || '')) {               // v4 backend: fall back to its 30-day summary
         return api({ op: 'stats', fresh: fresh ? '1' : '' }).then(function (s) {
           if (!s || !s.ok) throw s;
           RAW = null; STATS = s; if (F.period !== '7') F.period = '30';
-          renderStatic(s); render(); $('liveTxt').textContent = 'Live needs v5'; $('live').classList.add('off'); loadMail(); loadPost();
+          renderStatic(s); render(); $('liveTxt').textContent = 'Live needs v5'; $('live').classList.add('off'); loadMail(); loadPost(); loadUp();
         });
       }
       throw d;
@@ -1077,49 +1245,6 @@
     }).catch(function () { $('loginStatus').textContent = 'The backend didn’t answer. Check BACKEND_URL and the deployment.'; });
   });
 
-  /* ---------------- v16: share links that land on the right channel card ---------------- */
-  var LM_CH = [['whatsapp', 'status', 'WhatsApp Status'], ['whatsapp', 'chat', 'WhatsApp chat or group'], ['instagram', 'story', 'Instagram story'],
-    ['instagram', 'bio', 'Instagram bio'], ['linkedin', 'social', 'LinkedIn'], ['facebook', 'social', 'Facebook'], ['pinterest', 'social', 'Pinterest'],
-    ['youtube', 'social', 'YouTube'], ['x', 'social', 'X'], ['telegram', 'social', 'Telegram'], ['email', 'email', 'Email']];
-  var LM = { ch: 0 };
-  function lmOpt(p) { return '<option value="' + esc(p[0]) + '">' + esc(p[1]) + '</option>'; }
-  function lmUrl() {
-    var raw = ($('lmUrl').value || '').trim() || $('lmPage').value || 'https://labsnmx.com/', u;
-    try { u = new URL(raw, 'https://labsnmx.com/'); } catch (e) { return ''; }
-    if (!/(^|\.)labsnmx\.com$/.test(u.hostname)) return '';
-    var c = LM_CH[LM.ch], slug = u.pathname.split('/').filter(Boolean).pop() || 'home';
-    ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'].forEach(function (k) { u.searchParams.delete(k); });
-    u.searchParams.set('utm_source', c[0]); u.searchParams.set('utm_medium', c[1]); u.searchParams.set('utm_campaign', slug.replace(/\.html?$/, '').slice(0, 60));
-    return u.href;
-  }
-  function lmPaint() {
-    var v = lmUrl(), title = $('lmUrl').value.trim() ? '' : (($('lmPage').selectedOptions || [])[0] || {}).text || '';
-    $('lmOut').value = v; $('lmSt').textContent = v ? '' : 'Use an address on labsnmx.com.';
-    $('lmWa').hidden = LM_CH[LM.ch][0] !== 'whatsapp' || !v;
-    $('lmWa').href = 'https://wa.me/?text=' + encodeURIComponent((title && !/^(Home page|Blog|News)$/.test(title) ? title + '\n' : '') + v);
-    Array.prototype.forEach.call($('lmCh').children, function (b, i) { b.setAttribute('aria-pressed', String(i === LM.ch)); });
-  }
-  function lmInit() {
-    if (!$('lmCh')) return;
-    var base = [['https://labsnmx.com/', 'Home page'], ['https://labsnmx.com/blog/', 'Blog'], ['https://labsnmx.com/news/', 'News']];
-    $('lmCh').innerHTML = LM_CH.map(function (c, i) { return '<button type="button" data-lm="' + i + '" aria-pressed="false">' + esc(c[2]) + '</button>'; }).join('');
-    $('lmPage').innerHTML = base.map(lmOpt).join('');
-    fetch('/blog/posts.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
-      var ps = (j.posts || []).filter(function (p) { return p.url && p.title; }).slice(0, 40); if (!ps.length) return;
-      $('lmPage').innerHTML = '<optgroup label="Latest posts">' + ps.map(function (p) { return lmOpt([p.url, p.title]); }).join('') + '</optgroup><optgroup label="Pages">' + base.map(lmOpt).join('') + '</optgroup>';
-      lmPaint();
-    }).catch(function () {});
-    $('lmCh').addEventListener('click', function (e) { var b = e.target.closest('[data-lm]'); if (!b) return; LM.ch = Number(b.getAttribute('data-lm')); lmPaint(); });
-    $('lmPage').addEventListener('change', function () { $('lmUrl').value = ''; lmPaint(); });
-    $('lmUrl').addEventListener('input', lmPaint);
-    $('lmCopy').addEventListener('click', function () {
-      var v = $('lmOut').value; if (!v) return;
-      (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(function () { $('lmSt').textContent = 'Copied. Paste it into your ' + LM_CH[LM.ch][2] + '.'; },
-        function () { $('lmOut').select(); $('lmSt').textContent = 'Selected. Copy it from the box.'; });
-    });
-    lmPaint();
-  }
-
   /* ---------------- v16: user ID + password ---------------- */
   // The password never leaves this browser. It unlocks an encrypted copy of your admin key (AES-256-GCM, key derived with
   // PBKDF2-SHA-256 x 600,000 from your user ID + password). The copy lives on this device and, if you upload it, in
@@ -1218,6 +1343,10 @@
   var UAS = navigator.userAgent || '', IOS = /iPhone|iPad|iPod/.test(UAS) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   var STANDALONE = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
   var IOS_BR = /CriOS/.test(UAS) ? 'Chrome' : /FxiOS/.test(UAS) ? 'Firefox' : /EdgiOS/.test(UAS) ? 'Edge' : 'Safari';
+  // v18: the Home Screen icon opens /dashboard/?app=1 (manifest start_url). Seen without standalone mode, iOS opened it as a
+  // browser tab ("Open as Web App" was off, or it was added before the page could be an app), and alerts can't work there.
+  var FROM_ICON = /[?&]app=1(&|$)/.test(location.search), IOSV = (UAS.match(/OS (\d+)[_.](\d+)/) || []).slice(1, 3).map(Number);
+  var IOS_OLD = IOS && IOSV.length === 2 && (IOSV[0] < 16 || (IOSV[0] === 16 && IOSV[1] < 4));
   var installEvt = null;
   addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); installEvt = e; paintApp(); });
   addEventListener('appinstalled', function () { installEvt = null; paintApp(); });
@@ -1225,15 +1354,31 @@
     if (!installEvt) { var c = $('acct'); if (c) c.scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth' }); return; }
     installEvt.prompt(); installEvt.userChoice.then(function () { installEvt = null; paintApp(); });
   }
+  function appDiag() {
+    var el = $('appDiag'); if (!el) return;
+    var perm = 'Notification' in window ? Notification.permission : 'not available';
+    el.innerHTML = 'This device: <b>' + esc(deviceName()) + (IOSV.length ? ' · iOS ' + IOSV.join('.') : '') + '</b> · opened as <b>' + (STANDALONE ? 'the Home Screen app' : 'a browser tab') + '</b>' +
+      ' · notifications here: <b>' + ('PushManager' in window && 'Notification' in window ? 'supported' : 'not supported') + '</b>, permission <b>' + esc(perm) + '</b>';
+    el.hidden = false;
+  }
   function paintApp() {
     var st = $('appState'), steps = $('appSteps'); if (!st) return;
+    appDiag();
+    if (IOS && FROM_ICON && !STANDALONE) {
+      $('appInstall').hidden = true; $('appTop').hidden = true;
+      st.textContent = 'Your Home Screen icon opened the dashboard as a browser tab, not as an app, so alerts can’t work here. Add it again so it opens as an app:';
+      steps.innerHTML = '<li>Press and hold the <b>Dashboard</b> icon on your Home Screen, tap <b>Remove App</b> › <b>Delete from Home Screen</b>.</li>' +
+        '<li>Open <b>labsnmx.com/dashboard/</b> in Safari, tap <b>Share</b>, then <b>Add to Home Screen</b>.</li><li>Keep <b>Open as Web App</b> switched on, tap <b>Add</b>, and open it from the new icon.</li>';
+      return;
+    }
+    if (IOS_OLD) { st.textContent = 'Alerts on iPhone and iPad need iOS 16.4 or later. This one has iOS ' + IOSV.join('.') + ': update it in Settings › General › Software Update.'; steps.innerHTML = ''; return; }
     $('appInstall').hidden = !installEvt || STANDALONE; $('appTop').hidden = STANDALONE || !(installEvt || IOS);
     if (STANDALONE) { st.textContent = 'You’re using the dashboard app. It keeps you signed in for 30 days if you ticked “Keep me signed in”.'; steps.innerHTML = ''; return; }
     if (installEvt) { st.textContent = 'Add it as its own app with its own icon. It opens straight to this dashboard, separate from the website app.'; steps.innerHTML = ''; return; }
     if (IOS) {
       st.textContent = 'On iPhone or iPad, add it to your Home Screen from ' + IOS_BR + ' (any browser works):';
       var share = IOS_BR === 'Chrome' ? 'Tap <b>Share</b> in the address bar.' : IOS_BR === 'Edge' ? 'Tap the <b>⋯</b> menu, then <b>Share</b>.' : IOS_BR === 'Firefox' ? 'Tap the <b>≡</b> menu, then <b>Share</b>.' : 'Tap <b>Share</b> (don’t see it? tap <b>⋯</b> first).';
-      steps.innerHTML = '<li>' + share + '</li><li>Tap <b>Add to Home Screen</b>, keep the name <b>Dashboard</b>, then <b>Add</b>.</li><li>Open <b>Dashboard</b> from your Home Screen and sign in once.</li>';
+      steps.innerHTML = '<li>' + share + '</li><li>Tap <b>Add to Home Screen</b>, keep the name <b>Dashboard</b>, keep <b>Open as Web App</b> on if you see it, then <b>Add</b>.</li><li>Open <b>Dashboard</b> from your Home Screen and sign in once. Then tap <b>Turn on alerts on this phone</b> there.</li>';
       return;
     }
     st.textContent = 'Open labsnmx.com/dashboard/ in Chrome or Edge on your phone, then choose Install app (or Add to Home screen) from the browser menu.'; steps.innerHTML = '';
@@ -1262,7 +1407,8 @@
   }
   $('alOn').addEventListener('click', function () {
     var st = $('alSt'), vapid = String(CFG.VAPID_PUBLIC_KEY || '').trim();
-    if (IOS && !STANDALONE) { st.textContent = 'On iPhone and iPad, alerts work in the dashboard app: add it to your Home Screen first (see the steps beside this), open it, and tap this button there.'; return; }
+    if (IOS && !STANDALONE) { st.textContent = FROM_ICON ? 'This icon opened a browser tab, not the app. Follow the steps beside this to add it again, then tap this button in the app.' : 'On iPhone and iPad, alerts work in the dashboard app: add it to your Home Screen first (see the steps beside this), open it, and tap this button there.'; return; }
+    if (IOS_OLD) { st.textContent = 'Alerts on iPhone and iPad need iOS 16.4 or later.'; return; }
     if (!('Notification' in window) || !('PushManager' in window)) { st.textContent = 'This browser can’t receive notifications. Use Chrome, Edge, Firefox or Samsung Internet, or the iPhone Home Screen app.'; return; }
     if (!/^[A-Za-z0-9_-]{80,100}$/.test(vapid)) { st.textContent = 'The notification key isn’t set in /assets/nmx.js yet.'; return; }
     st.textContent = 'Tap Allow when your browser asks…';
@@ -1292,7 +1438,7 @@
   window.addEventListener('load', function () {
     CFG = window.NMX_CFG || {};
     if (!window.NMX_backendReady || !window.NMX_backendReady()) { show('noBackend'); return; }
-    KEY = getKey(); preview(); lmInit(); paintApp(); alertsInit(); paintPw();
+    KEY = getKey(); preview(); paintApp(); alertsInit(); paintPw();
     if (KEY) { show('dash'); load(false); } else { show('login'); loginMode(); }
   });
 })();

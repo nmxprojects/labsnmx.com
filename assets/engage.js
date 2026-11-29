@@ -1,4 +1,11 @@
-/* NMX Labs engage layer (v10, 26 Nov 2026). Loaded by /assets/nmx.js on every page.
+/* NMX Labs engage layer (v18, 28 Nov 2026). Loaded by /assets/nmx.js on every page.
+   v18: iPhone and iPad: every page now offers a proper Home Screen app (its own manifest and Apple's app tag), and when the
+   Home Screen icon opens a browser tab instead of the app, the reader is told exactly how to fix it; "Show me where" points
+   at the Share button. One tap still turns notifications on in Chrome, Edge, Firefox, Android and Safari on Mac.
+   The phone menu always lists every page (in the same order as the top bar) and scrolls on short screens. Icons use each
+   app's own colour. Email sign-ups and comments carry the reader ID, so the dashboard can show who signed up (not when
+   Do Not Track is on). Blog page, home page blog section and post tags: /assets/blog-bento.js.
+   v10 (26 Nov 2026):
    v10: the reading prompt is a centred card with a coffee cup (notifications, or follow links where notifications can't
    work), a Share button on every post and lesson (the phone's own share menu, or a share sheet on computers), follow links
    for LinkedIn and Pinterest, and reading time per page (event page_end: active seconds and how far down the page they got)
@@ -229,10 +236,11 @@
       var isSub = false;
       try {
         var b = init && init.body;
-        if (b && typeof URLSearchParams !== 'undefined' && b instanceof URLSearchParams && b.get('action') === 'subscribe' &&
-            CFG.BACKEND_URL && String(input && input.url || input).indexOf(String(CFG.BACKEND_URL)) === 0) {
-          isSub = true;
-          if (!b.has('tc')) { b.append('tc', SES.tc || ''); b.append('td', SES.td || ''); b.append('vid', VID); }
+        var act = b && typeof URLSearchParams !== 'undefined' && b instanceof URLSearchParams ? b.get('action') : '';
+        if ((act === 'subscribe' || act === 'comment') && CFG.BACKEND_URL && String(input && input.url || input).indexOf(String(CFG.BACKEND_URL)) === 0) {
+          isSub = act === 'subscribe';
+          if (isSub && !b.has('tc')) { b.append('tc', SES.tc || ''); b.append('td', SES.td || ''); }
+          if (!NO_TRACK && !b.has('vid')) b.append('vid', VID);                // v18: so the dashboard can show who signed up
         }
       } catch (e) {}
       var res = of.apply(this, arguments);
@@ -257,6 +265,10 @@
   window.nmxEvent = logEvent;
   // v9: picks by country, the personalise sheet and reading interests.
   if (!window.NMX_NO_CURATE && !/\/amp\/?$/.test(path)) { var cj = doc.createElement('script'); cj.src = '/assets/curate.js?v=9'; cj.defer = true; doc.head.appendChild(cj); }
+  // v18: the blog page (newest first, then most read), the home page blog bento, curiosity lines and post tags.
+  if (!window.NMX_NO_BENTO && (path === '/' || path === '/index.html' || /^\/blog\/([a-z0-9-]+\/)?$/.test(path)) && !/^\/blog\/(category|author)\//.test(path)) {
+    var bj = doc.createElement('script'); bj.src = '/assets/blog-bento.js?v=18'; bj.defer = true; doc.head.appendChild(bj);
+  }
   if (doc.readyState === 'complete') setTimeout(function () { logEvent('pageview'); }, 600);
   else addEventListener('load', function () { setTimeout(function () { logEvent('pageview'); }, 600); });
 
@@ -293,6 +305,61 @@
     inject($('.site-nav .nav-links'));
     inject($('#mobileMenu .mobile-menu-links') || $('#mobileMenu'));
     var nl = $('.site-nav .nav-links'); if (nl) nl.classList.add('nx-nav-plus');
+  })();
+
+  /* =========================================================== v18: the phone menu lists every page */
+  // Some pages were built with a shorter phone menu than the top bar (and the home page keeps its own). This adds any page
+  // that's missing, in the top bar's order, and makes the sheet scroll on short screens with the page behind it held still.
+  (function menuComplete() {
+    var m = $('#mobileMenu') || $('.mobile-menu'), b = $('#navBurger') || $('.nav-burger'); if (!m) return;
+    var box = $('.mobile-menu-links', m) || m, html = doc.documentElement;
+    var CANON = [['/', 'Home'], ['/blog/', 'Blog'], ['/news/', 'News'], ['/videos/', 'Videos'], ['/learn/', 'Learn'], ['/play/', 'Play'], ['/services/', 'Services'],
+      ['/clients/', 'Clients'], ['/#faq', 'FAQ'], ['/about/', 'About'], ['/contact/', 'Contact']];
+    var key = function (a) { try { var u = new URL(a.getAttribute('href'), location.href); return u.hostname.replace(/^www\./, '') === location.hostname.replace(/^www\./, '') ? u.pathname.replace(/index\.html$/, '') + (u.hash === '#faq' ? '#faq' : '') : ''; } catch (e) { return ''; } };
+    var have = {}; $$('a', box).forEach(function (a) { var k = key(a); if (k) have[k] = a; });
+    var top = $$('.site-nav .nav-links a').map(function (a) { return [key(a), a]; }).filter(function (x) { return x[0]; });
+    var order = ['/'].concat(top.map(function (x) { return x[0]; }));
+    CANON.forEach(function (c) { if (order.indexOf(c[0]) < 0) order.push(c[0]); });
+    var label = {}; CANON.forEach(function (c) { label[c[0]] = c[1]; }); top.forEach(function (x) { label[x[0]] = x[1].textContent.trim() || label[x[0]]; });
+    var pop = {}; top.forEach(function (x) { if (x[1].classList.contains('nav-pop')) pop[x[0]] = 1; });
+    var sample = $('a', box), added = 0;
+    order.forEach(function (k) {
+      if (have[k] || !label[k]) return;
+      var a = doc.createElement('a'); a.href = k; a.textContent = label[k]; if (pop[k]) a.className = 'nav-pop';
+      if (sample && sample.hasAttribute('data-pixel-source')) a.setAttribute('data-pixel-source', 'mobile_menu');
+      if (k !== '/' && k !== '/#faq' && path.indexOf(k) === 0) a.setAttribute('aria-current', 'page');
+      have[k] = a; added++;
+    });
+    // put the page links in the top bar's order (anything else keeps its place after them)
+    var inOrder = order.filter(function (k) { return have[k]; }).map(function (k) { return have[k]; });
+    var first = $$('a', box).filter(function (a) { return key(a); })[0], mark = doc.createComment('menu');
+    box.insertBefore(mark, first && first.parentNode === box ? first : box.firstChild);
+    inOrder.forEach(function (a) { if (a.parentNode && a.parentNode !== box) return; box.insertBefore(a, mark); });
+    mark.remove();
+    m.classList.add('nx-mm18');
+    var setH = function () { var n = $('.site-nav'); if (n) html.style.setProperty('--nx-navh', Math.round(n.getBoundingClientRect().bottom) + 'px'); };
+    setH(); addEventListener('resize', setH);
+    // Hold the page still under the open sheet (iPhone ignores overflow:hidden on the page, so it's pinned instead).
+    var y = 0, locked = false;
+    function lock(on) {
+      if (on === locked) return; locked = on;
+      var bs = doc.body.style;
+      if (on) { setH(); y = scrollY; bs.position = 'fixed'; bs.top = -y + 'px'; bs.left = '0'; bs.right = '0'; bs.width = '100%'; m.scrollTop = 0; }
+      else { bs.position = ''; bs.top = ''; bs.left = ''; bs.right = ''; bs.width = ''; scrollTo(0, y); }
+    }
+    var sync18 = function () {
+      var o = m.classList.contains('open'); lock(o); html.classList.toggle('nx-menu-open', o);
+      if (b) { b.setAttribute('aria-expanded', String(o)); b.classList.toggle('is-open', o); }
+    };
+    if (window.MutationObserver) new MutationObserver(sync18).observe(m, { attributes: true, attributeFilter: ['class'] });
+    // A burger without its own handler (some older pages) still opens the menu.
+    var before = null;
+    doc.addEventListener('click', function (e) { if (b && b.contains(e.target)) before = m.classList.contains('open'); }, true);   // state before any handler runs
+    if (b) b.addEventListener('click', function () {
+      setTimeout(function () { if (before !== null && m.classList.contains('open') === before) m.classList.toggle('open'); before = null; sync18(); }, 0);
+    });
+    m.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('a') && m.classList.contains('open')) { m.classList.remove('open'); } });
+    doc.addEventListener('keydown', function (e) { if (e.key === 'Escape' && m.classList.contains('open')) m.classList.remove('open'); });
   })();
 
   /* =========================================================== v16: phone menu */
@@ -358,6 +425,28 @@
   var IOS_BR = !IOS ? '' : /CriOS/.test(UAS) ? 'Chrome' : /FxiOS/.test(UAS) ? 'Firefox' : /EdgiOS/.test(UAS) ? 'Edge' : /OPT\//.test(UAS) ? 'Opera'
     : /DuckDuckGo|Ddg\//.test(UAS) ? 'DuckDuckGo' : 'Safari';
   var IPAD = IOS && U.dev === 'Tablet';
+  // v18: every page offers a real Home Screen app: its own manifest (display: standalone) and Apple's app tag. Without them
+  // iOS adds a plain bookmark that opens a browser tab, where Apple doesn't allow notifications.
+  (function appHead() {
+    if (/^\/dashboard\//.test(path)) return;
+    var hd = doc.head;
+    function meta(n, c, force) { var m = $('meta[name="' + n + '"]'); if (!m) { m = doc.createElement('meta'); m.name = n; hd.appendChild(m); force = true; } if (force) m.content = c; }
+    meta('apple-mobile-web-app-capable', 'yes', true); meta('mobile-web-app-capable', 'yes', true); meta('apple-mobile-web-app-title', 'NMX Labs');
+    meta('apple-mobile-web-app-status-bar-style', 'default');
+    var l = $('link[rel="manifest"]'); if (!l) { l = doc.createElement('link'); l.rel = 'manifest'; hd.appendChild(l); }
+    if (!/\/assets\/pwa\/site\.webmanifest/.test(l.getAttribute('href') || '')) l.setAttribute('href', '/assets/pwa/site.webmanifest?v=18');
+    if (!$('link[rel="apple-touch-icon"]')) { var t = doc.createElement('link'); t.rel = 'apple-touch-icon'; t.href = '/favicon-180.png'; hd.appendChild(t); }
+  })();
+  // The Home Screen icon opens /?homescreen=1 (start_url). Seen outside standalone mode, iOS opened a browser tab instead of
+  // the app: "Open as Web App" was off, or the icon was added before this fix. The address is cleaned straight away.
+  var FROM_ICON = qs.get('homescreen') === '1' || ssGet('nmx-from-icon') === '1';
+  if (qs.get('homescreen') === '1') {
+    ssSet('nmx-from-icon', '1');
+    try { var cu = new URL(location.href); cu.searchParams.delete('homescreen'); history.replaceState(history.state, '', cu.pathname + cu.search + cu.hash); } catch (e) {}
+  }
+  var ICON_TAB = IOS && FROM_ICON && !STANDALONE;
+  var IOSV = (UAS.match(/OS (\d+)[_.](\d+)/) || []).slice(1, 3).map(Number);
+  var IOS_OLD = IOS && IOSV.length === 2 && (IOSV[0] < 16 || (IOSV[0] === 16 && IOSV[1] < 4));
   var SHOW_FOLLOW = PUSH_ON && (PUSH_API || IOS_NEEDS_INSTALL || INAPP);
 
   // Phone brand, for brand-specific fixes (Chrome on Android tells pages the model when asked).
@@ -382,7 +471,7 @@
 
   /* =========================================================== UI shell */
   if (!$('link[href^="/assets/engage.css"]')) {
-    var css = doc.createElement('link'); css.rel = 'stylesheet'; css.href = '/assets/engage.css?v=16'; doc.head.appendChild(css);
+    var css = doc.createElement('link'); css.rel = 'stylesheet'; css.href = '/assets/engage.css?v=18'; doc.head.appendChild(css);
   }
   // v13: flat icons in the reference style (scripts/icons_v12.py --js). Same keys as before.
   var I = {"bell": "<svg class=\"nx-f\" data-i=\"bell\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"currentColor\" stroke=\"none\" d=\"M12 2.8c-3.4 0-6.1 2.7-6.1 6.2v4.2l-1.7 2.6c-.4.7.1 1.6.9 1.6h13.8c.8 0 1.3-.9.9-1.6l-1.7-2.6V9c0-3.5-2.7-6.2-6.1-6.2z\"/><path fill=\"currentColor\" stroke=\"none\" d=\"M9.4 18.6h5.2a2.6 2.6 0 0 1-5.2 0z\"/></svg>", "bellOff": "<svg class=\"nx-f\" data-i=\"bellOff\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2.3\" d=\"M7 17.6H5.1c-.8 0-1.3-.9-.9-1.6l1.7-2.6V9c0-1.2.3-2.3.9-3.2M9.2 3.6A6 6 0 0 1 18.1 9v4.2l1.3 2\"/><path fill=\"currentColor\" stroke=\"none\" d=\"M9.4 18.6h5.2a2.6 2.6 0 0 1-5.2 0z\"/><path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2.3\" d=\"M3.6 3.6l16.8 16.8\"/></svg>", "chat": "<svg class=\"nx-f\" data-i=\"comment\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"currentColor\" stroke=\"none\" d=\"M6.6 16.4v4.2a.5.5 0 0 0 .84.37l4.9-4.57z\"/><path fill=\"currentColor\" stroke=\"none\" fill-rule=\"evenodd\" d=\"M6.2 3.6h11.6a3.6 3.6 0 0 1 3.6 3.6v6.4a3.6 3.6 0 0 1 -3.6 3.6h-11.6a3.6 3.6 0 0 1 -3.6 -3.6v-6.4a3.6 3.6 0 0 1 3.6 -3.6zM7.45 7.6h9.1a0.85 0.85 0 0 1 0.85 0.85v0a0.85 0.85 0 0 1 -0.85 0.85h-9.1a0.85 0.85 0 0 1 -0.85 -0.85v-0a0.85 0.85 0 0 1 0.85 -0.85zM7.45 11.3h4.9a0.85 0.85 0 0 1 0.85 0.85v0a0.85 0.85 0 0 1 -0.85 0.85h-4.9a0.85 0.85 0 0 1 -0.85 -0.85v-0a0.85 0.85 0 0 1 0.85 -0.85z\"/></svg>", "x": "<svg class=\"nx-f\" data-i=\"close\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2.5\" d=\"M6 6l12 12M18 6 6 18\"/></svg>", "send": "<svg class=\"nx-f\" data-i=\"send\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"currentColor\" stroke=\"none\" d=\"M3.4 4.2c-.2-.9.7-1.6 1.5-1.2l16 8c.8.4.8 1.6 0 2l-16 8c-.8.4-1.7-.3-1.5-1.2L5 13.1l7.6-1.1L5 10.9z\"/></svg>", "mark": "<svg class=\"nx-f\" data-i=\"save\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"currentColor\" stroke=\"none\" d=\"M6.3 3h11.4A1.8 1.8 0 0 1 19.5 4.8v15.6c0 .7-.8 1.1-1.4.7L12 16.7l-6.1 4.4c-.6.4-1.4 0-1.4-.7V4.8A1.8 1.8 0 0 1 6.3 3z\"/></svg>", "marked": "<svg class=\"nx-f\" data-i=\"saved\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"currentColor\" stroke=\"none\" fill-rule=\"evenodd\" d=\"M6.3 3h11.4A1.8 1.8 0 0 1 19.5 4.8v15.6c0 .7-.8 1.1-1.4.7L12 16.7l-6.1 4.4c-.6.4-1.4 0-1.4-.7V4.8A1.8 1.8 0 0 1 6.3 3zM8.3 9.5l1.2-1.2 1.6 1.6 3.4-3.4 1.2 1.2-4.6 4.6z\"/></svg>", "check": "<svg class=\"nx-f\" data-i=\"check\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2.5\" d=\"M4.8 12.6l4.6 4.6L19.2 7.4\"/></svg>", "phone": "<svg class=\"nx-f\" data-i=\"mobile\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"currentColor\" stroke=\"none\" fill-rule=\"evenodd\" d=\"M9 2h6a3.2 3.2 0 0 1 3.2 3.2v13.6a3.2 3.2 0 0 1 -3.2 3.2h-6a3.2 3.2 0 0 1 -3.2 -3.2v-13.6a3.2 3.2 0 0 1 3.2 -3.2zM10.75 17.6h2.5a0.75 0.75 0 0 1 0.75 0.75v0a0.75 0.75 0 0 1 -0.75 0.75h-2.5a0.75 0.75 0 0 1 -0.75 -0.75v-0a0.75 0.75 0 0 1 0.75 -0.75zM11.1 5a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0z\"/></svg>"};
@@ -727,7 +816,7 @@
     else if (IOS_BR === 'Firefox') s = ['Tap the ' + iosKey('≡') + ' menu, then ' + share + '.', 'Tap ' + add + ', then <strong>Add</strong>.'];
     else if (IOS_BR === 'Safari') s = ['Tap ' + share + (IPAD ? ' at the top right' : ' at the bottom of the screen') + ' (don’t see it? tap ' + iosKey('⋯') + ' first).', 'Scroll down, tap ' + add + ', keep <strong>Open as Web App</strong> on if you see it, then tap <strong>Add</strong>.'];
     else s = ['Open your browser’s ' + share + ' menu.', 'Tap ' + add + ', then <strong>Add</strong>.'];
-    s.push('Open <strong>NMX Labs</strong> from your Home Screen and tap <strong>Turn on notifications</strong>. That’s it, and you only do this once.');
+    s.push('Open <strong>NMX Labs</strong> from the new icon. A box opens by itself: tap <strong>Turn on notifications</strong>, then <strong>Allow</strong>. You only do this once.');
     return s;
   }
   function iosSteps() { return '<ol class="nx-steps nx-steps--ios">' + iosStepList().map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ol>'; }
@@ -763,10 +852,22 @@
   }
   function renderAlerts(arg) {
     var perm = permission(), st = pushState(), html;
-    if (IOS_NEEDS_INSTALL) {
+    if (IOS_NEEDS_INSTALL && IOS_OLD) {
+      html = head('Update your iPhone first', true) + '<div class="nx-body">' +
+        '<p>Notifications from websites need iOS 16.4 or later, and this ' + (IPAD ? 'iPad' : 'iPhone') + ' has iOS ' + IOSV.join('.') + '. Update it in <strong>Settings › General › Software Update</strong>, or get new posts by email instead.</p>' +
+        quickEmailHtml() + '</div>' + footHtml();
+    } else if (IOS_NEEDS_INSTALL && ICON_TAB) {
+      html = head('Your icon opened a browser tab', true) + '<div class="nx-body">' +
+        '<p>The NMX Labs icon on your Home Screen opened this page in ' + (IOS_BR || 'your browser') + ', not as an app, and Apple only allows notifications in the app. Add it again so it opens as an app:</p>' +
+        '<ol class="nx-steps nx-steps--ios"><li>Press and hold the <strong>NMX Labs</strong> icon on your Home Screen, tap <strong>Remove App</strong>, then <strong>Delete from Home Screen</strong> (or <strong>Remove Bookmark</strong>).</li>' +
+        iosStepList().slice(0, 2).map(function (x) { return '<li>' + x + '</li>'; }).join('') +
+        '<li>Open NMX Labs from the new icon. It opens without the browser’s address bar, and a box with <strong>Turn on notifications</strong> appears.</li></ol>' +
+        '<div class="nx-actions"><button type="button" class="nx-btn" data-nx-point>Show me where Share is</button></div>' + quickEmailHtml() + '</div>' + footHtml();
+    } else if (IOS_NEEDS_INSTALL) {
       html = head('Add NMX Labs to your Home Screen', true) + '<div class="nx-body">' +
-        '<p>' + iosIntro() + '</p>' + iosSteps() + quickEmailHtml() +
-        '<p class="nx-fine">Needs iOS 16.4 or later. Apple sends website notifications only to Home Screen apps; no website can skip that step.</p></div>' + footHtml();
+        '<p>' + iosIntro() + '</p>' + iosSteps() +
+        '<div class="nx-actions"><button type="button" class="nx-btn" data-nx-point>Show me where Share is</button></div>' + quickEmailHtml() +
+        '<p class="nx-fine">Needs iOS 16.4 or later. Apple sends website notifications only to Home Screen apps and doesn’t let any website add itself, so this one step is yours.</p></div>' + footHtml();
     } else if (st && perm === 'granted') {
       html = head('Notifications are on', false) + '<div class="nx-body">' +
         '<p>You’ll get one notification for each new post or video you picked below.</p>' + topicsHtml(st.topics) +
@@ -783,7 +884,8 @@
     }
     panel.innerHTML = html;
     var status = $('.nx-status', panel);
-    var on = $('[data-nx-on]', panel), off = $('[data-nx-off]', panel), inst = $('[data-nx-install]', panel), gd = $('[data-nx-guide]', panel);
+    var on = $('[data-nx-on]', panel), off = $('[data-nx-off]', panel), inst = $('[data-nx-install]', panel), gd = $('[data-nx-guide]', panel), pt = $('[data-nx-point]', panel);
+    if (pt) pt.addEventListener('click', function () { closePanel(); pointAtShare(); logEvent('ios_point'); });
     if (on) on.addEventListener('click', function () {
       var topics = pickedTopics();
       if (!topics) { status.textContent = 'Pick at least one: posts or YouTube videos.'; return; }
@@ -1147,7 +1249,7 @@
       if (name.length < 2) { st.textContent = 'Add your name.'; F('name').focus(); return; }
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(contact) && contact.replace(/\D/g, '').length < 8) { st.textContent = 'Add an email address or a phone number we can reach.'; F('contact').focus(); return; }
       btn.disabled = true; st.textContent = 'Sending…';
-      var send = READY ? post({ action: 'lead', name: name, contact: contact, message: msg, path: path, vid: VID, website: '', tc: SES.tc || '', td: SES.td || '' })
+      var send = READY ? post({ action: 'lead', name: name, contact: contact, message: msg, path: path, vid: NO_TRACK ? '' : VID, website: '', tc: SES.tc || '', td: SES.td || '' })
         : fetch('https://formsubmit.co/ajax/' + encodeURIComponent(CFG.FALLBACK_INBOX || EMAIL), { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
             body: JSON.stringify({ _subject: 'New enquiry from the site assistant', name: name, contact: contact, message: msg, page: location.href, _template: 'table' }) })
             .then(function (r) { return r.json(); }).then(function (d) { if (!d || String(d.success) !== 'true') throw new Error('inbox'); });
@@ -1308,5 +1410,24 @@
     setTimeout(function () { if (!openKind && sheet.hidden) { openPanel('alerts', 'welcome'); logEvent('follow_open', 'ios_app_first_open'); } }, 1200);
   }
 
-  window.NMX_ENGAGE = { open: openPanel, close: closePanel, pushState: pushState, ready: READY, pushOn: PUSH_ON, follow: enable, fix: function (r) { openPanel('guide', r || 'system'); }, share: function () { shareNow('api'); }, version: 'v10' };
+  // v18: an arrow at the browser's Share button (no website can press it for the reader on iPhone or iPad).
+  function pointAtShare() {
+    var old = $('.nx-point'); if (old) old.remove();
+    var top = IPAD || IOS_BR === 'Chrome', side = IOS_BR === 'Firefox' || IOS_BR === 'Edge' ? 'right' : IPAD || IOS_BR === 'Chrome' ? 'right' : 'center';
+    var where = IOS_BR === 'Chrome' ? 'Share is at the right end of the address bar' : IOS_BR === 'Edge' ? 'Tap ⋯ down here, then Share' : IOS_BR === 'Firefox' ? 'Tap ≡ down here, then Share' :
+      IPAD ? 'Share is up here, next to the address bar' : 'Share is in the bar down here. Don’t see it? Tap ⋯ first.';
+    var el = doc.createElement('div'); el.className = 'nx-point nx-point--' + (top ? 'top' : 'bottom') + ' nx-point--' + side; el.setAttribute('role', 'status');
+    el.innerHTML = '<span class="nx-point-txt">' + esc(where) + '<br><small>Then tap Add to Home Screen' + (IOS_BR === 'Safari' ? ' and keep Open as Web App on' : '') + '.</small></span>' +
+      '<svg class="nx-point-arrow" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 21.5 4.5 13.6h4.7V2.5h5.6v11.1h4.7z"/></svg>';
+    doc.body.appendChild(el);
+    var gone = function () { el.classList.add('nx-point--out'); setTimeout(function () { el.remove(); }, 300); doc.removeEventListener('pointerdown', gone, true); };
+    setTimeout(function () { doc.addEventListener('pointerdown', gone, true); }, 400); setTimeout(gone, 15000);
+  }
+  // v18: the Home Screen icon opened a browser tab: say so once per visit, with the fix.
+  if (ICON_TAB && PUSH_ON && !INAPP && !ssGet('nmx-icon-tab-told')) {
+    ssSet('nmx-icon-tab-told', '1'); logEvent('ios_icon_tab', IOS_BR + '|' + IOSV.join('.'));
+    setTimeout(function () { if (!openKind && sheet.hidden) openPanel('alerts'); }, 900);
+  }
+
+  window.NMX_ENGAGE = { open: openPanel, point: pointAtShare, close: closePanel, pushState: pushState, ready: READY, pushOn: PUSH_ON, follow: enable, fix: function (r) { openPanel('guide', r || 'system'); }, share: function () { shareNow('api'); }, version: 'v18' };
 })();

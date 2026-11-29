@@ -2,7 +2,7 @@
 <html lang="en-IN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dashboard | NMX Labs</title>
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
@@ -13,6 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Dashboard">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
 <link rel="canonical" href="https://labsnmx.com/dashboard/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -273,25 +274,12 @@
   .ad-app{width:26px;height:26px;background:none !important;color:var(--ad-ic) !important;-webkit-mask:none !important;mask:none !important}
   .ad-app::after{content:none !important;display:none !important}
   .ad-app svg{width:22px;height:22px;fill:currentColor;stroke:none}
-  .ad-chc.sel .ad-app,.ad-chc:hover .ad-app{background:none !important;color:var(--orange,#ff5a2b) !important}
-  .ad-bm{display:block;width:22px;height:22px;background:currentColor;-webkit-mask:var(--bm) center/contain no-repeat;mask:var(--bm) center/contain no-repeat}
+    .ad-bm{display:block;width:22px;height:22px;background:currentColor;-webkit-mask:var(--bm) center/contain no-repeat;mask:var(--bm) center/contain no-repeat}
   svg.nx-f{fill:currentColor;stroke:none}
 
   /* v16: channel cards wrap to fit however many channels there are */
   .ad-chs{grid-template-columns:repeat(auto-fill,minmax(176px,1fr))}
   @media (max-width:640px){.ad-chs{grid-template-columns:repeat(2,minmax(0,1fr))}}
-  /* v16: share-link maker */
-  .ad-lm{margin-top:16px;display:grid;gap:14px}
-  .ad-lm-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px}
-  .ad-lm-grid label{display:grid;gap:6px;font-size:13px;font-weight:600}
-  .ad-lm-grid select,.ad-lm-grid input,.ad-lm-out input,.ad-code{width:100%;min-width:0;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:500 14px/1.3 var(--font-body)}
-  .ad-lm-lbl{font-size:13px;font-weight:600}
-  .ad-lm-ch{display:flex;flex-wrap:wrap;gap:6px}
-  .ad-lm-ch button{appearance:none;cursor:pointer;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 13px;font:600 12.5px/1 var(--font-body)}
-  .ad-lm-ch button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-  .ad-lm-out{display:flex;gap:8px;flex-wrap:wrap}
-  .ad-lm-out input{flex:1 1 280px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px}
-  @media (max-width:640px){.ad-lm-grid{grid-template-columns:1fr}}
   /* v16: sign-in, phone app and alerts */
   .ad-acct{margin-top:16px}
   .ad-acct-col{display:grid;gap:10px;align-content:start}
@@ -316,13 +304,205 @@
   .ad-sched li.done{border-style:solid;color:var(--muted)}
 </style>
 <link rel="stylesheet" href="/assets/icons.css?v=14">
+<style>
+  /* =====================================================================
+     v18 (28 Nov 2026): the dashboard as one bento grid. Phone first: one column, KPIs two-up, filters in a
+     drawer, tables as cards. Tablet two columns, desktop twelve. Cards keep their IDs, so dashboard.js is unchanged
+     where nothing changed.
+     ===================================================================== */
+  :root{--dbg:#f1f0ec;--rc:26px;--gap:14px}
+  :root[data-theme="dark"]{--dbg:#0b0b0a}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--dbg:#0b0b0a}}
+  html,body.ad-page{background:var(--dbg)}
+  body.ad-page .site-nav{background:rgba(241,240,236,.86)}
+  :root[data-theme="dark"] body.ad-page .site-nav{background:rgba(11,11,10,.86)}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body.ad-page .site-nav{background:rgba(11,11,10,.86)}}
+  main.wrap.ad{max-width:1320px;padding:18px max(clamp(14px,4vw,48px),env(safe-area-inset-right,0px)) calc(88px + env(safe-area-inset-bottom,0px)) max(clamp(14px,4vw,48px),env(safe-area-inset-left,0px))}
+
+  /* header */
+  .ad-top{align-items:flex-end;gap:12px 18px;padding:6px 0 14px}
+  .ad-top h1{font-size:clamp(36px,5.4vw,64px)}
+  .ad-top p{margin-top:6px}
+  .ad-acts{gap:6px;flex-wrap:nowrap}
+  .ad-more{position:relative}
+  .ad-more>summary{list-style:none;cursor:pointer}
+  .ad-more>summary::-webkit-details-marker{display:none}
+  .ad-more[open].is-wide>summary{display:none}
+  .ad-more.is-wide .ad-more-in{display:flex;gap:6px;align-items:center}
+  .ad-more:not(.is-wide) .ad-more-in{position:absolute;right:0;top:calc(100% + 8px);z-index:40;display:flex;flex-direction:column;align-items:stretch;gap:4px;
+    min-width:220px;padding:8px;border-radius:20px;background:var(--surface);box-shadow:0 18px 50px rgba(17,17,16,.18),0 0 0 1px var(--line)}
+  .ad-more:not(.is-wide) .ad-more-in .ad-btn{border:0;justify-content:flex-start;border-radius:12px;padding:12px 14px;font-size:14px}
+  .ad-more:not(.is-wide) .ad-more-in .ad-btn:hover{background:var(--cream)}
+
+  /* filters: period always visible; the other filters sit in a drawer on phones */
+  .ad-filters{top:57px;gap:8px;padding:10px 0;margin:0 0 4px;background:var(--dbg);border-top:0;border-bottom:1px solid var(--line)}
+  .ad-fbtn{display:none;appearance:none;cursor:pointer;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:9px 14px;font:600 12.5px/1 var(--font-body)}
+  .ad-fbtn b{min-width:18px;height:18px;border-radius:9px;background:var(--orange);color:#fff;font-size:11px;display:inline-grid;place-items:center;padding:0 5px}
+  .ad-fsel{display:contents}
+  @media (max-width:760px){
+    .ad-filters{position:sticky;top:57px;flex-wrap:wrap;overflow:visible;padding:8px 0}
+    .ad-filters>.ad-seg{order:0;flex:1 1 100%;overflow-x:auto;scrollbar-width:none;justify-content:flex-start}
+    .ad-filters>.ad-seg::-webkit-scrollbar{display:none}
+    .ad-filters>.ad-seg button{flex:0 0 auto}
+    .ad-fbtn{display:inline-flex;order:1}
+    .ad-range{order:2}
+    .ad-fsel{display:none;order:3;flex:1 1 100%;grid-template-columns:1fr 1fr;gap:8px;padding:6px 0 4px}
+    .ad-fsel.open{display:grid}
+    .ad-fsel select{max-width:none;width:100%}
+    .ad-filters .ad-note{margin:0;grid-column:1/-1}
+  }
+
+  /* the bento */
+  .bx{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--gap);grid-auto-flow:row dense;margin-top:var(--gap)}
+  .bx>*{grid-column:span 12;min-width:0}
+  .bx>.s4{grid-column:span 4}.bx>.s5{grid-column:span 5}.bx>.s6{grid-column:span 6}.bx>.s7{grid-column:span 7}.bx>.s8{grid-column:span 8}
+  .bx>.ad-h{grid-column:1/-1;margin:30px 4px 0;font-size:clamp(26px,3vw,34px)}
+  .bx .ad-grid{margin-top:0}
+  .ad-card{border:0;border-radius:var(--rc);background:var(--surface);padding:clamp(16px,2.1vw,24px)}
+  :root[data-theme="dark"] .ad-card,:root[data-theme="dark"] .ad-kpi{box-shadow:inset 0 0 0 1px var(--line)}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ad-card,:root:not([data-theme="light"]) .ad-kpi{box-shadow:inset 0 0 0 1px var(--line)}}
+  .ad-card h2{font-size:16.5px}
+  @media (max-width:1100px){
+    .bx{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .bx>*,.bx>.s7,.bx>.s8{grid-column:span 2}
+    .bx>.s4,.bx>.s5,.bx>.s6{grid-column:span 1}
+  }
+  @media (max-width:760px){
+    :root{--rc:22px;--gap:12px}
+    .bx{grid-template-columns:minmax(0,1fr)}
+    .bx>*,.bx>.s4,.bx>.s5,.bx>.s6,.bx>.s7,.bx>.s8{grid-column:1/-1}
+    .ad-card{padding:16px}
+  }
+
+  /* KPIs: their own bento */
+  .ad-kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--gap);margin:0;border:0;background:none;border-radius:0;overflow:visible}
+  .ad-kpi{border:0!important;background:var(--surface);border-radius:var(--rc);padding:18px 20px;min-height:128px;display:flex;flex-direction:column;justify-content:flex-end}
+  .ad-kpi:nth-child(1){grid-column:span 3;grid-row:span 2;min-height:270px;padding:24px 26px}
+  .ad-kpi:nth-child(1) b{font-size:clamp(64px,8vw,112px);letter-spacing:-.05em}
+  .ad-kpi:nth-child(1) span{font-size:15px}
+  .ad-kpi:nth-child(6){grid-column:span 2}
+  .ad-kpi b{font-size:clamp(30px,3vw,42px)}
+  @media (max-width:1100px){.ad-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}.ad-kpi:nth-child(1){grid-column:span 2}.ad-kpi:nth-child(6){grid-column:span 4;min-height:0}}
+  @media (max-width:760px){.ad-kpis{grid-template-columns:1fr 1fr}.ad-kpi:nth-child(1){grid-column:span 2;grid-row:auto;min-height:150px}.ad-kpi:nth-child(6){grid-column:span 2}
+    .ad-kpi{min-height:112px;padding:14px 15px}.ad-kpi b{font-size:30px}.ad-kpi:nth-child(1) b{font-size:64px}.ad-kpi span{font-size:12.5px}.ad-kpi small{font-size:11.5px}}
+
+  /* channels: one swipeable row; Maximize shows them all */
+  .ad-chhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:10px 16px;margin-bottom:12px}
+  .ad-chhead .ad-sub{margin:0;max-width:62ch}
+  .ad-chtools{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .ad-chtools select{appearance:none;font:600 12.5px/1 var(--font-body);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:9px 30px 9px 13px;cursor:pointer;
+    background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%236f6d67' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 12px center}
+  .ad-chs{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;overscroll-behavior-x:contain;padding:2px 2px 12px;margin:0 -2px;scrollbar-width:thin}
+  .ad-chs>.ad-chc{flex:0 0 clamp(170px,17vw,206px);scroll-snap-align:start}
+  .ad-chs.max{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));overflow:visible;padding-bottom:2px}
+  .ad-chc{background:var(--bg);border:0;box-shadow:inset 0 0 0 1px var(--line);border-radius:20px}
+  .ad-chc:hover{box-shadow:inset 0 0 0 1.5px var(--ink)}
+  .ad-chc.sel{box-shadow:none}
+  .ad-chrank{font-size:11px;font-weight:700;color:var(--muted);margin-left:auto;align-self:flex-start}
+  @media (max-width:760px){.ad-chs{margin:0 -16px;padding:2px 16px 12px;scroll-padding:0 16px}.ad-chs>.ad-chc{flex-basis:44vw}.ad-chs.max{margin:0;padding:2px 0;grid-template-columns:1fr 1fr}}
+  /* brand colours (v18): each app in its own colour */
+  .ad-chc .ad-app{width:28px;height:28px}
+  .ad-chc .ad-app svg,.ad-chc .ad-app .ad-bm{width:24px;height:24px}
+  .ad-app.ad-app--instagram .ad-bm{background:radial-gradient(circle at 30% 107%,#fdf497 0%,#fdf497 6%,#fd5949 42%,#d6249f 62%,#285aeb 92%)}
+  .ad-app.ad-app--instagram{color:#e4405f!important}
+  .ad-app.ad-app--facebook,.ad-app.ad-app--meta{color:#0866ff!important}
+  .ad-app.ad-app--messenger{color:#0084ff!important}
+  .ad-app.ad-app--whatsapp{color:#25d366!important}
+  .ad-app.ad-app--linkedin{color:#0a66c2!important}
+  .ad-app.ad-app--pinterest{color:#e60023!important}
+  .ad-app.ad-app--youtube{color:#ff0000!important}
+  .ad-app.ad-app--telegram{color:#26a5e4!important}
+  .ad-app.ad-app--google,.ad-app.ad-app--google-ads{color:#4285f4!important}
+  .ad-app.ad-app--bing{color:#008373!important}.ad-app.ad-app--microsoft-ads{color:#00a4ef!important}
+  .ad-app.ad-app--duckduckgo{color:#de5833!important}.ad-app.ad-app--yahoo{color:#6001d2!important}
+  .ad-app.ad-app--reddit{color:#ff4500!important}.ad-app.ad-app--quora{color:#b92b27!important}.ad-app.ad-app--snapchat{color:#e6c800!important}
+  .ad-app.ad-app--chatgpt{color:#10a37f!important}.ad-app.ad-app--perplexity{color:#20808d!important}.ad-app.ad-app--gemini{color:#8e75b2!important}
+  .ad-app.ad-app--claude{color:#d97757!important}.ad-app.ad-app--copilot{color:#0078d4!important}.ad-app.ad-app--deepseek{color:#4d6bfe!important}
+  .ad-app.ad-app--gmail{color:#ea4335!important}.ad-app.ad-app--outlook{color:#0078d4!important}
+  .ad-app.ad-app--newsletter,.ad-app.ad-app--email,.ad-app.ad-app--push{color:var(--orange)!important}
+  .ad-app.ad-app--x,.ad-app.ad-app--threads,.ad-app.ad-app--tiktok,.ad-app.ad-app--medium,.ad-app.ad-app--grok{color:var(--ink)!important}
+
+  /* coming up */
+  .ad-up-tools{display:flex;gap:6px;flex-wrap:wrap}
+  .ad-upday{font-size:12.5px;font-weight:700;color:var(--muted);margin:16px 2px 8px}
+  .ad-upday:first-child{margin-top:4px}
+  .ad-uplist{list-style:none;display:grid;gap:8px;margin:0;padding:0}
+  .ad-up{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:10px;border-radius:18px;background:var(--bg)}
+  .ad-up-pic{width:72px;aspect-ratio:16/10;border-radius:11px;object-fit:cover;background:var(--cream);display:grid;place-items:center;color:var(--muted)}
+  .ad-up-pic svg{width:22px;height:22px;fill:currentColor}
+  .ad-up-t{min-width:0}
+  .ad-up-t b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;line-height:1.3;margin:3px 0 2px}
+  .ad-up-t small{display:block;color:var(--muted);font-size:12.5px;line-height:1.4}
+  .ad-up-t small strong{color:var(--ink);font-weight:700}
+  .ad-kind{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.02em;padding:3px 8px;border-radius:999px;margin-right:4px;vertical-align:1px}
+  .ad-kind--post{background:var(--ink);color:var(--bg)}.ad-kind--news{background:var(--orange);color:#fff}.ad-kind--send{background:var(--yellow);color:#111110}
+  .ad-kind--due{background:#e3eedb;color:#2f5a1e}.ad-kind--saving{background:var(--cream);color:var(--ink)}
+  .ad-up-acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .ad-up-acts .ad-btn,.ad-up-edit .ad-btn{padding:8px 12px;font-size:12.5px}
+  .ad-up-edit{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 2px 2px;border-top:1px dashed var(--line);margin-top:4px}
+  .ad-up-edit input{padding:9px 11px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:500 14px/1.2 var(--font-body);color-scheme:light dark}
+  .ad-up-edit small{font-size:12px;color:var(--muted);flex-basis:100%}
+  .ad-up-edit small.warn{color:var(--bad)}
+  @media (max-width:760px){.ad-up{grid-template-columns:60px minmax(0,1fr)}.ad-up-pic{width:60px}.ad-up-acts{grid-column:1/-1;justify-content:flex-start}}
+
+  /* latest post card sits in a narrower column now */
+  #postCard .ad-post{grid-template-columns:1fr}
+  #postCard .ad-post img{max-height:220px}
+  @media (min-width:1101px){#postCard .ad-post{grid-template-columns:minmax(0,200px) minmax(0,1fr)}}
+
+  /* charts, heat map, composer */
+  .ad-hscroll{overflow-x:auto;overscroll-behavior-x:contain;margin:0 -4px;padding:0 4px}
+  .ad-hscroll .ad-heat{min-width:560px}
+  .ad-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;width:auto;max-width:100%}
+  .ad-tabs::-webkit-scrollbar{display:none}
+  .ad-tabs button{flex:0 0 auto}
+  .ad-feed{max-height:420px}
+
+  /* tables become cards on phones */
+  @media (max-width:760px){
+    .ad-scroll{max-height:72vh;border-radius:0}
+    .ad-table thead{display:none}
+    .ad-table,.ad-table tbody,.ad-table tr,.ad-table td{display:block;width:100%}
+    .ad-table tr{background:var(--bg);border-radius:16px;padding:10px 12px;margin:0 0 8px}
+    .ad-table td{border:0;padding:4px 0;display:grid;grid-template-columns:92px minmax(0,1fr);gap:10px;text-align:left!important;white-space:normal!important;font-size:13.5px;overflow-wrap:anywhere}
+    .ad-table td::before{content:attr(data-l);font-size:11.5px;font-weight:600;color:var(--muted);padding-top:1px}
+    .ad-table td[data-l=""]{grid-template-columns:1fr}
+    .ad-table td[data-l=""]::before{display:none}
+    .ad-table td[colspan]{display:block;background:none}
+    .ad-table tr:has(td[colspan]){background:none;padding:6px 0}
+    #camps td:nth-child(2),#readers td:first-child{min-width:0}
+    .ad-rdtools input{min-width:0;flex:1 1 100%}
+    .ad-frow{grid-template-columns:1fr 84px}
+  }
+
+  /* who readers are (only what they typed into your forms) */
+  .ad-table td .ad-pill{justify-self:start}
+  .ad-who{display:block;font-weight:700;font-size:14px}
+  .ad-who small{display:block;font-weight:500;color:var(--muted);font-size:12px}
+  .ad-whochip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--cream);margin:2px 4px 2px 0}
+
+  /* account card */
+  #acct .ad-grid{margin-top:12px}
+  .ad-diag{font-size:12px;color:var(--muted);line-height:1.5;background:var(--bg);border-radius:12px;padding:10px 12px;margin-top:2px}
+  .ad-diag b{color:var(--ink)}
+
+  /* journey drawer: full screen on phones */
+  @media (max-width:760px){.ad-drawer-in{width:100%;border-radius:0;padding-bottom:env(safe-area-inset-bottom,0px)}.ad-drawer-top{padding-top:calc(14px + env(safe-area-inset-top,0px))}}
+
+  /* the app on a phone: room for the notch and the home bar */
+  @media (display-mode:standalone){body.ad-page .site-nav{padding-top:calc(16px + env(safe-area-inset-top,0px))}.ad-filters{top:calc(57px + env(safe-area-inset-top,0px))}}
+  .ad-chc.sel .ad-app,.ad-chc:hover .ad-app{background:none!important}
+</style>
+
 </head>
-<body>
+<body class="ad-page">
 <nav class="site-nav" aria-label="Main">
   <a href="/" class="nav-logo"><img src="/assets/logo.png" alt="NMX Labs" width="102" height="19"></a>
   <div class="nav-links"><a href="/blog/">Blog</a><a href="/tools/backend-check/">Setup check</a><a href="/tools/push-keys/">Notification keys</a><a href="/learn/">Learn</a><a href="/play/">Play</a></div>
   <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark theme" aria-pressed="false"><svg class="i-sun nx-f" viewBox="0 0 24 24" aria-hidden="true" data-i="sun"><path fill="currentColor" stroke="none" d="M7.6 12a4.4 4.4 0 1 0 8.8 0a4.4 4.4 0 1 0 -8.8 0z"/><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.3" d="M12 2.4v2.2M12 19.4v2.2M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M2.4 12h2.2M19.4 12h2.2M5.2 18.8l1.6-1.6M17.2 6.8l1.6-1.6"/></svg><svg class="i-moon nx-f" viewBox="0 0 24 24" aria-hidden="true" data-i="moon"><path fill="currentColor" stroke="none" d="M20.6 14.6A8.6 8.6 0 0 1 9.4 3.4a8.6 8.6 0 1 0 11.2 11.2z"/></svg></button>
+  <button class="nav-burger" id="navBurger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu"><span></span><span></span><span></span></button>
 </nav>
+<div class="mobile-menu nx-mm18" id="mobileMenu"><a href="/">Home</a><a href="/blog/">Blog</a><a href="/news/">News</a><a href="/tools/backend-check/">Setup check</a><a href="/tools/push-keys/">Notification keys</a><a href="/learn/">Learn</a><a href="/play/">Play</a></div>
 <main class="wrap ad">
 
 <section id="login" class="ad-login" hidden>
@@ -353,14 +533,18 @@
     <div><h1>Dashboard</h1><p id="updated">Loading…</p></div>
     <div class="ad-acts">
       <button class="ad-live" id="live" type="button" aria-pressed="true" title="Checks every 30 seconds while this tab is open. Tap to pause."><i></i><span id="liveTxt">Live</span></button>
-      <button class="ad-btn" id="appTop" type="button" hidden>Install app</button>
       <button class="ad-btn" id="refresh" type="button">Refresh</button>
-      <a class="ad-btn" id="sheet" href="#" target="_blank" rel="noopener">Open the Google Sheet</a>
-      <button class="ad-btn" id="signout" type="button">Sign out</button>
+      <details class="ad-more" id="more"><summary class="ad-btn" aria-label="More actions">More</summary>
+        <div class="ad-more-in">
+          <button class="ad-btn" id="appTop" type="button" hidden>Install app</button>
+          <a class="ad-btn" id="sheet" href="#" target="_blank" rel="noopener">Open the Google Sheet</a>
+          <button class="ad-btn" id="signout" type="button">Sign out</button>
+        </div>
+      </details>
     </div>
   </div>
 
-  <div class="ad-card" id="setup" style="margin:8px 0 16px" hidden>
+  <div class="ad-card" id="setup" style="margin:0 0 14px" hidden>
     <h2>Finish setting up</h2><p class="ad-sub">This list disappears once everything is connected.</p>
     <ul class="ad-checks" id="checks"></ul>
   </div>
@@ -370,6 +554,8 @@
       <button type="button" data-p="today">Today</button><button type="button" data-p="7">7 days</button><button type="button" data-p="30" aria-pressed="true">30 days</button><button type="button" data-p="90">90 days</button><button type="button" data-p="all">All</button><button type="button" data-p="custom">Custom</button>
     </div>
     <span class="ad-range" id="range" hidden><input type="date" id="rFrom" aria-label="From"> to <input type="date" id="rTo" aria-label="To"></span>
+    <button class="ad-fbtn" id="fToggle" type="button" aria-expanded="false" aria-controls="fsel">Filters <b id="fCount" hidden>0</b></button>
+    <div class="ad-fsel" id="fsel">
     <select data-f="dev" aria-label="Device"></select>
     <select data-f="br" aria-label="Browser"></select>
     <select data-f="co" aria-label="Country"></select>
@@ -379,48 +565,38 @@
     <select data-f="topic" aria-label="Notification topic"></select>
     <button class="ad-reset" id="reset" type="button" hidden>Clear filters</button>
     <span class="ad-note" id="compat" hidden>Paste Code-Blog.gs v5 and deploy a new version to use these filters.</span>
-  </div>
-
-  <div class="ad-kpis" id="kpis"></div>
-
-  <div class="ad-card ad-chcard"><h2>Channels</h2><p class="ad-sub" id="chSub">Visits that arrived from each channel. Tap one to filter the whole dashboard.</p><div class="ad-chs" id="chs"></div></div>
-
-  <div class="ad-card ad-lm" id="linkCard">
-    <div><h2>Share links that count</h2>
-      <p class="ad-sub">WhatsApp, Instagram and most apps hide where a tap came from, so those visits show up as Direct. Share a tagged link instead and the visit lands on the right card above.</p></div>
-    <div class="ad-lm-grid">
-      <label>Page<select id="lmPage"></select></label>
-      <label>Or paste any labsnmx.com address<input id="lmUrl" type="url" inputmode="url" placeholder="https://labsnmx.com/…"></label>
     </div>
-    <p class="ad-lm-lbl" id="lmChL">Where you’ll share it</p>
-    <div class="ad-lm-ch" id="lmCh" role="group" aria-labelledby="lmChL"></div>
-    <div class="ad-lm-out"><input id="lmOut" readonly aria-label="Your tagged link"><button class="ad-btn ad-btn--go" id="lmCopy" type="button">Copy link</button><a class="ad-btn" id="lmWa" href="#" target="_blank" rel="noopener">Open in WhatsApp</a></div>
-    <p class="ad-status" id="lmSt" role="status"></p>
   </div>
 
-  <div class="ad-grid ad-g21">
-    <div class="ad-card ad-chart"><h2>Visitors and page views</h2><p class="ad-sub" id="visitSub"></p><div class="ad-chartwrap" id="visits"></div>
+  <div class="bx">
+    <div class="ad-kpis" id="kpis"></div>
+
+    <div class="ad-card s8 ad-chart"><h2>Visitors and page views</h2><p class="ad-sub" id="visitSub"></p><div class="ad-chartwrap" id="visits"></div>
       <div class="ad-legend"><span><i style="background:var(--orange)"></i>People</span><span><i style="background:var(--ink);opacity:.2"></i>Page views</span></div></div>
-    <div class="ad-card"><h2>On the site now</h2><p class="ad-sub" id="feedSub">Last 30 minutes, newest first.</p><ul class="ad-feed" id="feed"><li class="ad-empty" style="display:block;border:0">Waiting for the first check…</li></ul></div>
-  </div>
+    <div class="ad-card s4"><h2>On the site now</h2><p class="ad-sub" id="feedSub">Last 30 minutes, newest first.</p><ul class="ad-feed" id="feed"><li class="ad-empty" style="display:block;border:0">Waiting for the first check…</li></ul></div>
 
-  <div class="ad-grid ad-g2">
-    <div class="ad-card ad-chart"><h2>Notification subscribers</h2><p class="ad-sub" id="growthSub"></p><div class="ad-chartwrap" id="growth"></div>
-      <div class="ad-legend"><span><i style="background:var(--ink)"></i>New</span><span><i style="background:var(--orange)"></i>Lost (unsubscribed, blocked or expired)</span></div></div>
-    <div class="ad-card"><h2>How people subscribe</h2><p class="ad-sub">Where the offer was seen, how many tapped it, and how many ended up subscribed.</p>
-      <div class="ad-funnel" id="funnel"></div>
-      <div class="ad-legend"><span><i style="background:rgba(17,17,16,.16)"></i>Saw it</span><span><i style="background:var(--yellow)"></i>Tapped</span><span><i style="background:var(--ink)"></i>Subscribed</span></div>
-      <h3>After subscribing</h3><div class="ad-chips" id="checksOut"></div>
+    <div class="ad-card ad-chcard">
+      <div class="ad-chhead">
+        <div><h2>Channels</h2><p class="ad-sub" id="chSub">Visits that arrived from each channel. Tap one to filter the whole dashboard.</p></div>
+        <div class="ad-chtools">
+          <label class="sr-only" for="chSort">Sort channels</label>
+          <select id="chSort">
+            <option value="visits">Most visits</option><option value="people">Most people</option><option value="time">Longest visits</option>
+            <option value="subs">Most subscribers</option><option value="growth">Fastest growing</option><option value="name">A to Z</option>
+          </select>
+          <button class="ad-btn" id="chMax" type="button" aria-pressed="false">Maximize</button>
+        </div>
+      </div>
+      <div class="ad-chs" id="chs"></div>
     </div>
-  </div>
 
-  <div class="ad-grid ad-g2">
-    <div class="ad-card"><h2>When readers show up</h2><p class="ad-sub">Page views by day and hour, India time. Busier hours are better times to send your own notifications.</p><div class="ad-heat" id="heat"></div></div>
-    <div class="ad-card"><h2>Learn and Play</h2><p class="ad-sub" id="schoolSub"></p><div class="ad-chips" id="schoolChips"></div>
-      <div class="ad-grid ad-g2" style="margin-top:6px"><div><h3>Most-read lessons</h3><ul class="ad-bars" id="lessons"></ul></div><div><h3>Games and quizzes</h3><ul class="ad-bars" id="games"></ul></div></div></div>
-  </div>
-
-  <div class="ad-card" id="postCard" style="margin-top:16px">
+    <div class="ad-card s7" id="upCard">
+      <div class="ad-post-head"><div><h2>Coming up</h2><p class="ad-sub" id="upSub" style="margin:0">Checking what’s scheduled…</p></div>
+        <div class="ad-up-tools"><button class="ad-btn" id="upRefresh" type="button">Refresh</button></div></div>
+      <div id="upList"></div>
+      <p class="ad-status" id="upStatus" role="status"></p>
+    </div>
+    <div class="ad-card s5" id="postCard">
     <div class="ad-post-head"><div><h2>Latest blog post</h2><p class="ad-sub" id="postSub" style="margin:0">Checking what the automatic sender has done…</p></div>
       <select id="postPick" aria-label="Choose a post" hidden></select></div>
     <div class="ad-post" id="postBody" hidden>
@@ -443,8 +619,19 @@
     </div>
   </div>
 
-  <div class="ad-grid ad-g2">
-    <div class="ad-card" id="composer">
+    <div class="ad-card s6 ad-chart"><h2>Notification subscribers</h2><p class="ad-sub" id="growthSub"></p><div class="ad-chartwrap" id="growth"></div>
+      <div class="ad-legend"><span><i style="background:var(--ink)"></i>New</span><span><i style="background:var(--orange)"></i>Lost (unsubscribed, blocked or expired)</span></div></div>
+    <div class="ad-card s6"><h2>How people subscribe</h2><p class="ad-sub">Where the offer was seen, how many tapped it, and how many ended up subscribed.</p>
+      <div class="ad-funnel" id="funnel"></div>
+      <div class="ad-legend"><span><i style="background:rgba(17,17,16,.16)"></i>Saw it</span><span><i style="background:var(--yellow)"></i>Tapped</span><span><i style="background:var(--ink)"></i>Subscribed</span></div>
+      <h3>After subscribing</h3><div class="ad-chips" id="checksOut"></div>
+    </div>
+
+    <div class="ad-card s7"><h2>When readers show up</h2><p class="ad-sub">Page views by day and hour, India time. Busier hours are better times to send your own notifications.</p><div class="ad-hscroll"><div class="ad-heat" id="heat"></div></div></div>
+    <div class="ad-card s5"><h2>Learn and Play</h2><p class="ad-sub" id="schoolSub"></p><div class="ad-chips" id="schoolChips"></div>
+      <div class="ad-grid ad-g2" style="margin-top:6px"><div><h3>Most-read lessons</h3><ul class="ad-bars" id="lessons"></ul></div><div><h3>Games and quizzes</h3><ul class="ad-bars" id="games"></ul></div></div></div>
+
+    <div class="ad-card s7" id="composer">
       <h2>Send to your readers</h2><p class="ad-sub">New blog posts and YouTube videos go out by themselves. Use this for newsletters, offers, updates and one-off notifications.</p>
       <div class="ad-tabs" role="tablist" aria-label="What to send">
         <button type="button" role="tab" aria-selected="true" data-mode="push"><svg class="nx-f" viewBox="0 0 24 24" aria-hidden="true" data-i="bell"><path fill="currentColor" stroke="none" d="M12 2.8c-3.4 0-6.1 2.7-6.1 6.2v4.2l-1.7 2.6c-.4.7.1 1.6.9 1.6h13.8c.8 0 1.3-.9.9-1.6l-1.7-2.6V9c0-3.5-2.7-6.2-6.1-6.2z"/><path fill="currentColor" stroke="none" d="M9.4 18.6h5.2a2.6 2.6 0 0 1-5.2 0z"/></svg>Notification</button>
@@ -488,58 +675,48 @@
         <div class="ad-mailprev" id="mailPrevBox" hidden><p id="mailPrevSubj"></p><iframe id="mailFrame" title="Email preview" sandbox=""></iframe></div>
       </form>
     </div>
-    <div class="ad-card"><h2>Campaigns</h2><p class="ad-sub">Click-through = taps ÷ delivered. GitHub runs usually finish within a minute or two.</p>
+    <div class="ad-card s5"><h2>Campaigns</h2><p class="ad-sub">Click-through = taps ÷ delivered. GitHub runs usually finish within a minute or two.</p>
       <div class="ad-scroll"><table class="ad-table"><thead><tr><th>Sent</th><th>Title</th><th>Status</th><th class="n">Delivered</th><th class="n">Taps</th><th></th></tr></thead><tbody id="camps"></tbody></table></div>
     </div>
-  </div>
+    </div>
 
-  <div class="ad-card" style="margin-top:16px"><h2>Email campaigns</h2><p class="ad-sub" id="mailSub">Newsletters, offers and updates sent from this page.</p>
-    <div class="ad-scroll"><table class="ad-table"><thead><tr><th>Sent</th><th>Subject</th><th>Type</th><th>Status</th><th class="n">Emails</th><th></th></tr></thead><tbody id="mails"><tr><td colspan="6" class="ad-empty">Loading…</td></tr></tbody></table></div>
-  </div>
+    <div class="ad-card"><h2>Email campaigns</h2><p class="ad-sub" id="mailSub">Newsletters, offers and updates sent from this page.</p>
+      <div class="ad-scroll"><table class="ad-table"><thead><tr><th>Sent</th><th>Subject</th><th>Type</th><th>Status</th><th class="n">Emails</th><th></th></tr></thead><tbody id="mails"><tr><td colspan="6" class="ad-empty">Loading…</td></tr></tbody></table></div>
+    </div>
 
-  <h2 class="ad-h">Traffic sources</h2>
-  <div class="ad-grid ad-g21">
-    <div class="ad-card"><h2>Where visits come from</h2><p class="ad-sub" id="tsSub">Each visit is counted once, under the source it arrived from.</p>
+    <h2 class="ad-h">Traffic sources</h2>
+    <div class="ad-card s8"><h2>Where visits come from</h2><p class="ad-sub" id="tsSub">Each visit is counted once, under the source it arrived from.</p>
       <div class="ad-stack" id="tsStack"></div><ul class="ad-bars" id="tsVisits"></ul></div>
-    <div class="ad-card"><h2 id="tsDetailH">Top sources</h2><p class="ad-sub" id="tsDetailSub">Tap a traffic source on the left to see what’s inside it.</p><ul class="ad-bars" id="tsDetail"></ul></div>
-  </div>
-  <div class="ad-grid ad-g2">
-    <div class="ad-card"><h2>How notification followers found you</h2><p class="ad-sub">The source of the visit when they first came to the site.</p><ul class="ad-bars" id="tsSubs"></ul></div>
-    <div class="ad-card"><h2>How email subscribers found you</h2><p class="ad-sub">People who signed up before this update show as Unknown.</p><ul class="ad-bars" id="tsEmail"></ul></div>
-  </div>
+    <div class="ad-card s4"><h2 id="tsDetailH">Top sources</h2><p class="ad-sub" id="tsDetailSub">Tap a traffic source on the left to see what’s inside it.</p><ul class="ad-bars" id="tsDetail"></ul></div>
+    <div class="ad-card s6"><h2>How notification followers found you</h2><p class="ad-sub">The source of the visit when they first came to the site.</p><ul class="ad-bars" id="tsSubs"></ul></div>
+    <div class="ad-card s6"><h2>How email subscribers found you</h2><p class="ad-sub">People who signed up before this update show as Unknown.</p><ul class="ad-bars" id="tsEmail"></ul></div>
 
-  <h2 class="ad-h">Returning readers</h2>
-  <div class="ad-card" style="margin-top:16px"><h2>Who comes back, and how often</h2><p class="ad-sub" id="rdSub">Each reader is a browser that has visited, without names or IP addresses.</p>
-    <div class="ad-chips" id="rdChips"></div>
-    <div class="ad-rdtools"><div class="ad-seg" id="rdMode" role="group" aria-label="Which readers"><button type="button" data-m="returning" aria-pressed="true">Came back</button><button type="button" data-m="all" aria-pressed="false">Everyone</button><button type="button" data-m="subs" aria-pressed="false">Subscribed</button></div>
-      <input type="search" id="rdQ" placeholder="Find by ID, country, device or source" aria-label="Find a reader"></div>
-    <div class="ad-scroll"><table class="ad-table"><thead><tr><th>Reader</th><th class="n">Visits</th><th class="n">Days</th><th class="n">Time on site</th><th class="n">Pages</th><th>First came from</th><th>Last seen</th><th>Subscribed</th></tr></thead><tbody id="readers"></tbody></table></div>
-  </div>
+    <h2 class="ad-h">Returning readers</h2>
+    <div class="ad-card"><h2>Who comes back, and how often</h2><p class="ad-sub" id="rdSub">Each reader is a browser that has visited. A name or email shows only when the reader typed it into one of your forms.</p>
+      <div class="ad-chips" id="rdChips"></div>
+      <div class="ad-rdtools"><div class="ad-seg" id="rdMode" role="group" aria-label="Which readers"><button type="button" data-m="returning" aria-pressed="true">Came back</button><button type="button" data-m="all" aria-pressed="false">Everyone</button><button type="button" data-m="subs" aria-pressed="false">Subscribed</button><button type="button" data-m="known" aria-pressed="false">Known</button></div>
+        <input type="search" id="rdQ" placeholder="Find by name, email, ID, country or source" aria-label="Find a reader"></div>
+      <div class="ad-scroll"><table class="ad-table"><thead><tr><th>Reader</th><th class="n">Visits</th><th class="n">Days</th><th class="n">Time on site</th><th class="n">Pages</th><th>First came from</th><th>Last seen</th><th>Subscribed</th></tr></thead><tbody id="readers"></tbody></table></div>
+    </div>
 
-  <h2 class="ad-h">Subscribers</h2>
-  <div class="ad-grid ad-g3">
-    <div class="ad-card"><h2>Browsers</h2><ul class="ad-bars" id="pBrowser"></ul></div>
-    <div class="ad-card"><h2>Devices</h2><ul class="ad-bars" id="pDevice"></ul><h3>Topics</h3><ul class="ad-bars" id="pTopics"></ul></div>
-    <div class="ad-card"><h2>Countries</h2><ul class="ad-bars" id="pCountry"></ul></div>
-  </div>
-  <div class="ad-card" style="margin-top:16px"><h2>Newest subscribers</h2><p class="ad-sub" id="recentSub"></p>
-    <div class="ad-scroll"><table class="ad-table"><thead><tr><th>When</th><th>Status</th><th>Topics</th><th>Browser</th><th>Device</th><th>Country</th><th>Signed up on</th><th>Came from</th><th>Email</th><th class="n">Received</th></tr></thead><tbody id="recent"></tbody></table></div>
-  </div>
+    <h2 class="ad-h">Subscribers</h2>
+    <div class="ad-card s4"><h2>Browsers</h2><ul class="ad-bars" id="pBrowser"></ul></div>
+    <div class="ad-card s4"><h2>Devices</h2><ul class="ad-bars" id="pDevice"></ul><h3>Topics</h3><ul class="ad-bars" id="pTopics"></ul></div>
+    <div class="ad-card s4"><h2>Countries</h2><ul class="ad-bars" id="pCountry"></ul></div>
+    <div class="ad-card"><h2>Newest subscribers</h2><p class="ad-sub" id="recentSub"></p>
+      <div class="ad-scroll"><table class="ad-table"><thead><tr><th>When</th><th>Status</th><th>Topics</th><th>Browser</th><th>Device</th><th>Country</th><th>Signed up on</th><th>Came from</th><th>Email</th><th class="n">Received</th></tr></thead><tbody id="recent"></tbody></table></div>
+    </div>
 
-  <h2 class="ad-h">Visitors</h2>
-  <div class="ad-grid ad-g3">
-    <div class="ad-card"><h2>Top pages</h2><ul class="ad-bars" id="vPages"></ul></div>
-    <div class="ad-card"><h2>Where they came from</h2><ul class="ad-bars" id="vRefs"></ul><h3>Campaigns (UTM)</h3><ul class="ad-bars" id="vUtm"></ul></div>
-    <div class="ad-card"><h2>Devices</h2><ul class="ad-bars" id="vDevice"></ul><h3>Countries</h3><ul class="ad-bars" id="vCountry"></ul></div>
-  </div>
-  <p class="ad-note">Tap a browser, country, device, traffic source, referrer or page to filter the whole dashboard by it; tap it again to clear. Visitor numbers come from your own site script and skip people with Do Not Track on, so Google Analytics will show somewhat more.</p>
+    <h2 class="ad-h">Visitors</h2>
+    <div class="ad-card s4"><h2>Top pages</h2><ul class="ad-bars" id="vPages"></ul></div>
+    <div class="ad-card s4"><h2>Where they came from</h2><ul class="ad-bars" id="vRefs"></ul><h3>Campaigns (UTM)</h3><ul class="ad-bars" id="vUtm"></ul></div>
+    <div class="ad-card s4"><h2>Devices</h2><ul class="ad-bars" id="vDevice"></ul><h3>Countries</h3><ul class="ad-bars" id="vCountry"></ul></div>
+    <p class="ad-note" style="grid-column:1/-1;margin:0 4px">Tap a browser, country, device, traffic source, referrer or page to filter the whole dashboard by it; tap it again to clear. Visitor numbers come from your own site script and skip people with Do Not Track on, so Google Analytics will show somewhat more.</p>
 
-  <div class="ad-grid ad-g2">
-    <div class="ad-card"><h2>Leads from the site assistant</h2><p class="ad-sub">Each one was also emailed to you.</p><div class="ad-scroll"><table class="ad-table"><thead><tr><th>When</th><th>Name</th><th>Contact</th><th>Message</th><th>Source</th></tr></thead><tbody id="leads"></tbody></table></div></div>
-    <div class="ad-card"><h2>What visitors ask the assistant</h2><p class="ad-sub" id="askSub"></p><div class="ad-scroll"><table class="ad-table"><thead><tr><th>When</th><th>Question</th><th>Page</th></tr></thead><tbody id="asks"></tbody></table></div></div>
-  </div>
+    <div class="ad-card s6"><h2>Leads from the site assistant</h2><p class="ad-sub">Each one was also emailed to you.</p><div class="ad-scroll"><table class="ad-table"><thead><tr><th>When</th><th>Name</th><th>Contact</th><th>Message</th><th>Source</th></tr></thead><tbody id="leads"></tbody></table></div></div>
+    <div class="ad-card s6"><h2>What visitors ask the assistant</h2><p class="ad-sub" id="askSub"></p><div class="ad-scroll"><table class="ad-table"><thead><tr><th>When</th><th>Question</th><th>Page</th></tr></thead><tbody id="asks"></tbody></table></div></div>
 
-  <div class="ad-card ad-acct" id="acct">
+    <div class="ad-card ad-acct" id="acct"><div class="ad-card ad-acct" id="acct">
     <h2>Sign-in, phone app and alerts</h2>
     <p class="ad-sub">Only you can open this dashboard: it needs your admin key, or your user ID and password, which unlock it.</p>
     <div class="ad-grid ad-g3">
@@ -563,6 +740,7 @@
         <p class="ad-hint" id="appState"></p>
         <div class="ad-row"><button class="ad-btn ad-btn--go" id="appInstall" type="button" hidden>Install the dashboard app</button></div>
         <ol class="ad-steps" id="appSteps"></ol>
+        <p class="ad-diag" id="appDiag" hidden></p>
       </div>
       <div class="ad-acct-col">
         <h3>Phone alerts</h3>
@@ -583,9 +761,18 @@
       </div>
     </div>
   </div>
+  </div>
 </section>
 <aside class="ad-drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drH" hidden><div class="ad-drawer-in"><div class="ad-drawer-top"><p>Reader journey</p><button class="ad-btn" id="drClose" type="button">Close</button></div><div id="drBody"></div></div></aside>
 </main>
-<script src="/dashboard/dashboard.js?v=17" defer></script>
+<script>
+/* v18: menu on phones (the dashboard doesn't load the reader scripts) */
+(function(){var b=document.getElementById('navBurger'),m=document.getElementById('mobileMenu');if(!b||!m)return;
+function set(o){var n=document.querySelector('.site-nav');if(n)document.documentElement.style.setProperty('--nx-navh',Math.round(n.getBoundingClientRect().bottom)+'px');m.classList.toggle('open',o);b.setAttribute('aria-expanded',String(o));b.setAttribute('aria-label',o?'Close menu':'Open menu');document.documentElement.classList.toggle('nx-menu-open',o);}
+b.addEventListener('click',function(){set(!m.classList.contains('open'));});
+m.addEventListener('click',function(e){if(e.target.closest('a'))set(false);});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')set(false);});})();
+</script>
+<script src="/dashboard/dashboard.js?v=18" defer></script>
 </body>
 </html>
