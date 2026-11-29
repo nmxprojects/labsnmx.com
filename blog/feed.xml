@@ -6,7 +6,17 @@
   <atom:link href="https://labsnmx.com/blog/feed.xml" rel="self" type="application/rss+xml"/>
   <description>AI and creative tools, advertising, branding and platform growth for Indian brands, from NMX Labs, Gurugram.</description>
   <language>en-IN</language>
-  <lastBuildDate>Fri, 27 Nov 2026 09:00:00 +0530</lastBuildDate>
+  <lastBuildDate>Sun, 29 Nov 2026 09:00:00 +0530</lastBuildDate>
+  <item>
+    <title>Desi Batman: How an Indian Creator Turned a Buffalo Ride into a 100-Million-View Moment</title>
+    <link>https://labsnmx.com/blog/desi-batman-viral-sujal-jaiswar-ai-content/</link>
+    <enclosure url="https://labsnmx.com/assets/blog/desi-batman-viral-sujal-jaiswar-ai-content.jpg" length="72194" type="image/jpeg"/>
+    <author>nmxprojects@gmail.com (Anisha)</author>
+    <guid isPermaLink="true">https://labsnmx.com/blog/desi-batman-viral-sujal-jaiswar-ai-content/</guid>
+    <category>Brand stories</category>
+    <pubDate>Sun, 29 Nov 2026 13:01:00 +0530</pubDate>
+    <description>A Batman in village lanes, a buffalo in place of the Batmobile and Madhuri Dixit’s ‘Saajan Saajan’ playing over the action: the Desi Batman series has become one of India’s most talked-about AI-assisted social video stories. Created by filmmaker and AI generalist Sujal Jaiswar, the series shows how a specific cultural idea, repeatable storytelling and creator-led distribution can travel further than polished production alone.</description>
+  </item>
   <item>
     <title>WhatsApp can now send messages while you sleep. What else has changed?</title>
     <link>https://labsnmx.com/blog/whatsapp-scheduled-messages-feature-latest-updates/</link>
@@ -296,16 +306,6 @@
     <category>Branding</category>
     <pubDate>Thu, 17 Sep 2026 09:00:00 +0530</pubDate>
     <description>You can design a beautiful brand on a name someone else already owns. A trademark search and filing early on costs little compared to a rebrand later.</description>
-  </item>
-  <item>
-    <title>AI product photography for D2C brands: what to generate, and what you still need to shoot</title>
-    <link>https://labsnmx.com/blog/ai-product-photography-d2c/</link>
-    <enclosure url="https://labsnmx.com/assets/blog/ai-product-photography-d2c.jpg" length="31658" type="image/jpeg"/>
-    <author>nmxprojects@gmail.com (Anisha)</author>
-    <guid isPermaLink="true">https://labsnmx.com/blog/ai-product-photography-d2c/</guid>
-    <category>AI design</category>
-    <pubDate>Thu, 10 Sep 2026 09:00:00 +0530</pubDate>
-    <description>AI can put your product on a beach, a marble counter or a Diwali table in minutes. It can’t be trusted to draw the product itself. Here’s how we split the work.</description>
   </item>
 </channel>
 </rss>
