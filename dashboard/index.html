@@ -492,6 +492,21 @@
   /* the app on a phone: room for the notch and the home bar */
   @media (display-mode:standalone){body.ad-page .site-nav{padding-top:calc(16px + env(safe-area-inset-top,0px))}.ad-filters{top:calc(57px + env(safe-area-inset-top,0px))}}
   .ad-chc.sel .ad-app,.ad-chc:hover .ad-app{background:none!important}
+
+  /* v19: the cards after "Campaigns" sit back inside the grid (a stray closing tag had pushed them out: no gaps, full width).
+     "Latest blog post" is compact: thumbnail beside the title, the two channels side by side. */
+  #postCard .ad-post{grid-template-columns:96px minmax(0,1fr);gap:2px 16px;align-items:start}
+  #postCard .ad-post>div{display:contents}
+  #postCard .ad-post>a{grid-column:1;grid-row:1 / span 2}
+  #postCard .ad-post img{aspect-ratio:1/1;border-radius:14px}
+  #postCard .ad-post-meta{grid-column:2;grid-row:1;align-self:end;margin:0}
+  #postCard .ad-post h3{grid-column:2;grid-row:2;align-self:start;font-size:clamp(18px,1.6vw,22px);line-height:1.12;margin:2px 0 0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  #postCard .ad-ch,#postCard .ad-when,#postCard .ad-sched,#postCard .ad-row,#postCard .ad-status{grid-column:1/-1}
+  #postCard .ad-ch{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:8px;margin:16px 0 0}
+  #postCard .ad-ch li{padding:10px 12px}
+  #postCard .ad-when{margin:12px 0 10px}
+  #postCard .ad-post-head{margin-bottom:12px}
+  .bx>.ad-card .ad-bars{max-width:100%}
 </style>
 
 </head>
@@ -678,7 +693,6 @@
     <div class="ad-card s5"><h2>Campaigns</h2><p class="ad-sub">Click-through = taps ÷ delivered. GitHub runs usually finish within a minute or two.</p>
       <div class="ad-scroll"><table class="ad-table"><thead><tr><th>Sent</th><th>Title</th><th>Status</th><th class="n">Delivered</th><th class="n">Taps</th><th></th></tr></thead><tbody id="camps"></tbody></table></div>
     </div>
-    </div>
 
     <div class="ad-card"><h2>Email campaigns</h2><p class="ad-sub" id="mailSub">Newsletters, offers and updates sent from this page.</p>
       <div class="ad-scroll"><table class="ad-table"><thead><tr><th>Sent</th><th>Subject</th><th>Type</th><th>Status</th><th class="n">Emails</th><th></th></tr></thead><tbody id="mails"><tr><td colspan="6" class="ad-empty">Loading…</td></tr></tbody></table></div>
@@ -716,7 +730,7 @@
     <div class="ad-card s6"><h2>Leads from the site assistant</h2><p class="ad-sub">Each one was also emailed to you.</p><div class="ad-scroll"><table class="ad-table"><thead><tr><th>When</th><th>Name</th><th>Contact</th><th>Message</th><th>Source</th></tr></thead><tbody id="leads"></tbody></table></div></div>
     <div class="ad-card s6"><h2>What visitors ask the assistant</h2><p class="ad-sub" id="askSub"></p><div class="ad-scroll"><table class="ad-table"><thead><tr><th>When</th><th>Question</th><th>Page</th></tr></thead><tbody id="asks"></tbody></table></div></div>
 
-    <div class="ad-card ad-acct" id="acct"><div class="ad-card ad-acct" id="acct">
+    <div class="ad-card ad-acct" id="acct">
     <h2>Sign-in, phone app and alerts</h2>
     <p class="ad-sub">Only you can open this dashboard: it needs your admin key, or your user ID and password, which unlock it.</p>
     <div class="ad-grid ad-g3">

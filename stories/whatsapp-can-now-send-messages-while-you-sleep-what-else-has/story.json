@@ -1,5 +1,5 @@
 {
- "v": 1,
+ "v": 2,
  "slug": "whatsapp-can-now-send-messages-while-you-sleep-what-else-has",
  "title": "WhatsApp can now send messages while you sleep. What else has changed?",
  "desc": "WhatsApp has announced scheduled messages, a long-requested feature that lets people write a text, photo or video now and choose when it should arrive in an…",
@@ -28,7 +28,8 @@
     "fy": 0.5,
     "muted": false,
     "dur": 0
-   }
+   },
+   "motion": "auto"
   },
   {
    "id": "a508jt",
@@ -47,7 +48,8 @@
     "fy": 0.5,
     "muted": false,
     "dur": 0
-   }
+   },
+   "motion": "auto"
   },
   {
    "id": "gkjw8r",
@@ -66,7 +68,8 @@
     "fy": 0.5,
     "muted": false,
     "dur": 0
-   }
+   },
+   "motion": "auto"
   },
   {
    "id": "njxqun",
@@ -85,7 +88,8 @@
     "fy": 0.5,
     "muted": false,
     "dur": 0
-   }
+   },
+   "motion": "auto"
   },
   {
    "id": "enhl40",
@@ -104,7 +108,10 @@
     "fy": 0.5,
     "muted": false,
     "dur": 0
-   }
+   },
+   "motion": "auto"
   }
- ]
+ ],
+ "motion": true,
+ "textMotion": "rise"
 }

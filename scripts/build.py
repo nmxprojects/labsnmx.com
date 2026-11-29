@@ -51,7 +51,7 @@ first run after its date and time; without a time it goes live at 00:00 on its d
 stop after a few seconds and nothing is committed. News stories can carry a time too (scripts/build_news.py).
 No third-party packages needed.
 """
-import argparse, collections, datetime as dt, html, json, os, re, shutil, sys
+import math, argparse, collections, datetime as dt, html, json, os, re, shutil, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 try:
     import build_learn  # v5: Learn and Play. If it's missing or broken, blog publishing still runs.
@@ -378,8 +378,66 @@ def home_blog(published, today):
             f'{tiles}      <li class="hb-tile hb-tile--cta"><a href="/blog/"><span class="hb-n">{len(published)}</span><span class="hb-ttl">posts and counting. Browse them all</span>'
             f'<span class="hb-cats">{cats}</span></a></li>\n  </ul>\n</section>\n')
 
+
+# ------------------------------------------------------------------ v19: the homepage "From the blog" section
+# A light, centred hero (newer posts float on orbit rings around the headline) and five cards that show only a
+# curiosity headline and one teaser line, never the whole summary. The teaser is the post's Hook from Content Blog
+# Creator (blog/extras.json), else a "hook" in content/posts.json, else the summary's first sentence.
+BO_TINT = {'design-news': '#dcebfa', 'ai-design': '#e9e3fb', 'adobe': '#fde0ea', 'meta-ads': '#ffe4d6', 'branding': '#fff0c2',
+           'brand-stories': '#e2f0df', 'growth': '#d8efe9', 'global': '#efe7da'}
+# orbit spots: (ring radius in % of the hero's width, angle in degrees, size in px); first ones fill first
+BO_SPOTS = [(34, 213, 76), (34, 327, 76), (44, 166, 64), (44, 14, 64), (34, 148, 68), (34, 32, 68)]
+
+def _extras():
+    try: return (json.load(open(os.path.join(ROOT, 'blog', 'extras.json'), encoding='utf-8')) or {}).get('posts', {}) or {}
+    except Exception: return {}
+
+def hook_for(p, ex=None):
+    x = (ex if ex is not None else _extras()).get(p['slug'], {}) or {}
+    if (x.get('hook') or '').strip(): return x['hook'].strip()
+    if (p.get('hook') or '').strip(): return p['hook'].strip()
+    d = re.sub(r'\s+', ' ', p.get('dek', '')).strip()
+    m = re.match(r'^(.{24,180}?[.!?])(\s|$)', d)
+    s = m.group(1) if m else d
+    return s if len(s) <= 150 else s[:148].rsplit(' ', 1)[0] + '…'
+
+def home_orbit(published, today):
+    ex = _extras()
+    grid, orbit = published[:5], published[5:5 + len(BO_SPOTS)]
+    def is_new(p): return (dt.date.fromisoformat(today) - dt.date.fromisoformat(p['date'])).days <= 3
+    def card(p, lead=False):
+        img = (f'<span class="bo-img"><img src="/assets/blog/{p["image"]}.webp" alt="" width="1200" height="675" loading="lazy" decoding="async"></span>' if lead else
+               f'<span class="bo-thumb"><img src="/assets/blog/{p["image"]}-640.webp" alt="" width="640" height="360" loading="lazy" decoding="async"></span>')
+        new = '<span class="bo-new">New</span>' if is_new(p) else ''
+        return (f'      <li class="bo-c{" bo-c--lead" if lead else ""}" style="--tint:{BO_TINT.get(p["category"], "#efe9dd")}"><a href="/blog/{p["slug"]}/" data-slug="{p["slug"]}">{img}'
+                f'<span class="bo-body"><span class="bo-top"><span>{esc(p["category_label"])}</span>{new}</span>'
+                f'<span class="bo-t">{esc(p["title"])}</span><span class="bo-hook">{esc(hook_for(p, ex))}</span>'
+                f'<span class="bo-meta">{p["read_min"]} min read · {esc(p["author_name"])}</span></span></a></li>\n')
+    spots = ''
+    for i, p in enumerate(orbit):
+        r, a, size = BO_SPOTS[i]
+        x, y = r * math.cos(math.radians(a)), r * math.sin(math.radians(a))
+        side = ' bo-o--l' if 90 < (a % 360) < 270 else ''
+        spots += (f'      <li class="bo-o{side}" style="--x:{x:.2f}cqw;--y:{y:.2f}cqw;--s:{size}px;--d:{i}"><a href="/blog/{p["slug"]}/" aria-label="{esc(p["title"])}">'
+                  f'<img src="/assets/blog/{p["image"]}-640.webp" alt="" width="640" height="360" loading="lazy" decoding="async">'
+                  f'<span class="bo-pill" aria-hidden="true">{p["read_min"]} min</span><span class="bo-tip" aria-hidden="true">{esc(p["title"])}</span></a></li>\n')
+    return (f'\n<section class="bo" id="blog" aria-labelledby="bo-h">\n  <div class="bo-hero">\n'
+            f'    <div class="bo-rings" aria-hidden="true"><span></span><span></span><span></span></div>\n'
+            f'    <ul class="bo-orbit" aria-label="More from the blog">\n{spots}    </ul>\n'
+            f'    <div class="bo-center">\n      <p class="bo-kick">From the blog</p>\n      <h2 id="bo-h">Design, ads and AI, minus the noise</h2>\n'
+            f'      <p class="bo-sub">What we learn running real brands and Meta campaigns, written up 3–4 times a week. Short reads, named sources, opinions we’ll defend.</p>\n'
+            f'      <div class="bo-ctas"><a class="bo-btn" href="/blog/">Read all {len(published)} posts</a><a class="bo-link" href="/stories/">Watch the Web Stories</a></div>\n'
+            f'    </div>\n  </div>\n  <h3 class="bo-h3">Start with these</h3>\n  <ul class="bo-grid">\n'
+            + card(grid[0], True) + ''.join(card(p) for p in grid[1:]) +
+            '  </ul>\n<script>(function(){var r=document.querySelector(".bo-hero");if(!r||!window.IntersectionObserver||matchMedia("(prefers-reduced-motion: reduce)").matches)return;'
+            'r.classList.add("bo-anim");var io=new IntersectionObserver(function(e){if(e[0].isIntersecting){r.classList.add("bo-in");io.disconnect();}},{rootMargin:"0px 0px -15% 0px"});io.observe(r);})();</script>\n</section>\n')
+
 def build_home(published, today, news_home=''):
     s = rd('index.html')
+    if '<!--HOME-BLOG-ORBIT-->' in s:                                 # v19 layout
+        s = between(s, '<!--HOME-BLOG-ORBIT-->', '<!--/HOME-BLOG-ORBIT-->', home_orbit(published, today))
+        if news_home and '<!--HOME-NEWS-->' in s: s = between(s, '<!--HOME-NEWS-->', '<!--/HOME-NEWS-->', news_home)
+        wr('index.html', s); return
     if '<!--HOME-BLOG-->' in s:                                       # v6 layout
         s = between(s, '<!--HOME-BLOG-->', '<!--/HOME-BLOG-->', home_blog(published, today))
         if news_home: s = between(s, '<!--HOME-NEWS-->', '<!--/HOME-NEWS-->', news_home)

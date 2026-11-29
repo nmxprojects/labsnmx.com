@@ -267,7 +267,7 @@
   if (!window.NMX_NO_CURATE && !/\/amp\/?$/.test(path)) { var cj = doc.createElement('script'); cj.src = '/assets/curate.js?v=9'; cj.defer = true; doc.head.appendChild(cj); }
   // v18: the blog page (newest first, then most read), the home page blog bento, curiosity lines and post tags.
   if (!window.NMX_NO_BENTO && (path === '/' || path === '/index.html' || /^\/blog\/([a-z0-9-]+\/)?$/.test(path)) && !/^\/blog\/(category|author)\//.test(path)) {
-    var bj = doc.createElement('script'); bj.src = '/assets/blog-bento.js?v=18.1'; bj.defer = true; doc.head.appendChild(bj);
+    var bj = doc.createElement('script'); bj.src = '/assets/blog-bento.js?v=19'; bj.defer = true; doc.head.appendChild(bj);
   }
   if (doc.readyState === 'complete') setTimeout(function () { logEvent('pageview'); }, 600);
   else addEventListener('load', function () { setTimeout(function () { logEvent('pageview'); }, 600); });

@@ -1,4 +1,4 @@
-/* NMX Labs blog bento (v18, 28 Nov 2026). Loaded by /assets/engage.js on the home page, /blog/ and every post.
+/* NMX Labs blog bento (v18, 28 Nov 2026; v19, 29 Nov: home page section left as built, story viewer loaded). Loaded by /assets/engage.js on the home page, /blog/ and every post.
    - /blog/: a "Latest" bento of the newest posts comes first, then "Most read", then picks and the full archive.
    - Home page: the "From the blog" section becomes a bento grid (big cover, tall card, wide card, the count of posts).
    - Web Stories (v18.1): a row of story cards on the blog page and the home page, and "Watch this as a Web Story" on a post
@@ -29,6 +29,8 @@
     'Growth playbook': '#e2f2e6', 'Design news': '#ffe7da', 'Global': '#e4eef2' };
   function tint(c) { return TINT[c] || '#efe9dd'; }
 
+  // v19: Web Stories open over the page in a phone-sized player with a close button (assets/story-viewer.js).
+  if (!$('script[src^="/assets/story-viewer.js"]')) { var sv = doc.createElement('script'); sv.src = '/assets/story-viewer.js?v=19'; sv.defer = true; doc.head.appendChild(sv); }
   if (!$('link[href^="/assets/blog-bento.css"]')) { var css = doc.createElement('link'); css.rel = 'stylesheet'; css.href = '/assets/blog-bento.css?v=18.1'; doc.head.appendChild(css); }
 
   var EXTRAS = {};
@@ -163,6 +165,14 @@
 
   /* ---------------------------------------------------------------- home page: "From the blog" as a bento */
   function homePage(posts) {
+    // v19: the home page's own section (built by scripts/build.py) already shows a headline and one curiosity line per post.
+    // Here it only gets a fresher Hook from blog/extras.json when there is one, and the Web Stories row under it.
+    var bo = $('section.bo');
+    if (bo) {
+      $$('.bo-c a[data-slug]', bo).forEach(function (a) { var x = EXTRAS[a.getAttribute('data-slug')], hk = $('.bo-hook', a); if (x && x.hook && hk) hk.textContent = x.hook; });
+      bindClicks(bo, 'home_orbit'); var g = $('.bo-grid', bo); if (g) addRail(g, 'home');
+      return;
+    }
     var h = $$('h2, h1, h3').filter(function (x) { return /from the blog/i.test(x.textContent); })[0];
     var root = h ? (h.closest('section') || h.parentNode) : ($('section.hb') || null);
     if (!root || posts.length < 5) return;
