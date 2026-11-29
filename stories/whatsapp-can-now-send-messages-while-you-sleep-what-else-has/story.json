@@ -1,0 +1,110 @@
+{
+ "v": 1,
+ "slug": "whatsapp-can-now-send-messages-while-you-sleep-what-else-has",
+ "title": "WhatsApp can now send messages while you sleep. What else has changed?",
+ "desc": "WhatsApp has announced scheduled messages, a long-requested feature that lets people write a text, photo or video now and choose when it should arrive in an…",
+ "kicker": "",
+ "category": "global",
+ "author": "anisha",
+ "date": "2026-11-29",
+ "modified": "2026-11-29",
+ "post": "whatsapp-scheduled-messages-feature-latest-updates",
+ "auto": true,
+ "pages": [
+  {
+   "id": "tx60ks",
+   "kind": "cover",
+   "heading": "",
+   "body": "",
+   "pos": "bottom",
+   "alt": "WhatsApp scheduled-message interface image supplied to TechCrunch by WhatsApp.",
+   "link": "",
+   "linkText": "",
+   "media": {
+    "type": "image",
+    "file": "p-tx60ks.webp",
+    "poster": "",
+    "fx": 0.37,
+    "fy": 0.5,
+    "muted": false,
+    "dur": 0
+   }
+  },
+  {
+   "id": "a508jt",
+   "kind": "page",
+   "heading": "",
+   "body": "WhatsApp announced scheduled messages on 25 November 2026. Users can choose a delivery time from 10 minutes to 14 days ahead [1].",
+   "pos": "bottom",
+   "alt": "WhatsApp scheduled-message interface image supplied to TechCrunch by WhatsApp.",
+   "link": "",
+   "linkText": "",
+   "media": {
+    "type": "image",
+    "file": "p-a508jt.webp",
+    "poster": "",
+    "fx": 0.5,
+    "fy": 0.5,
+    "muted": false,
+    "dur": 0
+   }
+  },
+  {
+   "id": "gkjw8r",
+   "kind": "page",
+   "heading": "",
+   "body": "WhatsApp says scheduled messages remain end-to-end encrypted and will send even if the sender’s phone is off or out of battery [1].",
+   "pos": "bottom",
+   "alt": "Meta's official image showing WhatsApp Events planning and invitation screens.",
+   "link": "",
+   "linkText": "",
+   "media": {
+    "type": "image",
+    "file": "p-gkjw8r.webp",
+    "poster": "",
+    "fx": 0.5,
+    "fy": 0.5,
+    "muted": false,
+    "dur": 0
+   }
+  },
+  {
+   "id": "njxqun",
+   "kind": "page",
+   "heading": "",
+   "body": "Recent updates include travel eSIM support, richer Events, guest calling, group-chat tools, passkeys and WhatsApp Web calling [3–9].",
+   "pos": "bottom",
+   "alt": "Meta's official WhatsApp group-chat interface showing an @all mention and a group poll.",
+   "link": "",
+   "linkText": "",
+   "media": {
+    "type": "image",
+    "file": "p-njxqun.webp",
+    "poster": "",
+    "fx": 0.5,
+    "fy": 0.5,
+    "muted": false,
+    "dur": 0
+   }
+  },
+  {
+   "id": "enhl40",
+   "kind": "page",
+   "heading": "How do I schedule a message on WhatsApp?",
+   "body": "Open an individual or group chat, write your message and press and hold the send button.",
+   "pos": "bottom",
+   "alt": "Meta's official image showing WhatsApp guest calling.",
+   "link": "",
+   "linkText": "",
+   "media": {
+    "type": "image",
+    "file": "p-enhl40.webp",
+    "poster": "",
+    "fx": 0.5,
+    "fy": 0.5,
+    "muted": false,
+    "dur": 0
+   }
+  }
+ ]
+}
