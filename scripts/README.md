@@ -43,6 +43,19 @@ If you upload by hand instead, run `python scripts/build.py` before each upload.
 - `python scripts/build.py --due` prints what is due right now, without building.
 - Content Blog Creator v10 writes all of these fields for you.
 
+## Changing a publish time (v19)
+
+"Change time" and "Publish now" under Coming up on labsnmx.com/dashboard/ ask Code-Blog.gs to start
+`.github/workflows/reschedule.yml`, which runs `scripts/reschedule.py` and commits the new date and time. If that time
+has already come, it starts "Publish scheduled posts" at once. The workflow file has to be on the main branch; without it
+the dashboard says GitHub can't find it.
+
+- It accepts every name a backend version may send (kind/type, item/id/slug, date/new_date, time/new_time, at), so a
+  newer or older Code-Blog.gs keeps working without changing the workflow.
+- If a publish run or an upload changes the branch while it runs, it starts again from the newest copy (up to 5 times).
+- By hand: Actions > Change a publish time > Run workflow, or
+  `KIND=post ITEM=<slug> NEW_DATE=2026-12-02 NEW_TIME=09:00 python scripts/reschedule.py` before an upload.
+
 ## Learn (Creator school) and Play (v5)
 
 `content/lessons.json` lists the lessons; each lesson's text lives in `content/learn/<slug>.html` (plain `<p>`, `<h2>`,
