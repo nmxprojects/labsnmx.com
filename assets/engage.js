@@ -267,7 +267,7 @@
   if (!window.NMX_NO_CURATE && !/\/amp\/?$/.test(path)) { var cj = doc.createElement('script'); cj.src = '/assets/curate.js?v=9'; cj.defer = true; doc.head.appendChild(cj); }
   // v18: the blog page (newest first, then most read), the home page blog bento, curiosity lines and post tags.
   if (!window.NMX_NO_BENTO && (path === '/' || path === '/index.html' || /^\/blog\/([a-z0-9-]+\/)?$/.test(path)) && !/^\/blog\/(category|author)\//.test(path)) {
-    var bj = doc.createElement('script'); bj.src = '/assets/blog-bento.js?v=18'; bj.defer = true; doc.head.appendChild(bj);
+    var bj = doc.createElement('script'); bj.src = '/assets/blog-bento.js?v=18.1'; bj.defer = true; doc.head.appendChild(bj);
   }
   if (doc.readyState === 'complete') setTimeout(function () { logEvent('pageview'); }, 600);
   else addEventListener('load', function () { setTimeout(function () { logEvent('pageview'); }, 600); });
@@ -313,7 +313,7 @@
   (function menuComplete() {
     var m = $('#mobileMenu') || $('.mobile-menu'), b = $('#navBurger') || $('.nav-burger'); if (!m) return;
     var box = $('.mobile-menu-links', m) || m, html = doc.documentElement;
-    var CANON = [['/', 'Home'], ['/blog/', 'Blog'], ['/news/', 'News'], ['/videos/', 'Videos'], ['/learn/', 'Learn'], ['/play/', 'Play'], ['/services/', 'Services'],
+    var CANON = [['/', 'Home'], ['/blog/', 'Blog'], ['/news/', 'News'], ['/videos/', 'Videos'], ['/stories/', 'Stories'], ['/learn/', 'Learn'], ['/play/', 'Play'], ['/services/', 'Services'],
       ['/clients/', 'Clients'], ['/#faq', 'FAQ'], ['/about/', 'About'], ['/contact/', 'Contact']];
     var key = function (a) { try { var u = new URL(a.getAttribute('href'), location.href); return u.hostname.replace(/^www\./, '') === location.hostname.replace(/^www\./, '') ? u.pathname.replace(/index\.html$/, '') + (u.hash === '#faq' ? '#faq' : '') : ''; } catch (e) { return ''; } };
     var have = {}; $$('a', box).forEach(function (a) { var k = key(a); if (k) have[k] = a; });

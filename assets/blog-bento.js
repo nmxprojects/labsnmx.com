@@ -1,6 +1,8 @@
 /* NMX Labs blog bento (v18, 28 Nov 2026). Loaded by /assets/engage.js on the home page, /blog/ and every post.
    - /blog/: a "Latest" bento of the newest posts comes first, then "Most read", then picks and the full archive.
    - Home page: the "From the blog" section becomes a bento grid (big cover, tall card, wide card, the count of posts).
+   - Web Stories (v18.1): a row of story cards on the blog page and the home page, and "Watch this as a Web Story" on a post
+     that has one. Reads /stories/stories.json (written by Content Stories Creator); nothing shows until the first story exists.
    - Every card has a curiosity line: the post's Hook from Content Blog Creator (blog/extras.json), else its summary's
      first sentence. Posts get their tags at the end, and /blog/?tag=… shows the posts with that tag.
    Reads /blog/posts.json (written by the site build) and /blog/extras.json (written by Content Blog Creator v11).
@@ -27,7 +29,7 @@
     'Growth playbook': '#e2f2e6', 'Design news': '#ffe7da', 'Global': '#e4eef2' };
   function tint(c) { return TINT[c] || '#efe9dd'; }
 
-  if (!$('link[href^="/assets/blog-bento.css"]')) { var css = doc.createElement('link'); css.rel = 'stylesheet'; css.href = '/assets/blog-bento.css?v=18'; doc.head.appendChild(css); }
+  if (!$('link[href^="/assets/blog-bento.css"]')) { var css = doc.createElement('link'); css.rel = 'stylesheet'; css.href = '/assets/blog-bento.css?v=18.1'; doc.head.appendChild(css); }
 
   var EXTRAS = {};
   // The curiosity line: the Hook written for the post, else the first sentence of its summary.
@@ -76,6 +78,27 @@
     root.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[data-bb]'); if (a) track('bento_click', where + '|' + a.getAttribute('data-bb')); });
   }
 
+  /* ---------------------------------------------------------------- Web Stories */
+  var STORIES = null;
+  function getStories() {
+    if (STORIES) return STORIES;
+    STORIES = getJSON('/stories/stories.json').then(function (j) { return ((j && j.stories) || []).filter(function (x) { return x && x.slug && x.title; }); }).catch(function () { return []; });
+    return STORIES;
+  }
+  function storyRail(list, where) {
+    var sec = doc.createElement('section'); sec.className = 'bb-stories'; sec.setAttribute('aria-labelledby', 'bbStoriesH-' + where);
+    sec.innerHTML = '<div class="bb-sh"><h2 id="bbStoriesH-' + where + '">Web Stories</h2><a href="/stories/">See all</a></div><ul class="bb-srow">' +
+      list.slice(0, 12).map(function (x) {
+        return '<li><a href="' + esc(x.url) + '" data-bb="story:' + esc(x.slug) + '"><img src="' + esc(x.poster) + '" alt="" width="640" height="853" loading="lazy" decoding="async">' +
+          '<span class="bb-sb">' + (x.video ? '<span class="bb-sv">Video</span>' : '') + '<span class="bb-st">' + esc(x.title) + '</span></span></a></li>';
+      }).join('') + '</ul>';
+    bindClicks(sec, where + '_stories');
+    return sec;
+  }
+  function addRail(after, where) {
+    getStories().then(function (list) { if (!list.length || !after || !after.parentNode || $('.bb-stories', after.parentNode)) return; after.parentNode.insertBefore(storyRail(list, where), after.nextSibling); });
+  }
+
   /* ---------------------------------------------------------------- /blog/: newest first */
   function blogPage(posts) {
     var main = $('main') || doc.body;
@@ -114,6 +137,7 @@
       if (window.MutationObserver) new MutationObserver(unhide).observe(archive, { subtree: true, attributes: true, attributeFilter: ['hidden'] });
     }
     bindClicks(sec, 'blog_latest'); reveal(sec);
+    addRail(sec, 'blog');
   }
   function addHook(li, slug) {
     if (!slug || $('.bt-hook', li)) return;
@@ -169,11 +193,24 @@
     if (firstHidden && firstHidden.parentNode) firstHidden.parentNode.insertBefore(wrap, firstHidden); else root.appendChild(wrap);
     root.classList.add('bb-home-root');
     bindClicks(wrap, 'home_bento'); reveal(wrap);
+    addRail(grid, 'home');
   }
 
   /* ---------------------------------------------------------------- posts: tags at the end */
+  function storyCard(slug) {
+    getStories().then(function (list) {
+      var x = list.filter(function (s) { return s.post === slug; })[0]; if (!x || $('.bb-watch')) return;
+      var a = doc.createElement('a'); a.className = 'bb-watch'; a.href = x.url; a.setAttribute('data-bb', 'story:' + x.slug);
+      a.innerHTML = '<img src="' + esc(x.poster_square || x.poster) + '" alt="" width="64" height="64" loading="lazy"><span><b>Watch this as a Web Story</b><small>' + esc(x.pages) + ' quick pages' + (x.video ? ', with video' : '') + '</small></span>';
+      var at = $('.takeaways') || $('.article-head .byline') || $('.article-head h1'); if (!at || !at.parentNode) return;
+      at.parentNode.insertBefore(a, at.nextSibling);
+      a.addEventListener('click', function () { track('story_from_post', x.slug); });
+    });
+  }
   function postPage() {
-    var slug = (/^\/blog\/([a-z0-9-]+)\/$/.exec(path) || [])[1]; if (!slug || $('.post-tags')) return;
+    var slug = (/^\/blog\/([a-z0-9-]+)\/$/.exec(path) || [])[1];
+    if (slug) storyCard(slug);
+    if (!slug || $('.post-tags')) return;
     var tags = tagsOf(slug); if (!tags.length) return;
     var nav = doc.createElement('nav'); nav.className = 'post-tags'; nav.setAttribute('aria-label', 'Tags');
     nav.innerHTML = '<h2 class="post-tags-h">Tags</h2><ul>' + tags.map(function (t) { return '<li><a href="/blog/?tag=' + encodeURIComponent(tagSlug(t)) + '" rel="tag">' + esc(t) + '</a></li>'; }).join('') + '</ul>';
