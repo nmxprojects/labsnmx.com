@@ -16,20 +16,4 @@
       <news:title>Google’s November 2026 core update: the calm person’s guide (it’s also Black Friday)</news:title>
     </news:news>
   </url>
-  <url>
-    <loc>https://labsnmx.com/blog/rebrand-for-ai-agents-docker-futurebrand/</loc>
-    <news:news>
-      <news:publication><news:name>NMX Labs</news:name><news:language>en</news:language></news:publication>
-      <news:publication_date>2026-11-26T09:00:00+05:30</news:publication_date>
-      <news:title>The “finished brand” is dead (allegedly): Docker, FutureBrand and rebranding for AI</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://labsnmx.com/blog/fmcg-brands-shifting-tv-to-digital-advertising-india/</loc>
-    <news:news>
-      <news:publication><news:name>NMX Labs</news:name><news:language>en</news:language></news:publication>
-      <news:publication_date>2026-11-26T09:00:00+05:30</news:publication_date>
-      <news:title>FMCG is walking away from TV. Should you care?</news:title>
-    </news:news>
-  </url>
 </urlset>
