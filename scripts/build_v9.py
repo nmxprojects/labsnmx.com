@@ -186,9 +186,17 @@ def watch_tile(p, cls):
     return ''
 
 # ------------------------------------------------------------------ tiles
+NEW_SLUGS = None        # v20: set by build.py (the newest post, plus any other post for 48 hours after it went live)
+NEW_UNTIL = {}          # v20: slug -> when its badge expires
+PUBLISHED_ISO = None    # v20: build.py's published_iso (the real publish time), for the Google News sitemap
+
 def badge(p, today):
     r = pop_rank(p['slug'])
     if r: return f'<span class="bt-badge bt-badge--pop">{"No. 1 this month" if r == 1 and POPULAR["source"] == "counts" else "Most read"}</span>'
+    if NEW_SLUGS is not None:                                          # v20: the same rule as the homepage
+        if p['slug'] not in NEW_SLUGS: return ''
+        until = NEW_UNTIL.get(p['slug'])
+        return '<span class="bt-badge bt-badge--new"' + (f' data-new-until="{until}"' if until else '') + '>New</span>'
     if today and (dt.date.fromisoformat(today) - dt.date.fromisoformat(p['date'])).days <= 2: return '<span class="bt-badge bt-badge--new">New</span>'
     return ''
 
@@ -351,8 +359,9 @@ def sitemaps(published, today):
     news = []
     for p in published:
         if p['date'] < cut: continue
+        when = PUBLISHED_ISO(p) if PUBLISHED_ISO else p['date']                # v20: the real publish time, not 09:00
         news.append(f'  <url>\n    <loc>{SITE}/blog/{p["slug"]}/</loc>\n    <news:news>\n      <news:publication><news:name>NMX Labs</news:name><news:language>en</news:language></news:publication>\n'
-                    f'      <news:publication_date>{p["date"]}T09:00:00+05:30</news:publication_date>\n      <news:title>{esc(p["title"])}</news:title>\n    </news:news>\n  </url>')
+                    f'      <news:publication_date>{when}</news:publication_date>\n      <news:title>{esc(p["title"])}</news:title>\n    </news:news>\n  </url>')
     files['sitemap-news.xml'] = head + ' xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">\n' + '\n'.join(news) + ('\n' if news else '') + '</urlset>\n'
     # Videos page: one <video:video> per YouTube video.
     vids = []

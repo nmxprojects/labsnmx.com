@@ -23,6 +23,13 @@
   'use strict';
   if (window.NMX_ENGAGE_LOADED) return; window.NMX_ENGAGE_LOADED = true;
 
+  // v20 (29 Nov 2026): a "New" badge carries data-new-until (48 hours after its post went live). The site is rebuilt only
+  // when something is published, so the page removes a badge whose time is up. The newest post's badge has no end time.
+  (function dropOldBadges() {
+    var go = function () { var n = Date.now(); Array.prototype.forEach.call(document.querySelectorAll('[data-new-until]'), function (b) { var t = Date.parse(b.getAttribute('data-new-until')); if (t && n > t) b.remove(); }); };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+  })();
+
   var CFG = window.NMX_CFG || {};
   var doc = document, path = location.pathname;
   var READY = typeof window.NMX_backendReady === 'function' && window.NMX_backendReady();
@@ -267,7 +274,7 @@
   if (!window.NMX_NO_CURATE && !/\/amp\/?$/.test(path)) { var cj = doc.createElement('script'); cj.src = '/assets/curate.js?v=9'; cj.defer = true; doc.head.appendChild(cj); }
   // v18: the blog page (newest first, then most read), the home page blog bento, curiosity lines and post tags.
   if (!window.NMX_NO_BENTO && (path === '/' || path === '/index.html' || /^\/blog\/([a-z0-9-]+\/)?$/.test(path)) && !/^\/blog\/(category|author)\//.test(path)) {
-    var bj = doc.createElement('script'); bj.src = '/assets/blog-bento.js?v=19'; bj.defer = true; doc.head.appendChild(bj);
+    var bj = doc.createElement('script'); bj.src = '/assets/blog-bento.js?v=20'; bj.defer = true; doc.head.appendChild(bj);
   }
   if (doc.readyState === 'complete') setTimeout(function () { logEvent('pageview'); }, 600);
   else addEventListener('load', function () { setTimeout(function () { logEvent('pageview'); }, 600); });

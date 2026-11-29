@@ -49,6 +49,12 @@ v15: a post can carry "time" (India time, HH:MM, from Content Blog Creator's Sch
 first run after its date and time; without a time it goes live at 00:00 on its date, as before. The workflow runs every
 30 minutes and first asks `python scripts/build.py --due` whether anything is due (or it's the nightly run), so most runs
 stop after a few seconds and nothing is committed. News stories can carry a time too (scripts/build_news.py).
+v20: the "New" badge follows one rule everywhere (homepage cards, blog tiles, the blog bento): the newest live post
+always has it, every other post has it for 48 hours after it went live (live_at), and the page removes an expired badge
+itself between builds. Post pages carry the real publish time (datePublished, article:published_time and the byline
+<time> use live_at in India time, or the post's own time) instead of a bare date, the Google News sitemap uses that time
+instead of 09:00, and a post can set "article_type" (NewsArticle, BlogPosting or Article) in content/posts.json: Content
+Blog Creator v21 writes it, and timely stories are marked NewsArticle for Google News and Top stories.
 No third-party packages needed.
 """
 import math, argparse, collections, datetime as dt, html, json, os, re, shutil, sys
@@ -97,6 +103,56 @@ def is_due(p, today, now_hm=None):
     """v15: dated before today, or today and its time (if any) has come."""
     now_hm = now_hm or NOW_HM
     return p['date'] < today or (p['date'] == today and (p.get('time') or '00:00') <= now_hm)
+# ------------------------------------------------------------------ v20: publish times and the "New" badge
+NEW_HOURS = 48                      # a post other than the newest keeps "New" for this long after it went live
+NEW_SLUGS = set()                   # slugs that show "New" in this build (filled in main())
+NEW_UNTIL = {}                      # slug -> ISO time its badge expires (none for the newest post: it keeps it)
+ARTICLE_TYPES = ('NewsArticle', 'BlogPosting', 'Article')
+
+def went_live(p):
+    """When readers could first see the post: live_at (stamped by the build), else its date and time in India."""
+    la = str(p.get('live_at') or '')
+    if la:
+        try: return dt.datetime.fromisoformat(la.replace('Z', '+00:00'))
+        except ValueError: pass
+    hm = str(p.get('time') or '') if TIME_RE.match(str(p.get('time') or '')) else '00:00'
+    return dt.datetime.fromisoformat(f"{p['date']}T{hm}:00+05:30")
+
+def published_iso(p):
+    """datePublished for the page: the moment it went live (India time) when that was on its date, else its own time,
+    else the date alone. A back-dated post keeps the date it carries, so the page never contradicts its byline."""
+    la = str(p.get('live_at') or '')
+    if la:
+        try:
+            d = dt.datetime.fromisoformat(la.replace('Z', '+00:00')).astimezone(IST)
+            if d.date().isoformat() == p['date']: return d.isoformat(timespec='seconds')
+        except ValueError: pass
+    if TIME_RE.match(str(p.get('time') or '')): return f"{p['date']}T{p['time']}:00+05:30"
+    return p['date']
+
+def modified_iso(p):
+    m = p.get('modified') or p['date']
+    return published_iso(p) if m <= p['date'] else m
+
+def new_badges(published, now):
+    """v20: the newest live post always; every other post for NEW_HOURS after it went live."""
+    NEW_SLUGS.clear(); NEW_UNTIL.clear()
+    for i, p in enumerate(published):
+        end = went_live(p) + dt.timedelta(hours=NEW_HOURS)
+        if i == 0: NEW_SLUGS.add(p['slug'])
+        elif now < end:
+            NEW_SLUGS.add(p['slug']); NEW_UNTIL[p['slug']] = end.astimezone(IST).isoformat(timespec='seconds')
+
+def new_badge(p, cls):
+    """The badge markup (empty when the post isn't new). data-new-until lets the page drop it on time between builds."""
+    if p['slug'] not in NEW_SLUGS: return ''
+    until = NEW_UNTIL.get(p['slug'])
+    return f'<span class="{cls}"' + (f' data-new-until="{until}"' if until else '') + '>New</span>'
+
+# Removes a badge whose time is up (the site is rebuilt every 30 minutes only when something is due).
+NEW_EXPIRY_JS = ('<script>(function(){var n=Date.now();Array.prototype.forEach.call(document.querySelectorAll("[data-new-until]"),'
+                 'function(b){var t=Date.parse(b.getAttribute("data-new-until"));if(t&&n>t)b.remove();});})();</script>')
+
 MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
 
 # slug -> (label, description). Order = order of the category chips.
@@ -333,12 +389,15 @@ def rail_for(p, published):
 def build_post(p, published):
     path = f'blog/{p["slug"]}/index.html'
     s = rd(path)
-    s = re.sub(r'("datePublished":\s*")[^"]+', lambda m: m.group(1) + p['date'], s)
-    s = re.sub(r'("dateModified":\s*")[^"]+', lambda m: m.group(1) + p['modified'], s)
-    s = re.sub(r'(<meta property="article:published_time" content=")[^"]+', lambda m: m.group(1) + p['date'], s)
-    s = re.sub(r'(<meta property="article:modified_time" content=")[^"]+', lambda m: m.group(1) + p['modified'], s)
+    pub, mod = published_iso(p), modified_iso(p)                      # v20: the real publish time, India time
+    s = re.sub(r'("datePublished":\s*")[^"]+', lambda m: m.group(1) + pub, s)
+    s = re.sub(r'("dateModified":\s*")[^"]+', lambda m: m.group(1) + mod, s)
+    s = re.sub(r'(<meta property="article:published_time" content=")[^"]+', lambda m: m.group(1) + pub, s)
+    s = re.sub(r'(<meta property="article:modified_time" content=")[^"]+', lambda m: m.group(1) + mod, s)
     s = re.sub(r'(<div class="byline">.*?)<time datetime="[^"]+">[^<]+</time>',
-               lambda m: m.group(1) + f'<time datetime="{p["date"]}">{human(p["date"])}</time>', s, count=1, flags=re.S)
+               lambda m: m.group(1) + f'<time datetime="{pub}">{human(p["date"])}</time>', s, count=1, flags=re.S)
+    if p.get('article_type') in ARTICLE_TYPES:                       # v20: NewsArticle for timely stories
+        s = re.sub(r'("@type":\s*")(?:BlogPosting|NewsArticle|Article)("\s*,\s*"headline")', lambda m: m.group(1) + p['article_type'] + m.group(2), s, count=1)
     s = replace_list(s, ''.join(tile(q) for q in rail_for(p, published)), r'<ul class="rail-track">')
     if V9_OK:
         try: s = build_v9.related(s, p, published)                     # v9: related reading as bento cards
@@ -349,8 +408,8 @@ def build_post(p, published):
     amp = f'blog/{p["slug"]}/amp/index.html'
     if os.path.exists(os.path.join(ROOT, amp)):
         a = rd(amp)
-        a = re.sub(r'("datePublished":\s*")[^"]+', lambda m: m.group(1) + p['date'], a)
-        a = re.sub(r'("dateModified":\s*")[^"]+', lambda m: m.group(1) + p['modified'], a)
+        a = re.sub(r'("datePublished":\s*")[^"]+', lambda m: m.group(1) + pub, a)
+        a = re.sub(r'("dateModified":\s*")[^"]+', lambda m: m.group(1) + mod, a)
         a = re.sub(r'(<div class="byline">.*?</span><span>)\d{1,2} \w+ 20\d\d(</span>)', lambda m: m.group(1) + human(p['date']) + m.group(2), a, count=1, flags=re.S)
         wr(amp, a)
 
@@ -404,11 +463,10 @@ def hook_for(p, ex=None):
 def home_orbit(published, today):
     ex = _extras()
     grid, orbit = published[:5], published[5:5 + len(BO_SPOTS)]
-    def is_new(p): return (dt.date.fromisoformat(today) - dt.date.fromisoformat(p['date'])).days <= 3
     def card(p, lead=False):
         img = (f'<span class="bo-img"><img src="/assets/blog/{p["image"]}.webp" alt="" width="1200" height="675" loading="lazy" decoding="async"></span>' if lead else
                f'<span class="bo-thumb"><img src="/assets/blog/{p["image"]}-640.webp" alt="" width="640" height="360" loading="lazy" decoding="async"></span>')
-        new = '<span class="bo-new">New</span>' if is_new(p) else ''
+        new = new_badge(p, 'bo-new')                                   # v20: newest always, others for 48 hours
         return (f'      <li class="bo-c{" bo-c--lead" if lead else ""}" style="--tint:{BO_TINT.get(p["category"], "#efe9dd")}"><a href="/blog/{p["slug"]}/" data-slug="{p["slug"]}">{img}'
                 f'<span class="bo-body"><span class="bo-top"><span>{esc(p["category_label"])}</span>{new}</span>'
                 f'<span class="bo-t">{esc(p["title"])}</span><span class="bo-hook">{esc(hook_for(p, ex))}</span>'
@@ -429,7 +487,7 @@ def home_orbit(published, today):
             f'      <div class="bo-ctas"><a class="bo-btn" href="/blog/">Read all {len(published)} posts</a><a class="bo-link" href="/stories/">Watch the Web Stories</a></div>\n'
             f'    </div>\n  </div>\n  <h3 class="bo-h3">Start with these</h3>\n  <ul class="bo-grid">\n'
             + card(grid[0], True) + ''.join(card(p) for p in grid[1:]) +
-            '  </ul>\n<script>(function(){var r=document.querySelector(".bo-hero");if(!r||!window.IntersectionObserver||matchMedia("(prefers-reduced-motion: reduce)").matches)return;'
+            '  </ul>\n' + NEW_EXPIRY_JS + '\n<script>(function(){var r=document.querySelector(".bo-hero");if(!r||!window.IntersectionObserver||matchMedia("(prefers-reduced-motion: reduce)").matches)return;'
             'r.classList.add("bo-anim");var io=new IntersectionObserver(function(e){if(e[0].isIntersecting){r.classList.add("bo-in");io.disconnect();}},{rootMargin:"0px 0px -15% 0px"});io.observe(r);})();</script>\n</section>\n')
 
 def build_home(published, today, news_home=''):
@@ -800,6 +858,9 @@ def main():
     if build_v11:                                                      # v11: live_at, and newest upload first on the same date
         try: NEW_LIVE[:] = build_v11.stamp_live(posts, published, MANIFEST, today); build_v11.sort_published(published, order)
         except Exception as e: print('v11 live_at skipped: ' + str(e))
+    now_dt = dt.datetime.fromisoformat(f'{today}T23:59:00+05:30') if a.today else now
+    new_badges(published, now_dt)                                      # v20: one "New" rule for every page
+    if build_v9: build_v9.NEW_SLUGS, build_v9.NEW_UNTIL, build_v9.PUBLISHED_ISO = NEW_SLUGS, NEW_UNTIL, published_iso
     live_cats = {p['category'] for p in published}
     global V9_OK
     if build_v9:                                                       # v9: regions, reader counts, YouTube matches

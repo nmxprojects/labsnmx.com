@@ -69,3 +69,20 @@ like blog images. A lesson dated in the future stays hidden until its date; max 
 - `python scripts/build_learn.py` rebuilds /learn/, every lesson page, /play/ and `assets/quiz-bank.js`.
 - `python scripts/build.py` now runs that too, adds Learn and Play to the sitemaps, and adds the Learn / Play links to
   every page's menu and footer. The nightly GitHub Action does all of this; changing the lesson files also triggers it.
+
+## The "New" badge, real publish times, NewsArticle and social posts (v20)
+
+- **New badge.** One rule everywhere (homepage "Start with these", the blog tiles, category and author pages, the blog
+  bento): the newest live post always shows "New"; every other post shows it for 48 hours after it went live (`live_at`).
+  Each badge other than the newest carries `data-new-until`, and `assets/engage.js` removes it when the time is up, so it
+  disappears on time even when nothing has been published since. Before v20 the rules were 3 days, 2 days and 4 days.
+- **Publish times.** `datePublished`, `article:published_time` and the byline's `<time datetime>` now carry the time the post
+  went live, in India time (`2026-11-29T13:02:58+05:30`), from `live_at`, else the post's `time`. A back-dated post keeps its
+  own date. `sitemap-news.xml` uses the same time (it said 09:00 for every post before).
+- **article_type.** A post in `content/posts.json` can carry `"article_type": "NewsArticle"` (or `BlogPosting`, `Article`).
+  The build sets it in the page's structured data. Content Blog Creator v21 writes it: timely stories are NewsArticle,
+  evergreen guides stay BlogPosting. Addresses stay under /blog/ (moving them would reset what they've earned in Google).
+- **Social posts.** Posts made with Content Blog Creator v21 can show Instagram, X, LinkedIn and YouTube posts
+  (`<figure class="sx">`) and a "Who's in this story" box with the person's profiles (also given to Google as `about`).
+  `assets/social-embeds.js` loads Instagram's and X's own embed scripts when a post scrolls near; styles are in site.css.
+- **Your font.** "From where we sit", "The angle nobody's covering" and the NMX take on /news/ are set in Liliana.

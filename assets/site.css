@@ -908,3 +908,47 @@ img{max-width:100%;display:block}
 .prose .angle .angle-h{margin-top:.55em;color:#111110}
 .angle p{font-size:17.5px}
 @media (max-width:640px){.angle{padding:22px 20px 24px}}
+
+/* v20 (29 Nov 2026): your own typeface, Liliana, in the opinion sections: "From where we sit", "The angle nobody's
+   covering" and the NMX take on /news/. Liliana has no italic, so these are set upright. Characters the demo font file
+   leaves out (4, !, quotes, &, %) fall back to Inter, as everywhere else on the site. */
+.pov-v{font-family:var(--font-display);font-style:normal;font-size:20px;line-height:1.45;letter-spacing:-.005em}
+.pov-cell:nth-child(1) .pov-v{font-size:clamp(22px,2.3vw,27px);line-height:1.38}
+.angle p:not(.angle-label){font-family:var(--font-display);font-size:19px;line-height:1.5}
+.nw-take{font-family:var(--font-display);font-size:16.5px;line-height:1.5}
+.nw-take strong{font-family:var(--font-body)}
+/* v20 (29 Nov 2026): social posts in articles (Instagram, X, LinkedIn, YouTube) and "Who's in this story".
+   Written by Content Blog Creator v21. The card inside each post is a plain link, so the post reads fine (and Google and
+   AI search can follow it) before, or without, the platform's own embed. /assets/social-embeds.js swaps in the live post. */
+:root{--sx-v:20}
+.prose .sx{margin:2.2em auto;max-width:560px}
+.sx-embed{display:flex;justify-content:center;align-items:flex-start}
+.sx-embed>*{width:100%;max-width:540px}
+.sx .instagram-media,.sx .twitter-tweet,.sx iframe.instagram-media{margin:0 auto!important;min-width:0!important}
+.prose .sx blockquote.sx-fallback{border:1px solid var(--line);border-left:1px solid var(--line);border-radius:18px;padding:0;margin:0;font-size:16px;color:var(--ink);background:var(--surface,#fff);overflow:hidden}
+.sx-fallback a{display:grid;grid-template-columns:48px minmax(0,1fr);column-gap:14px;row-gap:2px;align-items:center;padding:18px 20px;text-decoration:none;color:inherit}
+.sx-fallback a:hover .sx-l2{text-decoration:underline}
+.sx-ic{grid-row:span 2;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;color:#fff;background:#111110}
+.sx-ic svg{width:24px;height:24px;fill:currentColor}
+.sx--instagram .sx-ic{background:linear-gradient(45deg,#f9a03f,#e1306c 50%,#833ab4)}
+.sx--x .sx-ic{background:#111110}
+.sx--linkedin .sx-ic{background:#0a66c2}
+.sx--youtube .sx-ic{background:#ff0033}
+.sx-l1{font-weight:700;line-height:1.3}
+.sx-l2{font-size:14px;color:var(--muted)}
+.sx-li{display:block;width:100%;max-width:540px;margin:0 auto;border:1px solid var(--line);border-radius:14px;background:#fff}
+.sx .video-frame{width:100%}
+.sx .video-frame--short{aspect-ratio:9/16;max-width:360px;margin:0 auto}
+.prose .sx figcaption{margin-top:10px;font-size:14px;line-height:1.5;color:var(--muted);text-align:center}
+.sx-cap{color:var(--ink)}
+.sx-src{white-space:nowrap}
+.sx-on .sx-fallback{display:none}
+.prose .sx-people{margin:2.4em 0 0;border-radius:22px;padding:20px 22px;background:var(--cream);color:var(--ink)}
+.sx-people-h{margin:0 0 10px;font-size:13px;font-weight:700;letter-spacing:.02em;opacity:.72}
+.sx-person+.sx-person{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.prose .sx-pn{margin:0;font-family:var(--font-display);font-size:24px;line-height:1.1}
+.prose .sx-pd{margin:4px 0 0;font-size:15px;line-height:1.5}
+.prose .sx-pl{margin:10px 0 0;display:flex;flex-wrap:wrap;gap:8px}
+.sx-pl a{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:6px 12px;background:var(--surface,#fff);color:var(--ink)}
+.sx-pl a:hover{border-color:var(--ink)}
+.sx-pl svg{width:15px;height:15px;fill:currentColor}

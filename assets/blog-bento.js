@@ -1,4 +1,5 @@
-/* NMX Labs blog bento (v18, 28 Nov 2026; v19, 29 Nov: home page section left as built, story viewer loaded). Loaded by /assets/engage.js on the home page, /blog/ and every post.
+/* NMX Labs blog bento (v18, 28 Nov 2026; v19, 29 Nov: home page section left as built, story viewer loaded;
+   v20, 29 Nov: "New" only on the newest post, and on any other post for 48 hours after it went live). Loaded by /assets/engage.js on the home page, /blog/ and every post.
    - /blog/: a "Latest" bento of the newest posts comes first, then "Most read", then picks and the full archive.
    - Home page: the "From the blog" section becomes a bento grid (big cover, tall card, wide card, the count of posts).
    - Web Stories (v18.1): a row of story cards on the blog page and the home page, and "Watch this as a Web Story" on a post
@@ -68,7 +69,7 @@
   // A post card. kind: lead (cover with the title over it), tall, wide, pic (picture only), text (no picture), card.
   function card(p, kind, i) {
     var href = p.url ? p.url.replace(/^https?:\/\/(www\.)?labsnmx\.com/, '') : '/blog/' + p.slug + '/';
-    var cat = p.category || p.category_label || '', h = hookOf(p), isNew = Date.now() - Date.parse((p.live_at || p.date + 'T09:00:00+05:30')) < 4 * 864e5;
+    var cat = p.category || p.category_label || '', h = hookOf(p), isNew = isNewPost(p);
     var badge = isNew ? '<span class="bb-badge">New</span>' : p.popular || p.most_read ? '<span class="bb-badge bb-badge--pop">Most read</span>' : '';
     var body = '<span class="bb-body"><span class="bb-top"><span class="bb-cat">' + esc(cat) + '</span>' + badge + '</span>' +
       '<span class="bb-title">' + esc(p.title) + '</span>' + (h ? '<span class="bb-hook">' + esc(h) + '</span>' : '') +
@@ -76,6 +77,10 @@
     var pic = kind === 'text' ? '' : picture(p, kind === 'lead' || kind === 'tall', 'bb-img');
     return '<li class="bb-t bb-t--' + kind + '" style="--tint:' + tint(cat) + ';--i:' + (i || 0) + '"><a href="' + esc(href) + '" data-bb="' + esc(p.slug) + '">' + pic + body + '</a></li>';
   }
+  // v20: the newest post always shows "New"; every other post for 48 hours after it went live (the same rule as the build).
+  var LATEST = '';
+  function wentLive(p) { var t = Date.parse(p.live_at || ''); if (t) return t; var hm = /^\d{2}:\d{2}$/.test(p.time || '') ? p.time : '00:00'; return Date.parse(p.date + 'T' + hm + ':00+05:30') || 0; }
+  function isNewPost(p) { return !!p && (p.slug === LATEST || Date.now() - wentLive(p) < 48 * 36e5); }
   function bindClicks(root, where) {
     root.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[data-bb]'); if (a) track('bento_click', where + '|' + a.getAttribute('data-bb')); });
   }
@@ -234,6 +239,7 @@
       EXTRAS = (r[1] && r[1].posts) || {};
       var posts = ((r[0] && r[0].posts) || []).filter(function (p) { return p && p.slug && p.title; });
       posts.sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : (Date.parse(b.live_at || 0) || 0) - (Date.parse(a.live_at || 0) || 0); });
+      LATEST = posts.length ? posts[0].slug : '';                       // v20: newest date first, as the site build orders them
       var go = function () { try { if (BLOG) blogPage(posts); else homePage(posts); } catch (e) { console.warn('[NMX] bento:', e); } };
       if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', go); else go();
     });
