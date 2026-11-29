@@ -1,0 +1,116 @@
+# Changes when a scheduled blog post or news story goes live. v19 (29 Nov 2026).
+#
+# Started by "Change time" and "Publish now" under Coming up on labsnmx.com/dashboard/ (Code-Blog.gs starts it through
+# the GitHub API), or by hand: Actions > Change a publish time > Run workflow.
+#
+# What it does
+#  1. scripts/reschedule.py sets the new date and time (India) in content/posts.json or content/news.json, and the
+#     dates on the post's waiting page.
+#  2. Commits and pushes. If the branch moved on in the meantime (a publish run, an upload), it starts again from the
+#     newest copy, up to 5 times, so it never overwrites anything.
+#  3. If the new time has already come (Publish now, or a time earlier today), it starts "Publish scheduled posts"
+#     straight away. Otherwise the 5-minute check in Code-Blog.gs and the 30-minute safety net publish it on time.
+#
+# Built to keep working when the dashboard or Code-Blog.gs changes: it accepts every name a backend version may use for
+# the same request (kind/type, item/id/slug, date/new_date, time/new_time, or at). Leave the extra boxes empty by hand.
+# Needs: Settings > Actions > General > Workflow permissions > "Read and write permissions" (already on for publishing).
+name: Change a publish time
+
+on:
+  workflow_dispatch:
+    inputs:
+      kind:
+        description: 'post (blog post) or news (news story). Empty = work it out'
+        required: false
+      item:
+        description: 'The post slug (from its web address) or the news story id'
+        required: false
+      date:
+        description: 'New date, YYYY-MM-DD (India time)'
+        required: false
+      time:
+        description: 'New time, HH:MM, 24-hour (India time)'
+        required: false
+      type:
+        description: 'Same as kind (for older backends; leave empty)'
+        required: false
+      id:
+        description: 'Same as item (for older backends; leave empty)'
+        required: false
+      slug:
+        description: 'Same as item (for older backends; leave empty)'
+        required: false
+      new_date:
+        description: 'Same as date (for older backends; leave empty)'
+        required: false
+      new_time:
+        description: 'Same as time (for older backends; leave empty)'
+        required: false
+      at:
+        description: 'Date and time together, YYYY-MM-DDTHH:MM (for older backends; leave empty)'
+        required: false
+
+permissions:
+  contents: write
+  actions: write                   # to start "Publish scheduled posts" when the new time has already come
+
+concurrency:                       # one change at a time per item; the newest request for an item wins
+  group: reschedule-${{ inputs.item || inputs.id || inputs.slug || github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  move:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Set the new time
+        id: move
+        env:
+          KIND: ${{ inputs.kind || inputs.type }}
+          ITEM: ${{ inputs.item || inputs.id || inputs.slug }}
+          NEW_DATE: ${{ inputs.date || inputs.new_date }}
+          NEW_TIME: ${{ inputs.time || inputs.new_time }}
+          NEW_AT: ${{ inputs.at }}
+        run: |
+          git config user.name "nmx-publisher"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3 4 5; do
+            git fetch -q origin "$GITHUB_REF_NAME"
+            git reset -q --hard "origin/$GITHUB_REF_NAME"
+            : > "$RUNNER_TEMP/move.out"
+            GITHUB_OUTPUT="$RUNNER_TEMP/move.out" python scripts/reschedule.py
+            if [ -z "$(git status --porcelain)" ]; then
+              echo "Nothing to commit: it was already set for that time."
+              break
+            fi
+            git add -A content _scheduled
+            git commit -q -m "Change publish time: $(sed -n 's/^item=//p' "$RUNNER_TEMP/move.out") ($(TZ=Asia/Kolkata date '+%F %H:%M') IST)"
+            if git push -q origin "HEAD:$GITHUB_REF_NAME"; then
+              echo "Saved to $GITHUB_REF_NAME."
+              break
+            fi
+            if [ "$attempt" = 5 ]; then
+              echo "::error::Couldn't save: the branch kept changing while this ran. Try Change time again in a minute."
+              exit 1
+            fi
+            echo "The branch moved on while this ran. Starting again from the newest copy ($attempt of 5)."
+            sleep $((attempt * 4))
+          done
+          cat "$RUNNER_TEMP/move.out" >> "$GITHUB_OUTPUT"
+
+      - name: Publish now (the new time has already come)
+        if: steps.move.outputs.due == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MOVED: ${{ steps.move.outputs.item }}
+        run: |
+          gh workflow run publish-scheduled.yml --ref "$GITHUB_REF_NAME"
+          echo "Started \"Publish scheduled posts\": $MOVED goes live within about 2 minutes."
