@@ -1,27 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
   <url>
+    <loc>https://labsnmx.com/blog/instagram-for-tv-india-reels-living-room-brands/</loc>
+    <news:news>
+      <news:publication><news:name>NMX Labs</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-11-30T11:31:56+05:30</news:publication_date>
+      <news:title>Instagram is moving Reels into Indian living rooms. But is your brand ready for the sofa?</news:title>
+    </news:news>
+  </url>
+  <url>
     <loc>https://labsnmx.com/blog/desi-batman-viral-sujal-jaiswar-ai-content/</loc>
     <news:news>
       <news:publication><news:name>NMX Labs</news:name><news:language>en</news:language></news:publication>
       <news:publication_date>2026-11-29T13:02:58+05:30</news:publication_date>
       <news:title>Desi Batman: How an Indian Creator Turned a Buffalo Ride into a 100-Million-View Moment</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://labsnmx.com/blog/whatsapp-scheduled-messages-feature-latest-updates/</loc>
-    <news:news>
-      <news:publication><news:name>NMX Labs</news:name><news:language>en</news:language></news:publication>
-      <news:publication_date>2026-11-27T18:37:54+05:30</news:publication_date>
-      <news:title>WhatsApp can now send messages while you sleep. What else has changed?</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://labsnmx.com/blog/google-november-2026-core-update-calm-guide/</loc>
-    <news:news>
-      <news:publication><news:name>NMX Labs</news:name><news:language>en</news:language></news:publication>
-      <news:publication_date>2026-11-27T07:23:13+05:30</news:publication_date>
-      <news:title>Google’s November 2026 core update: the calm person’s guide (it’s also Black Friday)</news:title>
     </news:news>
   </url>
 </urlset>
