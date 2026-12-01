@@ -36,4 +36,3 @@ Disallow: /email-previews/
 
 Sitemap: https://labsnmx.com/sitemap.xml
 Sitemap: https://labsnmx.com/sitemap_index.xml
-Sitemap: https://labsnmx.com/stories/sitemap.xml
