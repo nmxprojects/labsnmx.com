@@ -2,6 +2,19 @@
  "updated": "2026-12-02",
  "news": [
   {
+   "id": "google-starts-showing-clicks-from-ai-overviews-and-ai-mode-i",
+   "date": "2026-12-02",
+   "topic": "AI",
+   "region": "Global",
+   "title": "Google starts showing clicks from AI Overviews and AI Mode in Search Console",
+   "summary": "On 1 December Google began showing clicks and click-through rate from AI Overviews and AI Mode in Search Console, next to impressions. Query groups and AI impression share follow over the coming weeks, with a dashboard that combines web, social and video. Google says half of sites with daily AI impressions see a higher CTR from those features than from Search overall.",
+   "take": "We would treat the first month of this data as a baseline, not a verdict. Google’s own CTR claim is unaudited, and query groups hide individual queries. Brands should export the numbers now and compare AI clicks with organic clicks page by page.",
+   "source": "Google Search Central Blog",
+   "url": "https://developers.google.com/search/blog/2026/12/search-generative-ai-insights",
+   "link": "https://labsnmx.com/news/#google-starts-showing-clicks-from-ai-overviews-and-ai-mode-i",
+   "added_at": "2026-12-02T11:55:01Z"
+  },
+  {
    "id": "google-s-help-page-now-lists-india-for-ai-mode-checkout",
    "date": "2026-12-02",
    "topic": "Marketing",
