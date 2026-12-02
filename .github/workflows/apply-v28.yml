@@ -499,6 +499,29 @@ jobs:
             git pull --rebase --autostash origin "${GITHUB_REF_NAME}" || true
             sleep 4
           done
+          # Direct push to the default branch was refused. A ruleset or a protected branch
+          # normally still allows a side branch, so try that: the work survives and can be
+          # merged through the web UI, which runs as you rather than as the workflow.
+          BR="nmx-v28-$(date +%Y%m%d-%H%M%S)"
+          echo "Direct push refused. Trying a side branch: $BR"
+          if git push origin "HEAD:refs/heads/${BR}" 2>/tmp/branch.err; then
+            {
+              echo ""
+              echo "### Pushed to a branch instead"
+              echo "Writing straight to \`${GITHUB_REF_NAME}\` was refused, so the whole update is on"
+              echo "a new branch called \`${BR}\`. Nothing is lost - open the pull request and merge it:"
+              echo ""
+              echo "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/compare/${GITHUB_REF_NAME}...${BR}?expand=1"
+              echo ""
+              echo "Merging from the web runs as you, not as the workflow, so the block does not apply."
+              echo ""
+              echo "For the record, git refused the direct push with:"
+              echo '```'
+              cat /tmp/push.err
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           {
             echo ""
             echo "### Could not push"
@@ -506,7 +529,11 @@ jobs:
             echo '```'
             cat /tmp/push.err
             echo '```'
-            echo "The patch itself is fine. This is only about write access to ${GITHUB_REF_NAME}."
+            echo "A side branch was refused too:"
+            echo '```'
+            cat /tmp/branch.err
+            echo '```'
+            echo "The patch itself is fine. This is only about write access to the repository."
           } >> "$GITHUB_STEP_SUMMARY"
           echo "::error::Could not push - the summary now shows what git actually said."
           exit 1
