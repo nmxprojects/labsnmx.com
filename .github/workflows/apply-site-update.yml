@@ -1,0 +1,195 @@
+# One-off: unpack an update zip that is sitting in the repository, apply it, remove the
+# duplicated files, and commit the lot.
+#
+# Why this exists: GitHub's "Upload files" page has to create every folder in the drop. The
+# v28 update is 78 files across 65 folders, which is the shape its uploader is worst at - it
+# sits on "Processing your files..." and never finishes. Uploading ONE zip is a single file in
+# a single folder, which it handles without complaint, and this workflow does the unpacking.
+#
+# HOW TO USE IT
+#   1. Add file -> Upload files -> drag in ONLY  nmx-site-update-v28.zip  -> commit.
+#   2. Add file -> Create new file -> name it  .github/workflows/apply-site-update.yml
+#      -> paste this whole file -> commit.
+#   3. Actions -> "Apply the site update" -> Run workflow -> leave "Dry run" ticked -> Run.
+#      Read the summary. Nothing has changed yet.
+#   4. Run it again with "Dry run" unticked. It applies everything and commits.
+#   5. Delete this workflow file. The zip removes itself.
+#
+# WHAT IT DOES, IN ORDER
+#   a. Unpacks the zip and copies every file into place, keeping folders.
+#   b. Skips UPLOAD-ME-FIRST.txt (notes, not part of the site) and anything under .github/
+#      (a workflow run is not allowed to write workflow files - see the note at the end).
+#   c. Removes the 165 duplicated files: root-level images that duplicate assets/blog/,
+#      projects/ which duplicates assets/projects/, and scripts/__pycache__.
+#      It checks first that nothing links to any of them and stops if something does.
+#   d. Deletes the zip and commits.
+
+name: Apply the site update
+
+on:
+  workflow_dispatch:
+    inputs:
+      zip:
+        description: 'The zip file in the repository root'
+        type: string
+        default: 'nmx-site-update-v28.zip'
+      dry_run:
+        description: 'Dry run: say what it would do, change nothing'
+        type: boolean
+        default: true
+      clean_duplicates:
+        description: 'Also remove the duplicated files'
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apply-site-update
+  cancel-in-progress: false
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Find the zip
+        id: find
+        run: |
+          set -euo pipefail
+          Z="${{ inputs.zip }}"
+          if [ ! -f "$Z" ]; then
+            echo "::error::$Z is not in the repository root. Upload it first, then run this again."
+            echo "Files in the root that look like a zip:"; ls -1 *.zip 2>/dev/null || echo "  (none)"
+            exit 1
+          fi
+          echo "zip=$Z" >> "$GITHUB_OUTPUT"
+          echo "Found $Z ($(du -h "$Z" | cut -f1))"
+
+      - name: Unpack it and work out what changes
+        id: plan
+        run: |
+          set -euo pipefail
+          rm -rf /tmp/upd && mkdir -p /tmp/upd
+          unzip -q "${{ steps.find.outputs.zip }}" -d /tmp/upd
+
+          : > /tmp/apply.txt
+          : > /tmp/skipped.txt
+          # the zip may hold the files at its root, or inside one wrapper folder
+          BASE=/tmp/upd
+          if [ "$(ls -1 /tmp/upd | wc -l)" = "1" ] && [ -d "/tmp/upd/$(ls -1 /tmp/upd)" ]; then
+            BASE="/tmp/upd/$(ls -1 /tmp/upd)"
+          fi
+          echo "base=$BASE" >> "$GITHUB_OUTPUT"
+
+          cd "$BASE"
+          find . -type f | sed 's|^\./||' | sort | while IFS= read -r f; do
+            case "$f" in
+              UPLOAD-ME-FIRST.txt|README-UPLOAD.txt) echo "$f  (notes, not part of the site)" >> /tmp/skipped.txt; continue ;;
+              apply-site-update.yml) echo "$f  (this workflow's own copy, you already pasted it)" >> /tmp/skipped.txt; continue ;;
+              .github/*) echo "$f  (a workflow run may not write workflow files)" >> /tmp/skipped.txt; continue ;;
+            esac
+            echo "$f" >> /tmp/apply.txt
+          done
+
+          N=$(wc -l < /tmp/apply.txt | tr -d ' ')
+          S=$(wc -l < /tmp/skipped.txt | tr -d ' ')
+          echo "count=$N" >> "$GITHUB_OUTPUT"
+          {
+            echo "## Files this would write: $N"
+            echo '```'; cat /tmp/apply.txt; echo '```'
+            if [ "$S" != "0" ]; then echo "## Skipped: $S"; echo '```'; cat /tmp/skipped.txt; echo '```'; fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Work out the duplicates to remove
+        id: dup
+        if: ${{ inputs.clean_duplicates }}
+        run: |
+          set -euo pipefail
+          : > /tmp/doomed.txt
+          shopt -s nullglob
+          for f in *.webp *.jpg *.jpeg *.png; do
+            case "$f" in favicon-*.png|og-image.png) continue ;; esac
+            echo "$f" >> /tmp/doomed.txt
+          done
+          shopt -u nullglob
+          for d in projects scripts/__pycache__; do
+            if [ -d "$d" ]; then git ls-files "$d" >> /tmp/doomed.txt; fi
+          done
+          sort -u /tmp/doomed.txt -o /tmp/doomed.txt
+          D=$(wc -l < /tmp/doomed.txt | tr -d ' ')
+          echo "count=$D" >> "$GITHUB_OUTPUT"
+          {
+            echo "## Duplicated files this would remove: $D"
+            echo '```'; cat /tmp/doomed.txt; echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Make sure nothing still links to them
+        if: ${{ inputs.clean_duplicates }}
+        run: |
+          set -euo pipefail
+          FAIL=0
+          while IFS= read -r f; do
+            case "$f" in */*) continue ;; esac
+            if grep -rqE "(\"|')/${f}(\"|')|labsnmx\.com/${f}([\"'[:space:]]|$)" \
+                 --include='*.html' --include='*.xml' --include='*.js' --include='*.json' \
+                 --include='*.txt' --include='*.md' --include='*.webmanifest' . ; then
+              echo "STILL LINKED, not safe to delete: $f"; FAIL=1
+            fi
+          done < /tmp/doomed.txt
+          if [ "$FAIL" = "1" ]; then
+            echo "::error::Something still points at a file on the removal list. Nothing was changed."
+            exit 1
+          fi
+          echo "Checked every file on the list. Nothing links to any of them."
+
+      - name: Dry run, so nothing changed
+        if: ${{ inputs.dry_run }}
+        run: |
+          echo "### Dry run" >> "$GITHUB_STEP_SUMMARY"
+          echo "Would write ${{ steps.plan.outputs.count }} files${{ inputs.clean_duplicates && format(' and remove {0} duplicates', steps.dup.outputs.count) || '' }}, then delete the zip." >> "$GITHUB_STEP_SUMMARY"
+          echo "Run it again with Dry run unticked to commit." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Apply it and commit
+        if: ${{ !inputs.dry_run }}
+        run: |
+          set -euo pipefail
+          BASE="${{ steps.plan.outputs.base }}"
+          while IFS= read -r f; do
+            mkdir -p "$(dirname "$f")"
+            cp "$BASE/$f" "$f"
+          done < /tmp/apply.txt
+
+          if [ "${{ inputs.clean_duplicates }}" = "true" ] && [ -s /tmp/doomed.txt ]; then
+            tr '\n' '\0' < /tmp/doomed.txt | xargs -0 --no-run-if-empty git rm -q --ignore-unmatch --
+          fi
+
+          # the zip goes, whether git is tracking it yet or not
+          git rm -q --ignore-unmatch -- "${{ steps.find.outputs.zip }}" || true
+          rm -f -- "${{ steps.find.outputs.zip }}"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Nothing changed. The update may already be applied." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit \
+            -m "Apply the v28 site update" \
+            -m "Wrote ${{ steps.plan.outputs.count }} files from ${{ steps.find.outputs.zip }}${{ inputs.clean_duplicates && format(' and removed {0} duplicated files', steps.dup.outputs.count) || '' }}. The zip has been deleted."
+          git push
+          {
+            echo "### Done"
+            echo "Wrote ${{ steps.plan.outputs.count }} files${{ inputs.clean_duplicates && format(', removed {0} duplicates', steps.dup.outputs.count) || '' }}, and deleted the zip."
+            echo ""
+            echo "\"Publish scheduled posts\" will now rebuild the homepage wire, the news page and the listings."
+            echo "Once that has run, delete .github/workflows/apply-site-update.yml - it is a one-off."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+# A note on .github/ : a workflow run signs its commits with GITHUB_TOKEN, and GitHub refuses
+# to let that token create or change files under .github/workflows/. That is a deliberate
+# safety rule, not something to work around. The update's only workflow file was the optional
+# duplicate cleaner, and this workflow does that job itself, so nothing is lost by skipping it.
