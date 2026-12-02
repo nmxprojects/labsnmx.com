@@ -43,9 +43,9 @@ on:
         type: boolean
         default: true
       run_build:
-        description: 'Run scripts/build.py afterwards'
+        description: 'Also run scripts/build.py here (optional - your own publish workflow rebuilds anyway)'
         type: boolean
-        default: true
+        default: false
 
 permissions:
   contents: write
@@ -399,6 +399,31 @@ jobs:
         env:
           DRY_RUN: ${{ inputs.dry_run }}
         run: python3 /tmp/nmx/apply_v28.py
+
+      # scripts/build.py refuses to build when content/posts.json or content/lessons.json has a
+      # problem - an unknown author, a missing page, a bad date - and says which. That refusal is
+      # the likeliest reason a rebuild fails, so it is asked first, on its own, where it cannot
+      # take the run down with it. A dry run reports this too.
+      - name: Check your content
+        id: check
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          if python3 scripts/build.py --check 2>&1 | tee /tmp/check.log; then
+            echo "### Content check passed" >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+            head -20 /tmp/check.log >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "### Your content has a problem" >> "$GITHUB_STEP_SUMMARY"
+            echo "This is why a rebuild fails. It does not stop this update being applied, but the site" >> "$GITHUB_STEP_SUMMARY"
+            echo "will not rebuild until it is fixed. The exact complaint:" >> "$GITHUB_STEP_SUMMARY"
+            echo "" >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+            cat /tmp/check.log >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       # The rebuild is a convenience, not the job. Your own "Publish scheduled posts" workflow
       # fires on any push that touches content/*.json or scripts/*.py - both of which this
