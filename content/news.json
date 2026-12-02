@@ -4,6 +4,65 @@
   {
    "date": "2026-12-02",
    "topic": "AI",
+   "tag": "Search",
+   "region": "Global",
+   "title": "Google starts showing clicks from AI Overviews and AI Mode in Search Console",
+   "summary": "On 1 December Google began showing clicks and click-through rate from AI Overviews and AI Mode in Search Console, next to impressions. Query groups and AI impression share follow over the coming weeks, with a dashboard that combines web, social and video. Google says half of sites with daily AI impressions see a higher CTR from those features than from Search overall.",
+   "take": "We would treat the first month of this data as a baseline, not a verdict. Google’s own CTR claim is unaudited, and query groups hide individual queries. Brands should export the numbers now and compare AI clicks with organic clicks page by page.",
+   "source": "Google Search Central Blog",
+   "url": "https://developers.google.com/search/blog/2026/12/search-generative-ai-insights",
+   "id": "google-starts-showing-clicks-from-ai-overviews-and-ai-mode-i",
+   "topic_label": "AI search and answers",
+   "origin": {
+    "platform": "Product blog",
+    "name": "Google Search Central Blog",
+    "handle": "",
+    "published": "1 December 2026 (the Google blog post on the same news is stamped 13:30 UTC, 19:00 IST)",
+    "url": "https://developers.google.com/search/blog/2026/12/search-generative-ai-insights"
+   },
+   "reported_by": [
+    {
+     "source": "Search Engine Roundtable",
+     "url": "https://www.seroundtable.com/google-search-console-generative-ai-data-42650.html"
+    }
+   ],
+   "buzz": "Barry Schwartz of Search Engine Roundtable said he saw AI click data in his own reports by 11:15 am ET on 1 December, and was openly sceptical of Google’s CTR claim. He also noted Google did not mention a UK regulator requirement for these metrics.",
+   "trending": true,
+   "added_at": "2026-12-02T11:55:01Z",
+   "time": "18:02"
+  },
+  {
+   "date": "2026-12-02",
+   "topic": "Marketing",
+   "tag": "Commerce",
+   "region": "India",
+   "title": "Google’s help page now lists India for AI Mode checkout",
+   "summary": "Google edited its AI Mode checkout help page, per Search Engine Roundtable on 1 December. The page now says shoppers can buy from eligible US, Australian and Indian retailers through a Buy button on product listings, and names India among merchant markets in English. Linking retailer accounts to a Google account works only in the US and India.",
+   "take": "We would not rebuild anything yet: one help page is the only source, and the wording is thin. But we would check Merchant Center eligibility and product feed quality now, so a Buy button is a switch for your team, not a project.",
+   "source": "Google Search Help",
+   "url": "https://support.google.com/websearch/answer/16833721",
+   "id": "google-s-help-page-now-lists-india-for-ai-mode-checkout",
+   "topic_label": "E-commerce and D2C",
+   "origin": {
+    "platform": "Support page",
+    "name": "Google Search Help",
+    "handle": "",
+    "published": "Page shows no date. Edit reported on 1 December 2026, 7:41 am ET, by Search Engine Roundtable",
+    "url": "https://support.google.com/websearch/answer/16833721"
+   },
+   "reported_by": [
+    {
+     "source": "Search Engine Roundtable",
+     "url": "https://www.seroundtable.com/google-ai-mode-checkout-us-australia-india-42654.html"
+    }
+   ],
+   "buzz": "No reaction yet from Indian brands or agencies that I could find. Only Search Engine Roundtable has covered the edit so far, and it notes the page said US-only before and that app linking is limited to the US and India.",
+   "added_at": "2026-12-02T11:55:01Z",
+   "time": "17:47"
+  },
+  {
+   "date": "2026-12-02",
+   "topic": "AI",
    "tag": "X",
    "region": "Global",
    "title": "YouTube lets viewers question a live stream without leaving it, using Gemini",
