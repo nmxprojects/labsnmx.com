@@ -260,7 +260,11 @@ jobs:
               EXT = ('.html', '.xml', '.json', '.txt', '.md', '.js', '.py', '.webmanifest', '.yml', '.css')
               files = hits = 0
               for dp, dn, fn in os.walk('.'):
-                  dn[:] = [d for d in dn if d not in ('.git', '__pycache__', 'node_modules')]
+                  # .github is never touched. A push is rejected outright if the commit changes
+                  # anything under .github/workflows, because neither GITHUB_TOKEN nor a personal
+                  # access token may write there without the workflow scope - and this workflow
+                  # file itself contains the word being renamed, so it would rewrite itself.
+                  dn[:] = [d for d in dn if d not in ('.git', '.github', '__pycache__', 'node_modules')]
                   for f in fn:
                       p = os.path.join(dp, f)
                       if p in KEEP or not f.endswith(EXT): continue
@@ -475,6 +479,16 @@ jobs:
         run: |
           set -euo pipefail
           git add -A
+          # Belt and braces. A commit that touches .github/workflows is rejected by the remote
+          # for any token without the workflow scope, which would sink the whole push. The
+          # patcher already skips .github, so this should never fire - if it does, drop those
+          # changes and push the rest rather than losing everything.
+          if git diff --cached --name-only | grep -q "^\.github/"; then
+            echo "::warning::Unstaging .github changes so the push is not rejected."
+            git diff --cached --name-only | grep "^\.github/" | while read -r wf; do
+              git restore --staged "$wf" && git checkout -- "$wf" 2>/dev/null || true
+            done
+          fi
           if git diff --cached --quiet; then
             echo "" >> "$GITHUB_STEP_SUMMARY"
             echo "Nothing to commit - the update was already applied." >> "$GITHUB_STEP_SUMMARY"
