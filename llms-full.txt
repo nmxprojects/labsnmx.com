@@ -6,7 +6,7 @@ Each entry: title, link, date, author, topic, the summary we wrote for it and it
 
 ## Instagram is moving Reels into Indian living rooms. But is your brand ready for the sofa?
 https://labsnmx.com/blog/instagram-for-tv-india-reels-living-room-brands/
-Published 30 November 2026 · Anisha · Growth playbook · 8 min read
+Published 30 November 2026 · Aanya · Growth playbook · 8 min read
 
 Instagram for TV is coming to India on Apple TV, Fire TV and Google TV. Learn what changes for Reels, creators and brands, and why this is not yet a TV ad placement.
 - Meta announced Instagram for TV for India on 27 November 2026 at its House of Instagram event in Mumbai. The app is expected on supported Apple TV, Fire TV and Google TV devices in the coming days, not necessarily on every smart TV [1].
@@ -16,7 +16,7 @@ Instagram for TV is coming to India on Apple TV, Fire TV and Google TV. Learn wh
 
 ## Desi Batman: How an Indian Creator Turned a Buffalo Ride into a 100-Million-View Moment
 https://labsnmx.com/blog/desi-batman-viral-sujal-jaiswar-ai-content/
-Published 29 November 2026 · Anisha · Brand stories · 8 min read
+Published 29 November 2026 · Aanya · Brand stories · 8 min read
 
 Batman in village lanes. A buffalo instead of the Batmobile. Madhuri Dixit's 'Saajan Saajan' playing over superhero action. Created by filmmaker and AI generalist Sujal Jaiswar, Desi Batman became a 150-million-view social video phenomenon. Its success offers a closer look at cultural storytelling, repeatable formats and the creative thinking behind viral content.
 - Sujal Jaiswar, a filmmaker and AI generalist, created the Desi Batman series under his own creator identity [1][2].
@@ -26,7 +26,7 @@ Batman in village lanes. A buffalo instead of the Batmobile. Madhuri Dixit's 'Sa
 
 ## WhatsApp can now send messages while you sleep. What else has changed?
 https://labsnmx.com/blog/whatsapp-scheduled-messages-feature-latest-updates/
-Published 27 November 2026 · Anisha · Global · 6 min read
+Published 27 November 2026 · Aanya · Global · 6 min read
 
 WhatsApp has announced scheduled messages, a long-requested feature that lets people write a text, photo or video now and choose when it should arrive in an individual or group chat. Messages can be scheduled from 10 minutes to 14 days ahead, and WhatsApp says they will still be delivered if the sender’s phone is switched off. The update arrives during a busy year for WhatsApp, with new tools for groups, calls, events, security and travel.
 - WhatsApp announced scheduled messages on 25 November 2026. Users can choose a delivery time from 10 minutes to 14 days ahead [1].
@@ -56,7 +56,7 @@ In one week Docker swapped its box-carrying whale for “Run on Trust” and Fut
 
 ## FMCG is walking away from TV. Should you care?
 https://labsnmx.com/blog/fmcg-brands-shifting-tv-to-digital-advertising-india/
-Published 26 November 2026 · Anisha · Brand stories · 4 min read
+Published 26 November 2026 · Aanya · Brand stories · 4 min read
 
 India’s biggest soap-and-snack advertisers built their brands on the telly. Now the money is heading to phones, creators and shopping apps, in a year when TV can’t even show its ratings. We went through the numbers to see what’s real, and what a smaller brand should do about it.
 - By dentsu’s estimate, digital took 64% of FMCG ad spend in 2025, up from 53%. TV fell from 40% to 29%.
@@ -86,7 +86,7 @@ Two-thirds of Google searches now end without a click, and AI answers have eaten
 
 ## Why brands are signing up for cricket beyond the biggest matches
 https://labsnmx.com/blog/asia-cup-2026-cricket-sponsorship-brands/
-Published 24 November 2026 · Anisha · Branding · 5 min read
+Published 24 November 2026 · Aanya · Branding · 5 min read
 
 The DP World Asia Cup Rising Stars 2026 in Doha has brought another brand into cricket’s commercial frame: Excitel, now the tournament’s Global Sponsor. Its placements go beyond a logo on a boundary board, reaching the pitch mat and the backdrops used for presentations and interviews. The deal is a useful look at why brands keep investing in cricket, and what turns sponsorship visibility into something people may actually remember.
 - The current Rising Stars tournament features eight teams and 15 matches, running from 19 to 29 November in Doha. [2]
@@ -95,7 +95,7 @@ The DP World Asia Cup Rising Stars 2026 in Doha has brought another brand into c
 
 ## Custom brand typefaces in India: why apps commission their own fonts
 https://labsnmx.com/blog/custom-brand-typefaces-india/
-Published 22 November 2026 · Anisha · Branding · 6 min read
+Published 22 November 2026 · Aanya · Branding · 6 min read
 
 Your font is the voice your brand uses on every screen, price tag and ad. In India it also has to speak several scripts and print a rupee sign. We tested ten popular fonts to see how many can, and the answer explains why big brands commission their own.
 - In our test of ten popular Latin fonts, nine had no Devanagari, Bengali, Tamil or Gujarati characters at all, and two (Open Sans and Archivo Black) lacked the ₹ sign.
@@ -136,7 +136,7 @@ Canva gave away a professional design suite. Figma started making marketing asse
 
 ## Swiggy vs Zomato: the push-notification copy war, and why brand voice beats discounts
 https://labsnmx.com/blog/swiggy-zomato-push-notification-copy-war/
-Published 20 November 2026 · Anisha · Brand stories · 7 min read
+Published 20 November 2026 · Aanya · Brand stories · 7 min read
 
 Any food app can match a coupon by lunchtime. Nobody can copy a voice. Here’s how India’s two delivery apps turned the most ignored channel on your phone into a brand asset, where rivals got it badly wrong, and a copy test we ran on real notifications.
 - A discount can be matched the same day. A recognisable voice can’t, which is why India’s biggest food apps treat notifications as a brand channel.
@@ -146,7 +146,7 @@ Any food app can match a coupon by lunchtime. Nobody can copy a voice. Here’s 
 
 ## 10-minute food: Zepto Cafe vs Swiggy Bolt vs Blinkit Bistro, and why only one model is still growing
 https://labsnmx.com/blog/ten-minute-food-zepto-cafe-swiggy-bolt-blinkit-bistro/
-Published 20 November 2026 · Anisha · Brand stories · 6 min read
+Published 20 November 2026 · Aanya · Brand stories · 6 min read
 
 In December 2024 every quick-commerce app wanted to deliver hot food in ten minutes. Two years later, kitchens have closed, apps have been shut and one model is quietly growing. The difference wasn’t speed. It was who had to cook.
 - There were two models: apps cooking in their own kitchens (Zepto Cafe, Blinkit Bistro, Swiggy Snacc) and Swiggy Bolt, which speeds up existing restaurants near you.
@@ -176,7 +176,7 @@ Sneaks are Adobe’s research previews, and not all of them ship. We went throug
 
 ## Campa Cola’s comeback: how Reliance restarted the cola war on price
 https://labsnmx.com/blog/campa-cola-comeback-price-war/
-Published 18 November 2026 · Anisha · Brand stories · 6 min read
+Published 18 November 2026 · Aanya · Brand stories · 6 min read
 
 Reliance bought a 1970s cola for about ₹22 crore, put it in a 200 ml bottle at ₹10 and made Coca-Cola and PepsiCo cut prices. The interesting part isn’t the discount. It’s how a price point became the brand.
 - Reliance acquired Campa in 2022 for about ₹22 crore and relaunched it in 2023 with a 200 ml bottle at ₹10, roughly half what rivals charged at the time.
@@ -186,7 +186,7 @@ Reliance bought a 1970s cola for about ₹22 crore, put it in a 200 ml bottle at
 
 ## Why Zomato renamed itself Eternal: the house-of-brands bet behind India’s best-known food app
 https://labsnmx.com/blog/zomato-to-eternal-house-of-brands/
-Published 17 November 2026 · Anisha · Brand stories · 7 min read
+Published 17 November 2026 · Aanya · Brand stories · 7 min read
 
 In 2025 Zomato Ltd became Eternal Ltd, but the app you open at 11 pm kept its name. A year later the founder handed the group CEO job to the man who runs Blinkit. Both moves tell the same story, and it’s a story about brand architecture.
 - Only the listed company was renamed. Zomato the app and brand stayed exactly as it was, alongside Blinkit, District and Hyperpure.
@@ -196,7 +196,7 @@ In 2025 Zomato Ltd became Eternal Ltd, but the app you open at 11 pm kept its na
 
 ## The 10-minute war: how Blinkit, Zepto and Instamart are fighting with brand, not just dark stores
 https://labsnmx.com/blog/quick-commerce-brand-war-blinkit-zepto-instamart/
-Published 17 November 2026 · Anisha · Brand stories · 8 min read
+Published 17 November 2026 · Aanya · Brand stories · 8 min read
 
 Speed stopped being a differentiator the day everyone promised ten minutes. Here’s what the numbers say about who’s winning India’s quick-commerce race, how each player is trying to be remembered for something else, and what that means if you sell on these apps.
 - Blinkit leads clearly: about 917 million orders in FY26 against roughly 640 million for Zepto and 412 million for Instamart, per Zepto’s own draft prospectus.
@@ -206,7 +206,7 @@ Speed stopped being a differentiator the day everyone promised ten minutes. Here
 
 ## Amul made memes before the internet: what 60 years of topical ads teach brand teams about moment marketing
 https://labsnmx.com/blog/amul-topical-ads-moment-marketing/
-Published 16 November 2026 · Anisha · Brand stories · 7 min read
+Published 16 November 2026 · Aanya · Brand stories · 7 min read
 
 In March 1966 a hoarding in Bombay showed a little girl dressed as a jockey and a single pun. More than 4,000 ads later, the format has barely changed. Here’s why it still works and how to borrow it without embarrassing your brand.
 - Amul’s first topical ad ran in March 1966: the mascot as a jockey during Bombay’s racing season, with the pun “Thoroughbread”.
@@ -216,7 +216,7 @@ In March 1966 a hoarding in Bombay showed a little girl dressed as a jockey and 
 
 ## Why CRED made Rahul Dravid smash a car mirror: the against-type casting playbook
 https://labsnmx.com/blog/cred-against-type-celebrity-ads/
-Published 16 November 2026 · Anisha · Brand stories · 6 min read
+Published 16 November 2026 · Aanya · Brand stories · 6 min read
 
 In April 2021, CRED took the calmest man in Indian cricket and had him scream at traffic. The ad became the most talked-about of that IPL. Here’s the psychology behind casting against type, its risks, and how a brand without a celebrity budget can borrow it.
 - CRED’s April 2021 IPL ad cast Rahul Dravid, famous for his calm, as a road-raging “Indiranagar ka gunda”. It was reported as the most viral ad of IPL 2021.
@@ -236,7 +236,7 @@ Most MAX coverage is written for American agencies with big teams. Here’s what
 
 ## AI in your Meta ads: the “AI info” label, automatic enhancements and what the new terms mean
 https://labsnmx.com/blog/meta-ai-info-labels-ai-creative/
-Published 5 November 2026 · Anisha · AI design · 3 min read
+Published 5 November 2026 · Aanya · AI design · 3 min read
 
 Meta now labels AI-made ads, its tools can change your creative after you upload it, and its updated commercial terms put more of the responsibility on you. A practical checklist.
 - Meta applies an “AI info” label to ads made or significantly edited with its own AI tools, and detects some third-party AI through industry signals.
@@ -256,7 +256,7 @@ Service replies on the WhatsApp Business Platform are no longer unlimited and fr
 
 ## Our AI design workflow: where AI earns its place and where we keep it out
 https://labsnmx.com/blog/ai-design-workflow-for-brands/
-Published 22 October 2026 · Anisha · AI design · 5 min read
+Published 22 October 2026 · Aanya · AI design · 5 min read
 
 We use AI on almost every project, and on almost no final pixels of a logo or a label. Here’s the exact workflow, step by step, including the checks that catch the mistakes AI makes confidently.
 - A person writes the brief; AI helps explore directions, not decide strategy.
@@ -286,7 +286,7 @@ Most brands brief Meta creative one ad at a time. Then they can’t tell why any
 
 ## Packaging labels in India: the mandatory details your designer must leave room for
 https://labsnmx.com/blog/packaging-label-rules-india-d2c/
-Published 1 October 2026 · Anisha · Branding · 3 min read
+Published 1 October 2026 · Aanya · Branding · 3 min read
 
 A beautiful pack that’s missing the unit sale price or the month of manufacture can be held up at a warehouse or a marketplace. Plan the legal text before the artwork.
 - Packs sold at retail must carry the maker or packer, generic name, net quantity, month and year of manufacture, MRP, unit sale price and consumer care details.
@@ -306,7 +306,7 @@ Published 24 September 2026 · Neeraj · Meta ads · 5 min read
 
 ## Trademarking your brand name in India: a founder’s guide to classes, fees and timelines
 https://labsnmx.com/blog/trademark-registration-india-founders/
-Published 17 September 2026 · Anisha · Branding · 4 min read
+Published 17 September 2026 · Aanya · Branding · 4 min read
 
 You can design a beautiful brand on a name someone else already owns. A trademark search and filing early on costs little compared to a rebrand later.
 - Search before you design: check the IP India database in every class you’ll trade in.
@@ -316,7 +316,7 @@ You can design a beautiful brand on a name someone else already owns. A trademar
 
 ## AI product photography for D2C brands: what to generate, and what you still need to shoot
 https://labsnmx.com/blog/ai-product-photography-d2c/
-Published 10 September 2026 · Anisha · AI design · 4 min read
+Published 10 September 2026 · Aanya · AI design · 4 min read
 
 AI can put your product on a beach, a marble counter or a Diwali table in minutes. It can’t be trusted to draw the product itself. Here’s how we split the work.
 - Shoot the product once, properly: clean packshots on plain backgrounds are the raw material for everything AI does later.
@@ -326,7 +326,7 @@ AI can put your product on a beach, a marble counter or a Diwali table in minute
 
 ## What goes in brand guidelines, and how to keep them short enough that people use them
 https://labsnmx.com/blog/brand-guidelines-what-to-include/
-Published 3 September 2026 · Anisha · Branding · 3 min read
+Published 3 September 2026 · Aanya · Branding · 3 min read
 
 Most brand guidelines are long PDFs nobody opens after launch. Good ones answer the questions your team, freelancers and marketplace managers ask every week.
 - Write guidelines for the people who make things every week, not for the launch presentation.
@@ -336,7 +336,7 @@ Most brand guidelines are long PDFs nobody opens after launch. Good ones answer 
 
 ## How much does a logo cost in India, and what are you actually paying for?
 https://labsnmx.com/blog/logo-design-cost-india/
-Published 27 August 2026 · Anisha · Branding · 4 min read
+Published 27 August 2026 · Aanya · Branding · 4 min read
 
 Quotes for “a logo” range from a few thousand rupees to several lakhs. The difference is rarely the drawing. It’s everything that happens before and after it.
 - Logo prices differ mainly in research, number of directions, testing and the files you receive, not in drawing time.
@@ -346,7 +346,7 @@ Quotes for “a logo” range from a few thousand rupees to several lakhs. The d
 
 ## The startup branding checklist: what to have ready before you launch
 https://labsnmx.com/blog/startup-branding-checklist/
-Published 20 August 2026 · Anisha · Branding · 4 min read
+Published 20 August 2026 · Aanya · Branding · 4 min read
 
 A logo isn’t a brand, but a brand does need more than good intentions. This is the checklist we use with founders to make sure nothing important is missing on launch day.
 - Decide positioning, customer and personality before designing anything.

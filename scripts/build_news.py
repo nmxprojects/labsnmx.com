@@ -196,31 +196,94 @@ def slide_html(x):
     return (f'<a class="hn-card hn-card--graphic{" hn-card--" + size if size else ""}" href="{esc(link)}"{" target=\"_blank\" rel=\"noopener\"" if ext else ""}>'
             f'<img src="{esc(x["image"])}" alt="{esc(x.get("alt") or x.get("title") or "")}" width="{int(x.get("width") or 600)}" height="{int(x.get("height") or 430)}" loading="lazy" decoding="async">{cap}</a>')
 
-def home_news_html(items, posts, bar, today=None):
-    shapes = ['xl', 'tall', '', '', 'wide', '', '', 'tall', '', 'wide', '', '']
-    cards = []
-    for i, x in enumerate(items[:12]):
-        sh = shapes[i] if i < len(shapes) else ''
-        big = sh in ('xl', 'tall', 'wide')
-        img = (f'<span class="hn-img"><img src="{esc(x["image"])}" alt="{esc(x.get("image_alt") or "")}" width="640" height="400" loading="lazy" decoding="async"></span>'
-               if x.get('image') else '')
-        cards.append(
-            f'<a class="hn-card hn-card--{TONE[x["topic"]]}{" hn-card--" + sh if sh else ""}{" hn-card--pic" if img else ""}" href="/news/#{esc(x["id"])}">{img}'
-            f'<span class="hn-meta"><b>{esc(x["topic"])}</b>{esc(x.get("region") or "")} · <time datetime="{x["date"]}">{short(x["date"])}</time></span>'
-            f'<span class="hn-title">{esc(x["title"])}</span>'
-            + (f'<span class="hn-sum">{esc(x["summary"])}</span>' if sh == 'xl' else '')
-            + (f'<span class="hn-take"><em>NMX take</em>{esc(x["take"])}</span>' if big else '')
-            + f'<span class="hn-src">via {esc(x["source"])}{(" · Image: " + esc(x["image_credit"])) if x.get("image") and x.get("image_credit") else ""}</span></a>')
-    for x in load_slides(today or (items[0]['date'] if items else '9999-12-31')):    # v7: graphic slides at their positions
+BRIEF_WORDS = 30          # v28: the homepage brief is never longer than this
+WIRE_HOURS  = 24          # v28: the rolling window the homepage shows
+WIRE_MIN    = 6           # if fewer stories than this broke in the window, fall back to the newest ones
+WIRE_MAX    = 12
+
+def strip_marks(s):
+    """Citation markers ([2.1.3], [3-9]) belong on the news page, never in a 30-word brief."""
+    s = re.sub(r'\[[0-9][0-9.,\s\u2013-]*\]', '', str(s or ''))
+    s = re.sub(r'\s+([.,;:!?])', r'\1', s)             # the marker took its space with it
+    return re.sub(r'\s+', ' ', s).strip()
+
+def brief_of(x, n=BRIEF_WORDS):
+    """v28: an Inshorts-style brief - whole sentences, never more than n words.
+    Uses the story's own "brief" when the desk wrote one, otherwise builds one from the summary:
+    as many complete sentences as fit, and only if even the first will not fit does it trim mid-sentence."""
+    s = strip_marks(x.get('brief') or x.get('summary') or x.get('take') or '')
+    if not s: return ''
+    if len(s.split()) <= n: return s
+    out, used = [], 0
+    for sent in re.findall(r'[^.!?]+(?:[.!?]+|$)', s):
+        w = len(sent.split())
+        if used + w > n: break
+        out.append(sent.strip()); used += w
+    if out: return ' '.join(out).strip()
+    return ' '.join(s.split()[:n]).rstrip(' ,;:.\u2013-') + '\u2026'
+
+def live_dt(x):
+    """When the story went live, as an aware UTC datetime. Falls back to its date at 09:00 India time."""
+    for k in ('live_at', 'added_at'):
+        v = str(x.get(k) or '')
+        if v:
+            try: return dt.datetime.fromisoformat(v.replace('Z', '+00:00'))
+            except ValueError: pass
+    try: return dt.datetime.fromisoformat(x['date'] + 'T09:00:00').replace(tzinfo=IST)
+    except Exception: return dt.datetime(1970, 1, 1, tzinfo=dt.timezone.utc)
+
+def ago(d, now):
+    """"12 minutes ago", "3 hours ago", "Yesterday" - what a rolling window should say."""
+    secs = max(0, int((now - d).total_seconds()))
+    if secs < 120: return 'Just now'
+    if secs < 3600: return f'{secs // 60} minutes ago'
+    if secs < 7200: return 'An hour ago'
+    if secs < 86400: return f'{secs // 3600} hours ago'
+    if secs < 172800: return 'Yesterday'
+    return f'{secs // 86400} days ago'
+
+def wire_window(items, now=None, hours=WIRE_HOURS):
+    """v28: the rolling window. Returns (stories, True) when the window alone filled the strip,
+    and (stories, False) when it had to reach further back to have something to show."""
+    now = now or dt.datetime.now(dt.timezone.utc)
+    cut = now - dt.timedelta(hours=hours)
+    fresh = [x for x in items if live_dt(x) >= cut]
+    if len(fresh) >= WIRE_MIN: return fresh[:WIRE_MAX], True
+    return items[:max(WIRE_MIN, len(fresh))][:WIRE_MAX], False     # had to reach past the window
+
+def brief_card(x, now):
+    img = (f'<span class="hw-img"><img src="{esc(x["image"])}" alt="{esc(x.get("image_alt") or "")}" '
+           f'width="640" height="400" loading="lazy" decoding="async"></span>') if x.get('image') else ''
+    return (f'<a class="hw-card hw-card--{TONE[x["topic"]]}{" hw-card--pic" if img else ""}" href="/news/#{esc(x["id"])}">{img}'
+            f'<span class="hw-top"><b>{esc(x["topic"])}</b>'
+            f'<time datetime="{esc(x.get("live_at") or x["date"])}">{esc(ago(live_dt(x), now))}</time></span>'
+            f'<span class="hw-ttl">{esc(x["title"])}</span>'
+            f'<span class="hw-brief">{esc(brief_of(x))}</span>'
+            f'<span class="hw-src">{esc(x["source"])}</span></a>')
+
+def home_news_html(items, posts, bar, today=None, now=None):   # bar: built for other pages, not repeated here
+    """v28: the homepage wire. A rolling WIRE_HOURS-hour window of what the desk published, each story
+    in BRIEF_WORDS words or fewer, so the homepage reads like a news brief rather than a blog index.
+    Rebuilt by this script on every publish, so it is never out of step with /news/."""
+    now = now or dt.datetime.now(dt.timezone.utc)
+    picked, in_window = wire_window(items, now)
+    cards = [brief_card(x, now) for x in picked]
+    for x in load_slides(today or (items[0]['date'] if items else '9999-12-31')):   # v7: graphic slides keep their places
         cards.insert(max(0, min(len(cards), int(x.get('position') or 99) - 1)), slide_html(x))
-    upd = human(items[0]['date']) if items else ''
-    return (f'\n<section class="hn" id="latest" aria-labelledby="hn-h">\n  <div class="hn-in">\n'
-            f'    <div class="hn-top"><div><p class="hn-kick"><i aria-hidden="true"></i>The wire · updated {upd}</p>'
+    kick = f'Last {WIRE_HOURS} hours' if in_window else 'Latest stories'
+    sub = (f'Every story the desk published in the last {WIRE_HOURS} hours, in {BRIEF_WORDS} words or fewer.'
+           if in_window else
+           f'A quiet {WIRE_HOURS} hours, so here is the newest from the desk, in {BRIEF_WORDS} words or fewer.')
+    freshest = ago(live_dt(picked[0]), now).lower() if picked else ''
+    return (f'\n<section class="hn hw" id="latest" aria-labelledby="hn-h">\n  <div class="hn-in">\n'
+            f'    <div class="hn-top"><div><p class="hn-kick"><i aria-hidden="true"></i>The wire \u00b7 {esc(kick)}'
+            f'{" \u00b7 newest " + esc(freshest) if freshest else ""}</p>'
             f'<h2 id="hn-h">Latest in design, AI and marketing</h2>'
-            f'<p class="hn-sub">The stories worth your coffee break, each with a short, opinionated take from the studio. From London, New York, Gurugram and everywhere a logo just changed.</p></div>'
-            f'<div class="hn-acts"><a class="hn-all" href="/news/">All news</a><div class="hn-arrows"><button type="button" class="hn-arrow" data-hn="-1" aria-label="Scroll back">&#8249;</button><button type="button" class="hn-arrow" data-hn="1" aria-label="Scroll forward">&#8250;</button></div></div></div>\n'
-            f'    {bar}\n'
-            f'    <div class="hn-track" id="hnTrack" tabindex="0" aria-label="Latest stories, scroll sideways">{"".join(cards)}</div>\n'
+            f'<p class="hn-sub">{esc(sub)} Tap any one for the full story and our take.</p></div>'
+            f'<div class="hn-acts"><a class="hn-all" href="/news/">All news</a><div class="hn-arrows">'
+            f'<button type="button" class="hn-arrow" data-hn="-1" aria-label="Scroll back">&#8249;</button>'
+            f'<button type="button" class="hn-arrow" data-hn="1" aria-label="Scroll forward">&#8250;</button></div></div></div>\n'
+            f'    <div class="hn-track hw-track" id="hnTrack" tabindex="0" aria-label="Latest stories, scroll sideways">{"".join(cards)}</div>\n'
             f'  </div>\n</section>\n')
 
 # ------------------------------------------------------------------ the news page

@@ -1,0 +1,94 @@
+NMX Labs — site update v28, and the repository cleanup
+======================================================
+
+Two separate jobs. Do them in this order.
+
+
+JOB 1 — UPLOAD THESE FILES  (adds and overwrites; deletes nothing)
+------------------------------------------------------------------
+Drag everything in this folder into the root of the repository, keeping the
+folder structure exactly as it is, and commit. The .github folder is part of
+it: if your unzip tool hides it, turn on "show hidden files", or create
+.github/workflows/cleanup-duplicates.yml by hand on GitHub and paste it in.
+
+Do not upload UPLOAD-ME-FIRST.txt itself. It is only these notes.
+
+77 files. The ones that matter:
+
+  index.html                  The homepage now carries the news wire. Two
+                              markers were added under the hero, plus links to
+                              assets/home.css and assets/home.js. Without this
+                              file the wire has nowhere to appear.
+
+  scripts/build_news.py       Builds that wire: a rolling 24-hour window, each
+                              story in 30 words or fewer, cut on whole
+                              sentences, with "2 hours ago" style times.
+
+  assets/home.css             Styles for the wire cards.
+  assets/site.css             Author photos now fill their circle instead of
+                              overflowing it and showing the middle of the
+                              picture with the top of the head cut off.
+
+  scripts/build.py            Aanya is the author key now, not anisha.
+  scripts/build_learn.py      The same, for the Learn pages.
+
+  content/posts.json          Aanya, in the data the build reads.
+  content/lessons.json
+  content/news.json
+
+  blog/** learn/** stories/**     The 60 pages that carried the old name, and
+  sitemap/ email-previews/        the listings and sitemaps that pointed at it.
+  llms.txt llms-full.txt
+  EDITORIAL-CALENDAR.md
+
+  .gitignore                Python's build cache was being committed on every
+                              publish, because the workflow commits with
+                              `git add -A` and nothing told git to skip it. That
+                              is how scripts/__pycache__/ got into the repository.
+                              Without this file it comes straight back after Job 2.
+
+  .github/workflows/
+    cleanup-duplicates.yml    Job 2. It does nothing until you run it by hand.
+
+Once this is committed, "Publish scheduled posts" runs by itself and rebuilds
+the homepage wire, the news page and the "Latest in" bar. Give it a minute or
+two, then open labsnmx.com — the wire sits directly under the hero.
+
+
+JOB 2 — REMOVE THE 165 DUPLICATED FILES
+---------------------------------------
+Uploading through GitHub's website only adds and overwrites. It never deletes,
+so the duplicates already in the repository have to be removed separately.
+
+  1. Actions tab -> "Clean up duplicate files" in the left-hand list
+  2. "Run workflow" -> leave "Dry run" TICKED -> Run workflow
+  3. Open the run when it finishes and read the summary. It lists every file it
+     would remove and changes nothing. Expect 165:
+        141  images in the root that duplicate assets/blog/
+         15  projects/              (an exact copy of assets/projects/)
+          9  scripts/__pycache__/   (Python build cache)
+  4. Happy with the list? "Run workflow" again, this time with "Dry run"
+     UNTICKED. It commits the deletions.
+  5. Delete .github/workflows/cleanup-duplicates.yml. It is a one-off.
+
+Before deleting anything it greps the whole repository for links to each file
+and stops without changing a thing if it finds one. The favicons and
+og-image.png are linked from the root and are never touched.
+
+If you would rather not use the Actions tab: open the repository on github.com
+and press the full stop key. That opens VS Code in the browser, where you can
+select files in the sidebar, delete them, and commit from the Source Control
+panel. Same result, more clicking.
+
+
+WHAT TO EXPECT AFTERWARDS
+-------------------------
+  - Repository: 1,335 files -> 1,172. Nothing the site serves is lost.
+  - scripts/__pycache__/ stays gone, because .gitignore now keeps it out.
+  - labsnmx.com/ shows the last 24 hours of news under the hero, each story in
+    30 words or fewer, and updates itself whenever you publish news.
+  - "Anisha" appears nowhere except README-UPLOAD.txt, which is the old release
+    note describing that rename and is left as it was written.
+    /blog/author/anisha/ still redirects to /blog/author/aanya/, so old links
+    and anything Google indexed still work.
+  - Author photographs are centred in their circles on all 106 pages.

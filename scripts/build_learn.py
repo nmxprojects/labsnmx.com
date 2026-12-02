@@ -24,7 +24,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = 'https://labsnmx.com'
 IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
 MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
-AUTHORS = {'neeraj': ('Neeraj', 'AI Design Expert'), 'anisha': ('Anisha', 'NMX Labs')}
+AUTHORS = {'neeraj': ('Neeraj', 'AI Design Expert'), 'aanya': ('Aanya', 'NMX Labs')}
 WRITTEN = []
 
 def rd(p): return open(os.path.join(ROOT, p), encoding='utf-8').read()

@@ -128,3 +128,26 @@
 .hn-gcap{position:relative;display:block;padding:44px 22px 20px;color:#fff;font-weight:750;font-size:clamp(17px,1.4vw,20px);line-height:1.18;letter-spacing:-.01em;background:linear-gradient(to bottom,rgba(17,17,16,0),rgba(17,17,16,.78))}
 .hn-gcap b{display:block;font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#ffc530;margin-bottom:6px}
 @media (prefers-reduced-motion:reduce){.hn-card,.hb-tile a,.hb-img img{transition:none}}
+
+/* ---------- v28 homepage: the rolling brief ("The wire", last 24 hours) ----------
+   One card per story, each capped at 30 words by scripts/build_news.py, so the homepage reads
+   like a news brief. The cards share the .hn shell above; only the card itself is new, laid out
+   in a single row so the strip stays readable on a phone. */
+.hw-track{grid-template-rows:minmax(0,1fr);grid-auto-columns:clamp(260px,23vw,320px);align-items:stretch}
+.hw-card{scroll-snap-align:start;display:flex;flex-direction:column;gap:9px;padding:22px;border-radius:28px;
+  text-decoration:none;color:var(--hn-ink);background:#fff;border:1px solid rgba(17,17,16,.07);min-width:0;
+  transition:transform .35s var(--ease,ease),box-shadow .35s var(--ease,ease)}
+.hw-card:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(17,17,16,.12)}
+.hw-card:focus-visible{outline:3px solid #ff5a2b;outline-offset:3px}
+.hw-card--y{background:#fff3c9}.hw-card--p{background:#ffe1eb}.hw-card--o{background:#ffe5da}
+.hw-img{display:block;margin:-22px -22px 2px;border-radius:28px 28px 0 0;overflow:hidden;aspect-ratio:16/10}
+.hw-img img{width:100%;height:100%;object-fit:cover;display:block}
+.hw-top{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  font:600 11.5px/1 var(--font-body,Inter,sans-serif);letter-spacing:.06em;text-transform:uppercase;color:rgba(17,17,16,.58)}
+.hw-top b{color:#ff5a2b}
+.hw-ttl{font-weight:700;font-size:17px;line-height:1.26;letter-spacing:-.01em;
+  display:-webkit-box;-webkit-line-clamp:3;line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.hw-brief{font-size:14.5px;line-height:1.5;color:rgba(17,17,16,.74);margin:0}
+.hw-src{margin-top:auto;padding-top:6px;font-size:12px;font-weight:600;color:rgba(17,17,16,.5)}
+@media (max-width:640px){.hw-track{grid-auto-columns:82vw}.hw-ttl{font-size:16px}}
+@media (prefers-reduced-motion:reduce){.hw-card{transition:none}.hw-card:hover{transform:none}}

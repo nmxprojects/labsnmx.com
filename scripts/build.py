@@ -166,7 +166,7 @@ CATEGORIES = collections.OrderedDict([
     ('growth',        ('Growth playbook', 'YouTube, Instagram and Google Search: algorithm and policy changes, SEO and growth tactics, explained for Indian brands and creators.')),
     ('global',        ('Global',          'Design, advertising and marketing stories from the UK, the US and the rest of the world, and what they mean for your brand.')),
 ])
-AUTHORS = {'neeraj': 'Neeraj', 'anisha': 'Anisha'}
+AUTHORS = {'neeraj': 'Neeraj', 'aanya': 'Aanya'}
 PILLARS = [  # (category slug, title, line) shown in "Notes from the studio" on /blog/
     ('ai-design', 'AI and creative technology', 'AI design tools, Adobe, Canva and Figma, tested on real brand work.'),
     ('meta-ads', 'Advertising and marketing', 'Meta ads, campaigns and channels, with the numbers behind them.'),
@@ -647,7 +647,7 @@ def build_llms(published, lessons, news):
     latest = '## Latest articles\n' + ''.join(f'- [{p["title"]}]({SITE}/blog/{p["slug"]}/): {p["dek"]} ({human(p["date"])}, {p["author_name"]})\n' for p in published[:25]) + '\n'
     cats = '## Topics\n' + ''.join(f'- [{CATEGORIES[c][0]}]({SITE}/blog/category/{c}/): {CATEGORIES[c][1]}\n' for c in CATEGORIES if any(p['category'] == c for p in published)) + '\n'
     authors = (f'## Authors\n- [Neeraj]({SITE}/blog/author/neeraj/): AI design, Meta ads and platform growth.\n'
-               f'- [Anisha]({SITE}/blog/author/anisha/): market research, branding and brand stories.\n\n')
+               f'- [Aanya]({SITE}/blog/author/aanya/): market research, branding and brand stories.\n\n')
     studio = ('## The studio\n'
               f'- Every service, what it includes and its price: {SITE}/services/\n'
               '- Branding & Identity: starter brand system from Rs 25,000 (discovery, logo, colour and type system, social assets, mini guidelines).\n'
