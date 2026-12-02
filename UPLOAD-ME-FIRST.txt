@@ -29,7 +29,7 @@ Do not upload UPLOAD-ME-FIRST.txt itself. It is only these notes.
                               overflowing it and showing the middle of the
                               picture with the top of the head cut off.
 
-  scripts/build.py            Aanya is the author key now, not anisha.
+  scripts/build.py            Aanya is the author key now, not aanya.
   scripts/build_learn.py      The same, for the Learn pages.
 
   content/posts.json          Aanya, in the data the build reads.
@@ -87,8 +87,8 @@ WHAT TO EXPECT AFTERWARDS
   - scripts/__pycache__/ stays gone, because .gitignore now keeps it out.
   - labsnmx.com/ shows the last 24 hours of news under the hero, each story in
     30 words or fewer, and updates itself whenever you publish news.
-  - "Anisha" appears nowhere except README-UPLOAD.txt, which is the old release
+  - "Aanya" appears nowhere except README-UPLOAD.txt, which is the old release
     note describing that rename and is left as it was written.
-    /blog/author/anisha/ still redirects to /blog/author/aanya/, so old links
+    /blog/author/aanya/ still redirects to /blog/author/aanya/, so old links
     and anything Google indexed still work.
   - Author photographs are centred in their circles on all 106 pages.

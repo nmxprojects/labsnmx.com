@@ -1,0 +1,13 @@
+# Python's build cache. scripts/build.py imports build_news, build_learn and the rest, so
+# running it writes .pyc files next to them. The publish workflow commits with `git add -A`,
+# which is how scripts/__pycache__/ ended up in the repository: without this file it would
+# come back on the next publish, however often it is deleted.
+__pycache__/
+*.py[cod]
+
+# Editor and operating-system leftovers
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
+.idea/
