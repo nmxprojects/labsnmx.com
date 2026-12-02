@@ -400,14 +400,28 @@ jobs:
           DRY_RUN: ${{ inputs.dry_run }}
         run: python3 /tmp/nmx/apply_v28.py
 
+      # The rebuild is a convenience, not the job. Your own "Publish scheduled posts" workflow
+      # fires on any push that touches content/*.json or scripts/*.py - both of which this
+      # changes - so the site rebuilds either way. If build.py trips over something here, the
+      # patch must still be committed rather than thrown away, so this step cannot fail the run.
       - name: Rebuild the site
+        id: rebuild
         if: ${{ !inputs.dry_run && inputs.run_build }}
+        continue-on-error: true
         run: |
-          set -euo pipefail
-          python3 scripts/build.py
+          set -o pipefail
           echo "" >> "$GITHUB_STEP_SUMMARY"
-          echo "### Rebuilt" >> "$GITHUB_STEP_SUMMARY"
-          echo "scripts/build.py ran, so the homepage wire, the news page, the listings and the sitemaps are current." >> "$GITHUB_STEP_SUMMARY"
+          if python3 scripts/build.py 2>&1 | tee /tmp/build.log; then
+            echo "### Rebuilt" >> "$GITHUB_STEP_SUMMARY"
+            echo "scripts/build.py ran, so the homepage wire, the news page and the listings are current." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "### The rebuild did not finish" >> "$GITHUB_STEP_SUMMARY"
+            echo "The changes are still being committed. Your \"Publish scheduled posts\" workflow will rebuild on the push." >> "$GITHUB_STEP_SUMMARY"
+            echo "" >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+            tail -40 /tmp/build.log >> "$GITHUB_STEP_SUMMARY" || true
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       - name: Commit
         if: ${{ !inputs.dry_run }}
@@ -419,13 +433,48 @@ jobs:
             echo "Nothing to commit - the update was already applied." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
+          echo "Staged $(git diff --cached --name-only | wc -l) files."
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit \
+          git commit -q \
             -m "Apply the v28 site update" \
             -m "Aanya everywhere, the homepage news wire, the author-photo fix, a .gitignore for the build cache, and 165 duplicated files removed."
-          git push
-          echo "" >> "$GITHUB_STEP_SUMMARY"
-          echo "### Committed" >> "$GITHUB_STEP_SUMMARY"
-          echo "Open labsnmx.com in a minute or two: the wire sits directly under the hero." >> "$GITHUB_STEP_SUMMARY"
-          echo "Then delete .github/workflows/apply-v28.yml - it is a one-off." >> "$GITHUB_STEP_SUMMARY"
+          # a push can lose a race with another workflow committing at the same time
+          for i in 1 2 3; do
+            if git push; then
+              echo "" >> "$GITHUB_STEP_SUMMARY"
+              echo "### Committed" >> "$GITHUB_STEP_SUMMARY"
+              echo "Open labsnmx.com in a minute or two: the wire sits directly under the hero." >> "$GITHUB_STEP_SUMMARY"
+              echo "Then delete .github/workflows/apply-v28.yml - it is a one-off." >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            echo "push $i failed; pulling and trying again"
+            git pull --rebase --autostash origin "${GITHUB_REF_NAME}" || true
+            sleep 4
+          done
+          echo "::error::Could not push. If this repository requires pull requests on ${GITHUB_REF_NAME}, or Settings > Actions > General > Workflow permissions is not set to \"Read and write permissions\", that is why."
+          exit 1
+
+      # Only runs when something above failed. It prints what a log would have told us, so the
+      # next message can say what actually went wrong instead of guessing.
+      - name: What went wrong
+        if: failure()
+        run: |
+          echo "## Diagnostics" >> "$GITHUB_STEP_SUMMARY"
+          {
+            echo '```'
+            echo "python       : $(python3 --version 2>&1)"
+            echo "runner       : $RUNNER_OS"
+            echo "branch       : ${GITHUB_REF_NAME:-?}"
+            echo "patcher here : $([ -f /tmp/nmx/apply_v28.py ] && echo yes || echo no)"
+            echo ""
+            echo "--- git status (first 30) ---"
+            git status --porcelain 2>&1 | head -30
+            echo ""
+            echo "--- can the token write? ---"
+            git config --get http.https://github.com/.extraheader >/dev/null 2>&1 && echo "a token is configured" || echo "no token header found"
+            echo ""
+            echo "--- last 40 lines of the build, if it ran ---"
+            tail -40 /tmp/build.log 2>/dev/null || echo "(build.py did not run)"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
