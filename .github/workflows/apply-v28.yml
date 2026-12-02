@@ -43,9 +43,9 @@ on:
         type: boolean
         default: true
       run_build:
-        description: 'Also run scripts/build.py here (optional - your own publish workflow rebuilds anyway)'
+        description: 'Also run scripts/build.py here, so the wire appears straight away'
         type: boolean
-        default: false
+        default: true
 
 permissions:
   contents: write
@@ -61,9 +61,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # 3.12, the same version .github/workflows/publish-scheduled.yml uses. It matters: this
+      # repository's build scripts put backslashes inside f-string expressions, which Python
+      # only began allowing in 3.12. On 3.11 build_news.py and build_v9.py refuse to import,
+      # the build quietly skips the news layer, and the homepage wire never gets written.
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: '3.12'
 
       - name: Write the patcher
         run: |
@@ -148,20 +152,23 @@ jobs:
           JwogICAgICAgICAgIGlmIGluX3dpbmRvdyBlbHNlCiAgICAgICAgICAgZidBIHF1aWV0IHtXSVJFX0hPVVJTfSBob3Vycywg
           c28gaGVyZSBpcyB0aGUgbmV3ZXN0IGZyb20gdGhlIGRlc2ssIGluIHtCUklFRl9XT1JEU30gd29yZHMgb3IgZmV3ZXIuJykK
           ICAgIGZyZXNoZXN0ID0gYWdvKGxpdmVfZHQocGlja2VkWzBdKSwgbm93KS5sb3dlcigpIGlmIHBpY2tlZCBlbHNlICcnCiAg
-          ICByZXR1cm4gKGYnXG48c2VjdGlvbiBjbGFzcz0iaG4gaHciIGlkPSJsYXRlc3QiIGFyaWEtbGFiZWxsZWRieT0iaG4taCI+
-          XG4gIDxkaXYgY2xhc3M9ImhuLWluIj5cbicKICAgICAgICAgICAgZicgICAgPGRpdiBjbGFzcz0iaG4tdG9wIj48ZGl2Pjxw
-          IGNsYXNzPSJobi1raWNrIj48aSBhcmlhLWhpZGRlbj0idHJ1ZSI+PC9pPlRoZSB3aXJlIFx1MDBiNyB7ZXNjKGtpY2spfScK
-          ICAgICAgICAgICAgZid7IiBcdTAwYjcgbmV3ZXN0ICIgKyBlc2MoZnJlc2hlc3QpIGlmIGZyZXNoZXN0IGVsc2UgIiJ9PC9w
-          PicKICAgICAgICAgICAgZic8aDIgaWQ9ImhuLWgiPkxhdGVzdCBpbiBkZXNpZ24sIEFJIGFuZCBtYXJrZXRpbmc8L2gyPicK
-          ICAgICAgICAgICAgZic8cCBjbGFzcz0iaG4tc3ViIj57ZXNjKHN1Yil9IFRhcCBhbnkgb25lIGZvciB0aGUgZnVsbCBzdG9y
-          eSBhbmQgb3VyIHRha2UuPC9wPjwvZGl2PicKICAgICAgICAgICAgZic8ZGl2IGNsYXNzPSJobi1hY3RzIj48YSBjbGFzcz0i
-          aG4tYWxsIiBocmVmPSIvbmV3cy8iPkFsbCBuZXdzPC9hPjxkaXYgY2xhc3M9ImhuLWFycm93cyI+JwogICAgICAgICAgICBm
-          JzxidXR0b24gdHlwZT0iYnV0dG9uIiBjbGFzcz0iaG4tYXJyb3ciIGRhdGEtaG49Ii0xIiBhcmlhLWxhYmVsPSJTY3JvbGwg
-          YmFjayI+JiM4MjQ5OzwvYnV0dG9uPicKICAgICAgICAgICAgZic8YnV0dG9uIHR5cGU9ImJ1dHRvbiIgY2xhc3M9ImhuLWFy
-          cm93IiBkYXRhLWhuPSIxIiBhcmlhLWxhYmVsPSJTY3JvbGwgZm9yd2FyZCI+JiM4MjUwOzwvYnV0dG9uPjwvZGl2PjwvZGl2
-          PjwvZGl2PlxuJwogICAgICAgICAgICBmJyAgICA8ZGl2IGNsYXNzPSJobi10cmFjayBody10cmFjayIgaWQ9ImhuVHJhY2si
-          IHRhYmluZGV4PSIwIiBhcmlhLWxhYmVsPSJMYXRlc3Qgc3Rvcmllcywgc2Nyb2xsIHNpZGV3YXlzIj57IiIuam9pbihjYXJk
-          cyl9PC9kaXY+XG4nCiAgICAgICAgICAgIGYnICA8L2Rpdj5cbjwvc2VjdGlvbj5cbicpCgo=
+          ICAjIGJ1aWx0IG91dHNpZGUgdGhlIGYtc3RyaW5nIGJlbG93OiBhIGJhY2tzbGFzaCBpbnNpZGUgYW4gZi1zdHJpbmcgZXhw
+          cmVzc2lvbiBpcyBhCiAgICAjIFN5bnRheEVycm9yIGJlZm9yZSBQeXRob24gMy4xMiwgYW5kIHRoaXMgZmlsZSBoYXMgdG8g
+          cGFyc2Ugb24gd2hhdGV2ZXIgdGhlIHJ1bm5lciBnaXZlcyB1cwogICAgbmV3ZXN0ID0gKCcgXHUwMGI3IG5ld2VzdCAnICsg
+          ZXNjKGZyZXNoZXN0KSkgaWYgZnJlc2hlc3QgZWxzZSAnJwogICAgcmV0dXJuIChmJ1xuPHNlY3Rpb24gY2xhc3M9ImhuIGh3
+          IiBpZD0ibGF0ZXN0IiBhcmlhLWxhYmVsbGVkYnk9ImhuLWgiPlxuICA8ZGl2IGNsYXNzPSJobi1pbiI+XG4nCiAgICAgICAg
+          ICAgIGYnICAgIDxkaXYgY2xhc3M9ImhuLXRvcCI+PGRpdj48cCBjbGFzcz0iaG4ta2ljayI+PGkgYXJpYS1oaWRkZW49InRy
+          dWUiPjwvaT5UaGUgd2lyZSBcdTAwYjcge2VzYyhraWNrKX0nCiAgICAgICAgICAgIGYne25ld2VzdH08L3A+JwogICAgICAg
+          ICAgICBmJzxoMiBpZD0iaG4taCI+TGF0ZXN0IGluIGRlc2lnbiwgQUkgYW5kIG1hcmtldGluZzwvaDI+JwogICAgICAgICAg
+          ICBmJzxwIGNsYXNzPSJobi1zdWIiPntlc2Moc3ViKX0gVGFwIGFueSBvbmUgZm9yIHRoZSBmdWxsIHN0b3J5IGFuZCBvdXIg
+          dGFrZS48L3A+PC9kaXY+JwogICAgICAgICAgICBmJzxkaXYgY2xhc3M9ImhuLWFjdHMiPjxhIGNsYXNzPSJobi1hbGwiIGhy
+          ZWY9Ii9uZXdzLyI+QWxsIG5ld3M8L2E+PGRpdiBjbGFzcz0iaG4tYXJyb3dzIj4nCiAgICAgICAgICAgIGYnPGJ1dHRvbiB0
+          eXBlPSJidXR0b24iIGNsYXNzPSJobi1hcnJvdyIgZGF0YS1obj0iLTEiIGFyaWEtbGFiZWw9IlNjcm9sbCBiYWNrIj4mIzgy
+          NDk7PC9idXR0b24+JwogICAgICAgICAgICBmJzxidXR0b24gdHlwZT0iYnV0dG9uIiBjbGFzcz0iaG4tYXJyb3ciIGRhdGEt
+          aG49IjEiIGFyaWEtbGFiZWw9IlNjcm9sbCBmb3J3YXJkIj4mIzgyNTA7PC9idXR0b24+PC9kaXY+PC9kaXY+PC9kaXY+XG4n
+          CiAgICAgICAgICAgIGYnICAgIDxkaXYgY2xhc3M9ImhuLXRyYWNrIGh3LXRyYWNrIiBpZD0iaG5UcmFjayIgdGFiaW5kZXg9
+          IjAiIGFyaWEtbGFiZWw9IkxhdGVzdCBzdG9yaWVzLCBzY3JvbGwgc2lkZXdheXMiPnsiIi5qb2luKGNhcmRzKX08L2Rpdj5c
+          bicKICAgICAgICAgICAgZicgIDwvZGl2PlxuPC9zZWN0aW9uPlxuJykKCg==
           """
           WIRE_CSS = """
           Ci8qIC0tLS0tLS0tLS0gdjI4IGhvbWVwYWdlOiB0aGUgcm9sbGluZyBicmllZiAoIlRoZSB3aXJlIiwgbGFzdCAyNCBob3Vy
@@ -391,7 +398,6 @@ jobs:
               out('```')
               out('</details>')
           sys.exit(1 if problems else 0)
-
           NMX_PATCHER_EOF
           python3 -c "import ast,io; ast.parse(io.open('/tmp/nmx/apply_v28.py',encoding='utf-8').read()); print('patcher parses')"
 
@@ -410,10 +416,20 @@ jobs:
         run: |
           set -o pipefail
           echo "" >> "$GITHUB_STEP_SUMMARY"
-          if python3 scripts/build.py --check 2>&1 | tee /tmp/check.log; then
+          # build.py swallows an import failure in a layer and prints "<layer> skipped: ...".
+          # It still exits 0, so a plain pass/fail would have called that a success while the
+          # homepage wire was never written. Any "skipped" line is treated as a failure here.
+          if python3 scripts/build.py --check 2>&1 | tee /tmp/check.log && ! grep -q ' skipped:' /tmp/check.log; then
             echo "### Content check passed" >> "$GITHUB_STEP_SUMMARY"
             echo '```' >> "$GITHUB_STEP_SUMMARY"
             head -20 /tmp/check.log >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+          elif grep -q ' skipped:' /tmp/check.log; then
+            echo "### A build layer was skipped" >> "$GITHUB_STEP_SUMMARY"
+            echo "A module would not import, so part of the build would silently not run." >> "$GITHUB_STEP_SUMMARY"
+            echo "" >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+            cat /tmp/check.log >> "$GITHUB_STEP_SUMMARY"
             echo '```' >> "$GITHUB_STEP_SUMMARY"
           else
             echo "### Your content has a problem" >> "$GITHUB_STEP_SUMMARY"
