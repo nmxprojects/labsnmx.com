@@ -60,6 +60,12 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          # If a repository secret named NMX_PAT exists, the push uses that instead of the
+          # built-in GITHUB_TOKEN. That matters when an organisation policy pins workflow
+          # tokens to read-only, because a repository setting cannot override the org.
+          # With no such secret this falls back to the normal token and nothing changes.
+          token: ${{ secrets.NMX_PAT || github.token }}
 
       # 3.12, the same version .github/workflows/publish-scheduled.yml uses. It matters: this
       # repository's build scripts put backslashes inside f-string expressions, which Python
@@ -482,18 +488,27 @@ jobs:
             -m "Aanya everywhere, the homepage news wire, the author-photo fix, a .gitignore for the build cache, and 165 duplicated files removed."
           # a push can lose a race with another workflow committing at the same time
           for i in 1 2 3; do
-            if git push; then
+            if git push 2>/tmp/push.err; then
               echo "" >> "$GITHUB_STEP_SUMMARY"
               echo "### Committed" >> "$GITHUB_STEP_SUMMARY"
               echo "Open labsnmx.com in a minute or two: the wire sits directly under the hero." >> "$GITHUB_STEP_SUMMARY"
               echo "Then delete .github/workflows/apply-v28.yml - it is a one-off." >> "$GITHUB_STEP_SUMMARY"
               exit 0
             fi
-            echo "push $i failed; pulling and trying again"
+            echo "push $i failed:"; cat /tmp/push.err
             git pull --rebase --autostash origin "${GITHUB_REF_NAME}" || true
             sleep 4
           done
-          echo "::error::Could not push. If this repository requires pull requests on ${GITHUB_REF_NAME}, or Settings > Actions > General > Workflow permissions is not set to \"Read and write permissions\", that is why."
+          {
+            echo ""
+            echo "### Could not push"
+            echo "The commit was made in the runner but could not be written back. Git said:"
+            echo '```'
+            cat /tmp/push.err
+            echo '```'
+            echo "The patch itself is fine. This is only about write access to ${GITHUB_REF_NAME}."
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "::error::Could not push - the summary now shows what git actually said."
           exit 1
 
       # Only runs when something above failed. It prints what a log would have told us, so the
