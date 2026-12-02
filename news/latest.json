@@ -2,6 +2,19 @@
  "updated": "2026-12-02",
  "news": [
   {
+   "id": "google-s-help-page-now-lists-india-for-ai-mode-checkout",
+   "date": "2026-12-02",
+   "topic": "Marketing",
+   "region": "India",
+   "title": "Google’s help page now lists India for AI Mode checkout",
+   "summary": "Google edited its AI Mode checkout help page, per Search Engine Roundtable on 1 December. The page now says shoppers can buy from eligible US, Australian and Indian retailers through a Buy button on product listings, and names India among merchant markets in English. Linking retailer accounts to a Google account works only in the US and India.",
+   "take": "We would not rebuild anything yet: one help page is the only source, and the wording is thin. But we would check Merchant Center eligibility and product feed quality now, so a Buy button is a switch for your team, not a project.",
+   "source": "Google Search Help",
+   "url": "https://support.google.com/websearch/answer/16833721",
+   "link": "https://labsnmx.com/news/#google-s-help-page-now-lists-india-for-ai-mode-checkout",
+   "added_at": "2026-12-02T11:55:01Z"
+  },
+  {
    "id": "youtube-lets-viewers-question-a-live-stream-without-leaving-",
    "date": "2026-12-02",
    "topic": "AI",
