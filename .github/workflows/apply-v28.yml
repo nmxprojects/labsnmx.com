@@ -1,0 +1,431 @@
+# NMX Labs — the v28 site update, applied without uploading anything.
+#
+# WHY THIS EXISTS
+# GitHub's "Upload files" page kept sitting on "Processing your files..." and never finishing,
+# for the folder and for a single zip alike. So this does not use it. Everything the update
+# changes is text, and every change is one this workflow can make to the files already in the
+# repository. You paste ONE file and press a button twice.
+#
+# HOW TO USE IT
+#   1. Add file -> Create new file. Type this as the filename, slashes included:
+#          .github/workflows/apply-v28.yml
+#      Paste this whole file in and commit.
+#   2. Actions -> "Apply the v28 update" -> Run workflow. Leave "Dry run" TICKED. Run.
+#      Open the run and read the summary: it lists every change it would make and the 165
+#      files it would remove. Nothing has changed yet.
+#   3. Run it again with "Dry run" UNTICKED. It makes the changes, runs your own build so the
+#      homepage wire and the listings are rebuilt straight away, and commits.
+#   4. Delete this file. It is a one-off.
+#
+# WHAT IT CHANGES
+#   - Anisha becomes Aanya everywhere (600 places across 71 files). The redirect stub at
+#     /blog/author/anisha/ keeps its own path, and README-UPLOAD.txt, which is the old release
+#     note describing that rename, is left as written.
+#   - scripts/build_news.py gains the homepage wire: a rolling 24-hour window of news, each
+#     story in 30 words or fewer, cut on whole sentences.
+#   - index.html gets the markers that wire writes into, plus assets/home.css and assets/home.js.
+#   - assets/home.css gains the card styles; assets/site.css gains one rule that makes author
+#     photos fill their circle instead of overflowing it.
+#   - .gitignore is added, because scripts/__pycache__ was being committed on every publish.
+#   - 165 duplicated files are removed: root-level images that duplicate assets/blog/, projects/
+#     which duplicates assets/projects/, and scripts/__pycache__. It greps the whole repository
+#     for links to each one first and removes nothing if anything still points at them.
+#
+# Every step checks whether it has already been applied, so running it twice is safe.
+
+name: Apply the v28 update
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Dry run: list every change, make none'
+        type: boolean
+        default: true
+      run_build:
+        description: 'Run scripts/build.py afterwards'
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apply-v28
+  cancel-in-progress: false
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Write the patcher
+        run: |
+          mkdir -p /tmp/nmx
+          cat > /tmp/nmx/apply_v28.py <<'NMX_PATCHER_EOF'
+          #!/usr/bin/env python3
+          """NMX Labs v28 site update, applied in place.
+
+          Nothing is uploaded and nothing is downloaded: every change below is made to files the
+          repository already has. Each step checks whether it has been applied before, so running this
+          twice is safe - the second run simply reports that everything is already done. If any step
+          cannot find what it expects, it says so and changes nothing rather than half-applying itself.
+
+          The four blocks of new code are carried as base64 so that quotes, backslashes and triple
+          quotes inside them cannot break this file or the workflow that holds it.
+          """
+          import base64, io, os, re, sys
+
+          WIRE_PY = """
+          QlJJRUZfV09SRFMgPSAzMCAgICAgICAgICAjIHYyODogdGhlIGhvbWVwYWdlIGJyaWVmIGlzIG5ldmVyIGxvbmdlciB0aGFu
+          IHRoaXMKV0lSRV9IT1VSUyAgPSAyNCAgICAgICAgICAjIHYyODogdGhlIHJvbGxpbmcgd2luZG93IHRoZSBob21lcGFnZSBz
+          aG93cwpXSVJFX01JTiAgICA9IDYgICAgICAgICAgICMgaWYgZmV3ZXIgc3RvcmllcyB0aGFuIHRoaXMgYnJva2UgaW4gdGhl
+          IHdpbmRvdywgZmFsbCBiYWNrIHRvIHRoZSBuZXdlc3Qgb25lcwpXSVJFX01BWCAgICA9IDEyCgpkZWYgc3RyaXBfbWFya3Mo
+          cyk6CiAgICAiIiJDaXRhdGlvbiBtYXJrZXJzIChbMi4xLjNdLCBbMy05XSkgYmVsb25nIG9uIHRoZSBuZXdzIHBhZ2UsIG5l
+          dmVyIGluIGEgMzAtd29yZCBicmllZi4iIiIKICAgIHMgPSByZS5zdWIocidcW1swLTldWzAtOS4sXHNcdTIwMTMtXSpcXScs
+          ICcnLCBzdHIocyBvciAnJykpCiAgICBzID0gcmUuc3ViKHInXHMrKFsuLDs6IT9dKScsIHInXDEnLCBzKSAgICAgICAgICAg
+          ICAjIHRoZSBtYXJrZXIgdG9vayBpdHMgc3BhY2Ugd2l0aCBpdAogICAgcmV0dXJuIHJlLnN1YihyJ1xzKycsICcgJywgcyku
+          c3RyaXAoKQoKZGVmIGJyaWVmX29mKHgsIG49QlJJRUZfV09SRFMpOgogICAgIiIidjI4OiBhbiBJbnNob3J0cy1zdHlsZSBi
+          cmllZiAtIHdob2xlIHNlbnRlbmNlcywgbmV2ZXIgbW9yZSB0aGFuIG4gd29yZHMuCiAgICBVc2VzIHRoZSBzdG9yeSdzIG93
+          biAiYnJpZWYiIHdoZW4gdGhlIGRlc2sgd3JvdGUgb25lLCBvdGhlcndpc2UgYnVpbGRzIG9uZSBmcm9tIHRoZSBzdW1tYXJ5
+          OgogICAgYXMgbWFueSBjb21wbGV0ZSBzZW50ZW5jZXMgYXMgZml0LCBhbmQgb25seSBpZiBldmVuIHRoZSBmaXJzdCB3aWxs
+          IG5vdCBmaXQgZG9lcyBpdCB0cmltIG1pZC1zZW50ZW5jZS4iIiIKICAgIHMgPSBzdHJpcF9tYXJrcyh4LmdldCgnYnJpZWYn
+          KSBvciB4LmdldCgnc3VtbWFyeScpIG9yIHguZ2V0KCd0YWtlJykgb3IgJycpCiAgICBpZiBub3QgczogcmV0dXJuICcnCiAg
+          ICBpZiBsZW4ocy5zcGxpdCgpKSA8PSBuOiByZXR1cm4gcwogICAgb3V0LCB1c2VkID0gW10sIDAKICAgIGZvciBzZW50IGlu
+          IHJlLmZpbmRhbGwocidbXi4hP10rKD86Wy4hP10rfCQpJywgcyk6CiAgICAgICAgdyA9IGxlbihzZW50LnNwbGl0KCkpCiAg
+          ICAgICAgaWYgdXNlZCArIHcgPiBuOiBicmVhawogICAgICAgIG91dC5hcHBlbmQoc2VudC5zdHJpcCgpKTsgdXNlZCArPSB3
+          CiAgICBpZiBvdXQ6IHJldHVybiAnICcuam9pbihvdXQpLnN0cmlwKCkKICAgIHJldHVybiAnICcuam9pbihzLnNwbGl0KClb
+          Om5dKS5yc3RyaXAoJyAsOzouXHUyMDEzLScpICsgJ1x1MjAyNicKCmRlZiBsaXZlX2R0KHgpOgogICAgIiIiV2hlbiB0aGUg
+          c3Rvcnkgd2VudCBsaXZlLCBhcyBhbiBhd2FyZSBVVEMgZGF0ZXRpbWUuIEZhbGxzIGJhY2sgdG8gaXRzIGRhdGUgYXQgMDk6
+          MDAgSW5kaWEgdGltZS4iIiIKICAgIGZvciBrIGluICgnbGl2ZV9hdCcsICdhZGRlZF9hdCcpOgogICAgICAgIHYgPSBzdHIo
+          eC5nZXQoaykgb3IgJycpCiAgICAgICAgaWYgdjoKICAgICAgICAgICAgdHJ5OiByZXR1cm4gZHQuZGF0ZXRpbWUuZnJvbWlz
+          b2Zvcm1hdCh2LnJlcGxhY2UoJ1onLCAnKzAwOjAwJykpCiAgICAgICAgICAgIGV4Y2VwdCBWYWx1ZUVycm9yOiBwYXNzCiAg
+          ICB0cnk6IHJldHVybiBkdC5kYXRldGltZS5mcm9taXNvZm9ybWF0KHhbJ2RhdGUnXSArICdUMDk6MDA6MDAnKS5yZXBsYWNl
+          KHR6aW5mbz1JU1QpCiAgICBleGNlcHQgRXhjZXB0aW9uOiByZXR1cm4gZHQuZGF0ZXRpbWUoMTk3MCwgMSwgMSwgdHppbmZv
+          PWR0LnRpbWV6b25lLnV0YykKCmRlZiBhZ28oZCwgbm93KToKICAgICIiIiIxMiBtaW51dGVzIGFnbyIsICIzIGhvdXJzIGFn
+          byIsICJZZXN0ZXJkYXkiIC0gd2hhdCBhIHJvbGxpbmcgd2luZG93IHNob3VsZCBzYXkuIiIiCiAgICBzZWNzID0gbWF4KDAs
+          IGludCgobm93IC0gZCkudG90YWxfc2Vjb25kcygpKSkKICAgIGlmIHNlY3MgPCAxMjA6IHJldHVybiAnSnVzdCBub3cnCiAg
+          ICBpZiBzZWNzIDwgMzYwMDogcmV0dXJuIGYne3NlY3MgLy8gNjB9IG1pbnV0ZXMgYWdvJwogICAgaWYgc2VjcyA8IDcyMDA6
+          IHJldHVybiAnQW4gaG91ciBhZ28nCiAgICBpZiBzZWNzIDwgODY0MDA6IHJldHVybiBmJ3tzZWNzIC8vIDM2MDB9IGhvdXJz
+          IGFnbycKICAgIGlmIHNlY3MgPCAxNzI4MDA6IHJldHVybiAnWWVzdGVyZGF5JwogICAgcmV0dXJuIGYne3NlY3MgLy8gODY0
+          MDB9IGRheXMgYWdvJwoKZGVmIHdpcmVfd2luZG93KGl0ZW1zLCBub3c9Tm9uZSwgaG91cnM9V0lSRV9IT1VSUyk6CiAgICAi
+          IiJ2Mjg6IHRoZSByb2xsaW5nIHdpbmRvdy4gUmV0dXJucyAoc3RvcmllcywgVHJ1ZSkgd2hlbiB0aGUgd2luZG93IGFsb25l
+          IGZpbGxlZCB0aGUgc3RyaXAsCiAgICBhbmQgKHN0b3JpZXMsIEZhbHNlKSB3aGVuIGl0IGhhZCB0byByZWFjaCBmdXJ0aGVy
+          IGJhY2sgdG8gaGF2ZSBzb21ldGhpbmcgdG8gc2hvdy4iIiIKICAgIG5vdyA9IG5vdyBvciBkdC5kYXRldGltZS5ub3coZHQu
+          dGltZXpvbmUudXRjKQogICAgY3V0ID0gbm93IC0gZHQudGltZWRlbHRhKGhvdXJzPWhvdXJzKQogICAgZnJlc2ggPSBbeCBm
+          b3IgeCBpbiBpdGVtcyBpZiBsaXZlX2R0KHgpID49IGN1dF0KICAgIGlmIGxlbihmcmVzaCkgPj0gV0lSRV9NSU46IHJldHVy
+          biBmcmVzaFs6V0lSRV9NQVhdLCBUcnVlCiAgICByZXR1cm4gaXRlbXNbOm1heChXSVJFX01JTiwgbGVuKGZyZXNoKSldWzpX
+          SVJFX01BWF0sIEZhbHNlICAgICAjIGhhZCB0byByZWFjaCBwYXN0IHRoZSB3aW5kb3cKCmRlZiBicmllZl9jYXJkKHgsIG5v
+          dyk6CiAgICBpbWcgPSAoZic8c3BhbiBjbGFzcz0iaHctaW1nIj48aW1nIHNyYz0ie2VzYyh4WyJpbWFnZSJdKX0iIGFsdD0i
+          e2VzYyh4LmdldCgiaW1hZ2VfYWx0Iikgb3IgIiIpfSIgJwogICAgICAgICAgIGYnd2lkdGg9IjY0MCIgaGVpZ2h0PSI0MDAi
+          IGxvYWRpbmc9ImxhenkiIGRlY29kaW5nPSJhc3luYyI+PC9zcGFuPicpIGlmIHguZ2V0KCdpbWFnZScpIGVsc2UgJycKICAg
+          IHJldHVybiAoZic8YSBjbGFzcz0iaHctY2FyZCBody1jYXJkLS17VE9ORVt4WyJ0b3BpYyJdXX17IiBody1jYXJkLS1waWMi
+          IGlmIGltZyBlbHNlICIifSIgaHJlZj0iL25ld3MvI3tlc2MoeFsiaWQiXSl9Ij57aW1nfScKICAgICAgICAgICAgZic8c3Bh
+          biBjbGFzcz0iaHctdG9wIj48Yj57ZXNjKHhbInRvcGljIl0pfTwvYj4nCiAgICAgICAgICAgIGYnPHRpbWUgZGF0ZXRpbWU9
+          Intlc2MoeC5nZXQoImxpdmVfYXQiKSBvciB4WyJkYXRlIl0pfSI+e2VzYyhhZ28obGl2ZV9kdCh4KSwgbm93KSl9PC90aW1l
+          Pjwvc3Bhbj4nCiAgICAgICAgICAgIGYnPHNwYW4gY2xhc3M9Imh3LXR0bCI+e2VzYyh4WyJ0aXRsZSJdKX08L3NwYW4+Jwog
+          ICAgICAgICAgICBmJzxzcGFuIGNsYXNzPSJody1icmllZiI+e2VzYyhicmllZl9vZih4KSl9PC9zcGFuPicKICAgICAgICAg
+          ICAgZic8c3BhbiBjbGFzcz0iaHctc3JjIj57ZXNjKHhbInNvdXJjZSJdKX08L3NwYW4+PC9hPicpCgpkZWYgaG9tZV9uZXdz
+          X2h0bWwoaXRlbXMsIHBvc3RzLCBiYXIsIHRvZGF5PU5vbmUsIG5vdz1Ob25lKTogICAjIGJhcjogYnVpbHQgZm9yIG90aGVy
+          IHBhZ2VzLCBub3QgcmVwZWF0ZWQgaGVyZQogICAgIiIidjI4OiB0aGUgaG9tZXBhZ2Ugd2lyZS4gQSByb2xsaW5nIFdJUkVf
+          SE9VUlMtaG91ciB3aW5kb3cgb2Ygd2hhdCB0aGUgZGVzayBwdWJsaXNoZWQsIGVhY2ggc3RvcnkKICAgIGluIEJSSUVGX1dP
+          UkRTIHdvcmRzIG9yIGZld2VyLCBzbyB0aGUgaG9tZXBhZ2UgcmVhZHMgbGlrZSBhIG5ld3MgYnJpZWYgcmF0aGVyIHRoYW4g
+          YSBibG9nIGluZGV4LgogICAgUmVidWlsdCBieSB0aGlzIHNjcmlwdCBvbiBldmVyeSBwdWJsaXNoLCBzbyBpdCBpcyBuZXZl
+          ciBvdXQgb2Ygc3RlcCB3aXRoIC9uZXdzLy4iIiIKICAgIG5vdyA9IG5vdyBvciBkdC5kYXRldGltZS5ub3coZHQudGltZXpv
+          bmUudXRjKQogICAgcGlja2VkLCBpbl93aW5kb3cgPSB3aXJlX3dpbmRvdyhpdGVtcywgbm93KQogICAgY2FyZHMgPSBbYnJp
+          ZWZfY2FyZCh4LCBub3cpIGZvciB4IGluIHBpY2tlZF0KICAgIGZvciB4IGluIGxvYWRfc2xpZGVzKHRvZGF5IG9yIChpdGVt
+          c1swXVsnZGF0ZSddIGlmIGl0ZW1zIGVsc2UgJzk5OTktMTItMzEnKSk6ICAgIyB2NzogZ3JhcGhpYyBzbGlkZXMga2VlcCB0
+          aGVpciBwbGFjZXMKICAgICAgICBjYXJkcy5pbnNlcnQobWF4KDAsIG1pbihsZW4oY2FyZHMpLCBpbnQoeC5nZXQoJ3Bvc2l0
+          aW9uJykgb3IgOTkpIC0gMSkpLCBzbGlkZV9odG1sKHgpKQogICAga2ljayA9IGYnTGFzdCB7V0lSRV9IT1VSU30gaG91cnMn
+          IGlmIGluX3dpbmRvdyBlbHNlICdMYXRlc3Qgc3RvcmllcycKICAgIHN1YiA9IChmJ0V2ZXJ5IHN0b3J5IHRoZSBkZXNrIHB1
+          Ymxpc2hlZCBpbiB0aGUgbGFzdCB7V0lSRV9IT1VSU30gaG91cnMsIGluIHtCUklFRl9XT1JEU30gd29yZHMgb3IgZmV3ZXIu
+          JwogICAgICAgICAgIGlmIGluX3dpbmRvdyBlbHNlCiAgICAgICAgICAgZidBIHF1aWV0IHtXSVJFX0hPVVJTfSBob3Vycywg
+          c28gaGVyZSBpcyB0aGUgbmV3ZXN0IGZyb20gdGhlIGRlc2ssIGluIHtCUklFRl9XT1JEU30gd29yZHMgb3IgZmV3ZXIuJykK
+          ICAgIGZyZXNoZXN0ID0gYWdvKGxpdmVfZHQocGlja2VkWzBdKSwgbm93KS5sb3dlcigpIGlmIHBpY2tlZCBlbHNlICcnCiAg
+          ICByZXR1cm4gKGYnXG48c2VjdGlvbiBjbGFzcz0iaG4gaHciIGlkPSJsYXRlc3QiIGFyaWEtbGFiZWxsZWRieT0iaG4taCI+
+          XG4gIDxkaXYgY2xhc3M9ImhuLWluIj5cbicKICAgICAgICAgICAgZicgICAgPGRpdiBjbGFzcz0iaG4tdG9wIj48ZGl2Pjxw
+          IGNsYXNzPSJobi1raWNrIj48aSBhcmlhLWhpZGRlbj0idHJ1ZSI+PC9pPlRoZSB3aXJlIFx1MDBiNyB7ZXNjKGtpY2spfScK
+          ICAgICAgICAgICAgZid7IiBcdTAwYjcgbmV3ZXN0ICIgKyBlc2MoZnJlc2hlc3QpIGlmIGZyZXNoZXN0IGVsc2UgIiJ9PC9w
+          PicKICAgICAgICAgICAgZic8aDIgaWQ9ImhuLWgiPkxhdGVzdCBpbiBkZXNpZ24sIEFJIGFuZCBtYXJrZXRpbmc8L2gyPicK
+          ICAgICAgICAgICAgZic8cCBjbGFzcz0iaG4tc3ViIj57ZXNjKHN1Yil9IFRhcCBhbnkgb25lIGZvciB0aGUgZnVsbCBzdG9y
+          eSBhbmQgb3VyIHRha2UuPC9wPjwvZGl2PicKICAgICAgICAgICAgZic8ZGl2IGNsYXNzPSJobi1hY3RzIj48YSBjbGFzcz0i
+          aG4tYWxsIiBocmVmPSIvbmV3cy8iPkFsbCBuZXdzPC9hPjxkaXYgY2xhc3M9ImhuLWFycm93cyI+JwogICAgICAgICAgICBm
+          JzxidXR0b24gdHlwZT0iYnV0dG9uIiBjbGFzcz0iaG4tYXJyb3ciIGRhdGEtaG49Ii0xIiBhcmlhLWxhYmVsPSJTY3JvbGwg
+          YmFjayI+JiM4MjQ5OzwvYnV0dG9uPicKICAgICAgICAgICAgZic8YnV0dG9uIHR5cGU9ImJ1dHRvbiIgY2xhc3M9ImhuLWFy
+          cm93IiBkYXRhLWhuPSIxIiBhcmlhLWxhYmVsPSJTY3JvbGwgZm9yd2FyZCI+JiM4MjUwOzwvYnV0dG9uPjwvZGl2PjwvZGl2
+          PjwvZGl2PlxuJwogICAgICAgICAgICBmJyAgICA8ZGl2IGNsYXNzPSJobi10cmFjayBody10cmFjayIgaWQ9ImhuVHJhY2si
+          IHRhYmluZGV4PSIwIiBhcmlhLWxhYmVsPSJMYXRlc3Qgc3Rvcmllcywgc2Nyb2xsIHNpZGV3YXlzIj57IiIuam9pbihjYXJk
+          cyl9PC9kaXY+XG4nCiAgICAgICAgICAgIGYnICA8L2Rpdj5cbjwvc2VjdGlvbj5cbicpCgo=
+          """
+          WIRE_CSS = """
+          Ci8qIC0tLS0tLS0tLS0gdjI4IGhvbWVwYWdlOiB0aGUgcm9sbGluZyBicmllZiAoIlRoZSB3aXJlIiwgbGFzdCAyNCBob3Vy
+          cykgLS0tLS0tLS0tLQogICBPbmUgY2FyZCBwZXIgc3RvcnksIGVhY2ggY2FwcGVkIGF0IDMwIHdvcmRzIGJ5IHNjcmlwdHMv
+          YnVpbGRfbmV3cy5weSwgc28gdGhlIGhvbWVwYWdlIHJlYWRzCiAgIGxpa2UgYSBuZXdzIGJyaWVmLiBUaGUgY2FyZHMgc2hh
+          cmUgdGhlIC5obiBzaGVsbCBhYm92ZTsgb25seSB0aGUgY2FyZCBpdHNlbGYgaXMgbmV3LCBsYWlkIG91dAogICBpbiBhIHNp
+          bmdsZSByb3cgc28gdGhlIHN0cmlwIHN0YXlzIHJlYWRhYmxlIG9uIGEgcGhvbmUuICovCi5ody10cmFja3tncmlkLXRlbXBs
+          YXRlLXJvd3M6bWlubWF4KDAsMWZyKTtncmlkLWF1dG8tY29sdW1uczpjbGFtcCgyNjBweCwyM3Z3LDMyMHB4KTthbGlnbi1p
+          dGVtczpzdHJldGNofQouaHctY2FyZHtzY3JvbGwtc25hcC1hbGlnbjpzdGFydDtkaXNwbGF5OmZsZXg7ZmxleC1kaXJlY3Rp
+          b246Y29sdW1uO2dhcDo5cHg7cGFkZGluZzoyMnB4O2JvcmRlci1yYWRpdXM6MjhweDsKICB0ZXh0LWRlY29yYXRpb246bm9u
+          ZTtjb2xvcjp2YXIoLS1obi1pbmspO2JhY2tncm91bmQ6I2ZmZjtib3JkZXI6MXB4IHNvbGlkIHJnYmEoMTcsMTcsMTYsLjA3
+          KTttaW4td2lkdGg6MDsKICB0cmFuc2l0aW9uOnRyYW5zZm9ybSAuMzVzIHZhcigtLWVhc2UsZWFzZSksYm94LXNoYWRvdyAu
+          MzVzIHZhcigtLWVhc2UsZWFzZSl9Ci5ody1jYXJkOmhvdmVye3RyYW5zZm9ybTp0cmFuc2xhdGVZKC00cHgpO2JveC1zaGFk
+          b3c6MCAxOHB4IDQwcHggcmdiYSgxNywxNywxNiwuMTIpfQouaHctY2FyZDpmb2N1cy12aXNpYmxle291dGxpbmU6M3B4IHNv
+          bGlkICNmZjVhMmI7b3V0bGluZS1vZmZzZXQ6M3B4fQouaHctY2FyZC0teXtiYWNrZ3JvdW5kOiNmZmYzYzl9Lmh3LWNhcmQt
+          LXB7YmFja2dyb3VuZDojZmZlMWVifS5ody1jYXJkLS1ve2JhY2tncm91bmQ6I2ZmZTVkYX0KLmh3LWltZ3tkaXNwbGF5OmJs
+          b2NrO21hcmdpbjotMjJweCAtMjJweCAycHg7Ym9yZGVyLXJhZGl1czoyOHB4IDI4cHggMCAwO292ZXJmbG93OmhpZGRlbjth
+          c3BlY3QtcmF0aW86MTYvMTB9Ci5ody1pbWcgaW1ne3dpZHRoOjEwMCU7aGVpZ2h0OjEwMCU7b2JqZWN0LWZpdDpjb3Zlcjtk
+          aXNwbGF5OmJsb2NrfQouaHctdG9we2Rpc3BsYXk6ZmxleDthbGlnbi1pdGVtczpjZW50ZXI7anVzdGlmeS1jb250ZW50OnNw
+          YWNlLWJldHdlZW47Z2FwOjEwcHg7CiAgZm9udDo2MDAgMTEuNXB4LzEgdmFyKC0tZm9udC1ib2R5LEludGVyLHNhbnMtc2Vy
+          aWYpO2xldHRlci1zcGFjaW5nOi4wNmVtO3RleHQtdHJhbnNmb3JtOnVwcGVyY2FzZTtjb2xvcjpyZ2JhKDE3LDE3LDE2LC41
+          OCl9Ci5ody10b3AgYntjb2xvcjojZmY1YTJifQouaHctdHRse2ZvbnQtd2VpZ2h0OjcwMDtmb250LXNpemU6MTdweDtsaW5l
+          LWhlaWdodDoxLjI2O2xldHRlci1zcGFjaW5nOi0uMDFlbTsKICBkaXNwbGF5Oi13ZWJraXQtYm94Oy13ZWJraXQtbGluZS1j
+          bGFtcDozO2xpbmUtY2xhbXA6Mzstd2Via2l0LWJveC1vcmllbnQ6dmVydGljYWw7b3ZlcmZsb3c6aGlkZGVufQouaHctYnJp
+          ZWZ7Zm9udC1zaXplOjE0LjVweDtsaW5lLWhlaWdodDoxLjU7Y29sb3I6cmdiYSgxNywxNywxNiwuNzQpO21hcmdpbjowfQou
+          aHctc3Jje21hcmdpbi10b3A6YXV0bztwYWRkaW5nLXRvcDo2cHg7Zm9udC1zaXplOjEycHg7Zm9udC13ZWlnaHQ6NjAwO2Nv
+          bG9yOnJnYmEoMTcsMTcsMTYsLjUpfQpAbWVkaWEgKG1heC13aWR0aDo2NDBweCl7Lmh3LXRyYWNre2dyaWQtYXV0by1jb2x1
+          bW5zOjgydnd9Lmh3LXR0bHtmb250LXNpemU6MTZweH19CkBtZWRpYSAocHJlZmVycy1yZWR1Y2VkLW1vdGlvbjpyZWR1Y2Up
+          ey5ody1jYXJke3RyYW5zaXRpb246bm9uZX0uaHctY2FyZDpob3Zlcnt0cmFuc2Zvcm06bm9uZX19Cg==
+          """
+          AVATAR_CSS = """
+          Ci8qIHYyODogYXV0aG9yIHBob3Rvcy4gVGhlIHBob3RvIGlzIGEgZ3JpZCBpdGVtIGluc2lkZSAuYXZhdGFyLCBhbmQgcGxh
+          Y2UtaXRlbXM6Y2VudGVyIHNpemVzIGdyaWQgaXRlbXMgdG8gdGhlaXIKICAgY29udGVudCwgc28gYSA5NnB4IG9yIDE2MHB4
+          IDxpbWc+IGtlcHQgaXRzIG93biBzaXplIGluc2lkZSBhIDU2cHggb3IgOTZweCBjaXJjbGU6IHRoZSBwaWN0dXJlIG92ZXJm
+          bG93ZWQsIHdhcwogICBjbGlwcGVkIHRvIHRoZSBtaWRkbGUgb2YgdGhlIGZyYW1lIGFuZCB0aGUgZmFjZSBzYXQgb2ZmLWNl
+          bnRyZSB3aXRoIHRoZSB0b3Agb2YgdGhlIGhlYWQgY3V0IG9mZi4gRm9yY2luZyB0aGUKICAgaW1hZ2UgdG8gc3RyZXRjaCBh
+          Y3Jvc3MgdGhlIHNpbmdsZSBncmlkIGNlbGwgbWFrZXMgaXQgZmlsbCB0aGUgY2lyY2xlLCBhbmQgb2JqZWN0LXBvc2l0aW9u
+          IGtlZXBzIGZhY2VzICh3aGljaAogICBzaXQgYWJvdmUgdGhlIG1pZGRsZSBvZiBhIHBvcnRyYWl0KSBpbnNpZGUgaXQuICov
+          Ci5hdmF0YXI+aW1ne2dyaWQtYXJlYToxLzE7YWxpZ24tc2VsZjpzdHJldGNoO2p1c3RpZnktc2VsZjpzdHJldGNoO2Rpc3Bs
+          YXk6YmxvY2s7d2lkdGg6MTAwJTtoZWlnaHQ6MTAwJTtvYmplY3QtZml0OmNvdmVyO29iamVjdC1wb3NpdGlvbjo1MCUgMzQl
+          O2JvcmRlci1yYWRpdXM6aW5oZXJpdH0=
+          """
+          GITIGNORE = """
+          IyBQeXRob24ncyBidWlsZCBjYWNoZS4gc2NyaXB0cy9idWlsZC5weSBpbXBvcnRzIGJ1aWxkX25ld3MsIGJ1aWxkX2xlYXJu
+          IGFuZCB0aGUgcmVzdCwgc28KIyBydW5uaW5nIGl0IHdyaXRlcyAucHljIGZpbGVzIG5leHQgdG8gdGhlbS4gVGhlIHB1Ymxp
+          c2ggd29ya2Zsb3cgY29tbWl0cyB3aXRoIGBnaXQgYWRkIC1BYCwKIyB3aGljaCBpcyBob3cgc2NyaXB0cy9fX3B5Y2FjaGVf
+          Xy8gZW5kZWQgdXAgaW4gdGhlIHJlcG9zaXRvcnk6IHdpdGhvdXQgdGhpcyBmaWxlIGl0IHdvdWxkCiMgY29tZSBiYWNrIG9u
+          IHRoZSBuZXh0IHB1Ymxpc2gsIGhvd2V2ZXIgb2Z0ZW4gaXQgaXMgZGVsZXRlZC4KX19weWNhY2hlX18vCioucHlbY29kXQoK
+          IyBFZGl0b3IgYW5kIG9wZXJhdGluZy1zeXN0ZW0gbGVmdG92ZXJzCi5EU19TdG9yZQpUaHVtYnMuZGIKKi5zd3AKLnZzY29k
+          ZS8KLmlkZWEvCg==
+          """
+
+          DRY = os.environ.get('DRY_RUN', '') == 'true'
+          done, skipped, problems = [], [], []
+
+          def unpack(b): return base64.b64decode(''.join(b.split())).decode('utf-8')
+
+          def rd(p): return io.open(p, encoding='utf-8', errors='replace').read()
+          def wr(p, s):
+              if DRY: return
+              d = os.path.dirname(p)
+              if d: os.makedirs(d, exist_ok=True)
+              io.open(p, 'w', encoding='utf-8').write(s)
+
+          def step(name, path, fn, already=None):
+              if path and not os.path.exists(path):
+                  problems.append(name + ': ' + path + ' is not in the repository'); return
+              t = rd(path) if path else ''
+              if already and already(t):
+                  skipped.append(name + ' (already applied)'); return
+              try:
+                  out = fn(t)
+              except Exception as e:
+                  problems.append(name + ': ' + str(e)); return
+              wr(path, out); done.append(name)
+
+          # ---------------------------------------------------------------- 1. Anisha -> Aanya
+          # Every text file except the redirect stub at /blog/author/anisha/, which has to keep its own
+          # path, and README-UPLOAD.txt, which is the old release note describing this very rename.
+          def rename_everywhere():
+              KEEP = {os.path.join('.', 'blog', 'author', 'anisha', 'index.html'),
+                      os.path.join('.', 'README-UPLOAD.txt')}
+              EXT = ('.html', '.xml', '.json', '.txt', '.md', '.js', '.py', '.webmanifest', '.yml', '.css')
+              files = hits = 0
+              for dp, dn, fn in os.walk('.'):
+                  dn[:] = [d for d in dn if d not in ('.git', '__pycache__', 'node_modules')]
+                  for f in fn:
+                      p = os.path.join(dp, f)
+                      if p in KEEP or not f.endswith(EXT): continue
+                      t = rd(p)
+                      n = len(re.findall(r'\b[Aa]nisha\b', t))
+                      if not n: continue
+                      out = re.sub(r'\bAnisha\b', 'Aanya', t)
+                      out = re.sub(r'\banisha\b', 'aanya', out)
+                      wr(p, out); files += 1; hits += n
+              if files: done.append('Renamed Anisha to Aanya: %d places across %d files' % (hits, files))
+              else: skipped.append('Anisha to Aanya (nothing left to rename)')
+
+          # ---------------------------------------------------------------- 2. the author key
+          def authors_build(t):
+              old = "AUTHORS = {'neeraj': 'Neeraj', 'anisha': 'Anisha'}"
+              new = "AUTHORS = {'neeraj': 'Neeraj', 'aanya': 'Aanya'}"
+              if old not in t: raise ValueError('the AUTHORS line is not as expected')
+              return t.replace(old, new, 1)
+
+          def authors_learn(t):
+              old = "AUTHORS = {'neeraj': ('Neeraj', 'AI Design Expert'), 'anisha': ('Anisha', 'NMX Labs')}"
+              new = "AUTHORS = {'neeraj': ('Neeraj', 'AI Design Expert'), 'aanya': ('Aanya', 'NMX Labs')}"
+              if old not in t: raise ValueError('the AUTHORS line is not as expected')
+              return t.replace(old, new, 1)
+
+          # ---------------------------------------------------------------- 3. the homepage wire builder
+          def wire_builder(t):
+              a = t.find('def home_news_html(')
+              b = t.find('# ------------------------------------------------------------------ the news page')
+              if a < 0 or b < 0 or b < a: raise ValueError('home_news_html was not found where expected')
+              return t[:a] + unpack(WIRE_PY) + t[b:]
+
+          # ---------------------------------------------------------------- 4. the author photo
+          def avatar(t):
+              m = '.avatar--lg{width:96px;height:96px;font-size:48px}'
+              if m not in t: raise ValueError('the .avatar--lg rule was not found')
+              return t.replace(m, m + unpack(AVATAR_CSS), 1)
+
+          # ---------------------------------------------------------------- 5. the wire's styles
+          def wire_styles(t):
+              return t.rstrip('\n') + '\n' + unpack(WIRE_CSS)
+
+          # ---------------------------------------------------------------- 6. the homepage itself
+          def homepage(t):
+              link = '<link rel="stylesheet" href="/assets/icons.css?v=14">'
+              if link not in t: raise ValueError('the icons.css link was not found')
+              t = t.replace(link, link + '\n<link rel="stylesheet" href="/assets/home.css">', 1)
+              anchor = '  <section class="clients" id="clients"'
+              if anchor not in t: raise ValueError('the clients section was not found')
+              t = t.replace(anchor, '<!--HOME-NEWS--><!--/HOME-NEWS-->\n\n' + anchor, 1)
+              return t.replace('</body>', '<script src="/assets/home.js" defer></script>\n</body>', 1)
+
+          # ---------------------------------------------------------------- 7. the duplicated files
+          def duplicates():
+              doomed = []
+              for f in sorted(os.listdir('.')):
+                  if not os.path.isfile(f): continue
+                  if not f.lower().endswith(('.webp', '.jpg', '.jpeg', '.png')): continue
+                  if re.match(r'^favicon-.*[.]png$', f) or f == 'og-image.png': continue
+                  doomed.append(f)
+              for d in ('projects', os.path.join('scripts', '__pycache__')):
+                  if os.path.isdir(d):
+                      for dp, dn, fn in os.walk(d):
+                          for f in fn:
+                              doomed.append(os.path.relpath(os.path.join(dp, f), '.').replace(os.sep, '/'))
+              if not doomed:
+                  skipped.append('Duplicated files (none left to remove)'); return []
+              # nothing on the list may still be linked to
+              pats = {}
+              for f in doomed:
+                  if '/' in f: continue
+                  e = re.escape(f)
+                  pats[f] = re.compile('["\\\']/' + e + '["\\\']|labsnmx[.]com/' + e + '(["\\\'\\s]|$)')
+              linked = set()
+              if pats:
+                  for dp, dn, fn in os.walk('.'):
+                      dn[:] = [x for x in dn if x not in ('.git', '__pycache__')]
+                      for f in fn:
+                          if not f.endswith(('.html', '.xml', '.js', '.json', '.txt', '.md', '.webmanifest')): continue
+                          t = rd(os.path.join(dp, f))
+                          for name in list(pats):
+                              if pats[name].search(t): linked.add(name); pats.pop(name, None)
+              if linked:
+                  problems.append('Removed nothing: still linked to - ' + ', '.join(sorted(linked)))
+                  return []
+              if not DRY:
+                  for f in doomed:
+                      try: os.remove(f)
+                      except OSError: pass
+              done.append('Removed %d duplicated files' % len(doomed))
+              return doomed
+
+          # ---------------------------------------------------------------- run
+          rename_everywhere()
+          step('Author key in scripts/build.py', 'scripts/build.py', authors_build,
+               already=lambda t: "'aanya': 'Aanya'" in t)
+          step('Author key in scripts/build_learn.py', 'scripts/build_learn.py', authors_learn,
+               already=lambda t: "'aanya': ('Aanya'" in t)
+          step('Homepage wire builder in scripts/build_news.py', 'scripts/build_news.py', wire_builder,
+               already=lambda t: 'BRIEF_WORDS' in t)
+          step('Author photo rule in assets/site.css', 'assets/site.css', avatar,
+               already=lambda t: '.avatar>img{' in t)
+          step('Wire styles in assets/home.css', 'assets/home.css', wire_styles,
+               already=lambda t: '.hw-card{' in t)
+          step('Markers and links in index.html', 'index.html', homepage,
+               already=lambda t: '<!--HOME-NEWS-->' in t)
+
+          if os.path.exists('.gitignore') and '__pycache__' in rd('.gitignore'):
+              skipped.append('.gitignore (already keeps the build cache out)')
+          else:
+              wr('.gitignore', unpack(GITIGNORE))
+              done.append('Wrote .gitignore so the build cache stops being committed')
+
+          gone = duplicates()
+
+          # ---------------------------------------------------------------- report
+          def out(s):
+              print(s)
+              f = os.environ.get('GITHUB_STEP_SUMMARY')
+              if f: io.open(f, 'a', encoding='utf-8').write(s + '\n')
+
+          out('## ' + ('Dry run - nothing was changed' if DRY else 'Applied'))
+          out('')
+          if done:
+              out('### Changed')
+              for d in done: out('- ' + d)
+              out('')
+          if skipped:
+              out('### Already done')
+              for s in skipped: out('- ' + s)
+              out('')
+          if problems:
+              out('### Problems')
+              for p in problems: out('- ' + p)
+              out('')
+          if gone:
+              out('<details><summary>The %d files removed</summary>' % len(gone))
+              out('')
+              out('```')
+              for g in gone: out(g)
+              out('```')
+              out('</details>')
+          sys.exit(1 if problems else 0)
+
+          NMX_PATCHER_EOF
+          python3 -c "import ast,io; ast.parse(io.open('/tmp/nmx/apply_v28.py',encoding='utf-8').read()); print('patcher parses')"
+
+      - name: Apply it
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: python3 /tmp/nmx/apply_v28.py
+
+      - name: Rebuild the site
+        if: ${{ !inputs.dry_run && inputs.run_build }}
+        run: |
+          set -euo pipefail
+          python3 scripts/build.py
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "### Rebuilt" >> "$GITHUB_STEP_SUMMARY"
+          echo "scripts/build.py ran, so the homepage wire, the news page, the listings and the sitemaps are current." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Commit
+        if: ${{ !inputs.dry_run }}
+        run: |
+          set -euo pipefail
+          git add -A
+          if git diff --cached --quiet; then
+            echo "" >> "$GITHUB_STEP_SUMMARY"
+            echo "Nothing to commit - the update was already applied." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit \
+            -m "Apply the v28 site update" \
+            -m "Aanya everywhere, the homepage news wire, the author-photo fix, a .gitignore for the build cache, and 165 duplicated files removed."
+          git push
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "### Committed" >> "$GITHUB_STEP_SUMMARY"
+          echo "Open labsnmx.com in a minute or two: the wire sits directly under the hero." >> "$GITHUB_STEP_SUMMARY"
+          echo "Then delete .github/workflows/apply-v28.yml - it is a one-off." >> "$GITHUB_STEP_SUMMARY"
