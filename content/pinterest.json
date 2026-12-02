@@ -1,8 +1,14 @@
 {
  "_how": "Written by scripts/build_v10.py from the public Pinterest feed of https://in.pinterest.com/nmxlabs/. Edit nothing here; it refreshes daily.",
- "updated": "2026-11-28",
+ "updated": "2026-12-02",
  "profile": "https://in.pinterest.com/nmxlabs/",
  "pins": [
+  {
+   "title": "Your next Reel viewer may be sitting three metres away, not holding a phone. @meta has announced @instagram for TV in India for supported Ap",
+   "link": "https://www.pinterest.com/pin/1034490976948812831/",
+   "img": "https://i.pinimg.com/564x/d2/d6/4e/d2d64ea37e9527aff706f9edcce84f88.jpg",
+   "date": "2026-11-30"
+  },
   {
    "title": "design that stops the scroll. marketing that closes the deal. (the alien? that's our creative director on a monday. he's very expressive.) w",
    "link": "https://www.pinterest.com/pin/1034490976948728531/",
@@ -139,12 +145,6 @@
    "title": "A pin from NMX Labs",
    "link": "https://www.pinterest.com/pin/1034490976936956075/",
    "img": "https://i.pinimg.com/564x/af/cf/a8/afcfa8ee9d062f52c022d9e2a1236b59.jpg",
-   "date": "2025-12-14"
-  },
-  {
-   "title": "A pin from NMX Labs",
-   "link": "https://www.pinterest.com/pin/1034490976936956059/",
-   "img": "https://i.pinimg.com/564x/df/59/b9/df59b995780b1d9cf57ea55ba0ef853f.jpg",
    "date": "2025-12-14"
   }
  ]
