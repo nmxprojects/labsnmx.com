@@ -64,7 +64,7 @@ def shell_parts():
     noscript = re.search(r'<noscript>.*?</noscript>', a, re.S).group(0)
     nav = re.search(r'<nav class="site-nav".*?</nav>\n<div class="mobile-menu" id="mobileMenu">.*?</div>', a, re.S).group(0)
     nav = nav.replace(' aria-current="page"', '')
-    footer = a[a.index('<footer class="site-footer">'):a.rindex('</body>')]
+    footer = a[a.index('<footer class="site-footer'):a.rindex('</body>')]
     return head_tracking, noscript, nav, footer
 
 def page(path, title, desc, body, jsonld, current, image=None, extra_css='', extra_js='', og_type='website', robots='index, follow, max-image-preview:large', preload=None):

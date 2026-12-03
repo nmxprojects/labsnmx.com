@@ -167,12 +167,12 @@ CATEGORIES = collections.OrderedDict([
     ('global',        ('Global',          'Design, advertising and marketing stories from the UK, the US and the rest of the world, and what they mean for your brand.')),
 ])
 AUTHORS = {'neeraj': 'Neeraj', 'aanya': 'Aanya'}
-PILLARS = [  # (category slug, title, line) shown in "Notes from the studio" on /blog/
-    ('ai-design', 'AI and creative technology', 'AI design tools, Adobe, Canva and Figma, tested on real brand work.'),
-    ('meta-ads', 'Advertising and marketing', 'Meta ads, campaigns and channels, with the numbers behind them.'),
-    ('brand-stories', 'Branding and design strategy', 'Brand stories, rebrands, identity and packaging for Indian brands.'),
-    ('growth', 'Platform growth', 'YouTube, Instagram and SEO: what changed this week and what to do about it.'),
-    ('global', 'Around the world', 'UK, US and global design and marketing stories, told with opinions.'),
+PILLARS = [  # (category slug, title, line, short line for phones) shown in "Notes from the studio" on /blog/
+    ('ai-design', 'AI and creative technology', 'AI design tools, Adobe, Canva and Figma, tested on real brand work.', 'AI tools, tested on real work.'),
+    ('meta-ads', 'Advertising and marketing', 'Meta ads, campaigns and channels, with the numbers behind them.', 'Ads and campaigns, with numbers.'),
+    ('brand-stories', 'Branding and design strategy', 'Brand stories, rebrands, identity and packaging for Indian brands.', 'Rebrands, identity, packaging.'),
+    ('growth', 'Platform growth', 'YouTube, Instagram and SEO: what changed this week and what to do about it.', 'YouTube, Instagram and SEO.'),
+    ('global', 'Around the world', 'UK, US and global design and marketing stories, told with opinions.', 'Global stories, with opinions.'),
 ]
 STATIC_PAGES = [  # (path, changefreq, priority)
     ('/', 'weekly', '1.0'), ('/services/', 'monthly', '0.9'), ('/blog/', 'daily', '0.9'), ('/news/', 'daily', '0.7'), ('/videos/', 'monthly', '0.6'),
@@ -190,6 +190,12 @@ def wr(p, s):
 CHANGED = []
 def esc(s): return html.escape(s, quote=True)
 def human(d): y, m, dd = d.split('-'); return f"{int(dd)} {MONTHS[int(m)-1]} {y}"
+def human_dt(iso, d):
+    """v36: '3 December 2026, 6:42 pm IST' for bylines; the date alone if the post has no time."""
+    m = re.match(r'\d{4}-\d{2}-\d{2}T(\d{2}):(\d{2})', iso or '')
+    if not m: return human(d)
+    h, mi = int(m.group(1)), m.group(2)
+    return f"{human(d)}, {h % 12 or 12}:{mi} {'am' if h < 12 else 'pm'} IST"
 def rfc822(d, t=None):
     x = dt.datetime.strptime(d, '%Y-%m-%d')
     return x.strftime('%a, %d %b %Y') + f' {t or "09:00"}:00 +0530'          # v15: the post's own time when it has one
@@ -356,7 +362,7 @@ def build_blog_index(published, live_cats):
     s = re.sub(r'"blogPost": \[.*?\n \]', lambda m: '"blogPost": [\n  ' + ld + '\n ]', s, count=1, flags=re.S)
     pill = [x for x in PILLARS if x[0] in live_cats]
     pill_html = (f'\n  <nav class="pillars{" pillars--4" if len(pill) == 4 else ""}" aria-label="What we cover">'
-                 + ''.join(f'<a href="/blog/category/{c}/"><strong>{t}</strong><span>{l}</span></a>' for c, t, l in pill) + '</nav>\n  ')
+                 + ''.join(f'<a href="/blog/category/{c}/"><strong>{t}</strong><span>{l}</span><em class="pl-short">{sh}</em></a>' for c, t, l, sh in pill) + '</nav>\n  ')
     s = between(s, '<!--PILLARS-->', '<!--/PILLARS-->', pill_html)
     wr('blog/index.html', s)
 
@@ -395,7 +401,7 @@ def build_post(p, published):
     s = re.sub(r'(<meta property="article:published_time" content=")[^"]+', lambda m: m.group(1) + pub, s)
     s = re.sub(r'(<meta property="article:modified_time" content=")[^"]+', lambda m: m.group(1) + mod, s)
     s = re.sub(r'(<div class="byline">.*?)<time datetime="[^"]+">[^<]+</time>',
-               lambda m: m.group(1) + f'<time datetime="{pub}">{human(p["date"])}</time>', s, count=1, flags=re.S)
+               lambda m: m.group(1) + f'<time datetime="{pub}">{human_dt(pub, p["date"])}</time>', s, count=1, flags=re.S)
     if p.get('article_type') in ARTICLE_TYPES:                       # v20: NewsArticle for timely stories
         s = re.sub(r'("@type":\s*")(?:BlogPosting|NewsArticle|Article)("\s*,\s*"headline")', lambda m: m.group(1) + p['article_type'] + m.group(2), s, count=1)
     s = replace_list(s, ''.join(tile(q) for q in rail_for(p, published)), r'<ul class="rail-track">')
@@ -406,8 +412,11 @@ def build_post(p, published):
         s = s.replace('</article>\n', '</article>\n' + rd('scripts/comments-snippet.html').replace('{slug}', p['slug']), 1)
     if 'data-likes' not in s and os.path.exists(os.path.join(ROOT, 'scripts', 'likes-snippet.html')):   # v29
         snip = rd('scripts/likes-snippet.html').replace('{slug}', p['slug'])
-        hero = re.search(r'<figure class="post-hero".*?</figure>', s, re.S)               # v35: right under the main picture
-        if hero: s = s[:hero.end()] + '\n' + snip.rstrip('\n') + s[hero.end():]
+        # v36: right under the image credits (after "Spotted an error?"), else under the notes, else before Related reading
+        spot = re.search(r'class="img-credits"[\s\S]*?</ul>(\s*<p class="notes-meta">[\s\S]*?</p>)?', s) or \
+               re.search(r'<ol class="notes">[\s\S]*?</ol>(\s*<p class="notes-meta">[\s\S]*?</p>)?', s)
+        if spot: s = s[:spot.end()] + '\n' + snip.rstrip('\n') + s[spot.end():]
+        elif '<section class="rb"' in s: s = s.replace('<section class="rb"', snip + '<section class="rb"', 1)
         else: s = s.replace('</article>\n', '</article>\n' + snip, 1)
         if '/assets/likes.js' not in s:
             s = s.replace('</body>', '<script src="/assets/likes.js" defer></script>\n</body>', 1)
@@ -501,7 +510,7 @@ def home_orbit(published, today):
             f'    <ul class="bo-orbit" aria-label="The latest posts" data-bo-latest>\n{spots}    </ul>\n'
             f'    <div class="bo-center">\n      <p class="bo-kick">From the blog</p>\n      <h2 id="bo-h">Design, ads and AI, minus the noise</h2>\n'
             f'      <p class="bo-sub">What we learn running real brands and Meta campaigns, written up 3–4 times a week. Short reads, named sources, opinions we’ll defend.</p>\n'
-            f'      <div class="bo-ctas"><a class="bo-btn" href="/blog/" data-bo-count>Read all {len(published)} posts</a><a class="bo-link" href="/stories/">Watch the Web Stories</a></div>\n'
+            f'      <div class="bo-ctas"><a class="bo-btn" href="/blog/" data-bo-count>Read all {len(published)} posts</a><a class="bo-link" href="/news/">Today’s marketing news</a></div>\n'
             f'    </div>\n  </div>\n  <h3 class="bo-h3">Most read this month</h3>\n  <ul class="bo-grid">\n'
             + card(grid[0], True) + ''.join(card(p) for p in grid[1:]) +
             '  </ul>\n' + NEW_EXPIRY_JS + '\n<script src="/assets/home-latest.js" defer></script>' + '\n<script>(function(){var r=document.querySelector(".bo-hero");if(!r||!window.IntersectionObserver||matchMedia("(prefers-reduced-motion: reduce)").matches)return;'
@@ -947,6 +956,9 @@ def main():
     if build_v12:
         CHANGED.extend(build_v12.WRITTEN)
         for note in build_v12.NOTES: print('v12: ' + note)
+    try:                                                                # v36: one footer on every page, always
+        import sync_chrome; sync_chrome.main()
+    except Exception as e: print('footer sync skipped:', e)
     print(f'{today}: {len(published)} posts live, {len(CHANGED)} files updated.')
 
 if __name__ == '__main__':

@@ -131,6 +131,9 @@ def load(today, live_slugs, now_hm='23:59'):
     p = os.path.join(ROOT, 'content', 'news.json')
     if not os.path.exists(p): return []
     items = [x for x in json.load(open(p, encoding='utf-8')).get('items', []) if due(x, today, now_hm) and x.get('title')]   # v15: date and time
+    for x in items:                                                   # v36: research markers like [2.1.3] never reach readers
+        for k in ('summary', 'take', 'brief'):
+            if isinstance(x.get(k), str): x[k] = re.sub(r'\s*\[(?:\d+(?:\.\d+)+)(?:\s*,\s*\d+(?:\.\d+)+)*\]', '', x[k])
     for x in items:
         x.setdefault('id', re.sub(r'[^a-z0-9]+', '-', x['title'].lower()).strip('-')[:60])
         if x.get('topic') not in TONE: x['topic'] = 'Marketing'
