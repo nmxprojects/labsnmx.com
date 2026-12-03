@@ -405,7 +405,10 @@ def build_post(p, published):
     if 'data-comments' not in s and os.path.exists(os.path.join(ROOT, 'scripts', 'comments-snippet.html')):
         s = s.replace('</article>\n', '</article>\n' + rd('scripts/comments-snippet.html').replace('{slug}', p['slug']), 1)
     if 'data-likes' not in s and os.path.exists(os.path.join(ROOT, 'scripts', 'likes-snippet.html')):   # v29
-        s = s.replace('</article>\n', '</article>\n' + rd('scripts/likes-snippet.html').replace('{slug}', p['slug']), 1)
+        snip = rd('scripts/likes-snippet.html').replace('{slug}', p['slug'])
+        hero = re.search(r'<figure class="post-hero".*?</figure>', s, re.S)               # v35: right under the main picture
+        if hero: s = s[:hero.end()] + '\n' + snip.rstrip('\n') + s[hero.end():]
+        else: s = s.replace('</article>\n', '</article>\n' + snip, 1)
         if '/assets/likes.js' not in s:
             s = s.replace('</body>', '<script src="/assets/likes.js" defer></script>\n</body>', 1)
     wr(path, s)

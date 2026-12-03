@@ -469,3 +469,19 @@ a[href*="linkedin.com"] .nx-logo{color:#0a66c2}a[href*="pinterest."] .nx-logo{co
 @keyframes nxBobUp{0%,100%{transform:rotate(180deg) translateY(0)}50%{transform:rotate(180deg) translateY(8px)}}
 @keyframes nxPointIn{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.nx-point,.nx-point-arrow{animation:none}}
+
+/* ---------- v35: the phone menu as a picker wheel, in Liliana, no Book button ---------- */
+@media (max-width:860px){
+  .mobile-menu .btn-primary,.mobile-menu .mm-cta{display:none!important}
+  .mobile-menu.open .mobile-menu-links.nx-wheel{position:relative;flex:none;width:100%;height:min(64vh,520px);margin:auto 0 0;padding:calc(min(64vh,520px) / 2 - 30px) 0;
+    display:flex;flex-direction:column;align-items:center;gap:0;overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y mandatory;scrollbar-width:none;
+    -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 24%,#000 76%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 24%,#000 76%,transparent 100%)}
+  .mobile-menu-links.nx-wheel::-webkit-scrollbar{display:none}
+  .mobile-menu .mobile-menu-links.nx-wheel a{font-family:var(--font-display,'Liliana','Inter',sans-serif)!important;font-weight:400!important;letter-spacing:-.01em!important;
+    font-size:clamp(30px,9vw,38px)!important;line-height:1.12!important;padding:8px 22px!important;-webkit-text-stroke:.02em currentColor;text-decoration:none;
+    scroll-snap-align:center;transform:scale(var(--s,1));opacity:var(--o,1);transform-origin:center;will-change:transform,opacity;transition:transform .14s ease-out,opacity .14s ease-out}
+  .mobile-menu .mobile-menu-links.nx-wheel a.is-centre{color:var(--ink)}
+  .mobile-menu .mobile-menu-links.nx-wheel a[aria-current="page"]{text-decoration:underline;text-decoration-color:var(--orange,#ff5a2b);text-decoration-thickness:3px;text-underline-offset:7px}
+  .mobile-menu.open .mobile-menu-social{margin:12px 0 auto!important;padding-bottom:env(safe-area-inset-bottom)}
+}
+@media (max-width:860px) and (prefers-reduced-motion:reduce){.mobile-menu .mobile-menu-links.nx-wheel a{transition:none}}

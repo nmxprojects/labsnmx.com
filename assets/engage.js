@@ -1467,3 +1467,62 @@
 
   window.NMX_ENGAGE = { open: openPanel, point: pointAtShare, close: closePanel, pushState: pushState, ready: READY, pushOn: PUSH_ON, follow: enable, fix: function (r) { openPanel('guide', r || 'system'); }, share: function () { shareNow('api'); }, version: 'v18' };
 })();
+
+/* v35 (3 Dec 2026) -------------------------------------------------------------------------------
+   1. The phone menu is a picker wheel, like the iPhone's: swipe up or down and the option in the
+      middle grows a little while the others shrink and fade. It opens centred on the current page.
+   2. Related reading is a sideways slider of tall cards; on desktop it gets previous/next arrows. */
+(function () {
+  'use strict';
+  var doc = document;
+  function wheel() {
+    var m = doc.getElementById('mobileMenu'); if (!m) return;
+    var list = m.querySelector('.mobile-menu-links');
+    if (!list) {                                                   // older pages: the links sit straight in the menu
+      var links = Array.prototype.filter.call(m.children, function (c) { return c.tagName === 'A' && !/btn|mm-cta/.test(c.className); });
+      if (!links.length) return;
+      list = doc.createElement('div'); list.className = 'mobile-menu-links'; m.insertBefore(list, links[0]);
+      links.forEach(function (a) { list.appendChild(a); });
+    }
+    if (list.classList.contains('nx-wheel')) return;
+    list.classList.add('nx-wheel');
+    var raf = 0;
+    function paint() {
+      raf = 0; if (!m.classList.contains('open')) return;
+      var r = list.getBoundingClientRect(), mid = r.top + r.height / 2, half = Math.max(1, r.height / 2);
+      Array.prototype.forEach.call(list.children, function (a) {
+        var b = a.getBoundingClientRect(), d = Math.min(1, Math.abs(b.top + b.height / 2 - mid) / half);
+        a.style.setProperty('--s', (1.14 - 0.3 * d * d).toFixed(3));
+        a.style.setProperty('--o', (1 - 0.62 * d).toFixed(3));
+        a.classList.toggle('is-centre', d < 0.1);
+      });
+    }
+    function soon() { if (!raf) raf = requestAnimationFrame(paint); }
+    list.addEventListener('scroll', soon, { passive: true });
+    addEventListener('resize', soon);
+    function centre() {
+      var cur = list.querySelector('[aria-current="page"]') || list.children[0]; if (!cur) return;
+      list.scrollTop = cur.offsetTop - list.clientHeight / 2 + cur.offsetHeight / 2; paint();
+    }
+    if (window.MutationObserver) new MutationObserver(function () { if (m.classList.contains('open')) requestAnimationFrame(centre); })
+      .observe(m, { attributes: true, attributeFilter: ['class'] });
+    if (m.classList.contains('open')) centre();
+  }
+  function relatedSlider() {
+    var ARW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>';
+    Array.prototype.forEach.call(doc.querySelectorAll('.prose .rb'), function (rb) {
+      var track = rb.querySelector('.rb-grid'); if (!track || rb.querySelector('.rb-nav')) return;
+      var nav = doc.createElement('div'); nav.className = 'rb-nav';
+      nav.innerHTML = '<button type="button" aria-label="Previous">' + ARW + '</button><button type="button" aria-label="Next" style="transform:scaleX(-1)">' + ARW + '</button>';
+      rb.appendChild(nav);
+      var prev = nav.children[0], next = nav.children[1];
+      function step() { var c = track.querySelector('li'); return c ? c.getBoundingClientRect().width + 14 : 260; }
+      function upd() { prev.disabled = track.scrollLeft < 4; next.disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 4; nav.hidden = track.scrollWidth <= track.clientWidth + 4; }
+      prev.addEventListener('click', function () { track.scrollBy({ left: -step(), behavior: 'smooth' }); });
+      next.addEventListener('click', function () { track.scrollBy({ left: step(), behavior: 'smooth' }); });
+      track.addEventListener('scroll', upd, { passive: true }); addEventListener('resize', upd); upd();
+    });
+  }
+  function go() { wheel(); relatedSlider(); setTimeout(wheel, 600); }
+  if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', go); else go();
+})();

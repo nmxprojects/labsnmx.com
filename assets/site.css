@@ -1022,3 +1022,44 @@ img{max-width:100%;display:block}
 }
 @media (pointer:coarse){.post-tags a,.crumbs a{min-height:32px;display:inline-flex;align-items:center}}
 .mobile-menu .btn-primary,.mobile-menu a.btn-primary{color:#fff!important}
+
+/* ==========================================================================
+   v35 (3 Dec 2026)
+   ========================================================================== */
+/* body text tracked in by 10 (-1%) */
+body{letter-spacing:-.01em}
+.footer-tag{display:inline-block;margin-bottom:4px;font-family:var(--font-display);font-weight:400;font-size:18px;line-height:1.1;letter-spacing:-.01em;color:var(--ink)}
+
+/* the lines that matter: a lemon-green highlighter at 40% */
+.prose mark,.prose .hl{background:rgba(204,236,40,.4);color:inherit;padding:.04em .2em;margin:0 -.08em;border-radius:4px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+:root[data-theme="dark"] .prose mark,:root[data-theme="dark"] .prose .hl{background:rgba(204,236,40,.28)}
+
+/* the like button sits right under the main picture now */
+.likes.likes--top{width:min(var(--measure),100%);margin:14px auto 26px;gap:10px 14px}
+.likes--top .likes-h{font-size:14px;color:var(--muted);font-weight:700}
+.likes--top .like-btn{min-height:44px}
+.likes--top .like-say{font-size:13px}
+@media (max-width:760px){.likes.likes--top{margin:12px 0 22px}.likes--top .likes-h{flex:0 0 auto}.likes--top .likes-row{flex-wrap:wrap}}
+
+/* Related reading: tall cards in a sideways slider, on phones and desktop */
+.prose .rb{position:relative}
+.prose .rb-grid{display:flex;grid-template-columns:none;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;padding:2px 2px 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.prose .rb-grid::-webkit-scrollbar{display:none}
+.prose .rb-grid > li{flex:0 0 clamp(220px,31%,250px);scroll-snap-align:start;grid-column:auto}
+.prose .rb-card--lead{grid-column:auto}
+.prose .rb-card > a,.prose .rb-card > div,.prose .rb-card--lead > a{display:flex;flex-direction:column;height:100%;min-height:400px;grid-template-columns:none}
+.prose .rb-card-img,.prose .rb-card--lead .rb-card-img{aspect-ratio:1/1;height:auto;min-height:0;flex:none}
+.prose .rb-card-img img{object-position:center}
+.prose .rb-card-body{padding:14px 16px 18px}
+.prose .rb-card-title,.prose .rb-card--lead .rb-card-title{font-size:19px;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.prose .rb-card--pop > div,.prose .rb-card--plain > div,.prose .rb-card--plain > a{justify-content:center}
+.rb-nav{position:absolute;top:6px;right:0;display:flex;gap:8px}
+.rb-nav button{appearance:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--surface,#fff);color:var(--ink);display:grid;place-items:center;cursor:pointer;transition:border-color .2s,opacity .2s}
+.rb-nav button:hover{border-color:var(--ink)}
+.rb-nav button:disabled{opacity:.35;cursor:default}
+.rb-nav svg{width:18px;height:18px}
+@media (max-width:760px){
+  .prose .rb-grid{margin:0 -20px;padding:2px 20px 12px;scroll-padding-left:20px}
+  .prose .rb-grid > li{flex-basis:72%}
+  .rb-nav{display:none}
+}

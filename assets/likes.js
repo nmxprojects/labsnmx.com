@@ -31,6 +31,7 @@
     var say = box.querySelector('[data-like-say]');
     var label = box.querySelector('.like-btn-label');
     var heading = box.querySelector('.likes-h');
+    var headText = heading ? heading.textContent : '';
     if (!slug || !btn || !say) return;
     // Remove the old inline dash/count placeholder from v29 markup, if present.
     var legacyCount = btn.querySelector('[data-like-n], .like-n');
@@ -97,7 +98,7 @@
       btn.disabled = false;
       if (label) label.textContent = liked ? 'Loved it' : 'Give it a heart';
       if (countEl) countEl.textContent = count !== null && count > 0 ? '\u00b7 ' + count : '';
-      if (heading) { heading.hidden = false; heading.textContent = liked ? 'Thanks for reading.' : 'Did this earn its keep?'; }   // v34: no layout jump
+      if (heading) { heading.hidden = false; heading.textContent = liked ? 'Thanks for the heart.' : headText; }   // v34: no layout jump
       if (liked) {
         say.textContent = syncError
           ? 'Your heart is saved here. The tally is still catching up.'
