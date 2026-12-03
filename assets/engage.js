@@ -1,4 +1,4 @@
-/* NMX Labs engage layer (v18, 28 Nov 2026). Loaded by /assets/nmx.js on every page.
+/* NMX Labs engage layer (v30, 3 Dec 2026). Loaded by /assets/nmx.js on every page.
    v18: iPhone and iPad: every page now offers a proper Home Screen app (its own manifest and Apple's app tag), and when the
    Home Screen icon opens a browser tab instead of the app, the reader is told exactly how to fix it; "Show me where" points
    at the Share button. One tap still turns notifications on in Chrome, Edge, Firefox, Android and Safari on Mac.
@@ -1089,6 +1089,7 @@
     else if (!e.shiftKey && doc.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
   });
   (function watchReading() {
+    if (!window.NMX_READ_NUDGE) return;  // v23: no card while people read; the end-of-post offer stays
     var prose = $('#article .prose'); if (!prose) return;
     var first = $('p', prose) || prose;
     var lh = parseFloat(getComputedStyle(first).lineHeight) || 28, t0 = Date.now(), startY = scrollY, moved = 0, lastY = scrollY, timer;
@@ -1284,6 +1285,19 @@
     var saveBtn = doc.createElement('button');
     saveBtn.type = 'button'; saveBtn.className = 'tool'; saveBtn.id = 'saveBtn'; saveBtn.setAttribute('data-track', 'SavePost');
     tools.appendChild(saveBtn);
+
+    // v30: compact like count beside Save and Share. likes.js fills the count and handles the jump.
+    if (!tools.querySelector('[data-like-toolbar]')) {
+      var likeCountBtn = doc.createElement('button');
+      likeCountBtn.type = 'button';
+      likeCountBtn.className = 'tool nx-like-toolbar';
+      likeCountBtn.setAttribute('data-like-toolbar', '');
+      likeCountBtn.setAttribute('data-no-track', '');
+      likeCountBtn.setAttribute('aria-label', 'Like count');
+      likeCountBtn.innerHTML = '<span class="nx-like-toolbar-heart" aria-hidden="true">♥</span><span data-like-toolbar-n>–</span>';
+      tools.insertBefore(likeCountBtn, saveBtn);
+    }
+
     var paint = function () {
       var on = savedList().some(function (x) { return x.slug === slug; });
       saveBtn.setAttribute('aria-pressed', String(on)); saveBtn.innerHTML = (on ? I.marked : I.mark) + '<span>' + (on ? 'Saved' : 'Save for later') + '</span>';
@@ -1436,5 +1450,5 @@
     setTimeout(function () { if (!openKind && sheet.hidden) openPanel('alerts'); }, 900);
   }
 
-  window.NMX_ENGAGE = { open: openPanel, point: pointAtShare, close: closePanel, pushState: pushState, ready: READY, pushOn: PUSH_ON, follow: enable, fix: function (r) { openPanel('guide', r || 'system'); }, share: function () { shareNow('api'); }, version: 'v18' };
+  window.NMX_ENGAGE = { open: openPanel, point: pointAtShare, close: closePanel, pushState: pushState, ready: READY, pushOn: PUSH_ON, follow: enable, fix: function (r) { openPanel('guide', r || 'system'); }, share: function () { shareNow('api'); }, version: 'v30' };
 })();
