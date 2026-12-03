@@ -1,4 +1,4 @@
-/* NMX Labs engage layer (v30, 3 Dec 2026). Loaded by /assets/nmx.js on every page.
+/* NMX Labs engage layer (v18, 28 Nov 2026). Loaded by /assets/nmx.js on every page.
    v18: iPhone and iPad: every page now offers a proper Home Screen app (its own manifest and Apple's app tag), and when the
    Home Screen icon opens a browser tab instead of the app, the reader is told exactly how to fix it; "Show me where" points
    at the Share button. One tap still turns notifications on in Chrome, Edge, Firefox, Android and Safari on Mac.
@@ -1286,7 +1286,8 @@
     saveBtn.type = 'button'; saveBtn.className = 'tool'; saveBtn.id = 'saveBtn'; saveBtn.setAttribute('data-track', 'SavePost');
     tools.appendChild(saveBtn);
 
-    // v30: compact like count beside Save and Share. likes.js fills the count and handles the jump.
+    // v31: show the live article-like count beside Save and Share when the
+    // likes endpoint is available. The count stays hidden until verified.
     if (!tools.querySelector('[data-like-toolbar]')) {
       var likeCountBtn = doc.createElement('button');
       likeCountBtn.type = 'button';
@@ -1294,8 +1295,9 @@
       likeCountBtn.setAttribute('data-like-toolbar', '');
       likeCountBtn.setAttribute('data-no-track', '');
       likeCountBtn.setAttribute('aria-label', 'Like count');
-      likeCountBtn.innerHTML = '<span class="nx-like-toolbar-heart" aria-hidden="true">♥</span><span data-like-toolbar-n>–</span>';
-      tools.insertBefore(likeCountBtn, saveBtn);
+      likeCountBtn.hidden = true;
+      likeCountBtn.innerHTML = '<span class="nx-like-toolbar-heart" aria-hidden="true">♥</span><span data-like-toolbar-n></span><span class="nx-like-toolbar-label">likes</span>';
+      tools.appendChild(likeCountBtn);
     }
 
     var paint = function () {
@@ -1450,5 +1452,5 @@
     setTimeout(function () { if (!openKind && sheet.hidden) openPanel('alerts'); }, 900);
   }
 
-  window.NMX_ENGAGE = { open: openPanel, point: pointAtShare, close: closePanel, pushState: pushState, ready: READY, pushOn: PUSH_ON, follow: enable, fix: function (r) { openPanel('guide', r || 'system'); }, share: function () { shareNow('api'); }, version: 'v30' };
+  window.NMX_ENGAGE = { open: openPanel, point: pointAtShare, close: closePanel, pushState: pushState, ready: READY, pushOn: PUSH_ON, follow: enable, fix: function (r) { openPanel('guide', r || 'system'); }, share: function () { shareNow('api'); }, version: 'v18' };
 })();
