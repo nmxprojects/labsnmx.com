@@ -39,3 +39,4 @@ Sitemap: https://labsnmx.com/sitemap_index.xml
 
 # v29: the news feed, for readers and AI crawlers
 # Feed: https://labsnmx.com/news/feed.xml
+Sitemap: https://labsnmx.com/stories/sitemap.xml
