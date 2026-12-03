@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-30",
+ "updated": "2026-12-03",
  "posts": {
   "whatsapp-scheduled-messages-feature-latest-updates": {
    "hook": "Your message can now land up to two weeks after you hit send, even with your phone switched off."
@@ -59,6 +59,16 @@
     "video creative"
    ],
    "hook": "Your next Reel viewer may not be holding a phone. They may be sitting three metres away with the TV remote."
+  },
+  "spotifys-advertiser-wrapped-is-a-planning-tool-not-proof-of": {
+   "tags": [
+    "Spotify advertising",
+    "Media planning",
+    "Brand measurement",
+    "Audio advertising",
+    "Marketing analytics"
+   ],
+   "hook": "A city can love your audience's music without loving your advertisement. Spotify's new advertiser Wrapped makes that distinction worth examining."
   }
  }
 }
