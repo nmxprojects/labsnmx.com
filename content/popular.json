@@ -1,6 +1,6 @@
 {
  "_how": "Readers per post over the last 30 days, refreshed by the daily build. Counts only: no personal data.",
- "updated": "2026-12-02",
+ "updated": "2026-12-03",
  "window_days": 30,
  "items": [
   {
@@ -10,8 +10,8 @@
   },
   {
    "slug": "desi-batman-viral-sujal-jaiswar-ai-content",
-   "readers": 18,
-   "views": 38
+   "readers": 19,
+   "views": 39
   },
   {
    "slug": "cadbury-not-just-a-cadbury-ad-ai-personalisation",
@@ -21,7 +21,7 @@
   {
    "slug": "instagram-for-tv-india-reels-living-room-brands",
    "readers": 10,
-   "views": 27
+   "views": 28
   },
   {
    "slug": "latest-adobe-ai-updates-november-2026",

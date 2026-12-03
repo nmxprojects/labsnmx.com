@@ -1401,35 +1401,35 @@
 .bo .bb-stories{margin:30px 0 0}
 
   /* ---------- v19: services as a bento grid (replaces the fanned cards) ---------- */
-  .sv{position:relative;z-index:2;padding:12px 0 8px}
-  .sv-head{text-align:center;max-width:620px;margin:0 auto 26px}
-  .sv-head h2{font-family:var(--font-display);font-size:clamp(34px,4.2vw,56px);line-height:.98;letter-spacing:-.03em}
-  .sv-head p{margin-top:12px;color:#5d5b55;font-size:15.5px;line-height:1.6}
+  .sv{position:relative;z-index:2;padding:6px 0 4px}
+  .sv-head{text-align:center;max-width:620px;margin:0 auto 18px}
+  .sv-head h2{font-family:var(--font-display);font-size:clamp(28px,3.4vw,42px);line-height:.98;letter-spacing:-.03em}
+  .sv-head p{margin-top:9px;color:#5d5b55;font-size:14.5px;line-height:1.6}
   .sv-head a{text-decoration:underline;text-underline-offset:3px;font-weight:600;color:var(--ink)}
-  .sv-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(196px,auto);gap:14px;max-width:1120px;margin:0 auto;
+  .sv-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(132px,auto);gap:11px;max-width:1120px;margin:0 auto;
     grid-template-areas:"brand brand bundle bundle" "brand brand social campaign" "meta meta design design"}
-  .sv-t{appearance:none;font:inherit;text-align:left;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;gap:10px;
-    padding:24px 24px 22px;border-radius:26px;border:1px solid transparent;background:var(--sv-bg);color:var(--sv-fg);
+  .sv-t{appearance:none;font:inherit;text-align:left;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;gap:7px;
+    padding:17px 18px 15px;border-radius:20px;border:1px solid transparent;background:var(--sv-bg);color:var(--sv-fg);
     transition:transform .35s var(--ease),box-shadow .35s var(--ease)}
   .sv-t:hover{transform:translateY(-3px);box-shadow:0 22px 40px -26px rgba(17,17,16,.45)}
   .sv-t:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
-  .sv-t--brand{grid-area:brand;--sv-bg:var(--ink);--sv-fg:#faf9f6;padding:30px}
+  .sv-t--brand{grid-area:brand;--sv-bg:var(--ink);--sv-fg:#faf9f6;padding:21px 22px 19px}
   .sv-t--bundle{grid-area:bundle;--sv-bg:var(--orange);--sv-fg:#fff}
   .sv-t--social{grid-area:social;--sv-bg:var(--card-yellow);--sv-fg:var(--ink)}
   .sv-t--campaign{grid-area:campaign;--sv-bg:#fff;--sv-fg:var(--ink);border-color:var(--line)}
   .sv-t--meta{grid-area:meta;--sv-bg:#5f7a50;--sv-fg:#fff}
   .sv-t--design{grid-area:design;--sv-bg:var(--card-cream);--sv-fg:var(--ink)}
-  .sv-tag{font-size:14px;font-weight:700;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+  .sv-tag{font-size:12.8px;font-weight:700;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
   .sv-badge{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.22)}
-  .sv-price{font-family:var(--font-display);font-weight:700;font-size:clamp(34px,3.2vw,44px);line-height:1;letter-spacing:-.02em;display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px}
-  .sv-t--brand .sv-price{font-size:clamp(52px,5.6vw,80px);margin-top:auto}
+  .sv-price{font-family:var(--font-display);font-weight:700;font-size:clamp(23px,1.9vw,29px);line-height:1;letter-spacing:-.02em;display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px}
+  .sv-t--brand .sv-price{font-size:clamp(32px,3vw,42px);margin-top:10px}
   .sv-unit{font-family:var(--font-body);font-size:13px;font-weight:600;letter-spacing:0;opacity:.78}
-  .sv-desc{font-size:14.5px;line-height:1.5;opacity:.88;max-width:44ch}
-  .sv-t--brand .sv-desc{font-size:16px}
+  .sv-desc{font-size:13.2px;line-height:1.45;opacity:.88;max-width:46ch}
+  .sv-t--brand .sv-desc{font-size:14px}
   .sv-list{display:flex;flex-wrap:wrap;gap:6px}
-  .sv-list span{font-size:12.5px;font-weight:600;padding:5px 10px;border-radius:999px;border:1px solid rgba(250,249,246,.24)}
-  .sv-go{margin-top:auto;font-size:13px;font-weight:700;text-decoration:underline;text-underline-offset:3px;opacity:.9}
-  .sv-t--brand .sv-go{margin-top:6px}
+  .sv-list span{font-size:11.5px;font-weight:600;padding:4px 9px;border-radius:999px;border:1px solid rgba(250,249,246,.24)}
+  .sv-go{margin-top:auto;font-size:12.2px;font-weight:700;text-decoration:underline;text-underline-offset:3px;opacity:.9}
+  .sv-t--brand .sv-go{margin-top:auto;padding-top:12px}
   @media (max-width:1100px){
     .sv-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"brand brand" "bundle bundle" "social campaign" "meta design"}
   }
@@ -1580,7 +1580,6 @@ src="https://www.facebook.com/tr?id=730249939578083&ev=PageView&noscript=1"
 @media (prefers-reduced-motion:reduce){.nav-links a.nav-pop,.m-tab-pop{animation:none}.nav-links a.nav-pop{background:rgba(255,90,43,.14)}}
 </style>
 <link rel="stylesheet" href="/assets/icons.css?v=14">
-<link rel="stylesheet" href="/assets/home.css">
 </head>
 <body>
 
@@ -1750,14 +1749,6 @@ src="https://www.facebook.com/tr?id=730249939578083&ev=PageView&noscript=1"
       </div>
     </main>
 
-<!--HOME-NEWS-->
-<section class="hn hw" id="latest" aria-labelledby="hn-h">
-  <div class="hn-in">
-    <div class="hn-top"><div><p class="hn-kick"><i aria-hidden="true"></i>The wire · Latest stories · newest 5 hours ago</p><h2 id="hn-h">Latest in design, AI and marketing</h2><p class="hn-sub">A quiet 24 hours, so here is the newest from the desk, in 30 words or fewer. Tap any one for the full story and our take.</p></div><div class="hn-acts"><a class="hn-all" href="/news/">All news</a><div class="hn-arrows"><button type="button" class="hn-arrow" data-hn="-1" aria-label="Scroll back">&#8249;</button><button type="button" class="hn-arrow" data-hn="1" aria-label="Scroll forward">&#8250;</button></div></div></div>
-    <div class="hn-track hw-track" id="hnTrack" tabindex="0" aria-label="Latest stories, scroll sideways"><a class="hw-card hw-card--p hw-card--pic" href="/news/#ask-youtube-expands-into-select-live-streams-for-real-time-v"><span class="hw-img"><img src="/assets/home/news-ask-youtube-expands-into-select-live-streams-for-r.webp" alt="Ask YouTube expands into select live streams for real-time viewer Q&amp;A" width="640" height="400" loading="lazy" decoding="async"></span><span class="hw-top"><b>AI</b><time datetime="2026-12-02T13:13:33Z">5 hours ago</time></span><span class="hw-ttl">Ask YouTube expands into select live streams for real-time viewer Q&amp;A</span><span class="hw-brief">YouTube rolled out its Ask YouTube AI tool to select live streams on 1 December 2026.</span><span class="hw-src">YouTube Help</span></a><a class="hw-card hw-card--p" href="/news/#google-starts-showing-clicks-from-ai-overviews-and-ai-mode-i"><span class="hw-top"><b>AI</b><time datetime="2026-12-02T12:33:04Z">6 hours ago</time></span><span class="hw-ttl">Google starts showing clicks from AI Overviews and AI Mode in Search Console</span><span class="hw-brief">On 1 December Google began showing clicks and click-through rate from AI Overviews and AI Mode in Search Console, next to impressions.</span><span class="hw-src">Google Search Central Blog</span></a><a class="hw-card hw-card--o" href="/news/#google-s-help-page-now-lists-india-for-ai-mode-checkout"><span class="hw-top"><b>Marketing</b><time datetime="2026-12-02T12:18:04Z">6 hours ago</time></span><span class="hw-ttl">Google’s help page now lists India for AI Mode checkout</span><span class="hw-brief">Google edited its AI Mode checkout help page, per Search Engine Roundtable on 1 December.</span><span class="hw-src">Google Search Help</span></a><a class="hw-card hw-card--p hw-card--pic" href="/news/#youtube-lets-viewers-question-a-live-stream-without-leaving-"><span class="hw-img"><img src="/assets/home/news-youtube-lets-viewers-question-a-live-stream-withou.webp" alt="YouTube lets viewers question a live stream without leaving it, using Gemini" width="640" height="400" loading="lazy" decoding="async"></span><span class="hw-top"><b>AI</b><time datetime="2026-12-02T04:41:09Z">13 hours ago</time></span><span class="hw-ttl">YouTube lets viewers question a live stream without leaving it, using Gemini</span><span class="hw-brief">On 30 November, YouTube CEO Neal Mohan said Ask YouTube is expanding to select live streams.</span><span class="hw-src">@nealmohan</span></a><a class="hw-card hw-card--y" href="/news/#docker-drops-the-box-carrying-whale-for-run-on-trust"><span class="hw-top"><b>Design</b><time datetime="2026-11-19T03:30:00Z">13 days ago</time></span><span class="hw-ttl">Docker drops the box-carrying whale for “Run on Trust”</span><span class="hw-brief">Docker unveiled a new identity on 19 November: a simplified whale with a containment symbol, a new signature blue (#6172FF) and a new line, “Run on Trust”.</span><span class="hw-src">DEV Community (Docker)</span></a><a class="hw-card hw-card--y" href="/news/#maker-s-mark-gets-a-new-identity-dipped-in-red-wax"><span class="hw-top"><b>Design</b><time datetime="2026-11-19T03:30:00Z">13 days ago</time></span><span class="hw-ttl">Maker’s Mark gets a new identity, dipped in red wax</span><span class="hw-brief">Turner Duckworth has redesigned the identity of the Kentucky bourbon brand, built around the hand-dipped red wax seal that has been on its bottles for decades.</span><span class="hw-src">Creative Boom</span></a></div>
-  </div>
-</section>
-<!--/HOME-NEWS-->
 
   <section class="clients" id="clients" aria-labelledby="clients-heading">
     <div class="clients-inner">
@@ -2916,6 +2907,5 @@ function u(){var m=r.scrollWidth-r.clientWidth-2;b[0].disabled=r.scrollLeft<=2;b
 b.forEach(function(x){x.addEventListener('click',function(){var rm=window.matchMedia('(prefers-reduced-motion: reduce)').matches;r.scrollBy({left:r.clientWidth*.8*+x.dataset.dir,behavior:rm?'auto':'smooth'});});});
 r.addEventListener('scroll',u,{passive:true});window.addEventListener('resize',u);u();})();
 </script>
-<script src="/assets/home.js" defer></script>
 </body>
 </html>

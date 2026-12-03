@@ -286,59 +286,283 @@ def home_news_html(items, posts, bar, today=None, now=None):   # bar: built for 
             f'    <div class="hn-track hw-track" id="hnTrack" tabindex="0" aria-label="Latest stories, scroll sideways">{"".join(cards)}</div>\n'
             f'  </div>\n</section>\n')
 
-# ------------------------------------------------------------------ the news page
-def item_card(x, with_id=True, lead=False):
-    links = [f'<a href="{esc(x["url"])}" target="_blank" rel="noopener">Source: {esc(x["source"])}</a>']
-    if x.get('deep'): links.append(f'<a href="{esc(x["deep"])}">Our deep dive</a>')
-    idattr = ' id="' + esc(x['id']) + '"' if with_id else ''
-    reg = {'India': 'in', 'UK': 'uk', 'US': 'us', 'Middle East': 'me', 'Gulf': 'me', 'UAE': 'me'}.get(str(x.get('region') or ''), 'global')   # v9: for picks by country
-    if x.get('youtube'): links.append(f'<a href="https://www.youtube.com/watch?v={esc(x["youtube"])}" target="_blank" rel="noopener">Watch on YouTube</a>')   # v9: optional "youtube": "<video id>"
-    fig = ''
-    if x.get('image'):                                                 # v15: the story's picture, with its caption and credit
-        cr = esc(x.get('image_credit') or '')
-        if cr and x.get('image_credit_url'): cr = f'<a href="{esc(x["image_credit_url"])}" target="_blank" rel="noopener">{cr}</a>'
-        cap = ' '.join(b for b in [esc(x.get('image_caption') or ''), f'<span class="nw-credit">Image: {cr}</span>' if cr else ''] if b)
-        fig = (f'<figure class="nw-fig"><img src="{esc(x["image"])}" alt="{esc(x.get("image_alt") or "")}" width="640" height="400" loading="lazy" decoding="async" style="width:100%;height:auto">'
-               + (f'<figcaption>{cap}</figcaption>' if cap else '') + '</figure>')
-    return (f'<article class="nw-item nw-item--{TONE[x["topic"]]}{" nw-item--lead" if lead else ""}"{idattr} data-region="{reg}" data-title="{esc(x["title"])}">{fig}'
-            f'<p class="nw-meta"><span class="nw-tag">{esc(x["topic"])}</span><span>{esc(x.get("tag") or "")}{" · " + esc(x["region"]) if x.get("region") else ""}</span><time datetime="{x["date"]}">{esc(label(x))}</time></p>'
-            f'<h3>{esc(x["title"])}</h3><p>{esc(x["summary"])}</p>'
-            f'<p class="nw-take"><strong>NMX take:</strong> {esc(x["take"])}</p>'
-            f'<p class="nw-links">{" · ".join(links)}</p></article>')
+# ------------------------------------------------------------------ the news page (v29: bento)
+LATEST_HOURS = 36        # a story wears the "Latest" badge for this long after it goes live
 
-def news_page(items, posts):
+
+def live_dt_news(x):
+    """When the story actually appeared, as an aware datetime."""
+    for k in ('live_at', 'added_at'):
+        v = str(x.get(k) or '')
+        if v:
+            try:
+                d = dt.datetime.fromisoformat(v.replace('Z', '+00:00'))
+                return d if d.tzinfo else d.replace(tzinfo=dt.timezone.utc)
+            except ValueError:
+                pass
+    try:
+        return dt.datetime.strptime(x['date'], '%Y-%m-%d').replace(hour=9, tzinfo=IST)
+    except Exception:
+        return dt.datetime(1970, 1, 1, tzinfo=dt.timezone.utc)
+
+
+def is_fresh(x, now, hours=LATEST_HOURS):
+    return (now - live_dt_news(x)).total_seconds() <= hours * 3600
+
+
+def tile_size(i, x, fresh):
+    """Bento rhythm, but earned rather than assigned: a tile only grows if it has something
+       to fill it with. A short story on a wide tile is what makes a bento grid look broken."""
+    img = bool(x.get('image'))
+    body = len(strip_marks(x.get('summary') or '')) + len(str(x.get('take') or ''))
+    roomy = body > 260
+    if i == 0:
+        return 'lead' if img else ('wide' if roomy else '')
+    if i % 7 == 3 and roomy:
+        return 'wide'
+    if i % 5 == 2 and img:
+        return 'tall'
+    return ''
+
+
+def bento_card(x, i, now):
+    fresh = is_fresh(x, now)
+    trend = bool(x.get('trending'))
+    size = tile_size(i, x, fresh)
+    reg = {'India': 'in', 'UK': 'uk', 'US': 'us', 'Middle East': 'me', 'Gulf': 'me', 'UAE': 'me'}.get(str(x.get('region') or ''), 'global')
+    cls = ['nb-card', 'nb-card--' + TONE[x['topic']]]
+    if size:
+        cls.append('nb-card--' + size)
+
+    badges = []
+    if fresh:
+        badges.append('<span class="nb-badge nb-badge--new">Latest</span>')
+    if trend:
+        badges.append('<span class="nb-badge nb-badge--hot">Trending</span>')
+
+    fig = ''
+    if x.get('image'):
+        cr = esc(x.get('image_credit') or '')
+        if cr and x.get('image_credit_url'):
+            cr = '<a href="' + esc(x['image_credit_url']) + '" target="_blank" rel="noopener">' + cr + '</a>'
+        cap = ' '.join(b for b in [esc(x.get('image_caption') or ''),
+                                   '<span class="nb-credit">Image: ' + cr + '</span>' if cr else ''] if b)
+        fig = ('<figure class="nb-fig"><img src="' + esc(x['image']) + '" alt="' + esc(x.get('image_alt') or '')
+               + '" width="640" height="400" loading="lazy" decoding="async">'
+               + ('<figcaption>' + cap + '</figcaption>' if cap else '') + '</figure>')
+
+    links = ['<a href="' + esc(x['url']) + '" target="_blank" rel="noopener">Source: ' + esc(x['source']) + '</a>']
+    if x.get('deep'):
+        links.append('<a href="' + esc(x['deep']) + '">Our deep dive</a>')
+    if x.get('youtube'):
+        links.append('<a href="https://www.youtube.com/watch?v=' + esc(x['youtube']) + '" target="_blank" rel="noopener">Watch on YouTube</a>')
+
+    # A big tile carries the whole summary. A small one prefers the desk's own brief, written
+    # to 30 words in the Content Creator, and only falls back to clipping the summary when
+    # no brief was written. A hand-written line always reads better than a machine cut.
+    if size in ('lead', 'wide', 'tall'):
+        summary = esc(x['summary'])
+    else:
+        summary = esc(x['brief']) if str(x.get('brief') or '').strip() else esc(clip(x['summary'], 180))
+    take = ('<p class="nb-take"><strong>NMX take:</strong> ' + esc(x['take']) + '</p>') if size in ('lead', 'tall') else ''
+
+    return ('<article class="' + ' '.join(cls) + '" id="' + esc(x['id']) + '" data-topic="' + esc(x['topic'].lower())
+            + '" data-fresh="' + ('1' if fresh else '0') + '" data-trending="' + ('1' if trend else '0')
+            + '" data-region="' + reg + '" data-title="' + esc(x['title']) + '">'
+            + fig
+            + '<div class="nb-body">'
+            + '<p class="nb-meta"><span class="nb-tag">' + esc(x['topic']) + '</span>'
+            + ''.join(badges)
+            + '<time datetime="' + x['date'] + '">' + esc(label(x)) + '</time></p>'
+            + '<h3>' + esc(x['title']) + '</h3>'
+            + '<p class="nb-sum">' + summary + '</p>'
+            + take
+            + '<p class="nb-links">' + ' · '.join(links) + '</p>'
+            + '</div></article>')
+
+
+def chip_row(items, now):
+    n_all = len(items)
+    n_new = sum(1 for x in items if is_fresh(x, now))
+    n_hot = sum(1 for x in items if x.get('trending'))
+    chips = [('all', 'All', n_all), ('fresh', 'Latest', n_new), ('trending', 'Trending', n_hot)]
+    for t, _, _ in TOPICS:
+        chips.append((t.lower(), t, sum(1 for x in items if x['topic'] == t)))
+    out = []
+    for key, lbl, n in chips:
+        if not n:
+            continue
+        out.append('<button type="button" class="nb-chip' + (' is-on' if key == 'all' else '')
+                   + '" data-filter="' + key + '"' + (' aria-pressed="true"' if key == 'all' else ' aria-pressed="false"')
+                   + '>' + esc(lbl) + '<span>' + str(n) + '</span></button>')
+    return '<div class="nb-chips" role="group" aria-label="Filter the news">' + ''.join(out) + '</div>'
+
+
+NB_JS = """<script>
+(function(){
+  var grid = document.getElementById('nbGrid');
+  if (!grid) return;
+  var chips = [].slice.call(document.querySelectorAll('.nb-chip'));
+  var cards = [].slice.call(grid.querySelectorAll('.nb-card'));
+  var empty = document.getElementById('nbEmpty');
+  // captured up front: the replaceState below rewrites the URL and would drop it
+  var hash0 = location.hash;
+  function show(key){
+    var n = 0;
+    cards.forEach(function(c){
+      var ok = key === 'all'
+        || (key === 'fresh' && c.dataset.fresh === '1')
+        || (key === 'trending' && c.dataset.trending === '1')
+        || c.dataset.topic === key;
+      c.hidden = !ok;
+      if (ok) n++;
+    });
+    if (empty) empty.hidden = n > 0;
+    chips.forEach(function(b){
+      var on = b.dataset.filter === key;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    try {
+      history.replaceState(null, '', location.pathname + (key === 'all' ? '' : '?show=' + key) + hash0);
+    } catch (e) {}
+  }
+  chips.forEach(function(b){
+    b.addEventListener('click', function(){ hash0 = ''; show(b.dataset.filter); });
+  });
+  var want = new URLSearchParams(location.search).get('show');
+  if (want && chips.some(function(b){ return b.dataset.filter === want; })) show(want);
+  // a link from the ticker, a search result or the feed must never land on a hidden card
+  if (hash0) {
+    var t = null;
+    try { t = grid.querySelector(hash0.replace(/[^#\\w-]/g, '')); } catch (e) {}
+    if (t && t.hidden) { show('all'); t.scrollIntoView({block: 'center'}); }
+  }
+})();
+</script>"""
+
+
+def news_page(items, posts, now=None):
+    now = now or dt.datetime.now(dt.timezone.utc)   # utc_now() returns a string; this needs a datetime
     s = rd('news/index.html')
     if '<!--NEWS-FRONT-->' not in s:
         s = re.sub(r'<section class="news-curated".*?</section>', '<!--NEWS-FRONT--><!--/NEWS-FRONT-->', s, count=1, flags=re.S)
-        s = s.replace('<link rel="stylesheet" href="/assets/site.css">', '<link rel="stylesheet" href="/assets/site.css">\n<link rel="stylesheet" href="/assets/news.css">', 1)
-    if not items: return s
-    lead, side = items[0], items[1:5]
-    by = {t: [x for x in items if x['topic'] == t] for t, _, _ in TOPICS}
-    blog_by = {t: [p for p in posts if CAT_TOPIC.get(p['category']) == t][:3] for t, _, _ in TOPICS}
-    secs = []
-    for t, title, line in TOPICS:
-        rel = ''.join(f'<li><a href="/blog/{p["slug"]}/"><span>{esc(p["category_label"])}</span>{esc(p["title"])}</a></li>' for p in blog_by[t])
-        secs.append(f'<section class="nw-sec" id="{t.lower()}" aria-labelledby="h-{t.lower()}"><div class="nw-sec-head"><h2 id="h-{t.lower()}">{title}</h2><p>{line}</p></div>'
-                    f'<div class="nw-grid">{"".join(item_card(x) for x in by[t])}</div>'
-                    + (f'<aside class="nw-blog"><h3>From our blog</h3><ul>{rel}</ul></aside>' if rel else '') + '</section>')
-    jump = ''.join(f'<a href="#{t.lower()}">{title}</a>' for t, title, _ in TOPICS)
-    front = (f'\n<p class="nw-updated">Updated {human(items[0]["date"])} · {len(items)} stories · new articles on the blog 3–4 times a week</p>\n'
-             f'<nav class="nw-jump" aria-label="News sections">{jump}<a href="#wireH">Live wire</a></nav>\n'
-             f'<section class="nw-front" aria-label="Top stories">{item_card(lead, False, True)}<div class="nw-side">'
-             + ''.join(f'<a class="nw-mini nw-item--{TONE[x["topic"]]}" href="#{esc(x["id"])}"><span class="nw-tag">{esc(x["topic"])}</span><b>{esc(x["title"])}</b><time datetime="{x["date"]}">{esc(label(x))}</time></a>' for x in side)
-             + '</div></section>\n' + '\n'.join(secs) + '\n')
+        s = s.replace('<link rel="stylesheet" href="/assets/site.css">',
+                      '<link rel="stylesheet" href="/assets/site.css">\n<link rel="stylesheet" href="/assets/news.css">', 1)
+    if not items:
+        return s
+
+    cards = ''.join(bento_card(x, i, now) for i, x in enumerate(items))
+    blog = []
+    for t, _, _ in TOPICS:
+        for p in [p for p in posts if CAT_TOPIC.get(p['category']) == t][:2]:
+            blog.append('<li><a href="/blog/' + p['slug'] + '/"><span>' + esc(p['category_label']) + '</span>' + esc(p['title']) + '</a></li>')
+
+    front = ('\n<p class="nw-updated">Updated ' + human(items[0]['date']) + ' · ' + str(len(items))
+             + ' stories · <a href="/news/feed.xml">RSS</a></p>\n'
+             + chip_row(items, now) + '\n'
+             + '<div class="nb-grid" id="nbGrid">' + cards + '</div>\n'
+             + '<p class="nb-empty" id="nbEmpty" hidden>Nothing under that filter right now. Try <b>All</b>.</p>\n'
+             + ('<aside class="nw-blog nb-blog"><h3>From our blog</h3><ul>' + ''.join(blog) + '</ul></aside>\n' if blog else '')
+             + NB_JS + '\n')
     s = between(s, '<!--NEWS-FRONT-->', '<!--/NEWS-FRONT-->', front)
     s = re.sub(r'<h1>News feed</h1>', '<h1>News</h1>', s)
     s = re.sub(r'(<header class="page-head">\s*<p class="crumbs">.*?</p>\s*<h1>News</h1>\s*<p>).*?(</p>)',
-               lambda m: m.group(1) + 'Design, AI and marketing news from around the world, picked by the studio and explained in two minutes, with an honest take on what it means for your brand. Every story links to its original source. Below it, a live wire of headlines refreshes itself through the day.' + m.group(2), s, count=1, flags=re.S)
-    ld = {'@context': 'https://schema.org', '@type': 'CollectionPage', 'name': 'News | NMX Labs', 'url': f'{SITE}/news/',
-          'dateModified': items[0]['date'], 'description': 'Design, AI and marketing news, curated and explained by NMX Labs.',
-          'mainEntity': {'@type': 'ItemList', 'itemListElement': [
-              {'@type': 'ListItem', 'position': i + 1, 'url': f'{SITE}/news/#{x["id"]}', 'name': x['title']} for i, x in enumerate(items[:20])]}}
-    block = '<script type="application/ld+json" id="news-ld">\n' + json.dumps(ld, ensure_ascii=False, indent=1) + '\n</script>'
-    if 'id="news-ld"' in s: s = re.sub(r'<script type="application/ld\+json" id="news-ld">.*?</script>', lambda m: block, s, count=1, flags=re.S)
-    else: s = s.replace('</head>', block + '\n</head>', 1)
+               lambda m: m.group(1) + 'Design, AI and marketing news from around the world, picked by the studio and explained in two minutes, with an honest take on what it means for your brand. Filter by what is latest or trending, and every story links to its original source.' + m.group(2),
+               s, count=1, flags=re.S)
+    s = news_ld(s, items)
     return s
+
+
+# ------------------------------------------------------------------ v29: indexing and feeds
+PUB = {'@type': 'Organization', 'name': 'NMX Labs', 'url': SITE,
+       'logo': {'@type': 'ImageObject', 'url': SITE + '/assets/icons/png/nmx-labs.png'}}
+
+
+def news_article_ld(x):
+    """One NewsArticle. Google and the AI crawlers both read this shape."""
+    d = {'@type': 'NewsArticle',
+         '@id': SITE + '/news/#' + x['id'],
+         'headline': clip(x['title'], 110),
+         'description': clip(strip_marks(x['summary']), 300),
+         'datePublished': live_dt_news(x).isoformat(),
+         'dateModified': live_dt_news(x).isoformat(),
+         'url': SITE + '/news/#' + x['id'],
+         'mainEntityOfPage': {'@type': 'WebPage', '@id': SITE + '/news/'},
+         'isAccessibleForFree': True,
+         'inLanguage': 'en',
+         'articleSection': x['topic'],
+         'publisher': PUB,
+         'author': {'@type': 'Organization', 'name': 'NMX Labs', 'url': SITE}}
+    if str(x.get('image') or '').startswith('/'):
+        d['image'] = [SITE + x['image']]
+    if x.get('url'):
+        d['citation'] = {'@type': 'CreativeWork', 'name': x.get('source') or 'Source', 'url': x['url']}
+    if x.get('region'):
+        d['contentLocation'] = {'@type': 'Place', 'name': x['region']}
+    return d
+
+
+def news_ld(s, items):
+    ld = {'@context': 'https://schema.org',
+          '@type': 'CollectionPage',
+          'name': 'News | NMX Labs',
+          'url': SITE + '/news/',
+          'dateModified': items[0]['date'],
+          'description': 'Design, AI and marketing news, curated and explained by NMX Labs.',
+          'publisher': PUB,
+          'mainEntity': {'@type': 'ItemList',
+                         'numberOfItems': len(items[:30]),
+                         'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'item': news_article_ld(x)}
+                                             for i, x in enumerate(items[:30])]}}
+    block = '<script type="application/ld+json" id="news-ld">\n' + json.dumps(ld, ensure_ascii=False, indent=1) + '\n</script>'
+    if 'id="news-ld"' in s:
+        s = re.sub(r'<script type="application/ld\+json" id="news-ld">.*?</script>', lambda m: block, s, count=1, flags=re.S)
+    else:
+        s = s.replace('</head>', block + '\n</head>', 1)
+    # the feed has to be discoverable, or a crawler never looks for it
+    link = '<link rel="alternate" type="application/rss+xml" title="NMX Labs News" href="/news/feed.xml">'
+    if 'news/feed.xml' not in s:
+        s = s.replace('</head>', '  ' + link + '\n</head>', 1)
+    return s
+
+
+def rfc822(d):
+    return d.astimezone(dt.timezone.utc).strftime('%a, %d %b %Y %H:%M:%S +0000')
+
+
+def news_feed_xml(items):
+    """A full-text RSS feed. This is the thing AI news readers and aggregators actually ingest,
+       and unlike the page it carries each story's whole summary and our take."""
+    now = dt.datetime.now(dt.timezone.utc)
+    out = ['<?xml version="1.0" encoding="UTF-8"?>',
+           '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/">',
+           '<channel>',
+           '<title>NMX Labs News</title>',
+           '<link>' + SITE + '/news/</link>',
+           '<atom:link href="' + SITE + '/news/feed.xml" rel="self" type="application/rss+xml"/>',
+           '<description>Design, AI and marketing news, picked by NMX Labs and explained in two minutes with an honest take.</description>',
+           '<language>en</language>',
+           '<lastBuildDate>' + rfc822(now) + '</lastBuildDate>',
+           '<ttl>60</ttl>',
+           '<image><url>' + SITE + '/og-image.png</url><title>NMX Labs News</title><link>' + SITE + '/news/</link></image>']
+    for x in items[:40]:
+        body = ('<p>' + esc(strip_marks(x['summary'])) + '</p>'
+                + '<p><strong>NMX take:</strong> ' + esc(x['take']) + '</p>'
+                + '<p><a href="' + esc(x['url']) + '">Source: ' + esc(x['source']) + '</a></p>')
+        out += ['<item>',
+                '<title>' + esc(x['title']) + '</title>',
+                '<link>' + SITE + '/news/#' + x['id'] + '</link>',
+                '<guid isPermaLink="false">nmx-news-' + esc(x['id']) + '</guid>',
+                '<pubDate>' + rfc822(live_dt_news(x)) + '</pubDate>',
+                '<dc:creator>NMX Labs</dc:creator>',
+                '<category>' + esc(x['topic']) + '</category>',
+                '<description>' + esc(clip(strip_marks(x['summary']), 400)) + '</description>',
+                '<content:encoded><![CDATA[' + body + ']]></content:encoded>',
+                '</item>']
+    out += ['</channel>', '</rss>', '']
+    return '\n'.join(out)
+
 
 def latest_json(items, posts):
     return json.dumps({'updated': items[0]['date'] if items else '', 'news': [{k: x.get(k, '') for k in ('id', 'date', 'topic', 'region', 'title', 'summary', 'take', 'source', 'url')} | {'link': f'{SITE}/news/#{x["id"]}'}
@@ -355,4 +579,7 @@ def build(today, posts, now_hm='23:59', live_run=False):
     bar = bar_html(items, posts) if items else ''
     if os.path.exists(os.path.join(ROOT, 'news', 'index.html')): wr('news/index.html', news_page(items, posts))
     wr('news/latest.json', latest_json(items, posts))
-    return items, bar, home_news_html(items, posts, bar, today) if items else ''
+    if items: wr('news/feed.xml', news_feed_xml(items))        # v29: full-text RSS for readers and AI crawlers
+    # v29: the homepage no longer carries the wire. The builder above is left in place
+    # so the strip can be brought back by returning it again, but nothing is emitted now.
+    return items, bar, ''

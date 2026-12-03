@@ -958,3 +958,21 @@ img{max-width:100%;display:block}
 .sx-pl a{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:6px 12px;background:var(--surface,#fff);color:var(--ink)}
 .sx-pl a:hover{border-color:var(--ink)}
 .sx-pl svg{width:15px;height:15px;fill:currentColor}
+
+/* ---------- v29: likes on a post ---------- */
+.likes{margin:34px 0 8px;padding:18px 20px;border:1px solid var(--line);border-radius:18px;background:rgba(17,17,16,.028)}
+.likes-h{margin:0 0 12px;font-size:15px;font-weight:700;letter-spacing:-.01em}
+.likes-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.like-btn{appearance:none;font:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:9px;
+  padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);
+  font-weight:650;font-size:14.5px;line-height:1;transition:transform .18s ease,border-color .2s,background .2s,color .2s}
+.like-btn:hover:not(:disabled){border-color:#d8405a;transform:translateY(-1px)}
+.like-btn:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
+.like-btn:disabled{opacity:.55;cursor:default}
+.like-heart{font-size:17px;line-height:1;color:#c9c6bf;transition:color .2s,transform .25s cubic-bezier(.2,1.5,.4,1)}
+.like-btn[aria-pressed="true"]{border-color:#d8405a;background:#fdeef1;color:#8e1f33}
+.like-btn[aria-pressed="true"] .like-heart{color:#d8405a}
+.like-btn.is-pop .like-heart{transform:scale(1.45)}
+.like-n{font-variant-numeric:tabular-nums;min-width:1ch}
+.like-say{margin:0;font-size:13.2px;opacity:.72}
+@media (prefers-reduced-motion:reduce){.like-btn,.like-heart{transition:none}.like-btn.is-pop .like-heart{transform:none}}

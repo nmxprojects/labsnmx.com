@@ -52,3 +52,68 @@
 .nw-fig .nw-credit{white-space:nowrap}
 .nw-fig a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 .nw-item--lead .nw-fig figcaption{color:rgba(250,249,246,.7)}
+
+/* ---------- v29: the news bento ----------
+   One grid, every story in it, sized by rhythm rather than by section. Only stories that
+   carry a picture are given a tall or lead tile, so a big tile is never mostly empty.
+   The chips filter client-side; each card keeps its id so ticker and search anchors land. */
+.nb-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.nb-chip{appearance:none;font:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:7px;
+  padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);
+  font-size:13.5px;font-weight:650;line-height:1;transition:background .2s,border-color .2s,color .2s}
+.nb-chip span{font-size:11.5px;font-weight:700;opacity:.55;font-variant-numeric:tabular-nums}
+.nb-chip:hover{border-color:var(--ink)}
+.nb-chip.is-on{background:var(--ink);border-color:var(--ink);color:#faf9f6}
+.nb-chip.is-on span{opacity:.72}
+.nb-chip:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+
+.nb-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(168px,auto);
+  grid-auto-flow:row dense;gap:14px;margin:0 0 26px}
+.nb-card{display:flex;flex-direction:column;overflow:hidden;border-radius:20px;border:1px solid var(--line);
+  background:#fff;padding:0;min-width:0}
+.nb-card[hidden]{display:none}
+.nb-card--lead{grid-column:span 2;grid-row:span 2}
+.nb-card--wide{grid-column:span 2}
+.nb-card--tall{grid-row:span 2}
+.nb-card--y{background:var(--card-yellow,#fdf0cf)}
+.nb-card--p{background:var(--card-cream,#f3ece2)}
+.nb-card--o{background:#fff}
+
+.nb-fig{margin:0;position:relative;overflow:hidden;flex:0 0 auto}
+.nb-fig img{display:block;width:100%;height:100%;object-fit:cover;aspect-ratio:16/10}
+.nb-card--lead .nb-fig img{aspect-ratio:16/9}
+.nb-card--tall .nb-fig img{aspect-ratio:4/3}
+.nb-fig figcaption{font-size:11.5px;line-height:1.4;padding:6px 14px 0;color:#6b6861}
+.nb-credit{opacity:.75}
+
+.nb-body{display:flex;flex-direction:column;gap:7px;padding:14px 16px 15px;flex:1 1 auto;min-width:0}
+.nb-meta{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:0;font-size:11.5px}
+.nb-tag{font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:10.5px;
+  padding:3px 8px;border-radius:999px;background:rgba(17,17,16,.08)}
+.nb-meta time{margin-left:auto;opacity:.6;font-size:11px;white-space:nowrap}
+.nb-badge{font-weight:700;font-size:10.5px;padding:3px 8px;border-radius:999px;line-height:1.35}
+.nb-badge--new{background:#1f6f3f;color:#fff}
+.nb-badge--hot{background:var(--orange,#f04e23);color:#fff}
+.nb-card h3{margin:0;font-size:15.5px;line-height:1.28;letter-spacing:-.01em;font-weight:700}
+.nb-card--lead h3{font-size:clamp(20px,2vw,26px);line-height:1.18}
+.nb-card--wide h3{font-size:17px}
+.nb-sum{margin:0;font-size:13.2px;line-height:1.5;opacity:.85}
+.nb-card--lead .nb-sum{font-size:14.5px}
+.nb-take{margin:0;font-size:12.6px;line-height:1.48;padding:9px 11px;border-radius:12px;background:rgba(17,17,16,.055)}
+.nb-links{margin:auto 0 0;padding-top:4px;font-size:11.8px;line-height:1.5;opacity:.82}
+.nb-links a{text-decoration:underline;text-underline-offset:2px}
+.nb-empty{padding:26px 0;text-align:center;opacity:.7}
+.nb-blog{margin-top:6px}
+
+@media (max-width:1020px){
+  .nb-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .nb-card--lead{grid-column:span 2;grid-row:span 1}
+  .nb-card--tall{grid-row:span 1}
+}
+@media (max-width:620px){
+  .nb-grid{grid-template-columns:1fr;grid-auto-rows:auto;gap:12px}
+  .nb-card--lead,.nb-card--wide,.nb-card--tall{grid-column:auto;grid-row:auto}
+  .nb-card h3,.nb-card--wide h3{font-size:16px}
+  .nb-card--lead h3{font-size:20px}
+}
+@media (prefers-reduced-motion:reduce){.nb-chip{transition:none}}
