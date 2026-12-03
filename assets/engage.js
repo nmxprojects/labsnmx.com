@@ -1116,7 +1116,9 @@
     c.innerHTML = '<span class="nx-endcard-ic" aria-hidden="true">' + I.bell + '</span><div><h2>Get the next ' + noun + ' as a notification</h2>' +
       '<p>' + (IOS_NEEDS_INSTALL ? 'On iPhone, add NMX Labs to your Home Screen first, then tap Follow.' : 'One tap. No email, nothing else. Switch it off whenever you like.') + '</p></div>' +
       '<button type="button" class="nx-btn" data-nx-end>' + (IOS_NEEDS_INSTALL ? 'Show me how' : 'Turn on') + '</button>';
-    prose.parentNode.insertBefore(c, prose.nextSibling);
+    var subBox = $('.article-foot .subscribe');                                  // v36: side by side with the email sign-up
+    if (subBox) { var pair = doc.createElement('div'); pair.className = 'nx-follow-pair'; subBox.parentNode.insertBefore(pair, subBox); pair.appendChild(c); pair.appendChild(subBox); }
+    else prose.parentNode.insertBefore(c, prose.nextSibling);
     var seen = false;
     if ('IntersectionObserver' in window) new IntersectionObserver(function (en, ob) { if (en[0].isIntersecting && !seen) { seen = true; ob.disconnect(); logEvent('endcard_seen', noun); } }, { threshold: 0.6 }).observe(c);
     $('[data-nx-end]', c).addEventListener('click', function () { if (IOS_NEEDS_INSTALL) openPanel('alerts'); else enable('blog,youtube', 'end_card'); });
@@ -1523,6 +1525,45 @@
       track.addEventListener('scroll', upd, { passive: true }); addEventListener('resize', upd); upd();
     });
   }
-  function go() { wheel(); relatedSlider(); setTimeout(wheel, 600); }
+  // v36: on phones, "Quick answers" and "Notes and sources" stay folded until tapped.
+  function folds() {
+    if (!window.matchMedia || !matchMedia('(max-width: 760px)').matches) return;
+    var prose = doc.querySelector('#article .prose, article .prose'); if (!prose) return;
+    ['faq', 'notes', 'quick-answers', 'sources'].forEach(function (id) {
+      var h = doc.getElementById(id); if (!h || h.tagName !== 'H2' || !prose.contains(h) || h.closest('.m-fold')) return;
+      var d = doc.createElement('details'); d.className = 'm-fold'; d.id = 'fold-' + id;
+      var sm = doc.createElement('summary'), body = doc.createElement('div'); body.className = 'm-fold-body';
+      h.parentNode.insertBefore(d, h); sm.appendChild(h); d.appendChild(sm); d.appendChild(body);
+      while (d.nextSibling) {
+        var n = d.nextSibling;
+        if (n.nodeType === 1 && (n.tagName === 'H2' || /\b(likes|rb|post-tags|comments|tried)\b/.test(n.className || ''))) break;
+        body.appendChild(n);
+      }
+    });
+    function openFor(hash) {
+      if (!hash || hash.length < 2) return; var t = null; try { t = doc.querySelector(hash); } catch (e) {}
+      var f = t && t.closest && t.closest('.m-fold'); if (f && !f.open) f.open = true;
+    }
+    doc.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[href^="#"]'); if (a) openFor(a.getAttribute('href')); }, true);
+    addEventListener('hashchange', function () { openFor(location.hash); });
+    openFor(location.hash);
+  }
+  // v36: the footer's link groups fold on phones
+  function footFolds() {
+    var CH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+    var cols = doc.querySelectorAll('.nx-foot .footer-col');
+    Array.prototype.forEach.call(cols, function (col, i) {
+      if (i === cols.length - 1 || col.querySelector('.nx-fold')) return;                 // "Get in touch" stays open
+      var h = col.querySelector('h4'), ul = col.querySelector('ul'); if (!h || !ul) return;
+      var id = 'nxf-' + i; ul.id = id;
+      var b = doc.createElement('button'); b.type = 'button'; b.className = 'nx-fold'; b.setAttribute('aria-controls', id); b.setAttribute('aria-expanded', 'false');
+      b.innerHTML = '<span>' + h.textContent + '</span>' + CH; h.textContent = ''; h.appendChild(b); col.classList.add('nx-folds');
+      b.addEventListener('click', function () {
+        if (!matchMedia('(max-width: 760px)').matches) return;
+        var on = !col.classList.contains('is-open'); col.classList.toggle('is-open', on); b.setAttribute('aria-expanded', on ? 'true' : 'false');
+      });
+    });
+  }
+  function go() { wheel(); relatedSlider(); folds(); footFolds(); setTimeout(wheel, 600); }
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', go); else go();
 })();

@@ -14,14 +14,14 @@ Google has indexed still land in the right place. Delete nothing by hand.
 
 WHAT CHANGED
 ------------
-1. Aanya S. (was Anisha)
+1. Aanya Sharma (was Anisha)
    - Renamed on all 106 pages: bylines, author boxes, footers, titles, meta
      descriptions, breadcrumbs and the structured data Google reads.
    - Profile moved to /blog/author/aanya/, with /blog/author/anisha/ left
      behind as a redirect. Both sitemaps updated.
 
 2. Author photographs
-   - assets/authors/aanya-s.webp and assets/authors/neeraj-k.webp (320x320).
+   - assets/authors/aanya.webp and assets/authors/neeraj.webp (320x320).
    - They replace the letter circles everywhere those appeared: 41 places.
    - The styling is inline, so they look right whether or not site.css has
      a rule for them.
@@ -29,8 +29,8 @@ WHAT CHANGED
 3. Instagram
    - Each author box and profile now carries a one-line invitation with the
      Instagram mark, linked:
-       Neeraj K.  -> instagram.com/pixelsnchai
-       Aanya S.   -> instagram.com/basicallyaanya
+       Neeraj  -> instagram.com/pixelsnchai
+       Aanya Sharma   -> instagram.com/basicallyaanya
    - Both handles are also in each page's structured data as "sameAs", which
      is how Google ties a byline to a real person. That is worth having.
 

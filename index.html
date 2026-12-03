@@ -6,9 +6,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<title>NMX Labs | AI-Powered Design Studio for Branding, Meta Ads &amp; Creative Systems</title>
-<meta name="description" content="NMX Labs is a global creative & performance marketing studio. We design brand identities, social media creative, campaign creative and Meta Ads systems for startups and growing brands worldwide.">
-<meta name="keywords" content="branding agency, brand identity design, social media creative agency, Meta ads management agency, performance marketing studio, creative design studio, campaign creative agency, digital marketing agency, brand design services, content design agency, AI powered design studio, NMX Labs">
+<title>NMX Labs | Marketing, Advertising, Branding &amp; AI News and Analysis from India</title>
+<meta name="description" content="Marketing at a glance: the latest advertising, branding, AI and social media news, campaign breakdowns and trends for Indian brands, explained daily by NMX Labs, a creative and performance marketing studio in Gurugram.">
+<meta name="keywords" content="marketing news India, advertising news, branding news, AI marketing news, social media marketing trends, campaign breakdowns, brand stories India, Meta ads news, marketing industry updates, creative agency Gurugram">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="author" content="NMX Labs">
 <link rel="canonical" href="https://labsnmx.com/">
@@ -28,8 +28,8 @@
 <!-- Open Graph -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="NMX Labs">
-<meta property="og:title" content="NMX Labs | AI-Powered Design Studio for Branding, Meta Ads & Creative Systems">
-<meta property="og:description" content="Global creative & performance marketing studio. Brand identity, social media creative, campaign creative and Meta Ads management for brands worldwide.">
+<meta property="og:title" content="NMX Labs | Marketing, Advertising, Branding & AI News and Analysis from India">
+<meta property="og:description" content="The marketing industry at a glance: today’s advertising, branding, AI and social media news and campaign breakdowns, explained by NMX Labs.">
 <meta property="og:url" content="https://labsnmx.com/">
 <meta property="og:image" content="https://labsnmx.com/og-image.png">
 <meta property="og:image:width" content="1200">
@@ -38,8 +38,8 @@
 
 <!-- Twitter -->
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="NMX Labs | AI-Powered Design Studio for Branding, Meta Ads & Creative Systems">
-<meta name="twitter:description" content="Global creative & performance marketing studio. Brand identity, social media creative, campaign creative and Meta Ads management for brands worldwide.">
+<meta name="twitter:title" content="NMX Labs | Marketing, Advertising, Branding & AI News and Analysis from India">
+<meta name="twitter:description" content="The marketing industry at a glance: today’s advertising, branding, AI and social media news and campaign breakdowns, explained by NMX Labs.">
 <meta name="twitter:image" content="https://labsnmx.com/og-image.png">
 
 <!-- Structured data: Organization -->
@@ -52,7 +52,7 @@
   "url": "https://labsnmx.com/",
   "logo": "https://labsnmx.com/favicon-512.png",
   "image": "https://labsnmx.com/og-image.png",
-  "description": "NMX Labs is a global creative and performance marketing studio offering brand identity design, social media creative, campaign creative, and Meta Ads management for startups and growing brands worldwide.",
+  "description": "NMX Labs publishes daily marketing, advertising, branding and AI news and analysis for Indian brands, and is a creative and performance marketing studio in Gurugram offering brand identity design, social media creative, campaign creative, and Meta Ads management for startups and growing brands worldwide.",
   "email": "nmxprojects@gmail.com",
   "areaServed": "Worldwide",
   "address": {
@@ -120,9 +120,11 @@
   "@context": "https://schema.org",
   "@type": "WebSite",
   "name": "NMX Labs",
-  "alternateName": "NMX Labs Design Studio",
+  "alternateName": ["NMX Labs Marketing News", "NMX Labs Design Studio"],
+  "description": "Marketing at a glance: daily advertising, branding, AI and social media news, trends and campaign breakdowns for Indian brands.",
+  "inLanguage": "en-IN",
   "url": "https://labsnmx.com/",
-  "publisher": { "@type": "Organization", "name": "NMX Labs" },
+  "publisher": { "@type": ["Organization", "NewsMediaOrganization"], "name": "NMX Labs", "url": "https://labsnmx.com/", "logo": "https://labsnmx.com/assets/logo.png", "publishingPrinciples": "https://labsnmx.com/editorial-standards/", "correctionsPolicy": "https://labsnmx.com/editorial-standards/" },
   "hasPart": [
     { "@type": "SiteNavigationElement", "name": "Blog", "url": "https://labsnmx.com/blog/" },
     { "@type": "SiteNavigationElement", "name": "News", "url": "https://labsnmx.com/news/" },
@@ -1644,6 +1646,23 @@ src="https://www.facebook.com/tr?id=730249939578083&ev=PageView&noscript=1"
 @media (prefers-reduced-motion:reduce){.brands-track{animation:none;flex-wrap:wrap;justify-content:center;width:auto;row-gap:28px}.brands-track [aria-hidden="true"]{display:none}}
 
 
+
+/* ---------- v36: "Trending in marketing" strip under the header ---------- */
+.trend{position:relative;z-index:3;display:flex;align-items:center;gap:14px;max-width:1280px;margin:0 auto 6px;padding:10px clamp(16px,4vw,40px);font-size:13.5px}
+.trend-k{flex:none;display:inline-flex;align-items:center;gap:8px;font-weight:800;color:var(--ink);text-decoration:none;white-space:nowrap}
+.trend-dot{width:8px;height:8px;border-radius:50%;background:var(--orange);box-shadow:0 0 0 0 rgba(255,90,43,.5);animation:trendPulse 1.8s ease-out infinite}
+@keyframes trendPulse{0%{box-shadow:0 0 0 0 rgba(255,90,43,.5)}100%{box-shadow:0 0 0 10px rgba(255,90,43,0)}}
+.trend-view{flex:1;min-width:0;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 4%,#000 92%,transparent)}
+.trend-track{display:flex;gap:34px;width:max-content;margin:0;padding:0;list-style:none;animation:trendRun 60s linear infinite}
+.trend:hover .trend-track,.trend:focus-within .trend-track{animation-play-state:paused}
+.trend-track a{color:var(--ink);text-decoration:none;white-space:nowrap}
+.trend-track a:hover{text-decoration:underline;text-underline-offset:3px}
+.trend-track b{display:inline-block;margin-right:8px;padding:3px 8px;border-radius:999px;background:var(--card-yellow);font-size:11px;font-weight:800;letter-spacing:.02em;vertical-align:1px}
+.trend-all{flex:none;font-weight:700;color:var(--ink);text-decoration:underline;text-decoration-color:var(--orange);text-underline-offset:4px;white-space:nowrap}
+@keyframes trendRun{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media (max-width:760px){.trend{margin:0 0 10px;padding:8px 0;gap:10px;font-size:13px}.trend-all{display:none}.trend-k{font-size:0;gap:0}.trend-k .trend-dot{margin-right:0}}
+@media (prefers-reduced-motion:reduce){.trend-track{animation:none}.trend-view{overflow-x:auto}}
+
 /* ---------- v35 (3 Dec 2026) ---------- */
 /* tighter body text (-10 tracking) */
 body{letter-spacing:-.01em}
@@ -1672,6 +1691,7 @@ body{letter-spacing:-.01em}
   input,select,textarea{font-size:16px!important}
 }
 </style>
+<link rel="stylesheet" href="/assets/footer.css?v=36">
 </head>
 <body>
 
@@ -1719,11 +1739,19 @@ body{letter-spacing:-.01em}
   </div>
 
   <div class="frame" id="top">
+    <!--TRENDING v36: the marketing industry at a glance. /assets/home-latest.js refreshes it from news/latest.json-->
+    <section class="trend" aria-label="Trending in marketing today">
+      <a class="trend-k" href="/news/"><span class="trend-dot" aria-hidden="true"></span>Trending in marketing</a>
+      <div class="trend-view"><ul class="trend-track" data-trend><li><a href="/news/#ask-youtube-expands-into-select-live-streams-for-real-time-v"><b>AI</b>Ask YouTube expands into select live streams for real-time viewer Q&amp;A</a></li><li><a href="/news/#google-starts-showing-clicks-from-ai-overviews-and-ai-mode-i"><b>AI</b>Google starts showing clicks from AI Overviews and AI Mode in Search Console</a></li><li><a href="/news/#google-s-help-page-now-lists-india-for-ai-mode-checkout"><b>Marketing</b>Google’s help page now lists India for AI Mode checkout</a></li><li><a href="/news/#youtube-lets-viewers-question-a-live-stream-without-leaving-"><b>AI</b>YouTube lets viewers question a live stream without leaving it, using Gemini</a></li><li><a href="/news/#docker-drops-the-box-carrying-whale-for-run-on-trust"><b>Design</b>Docker drops the box-carrying whale for “Run on Trust”</a></li><li><a href="/news/#maker-s-mark-gets-a-new-identity-dipped-in-red-wax"><b>Design</b>Maker’s Mark gets a new identity, dipped in red wax</a></li><li><a href="/news/#gta-vi-lands-and-so-does-an-influencer-kit-with-bite"><b>Marketing</b>GTA VI lands, and so does an influencer kit with bite</a></li><li><a href="/news/#futurebrand-says-the-finished-brand-is-over"><b>Design</b>FutureBrand says the “finished brand” is over</a></li></ul></div>
+      <a class="trend-all" href="/news/">All news</a>
+    </section>
+    <!--/TRENDING-->
+
     <div class="glow"></div>
 
     <div class="brandmark">
       <img class="logo-img" src="/assets/logo.png" alt="NMX Labs">
-      <div class="caption">Creative &amp; performance marketing studio</div>
+      <div class="caption">Marketing news, analysis &amp; creative studio</div>
     </div>
 
     <div class="m-app">
@@ -1805,7 +1833,7 @@ body{letter-spacing:-.01em}
       <p class="bo-kick">From the blog</p>
       <h2 id="bo-h">Design, ads and AI, minus the noise</h2>
       <p class="bo-sub">What we learn running real brands and Meta campaigns, written up 3–4 times a week. Short reads, named sources, opinions we’ll defend.</p>
-      <div class="bo-ctas"><a class="bo-btn" href="/blog/" data-bo-count>Read all 36 posts</a><a class="bo-link" href="/stories/">Watch the Web Stories</a></div>
+      <div class="bo-ctas"><a class="bo-btn" href="/blog/" data-bo-count>Read all 36 posts</a><a class="bo-link" href="/news/">Today’s marketing news</a></div>
     </div>
   </div>
   <h3 class="bo-h3">Most read this month</h3>
@@ -2021,82 +2049,20 @@ body{letter-spacing:-.01em}
   </section>
 
 <!-- ---------- footer ---------- -->
-  <footer class="site-footer" id="site-footer">
-    <div class="footer-inner">
-      <div class="footer-brand">
-        <a href="#top" aria-label="NMX Labs home"><img src="/assets/logo.png" alt="NMX Labs"></a>
-        <span class="crumb">Designed to perform.</span>
-      </div>
-      <div class="footer-cols">
-        <div class="footer-col">
-          <h4>Services</h4>
-          <ul>
-            <li><a href="/services/#branding">Branding &amp; Identity</a></li>
-            <li><a href="/services/#social">Social Media Creative</a></li>
-            <li><a href="/services/#campaign">Campaign Creative</a></li>
-            <li><a href="/services/#metaads">Meta Ads Management</a></li>
-            <li><a href="/services/#bundle">Creative + Meta Ads Bundle</a></li>
-            <li><a href="/services/#branddesign">Brand &amp; Marketing Design</a></li>
-            <li><a href="/services/#webdev">Website Design &amp; Build</a></li>
-          </ul>
-        </div>
-        <div class="footer-col">
-          <h4>Studio</h4>
-          <ul>
-            <li><a href="/about/">About</a></li>
-            <li><a href="/editorial-standards/">Editorial standards</a></li>
-            <li><a href="/clients/">Clients</a></li>
-            <li><a href="/videos/">Videos</a></li>
-            <li><a href="/news/">News</a></li>
-            <li><a href="#faq">FAQ</a></li>
-            <li><a href="/saved/">Saved posts</a></li><li><a href="/learn/">Creator school</a></li><li><a href="/play/">Games and quizzes</a></li>
-            <li><a href="#contact">Start a project</a></li>
-            <li><a href="https://wa.me/918810438717?text=Hi%20NMX%20Labs%2C%20I%27d%20like%20to%20book%20a%201%3A1%20session%20to%20discuss%20my%20project." target="_blank" rel="noopener">Book a 1:1 session</a></li>
-          </ul>
-        </div>
-        <div class="footer-col">
-          <h4>Blog</h4>
-          <ul>
-            <li><a href="/blog/">All posts</a></li>
-            <li><a href="/blog/category/design-news/">Design news</a></li>
-            <li><a href="/blog/category/ai-design/">AI design</a></li>
-            <li><a href="/blog/category/adobe/">Adobe</a></li>
-            <li><a href="/blog/category/meta-ads/">Meta ads</a></li>
-            <li><a href="/blog/category/branding/">Branding</a></li>
-            <li><a href="/blog/category/brand-stories/">Brand stories</a></li>
-            <li><a href="/blog/author/neeraj/">Neeraj (author)</a></li>
-            <li><a href="/blog/author/aanya/">Aanya (author)</a></li>
-          </ul>
-        </div>
-        <div class="footer-col">
-          <h4>Get in touch</h4>
-          <ul class="nx-iconrow">
-            <li><a href="https://www.instagram.com/_nmxlabs/" data-pixel-event="instagram" data-pixel-source="footer" target="_blank" rel="noopener"><span class="nx-i nx-logo" data-i="brand:instagram" style="--logo:url(/assets/icons/brand/instagram.svg);--logo-png:url(/assets/icons/png/brand/instagram.png);--logo-png-light:url(/assets/icons/png/brand/light/instagram.png)" aria-hidden="true"></span><span class="nx-lbl">Instagram</span></a></li>
-            <li><a href="https://www.linkedin.com/company/nmxlabs" data-pixel-event="linkedin" data-pixel-source="footer" target="_blank" rel="noopener" title="Follow NMX Labs on LinkedIn"><span class="nx-i nx-logo" data-i="brand:linkedin" style="--logo:url(/assets/icons/brand/linkedin.svg);--logo-png:url(/assets/icons/png/brand/linkedin.png);--logo-png-light:url(/assets/icons/png/brand/light/linkedin.png)" aria-hidden="true"></span><span class="nx-lbl">LinkedIn</span></a></li>
-            <li><a href="https://in.pinterest.com/nmxlabs/" data-pixel-event="pinterest" data-pixel-source="footer" target="_blank" rel="noopener" title="Follow NMX Labs on Pinterest"><span class="nx-i nx-logo" data-i="brand:pinterest" style="--logo:url(/assets/icons/brand/pinterest.svg);--logo-png:url(/assets/icons/png/brand/pinterest.png);--logo-png-light:url(/assets/icons/png/brand/light/pinterest.png)" aria-hidden="true"></span><span class="nx-lbl">Pinterest</span></a></li>
-            <li><a href="https://wa.me/918810438717" data-pixel-event="whatsapp" data-pixel-source="footer" target="_blank" rel="noopener"><span class="nx-i nx-logo" data-i="brand:whatsapp" style="--logo:url(/assets/icons/brand/whatsapp.svg);--logo-png:url(/assets/icons/png/brand/whatsapp.png);--logo-png-light:url(/assets/icons/png/brand/light/whatsapp.png)" aria-hidden="true"></span><span class="nx-lbl">WhatsApp</span></a></li>
-            <li><a href="tel:+918810438717"><svg class="nx-i" data-i="phone" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false"><path fill="currentColor" stroke="none" d="M6.4 3.3c.8-.5 1.8-.2 2.3.6l1.6 2.8c.4.8.3 1.7-.4 2.3l-1.3 1.1c.9 2 2.6 3.8 4.6 4.7l1.1-1.3c.6-.7 1.5-.8 2.3-.4l2.8 1.6c.8.5 1.1 1.5.6 2.3l-.8 1.5c-.7 1.2-2.1 1.9-3.5 1.5C10 18.5 5.5 14 4 8.2c-.4-1.4.3-2.8 1.5-3.5z"/></svg><span class="nx-lbl">+91 88104 38717</span></a></li>
-            <li><a href="mailto:nmxprojects@gmail.com" data-pixel-event="email" data-pixel-source="footer"><svg class="nx-i" data-i="mail" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false"><path fill="currentColor" stroke="none" fill-rule="evenodd" d="M5.7 4.8h12.6a3.2 3.2 0 0 1 3.2 3.2v8.2a3.2 3.2 0 0 1 -3.2 3.2h-12.6a3.2 3.2 0 0 1 -3.2 -3.2v-8.2a3.2 3.2 0 0 1 3.2 -3.2zM5 7.6 12 12.4l7-4.8v2.6L12 15l-7-4.8z"/></svg><span class="nx-lbl">nmxprojects@gmail.com</span></a></li>
-            <li><span class="muted-line">D3B, Shyam Kunj,<br>Gurugram, Haryana, India<br>Serving clients worldwide</span></li>
-          </ul>
-        </div>
-      </div>
-    </div>
-    <div class="footer-bottom">
-      <span>Copyright &copy; <span id="footerYear">2026</span> NMX Labs. All rights reserved.</span>
-      <div class="legal">
-        <a href="/privacy-policy.html" data-pixel-source="footer_privacy">Privacy Policy</a>
-        <span class="sep">|</span>
-        <a href="/terms/">Terms</a>
-        <span class="sep">|</span>
-        <a href="/about/">About</a>
-        <span class="sep">|</span>
-        <a href="/contact/">Contact</a>
-        <span class="sep">|</span>
-        <span>India</span>
-      </div>
-    </div>
-  </footer>
+  <footer class="site-footer nx-foot">
+  <div class="footer-inner">
+    <div class="footer-brand"><a href="/"><img src="/assets/logo.png" alt="NMX Labs" width="97" height="18"></a><p><strong class="footer-tag">Designed to perform.</strong><br>D3B, Shyam Kunj, Gurugram, Haryana, India. Serving clients worldwide.</p></div>
+    <div class="footer-col"><h4>Services</h4><ul><li><a href="/services/#branding">Branding &amp; Identity</a></li><li><a href="/services/#social">Social Media Creative</a></li><li><a href="/services/#campaign">Campaign Creative</a></li><li><a href="/services/#metaads">Meta Ads Management</a></li><li><a href="/services/#bundle">Creative + Meta Ads Bundle</a></li><li><a href="/services/#branddesign">Brand &amp; Marketing Design</a></li><li><a href="/services/#webdev">Website Design &amp; Build</a></li></ul></div>
+    <div class="footer-col"><h4>Blog</h4><ul><li><a href="/blog/">All posts</a></li><li><a href="/blog/category/design-news/">Design news</a></li><li><a href="/blog/category/ai-design/">AI design</a></li><li><a href="/blog/category/adobe/">Adobe</a></li><li><a href="/blog/category/meta-ads/">Meta ads</a></li><li><a href="/blog/category/branding/">Branding</a></li><li><a href="/blog/category/brand-stories/">Brand stories</a></li></ul></div>
+    <div class="footer-col"><h4>Popular reads</h4><ul><!--POPULAR--><li><a href="/blog/adobe-max-2026-sneaks-explained/">Adobe MAX 2026 Sneaks</a></li><li><a href="/blog/desi-batman-viral-sujal-jaiswar-ai-content/">Desi Batman</a></li><li><a href="/blog/instagram-for-tv-india-reels-living-room-brands/">Instagram is moving Reels into Indian living…</a></li><li><a href="/blog/cadbury-not-just-a-cadbury-ad-ai-personalisation/">Cadbury’s “Not Just a Cadbury Ad”</a></li><li><a href="/blog/latest-adobe-ai-updates-november-2026/">Latest Adobe AI updates, 21 November 2026</a></li><!--/POPULAR--></ul></div>
+    <div class="footer-col"><h4>Studio</h4><ul><li><a href="/about/">About</a></li><li><a href="/editorial-standards/">Editorial standards</a></li><li><a href="/clients/">Clients</a></li><li><a href="/videos/">Videos</a></li><li><a href="/news/">News</a></li><li><a href="/#faq">FAQ</a></li><li><a href="/contact/">Contact</a></li><li><a href="/blog/author/neeraj/">Neeraj (author)</a></li><li><a href="/blog/author/aanya/">Aanya Sharma (author)</a></li><li><a href="/saved/">Saved posts</a></li><li><a href="/learn/">Creator school</a></li><li><a href="/play/">Games and quizzes</a></li></ul></div>
+    <div class="footer-col"><h4>Get in touch</h4><ul class="nx-iconrow"><li><a href="mailto:nmxprojects@gmail.com"><svg class="nx-i" data-i="mail" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false"><path fill="currentColor" stroke="none" fill-rule="evenodd" d="M5.7 4.8h12.6a3.2 3.2 0 0 1 3.2 3.2v8.2a3.2 3.2 0 0 1 -3.2 3.2h-12.6a3.2 3.2 0 0 1 -3.2 -3.2v-8.2a3.2 3.2 0 0 1 3.2 -3.2zM5 7.6 12 12.4l7-4.8v2.6L12 15l-7-4.8z"/></svg><span class="nx-lbl">nmxprojects@gmail.com</span></a></li><li><a href="tel:+918810438717"><svg class="nx-i" data-i="phone" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false"><path fill="currentColor" stroke="none" d="M6.4 3.3c.8-.5 1.8-.2 2.3.6l1.6 2.8c.4.8.3 1.7-.4 2.3l-1.3 1.1c.9 2 2.6 3.8 4.6 4.7l1.1-1.3c.6-.7 1.5-.8 2.3-.4l2.8 1.6c.8.5 1.1 1.5.6 2.3l-.8 1.5c-.7 1.2-2.1 1.9-3.5 1.5C10 18.5 5.5 14 4 8.2c-.4-1.4.3-2.8 1.5-3.5z"/></svg><span class="nx-lbl">+91 88104 38717</span></a></li><li><a href="https://wa.me/918810438717" target="_blank" rel="noopener"><span class="nx-i nx-logo" data-i="brand:whatsapp" style="--logo:url(/assets/icons/brand/whatsapp.svg);--logo-png:url(/assets/icons/png/brand/whatsapp.png);--logo-png-light:url(/assets/icons/png/brand/light/whatsapp.png)" aria-hidden="true"></span><span class="nx-lbl">WhatsApp</span></a></li><li><a href="https://www.instagram.com/_nmxlabs/" target="_blank" rel="noopener"><span class="nx-i nx-logo" data-i="brand:instagram" style="--logo:url(/assets/icons/brand/instagram.svg);--logo-png:url(/assets/icons/png/brand/instagram.png);--logo-png-light:url(/assets/icons/png/brand/light/instagram.png)" aria-hidden="true"></span><span class="nx-lbl">Instagram</span></a></li><li><a href="https://www.linkedin.com/company/nmxlabs" target="_blank" rel="noopener" title="Follow NMX Labs on LinkedIn"><span class="nx-i nx-logo" data-i="brand:linkedin" style="--logo:url(/assets/icons/brand/linkedin.svg);--logo-png:url(/assets/icons/png/brand/linkedin.png);--logo-png-light:url(/assets/icons/png/brand/light/linkedin.png)" aria-hidden="true"></span><span class="nx-lbl">LinkedIn</span></a></li><li><a href="https://in.pinterest.com/nmxlabs/" target="_blank" rel="noopener" title="Follow NMX Labs on Pinterest"><span class="nx-i nx-logo" data-i="brand:pinterest" style="--logo:url(/assets/icons/brand/pinterest.svg);--logo-png:url(/assets/icons/png/brand/pinterest.png);--logo-png-light:url(/assets/icons/png/brand/light/pinterest.png)" aria-hidden="true"></span><span class="nx-lbl">Pinterest</span></a></li><li><a href="https://wa.me/918810438717?text=Hi%20NMX%20Labs%2C%20I%27d%20like%20to%20book%20a%201%3A1%20session%20to%20discuss%20my%20project." target="_blank" rel="noopener"><svg class="nx-i" data-i="calendar" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.3" d="M8 2.8v3.6M16 2.8v3.6"/><path fill="currentColor" stroke="none" fill-rule="evenodd" d="M6.4 5h11.2a3.4 3.4 0 0 1 3.4 3.4v9.4a3.4 3.4 0 0 1 -3.4 3.4h-11.2a3.4 3.4 0 0 1 -3.4 -3.4v-9.4a3.4 3.4 0 0 1 3.4 -3.4zM3 9.6h18V11H3zM6.8 14.4a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0 -2.4 0zM10.8 14.4a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0 -2.4 0zM14.8 14.4a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0 -2.4 0zM6.8 17.8a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0 -2.4 0zM10.8 17.8a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0 -2.4 0z"/></svg><span class="nx-lbl">Book a 1:1 session</span></a></li></ul></div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 NMX Labs. All rights reserved.</span>
+    <span><a href="/editorial-standards/">Editorial standards</a><a href="/privacy-policy.html">Privacy policy</a><a href="#cookie-settings" data-cookie-settings>Cookie settings</a><a href="/terms/">Terms</a><a href="/sitemap/">Sitemap</a><a href="/about/">About</a><a href="/contact/">Contact</a></span>
+  </div>
+</footer>
 
   <!-- ---------- mobile bottom tab bar ---------- -->
   <nav class="m-tabbar" aria-label="Mobile">

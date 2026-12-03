@@ -6,9 +6,19 @@
 <atom:link href="https://labsnmx.com/news/feed.xml" rel="self" type="application/rss+xml"/>
 <description>Design, AI and marketing news, picked by NMX Labs and explained in two minutes with an honest take.</description>
 <language>en</language>
-<lastBuildDate>Thu, 03 Dec 2026 13:54:57 +0000</lastBuildDate>
+<lastBuildDate>Thu, 03 Dec 2026 18:05:23 +0000</lastBuildDate>
 <ttl>60</ttl>
 <image><url>https://labsnmx.com/og-image.png</url><title>NMX Labs News</title><link>https://labsnmx.com/news/</link></image>
+<item>
+<title>Ask YouTube expands into select live streams for real-time viewer Q&amp;A</title>
+<link>https://labsnmx.com/news/#ask-youtube-expands-into-select-live-streams-for-real-time-v</link>
+<guid isPermaLink="false">nmx-news-ask-youtube-expands-into-select-live-streams-for-real-time-v</guid>
+<pubDate>Wed, 02 Dec 2026 13:13:33 +0000</pubDate>
+<dc:creator>NMX Labs</dc:creator>
+<category>AI</category>
+<description>YouTube rolled out its Ask YouTube AI tool to select live streams on 1 December 2026. Viewers can ask questions about what is happening during a broadcast or pick suggested prompts while watching. According to YouTube Help, live-stream support covers roughly 10 minutes before and 10 minutes after the current point on a delay, and can surface eligible tagged products.</description>
+<content:encoded><![CDATA[<p>YouTube rolled out its Ask YouTube AI tool to select live streams on 1 December 2026. Viewers can ask questions about what is happening during a broadcast or pick suggested prompts while watching. According to YouTube Help, live-stream support covers roughly 10 minutes before and 10 minutes after the current point on a delay, and can surface eligible tagged products.</p><p><strong>NMX take:</strong> Live streams are moving from passive broadcasts to searchable, answer-on-demand moments. For brands running live launches or shoppable streams, clear spoken product names and structured chapters matter more than ever. We would test live Q&amp;A scripts around common buyer objections and check how tagged items appear.</p><p><a href="https://support.google.com/youtube/answer/14110396?hl=en-GB&amp;co=GENIE.Platform%3DAndroid">Source: YouTube Help</a></p>]]></content:encoded>
+</item>
 <item>
 <title>Google starts showing clicks from AI Overviews and AI Mode in Search Console</title>
 <link>https://labsnmx.com/news/#google-starts-showing-clicks-from-ai-overviews-and-ai-mode-i</link>

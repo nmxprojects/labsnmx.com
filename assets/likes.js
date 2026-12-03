@@ -49,6 +49,7 @@
     heart.innerHTML = '<svg viewBox="0 0 24 24"><path class="lh-fill" d="' + HEART + '"/><path class="lh-line" d="' + HEART + '"/></svg><span class="like-burst"><b></b>' + sparks + '</span>';
     var countEl = btn.querySelector('.like-count');
     if (!countEl) { countEl = document.createElement('span'); countEl.className = 'like-count'; btn.appendChild(countEl); }
+    if (!label) { label = document.createElement('span'); label.className = 'like-btn-label'; btn.insertBefore(label, countEl); }   // v36: older posts had no label
     var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     function burst() {
       if (reduce) return;
@@ -78,6 +79,8 @@
       if (!toolbar) return;
       var n = toolbar.querySelector('[data-like-toolbar-n]');
       var text = toolbar.querySelector('.nx-like-toolbar-label');
+      var th = toolbar.querySelector('.nx-like-toolbar-heart');                 // v36: the same filled heart as the button
+      if (th && !th.querySelector('svg')) th.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="lh-fill" d="' + HEART + '"/></svg>';
       toolbar.hidden = false;
       if (count !== null) {
         if (n) n.textContent = String(count);

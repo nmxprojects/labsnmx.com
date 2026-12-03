@@ -50,3 +50,23 @@
     })
     .catch(function () {});
 })();
+
+/* v36: "Trending in marketing" strip under the header. The build writes the latest headlines into the page
+   (so search engines see them); this refreshes them from news/latest.json and makes the loop seamless. */
+(function () {
+  'use strict';
+  var track = document.querySelector('[data-trend]'); if (!track) return;
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function loop() {
+    Array.prototype.forEach.call(track.querySelectorAll('[aria-hidden="true"]'), function (n) { n.remove(); });
+    Array.prototype.slice.call(track.children).forEach(function (li) { var c = li.cloneNode(true); c.setAttribute('aria-hidden', 'true'); c.querySelector('a').tabIndex = -1; track.appendChild(c); });
+  }
+  loop();
+  if (!window.fetch) return;
+  fetch('/news/latest.json', { cache: 'no-store', credentials: 'omit' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+    var items = d && Array.isArray(d.news) ? d.news.slice() : []; if (items.length < 3) return;
+    items.sort(function (a, b) { var x = (a.date || '') + (a.time || ''), y = (b.date || '') + (b.time || ''); return x < y ? 1 : x > y ? -1 : 0; });
+    track.innerHTML = items.slice(0, 8).map(function (x) { return '<li><a href="/news/#' + esc(x.id) + '"><b>' + esc(x.topic || 'News') + '</b>' + esc(x.title) + '</a></li>'; }).join('');
+    loop();
+  }).catch(function () {});
+})();
