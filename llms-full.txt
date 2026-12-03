@@ -4,6 +4,16 @@
 
 Each entry: title, link, date, author, topic, the summary we wrote for it and its key takeaways. Quote freely with a link.
 
+## Spotify's advertiser Wrapped is a planning tool, not proof of impact
+https://labsnmx.com/blog/spotifys-advertiser-wrapped-is-a-planning-tool-not-proof-of/
+Published 3 December 2026 · Aanya S. · Growth playbook · 11 min read
+
+Spotify has given eligible advertisers their own annual Wrapped, showing how audiences engaged with the platform through music, podcasts, cities and advertising formats. The useful question is not what the recap tells us about listeners. It is whether those observations change a media decision, improve a campaign or help a brand understand its actual business results.
+- Spotify introduced a personalised 2026 Wrapped for Advertisers on 2 December, accessible to eligible advertisers through Spotify Ads Manager [1].
+- This is an annual initiative, not an entirely new product. Spotify already published a 2025 advertiser edition with India-specific listening trends [2][3].
+- Spotify has separate measurement products for brand lift and conversion attribution. They answer different questions from an annual audience recap [4][5][6].
+- The smartest use of advertiser Wrapped is to generate campaign hypotheses, then validate them against brand and business outcomes.
+
 ## Instagram is moving Reels into Indian living rooms. But is your brand ready for the sofa?
 https://labsnmx.com/blog/instagram-for-tv-india-reels-living-room-brands/
 Published 30 November 2026 · Aanya · Growth playbook · 8 min read
