@@ -2,7 +2,7 @@
 
 Two tracks, never more than 2 posts on one date (scripts/build.py refuses more):
 - **Studio notes** (regular): Tuesday + Thursday, plus a Saturday slot in busy weeks. 1,200+ words, named sources, hero image, infographic, a "How we checked this" box.
-- **Growth playbook** (new): Monday + Friday. 600–900 words, timely: what changed on YouTube, Instagram, Meta or Google Search, linked to the platform's own announcement, plus "what to do this week". Category slug `growth`; the category page, filter chip and pillar appear automatically with the first post.
+- **Growth playbook** (new): Monday + Friday. 600–900 words, timely: what changed on YouTube, Instagram, Meta or Google Search, linked to the platform's own announcement, plus what it means in practice for an Indian brand. Category slug `growth`; the category page, filter chip and pillar appear automatically with the first post.
 
 Every fact marked ✱ must be re-checked against the platform's own announcement before writing.
 To schedule a post: put it in `_scheduled/<slug>/`, add it to `content/posts.json` with `"status": "scheduled"` and its date. It goes live at 00:05 IST that day and subscribers get the email from 9 AM.

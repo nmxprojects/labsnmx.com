@@ -1,4 +1,5 @@
-/* NMX Labs article likes, v33.
+/* NMX Labs article likes, v34: an SVG heart that fills, the count inside the button, and a burst on like.
+   v33:
    Instant local response; server writes run asynchronously. A cached count paints
    immediately on repeat visits, then silently refreshes from Apps Script. */
 (function () {
@@ -35,6 +36,25 @@
     var legacyCount = btn.querySelector('[data-like-n], .like-n');
     if (legacyCount) legacyCount.remove();
     box.setAttribute('data-nmx-likes-ready', '1');
+
+    // v34: the heart, the burst and the count are built here, so every published post gets them
+    // without its markup changing.
+    var heart = btn.querySelector('.like-heart');
+    if (!heart) { heart = document.createElement('span'); heart.className = 'like-heart'; heart.setAttribute('aria-hidden', 'true'); btn.insertBefore(heart, btn.firstChild); }
+    var HEART = 'M12 20.6s-7.6-4.6-9.4-9.3C1.4 8.1 3.4 4.6 6.9 4.6c2.1 0 3.6 1.2 5.1 3 1.5-1.8 3-3 5.1-3 3.5 0 5.5 3.5 4.3 6.7-1.8 4.7-9.4 9.3-9.4 9.3z';
+    var COLORS = ['#d8405a', '#ffc530', '#ff5a2b', '#ff8fb1', '#d8405a', '#7f9471'];
+    var sparks = '';
+    for (var k = 0; k < 12; k++) sparks += '<i style="--a:' + (k * 30) + 'deg;--c:' + COLORS[k % COLORS.length] + ';--d:' + (k % 2 ? -34 : -50) + 'px"></i>';
+    heart.innerHTML = '<svg viewBox="0 0 24 24"><path class="lh-fill" d="' + HEART + '"/><path class="lh-line" d="' + HEART + '"/></svg><span class="like-burst"><b></b>' + sparks + '</span>';
+    var countEl = btn.querySelector('.like-count');
+    if (!countEl) { countEl = document.createElement('span'); countEl.className = 'like-count'; btn.appendChild(countEl); }
+    var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function burst() {
+      if (reduce) return;
+      btn.classList.remove('is-burst'); void btn.offsetWidth; btn.classList.add('is-burst');
+      window.setTimeout(function () { btn.classList.remove('is-burst'); }, 800);
+      if (navigator.vibrate) { try { navigator.vibrate(12); } catch (e) {} }
+    }
 
     var idKey = 'nmx_anon_id';
     var anon = readStore(idKey);
@@ -75,8 +95,9 @@
       btn.setAttribute('aria-label', liked ? 'Unlike this article' : 'Like this article');
       btn.classList.toggle('is-liked', liked);
       btn.disabled = false;
-      if (label) label.textContent = liked ? '' : 'Give it a tiny heart';
-      if (heading) heading.hidden = liked;
+      if (label) label.textContent = liked ? 'Loved it' : 'Give it a heart';
+      if (countEl) countEl.textContent = count !== null && count > 0 ? '\u00b7 ' + count : '';
+      if (heading) { heading.hidden = false; heading.textContent = liked ? 'Thanks for reading.' : 'Did this earn its keep?'; }   // v34: no layout jump
       if (liked) {
         say.textContent = syncError
           ? 'Your heart is saved here. The tally is still catching up.'
@@ -104,6 +125,7 @@
     function saveCount(n) {
       count = validCount(n);
       if (count !== null) writeStore(countKey, count);
+      if (countEl) countEl.textContent = count !== null && count > 0 ? '\u00b7 ' + count : '';
       toolbarPaint();
     }
 
@@ -171,7 +193,8 @@
       // Update the visible count optimistically. The backend response reconciles it.
       if (count !== null) saveCount(Math.max(0, count + (nextLiked ? 1 : -1)));
       btn.classList.add('is-pop');
-      window.setTimeout(function () { btn.classList.remove('is-pop'); }, 260);
+      window.setTimeout(function () { btn.classList.remove('is-pop'); }, 460);
+      if (nextLiked) burst();
       syncError = false;
       paint();
 

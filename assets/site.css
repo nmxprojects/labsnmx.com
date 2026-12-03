@@ -479,13 +479,6 @@ img{max-width:100%;display:block}
 /* ===================== v3 (22 Nov 2026) ===================== */
 /* Blog + News nav links: colour pop every 3 seconds (Blog first, News 1.5 s later). Set --pop-repeat:1 to play once on load. */
 :root{--pop-repeat:infinite}
-.nav-links a.nav-pop{opacity:1;padding:6px 12px;margin:-6px -12px;border-radius:999px;animation:navPop 3s var(--ease) var(--pop-repeat)}
-.nav-links a.nav-pop + a.nav-pop{animation-delay:1.5s}
-.nav-links a.nav-pop:hover,.nav-links a.nav-pop:focus-visible{animation-play-state:paused;background:var(--orange);color:#fff}
-.nav-links a.nav-pop[aria-current="page"]{box-shadow:none;background:rgba(255,90,43,.12)}
-.mobile-menu a.nav-pop{color:var(--orange)}
-@keyframes navPop{0%,46%,100%{background:transparent;color:inherit;transform:none}8%{background:var(--orange);color:#fff;transform:scale(1.08)}30%{background:var(--orange);color:#fff;transform:scale(1)}}
-@media (prefers-reduced-motion:reduce){.nav-links a.nav-pop{animation:none;background:rgba(255,90,43,.14)}}
 
 /* Compact blog header (the "Notes from the studio" intro now sits below the posts) */
 .page-head--compact{padding:36px 0 22px}
@@ -852,7 +845,6 @@ img{max-width:100%;display:block}
   .mm-v2 > :last-child{margin-bottom:auto}
   .mm-v2 .mobile-menu-links{display:flex;flex-direction:column;align-items:center;gap:2px}
   .mm-v2 .mobile-menu-links a{padding:6px 14px;font-size:clamp(22px,6.4vw,28px);font-weight:800;letter-spacing:-.02em;line-height:1.15;color:var(--ink);text-decoration:none}
-  .mm-v2 .mobile-menu-links a.nav-pop{color:var(--orange)}
   .mm-v2 .mobile-menu-links a[aria-current="page"]{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px;text-decoration-color:var(--orange)}
   .mm-v2 .mm-cta{display:inline-flex;padding:14px 26px;font-size:14px}
   .mm-v2 .mobile-menu-social{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}
@@ -960,58 +952,73 @@ img{max-width:100%;display:block}
 .sx-pl svg{width:15px;height:15px;fill:currentColor}
 
 
-/* ---------- NMX article likes: instant, compact inline interaction ---------- */
-.likes{
-  width:min(850px,100%);
-  margin:26px 0 10px auto;
-  padding:0;
-  display:flex;
-  align-items:center;
-  justify-content:flex-start;
-  gap:14px;
-  border:0;
-  border-radius:0;
-  background:transparent;
-}
-.likes-h{
-  margin:0;
-  flex:0 0 auto;
-  font-size:14px;
-  line-height:1.35;
-  font-weight:700;
-  letter-spacing:-.01em;
-  color:var(--muted);
-}
+/* ==========================================================================
+   v34 (3 Dec 2026): bolder blog headings, a new like button, phone comfort.
+   Site colours are unchanged.
+   ========================================================================== */
+
+/* Headings that read as headings. Liliana ships in one light weight, so it is
+   thickened with a hairline stroke in its own colour instead of a fake bold. */
+.article-head h1,.page-head h1{-webkit-text-stroke:.022em currentColor}
+.prose h2{font-size:clamp(28px,3.5vw,40px);line-height:1.1;letter-spacing:-.01em;-webkit-text-stroke:.03em currentColor;margin:2.1em 0 .5em}
+.prose h2 + p{margin-top:0}
+.prose h3{font-family:var(--font-body);font-size:clamp(19px,2vw,21px);font-weight:800;letter-spacing:-.015em;line-height:1.3;margin:1.8em 0 .45em}
+.prose h4{font-family:var(--font-body);font-size:17px;font-weight:800}
+.feature-body h2,.post-row h3,.tile-title,.rail-head h2,.cta-box h2{-webkit-text-stroke:.018em currentColor}
+
+/* ---------- NMX article likes v34: a proper heart, a count, and a burst ---------- */
+:root{--like:#d8405a}
+.likes{width:min(850px,100%);margin:30px 0 12px auto;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.likes-h{margin:0;font-size:15px;line-height:1.35;font-weight:800;letter-spacing:-.01em;color:var(--ink)}
 .likes-h[hidden]{display:none!important}
-.likes-row{display:flex;align-items:center;gap:12px;min-width:0;flex-wrap:wrap}
-.like-btn{
-  appearance:none;
-  display:inline-flex;align-items:center;justify-content:center;gap:8px;
-  min-width:42px;min-height:40px;
-  padding:8px 13px;
-  border:1px solid var(--line);border-radius:999px;
-  background:var(--surface,#fff);color:var(--ink);
-  font:600 13px/1.2 var(--font-body);
-  cursor:pointer;
-  transition:transform .18s ease,border-color .2s,background .2s,color .2s;
-}
-.like-btn:hover{border-color:#d8405a;transform:translateY(-1px)}
+.likes-row{display:flex;align-items:center;gap:14px;min-width:0;flex-wrap:wrap}
+.like-btn{appearance:none;position:relative;white-space:nowrap;flex:none;display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:8px 20px 8px 10px;
+  border:1.5px solid var(--line);border-radius:999px;background:var(--surface,#fff);color:var(--ink);
+  font:700 15px/1 var(--font-body);cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  box-shadow:0 1px 2px rgba(17,17,16,.06),0 6px 18px -10px rgba(17,17,16,.3);
+  transition:transform .2s var(--ease),border-color .2s,background .2s,color .2s,box-shadow .2s}
+.like-btn:hover{border-color:var(--like);transform:translateY(-1px)}
+.like-btn:active{transform:scale(.96)}
 .like-btn:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
-.like-btn[aria-pressed="true"]{border-color:#d8405a;background:rgba(216,64,90,.09);color:#b92e49}
-.like-heart{font-size:15px;line-height:1;color:#d8405a;transition:transform .25s cubic-bezier(.2,1.5,.4,1)}
-.like-btn.is-pop .like-heart{transform:scale(1.4)}
-.like-btn.is-liked .like-heart{color:#d8405a}
+.like-btn[aria-pressed="true"]{border-color:rgba(216,64,90,.4);background:#fff1f3;color:#a3233c}
+:root[data-theme="dark"] .like-btn[aria-pressed="true"]{background:rgba(216,64,90,.14);color:#ffb3c1}
+.like-heart{position:relative;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:rgba(216,64,90,.1);flex:none;font-size:0;color:var(--like)}
+.like-heart svg{width:20px;height:20px;overflow:visible;display:block}
+.like-heart .lh-line{fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.like-heart .lh-fill{fill:currentColor;transform:scale(0);transform-origin:50% 55%;transition:transform .4s cubic-bezier(.2,1.7,.35,1)}
+.like-btn.is-liked .lh-fill{transform:scale(1)}
+.like-btn.is-pop .like-heart svg{animation:lkBeat .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes lkBeat{0%{transform:scale(1)}30%{transform:scale(.72)}65%{transform:scale(1.28)}100%{transform:scale(1)}}
+.like-count{font-variant-numeric:tabular-nums;min-width:1ch}
+.like-count:empty{display:none}
 .like-btn-label:empty{display:none}
-.likes.is-liked .like-btn{min-width:40px;padding:8px 12px}
-.like-say{margin:0;font-size:12.5px;line-height:1.45;color:var(--muted)}
+.like-say{margin:0;font-size:13.5px;line-height:1.45;color:var(--muted);max-width:44ch}
+/* the burst: a ring and twelve sparks, centred on the heart */
+.like-burst{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none}
+.like-burst b{position:absolute;left:-16px;top:-16px;width:32px;height:32px;border-radius:50%;border:3px solid var(--like);opacity:0;transform:scale(.3)}
+.like-burst i{position:absolute;left:-4.5px;top:-4.5px;width:9px;height:9px;border-radius:50%;background:var(--c,var(--like));opacity:0}
+.like-burst i:nth-child(even){width:6px;height:6px;left:-3px;top:-3px}
+.like-btn.is-burst .like-burst b{animation:lkRing .55s ease-out forwards}
+.like-btn.is-burst .like-burst i{animation:lkSpark .75s cubic-bezier(.15,.8,.3,1) forwards}
+@keyframes lkRing{0%{opacity:.9;transform:scale(.3);border-width:6px}100%{opacity:0;transform:scale(2.1);border-width:0}}
+@keyframes lkSpark{0%{opacity:1;transform:rotate(var(--a)) translateY(-6px) scale(1)}70%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateY(var(--d,-38px)) scale(.3)}}
 .nx-like-toolbar{gap:6px}
-.nx-like-toolbar-heart{font-size:15px;line-height:1;color:#d8405a}
+.nx-like-toolbar-heart{font-size:15px;line-height:1;color:var(--like)}
 .nx-like-toolbar [data-like-toolbar-n]{font-variant-numeric:tabular-nums;min-width:0}
 .nx-like-toolbar-label{font-size:12px;color:var(--muted)}
 .nx-like-toolbar[hidden]{display:none!important}
 @media (max-width:760px){
-  .likes{width:100%;margin:24px 0 10px;gap:8px;align-items:center;flex-direction:row}
-  .likes-row{gap:9px;flex-wrap:nowrap}
-  .like-say{flex:1 1 auto;min-width:0}
+  .likes{width:100%;margin:26px 0 12px;gap:10px}
+  .likes-h{flex:1 1 100%}
+  .likes-row{gap:12px;flex-wrap:nowrap;width:100%}
+  .like-say{flex:1 1 auto;min-width:0;font-size:13px}
 }
-@media (prefers-reduced-motion:reduce){.like-btn,.like-heart{transition:none}.like-btn.is-pop .like-heart{transform:none}}
+@media (prefers-reduced-motion:reduce){.like-btn,.lh-fill{transition:none}.like-btn.is-pop .like-heart svg,.like-btn.is-burst .like-burst *{animation:none}}
+
+/* ---------- phones and touch: comfortable targets, no iOS zoom on form fields ---------- */
+@media (max-width:760px){
+  input,select,textarea{font-size:16px}
+  body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+}
+@media (pointer:coarse){.post-tags a,.crumbs a{min-height:32px;display:inline-flex;align-items:center}}
+.mobile-menu .btn-primary,.mobile-menu a.btn-primary{color:#fff!important}

@@ -324,7 +324,11 @@
       ['/clients/', 'Clients'], ['/#faq', 'FAQ'], ['/about/', 'About'], ['/contact/', 'Contact']];
     var key = function (a) { try { var u = new URL(a.getAttribute('href'), location.href); return u.hostname.replace(/^www\./, '') === location.hostname.replace(/^www\./, '') ? u.pathname.replace(/index\.html$/, '') + (u.hash === '#faq' ? '#faq' : '') : ''; } catch (e) { return ''; } };
     var have = {}; $$('a', box).forEach(function (a) { var k = key(a); if (k) have[k] = a; });
-    var top = $$('.site-nav .nav-links a').map(function (a) { return [key(a), a]; }).filter(function (x) { return x[0]; });
+    $$('a', box).forEach(function (a) {                                   // v34: the home page's #about / #contact count as About and Contact
+      var h = a.getAttribute('href') || '', m = /^\/?#(about|contact)$/.exec(h);
+      if (m && !have['/' + m[1] + '/']) have['/' + m[1] + '/'] = a;
+    });
+    var top =$$('.site-nav .nav-links a').map(function (a) { return [key(a), a]; }).filter(function (x) { return x[0]; });
     var order = ['/'].concat(top.map(function (x) { return x[0]; }));
     CANON.forEach(function (c) { if (order.indexOf(c[0]) < 0) order.push(c[0]); });
     var label = {}; CANON.forEach(function (c) { label[c[0]] = c[1]; }); top.forEach(function (x) { label[x[0]] = x[1].textContent.trim() || label[x[0]]; });

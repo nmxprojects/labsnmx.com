@@ -16,19 +16,25 @@
   ],
   "icons": [
     {
-      "src": "/assets/pwa/icon-192.png",
+      "src": "/assets/pwa/icon-192.png?v=2",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/assets/pwa/icon-512.png",
+      "src": "/assets/pwa/icon-512.png?v=2",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/assets/pwa/maskable-512.png",
+      "src": "/assets/pwa/maskable-192.png?v=2",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/assets/pwa/maskable-512.png?v=2",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
@@ -40,7 +46,7 @@
       "url": "/blog/?utm_source=pwa&utm_medium=shortcut",
       "icons": [
         {
-          "src": "/assets/pwa/icon-192.png",
+          "src": "/assets/pwa/icon-192.png?v=2",
           "sizes": "192x192"
         }
       ]
@@ -50,7 +56,7 @@
       "url": "/learn/?utm_source=pwa&utm_medium=shortcut",
       "icons": [
         {
-          "src": "/assets/pwa/icon-192.png",
+          "src": "/assets/pwa/icon-192.png?v=2",
           "sizes": "192x192"
         }
       ]
@@ -60,7 +66,7 @@
       "url": "/play/?utm_source=pwa&utm_medium=shortcut",
       "icons": [
         {
-          "src": "/assets/pwa/icon-192.png",
+          "src": "/assets/pwa/icon-192.png?v=2",
           "sizes": "192x192"
         }
       ]
@@ -70,7 +76,7 @@
       "url": "/saved/?utm_source=pwa&utm_medium=shortcut",
       "icons": [
         {
-          "src": "/assets/pwa/icon-192.png",
+          "src": "/assets/pwa/icon-192.png?v=2",
           "sizes": "192x192"
         }
       ]
@@ -80,7 +86,7 @@
       "url": "/videos/?utm_source=pwa&utm_medium=shortcut",
       "icons": [
         {
-          "src": "/assets/pwa/icon-192.png",
+          "src": "/assets/pwa/icon-192.png?v=2",
           "sizes": "192x192"
         }
       ]

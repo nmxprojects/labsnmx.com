@@ -16,10 +16,10 @@
 <meta name="p:domain_verify" content="410ff5c81ac18377eaa5adeb743dec2f"/>
   
 <!-- Favicons -->
-<link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
-<link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
-<link rel="apple-touch-icon" sizes="180x180" href="favicon-180.png">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=2">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2">
+<link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png?v=2">
+<link rel="apple-touch-icon" sizes="180x180" href="favicon-180.png?v=2">
 <meta name="theme-color" content="#faf9f6">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="NMX Labs">
@@ -1566,20 +1566,90 @@ src="https://www.facebook.com/tr?id=730249939578083&ev=PageView&noscript=1"
 
 <style id="blog-teaser">
 </style>
-
-<style id="nav-pop">
-/* Blog + News nav links: colour pop every 3 seconds (Blog first, News 1.5 s later). Set --pop-repeat:1 to play once. */
-:root{--pop-repeat:infinite}
-.nav-links a.nav-pop{opacity:1;padding:6px 12px;margin:-6px -12px;border-radius:999px;animation:navPop 3s cubic-bezier(.16,1,.3,1) var(--pop-repeat)}
-.nav-links a.nav-pop + a.nav-pop{animation-delay:1.5s}
-.nav-links a.nav-pop:hover,.nav-links a.nav-pop:focus-visible{animation-play-state:paused;background:#ff5a2b;color:#fff}
-.mobile-menu-links a.nav-pop{color:#ff5a2b}
-.m-tab-pop{animation:tabPop 3s cubic-bezier(.16,1,.3,1) var(--pop-repeat)}
-@keyframes navPop{0%,46%,100%{background:transparent;color:inherit;transform:none}8%{background:#ff5a2b;color:#fff;transform:scale(1.08)}30%{background:#ff5a2b;color:#fff;transform:scale(1)}}
-@keyframes tabPop{0%,46%,100%{color:inherit}8%,30%{color:#ff5a2b}}
-@media (prefers-reduced-motion:reduce){.nav-links a.nav-pop,.m-tab-pop{animation:none}.nav-links a.nav-pop{background:rgba(255,90,43,.14)}}
-</style>
 <link rel="stylesheet" href="/assets/icons.css?v=14">
+<style id="home-v34">
+/* v34 (3 Dec 2026): a calmer services list and the brands strip at the bottom. Site colours unchanged. */
+
+/* ---------- services: a price list, not a wall of tiles ---------- */
+.svx{position:relative;z-index:2;padding:clamp(64px,9vw,120px) 0 clamp(48px,7vw,96px);border-top:1px solid var(--line);margin-top:clamp(40px,6vw,72px)}
+.svx-in{max-width:1160px;margin:0 auto;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,5vw,80px);align-items:start}
+.svx-intro{position:sticky;top:110px}
+.svx-kick{display:inline-flex;align-items:center;gap:10px;margin:0;font-size:12.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--ink)}
+.svx-kick::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--orange)}
+.svx h2{font-family:var(--font-display);font-weight:400;font-size:clamp(38px,4.4vw,58px);line-height:1.02;letter-spacing:-.03em;margin:18px 0 16px;color:var(--ink);-webkit-text-stroke:.022em currentColor;max-width:14ch}
+.svx-sub{margin:0;color:#55534d;font-size:16.5px;line-height:1.62;max-width:42ch}
+.svx-ctas{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.svx-btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 24px;border-radius:999px;background:var(--ink);color:#fff;font-weight:700;font-size:15px;text-decoration:none;border:1.5px solid var(--ink);transition:transform .25s var(--ease),background .25s,color .25s}
+.svx-btn:hover{transform:translateY(-2px)}
+.svx-btn--ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.svx-btn--ghost:hover{border-color:var(--ink)}
+.svx-trust{list-style:none;margin:30px 0 0;padding:0;display:grid;gap:12px;font-size:15px;color:var(--ink)}
+.svx-trust li{display:flex;gap:12px;align-items:center}
+.svx-trust svg{width:22px;height:22px;flex:none;padding:4px;border-radius:50%;background:var(--card-yellow);color:var(--ink)}
+.svx-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.svx-list li{margin:0}
+.svx-row{appearance:none;-webkit-appearance:none;width:100%;display:grid;grid-template-columns:40px minmax(0,1fr) auto 44px;align-items:center;gap:20px;
+  padding:26px 16px;margin:0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;color:var(--ink);font:inherit;text-align:left;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;transition:background .3s var(--ease),border-radius .3s}
+.svx-row:hover,.svx-row:focus-visible{background:rgba(17,17,16,.04);border-radius:18px}
+.svx-row:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+.svx-n{font:700 13px/1 var(--font-body);color:#6f6d67;font-variant-numeric:tabular-nums}
+.svx-main{min-width:0}
+.svx-name{display:block;font-family:var(--font-display);font-size:clamp(23px,2.3vw,29px);line-height:1.12;letter-spacing:-.015em;-webkit-text-stroke:.018em currentColor}
+.svx-desc{display:block;margin-top:7px;font-size:14.5px;line-height:1.5;color:#6f6d67;max-width:48ch}
+.svx-price{text-align:right;font-family:var(--font-display);font-size:clamp(23px,2.2vw,29px);line-height:1;white-space:nowrap;-webkit-text-stroke:.018em currentColor}
+.svx-unit{display:block;margin-top:6px;font:600 12px/1.2 var(--font-body);color:#6f6d67;-webkit-text-stroke:0}
+.svx-go{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);transition:transform .35s var(--ease),background .25s,color .25s,border-color .25s}
+.svx-go svg{width:18px;height:18px}
+.svx-row:hover .svx-go{background:var(--orange);color:#fff;border-color:var(--orange);transform:rotate(-45deg)}
+.svx-row--hero{background:var(--ink);color:#fff;border-radius:22px;border-bottom-color:transparent;margin:12px 0;padding:30px 22px;box-shadow:0 24px 48px -30px rgba(17,17,16,.6)}
+.svx-row--hero:hover,.svx-row--hero:focus-visible{background:#22221f;border-radius:22px}
+.svx-row--hero .svx-n,.svx-row--hero .svx-desc,.svx-row--hero .svx-unit{color:rgba(255,255,255,.75)}
+.svx-row--hero .svx-go{background:var(--orange);color:#fff;border-color:transparent}
+.svx-badge{display:inline-block;margin-left:10px;vertical-align:4px;padding:5px 10px;border-radius:999px;background:var(--card-yellow);color:#111110;font:800 11px/1 var(--font-body);letter-spacing:.02em;-webkit-text-stroke:0}
+@media (max-width:980px){
+  .svx-in{grid-template-columns:1fr}
+  .svx-intro{position:static}
+  .svx h2{max-width:18ch}
+}
+@media (max-width:640px){
+  .svx{padding:52px 0 40px;margin-top:36px}
+  .svx h2{font-size:clamp(32px,9vw,40px)}
+  .svx-sub{font-size:15.5px}
+  .svx-btn{flex:1 1 100%}
+  .svx-trust{font-size:14.5px}
+  .svx-row{grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;padding:20px 6px}
+  .svx-n,.svx-go{display:none}
+  .svx-name{font-size:21px}
+  .svx-desc{font-size:13.5px}
+  .svx-price{font-size:21px}
+  .svx-row--hero{padding:22px 18px}
+  .svx-badge{display:table;margin:8px 0 0}
+}
+@media (prefers-reduced-motion:reduce){.svx-row,.svx-go,.svx-btn{transition:none}.svx-row:hover .svx-go{transform:none}}
+
+/* ---------- brands: at the bottom, with room to breathe ---------- */
+.brands{position:relative;z-index:2;max-width:1280px;margin:clamp(56px,8vw,104px) auto 0;padding:0 clamp(20px,5vw,64px)}
+.brands-in{border-top:1px solid var(--line);padding:clamp(48px,7vw,84px) 0 clamp(56px,8vw,96px);text-align:center}
+.brands-h{margin:0 0 clamp(30px,4vw,44px);font:800 12.5px/1 var(--font-body);letter-spacing:.16em;text-transform:uppercase;color:#6f6d67}
+.brands-marquee{overflow:hidden;padding:8px 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.brands-track{display:flex;align-items:center;gap:clamp(56px,8vw,104px);width:max-content;animation:marqueeScroll 34s linear infinite}
+.brands-marquee:hover .brands-track{animation-play-state:paused}
+.brand-logo{height:32px;width:auto;flex:none;opacity:.6;filter:grayscale(1);transition:opacity .25s,filter .25s}
+.brand-logo--wide{height:24px}
+.brand-logo:hover{opacity:1;filter:none}
+.brands-more{margin:clamp(28px,4vw,40px) 0 0;font-size:14.5px;font-weight:700}
+.brands-more a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--orange);text-underline-offset:4px;text-decoration-thickness:2px}
+@media (max-width:640px){.brand-logo{height:24px}.brand-logo--wide{height:18px}.brands-track{animation-duration:22s}}
+@media (prefers-reduced-motion:reduce){.brands-track{animation:none;flex-wrap:wrap;justify-content:center;width:auto;row-gap:28px}.brands-track [aria-hidden="true"]{display:none}}
+
+/* ---------- phones ---------- */
+.mobile-menu .btn-primary,.mobile-menu a.btn-primary{color:#fff!important}   /* the menu's Book button text matched the button */
+@media (max-width:860px){
+  .brands{margin-bottom:calc(84px + env(safe-area-inset-bottom))}
+  input,select,textarea{font-size:16px!important}
+}
+</style>
 </head>
 <body>
 
@@ -1589,8 +1659,8 @@ src="https://www.facebook.com/tr?id=730249939578083&ev=PageView&noscript=1"
   <nav class="site-nav" id="siteNav">
     <a href="#top" class="nav-logo"><img src="/assets/logo.png" alt="NMX Labs"></a>
     <div class="nav-links">
-      <a href="/blog/" class="nav-pop">Blog</a>
-      <a href="/news/" class="nav-pop">News</a>
+      <a href="/blog/">Blog</a>
+      <a href="/news/">News</a>
       <a href="/videos/">Videos</a><a href="/learn/">Learn</a><a href="/play/">Play</a>
       <a href="/services/">Services</a>
       <a href="/clients/">Clients</a>
@@ -1608,8 +1678,8 @@ src="https://www.facebook.com/tr?id=730249939578083&ev=PageView&noscript=1"
 
   <div class="mobile-menu" id="mobileMenu">
     <div class="mobile-menu-links">
-      <a href="/blog/" class="nav-pop">Blog</a>
-      <a href="/news/" class="nav-pop">News</a>
+      <a href="/blog/">Blog</a>
+      <a href="/news/">News</a>
       <a href="/videos/">Videos</a><a href="/learn/">Learn</a><a href="/play/">Play</a>
       <a href="/services/">Services</a>
       <a href="/clients/">Clients</a>
@@ -1665,61 +1735,6 @@ src="https://www.facebook.com/tr?id=730249939578083&ev=PageView&noscript=1"
         <svg class="arw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
       </a>
 
-      <div class="m-sec-head">
-        <h2>Services &amp; pricing</h2>
-        <span>Tap a card</span>
-      </div>
-      <div class="m-grid" id="mservices">
-      <button class="m-card c-ink" data-id="branding" data-pixel-event="branding_identity" data-pixel-source="mobile_grid" aria-haspopup="dialog">
-        <svg class="m-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.3 6.1L20.5 11l-6.2 1.9L12 19l-2.3-6.1L3.5 11l6.2-1.9L12 3z"/></svg>
-        <div class="m-body">
-          <div class="m-tag">Branding &amp; Identity</div>
-          <div class="m-desc">Logo, palette, type &amp; mini guidelines.</div>
-          <div class="m-price">₹25,000<span class="u">Starting price</span></div>
-        </div>
-      </button>
-      <button class="m-card c-yellow" data-id="social" data-pixel-event="social_media_creative" data-pixel-source="mobile_grid" aria-haspopup="dialog">
-        <svg class="m-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 8l9 5 9-5-9-5z"/><path d="M3 13l9 5 9-5"/></svg>
-        <div class="m-body">
-          <div class="m-tag">Social Media Creative</div>
-          <div class="m-desc">8 on-brand creatives every month.</div>
-          <div class="m-price">₹8,000<span class="u">/ month</span></div>
-        </div>
-      </button>
-      <button class="m-card c-sage" data-id="campaign" data-pixel-event="campaign_creative" data-pixel-source="mobile_grid" aria-haspopup="dialog">
-        <svg class="m-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a1 1 0 0 0 1 1h2l4 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15 8a4 4 0 0 1 0 8"/><path d="M18 5a8 8 0 0 1 0 14"/></svg>
-        <div class="m-body">
-          <div class="m-tag">Campaign Creative</div>
-          <div class="m-desc">One idea, adapted across formats.</div>
-          <div class="m-price">₹10,000<span class="u">Per campaign</span></div>
-        </div>
-      </button>
-      <button class="m-card c-coral" data-id="metaads" data-pixel-event="meta_ads_management" data-pixel-source="mobile_grid" aria-haspopup="dialog">
-        <svg class="m-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4"/></svg>
-        <div class="m-body">
-          <div class="m-tag">Meta Ads Management</div>
-          <div class="m-desc">Setup, weekly optimisation &amp; reporting.</div>
-          <div class="m-price">₹8,000<span class="u">/ month</span></div>
-        </div>
-      </button>
-      <button class="m-card c-pink" data-id="bundle" data-pixel-event="creative_meta_ads_bundle" data-pixel-source="mobile_grid" aria-haspopup="dialog">
-        <svg class="m-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg>
-        <div class="m-body">
-          <div class="m-tag">Creative + Meta Ads</div>
-          <div class="m-desc">Creative and media buying as one system.</div>
-          <div class="m-price">₹15,000<span class="u">/ mo + spend</span></div>
-        </div>
-      </button>
-      <button class="m-card c-cream" data-id="branddesign" data-pixel-event="brand_marketing_design" data-pixel-source="mobile_grid" aria-haspopup="dialog">
-        <svg class="m-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>
-        <div class="m-body">
-          <div class="m-tag">Brand &amp; Marketing Design</div>
-          <div class="m-desc">Decks, brochures &amp; collateral.</div>
-          <div class="m-price">₹7,500<span class="u">Onwards</span></div>
-        </div>
-      </button>
-      </div>
-      <a href="/services/" style="display:block;text-align:center;margin:14px 0 4px;font-weight:600;text-decoration:underline">See all services and what’s included</a>
     </div>
 
     <main>
@@ -1750,104 +1765,71 @@ src="https://www.facebook.com/tr?id=730249939578083&ev=PageView&noscript=1"
     </main>
 
 
-  <section class="clients" id="clients" aria-labelledby="clients-heading">
-    <div class="clients-inner">
-      <h2 id="clients-heading" class="clients-label">Brands we've worked with</h2>
-      <div class="marquee">
-        <div class="marquee-track">
-      <img class="client-logo" src="/assets/clients/invent.png" alt="iNvent — Apple Premium Partner">
-      <img class="client-logo client-logo--wide" src="/assets/clients/miah-shades.png" alt="Miah Shades">
-      <img class="client-logo" src="/assets/clients/luna-organic.png" alt="Luna Organic Sanitary Napkins">
-      <img class="client-logo" src="/assets/clients/diore.png" alt="Dioré">
 
-      <img class="client-logo" src="/assets/clients/invent.png" alt="iNvent — Apple Premium Partner">
-      <img class="client-logo client-logo--wide" src="/assets/clients/miah-shades.png" alt="Miah Shades">
-      <img class="client-logo" src="/assets/clients/luna-organic.png" alt="Luna Organic Sanitary Napkins">
-      <img class="client-logo" src="/assets/clients/diore.png" alt="Dioré">
-        </div>
-      </div>
-    </div>
-  </section>
-
-    <section class="services-section sv" id="services" aria-labelledby="services-heading">
-    <div class="sv-head">
-      <h2 id="services-heading">Services and pricing</h2>
-      <p>Fixed prices, agreed before we start. Tap a service to see what’s included, or <a href="/services/">read how we work</a>.</p>
-    </div>
-    <div class="sv-grid">
-      <button type="button" class="sv-t sv-t--brand" data-id="branding" data-pixel-event="branding_identity" aria-haspopup="dialog">
-        <span class="sv-tag">Branding &amp; identity</span>
-        <span class="sv-price">₹25,000<span class="sv-unit">starting price</span></span>
-        <span class="sv-desc">A complete starter identity, so you look the same from your logo to your social profiles.</span>
-        <span class="sv-list"><span>Logo system</span><span>Colour palette</span><span>Type system</span><span>Social assets</span><span>Mini guidelines</span><span>Source files</span></span>
-        <span class="sv-go">See what’s included</span>
-      </button>
-      <button type="button" class="sv-t sv-t--bundle" data-id="bundle" data-pixel-event="creative_meta_ads_bundle" aria-haspopup="dialog">
-        <span class="sv-tag">Creative + Meta ads <span class="sv-badge">Our flagship</span></span>
-        <span class="sv-price">₹15,000<span class="sv-unit">a month, plus ad spend</span></span>
-        <span class="sv-desc">Creative and media buying built as one system, so the ads and the assets are made together.</span>
-        <span class="sv-go">See what’s included</span>
-      </button>
-      <button type="button" class="sv-t sv-t--social" data-id="social" data-pixel-event="social_media_creative" aria-haspopup="dialog">
-        <span class="sv-tag">Social media creative</span>
-        <span class="sv-price">₹8,000<span class="sv-unit">a month</span></span>
-        <span class="sv-desc">8 on-brand creatives every month.</span>
-        <span class="sv-go">Details</span>
-      </button>
-      <button type="button" class="sv-t sv-t--campaign" data-id="campaign" data-pixel-event="campaign_creative" aria-haspopup="dialog">
-        <span class="sv-tag">Campaign creative</span>
-        <span class="sv-price">₹10,000<span class="sv-unit">per campaign</span></span>
-        <span class="sv-desc">One idea, adapted across formats.</span>
-        <span class="sv-go">Details</span>
-      </button>
-      <button type="button" class="sv-t sv-t--meta" data-id="metaads" data-pixel-event="meta_ads_management" aria-haspopup="dialog">
-        <span class="sv-tag">Meta ads management</span>
-        <span class="sv-price">₹8,000<span class="sv-unit">a month</span></span>
-        <span class="sv-desc">Setup, audience research, weekly optimisation and plain reporting. Ad spend is billed separately.</span>
-        <span class="sv-go">See what’s included</span>
-      </button>
-      <button type="button" class="sv-t sv-t--design" data-id="branddesign" data-pixel-event="brand_marketing_design" aria-haspopup="dialog">
-        <span class="sv-tag">Brand &amp; marketing design</span>
-        <span class="sv-price">₹7,500<span class="sv-unit">onwards</span></span>
-        <span class="sv-desc">Pitch decks, brochures, catalogues and collateral, quoted on scope.</span>
-        <span class="sv-go">See what’s included</span>
-      </button>
-    </div>
-    </section>
 
 <!--HOME-BLOG-ORBIT-->
 <section class="bo" id="blog" aria-labelledby="bo-h">
   <div class="bo-hero">
     <div class="bo-rings" aria-hidden="true"><span></span><span></span><span></span></div>
-    <ul class="bo-orbit" aria-label="More from the blog">
-      <li class="bo-o bo-o--l" style="--x:-28.51cqw;--y:-18.52cqw;--s:76px;--d:0"><a href="/blog/rebrand-for-ai-agents-docker-futurebrand/" aria-label="The “finished brand” is dead (allegedly): Docker, FutureBrand and rebranding for AI"><img src="/assets/blog/rebrand-for-ai-agents-docker-futurebrand-640.webp" alt="" width="640" height="360" loading="lazy" decoding="async"><span class="bo-pill" aria-hidden="true">6 min</span><span class="bo-tip" aria-hidden="true">The “finished brand” is dead (allegedly): Docker, FutureBrand and rebranding for AI</span></a></li>
-      <li class="bo-o" style="--x:28.51cqw;--y:-18.52cqw;--s:76px;--d:1"><a href="/blog/fmcg-brands-shifting-tv-to-digital-advertising-india/" aria-label="FMCG is walking away from TV. Should you care?"><img src="/assets/blog/fmcg-brands-shifting-tv-to-digital-advertising-india-640.webp" alt="" width="640" height="360" loading="lazy" decoding="async"><span class="bo-pill" aria-hidden="true">4 min</span><span class="bo-tip" aria-hidden="true">FMCG is walking away from TV. Should you care?</span></a></li>
-      <li class="bo-o bo-o--l" style="--x:-42.69cqw;--y:10.64cqw;--s:64px;--d:2"><a href="/blog/john-lewis-christmas-ad-2026-backlash-vs-effectiveness/" aria-label="Everyone hated the John Lewis Christmas ad. The testers loved it. Who’s right?"><img src="/assets/blog/john-lewis-christmas-ad-2026-backlash-vs-effectiveness-640.webp" alt="" width="640" height="360" loading="lazy" decoding="async"><span class="bo-pill" aria-hidden="true">6 min</span><span class="bo-tip" aria-hidden="true">Everyone hated the John Lewis Christmas ad. The testers loved it. Who’s right?</span></a></li>
-      <li class="bo-o" style="--x:42.69cqw;--y:10.64cqw;--s:64px;--d:3"><a href="/blog/blogging-is-dead-why-are-you-reading-this/" aria-label="Blogging is dead. So why are you still reading this?"><img src="/assets/blog/blogging-is-dead-why-are-you-reading-this-640.webp" alt="" width="640" height="360" loading="lazy" decoding="async"><span class="bo-pill" aria-hidden="true">7 min</span><span class="bo-tip" aria-hidden="true">Blogging is dead. So why are you still reading this?</span></a></li>
-      <li class="bo-o bo-o--l" style="--x:-28.83cqw;--y:18.02cqw;--s:68px;--d:4"><a href="/blog/asia-cup-2026-cricket-sponsorship-brands/" aria-label="Why brands are signing up for cricket beyond the biggest matches"><img src="/assets/blog/asia-cup-2026-cricket-sponsorship-brands-640.webp" alt="" width="640" height="360" loading="lazy" decoding="async"><span class="bo-pill" aria-hidden="true">5 min</span><span class="bo-tip" aria-hidden="true">Why brands are signing up for cricket beyond the biggest matches</span></a></li>
-      <li class="bo-o" style="--x:28.83cqw;--y:18.02cqw;--s:68px;--d:5"><a href="/blog/custom-brand-typefaces-india/" aria-label="Custom brand typefaces in India: why apps commission their own fonts"><img src="/assets/blog/custom-brand-typefaces-india-640.webp" alt="" width="640" height="360" loading="lazy" decoding="async"><span class="bo-pill" aria-hidden="true">6 min</span><span class="bo-tip" aria-hidden="true">Custom brand typefaces in India: why apps commission their own fonts</span></a></li>
+    <ul class="bo-orbit" aria-label="The latest posts" data-bo-latest>
+      <li class="bo-o bo-o--l" style="--x:-28.51cqw;--y:-18.52cqw;--s:76px;--d:0"><a href="/blog/spotifys-advertiser-wrapped-is-a-planning-tool-not-proof-of/" aria-label="Spotify&#x27;s advertiser Wrapped is a planning tool, not proof of impact"><img src="/assets/blog/spotifys-advertiser-wrapped-is-a-planning-tool-not-proof-of-640.webp" alt="" width="640" height="360" loading="lazy" decoding="async"><span class="bo-pill" aria-hidden="true">11 min</span><span class="bo-tip" aria-hidden="true">Spotify&#x27;s advertiser Wrapped is a planning tool, not proof of impact</span></a></li>
+      <li class="bo-o" style="--x:28.51cqw;--y:-18.52cqw;--s:76px;--d:1"><a href="/blog/instagram-for-tv-india-reels-living-room-brands/" aria-label="Instagram is moving Reels into Indian living rooms. But is your brand ready for the sofa?"><img src="/assets/blog/instagram-for-tv-india-reels-living-room-brands-640.webp" alt="" width="640" height="360" loading="lazy" decoding="async"><span class="bo-pill" aria-hidden="true">8 min</span><span class="bo-tip" aria-hidden="true">Instagram is moving Reels into Indian living rooms. But is your brand ready for the sofa?</span></a></li>
+      <li class="bo-o bo-o--l" style="--x:-42.69cqw;--y:10.64cqw;--s:64px;--d:2"><a href="/blog/desi-batman-viral-sujal-jaiswar-ai-content/" aria-label="Desi Batman: How an Indian Creator Turned a Buffalo Ride into a 100-Million-View Moment"><img src="/assets/blog/desi-batman-viral-sujal-jaiswar-ai-content-640.webp" alt="" width="640" height="360" loading="lazy" decoding="async"><span class="bo-pill" aria-hidden="true">8 min</span><span class="bo-tip" aria-hidden="true">Desi Batman: How an Indian Creator Turned a Buffalo Ride into a 100-Million-View Moment</span></a></li>
+      <li class="bo-o" style="--x:42.69cqw;--y:10.64cqw;--s:64px;--d:3"><a href="/blog/whatsapp-scheduled-messages-feature-latest-updates/" aria-label="WhatsApp can now send messages while you sleep. What else has changed?"><img src="/assets/blog/whatsapp-scheduled-messages-feature-latest-updates-640.webp" alt="" width="640" height="360" loading="lazy" decoding="async"><span class="bo-pill" aria-hidden="true">6 min</span><span class="bo-tip" aria-hidden="true">WhatsApp can now send messages while you sleep. What else has changed?</span></a></li>
+      <li class="bo-o bo-o--l" style="--x:-28.83cqw;--y:18.02cqw;--s:68px;--d:4"><a href="/blog/google-november-2026-core-update-calm-guide/" aria-label="Google’s November 2026 core update: the calm person’s guide (it’s also Black Friday)"><img src="/assets/blog/google-november-2026-core-update-calm-guide-640.webp" alt="" width="640" height="360" loading="lazy" decoding="async"><span class="bo-pill" aria-hidden="true">5 min</span><span class="bo-tip" aria-hidden="true">Google’s November 2026 core update: the calm person’s guide (it’s also Black Friday)</span></a></li>
+      <li class="bo-o" style="--x:28.83cqw;--y:18.02cqw;--s:68px;--d:5"><a href="/blog/rebrand-for-ai-agents-docker-futurebrand/" aria-label="The “finished brand” is dead (allegedly): Docker, FutureBrand and rebranding for AI"><img src="/assets/blog/rebrand-for-ai-agents-docker-futurebrand-640.webp" alt="" width="640" height="360" loading="lazy" decoding="async"><span class="bo-pill" aria-hidden="true">6 min</span><span class="bo-tip" aria-hidden="true">The “finished brand” is dead (allegedly): Docker, FutureBrand and rebranding for AI</span></a></li>
     </ul>
     <div class="bo-center">
       <p class="bo-kick">From the blog</p>
       <h2 id="bo-h">Design, ads and AI, minus the noise</h2>
       <p class="bo-sub">What we learn running real brands and Meta campaigns, written up 3–4 times a week. Short reads, named sources, opinions we’ll defend.</p>
-      <div class="bo-ctas"><a class="bo-btn" href="/blog/">Read all 36 posts</a><a class="bo-link" href="/stories/">Watch the Web Stories</a></div>
+      <div class="bo-ctas"><a class="bo-btn" href="/blog/" data-bo-count>Read all 36 posts</a><a class="bo-link" href="/stories/">Watch the Web Stories</a></div>
     </div>
   </div>
-  <h3 class="bo-h3">Start with these</h3>
+  <h3 class="bo-h3">Most read this month</h3>
   <ul class="bo-grid">
-      <li class="bo-c bo-c--lead" style="--tint:#d8efe9"><a href="/blog/spotifys-advertiser-wrapped-is-a-planning-tool-not-proof-of/" data-slug="spotifys-advertiser-wrapped-is-a-planning-tool-not-proof-of"><span class="bo-img"><img src="/assets/blog/spotifys-advertiser-wrapped-is-a-planning-tool-not-proof-of.webp" alt="" width="1200" height="675" loading="lazy" decoding="async"></span><span class="bo-body"><span class="bo-top"><span>Growth playbook</span><span class="bo-new">New</span></span><span class="bo-t">Spotify&#x27;s advertiser Wrapped is a planning tool, not proof of impact</span><span class="bo-hook">A city can love your audience&#x27;s music without loving your advertisement. Spotify&#x27;s new advertiser Wrapped makes that distinction worth examining.</span><span class="bo-meta">11 min read · Aanya S.</span></span></a></li>
-      <li class="bo-c" style="--tint:#d8efe9"><a href="/blog/instagram-for-tv-india-reels-living-room-brands/" data-slug="instagram-for-tv-india-reels-living-room-brands"><span class="bo-thumb"><img src="/assets/blog/instagram-for-tv-india-reels-living-room-brands-640.webp" alt="" width="640" height="360" loading="lazy" decoding="async"></span><span class="bo-body"><span class="bo-top"><span>Growth playbook</span></span><span class="bo-t">Instagram is moving Reels into Indian living rooms. But is your brand ready for the sofa?</span><span class="bo-hook">Your next Reel viewer may not be holding a phone. They may be sitting three metres away with the TV remote.</span><span class="bo-meta">8 min read · Aanya</span></span></a></li>
-      <li class="bo-c" style="--tint:#e2f0df"><a href="/blog/desi-batman-viral-sujal-jaiswar-ai-content/" data-slug="desi-batman-viral-sujal-jaiswar-ai-content"><span class="bo-thumb"><img src="/assets/blog/desi-batman-viral-sujal-jaiswar-ai-content-640.webp" alt="" width="640" height="360" loading="lazy" decoding="async"></span><span class="bo-body"><span class="bo-top"><span>Brand stories</span></span><span class="bo-t">Desi Batman: How an Indian Creator Turned a Buffalo Ride into a 100-Million-View Moment</span><span class="bo-hook">A buffalo, a Bollywood soundtrack and an AI-assisted superhero series. How did Desi Batman turn an unlikely idea into a 150-million-view phenomenon?</span><span class="bo-meta">8 min read · Aanya</span></span></a></li>
-      <li class="bo-c" style="--tint:#efe7da"><a href="/blog/whatsapp-scheduled-messages-feature-latest-updates/" data-slug="whatsapp-scheduled-messages-feature-latest-updates"><span class="bo-thumb"><img src="/assets/blog/whatsapp-scheduled-messages-feature-latest-updates-640.webp" alt="" width="640" height="360" loading="lazy" decoding="async"></span><span class="bo-body"><span class="bo-top"><span>Global</span></span><span class="bo-t">WhatsApp can now send messages while you sleep. What else has changed?</span><span class="bo-hook">Your message can now land up to two weeks after you hit send, even with your phone switched off.</span><span class="bo-meta">6 min read · Aanya</span></span></a></li>
-      <li class="bo-c" style="--tint:#d8efe9"><a href="/blog/google-november-2026-core-update-calm-guide/" data-slug="google-november-2026-core-update-calm-guide"><span class="bo-thumb"><img src="/assets/blog/google-november-2026-core-update-calm-guide-640.webp" alt="" width="640" height="360" loading="lazy" decoding="async"></span><span class="bo-body"><span class="bo-top"><span>Growth playbook</span></span><span class="bo-t">Google’s November 2026 core update: the calm person’s guide (it’s also Black Friday)</span><span class="bo-hook">Most of the advice you’ll read this week will make your rankings worse. Here’s what to leave alone.</span><span class="bo-meta">5 min read · Neeraj</span></span></a></li>
+      <li class="bo-c bo-c--lead" style="--tint:#fde0ea"><a href="/blog/adobe-max-2026-sneaks-explained/" data-slug="adobe-max-2026-sneaks-explained"><span class="bo-img"><img src="/assets/blog/adobe-max-2026-sneaks-explained.webp" alt="" width="1200" height="675" loading="lazy" decoding="async"></span><span class="bo-body"><span class="bo-top"><span>Adobe</span></span><span class="bo-t">Adobe MAX 2026 Sneaks: all 10 projects, ranked by how useful they are for brand work</span><span class="bo-hook">Sneaks are Adobe’s research previews, and not all of them ship.</span><span class="bo-meta">5 min read · Neeraj</span></span></a></li>
+      <li class="bo-c" style="--tint:#e9e3fb"><a href="/blog/cadbury-not-just-a-cadbury-ad-ai-personalisation/" data-slug="cadbury-not-just-a-cadbury-ad-ai-personalisation"><span class="bo-thumb"><img src="/assets/blog/cadbury-not-just-a-cadbury-ad-ai-personalisation-640.webp" alt="" width="640" height="360" loading="lazy" decoding="async"></span><span class="bo-body"><span class="bo-top"><span>AI design</span></span><span class="bo-t">Cadbury’s “Not Just a Cadbury Ad”: the AI personalisation campaign that came too early</span><span class="bo-hook">Years before every app could clone a voice, Cadbury made Shah Rukh Khan say the names of thousands of neighbourhood shops.</span><span class="bo-meta">6 min read · Neeraj</span></span></a></li>
+      <li class="bo-c" style="--tint:#fde0ea"><a href="/blog/latest-adobe-ai-updates-november-2026/" data-slug="latest-adobe-ai-updates-november-2026"><span class="bo-thumb"><img src="/assets/blog/latest-adobe-ai-updates-november-2026-640.webp" alt="" width="640" height="360" loading="lazy" decoding="async"></span><span class="bo-body"><span class="bo-top"><span>Adobe</span></span><span class="bo-t">Latest Adobe AI updates, 21 November 2026: what’s live, what’s beta, and what changed since MAX</span><span class="bo-hook">Eleven days after MAX: which Adobe AI features you can open today, and which are still beta.</span><span class="bo-meta">6 min read · Neeraj</span></span></a></li>
+      <li class="bo-c" style="--tint:#fff0c2"><a href="/blog/asia-cup-2026-cricket-sponsorship-brands/" data-slug="asia-cup-2026-cricket-sponsorship-brands"><span class="bo-thumb"><img src="/assets/blog/asia-cup-2026-cricket-sponsorship-brands-640.webp" alt="" width="640" height="360" loading="lazy" decoding="async"></span><span class="bo-body"><span class="bo-top"><span>Branding</span></span><span class="bo-t">Why brands are signing up for cricket beyond the biggest matches</span><span class="bo-hook">Excitel’s logo isn’t just on the boundary boards. It’s on the pitch mat.</span><span class="bo-meta">5 min read · Aanya</span></span></a></li>
+      <li class="bo-c" style="--tint:#e2f0df"><a href="/blog/ten-minute-food-zepto-cafe-swiggy-bolt-blinkit-bistro/" data-slug="ten-minute-food-zepto-cafe-swiggy-bolt-blinkit-bistro"><span class="bo-thumb"><img src="/assets/blog/ten-minute-food-zepto-cafe-swiggy-bolt-blinkit-bistro-640.webp" alt="" width="640" height="360" loading="lazy" decoding="async"></span><span class="bo-body"><span class="bo-top"><span>Brand stories</span></span><span class="bo-t">10-minute food: Zepto Cafe vs Swiggy Bolt vs Blinkit Bistro, and why only one model is still growing</span><span class="bo-hook">In December 2024 every quick-commerce app wanted to deliver hot food in ten minutes.</span><span class="bo-meta">6 min read · Aanya</span></span></a></li>
   </ul>
 <script>(function(){var n=Date.now();Array.prototype.forEach.call(document.querySelectorAll("[data-new-until]"),function(b){var t=Date.parse(b.getAttribute("data-new-until"));if(t&&n>t)b.remove();});})();</script>
+<script src="/assets/home-latest.js" defer></script>
 <script>(function(){var r=document.querySelector(".bo-hero");if(!r||!window.IntersectionObserver||matchMedia("(prefers-reduced-motion: reduce)").matches)return;r.classList.add("bo-anim");var io=new IntersectionObserver(function(e){if(e[0].isIntersecting){r.classList.add("bo-in");io.disconnect();}},{rootMargin:"0px 0px -15% 0px"});io.observe(r);})();</script>
 </section>
 <!--/HOME-BLOG-ORBIT-->
 
     <!--PINTEREST-HOME--><section class="pinx" aria-labelledby="pinxH"><style>.pinx{position:relative;z-index:2;padding:8px 0 24px}.pinx-panel{background:#fff;border:1px solid rgba(17,17,16,.1);border-radius:26px;padding:clamp(22px,4vw,44px)}.pinx-top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 40px;margin-bottom:24px}.pinx-top h2{font-family:var(--font-display);font-size:clamp(36px,5.4vw,68px);line-height:.95;letter-spacing:-.035em}.pinx-top p{color:var(--muted,#6f6d67);font-size:15px;line-height:1.6;max-width:46ch;margin-top:12px}.pinx-grid{list-style:none;margin:0;padding:0;columns:5 160px;column-gap:12px}.pinx-grid li{break-inside:avoid;margin:0 0 12px}.pinx-grid a{display:block;border-radius:16px;overflow:hidden;background:#efe9dd}.pinx-grid img{display:block;width:100%;height:auto;transition:transform .5s cubic-bezier(.16,1,.3,1)}.pinx-grid a:hover img{transform:scale(1.03)}.pinx .pin-note{color:#6f6d67;font-size:14px;margin:0}.pinx .pin-embed{min-height:140px}@media (max-width:640px){.pinx-grid{columns:2;column-gap:10px}.pinx-grid li:nth-child(n+7){display:none}}</style><div class="pinx-panel"><div class="pinx-top"><div><h2 id="pinxH">Pinned at the studio</h2><p>Ideas, references and our own work, saved to our Pinterest boards. Follow along for the visual side of what we write about.</p></div><a class="bh-all" href="https://in.pinterest.com/nmxlabs/" target="_blank" rel="noopener" data-pixel-event="pinterest" data-pixel-source="home_pins">Follow on Pinterest</a></div><ul class="pinx-grid"><li><a href="https://www.pinterest.com/pin/1034490976948812831/" target="_blank" rel="noopener" title="Your next Reel viewer may be sitting three metres away, not holding a phone. @meta has announced @instagram for TV in India for supported Ap"><img src="https://i.pinimg.com/564x/d2/d6/4e/d2d64ea37e9527aff706f9edcce84f88.jpg" alt="Your next Reel viewer may be sitting three metres away, not holding a phone. @meta has announced @instagram for TV in India for supported Ap" loading="lazy" decoding="async" referrerpolicy="no-referrer"></a></li><li><a href="https://www.pinterest.com/pin/1034490976948728531/" target="_blank" rel="noopener" title="design that stops the scroll. marketing that closes the deal. (the alien? that&#x27;s our creative director on a monday. he&#x27;s very expressive.) w"><img src="https://i.pinimg.com/564x/cc/fd/5a/ccfd5a44f968fc0a135f2496473c04dc.jpg" alt="design that stops the scroll. marketing that closes the deal. (the alien? that&#x27;s our creative director on a monday. he&#x27;s very expressive.) w" loading="lazy" decoding="async" referrerpolicy="no-referrer"></a></li><li><a href="https://www.pinterest.com/pin/1034490976948695461/" target="_blank" rel="noopener" title="Why do brands invest in cricket sponsorship? Explore how the Asia Cup Rising Stars 2026 creates opportunities for brand visibility through p"><img src="https://i.pinimg.com/564x/3a/6b/73/3a6b7382f88f8f47c4c04b8a7116cae2.jpg" alt="Why do brands invest in cricket sponsorship? Explore how the Asia Cup Rising Stars 2026 creates opportunities for brand visibility through p" loading="lazy" decoding="async" referrerpolicy="no-referrer"></a></li><li><a href="https://www.pinterest.com/pin/1034490976948695457/" target="_blank" rel="noopener" title="A successful cricket sponsorship involves more than putting a logo on a stadium board. Learn the four elements of effective brand sponsorshi"><img src="https://i.pinimg.com/564x/02/4e/54/024e54829314e742eb78e32614aec372.jpg" alt="A successful cricket sponsorship involves more than putting a logo on a stadium board. Learn the four elements of effective brand sponsorshi" loading="lazy" decoding="async" referrerpolicy="no-referrer"></a></li><li><a href="https://www.pinterest.com/pin/1034490976948695454/" target="_blank" rel="noopener" title="Planning a cricket tournament sponsorship? Start with these three essential questions. Identify the audience you want to reach, understand t"><img src="https://i.pinimg.com/564x/53/3b/b7/533bb727ae324ac9453a135e160122fc.jpg" alt="Planning a cricket tournament sponsorship? Start with these three essential questions. Identify the audience you want to reach, understand t" loading="lazy" decoding="async" referrerpolicy="no-referrer"></a></li><li><a href="https://www.pinterest.com/pin/1034490976948694136/" target="_blank" rel="noopener" title="You’re posting more. They’re growing faster. So what are they doing differently? It’s not the number of posts. It’s what each post is design"><img src="https://i.pinimg.com/564x/3d/1f/2f/3d1f2ff6c5ed7d6a2b981fe1c02b2644.jpg" alt="You’re posting more. They’re growing faster. So what are they doing differently? It’s not the number of posts. It’s what each post is design" loading="lazy" decoding="async" referrerpolicy="no-referrer"></a></li><li><a href="https://www.pinterest.com/pin/1034490976948694135/" target="_blank" rel="noopener" title="Your caption probably isn’t the problem. Your thinking is. Most people open a blank document and ask: “What should I say?” We start somewher"><img src="https://i.pinimg.com/564x/d7/05/1a/d7051a35b427807c190ea63948a9f0db.jpg" alt="Your caption probably isn’t the problem. Your thinking is. Most people open a blank document and ask: “What should I say?” We start somewher" loading="lazy" decoding="async" referrerpolicy="no-referrer"></a></li><li><a href="https://www.pinterest.com/pin/1034490976948694134/" target="_blank" rel="noopener" title="Your reach can look impressive and still tell you almost nothing. The real question isn’t “how many people saw it?” — it’s “who actually mov"><img src="https://i.pinimg.com/564x/f3/3b/9f/f33b9ff3aef87384e3bb7e55774f2e77.jpg" alt="Your reach can look impressive and still tell you almost nothing. The real question isn’t “how many people saw it?” — it’s “who actually mov" loading="lazy" decoding="async" referrerpolicy="no-referrer"></a></li><li><a href="https://www.pinterest.com/pin/1034490976948694133/" target="_blank" rel="noopener" title="Your content doesn’t need more posts. It needs better angles. Same topic. New angle. Useful insight. That’s the difference between content p"><img src="https://i.pinimg.com/564x/60/27/e2/6027e2f2ba2767cdef28a3ba5039c653.jpg" alt="Your content doesn’t need more posts. It needs better angles. Same topic. New angle. Useful insight. That’s the difference between content p" loading="lazy" decoding="async" referrerpolicy="no-referrer"></a></li><li><a href="https://www.pinterest.com/pin/1034490976948694132/" target="_blank" rel="noopener" title="Good marketing isn&#x27;t about posting more. It&#x27;s about having a clear marketing strategy, strong brand positioning, and content people actually"><img src="https://i.pinimg.com/564x/a2/da/03/a2da03856fbf03b494516b1c22321016.jpg" alt="Good marketing isn&#x27;t about posting more. It&#x27;s about having a clear marketing strategy, strong brand positioning, and content people actually" loading="lazy" decoding="async" referrerpolicy="no-referrer"></a></li></ul></div></section><!--/PINTEREST-HOME-->
+
+    <!--HOME-SERVICES v34-->
+    <section class="svx" id="services" aria-labelledby="services-heading">
+      <div class="svx-in">
+        <div class="svx-intro">
+          <p class="svx-kick">Work with the studio</p>
+          <h2 id="services-heading">Need a hand with the stuff we write about?</h2>
+          <p class="svx-sub">The same team behind these articles runs real brands and Meta campaigns every week. Pick what you need, and the price is fixed before we start.</p>
+          <div class="svx-ctas">
+            <a class="svx-btn" data-pixel-event="contact" data-pixel-source="home_services_book" href="https://wa.me/918810438717?text=Hi%20NMX%20Labs%2C%20I%27d%20like%20to%20book%20a%201%3A1%20session%20to%20discuss%20my%20project." target="_blank" rel="noopener">Book a free 1:1 session</a>
+            <a class="svx-btn svx-btn--ghost" href="/services/">How we work</a>
+          </div>
+          <ul class="svx-trust">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Senior people do the work, no hand-offs</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>One fixed quote, agreed upfront</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Based in Gurugram, working worldwide</li>
+          </ul>
+        </div>
+        <ul class="svx-list" aria-label="Services and prices">
+        <li><button type="button" class="svx-row svx-row--hero" data-id="bundle" data-pixel-event="creative_meta_ads_bundle" data-pixel-source="home_services" aria-haspopup="dialog"><span class="svx-n">01</span><span class="svx-main"><span class="svx-name">Creative + Meta ads<span class="svx-badge">Most chosen</span></span><span class="svx-desc">The ads and the creative built as one system, by the same people.</span></span><span class="svx-price">₹15,000<span class="svx-unit">a month, plus ad spend</span></span><span class="svx-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button></li>
+        <li><button type="button" class="svx-row" data-id="branding" data-pixel-event="branding_identity" data-pixel-source="home_services" aria-haspopup="dialog"><span class="svx-n">02</span><span class="svx-main"><span class="svx-name">Branding &amp; identity</span><span class="svx-desc">Logo, colours, type and a short guide, so you look the same everywhere.</span></span><span class="svx-price">₹25,000<span class="svx-unit">starting price</span></span><span class="svx-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button></li>
+        <li><button type="button" class="svx-row" data-id="metaads" data-pixel-event="meta_ads_management" data-pixel-source="home_services" aria-haspopup="dialog"><span class="svx-n">03</span><span class="svx-main"><span class="svx-name">Meta ads management</span><span class="svx-desc">Setup, audience research, weekly optimisation and reports you can actually read.</span></span><span class="svx-price">₹8,000<span class="svx-unit">a month</span></span><span class="svx-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button></li>
+        <li><button type="button" class="svx-row" data-id="social" data-pixel-event="social_media_creative" data-pixel-source="home_services" aria-haspopup="dialog"><span class="svx-n">04</span><span class="svx-main"><span class="svx-name">Social media creative</span><span class="svx-desc">Eight on-brand posts a month, designed to stop the scroll.</span></span><span class="svx-price">₹8,000<span class="svx-unit">a month</span></span><span class="svx-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button></li>
+        <li><button type="button" class="svx-row" data-id="campaign" data-pixel-event="campaign_creative" data-pixel-source="home_services" aria-haspopup="dialog"><span class="svx-n">05</span><span class="svx-main"><span class="svx-name">Campaign creative</span><span class="svx-desc">One strong idea, adapted across every format you need.</span></span><span class="svx-price">₹10,000<span class="svx-unit">per campaign</span></span><span class="svx-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button></li>
+        <li><button type="button" class="svx-row" data-id="branddesign" data-pixel-event="brand_marketing_design" data-pixel-source="home_services" aria-haspopup="dialog"><span class="svx-n">06</span><span class="svx-main"><span class="svx-name">Brand &amp; marketing design</span><span class="svx-desc">Pitch decks, brochures and catalogues, quoted on scope.</span></span><span class="svx-price">₹7,500<span class="svx-unit">onwards</span></span><span class="svx-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button></li>
+        </ul>
+      </div>
+    </section>
+    <!--/HOME-SERVICES-->
 
     <section class="about-section" id="about" aria-labelledby="about-heading">
       <div class="about-inner">
@@ -1996,7 +1978,25 @@ src="https://www.facebook.com/tr?id=730249939578083&ev=PageView&noscript=1"
     </div>
   </section>
 
-  <!-- ---------- footer ---------- -->
+    <!-- ---------- brands we have worked with (v34: moved to the bottom, with room to breathe) ---------- -->
+  <section class="brands" id="clients" aria-labelledby="brands-h">
+    <div class="brands-in">
+      <h2 id="brands-h" class="brands-h">Brands we’ve worked with</h2>
+      <div class="brands-marquee"><div class="brands-track">
+        <img class="brand-logo" src="/assets/clients/invent.png" alt="iNvent — Apple Premium Partner">
+        <img class="brand-logo brand-logo--wide" src="/assets/clients/miah-shades.png" alt="Miah Shades">
+        <img class="brand-logo" src="/assets/clients/luna-organic.png" alt="Luna Organic Sanitary Napkins">
+        <img class="brand-logo" src="/assets/clients/diore.png" alt="Dioré">
+        <img aria-hidden="true" class="brand-logo" src="/assets/clients/invent.png" alt="">
+        <img aria-hidden="true" class="brand-logo brand-logo--wide" src="/assets/clients/miah-shades.png" alt="">
+        <img aria-hidden="true" class="brand-logo" src="/assets/clients/luna-organic.png" alt="">
+        <img aria-hidden="true" class="brand-logo" src="/assets/clients/diore.png" alt="">
+      </div></div>
+      <p class="brands-more"><a href="/clients/">See the work</a></p>
+    </div>
+  </section>
+
+<!-- ---------- footer ---------- -->
   <footer class="site-footer" id="site-footer">
     <div class="footer-inner">
       <div class="footer-brand">
@@ -2086,7 +2086,7 @@ src="https://www.facebook.com/tr?id=730249939578083&ev=PageView&noscript=1"
     <a class="m-tab m-tab-book" data-pixel-event="contact" data-pixel-source="mobile_tabbar_book" href="https://wa.me/918810438717?text=Hi%20NMX%20Labs%2C%20I%27d%20like%20to%20book%20a%201%3A1%20session%20to%20discuss%20my%20project." target="_blank" rel="noopener" aria-label="Book a 1:1 session">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"></rect><path d="M16 2v4M8 2v4M3 10h18"></path><path d="m9.5 15 1.8 1.8L15 13.2"></path></svg>
     </a>
-    <a class="m-tab m-tab-pop" href="/blog/" aria-label="Blog">
+    <a class="m-tab" href="/blog/" aria-label="Blog">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11l3 3v13H5z"/><path d="M8 10h8M8 14h8M8 18h5"/></svg>
       Blog
     </a>
