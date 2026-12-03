@@ -1,6 +1,6 @@
-/* NMX Labs article likes.
-   Local likes work immediately. The toolbar shows a shared count only after
-   the Apps Script endpoint returns a verified number. */
+/* NMX Labs article likes, v33.
+   Instant local response; server writes run asynchronously. A cached count paints
+   immediately on repeat visits, then silently refreshes from Apps Script. */
 (function () {
   'use strict';
 
@@ -10,8 +10,12 @@
   function writeStore(key, value) {
     try {
       if (value === null) localStorage.removeItem(key);
-      else localStorage.setItem(key, value);
+      else localStorage.setItem(key, String(value));
     } catch (e) {}
+  }
+  function validCount(value) {
+    var n = Number(value);
+    return value !== null && value !== '' && isFinite(n) && n >= 0 ? Math.floor(n) : null;
   }
 
   function init() {
@@ -25,7 +29,11 @@
     var btn = box.querySelector('[data-like-btn]');
     var say = box.querySelector('[data-like-say]');
     var label = box.querySelector('.like-btn-label');
+    var heading = box.querySelector('.likes-h');
     if (!slug || !btn || !say) return;
+    // Remove the old inline dash/count placeholder from v29 markup, if present.
+    var legacyCount = btn.querySelector('[data-like-n], .like-n');
+    if (legacyCount) legacyCount.remove();
     box.setAttribute('data-nmx-likes-ready', '1');
 
     var idKey = 'nmx_anon_id';
@@ -36,10 +44,13 @@
     }
 
     var mineKey = 'nmx_liked_' + slug;
+    var countKey = 'nmx_like_count_' + slug;
+    var pendingKey = 'nmx_like_pending_' + slug;
     var liked = readStore(mineKey) === '1';
-    var count = null;
-    var busy = false;
-    var synced = false;
+    var count = validCount(readStore(countKey));
+    var inFlight = false;
+    var pendingState = null;
+    var syncError = false;
 
     function toolbarPaint() {
       var toolbar = document.querySelector('[data-like-toolbar]');
@@ -47,7 +58,7 @@
       var n = toolbar.querySelector('[data-like-toolbar-n]');
       var text = toolbar.querySelector('.nx-like-toolbar-label');
       toolbar.hidden = false;
-      if (count !== null && isFinite(count)) {
+      if (count !== null) {
         if (n) n.textContent = String(count);
         if (text) text.textContent = count === 1 ? 'like' : 'likes';
         toolbar.setAttribute('aria-label', count + (count === 1 ? ' like. Jump to the like button.' : ' likes. Jump to the like button.'));
@@ -58,25 +69,21 @@
       }
     }
 
-    function setMessage() {
-      if (busy) {
-        say.textContent = liked ? 'Sending a tiny standing ovation…' : 'Taking that applause back…';
-      } else if (liked && synced) {
-        say.textContent = 'A heart! The writers are doing a tiny victory lap.';
-      } else if (liked) {
-        say.textContent = 'A heart! We’ve pinned it to the office fridge (this device, technically).';
-      } else {
-        say.textContent = 'No pressure. Our editorial egos are surprisingly resilient.';
-      }
-      if (label) label.textContent = liked ? 'You liked this' : 'Give it a tiny heart';
-    }
-
     function paint() {
+      box.classList.toggle('is-liked', liked);
       btn.setAttribute('aria-pressed', liked ? 'true' : 'false');
       btn.setAttribute('aria-label', liked ? 'Unlike this article' : 'Like this article');
       btn.classList.toggle('is-liked', liked);
       btn.disabled = false;
-      setMessage();
+      if (label) label.textContent = liked ? '' : 'Give it a tiny heart';
+      if (heading) heading.hidden = liked;
+      if (liked) {
+        say.textContent = syncError
+          ? 'Your heart is saved here. The tally is still catching up.'
+          : 'A heart! The writers are doing a tiny victory lap.';
+      } else {
+        say.textContent = 'No pressure. Our editorial egos are surprisingly resilient.';
+      }
       toolbarPaint();
     }
 
@@ -86,58 +93,29 @@
       box.scrollIntoView({ behavior: 'smooth', block: 'center' });
       try { btn.focus({ preventScroll: true }); } catch (e) { btn.focus(); }
     }
-
-    // The toolbar button is created by engage.js. Delegate so script load order
-    // cannot prevent the top action from working.
     document.addEventListener('click', function (event) {
       var action = event.target.closest && event.target.closest('[data-like-toolbar]');
-      if (action) {
-        event.preventDefault();
-        jumpToLike();
-      }
+      if (action) { event.preventDefault(); jumpToLike(); }
     });
 
-    // Show the local state immediately. No network request gates the heart.
+    // Paint from local storage before making any network request.
     paint();
 
-    function loadCount() {
-      if (!ready) return Promise.resolve();
-      return fetch(backend + '?action=likes&slug=' + encodeURIComponent(slug), { method: 'GET', credentials: 'omit' })
-        .then(function (r) {
-          if (!r.ok) throw new Error('Likes request failed');
-          return r.json();
-        })
-        .then(function (data) {
-          if (!data || data.ok !== true || typeof data.likes !== 'number' || !isFinite(data.likes)) throw new Error('Invalid likes response');
-          count = Math.max(0, data.likes);
-          synced = true;
-          paint();
-        });
+    function saveCount(n) {
+      count = validCount(n);
+      if (count !== null) writeStore(countKey, count);
+      toolbarPaint();
     }
 
-    btn.addEventListener('click', function () {
-      if (busy) return;
-      var previousLiked = liked;
-      var previousCount = count;
-      var nextLiked = !liked;
-
-      liked = nextLiked;
-      writeStore(mineKey, liked ? '1' : null);
-      btn.classList.add('is-pop');
-      window.setTimeout(function () { btn.classList.remove('is-pop'); }, 260);
-
-      if (count !== null) count = Math.max(0, count + (nextLiked ? 1 : -1));
-      paint();
-
-      // With no backend, the browser-local interaction is complete immediately.
+    function postDesiredState(state) {
       if (!ready) return;
-
-      busy = true;
-      paint();
+      if (inFlight) { pendingState = state; return; }
+      inFlight = true;
+      var sentState = state;
       fetch(backend, {
         method: 'POST',
         body: new URLSearchParams({
-          action: nextLiked ? 'like' : 'unlike',
+          action: sentState ? 'like' : 'unlike',
           slug: slug,
           id: anon,
           v: cfg.BACKEND_VERSION || ''
@@ -149,37 +127,64 @@
         })
         .then(function (data) {
           if (!data || data.ok !== true) throw new Error('Like could not be saved');
-          if (typeof data.likes === 'number' && isFinite(data.likes)) count = Math.max(0, data.likes);
-          if (typeof data.liked === 'boolean') liked = data.liked;
-          writeStore(mineKey, liked ? '1' : null);
-          synced = true;
-          if (typeof window.NMX_track === 'function') window.NMX_track(liked ? 'PostLike' : 'PostUnlike', { slug: slug });
+          if (typeof data.likes === 'number') saveCount(data.likes);
+          syncError = false;
+          writeStore(pendingKey, null);
+          if (typeof window.NMX_track === 'function') window.NMX_track(sentState ? 'PostLike' : 'PostUnlike', { slug: slug });
         })
         .catch(function () {
-          // Revert only the failed action. Do not claim the server counted it.
-          liked = previousLiked;
-          count = previousCount;
-          synced = false;
-          writeStore(mineKey, liked ? '1' : null);
-          say.textContent = 'The heart tap worked locally, but the counter missed it. Try again shortly.';
+          syncError = true;
+          writeStore(pendingKey, liked ? '1' : '0');
         })
         .then(function () {
-          busy = false;
+          inFlight = false;
           paint();
-          if (!synced && liked) say.textContent = 'Your heart is saved on this device. The shared counter is still catching up.';
+          if (pendingState !== null) {
+            var next = pendingState;
+            pendingState = null;
+            if (next !== sentState) postDesiredState(next);
+          }
         });
-    });
+    }
 
-    loadCount().catch(function () {
-      count = null;
-      synced = false;
+    function loadCount() {
+      if (!ready) return;
+      fetch(backend + '?action=likes&slug=' + encodeURIComponent(slug), {
+        method: 'GET', credentials: 'omit', cache: 'no-store'
+      })
+        .then(function (r) { if (!r.ok) throw new Error('Likes request failed'); return r.json(); })
+        .then(function (data) {
+          if (!data || data.ok !== true || typeof data.likes !== 'number' || !isFinite(data.likes)) throw new Error('Invalid likes response');
+          saveCount(data.likes);
+          syncError = false;
+          paint();
+        })
+        .catch(function () { toolbarPaint(); });
+    }
+
+    btn.addEventListener('click', function () {
+      var nextLiked = !liked;
+      liked = nextLiked;
+      writeStore(mineKey, liked ? '1' : null);
+      writeStore(pendingKey, liked ? '1' : '0');
+
+      // Update the visible count optimistically. The backend response reconciles it.
+      if (count !== null) saveCount(Math.max(0, count + (nextLiked ? 1 : -1)));
+      btn.classList.add('is-pop');
+      window.setTimeout(function () { btn.classList.remove('is-pop'); }, 260);
+      syncError = false;
       paint();
+
+      // Never wait for Apps Script to update the interface.
+      postDesiredState(nextLiked);
     });
+
+    // If a previous write failed, retry the reader's latest choice in the background.
+    var pending = readStore(pendingKey);
+    if (ready && pending !== null) postDesiredState(pending === '1');
+    loadCount();
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init, { once: true });
-  } else {
-    init();
-  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
+  else init();
 })();
