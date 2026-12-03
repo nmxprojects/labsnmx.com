@@ -959,7 +959,8 @@ img{max-width:100%;display:block}
 .sx-pl a:hover{border-color:var(--ink)}
 .sx-pl svg{width:15px;height:15px;fill:currentColor}
 
-/* ---------- v31: compact, aligned article likes ---------- */
+
+/* ---------- NMX article likes: compact inline prompt + toolbar action ---------- */
 .likes{
   width:min(850px,100%);
   margin:26px 0 10px auto;
@@ -972,7 +973,15 @@ img{max-width:100%;display:block}
   border-radius:0;
   background:transparent;
 }
-.likes-h{margin:0;flex:0 0 auto;font-size:14px;line-height:1.35;font-weight:700;letter-spacing:-.01em;color:var(--muted)}
+.likes-h{
+  margin:0;
+  flex:0 0 auto;
+  font-size:14px;
+  line-height:1.35;
+  font-weight:700;
+  letter-spacing:-.01em;
+  color:var(--muted);
+}
 .likes-row{display:flex;align-items:center;gap:12px;min-width:0;flex-wrap:wrap}
 .like-btn{
   appearance:none;
@@ -986,13 +995,14 @@ img{max-width:100%;display:block}
 }
 .like-btn:hover{border-color:#d8405a;transform:translateY(-1px)}
 .like-btn:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
+.like-btn[aria-pressed="true"]{border-color:#d8405a;background:rgba(216,64,90,.09);color:#b92e49}
 .like-heart{font-size:15px;line-height:1;color:#d8405a;transition:transform .25s cubic-bezier(.2,1.5,.4,1)}
-.like-btn[aria-pressed="true"]{border-color:#d8405a;background:rgba(216,64,90,.09)}
 .like-btn.is-pop .like-heart{transform:scale(1.4)}
+.like-btn.is-liked .like-heart{color:#d8405a}
 .like-say{margin:0;font-size:12.5px;line-height:1.45;color:var(--muted)}
 .nx-like-toolbar{gap:6px}
 .nx-like-toolbar-heart{font-size:15px;line-height:1;color:#d8405a}
-.nx-like-toolbar [data-like-toolbar-n]{font-variant-numeric:tabular-nums;min-width:1ch}
+.nx-like-toolbar [data-like-toolbar-n]{font-variant-numeric:tabular-nums;min-width:0}
 .nx-like-toolbar-label{font-size:12px;color:var(--muted)}
 .nx-like-toolbar[hidden]{display:none!important}
 @media (max-width:760px){

@@ -1,6 +1,6 @@
-/* NMX Labs v31: compact, backend-optional article likes.
-   The heart works locally immediately. The shared count appears only after
-   the Apps Script endpoint returns a verified count. */
+/* NMX Labs article likes.
+   Local likes work immediately. The toolbar shows a shared count only after
+   the Apps Script endpoint returns a verified number. */
 (function () {
   'use strict';
 
@@ -16,7 +16,7 @@
 
   function init() {
     var box = document.querySelector('[data-likes]');
-    if (!box) return;
+    if (!box || box.getAttribute('data-nmx-likes-ready') === '1') return;
 
     var cfg = window.NMX_CFG || {};
     var backend = String(cfg.BACKEND_URL || '').trim();
@@ -24,9 +24,9 @@
     var slug = box.getAttribute('data-slug') || '';
     var btn = box.querySelector('[data-like-btn]');
     var say = box.querySelector('[data-like-say]');
-    var toolbar = document.querySelector('[data-like-toolbar]');
-    var toolbarN = toolbar && toolbar.querySelector('[data-like-toolbar-n]');
+    var label = box.querySelector('.like-btn-label');
     if (!slug || !btn || !say) return;
+    box.setAttribute('data-nmx-likes-ready', '1');
 
     var idKey = 'nmx_anon_id';
     var anon = readStore(idKey);
@@ -41,39 +41,63 @@
     var busy = false;
     var synced = false;
 
+    function toolbarPaint() {
+      var toolbar = document.querySelector('[data-like-toolbar]');
+      if (!toolbar) return;
+      var n = toolbar.querySelector('[data-like-toolbar-n]');
+      var text = toolbar.querySelector('.nx-like-toolbar-label');
+      toolbar.hidden = false;
+      if (count !== null && isFinite(count)) {
+        if (n) n.textContent = String(count);
+        if (text) text.textContent = count === 1 ? 'like' : 'likes';
+        toolbar.setAttribute('aria-label', count + (count === 1 ? ' like. Jump to the like button.' : ' likes. Jump to the like button.'));
+      } else {
+        if (n) n.textContent = '';
+        if (text) text.textContent = 'Like';
+        toolbar.setAttribute('aria-label', 'Like this article. Jump to the like button.');
+      }
+    }
+
     function setMessage() {
-      if (busy) say.textContent = liked ? 'Dispatching a tiny standing ovation…' : 'Calling back the applause…';
-      else if (liked && synced) say.textContent = 'A heart! The writers are doing a tiny victory lap.';
-      else if (liked) say.textContent = 'A heart! We’ve pinned it to the office fridge (this device, technically).';
-      else say.textContent = 'No pressure. Our editorial egos are surprisingly resilient.';
+      if (busy) {
+        say.textContent = liked ? 'Sending a tiny standing ovation…' : 'Taking that applause back…';
+      } else if (liked && synced) {
+        say.textContent = 'A heart! The writers are doing a tiny victory lap.';
+      } else if (liked) {
+        say.textContent = 'A heart! We’ve pinned it to the office fridge (this device, technically).';
+      } else {
+        say.textContent = 'No pressure. Our editorial egos are surprisingly resilient.';
+      }
+      if (label) label.textContent = liked ? 'You liked this' : 'Give it a tiny heart';
     }
 
     function paint() {
       btn.setAttribute('aria-pressed', liked ? 'true' : 'false');
       btn.setAttribute('aria-label', liked ? 'Unlike this article' : 'Like this article');
-      btn.disabled = false;
       btn.classList.toggle('is-liked', liked);
+      btn.disabled = false;
       setMessage();
-
-      if (toolbar && toolbarN) {
-        if (count !== null) {
-          toolbarN.textContent = String(count);
-          toolbar.hidden = false;
-          toolbar.setAttribute('aria-label', count + (count === 1 ? ' like. Jump to the like button.' : ' likes. Jump to the like button.'));
-        } else {
-          toolbar.hidden = true;
-          toolbarN.textContent = '';
-        }
-      }
+      toolbarPaint();
     }
+
+    window.NMX_LIKES_REFRESH_TOOLBAR = toolbarPaint;
 
     function jumpToLike() {
       box.scrollIntoView({ behavior: 'smooth', block: 'center' });
       try { btn.focus({ preventScroll: true }); } catch (e) { btn.focus(); }
     }
-    if (toolbar) toolbar.addEventListener('click', jumpToLike);
 
-    // The local interaction is available immediately, even if Apps Script is offline.
+    // The toolbar button is created by engage.js. Delegate so script load order
+    // cannot prevent the top action from working.
+    document.addEventListener('click', function (event) {
+      var action = event.target.closest && event.target.closest('[data-like-toolbar]');
+      if (action) {
+        event.preventDefault();
+        jumpToLike();
+      }
+    });
+
+    // Show the local state immediately. No network request gates the heart.
     paint();
 
     function loadCount() {
@@ -93,7 +117,10 @@
 
     btn.addEventListener('click', function () {
       if (busy) return;
+      var previousLiked = liked;
+      var previousCount = count;
       var nextLiked = !liked;
+
       liked = nextLiked;
       writeStore(mineKey, liked ? '1' : null);
       btn.classList.add('is-pop');
@@ -102,10 +129,11 @@
       if (count !== null) count = Math.max(0, count + (nextLiked ? 1 : -1));
       paint();
 
+      // With no backend, the browser-local interaction is complete immediately.
       if (!ready) return;
+
       busy = true;
       paint();
-
       fetch(backend, {
         method: 'POST',
         body: new URLSearchParams({
@@ -128,25 +156,30 @@
           if (typeof window.NMX_track === 'function') window.NMX_track(liked ? 'PostLike' : 'PostUnlike', { slug: slug });
         })
         .catch(function () {
-          // Keep the reader's local choice; never claim that the shared count updated.
+          // Revert only the failed action. Do not claim the server counted it.
+          liked = previousLiked;
+          count = previousCount;
           synced = false;
-          say.textContent = 'Your heart is here. The applause counter is having a little lie-down.';
+          writeStore(mineKey, liked ? '1' : null);
+          say.textContent = 'The heart tap worked locally, but the counter missed it. Try again shortly.';
         })
         .then(function () {
           busy = false;
           paint();
-          if (!synced) say.textContent = 'Your heart is here. The applause counter is having a little lie-down.';
+          if (!synced && liked) say.textContent = 'Your heart is saved on this device. The shared counter is still catching up.';
         });
     });
 
     loadCount().catch(function () {
-      // Keep the heart visible and usable. No placeholder or invented count.
       count = null;
       synced = false;
       paint();
     });
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
-  else init();
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init, { once: true });
+  } else {
+    init();
+  }
 })();

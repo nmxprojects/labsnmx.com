@@ -1295,9 +1295,18 @@
       likeCountBtn.setAttribute('data-like-toolbar', '');
       likeCountBtn.setAttribute('data-no-track', '');
       likeCountBtn.setAttribute('aria-label', 'Like count');
-      likeCountBtn.hidden = true;
-      likeCountBtn.innerHTML = '<span class="nx-like-toolbar-heart" aria-hidden="true">♥</span><span data-like-toolbar-n></span><span class="nx-like-toolbar-label">likes</span>';
+      likeCountBtn.hidden = false;
+      likeCountBtn.innerHTML = '<span class="nx-like-toolbar-heart" aria-hidden="true">♥</span><span data-like-toolbar-n></span><span class="nx-like-toolbar-label">Like</span>';
+      likeCountBtn.addEventListener('click', function () {
+        var target = doc.querySelector('[data-likes]');
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          var heart = target.querySelector('[data-like-btn]');
+          if (heart) { try { heart.focus({ preventScroll: true }); } catch (e) { heart.focus(); } }
+        }
+      });
       tools.appendChild(likeCountBtn);
+      if (typeof window.NMX_LIKES_REFRESH_TOOLBAR === 'function') window.NMX_LIKES_REFRESH_TOOLBAR();
     }
 
     var paint = function () {
