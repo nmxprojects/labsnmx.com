@@ -15,7 +15,7 @@
   var btn = box.querySelector('[data-like-btn]');
   var out = box.querySelector('[data-like-n]');
   var say = box.querySelector('[data-like-say]');
-  if (!ready || !slug) { box.remove(); return; }
+  if (!slug) { box.remove(); return; }
 
   function readLS(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function writeLS(k, v) { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} }
@@ -29,8 +29,10 @@
   }
   var MINE = 'nmx_liked_' + slug;
   var liked = readLS(MINE) === '1';
-  var count = null;
-  var busy = false;
+  var count = 0;
+var busy = false;
+
+btn.disabled = false;
 
   function phrase(n) {
     if (n === null) return '';
@@ -40,10 +42,12 @@
     return n === 1 ? '1 person found this useful.' : n + ' people found this useful.';
   }
   function paint() {
-    out.textContent = count === null ? '–' : count;
-    btn.setAttribute('aria-pressed', liked ? 'true' : 'false');
-    btn.setAttribute('aria-label', (liked ? 'Unlike' : 'Like') + ' this post');
-    say.textContent = phrase(count);
+  out.textContent = ready && count !== null ? count : '';
+  btn.setAttribute('aria-pressed', liked ? 'true' : 'false');
+  btn.setAttribute('aria-label', (liked ? 'Unlike' : 'Like') + ' this post');
+  say.textContent = ready ? phrase(count) : (liked ? 'You liked this.' : 'Like this article.');
+     btn.disabled = false;
+paint();
   }
 
   fetch(CFG.BACKEND_URL + '?action=likes&slug=' + encodeURIComponent(slug), { method: 'GET' })
@@ -54,17 +58,28 @@
       btn.disabled = false;
       paint();
     })
-    .catch(function () { box.remove(); });
+    .catch(function () {   count = 0;   btn.disabled = false;   paint(); });
 
   btn.addEventListener('click', function () {
-    if (busy || count === null) return;
+    if (busy) return;
     busy = true;
     var next = !liked;
     /* optimistic: the heart answers immediately, and is put back if the write fails */
     var before = count;
     liked = next;
-    count = Math.max(0, count + (next ? 1 : -1));
-    paint();
+
+writeLS(MINE, liked ? '1' : null);
+
+if (ready && count !== null) {
+  count = Math.max(0, count + (next ? 1 : -1));
+}
+
+paint();
+
+if (!ready) {
+  busy = false;
+  return;
+}
     btn.classList.add('is-pop');
     setTimeout(function () { btn.classList.remove('is-pop'); }, 260);
 
