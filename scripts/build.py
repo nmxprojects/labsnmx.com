@@ -466,7 +466,17 @@ def hook_for(p, ex=None):
 
 def home_orbit(published, today):
     ex = _extras()
-    grid, orbit = published[:5], published[5:5 + len(BO_SPOTS)]
+    # v34: the orbit is always the newest posts (newest first, top left), and the cards below are the most read
+    # this month (content/popular.json), so the two never repeat each other. /assets/home-latest.js then checks
+    # content/posts.json in the browser, so a post published since the last build shows up straight away.
+    orbit = published[:len(BO_SPOTS)]
+    seen = {p['slug'] for p in orbit}
+    by_slug = {p['slug']: p for p in published}
+    try: pop = [x.get('slug') for x in (json.load(open(os.path.join(ROOT, 'content', 'popular.json'), encoding='utf-8')) or {}).get('items', [])]
+    except Exception: pop = []
+    grid = [by_slug[x] for x in pop if x in by_slug and x not in seen][:5]
+    grid += [p for p in published if p['slug'] not in seen and p not in grid][:5 - len(grid)]
+    if not grid: grid = published[:5]
     def card(p, lead=False):
         img = (f'<span class="bo-img"><img src="/assets/blog/{p["image"]}.webp" alt="" width="1200" height="675" loading="lazy" decoding="async"></span>' if lead else
                f'<span class="bo-thumb"><img src="/assets/blog/{p["image"]}-640.webp" alt="" width="640" height="360" loading="lazy" decoding="async"></span>')
@@ -485,13 +495,13 @@ def home_orbit(published, today):
                   f'<span class="bo-pill" aria-hidden="true">{p["read_min"]} min</span><span class="bo-tip" aria-hidden="true">{esc(p["title"])}</span></a></li>\n')
     return (f'\n<section class="bo" id="blog" aria-labelledby="bo-h">\n  <div class="bo-hero">\n'
             f'    <div class="bo-rings" aria-hidden="true"><span></span><span></span><span></span></div>\n'
-            f'    <ul class="bo-orbit" aria-label="More from the blog">\n{spots}    </ul>\n'
+            f'    <ul class="bo-orbit" aria-label="The latest posts" data-bo-latest>\n{spots}    </ul>\n'
             f'    <div class="bo-center">\n      <p class="bo-kick">From the blog</p>\n      <h2 id="bo-h">Design, ads and AI, minus the noise</h2>\n'
             f'      <p class="bo-sub">What we learn running real brands and Meta campaigns, written up 3–4 times a week. Short reads, named sources, opinions we’ll defend.</p>\n'
-            f'      <div class="bo-ctas"><a class="bo-btn" href="/blog/">Read all {len(published)} posts</a><a class="bo-link" href="/stories/">Watch the Web Stories</a></div>\n'
-            f'    </div>\n  </div>\n  <h3 class="bo-h3">Start with these</h3>\n  <ul class="bo-grid">\n'
+            f'      <div class="bo-ctas"><a class="bo-btn" href="/blog/" data-bo-count>Read all {len(published)} posts</a><a class="bo-link" href="/stories/">Watch the Web Stories</a></div>\n'
+            f'    </div>\n  </div>\n  <h3 class="bo-h3">Most read this month</h3>\n  <ul class="bo-grid">\n'
             + card(grid[0], True) + ''.join(card(p) for p in grid[1:]) +
-            '  </ul>\n' + NEW_EXPIRY_JS + '\n<script>(function(){var r=document.querySelector(".bo-hero");if(!r||!window.IntersectionObserver||matchMedia("(prefers-reduced-motion: reduce)").matches)return;'
+            '  </ul>\n' + NEW_EXPIRY_JS + '\n<script src="/assets/home-latest.js" defer></script>' + '\n<script>(function(){var r=document.querySelector(".bo-hero");if(!r||!window.IntersectionObserver||matchMedia("(prefers-reduced-motion: reduce)").matches)return;'
             'r.classList.add("bo-anim");var io=new IntersectionObserver(function(e){if(e[0].isIntersecting){r.classList.add("bo-in");io.disconnect();}},{rootMargin:"0px 0px -15% 0px"});io.observe(r);})();</script>\n</section>\n')
 
 def build_home(published, today, news_home=''):
@@ -632,7 +642,7 @@ def build_html_sitemap(published, live_cats):
     main = ('<main class="wrap">\n<header class="page-head page-head--compact">\n  <p class="crumbs"><a href="/">Home</a> / Sitemap</p>\n  <h1>Sitemap</h1>\n'
             f'  <p>{desc}</p>\n</header>\n<div class="sitemap-cols">' + ''.join(cols) + '</div>\n</main>')
     s = re.sub(r'<main class="wrap">.*?</main>', lambda m: main, s, count=1, flags=re.S)
-    s = re.sub(r'<a href="/blog/"\s*class="nav-pop" aria-current="page">', '<a href="/blog/" class="nav-pop">', s)
+    s = re.sub(r'<a href="/blog/"\s*class="nav-pop" aria-current="page">', '<a href="/blog/">', s)
     wr('sitemap/index.html', s)
 
 def build_llms(published, lessons, news):
