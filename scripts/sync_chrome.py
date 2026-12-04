@@ -9,8 +9,8 @@ import os, re, glob
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SKIP = ('tools/', 'dashboard/', 'email-previews/', 'icon-library/', 'content/', 'node_modules/', '_scheduled/')
-CSS_LINK = '<link rel="stylesheet" href="/assets/footer.css?v=37">'
-NAV_CSS = '<link rel="stylesheet" href="/assets/nav.css?v=39">'
+CSS_LINK = '<link rel="stylesheet" href="/assets/footer.css?v=40">'
+NAV_CSS = '<link rel="stylesheet" href="/assets/nav.css?v=41">'
 
 
 def partial():
@@ -54,42 +54,40 @@ def _a(href, title, sub='', cls=''):
     return f'<a href="{href}"{c}>{title}{s}</a>'
 
 def nav_html():
+    """Apple-style panels: a big "explore" column, then smaller columns. Plain links only (crawlable)."""
     E = _html.escape
-    topics = [('/blog/category/ai-design/', 'AI design'), ('/blog/category/meta-ads/', 'Meta ads'), ('/blog/category/branding/', 'Branding'),
-              ('/blog/category/brand-stories/', 'Brand stories'), ('/blog/category/growth/', 'Growth playbook'), ('/blog/category/design-news/', 'Design news'),
-              ('/blog/category/adobe/', 'Adobe'), ('/blog/category/global/', 'Global')]
-    latest = ''.join(_a(f'/blog/{sl}/', E(t), cls='nav-post') for sl, t in _latest())
-    blog = ('<div class="nav-item has-sub"><a href="/blog/">Blog</a><div class="nav-sub"><div class="nav-sub-in">'
-            '<div class="nav-col"><p class="nav-h">Topics</p>' + ''.join(_a(h, t) for h, t in topics) + _a('/blog/', 'All posts', cls='nav-all') + '</div>'
-            '<div class="nav-col"><p class="nav-h">Latest</p>' + latest + _a('/blog/author/neeraj/', 'Our writers', 'Who writes, and how we research') + '</div>'
-            '</div></div></div>')
-    news = ('<div class="nav-item has-sub"><a href="/news/">News</a><div class="nav-sub"><div class="nav-sub-in"><div class="nav-col">'
-            + _a('/news/', 'Marketing news today', 'Advertising, branding, AI and social, in short takes')
-            + _a('/blog/category/design-news/', 'Design news explained', 'The tool and platform updates that matter')
-            + _a('/videos/', 'Videos', 'Clips worth your time, with our breakdown')
-            + '</div></div></div></div>')
-    learn = ('<div class="nav-item has-sub"><a href="/learn/">Learn</a><div class="nav-sub"><div class="nav-sub-in"><div class="nav-col">'
-             + _a('/learn/creator-school/', 'YouTube for beginners', 'Shoot, edit and grow on a phone')
-             + _a('/learn/meta-ads-small-budgets/', 'Meta ads on small budgets', 'Facebook and Instagram ads that pay back')
-             + _a('/learn/brand-identity-weekend/', 'Brand identity in a weekend', 'Positioning, logo, colour and type')
-             + _a('/learn/found-in-ai-answers/', 'Get cited in AI answers', 'How ChatGPT and Google AI pick sources')
-             + _a('/play/', 'Play', 'Quizzes and mind games for creators')
-             + _a('/learn/', 'All free courses', cls='nav-all')
-             + '</div></div></div></div>')
-    svc = [('branding', 'Branding & identity', 'Name, logo, colour, type and guidelines'), ('social', 'Social media creative', 'Monthly posts, Reels and carousels'),
-           ('campaign', 'Campaign creative', 'Launch and festive campaigns'), ('metaads', 'Meta ads management', 'Facebook and Instagram ads, run weekly'),
-           ('bundle', 'Creative + Meta ads bundle', 'One team for the ads and the creative'), ('branddesign', 'Brand & marketing design', 'Decks, packaging and print'),
-           ('webdev', 'Website design & build', 'Fast, search-ready sites')]
-    services = ('<div class="nav-item has-sub"><a href="/services/">Services</a><div class="nav-sub"><div class="nav-sub-in"><div class="nav-col">'
-                + ''.join(_a(f'/services/#{k}', E(t), s) for k, t, s in svc) + _a('/services/', 'All services and prices', cls='nav-all')
-                + '</div></div></div></div>')
-    about = ('<div class="nav-item has-sub"><a href="/about/">About</a><div class="nav-sub"><div class="nav-sub-in"><div class="nav-col">'
-             + _a('/about/', 'About NMX Labs', 'Who we are and how we work')
-             + _a('/editorial-standards/', 'Editorial standards', 'How we research, credit and correct')
-             + _a('/#faq', 'FAQ', 'Pricing, timelines and process')
-             + '</div></div></div></div>')
+    def col(head, links, big=False):
+        return (f'<div class="nav-col{" nav-col--big" if big else ""}"><p class="nav-h">{head}</p><ul>'
+                + ''.join(f'<li><a href="{h}">{E(t)}</a></li>' for h, t in links) + '</ul></div>')
+    def panel(href, label, cols):
+        return f'<div class="nav-item has-sub"><a href="{href}">{label}</a><div class="nav-sub"><div class="nav-sub-in">' + ''.join(cols) + '</div></div></div>'
+    latest = [(f'/blog/{sl}/', t) for sl, t in _latest()]
+    blog = panel('/blog/', 'Blog', [
+        col('Explore the blog', [('/blog/', 'All posts'), ('/blog/category/ai-design/', 'AI design'), ('/blog/category/meta-ads/', 'Meta ads'),
+                                 ('/blog/category/branding/', 'Branding'), ('/blog/category/brand-stories/', 'Brand stories'), ('/blog/category/growth/', 'Growth playbook')], True),
+        col('More topics', [('/blog/category/design-news/', 'Design news'), ('/blog/category/adobe/', 'Adobe'), ('/blog/category/global/', 'Global'),
+                            ('/blog/author/neeraj/', 'Our writers'), ('/editorial-standards/', 'How we research')]),
+        col('Latest posts', latest)])
+    news = panel('/news/', 'News', [
+        col('Explore news', [('/news/', 'Marketing news today'), ('/blog/category/design-news/', 'Design news explained'), ('/videos/', 'Videos')], True),
+        col('Stay updated', [('/blog/#subHIdx', 'New posts by email'), ('/news/feed.xml', 'News RSS feed'), ('/blog/feed.xml', 'Blog RSS feed')])])
+    learn = panel('/learn/', 'Learn', [
+        col('Explore Learn', [('/learn/', 'All free courses'), ('/learn/creator-school/', 'YouTube for beginners'), ('/learn/meta-ads-small-budgets/', 'Meta ads on small budgets'),
+                              ('/learn/brand-identity-weekend/', 'Brand identity in a weekend'), ('/learn/found-in-ai-answers/', 'Get cited in AI answers')], True),
+        col('Play', [('/play/', 'Quizzes and mind games')])])
+    services = panel('/services/', 'Services', [
+        col('Explore services', [('/services/', 'All services'), ('/services/#branding', 'Branding & identity'), ('/services/#social', 'Social media creative'),
+                                 ('/services/#campaign', 'Campaign creative'), ('/services/#metaads', 'Meta ads management'), ('/services/#webdev', 'Website design & build')], True),
+        col('More services', [('/services/#bundle', 'Creative + Meta ads bundle'), ('/services/#branddesign', 'Brand & marketing design')]),
+        col('Work with us', [('/clients/', 'Clients'), ('/#faq', 'Pricing and process FAQ'), ('/contact/', 'Contact the studio')])])
+    about = panel('/about/', 'About', [
+        col('About NMX Labs', [('/about/', 'About us'), ('/clients/', 'Clients'), ('/contact/', 'Contact')], True),
+        col('More from NMX Labs', [('/editorial-standards/', 'Editorial standards'), ('/#faq', 'FAQ'), ('/privacy-policy.html', 'Privacy policy'), ('/terms/', 'Terms')])])
     return ('<div class="nav-links"><!--NAV v39-->' + blog + news + learn + services + '<a href="/clients/">Clients</a>' + about
-            + '<a href="/contact/">Contact</a><!--/NAV--></div>')
+            + '<a href="/contact/">Contact</a>'
+            # once a panel is open, moving across the menu swaps panels at once instead of closing and reopening (Apple-style)
+            + '<script>(function(){var n=document.currentScript.parentNode,v=n.closest("nav"),t;function h(){if(v)v.style.setProperty("--navh",v.offsetHeight+"px")}n.addEventListener("focusin",h);n.addEventListener("mouseover",function(){h();clearTimeout(t);t=setTimeout(function(){n.classList.add("nx-open")},300)});'
+              'n.addEventListener("mouseleave",function(){clearTimeout(t);n.classList.remove("nx-open")})})()</script><!--/NAV--></div>')
 
 def _current(html_, rel):
     path = '/' + rel.replace('index.html', '')
