@@ -1,8 +1,14 @@
 {
  "_how": "Written by scripts/build_v10.py from the public Pinterest feed of https://in.pinterest.com/nmxlabs/. Edit nothing here; it refreshes daily.",
- "updated": "2026-12-02",
+ "updated": "2026-12-04",
  "profile": "https://in.pinterest.com/nmxlabs/",
  "pins": [
+  {
+   "title": "Spotify Wrapped has a story for advertisers, too. This year, eligible brands and agencies can get a personalised annual recap through Spotif",
+   "link": "https://www.pinterest.com/pin/1034490976948927498/",
+   "img": "https://i.pinimg.com/564x/60/b9/d7/60b9d77b9b4319e2e2920f7243286f90.jpg",
+   "date": "2026-12-04"
+  },
   {
    "title": "Your next Reel viewer may be sitting three metres away, not holding a phone. @meta has announced @instagram for TV in India for supported Ap",
    "link": "https://www.pinterest.com/pin/1034490976948812831/",
@@ -139,12 +145,6 @@
    "title": "A pin from NMX Labs",
    "link": "https://www.pinterest.com/pin/1034490976936956094/",
    "img": "https://i.pinimg.com/564x/d0/c0/b8/d0c0b80dfedf0e75e9646d6c03a17269.jpg",
-   "date": "2025-12-14"
-  },
-  {
-   "title": "A pin from NMX Labs",
-   "link": "https://www.pinterest.com/pin/1034490976936956075/",
-   "img": "https://i.pinimg.com/564x/af/cf/a8/afcfa8ee9d062f52c022d9e2a1236b59.jpg",
    "date": "2025-12-14"
   }
  ]
