@@ -172,7 +172,9 @@ def watch_tile(p, cls):
     if v:
         return (f'<li class="{cls} {cls}--video"><a href="https://www.youtube.com/watch?v={esc(v["id"])}" target="_blank" rel="noopener" data-yt="{esc(v["id"])}">'
                 f'<span class="{cls}-img"><img src="https://i.ytimg.com/vi/{esc(v["id"])}/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">{PLAY}</span>'
-                f'<span class="{cls}-body"><span class="{cls}-cat">Watch on YouTube</span><span class="{cls}-title">{esc(v.get("title", "Video"))}</span></span></a></li>')
+                f'<span class="{cls}-body"><span class="{cls}-cat">Watch on YouTube</span><span class="{cls}-title">{esc(v.get("title", "Video"))}</span>'
+                + (f'<span class="{cls}-hook">Prefer to watch first? This video covers the same story in a few minutes, then come back for our take.</span><span class="{cls}-meta">Opens YouTube in a new tab</span>' if cls == 'rb-card' else '')
+                + '</span></a></li>')
     sub = (f' Or <a href="{esc(YT["channel"])}" target="_blank" rel="noopener">subscribe to NMX Labs</a>.' if YT['channel'] else '')
     if YT['search']:
         q = yt_query(p)
@@ -281,6 +283,23 @@ def listing(s, posts, today):
 # ------------------------------------------------------------------ post pages: related reading as bento
 A_RE = re.compile(r'<a\s[^>]*href="([^"]+)"[^>]*>(.*?)</a>', re.S)
 
+# v37: every related-reading card carries a curiosity line of exactly CARD_HOOK_WORDS words, whatever the post, so the cards
+# line up and never show a block of empty space. The line comes from the post's Hook (Content Creator, blog/extras.json, or
+# content/posts.json). A longer hook is cut to the limit with an ellipsis; a shorter one is printed as written and flagged.
+CARD_HOOK_WORDS = 20
+_EXTRAS = None
+def card_hook(q):
+    global _EXTRAS
+    if _EXTRAS is None:
+        try: _EXTRAS = (json.load(open(os.path.join(ROOT, 'blog', 'extras.json'), encoding='utf-8')) or {}).get('posts', {}) or {}
+        except Exception: _EXTRAS = {}
+    h = ((_EXTRAS.get(q['slug']) or {}).get('hook') or q.get('hook') or '').strip()
+    if not h: h = re.sub(r'\s+', ' ', q.get('dek', '')).strip()
+    w = h.split()
+    if len(w) > CARD_HOOK_WORDS: h = ' '.join(w[:CARD_HOOK_WORDS]).rstrip(',;:.') + '…'
+    elif len(w) < CARD_HOOK_WORDS: print(f'card hook for {q["slug"]} has {len(w)} words; the rule is exactly {CARD_HOOK_WORDS}')
+    return h
+
 def related(s, p, published):
     by = {q['slug']: q for q in published}
     slugs, more = [], ''
@@ -318,7 +337,7 @@ def related(s, p, published):
         return (f'<li class="rb-card{" rb-card--lead" if lead else ""}" style="--tint:{TINT.get(q["category"], "#efe7da")}"><a href="/blog/{q["slug"]}/">'
                 f'<span class="rb-card-img"><img src="{img(q, "" if lead else "640")}" alt="" width="{1200 if lead else 640}" height="{675 if lead else 360}" loading="lazy" decoding="async"></span>'
                 f'<span class="rb-card-body"><span class="rb-card-cat">{esc(q["category_label"])}{" · Most read" if pop_rank(q["slug"]) else ""}</span>'
-                f'<span class="rb-card-title">{esc(q["title"])}</span><span class="rb-card-meta">{q["read_min"]} min read</span></span></a></li>')
+                f'<span class="rb-card-title">{esc(q["title"])}</span><span class="rb-card-hook">{esc(card_hook(q))}</span><span class="rb-card-meta">{q["read_min"]} min read</span></span></a></li>')
     taken = {p['slug']} | {q['slug'] for q in picks}
     pops = [by[x] for x in POPULAR['slugs'] if x in by and x not in taken][:3]
     pop = ''

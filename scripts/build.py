@@ -535,8 +535,14 @@ SUB_OLD = ('An email when a new post goes live, with a quick read of the key poi
            'New posts every week.')
 SUB_NEW = ('An email when a new post goes live (we publish 3–4 a week), with a quick read of the key points, plus the occasional newsletter or studio offer. No spam, one-click unsubscribe.',
            '3–4 new articles every week.')
+# v37: the email card sits beside the notification card at the end of every post, so it says as little as that one does
+SUB_V37 = [('<h2 id="subH">Get new posts in your inbox</h2>', '<h2 id="subH">Get the next post in your inbox</h2>'),
+           (SUB_NEW[0], 'One email per post. No spam. Unsubscribe whenever you like.'),
+           ('<p class="sub-note" role="status" aria-live="polite">Prefer a reader? <a href="/blog/feed.xml">Follow the RSS feed</a>.</p>',
+            '<p class="sub-note" role="status" aria-live="polite"></p>')]
 def v6_copy(s):
     for a, b in zip(SUB_OLD, SUB_NEW): s = s.replace(a, b)
+    for a, b in SUB_V37: s = s.replace(a, b)
     return s
 
 def build_footers(published):

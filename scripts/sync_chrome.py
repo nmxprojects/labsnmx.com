@@ -9,7 +9,7 @@ import os, re, glob
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SKIP = ('tools/', 'dashboard/', 'email-previews/', 'icon-library/', 'content/', 'node_modules/', '_scheduled/')
-CSS_LINK = '<link rel="stylesheet" href="/assets/footer.css?v=36">'
+CSS_LINK = '<link rel="stylesheet" href="/assets/footer.css?v=37">'
 
 
 def partial():
@@ -29,6 +29,7 @@ def sync(path, foot):
     if pop: new = re.sub(r'<!--POPULAR-->[\s\S]*?<!--/POPULAR-->', lambda _: pop.group(0), new, count=1)
     out = s[:m.start()] + new + s[m.end():]
     if 'footer.css' not in out and '</head>' in out: out = out.replace('</head>', CSS_LINK + '\n</head>', 1)
+    out = re.sub(r'<link rel="stylesheet" href="/assets/footer\.css(\?v=\d+)?">', CSS_LINK, out)   # v37: keep the cache-buster current
     if out != s:
         open(path, 'w', encoding='utf-8').write(out); return True
     return False
