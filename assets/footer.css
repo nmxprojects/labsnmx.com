@@ -5,8 +5,10 @@ footer.site-footer.nx-foot{display:block!important;width:100%;border-top:1px sol
 .nx-foot .footer-inner{max-width:1180px;margin:0 auto;padding:44px clamp(20px,5vw,64px) 10px;display:grid;grid-template-columns:1.4fr repeat(5,minmax(0,1fr));gap:28px;text-align:left}
 .nx-foot .footer-brand{display:block!important;margin:0!important;text-align:left!important}
 .nx-foot .footer-brand img{height:18px;width:auto;display:block}
-.nx-foot .footer-brand p{font-size:12.5px;color:var(--muted,#6f6d67);margin:12px 0 0;max-width:30ch;line-height:1.5}
-.nx-foot .footer-tag{display:inline-block;margin-bottom:4px;font-family:var(--font-display,'Liliana',sans-serif);font-weight:400;font-size:19px;line-height:1.1;letter-spacing:-.01em;color:var(--ink,#111110)}
+.nx-foot .footer-brand p{font-size:12.5px;font-weight:400;color:var(--muted,#6f6d67);margin:12px 0 0;max-width:30ch;line-height:1.5}
+/* v37: the tagline sits right under the logo like a lockup line, at the same size as the address below it */
+.nx-foot .footer-brand p.footer-tag{display:block;margin:7px 0 0;font-family:inherit;font-size:12.5px;font-weight:600;line-height:1.3;letter-spacing:0;color:var(--ink,#111110)}
+.nx-foot .footer-brand p.footer-addr{margin-top:14px}
 .nx-foot .footer-col h4{font-size:12px;font-weight:700;margin:0 0 12px;color:var(--ink,#111110);text-align:left}
 .nx-foot .footer-col ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
 .nx-foot .footer-col a{font-size:12.5px;color:var(--muted,#6f6d67);text-decoration:none;display:inline-flex;align-items:center;gap:8px;justify-content:flex-start}
@@ -24,8 +26,7 @@ footer.site-footer.nx-foot{display:block!important;width:100%;border-top:1px sol
 @media (max-width:760px){
   .nx-foot .footer-inner{display:flex!important;flex-direction:column;gap:0;padding:34px 20px 6px;width:auto}
   .nx-foot .footer-brand{order:0;padding-bottom:22px}
-  .nx-foot .footer-tag{font-size:24px}
-  .nx-foot .footer-brand p{font-size:13.5px;max-width:none}
+  .nx-foot .footer-brand p,.nx-foot .footer-brand p.footer-tag{font-size:13.5px;max-width:none}
   .nx-foot .footer-col{border-top:1px solid var(--line,rgba(17,17,16,.12))}
   .nx-foot .footer-col:last-child{order:1;border-top:0;padding:0 0 18px}
   .nx-foot .footer-col:last-child h4{display:none}
@@ -46,3 +47,9 @@ footer.site-footer.nx-foot{display:block!important;width:100%;border-top:1px sol
   .nx-foot .footer-bottom span:last-child{display:flex;flex-wrap:wrap;gap:4px 16px}
   .nx-foot .footer-bottom a{margin:0;font-size:13px;min-height:32px;display:inline-flex;align-items:center}
 }
+
+/* v37: the footer shares the header's 1200px content edge, so logo, columns and the bottom line sit on the same lines as the page */
+@media (min-width:761px){
+  .nx-foot .footer-inner,.nx-foot .footer-bottom{max-width:none;padding-left:max(clamp(20px,5vw,40px),calc((100% - 1200px) / 2));padding-right:max(clamp(20px,5vw,40px),calc((100% - 1200px) / 2))}
+}
+@media (max-width:1180px) and (min-width:761px){.nx-foot .footer-inner{grid-template-columns:repeat(3,minmax(0,1fr))}.nx-foot .footer-brand{grid-column:1/-1}}

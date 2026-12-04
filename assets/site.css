@@ -1153,3 +1153,93 @@ html,body{overflow-x:clip}
   .pl-short{display:block;font-style:normal;font-size:12.5px;line-height:1.4;color:var(--muted)}
   :root[data-theme="dark"] .about-notes .tracks > div,:root[data-theme="dark"] .about-notes .pillars > a{background:var(--surface)!important}
 }
+
+/* ================= v37 (4 Dec 2026) ================= */
+/* --- notification + email pair: same anatomy (icon, heading, one short line, action pinned to the bottom) --- */
+.nx-follow-pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+.nx-follow-pair > *{min-width:0}
+.nx-follow-pair > .nx-endcard,.nx-follow-pair > .subscribe{padding:26px!important;gap:12px!important;border:1px solid var(--line)!important;background:var(--surface,#fff)!important;border-radius:22px}
+.nx-follow-pair > .subscribe{display:flex!important;flex-direction:column;align-items:stretch}
+.nx-follow-pair > .subscribe > div:first-child::before{content:"";display:block;width:46px;height:46px;border-radius:50%;margin:0 0 12px;
+  background:var(--yellow,#ffc530) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23111110' fill-rule='evenodd' d='M5.7 4.8h12.6a3.2 3.2 0 0 1 3.2 3.2v8.2a3.2 3.2 0 0 1-3.2 3.2H5.7a3.2 3.2 0 0 1-3.2-3.2V8a3.2 3.2 0 0 1 3.2-3.2zM5 7.6l7 4.8 7-4.8v2.6L12 15l-7-4.8z'/%3E%3C/svg%3E") center/22px 22px no-repeat}
+.nx-follow-pair h2,.nx-follow-pair > .subscribe h2{font-family:var(--font-display);font-size:clamp(24px,2.6vw,30px)!important;line-height:1.05!important;letter-spacing:-.015em;margin:0 0 6px!important}
+.nx-follow-pair p,.nx-follow-pair > .subscribe p{font-size:14.5px!important;line-height:1.5!important;color:var(--muted)!important;margin:0!important}
+.nx-follow-pair > .subscribe > div:last-child{margin-top:auto}
+.nx-follow-pair .sub-form{display:flex;gap:8px;align-items:center;margin:0;flex-wrap:nowrap}
+.nx-follow-pair .sub-form input[type=email]{flex:1;min-width:0;height:46px;margin:0}
+.nx-follow-pair .sub-form .btn,.nx-follow-pair .nx-endcard .nx-btn{height:46px;padding:0 22px;flex:none}
+.nx-follow-pair .sub-note:empty{display:none}
+.nx-follow-pair .sub-note{margin-top:8px!important}
+@media (max-width:760px){
+  .nx-follow-pair{grid-template-columns:minmax(0,1fr)}
+  .nx-follow-pair > .nx-endcard,.nx-follow-pair > .subscribe{padding:18px!important}
+  .nx-follow-pair > .nx-endcard{grid-template-columns:46px minmax(0,1fr)!important;align-items:start!important;column-gap:14px!important}
+  .nx-follow-pair > .subscribe > div:first-child{display:grid;grid-template-columns:46px minmax(0,1fr);column-gap:14px;align-items:start}
+  .nx-follow-pair > .subscribe > div:first-child::before{margin:0;grid-row:1/3}
+  .nx-follow-pair > .subscribe > div:first-child h2,.nx-follow-pair > .subscribe > div:first-child p{grid-column:2}
+  .nx-follow-pair > .subscribe > div:first-child p{margin-top:4px!important}
+  .nx-follow-pair .nx-endcard p{margin-top:4px!important}
+  .nx-follow-pair h2,.nx-follow-pair > .subscribe h2{font-size:20px!important;margin:0!important}
+  .nx-follow-pair > .subscribe > div:last-child{margin-top:6px}
+}
+
+/* --- one alignment axis: the header, the "Latest in" bar and the page all share the same 1200px content edge.
+       Logo on the left edge, menu dead centre, booking button and theme switch together on the right edge. --- */
+:root{--edge:max(clamp(20px,5vw,40px),calc((100% - 1200px) / 2))}
+.site-nav{display:grid!important;grid-template-columns:minmax(max-content,1fr) auto minmax(max-content,1fr);align-items:center;column-gap:24px;padding-left:var(--edge)!important;padding-right:var(--edge)!important}
+.site-nav > *{grid-row:1}
+.site-nav .nav-logo{grid-column:1;justify-self:start}
+.site-nav .nav-links{grid-column:2;justify-self:center}
+.site-nav .btn{grid-column:3;justify-self:end;margin-right:52px}
+.site-nav .theme-toggle,.site-nav .nav-burger{grid-column:3;justify-self:end}
+.wire-in{max-width:none!important;padding-left:var(--edge)!important;padding-right:var(--edge)!important}
+@media (max-width:1180px){.nav-links{gap:18px}}
+@media (max-width:1020px){.site-nav .btn{display:none}}
+@media (max-width:860px){.site-nav{grid-template-columns:1fr auto}.site-nav .theme-toggle{grid-column:2;margin-right:48px}.site-nav .nav-burger{grid-column:2}}
+
+/* --- article tools: one tidy row of equal-height pills; Save, Like and Share become round icon buttons --- */
+.article-head .tools{align-items:center;gap:8px}
+.article-head .tools .tool{height:38px;box-sizing:border-box;padding-top:0;padding-bottom:0}
+.article-head .tools #saveBtn,.article-head .tools [data-nx-share]{width:38px;padding:0;justify-content:center;gap:0}
+.article-head .tools #saveBtn > span,.article-head .tools [data-nx-share] > span,.article-head .tools .nx-like-toolbar-label{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.article-head .tools #saveBtn,.article-head .tools [data-nx-share],.article-head .tools .nx-like-toolbar{position:relative}
+.article-head .tools .nx-like-toolbar{padding:0 12px 0 5px;gap:6px;min-width:38px}
+.article-head .tools .nx-like-toolbar-heart{width:28px!important;height:28px!important}
+.article-head .tools .nx-like-toolbar-heart svg{width:17px!important;height:17px!important}
+.article-head .tools .nx-like-toolbar [data-like-toolbar-n]:empty + .nx-like-toolbar-label{position:static!important;width:auto;height:auto;clip:auto;font-size:13px}
+@media (max-width:760px){
+  .article-head .tools{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-left:-20px;margin-right:-20px;padding:2px 20px}
+  .article-head .tools::-webkit-scrollbar{display:none}
+  .article-head .tools .tool{flex:none!important}
+}
+
+/* --- Related reading: every card has the same anatomy and the same word budget (title + a 20-word hook),
+       and type scales with the card's own width, so there is no empty space at any screen size --- */
+.prose .rb-grid > li{container-type:inline-size}
+.prose .rb-card > a,.prose .rb-card > div,.prose .rb-card--lead > a{aspect-ratio:auto!important;height:100%!important;min-height:0!important}
+.prose .rb-card-img,.prose .rb-card--lead .rb-card-img{flex:none!important;height:auto!important;aspect-ratio:16/10!important}
+.prose .rb-card-body{gap:0!important;padding:max(14px,6.4cqi)!important;justify-content:flex-start!important}
+.prose .rb-card-cat{font-size:max(12px,4.8cqi);line-height:1.4}
+.prose .rb-card-title,.prose .rb-card--lead .rb-card-title{font-size:max(16px,6.8cqi)!important;line-height:1.14!important;margin-top:max(6px,2.4cqi);
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4!important;overflow:hidden;min-height:3.42em}
+.prose .rb-card-hook{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden;margin-top:max(8px,3.2cqi);
+  font-size:max(13.5px,5.6cqi);line-height:1.45;color:rgba(17,17,16,.72)}
+.prose .rb-card-meta{margin-top:auto!important;padding-top:max(10px,4cqi);font-size:max(12px,4.8cqi)}
+.prose .rb-card-body > :last-child{margin-top:auto}
+/* the "Most read" list starts at the top like every other card */
+.prose .rb-card--pop > div{justify-content:flex-start!important}
+.prose .rb-card--pop ol{margin-top:max(8px,3.2cqi);font-size:max(13.5px,5.4cqi);line-height:1.35}
+.prose .rb-card--pop ol li + li{margin-top:max(10px,4cqi)}
+.prose .rb-card--pop ol li a{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
+.prose .rb-card--pop .rb-card-body > :last-child{margin-top:max(8px,3.2cqi)}
+/* the YouTube card gets a picture area the same height as the post pictures */
+.prose .rb-card--plain .rb-card-body{justify-content:flex-start!important}
+.prose .rb-card--plain .yt-play{display:block!important;box-sizing:border-box;width:calc(100% + 2 * max(14px,6.4cqi))!important;height:calc((100cqi) * 10 / 16)!important;
+  margin:calc(-1 * max(14px,6.4cqi)) calc(-1 * max(14px,6.4cqi)) max(14px,6.4cqi)!important;padding:22cqi 0;background:#111110;flex:none}
+.prose .rb-card--plain .rb-card-title{font-family:var(--font-display);font-size:max(16px,7.4cqi)!important;line-height:1.14;margin-top:max(6px,2.4cqi)}
+.prose .rb-card--plain .rb-card-meta{font-size:max(12px,4.8cqi)}
+:root[data-theme="dark"] .prose .rb-card-hook{color:var(--muted)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .prose .rb-card-hook{color:var(--muted)}}
+/* sources line at the end of a post (Adobe-updates style) */
+.prose p.sources{font-size:15px;line-height:1.6;color:var(--muted)}
+.prose p.sources a{color:inherit}

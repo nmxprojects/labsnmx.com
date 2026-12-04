@@ -2,40 +2,40 @@
  "updated": "2026-12-03",
  "posts": {
   "whatsapp-scheduled-messages-feature-latest-updates": {
-   "hook": "Your message can now land up to two weeks after you hit send, even with your phone switched off."
+   "hook": "WhatsApp messages can now arrive two weeks after you hit send, even with your phone off. What else quietly changed?"
   },
   "google-november-2026-core-update-calm-guide": {
-   "hook": "Most of the advice you’ll read this week will make your rankings worse. Here’s what to leave alone."
+   "hook": "Most core update advice published this week will make your rankings worse. Here's what to check, and what to ignore."
   },
   "rebrand-for-ai-agents-docker-futurebrand": {
-   "hook": "Your next brand guideline won’t be read by a designer first. It’ll be read by an AI tool."
+   "hook": "In one week Docker dropped its containers, FutureBrand declared the finished brand dead. Your next guideline reader might be software."
   },
   "fmcg-brands-shifting-tv-to-digital-advertising-india": {
-   "hook": "Digital now takes 64% of FMCG ad money. The famous 70% TV figure covers just five companies."
+   "hook": "Digital now takes 64% of FMCG ad money. And that famous 70% TV figure? It actually covers just five companies."
   },
   "john-lewis-christmas-ad-2026-backlash-vs-effectiveness": {
-   "hook": "The ad everyone mocked online scored John Lewis’s best festive rating since 2019."
+   "hook": "The internet mauled John Lewis's Christmas ad. Testers gave it the best festive score since 2019. So who is right?"
   },
   "blogging-is-dead-why-are-you-reading-this": {
-   "hook": "When Google shows an AI summary, clicks on normal results nearly halve. Some blogs are doing fine anyway."
+   "hook": "Clicks nearly halve when Google shows an AI summary. Yet some blogs keep growing. Here's what those blogs all share."
   },
   "asia-cup-2026-cricket-sponsorship-brands": {
-   "hook": "Excitel’s logo isn’t just on the boundary boards. It’s on the pitch mat."
+   "hook": "Excitel's logo isn't only on the boundary boards, it's on the pitch mat. Why do brands keep paying for cricket?"
   },
   "custom-brand-typefaces-india": {
-   "hook": "We tested ten popular fonts. Nine couldn’t write a word of Hindi, and two couldn’t print ₹."
+   "hook": "We tested ten popular fonts. Nine couldn't write a word of Hindi, and two couldn't even print the ₹ sign."
   },
   "generative-video-d2c-ads-veo-firefly": {
-   "hook": "OpenAI shut Sora down this year. Is your ad workflow ready for the next model to vanish?"
+   "hook": "OpenAI shut Sora down this year. If your ad workflow depends on one model, what happens when it disappears too?"
   },
   "latest-adobe-ai-updates-november-2026": {
-   "hook": "Eleven days after MAX: which Adobe AI features you can open today, and which are still beta."
+   "hook": "Eleven days after MAX, which Adobe AI features can you actually open today, and which ones are still a slide?"
   },
   "canva-figma-adobe-ai-design-war": {
-   "hook": "Canva gave away a pro design suite. Figma is making marketing assets. Pick wrong and you switch tools every quarter."
+   "hook": "Canva gave away pro software, Figma makes marketing assets, Adobe sells safety. Pick wrong and you switch tools every quarter."
   },
   "swiggy-zomato-push-notification-copy-war": {
-   "hook": "Any app can match a coupon by lunchtime. Nobody can copy a voice."
+   "hook": "Any food app can match a coupon by lunchtime. Nobody can copy a voice. Inside India's great push-notification copy war."
   },
   "desi-batman-viral-sujal-jaiswar-ai-content": {
    "tags": [
@@ -46,7 +46,7 @@
     "Brand storytelling",
     "Social media marketing"
    ],
-   "hook": "A buffalo, a Bollywood soundtrack and an AI-assisted superhero series. How did Desi Batman turn an unlikely idea into a 150-million-view phenomenon?"
+   "hook": "A buffalo instead of a Batmobile, a Madhuri Dixit song and 150 million views. The format behind it is repeatable."
   },
   "instagram-for-tv-india-reels-living-room-brands": {
    "tags": [
@@ -58,7 +58,7 @@
     "connected TV",
     "video creative"
    ],
-   "hook": "Your next Reel viewer may not be holding a phone. They may be sitting three metres away with the TV remote."
+   "hook": "Your next Reel viewer may be three metres away on a sofa. Here's what Instagram for TV doesn't include yet."
   },
   "spotifys-advertiser-wrapped-is-a-planning-tool-not-proof-of": {
    "tags": [
@@ -68,7 +68,70 @@
     "Audio advertising",
     "Marketing analytics"
    ],
-   "hook": "A city can love your audience's music without loving your advertisement. Spotify's new advertiser Wrapped makes that distinction worth examining."
+   "hook": "Spotify has handed advertisers their very own Wrapped. Before you screenshot it for the client deck, ask one awkward question."
+  },
+  "ten-minute-food-zepto-cafe-swiggy-bolt-blinkit-bistro": {
+   "hook": "Every quick-commerce app promised hot food in ten minutes. Two years later, only one model is growing. Speed wasn't why."
+  },
+  "cadbury-not-just-a-cadbury-ad-ai-personalisation": {
+   "hook": "Years before voice cloning went mainstream, Cadbury made Shah Rukh Khan name thousands of local shops. It's still the brief."
+  },
+  "adobe-max-2026-sneaks-explained": {
+   "hook": "Adobe showed ten research previews at MAX. Not all will ship. Four would change a brand team's week. Which four?"
+  },
+  "campa-cola-comeback-price-war": {
+   "hook": "Reliance bought a 1970s cola for about ₹22 crore and priced it at ₹10. Then Coca-Cola and PepsiCo both blinked."
+  },
+  "zomato-to-eternal-house-of-brands": {
+   "hook": "Zomato the company became Eternal, but the app kept its name. The real story is about the man running Blinkit."
+  },
+  "quick-commerce-brand-war-blinkit-zepto-instamart": {
+   "hook": "When every app promises ten minutes, speed stops selling. So what are Blinkit, Zepto and Instamart really fighting with now?"
+  },
+  "amul-topical-ads-moment-marketing": {
+   "hook": "One Bombay hoarding in 1966, a girl dressed as a jockey, one pun. Four thousand ads later, it still works."
+  },
+  "cred-against-type-celebrity-ads": {
+   "hook": "CRED made the calmest man in cricket scream at traffic. It worked. Here's the risk most brands miss copying it."
+  },
+  "adobe-max-2026-what-it-means-for-indian-brands": {
+   "hook": "Most MAX coverage is written for big American agencies. Here's what it changes for a five-person D2C team in India."
+  },
+  "meta-ai-info-labels-ai-creative": {
+   "hook": "Meta can now change your ad creative after you upload it, and its new terms make the result your responsibility."
+  },
+  "whatsapp-business-pricing-click-to-whatsapp-ads": {
+   "hook": "Service replies on WhatsApp Business stopped being free in India. Chats that start from an ad still get 72 hours."
+  },
+  "ai-design-workflow-for-brands": {
+   "hook": "We use AI on almost every project and on almost no final pixels. Here's exactly where we draw that line."
+  },
+  "meta-andromeda-creative-diversity": {
+   "hook": "Meta rebuilt how it picks which ads people see. Ten near-identical ads now behave like one. Is that your account?"
+  },
+  "meta-ads-creative-system": {
+   "hook": "Most brands brief Meta ads one at a time, then can't tell why anything worked. One naming habit fixes that."
+  },
+  "packaging-label-rules-india-d2c": {
+   "hook": "A beautiful pack missing its unit sale price can get stuck at a warehouse. Your designer must plan this first."
+  },
+  "meta-ads-budget-guide-india": {
+   "hook": "“Start with ₹500 a day” is the most common Meta advice, and usually wrong. Your number comes from one formula."
+  },
+  "trademark-registration-india-founders": {
+   "hook": "You can design a beautiful brand on a name someone else already owns. Filing early costs far less than rebranding."
+  },
+  "ai-product-photography-d2c": {
+   "hook": "AI can put your product on a beach or a Diwali table in minutes. It still can't draw the product."
+  },
+  "brand-guidelines-what-to-include": {
+   "hook": "Most brand guidelines are sixty-page PDFs nobody opens after launch. Ten focused pages do more. Here's what goes in them."
+  },
+  "logo-design-cost-india": {
+   "hook": "Logo quotes in India run from a few thousand rupees to several lakhs. The drawing itself is rarely the difference."
+  },
+  "startup-branding-checklist": {
+   "hook": "A logo isn't a brand, but launch day still needs a checklist. Here's the one we run with every founder."
   }
  }
 }
