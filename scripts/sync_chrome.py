@@ -42,6 +42,26 @@ def main():
         if rel.startswith(SKIP) or '/amp/' in rel or rel.startswith('amp/'): continue
         if sync(f, foot): n += 1
     print('footer synced on', n, 'pages')
+    strip_ads()
+
+
+# v38: Google does not allow its ads on error pages, navigation-only pages, game-play screens or pages that are mostly
+# other people's videos. The AdSense script stays everywhere else (it is also how AdSense checks the site).
+NO_ADS = ['404.html', 'sitemap/index.html', 'play/index.html', 'videos/index.html', 'saved/index.html',
+          'unsubscribe/index.html', 'offline/index.html']
+AD_TAG = re.compile(r'[ \t]*<script async\s+src="https://pagead2\.googlesyndication\.com/pagead/js/adsbygoogle\.js\?client=ca-pub-\d+"\s+crossorigin="anonymous"></script>\n?')
+NOTE = '<!-- No AdSense on this page on purpose: Google does not allow ads on error, navigation-only, game-play or mostly-video screens. -->'
+
+def strip_ads():
+    n = 0
+    for rel in NO_ADS:
+        p = os.path.join(ROOT, rel)
+        if not os.path.exists(p): continue
+        s = open(p, encoding='utf-8').read(); out = AD_TAG.sub('', s)
+        if out != s:
+            if NOTE not in out: out = out.replace('</head>', NOTE + '\n</head>', 1)
+            open(p, 'w', encoding='utf-8').write(out); n += 1
+    if n: print('AdSense script removed from', n, 'non-content pages')
 
 
 if __name__ == '__main__':
