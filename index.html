@@ -129,11 +129,12 @@
     { "@type": "SiteNavigationElement", "name": "Blog", "url": "https://labsnmx.com/blog/" },
     { "@type": "SiteNavigationElement", "name": "News", "url": "https://labsnmx.com/news/" },
     { "@type": "SiteNavigationElement", "name": "Videos", "url": "https://labsnmx.com/videos/" },
+    { "@type": "SiteNavigationElement", "name": "Learn", "url": "https://labsnmx.com/learn/" },
     { "@type": "SiteNavigationElement", "name": "Services", "url": "https://labsnmx.com/services/" },
-    { "@type": "SiteNavigationElement", "name": "Clients", "url": "https://labsnmx.com/#clients" },
+    { "@type": "SiteNavigationElement", "name": "Clients", "url": "https://labsnmx.com/clients/" },
     { "@type": "SiteNavigationElement", "name": "FAQ", "url": "https://labsnmx.com/#faq" },
-    { "@type": "SiteNavigationElement", "name": "About", "url": "https://labsnmx.com/#about" },
-    { "@type": "SiteNavigationElement", "name": "Contact", "url": "https://labsnmx.com/#contact" }
+    { "@type": "SiteNavigationElement", "name": "About", "url": "https://labsnmx.com/about/" },
+    { "@type": "SiteNavigationElement", "name": "Contact", "url": "https://labsnmx.com/contact/" }
   ]
 }
 </script>
@@ -1648,7 +1649,7 @@ src="https://www.facebook.com/tr?id=730249939578083&ev=PageView&noscript=1"
 
 
 /* ---------- v36: "Trending in marketing" strip under the header ---------- */
-.trend{position:relative;z-index:3;display:flex;align-items:center;gap:14px;max-width:1280px;margin:0 auto 6px;padding:10px clamp(16px,4vw,40px);font-size:13.5px}
+.trend{position:relative;z-index:3;display:flex;align-items:center;gap:14px;max-width:1280px;margin:0 auto 42px;/* v39: same 42px above (header) and below (logo) */padding:10px clamp(16px,4vw,40px);font-size:13.5px}
 .trend-k{flex:none;display:inline-flex;align-items:center;gap:8px;font-weight:800;color:var(--ink);text-decoration:none;white-space:nowrap}
 .trend-dot{width:8px;height:8px;border-radius:50%;background:var(--orange);box-shadow:0 0 0 0 rgba(255,90,43,.5);animation:trendPulse 1.8s ease-out infinite}
 @keyframes trendPulse{0%{box-shadow:0 0 0 0 rgba(255,90,43,.5)}100%{box-shadow:0 0 0 10px rgba(255,90,43,0)}}
@@ -1698,6 +1699,7 @@ body{letter-spacing:-.01em}
 .bo-c--lead .bo-hook{font-size:16px}
 </style>
 <link rel="stylesheet" href="/assets/footer.css?v=37">
+<link rel="stylesheet" href="/assets/nav.css?v=39">
 </head>
 <body>
 
@@ -1706,15 +1708,7 @@ body{letter-spacing:-.01em}
 
   <nav class="site-nav" id="siteNav">
     <a href="#top" class="nav-logo"><img src="/assets/logo.png" alt="NMX Labs"></a>
-    <div class="nav-links">
-      <a href="/blog/">Blog</a>
-      <a href="/news/">News</a>
-      <a href="/videos/">Videos</a><a href="/learn/">Learn</a><a href="/play/">Play</a>
-      <a href="/services/">Services</a>
-      <a href="/clients/">Clients</a>
-      <a href="#about">About</a>
-      <a href="#contact">Contact</a>
-    </div>
+    <div class="nav-links"><!--NAV v39--><div class="nav-item has-sub"><a href="/blog/">Blog</a><div class="nav-sub"><div class="nav-sub-in"><div class="nav-col"><p class="nav-h">Topics</p><a href="/blog/category/ai-design/">AI design</a><a href="/blog/category/meta-ads/">Meta ads</a><a href="/blog/category/branding/">Branding</a><a href="/blog/category/brand-stories/">Brand stories</a><a href="/blog/category/growth/">Growth playbook</a><a href="/blog/category/design-news/">Design news</a><a href="/blog/category/adobe/">Adobe</a><a href="/blog/category/global/">Global</a><a href="/blog/" class="nav-all">All posts</a></div><div class="nav-col"><p class="nav-h">Latest</p><a href="/blog/spotifys-advertiser-wrapped-is-a-planning-tool-not-proof-of/" class="nav-post">Spotify&#x27;s advertiser Wrapped is a planning tool, not proof of impact</a><a href="/blog/instagram-for-tv-india-reels-living-room-brands/" class="nav-post">Instagram is moving Reels into Indian living rooms. But is your brand ready for the sofa?</a><a href="/blog/desi-batman-viral-sujal-jaiswar-ai-content/" class="nav-post">Desi Batman: How an Indian Creator Turned a Buffalo Ride into a 100-Million-View Moment</a><a href="/blog/author/neeraj/">Our writers<span>Who writes, and how we research</span></a></div></div></div></div><div class="nav-item has-sub"><a href="/news/">News</a><div class="nav-sub"><div class="nav-sub-in"><div class="nav-col"><a href="/news/">Marketing news today<span>Advertising, branding, AI and social, in short takes</span></a><a href="/blog/category/design-news/">Design news explained<span>The tool and platform updates that matter</span></a><a href="/videos/">Videos<span>Clips worth your time, with our breakdown</span></a></div></div></div></div><div class="nav-item has-sub"><a href="/learn/">Learn</a><div class="nav-sub"><div class="nav-sub-in"><div class="nav-col"><a href="/learn/creator-school/">YouTube for beginners<span>Shoot, edit and grow on a phone</span></a><a href="/learn/meta-ads-small-budgets/">Meta ads on small budgets<span>Facebook and Instagram ads that pay back</span></a><a href="/learn/brand-identity-weekend/">Brand identity in a weekend<span>Positioning, logo, colour and type</span></a><a href="/learn/found-in-ai-answers/">Get cited in AI answers<span>How ChatGPT and Google AI pick sources</span></a><a href="/play/">Play<span>Quizzes and mind games for creators</span></a><a href="/learn/" class="nav-all">All free courses</a></div></div></div></div><div class="nav-item has-sub"><a href="/services/">Services</a><div class="nav-sub"><div class="nav-sub-in"><div class="nav-col"><a href="/services/#branding">Branding &amp; identity<span>Name, logo, colour, type and guidelines</span></a><a href="/services/#social">Social media creative<span>Monthly posts, Reels and carousels</span></a><a href="/services/#campaign">Campaign creative<span>Launch and festive campaigns</span></a><a href="/services/#metaads">Meta ads management<span>Facebook and Instagram ads, run weekly</span></a><a href="/services/#bundle">Creative + Meta ads bundle<span>One team for the ads and the creative</span></a><a href="/services/#branddesign">Brand &amp; marketing design<span>Decks, packaging and print</span></a><a href="/services/#webdev">Website design &amp; build<span>Fast, search-ready sites</span></a><a href="/services/" class="nav-all">All services and prices</a></div></div></div></div><a href="/clients/">Clients</a><div class="nav-item has-sub"><a href="/about/">About</a><div class="nav-sub"><div class="nav-sub-in"><div class="nav-col"><a href="/about/">About NMX Labs<span>Who we are and how we work</span></a><a href="/editorial-standards/">Editorial standards<span>How we research, credit and correct</span></a><a href="/#faq">FAQ<span>Pricing, timelines and process</span></a></div></div></div></div><a href="/contact/">Contact</a><!--/NAV--></div>
     <a class="btn btn-primary nav-cta magnetic" data-pixel-event="contact" data-pixel-source="nav_book_1_1" href="https://wa.me/918810438717?text=Hi%20NMX%20Labs%2C%20I%27d%20like%20to%20book%20a%201%3A1%20session%20to%20discuss%20my%20project." target="_blank" rel="noopener">Book a 1:1 Session</a>
     <a class="nav-book" data-pixel-event="contact" data-pixel-source="nav_book_icon" aria-label="Book a 1:1 session" href="https://wa.me/918810438717?text=Hi%20NMX%20Labs%2C%20I%27d%20like%20to%20book%20a%201%3A1%20session%20to%20discuss%20my%20project." target="_blank" rel="noopener">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"></rect><path d="M16 2v4M8 2v4M3 10h18"></path><path d="m9.5 15 1.8 1.8L15 13.2"></path></svg>
@@ -1732,7 +1726,7 @@ body{letter-spacing:-.01em}
       <a href="/services/">Services</a>
       <a href="/clients/">Clients</a>
       <a href="#faq">FAQ</a>
-      <a href="#about">About</a>
+      <a href="/about/">About</a>
       <a href="#contact">Contact</a>
     </div>
     <a class="btn btn-primary" data-pixel-event="contact" data-pixel-source="mobile_menu_book_1_1" href="https://wa.me/918810438717?text=Hi%20NMX%20Labs%2C%20I%27d%20like%20to%20book%20a%201%3A1%20session%20to%20discuss%20my%20project." target="_blank" rel="noopener">Book a 1:1 Session</a>
@@ -1888,32 +1882,7 @@ body{letter-spacing:-.01em}
     </section>
     <!--/HOME-SERVICES-->
 
-    <section class="about-section" id="about" aria-labelledby="about-heading">
-      <div class="about-inner">
-        <span class="about-eyebrow">About us</span>
-        <h2 id="about-heading" class="about-title">A studio built for teams that <em>measure everything</em>.</h2>
-        <p class="about-lead">
-          NMX Labs is a global creative &amp; performance marketing studio based in Gurugram, India,
-          serving founders and brand teams worldwide. We sit at the intersection of brand and
-          performance — designing identities, campaign creative and Meta Ads systems that don't just
-          look good in a case study, they move the numbers on the dashboard.
-        </p>
-        <div class="about-grid">
-          <div class="about-cell">
-            <span class="about-cell-label">What we do</span>
-            <p>Brand identity, social &amp; campaign creative, and end-to-end Meta Ads management — as standalone projects or as an integrated creative + media system.</p>
-          </div>
-          <div class="about-cell">
-            <span class="about-cell-label">How we work</span>
-            <p>Small, senior team. No account layer, no juniors doing the actual work. Fast Slack/WhatsApp turnarounds and pricing that's fixed upfront so scope is a conversation, not a surprise.</p>
-          </div>
-          <div class="about-cell">
-            <span class="about-cell-label">Who we work with</span>
-            <p>D2C brands, EV &amp; energy, SaaS, hospitality and creator-led businesses — from pre-launch to post-Series A — who care about brand clarity and performance in equal measure.</p>
-          </div>
-        </div>
-      </div>
-    </section>
+    <!-- v39: the About section moved to its own page, /about/ -->
 
     <section class="faq-section" id="faq" aria-labelledby="faq-heading">
       <div class="faq-inner">
