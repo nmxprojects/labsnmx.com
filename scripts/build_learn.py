@@ -47,7 +47,7 @@ def add_school_links(s, current=None):
         a = m.end(); b = s.find(end_tag, a)
         if b < 0: return s
         block = s[a:b]
-        if 'href="/learn/"' in block: return s
+        if 'href="/learn/"' in block or 'NAV v39' in block: return s   # v39: the header menu is stamped by sync_chrome.py
         v = re.search(r'<a href="/videos/"[^>]*>Videos</a>', block)
         if v: block = block[:v.end()] + links() + block[v.end():]
         else: block = block + links()
