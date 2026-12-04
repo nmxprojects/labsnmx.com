@@ -1,6 +1,6 @@
 {
  "_how": "Readers per post over the last 30 days, refreshed by the daily build. Counts only: no personal data.",
- "updated": "2026-12-03",
+ "updated": "2026-12-04",
  "window_days": 30,
  "items": [
   {
@@ -15,8 +15,8 @@
   },
   {
    "slug": "cadbury-not-just-a-cadbury-ad-ai-personalisation",
-   "readers": 13,
-   "views": 16
+   "readers": 14,
+   "views": 17
   },
   {
    "slug": "instagram-for-tv-india-reels-living-room-brands",
@@ -25,8 +25,8 @@
   },
   {
    "slug": "latest-adobe-ai-updates-november-2026",
-   "readers": 10,
-   "views": 22
+   "readers": 11,
+   "views": 23
   },
   {
    "slug": "ten-minute-food-zepto-cafe-swiggy-bolt-blinkit-bistro",
@@ -66,7 +66,7 @@
   {
    "slug": "spotifys-advertiser-wrapped-is-a-planning-tool-not-proof-of",
    "readers": 3,
-   "views": 10
+   "views": 14
   },
   {
    "slug": "campa-cola-comeback-price-war",
