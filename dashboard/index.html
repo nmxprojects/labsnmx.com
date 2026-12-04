@@ -17,7 +17,7 @@
 <link rel="canonical" href="https://labsnmx.com/dashboard/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/site.css">
 <script>(function(){try{var t=localStorage.getItem('nmx-theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();window.NMX_NO_ENGAGE=true;</script>
 <script defer src="/assets/nmx.js"></script>
@@ -508,16 +508,278 @@
   #postCard .ad-post-head{margin-bottom:12px}
   .bx>.ad-card .ad-bars{max-width:100%}
 </style>
+<style>
+  /* =====================================================================
+     v19 (4 Dec 2026): glass. A floating pill bar with the rooms of the dashboard (a bar at the bottom on phones), soft
+     colour behind frosted cards, big light numbers, one warm gradient card. Same site colours, light and dark.
+     Every card keeps its ID, so the script finds everything where it was.
+     ===================================================================== */
+  :root{--dx-g1:#ffd9c7;--dx-g2:#fff0c2;--dx-g3:#f1e6da;--glass:rgba(255,255,255,.66);--glass-hi:rgba(255,255,255,.86);--glass-line:rgba(255,255,255,.9);
+    --dx-sh:0 1px 0 rgba(255,255,255,.8) inset,0 20px 44px -30px rgba(60,40,20,.38),0 2px 6px -2px rgba(60,40,20,.08);--dx-toph:60px;--rc:26px;--gap:14px;--dx-padx:clamp(14px,3.4vw,40px)}
+  :root[data-theme="dark"]{--dx-g1:#3a1a0e;--dx-g2:#2e2410;--dx-g3:#1d1a16;--glass:rgba(32,31,28,.66);--glass-hi:rgba(40,39,36,.9);--glass-line:rgba(255,255,255,.07);
+    --dx-sh:0 1px 0 rgba(255,255,255,.05) inset,0 24px 50px -30px rgba(0,0,0,.7)}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--dx-g1:#3a1a0e;--dx-g2:#2e2410;--dx-g3:#1d1a16;--glass:rgba(32,31,28,.66);--glass-hi:rgba(40,39,36,.9);--glass-line:rgba(255,255,255,.07);
+    --dx-sh:0 1px 0 rgba(255,255,255,.05) inset,0 24px 50px -30px rgba(0,0,0,.7)}}
+  html{background:var(--dbg)}
+  body.dx{background:transparent;-webkit-tap-highlight-color:transparent}
+  body.dx::before{content:'';position:fixed;inset:-12%;z-index:-1;pointer-events:none;
+    background:radial-gradient(38% 34% at 8% 6%,var(--dx-g1),transparent 72%),radial-gradient(34% 30% at 92% 10%,var(--dx-g2),transparent 72%),
+      radial-gradient(46% 40% at 78% 96%,var(--dx-g3),transparent 72%),radial-gradient(30% 28% at 18% 88%,var(--dx-g2),transparent 70%)}
+  body.dx main.wrap.ad{max-width:1360px;padding:10px var(--dx-padx) calc(48px + env(safe-area-inset-bottom,0px));
+    padding-left:max(var(--dx-padx),env(safe-area-inset-left,0px));padding-right:max(var(--dx-padx),env(safe-area-inset-right,0px))}
+  .dx .ad-card,.dx .ad-kpi,.dx .ad-filters,.dx .dx-top,.dx .dx-nav{background:var(--glass);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);
+    box-shadow:var(--dx-sh),inset 0 0 0 1px var(--glass-line)}
+  .dx .ad-card{border-radius:var(--rc)}
+  @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.dx .ad-card,.dx .ad-kpi,.dx .ad-filters,.dx .dx-top,.dx .dx-nav{background:var(--surface)}}
 
+  /* the bar */
+  .dx-top{position:sticky;top:calc(10px + env(safe-area-inset-top,0px));z-index:60;display:flex;align-items:center;gap:12px;min-height:var(--dx-toph);padding:8px 8px 8px 20px;border-radius:999px;margin-top:max(4px,env(safe-area-inset-top,0px))}
+  .dx-logo{display:flex;align-items:center;flex:0 0 auto}
+  .dx-logo img{height:18px;width:auto}
+  :root[data-theme="dark"] .dx-logo img{filter:invert(1) hue-rotate(180deg)}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .dx-logo img{filter:invert(1) hue-rotate(180deg)}}
+  .dx-nav{display:flex;gap:2px;margin:0 auto;padding:4px;border-radius:999px;background:rgba(17,17,16,.05)!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  :root[data-theme="dark"] .dx-nav{background:rgba(255,255,255,.06)!important}
+  .dx-nav button{appearance:none;border:0;background:none;color:var(--ink);display:inline-flex;align-items:center;gap:7px;padding:10px 15px;border-radius:999px;font:600 13.5px/1 var(--font-body);cursor:pointer;white-space:nowrap;transition:background .2s,color .2s}
+  .dx-nav button:hover{background:rgba(17,17,16,.06)}
+  .dx-nav button[aria-current="page"]{background:var(--ink);color:var(--bg)}
+  .dx-nav svg,.dx-icon svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+  .dx-icon circle{fill:currentColor;stroke:none}
+  .dx-acts{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+  .dx .dx-acts .ad-btn,.dx .dx-acts .ad-live,.dx .dx-acts .theme-toggle{height:42px;border:0;background:var(--glass-hi);box-shadow:inset 0 0 0 1px var(--line)}
+  .dx .dx-icon{width:42px;padding:0;justify-content:center}
+  .dx .dx-acts .theme-toggle{width:42px;border-radius:50%;display:inline-grid;place-items:center;color:var(--ink)}
+  .dx .dx-acts .theme-toggle svg{width:18px;height:18px}
+  .dx .ad-live{padding:0 14px}
+  .dx .ad-live.pulse i{animation:dxPop .6s ease}
+  @keyframes dxPop{0%{transform:scale(1)}40%{transform:scale(1.9);background:var(--orange)}100%{transform:scale(1)}}
+  .dx .ad-more:not(.is-wide) .ad-more-in{background:var(--glass-hi);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px)}
+  .dx .ad-more.is-wide .ad-more-in{display:none}.dx .ad-more.is-wide>summary{display:inline-flex!important}
+  .dx .ad-more[open] .ad-more-in{position:absolute;right:0;top:calc(100% + 10px);z-index:70;display:flex!important;flex-direction:column;align-items:stretch;gap:2px;min-width:230px;padding:8px;border-radius:22px;
+    background:var(--glass-hi);box-shadow:0 24px 60px -20px rgba(17,17,16,.35),0 0 0 1px var(--line)}
+  .dx .ad-more[open] .ad-more-in .ad-btn{border:0;box-shadow:none;background:none;justify-content:flex-start;border-radius:14px;padding:13px 14px;font-size:14px;height:auto}
+  .dx .ad-more[open] .ad-more-in .ad-btn:hover{background:var(--cream)}
+  .dx .ad-more[open] .ad-more-in [hidden]{display:none!important}
+
+  /* heading */
+  .dx-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:26px 6px 14px}
+  .dx-eyebrow{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .dx-head h1{font-family:var(--font-display);font-weight:400;font-size:clamp(34px,4.6vw,58px);line-height:1;letter-spacing:-.03em;margin:6px 0 0}
+  .dx-head #updated{color:var(--muted);font-size:13px;margin-top:8px;font-variant-numeric:tabular-nums}
+  .dx-setup{margin:0 0 var(--gap)}
+
+  /* period and filters */
+  .dx .ad-filters{position:sticky;top:calc(var(--dx-toph) + 20px + env(safe-area-inset-top,0px));z-index:40;border:0;border-radius:24px;padding:7px;margin:0;gap:8px}
+  .dx .ad-filters[hidden]{display:none}
+  .dx .ad-seg{background:rgba(17,17,16,.05)}
+  :root[data-theme="dark"] .dx .ad-seg{background:rgba(255,255,255,.06)}
+  .dx .ad-seg button{padding:10px 14px;font-size:13px}
+  .dx .ad-filters select,.dx .ad-fbtn{border:0;box-shadow:inset 0 0 0 1px var(--line);background-color:var(--glass-hi)}
+
+  .dx .ad-fbtn{display:inline-flex;margin-left:auto;height:40px}
+  .dx .ad-fsel{display:none;flex:1 1 100%;flex-wrap:wrap;gap:8px;padding:2px 2px 4px}
+  .dx .ad-fsel.open{display:flex}
+  .dx .ad-fsel select{max-width:200px}
+  @media (min-width:1000px){.dx-chips{flex-wrap:wrap;overflow:visible}}
+
+  /* rooms */
+  .dx-pane[hidden]{display:none}
+  .dx-pane{animation:dxIn .32s ease both}
+  @keyframes dxIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){.dx-pane{animation:none}}
+  .dx-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--gap);margin-top:var(--gap);grid-auto-flow:row dense;align-items:start}
+  .dx-grid>*{grid-column:1/-1;min-width:0}
+  .dx-grid>.c-4{grid-column:span 4}.dx-grid>.c-5{grid-column:span 5}.dx-grid>.c-6{grid-column:span 6}.dx-grid>.c-7{grid-column:span 7}.dx-grid>.c-8{grid-column:span 8}
+  .dx-grid>.dx-trend,.dx-grid>.dx-feed{align-self:stretch}
+  .dx-h{padding:18px 6px 0}
+  .dx-h h2{font-family:var(--font-display);font-weight:400;font-size:clamp(24px,2.6vw,32px);letter-spacing:-.02em;line-height:1.05}
+  .dx-h p{color:var(--muted);font-size:13px;margin-top:6px;max-width:70ch}
+  .dx-h p:empty{display:none}
+  .dx-cardhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+  .dx-cardhead .ad-sub{margin-bottom:12px}
+  .dx-livedot{width:10px;height:10px;border-radius:50%;background:var(--good);box-shadow:0 0 0 0 rgba(93,138,63,.5);animation:dxBeat 2s infinite;flex:0 0 auto;margin-top:6px}
+  @keyframes dxBeat{0%{box-shadow:0 0 0 0 rgba(93,138,63,.45)}70%{box-shadow:0 0 0 10px rgba(93,138,63,0)}100%{box-shadow:0 0 0 0 rgba(93,138,63,0)}}
+  .dx-feed .ad-feed{max-height:470px}
+
+  /* numbers: one warm card, the rest frosted */
+  body.dx .ad-kpis{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(5,minmax(0,1fr));gap:var(--gap);margin:0;border:0;background:none;overflow:visible}
+  body.dx .ad-kpis .ad-kpi{grid-column:auto;grid-row:auto;min-height:168px;padding:18px 18px 14px;border-radius:24px;display:flex;flex-direction:column;justify-content:flex-start;position:relative;overflow:hidden;
+    cursor:pointer;transition:transform .18s ease,box-shadow .18s ease;color:var(--ink)}
+  body.dx .ad-kpis .ad-kpi:hover{transform:translateY(-2px)}
+  body.dx .ad-kpis .ad-kpi:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+  body.dx .ad-kpis .ad-kpi span{order:0;margin:0;font-size:12.5px;font-weight:600;color:var(--muted);line-height:1.3}
+  body.dx .ad-kpis .ad-kpi b{order:1;margin-top:auto;padding-top:14px;font-weight:300;font-size:clamp(30px,2.7vw,44px);letter-spacing:-.045em;line-height:1}
+  body.dx .ad-kpis .ad-kpi small{order:2;margin-top:6px;font-size:11.8px;line-height:1.35;color:var(--muted)}
+  body.dx .ad-kpis .ad-kpi em{display:inline-block;margin:0 0 0 6px;padding:2px 7px;border-radius:999px;font-size:11px;background:rgba(93,138,63,.12)}
+  body.dx .ad-kpis .ad-kpi em.down{background:rgba(217,72,15,.1)}
+  .dx-sp{order:3;display:block;height:30px;margin:8px -18px -14px}
+  .dx-sp:empty{display:none}
+  .dx-spark{width:100%;height:30px;display:block}
+  body.dx .ad-kpis .ad-kpi:first-child{background:linear-gradient(140deg,#ff5a2b 0%,#ff7b35 48%,#ffc530 125%);color:#fff;box-shadow:0 26px 50px -26px rgba(255,90,43,.75),inset 0 1px 0 rgba(255,255,255,.35)}
+  body.dx .ad-kpis .ad-kpi:first-child::before,body.dx .ad-kpis .ad-kpi:first-child::after{content:'';position:absolute;border-radius:50%;pointer-events:none;border:1px solid rgba(255,255,255,.28)}
+  body.dx .ad-kpis .ad-kpi:first-child::before{width:220px;height:220px;right:-70px;top:-90px;background:rgba(255,255,255,.08)}
+  body.dx .ad-kpis .ad-kpi:first-child::after{width:140px;height:140px;right:30px;top:-40px}
+  body.dx .ad-kpis .ad-kpi:first-child span,body.dx .ad-kpis .ad-kpi:first-child small{color:rgba(255,255,255,.88)}
+  body.dx .ad-kpis .ad-kpi:first-child b{font-size:clamp(46px,4.6vw,72px)}
+  body.dx .ad-kpis .ad-kpi:first-child em{background:rgba(255,255,255,.22);color:#fff}
+  body.dx .ad-kpis .ad-kpi:first-child .dx-spark path{stroke:#fff;fill:#fff}
+  body.dx .ad-kpis .ad-kpi:first-child .dx-spark path:last-child{fill:none}
+
+  /* glance: what needs you today */
+  .dx-glance-row{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px}
+  .dx-glance-row::-webkit-scrollbar{display:none}
+  .dx-glance-row[hidden]{display:none}
+  .dx-glance{appearance:none;border:0;cursor:pointer;flex:0 0 auto;display:inline-flex;align-items:center;gap:10px;padding:11px 14px 11px 16px;border-radius:999px;font:600 13px/1.2 var(--font-body);color:var(--ink);
+    background:var(--glass);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:inset 0 0 0 1px var(--glass-line),0 8px 20px -14px rgba(17,17,16,.3)}
+  .dx-glance.hot{background:var(--ink);color:var(--bg)}
+  .dx-glance.hot::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--orange)}
+  .dx-glance i{font-style:normal;opacity:.55;font-size:16px}
+
+  /* the trend chart and its controls */
+  .dx-sum{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:-4px 0 12px}
+  .dx-sum b{font-weight:300;font-size:clamp(34px,3.4vw,48px);letter-spacing:-.045em;line-height:1}
+  .dx-sum span{font-size:13px;color:var(--muted);font-weight:600}
+  .dx-sum em{font-style:normal;font-weight:700;font-size:12.5px;padding:3px 9px;border-radius:999px;background:rgba(93,138,63,.13);color:var(--good)}
+  .dx-sum em.down{background:rgba(217,72,15,.1);color:var(--bad)}
+  .dx-sum small{font-size:12px;color:var(--muted)}
+  .dx-ctl{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+  .dx-chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px;margin:-2px}
+  .dx-chips::-webkit-scrollbar{display:none}
+  .dx-chips button{appearance:none;cursor:pointer;flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;border:0;border-radius:16px;padding:9px 12px;font:600 12.5px/1 var(--font-body);color:var(--ink);
+    background:rgba(17,17,16,.045);transition:background .15s}
+  :root[data-theme="dark"] .dx-chips button{background:rgba(255,255,255,.06)}
+  .dx-chips button i{width:8px;height:8px;border-radius:50%;flex:0 0 auto}
+  .dx-chips button b{font-weight:700;font-variant-numeric:tabular-nums}
+  .dx-chips button em{font-style:normal;font-size:11px;font-weight:700;color:var(--good)}
+  .dx-chips button em.down{color:var(--bad)}
+  .dx-chips button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+  .dx-chips button[aria-pressed="true"] em{color:inherit;opacity:.75}
+  .dx-ctlrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .dx-seg{display:inline-flex;padding:3px;gap:2px;border-radius:999px;background:rgba(17,17,16,.05)}
+  :root[data-theme="dark"] .dx-seg{background:rgba(255,255,255,.06)}
+  .dx-seg button{appearance:none;border:0;background:none;color:var(--ink);border-radius:999px;padding:8px 12px;font:600 12px/1 var(--font-body);cursor:pointer}
+  .dx-seg button[aria-pressed="true"]{background:var(--surface);box-shadow:0 1px 3px rgba(17,17,16,.15)}
+  .dx-toggle{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;cursor:pointer;user-select:none;margin-left:auto}
+  .dx-toggle input{position:absolute;opacity:0;pointer-events:none}
+  .dx-toggle span{width:34px;height:20px;border-radius:999px;background:rgba(17,17,16,.15);position:relative;transition:background .2s;flex:0 0 auto}
+  .dx-toggle span::after{content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
+  .dx-toggle input:checked+span{background:var(--orange)}
+  .dx-toggle input:checked+span::after{transform:translateX(14px)}
+  .dx-toggle input:focus-visible+span{outline:2px solid var(--orange);outline-offset:2px}
+  .dx-chart svg{width:100%;height:auto;display:block;overflow:visible}
+  .dx-chart .hit{fill:transparent;cursor:crosshair}
+  .dx-chart .grow{transform-origin:bottom;transform-box:fill-box;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+  .dx-chart .grow-down{transform-origin:top;transform-box:fill-box;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+  .dx-chart .draw{transition:stroke-dashoffset 1s ease}
+  .dx-chart .fade{transition:opacity .8s ease}
+  .dx-tscroll{max-height:340px}
+  .dx-ttable td em{font-style:normal;font-weight:700;font-size:12px}
+  .dx-ttable td em.up{color:var(--good)}.dx-ttable td em.down{color:var(--bad)}
+
+  /* proposals at a glance */
+  .dx-mini{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
+  .dx-mini div{background:rgba(17,17,16,.04);border-radius:18px;padding:12px}
+  :root[data-theme="dark"] .dx-mini div{background:rgba(255,255,255,.05)}
+  .dx-mini div.hot{background:var(--ink);color:var(--bg)}
+  .dx-mini b{display:block;font-weight:300;font-size:30px;letter-spacing:-.04em;line-height:1}
+  .dx-mini span{display:block;font-size:11.5px;font-weight:600;margin-top:6px;opacity:.7}
+  .dx-list{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px}
+  .dx-list a{display:flex;justify-content:space-between;gap:10px;padding:11px 14px;border-radius:16px;background:rgba(17,17,16,.04);color:var(--ink);text-decoration:none;font-size:13.5px}
+  .dx-list a span{color:var(--muted);font-size:12.5px;text-align:right}
+  .dx-list a:hover{background:rgba(17,17,16,.08)}
+
+  /* ---------- iPad landscape and small laptops */
+  @media (max-width:1180px){
+    .dx-nav button{padding:10px 12px}
+    .dx-prop-btn{display:none!important}
+    body.dx .ad-kpis{grid-template-columns:repeat(6,minmax(0,1fr))}
+    body.dx .ad-kpis .ad-kpi{grid-column:span 2}
+    body.dx .ad-kpis .ad-kpi:first-child{grid-column:span 2;grid-row:span 2}
+  }
+  /* ---------- iPad portrait, phones on their side */
+  @media (max-width:999px){
+    .dx-nav button span{display:none}
+    .dx-nav button[aria-current="page"] span{display:inline}
+    .dx-nav button{padding:10px 12px}
+    .dx-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
+    .dx-grid>.c-4{grid-column:span 3}
+    .dx-grid>.c-5,.dx-grid>.c-7,.dx-grid>.c-8{grid-column:span 6}
+    .dx-grid>.c-6{grid-column:span 3}
+    .dx-feed .ad-feed{max-height:300px}
+    .dx-grid>.dx-feed{grid-column:1/-1}
+    body.dx .ad-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+    body.dx .ad-kpis .ad-kpi,body.dx .ad-kpis .ad-kpi:first-child{grid-column:span 1;grid-row:auto}
+    body.dx .ad-kpis .ad-kpi:first-child b{font-size:clamp(40px,6vw,56px)}
+    /* three in a row for "what they read": the third gets the full row */
+    .dx-pane[data-pane="audience"] .dx-grid>.c-4:nth-of-type(3n){grid-column:span 6}
+  }
+  @media (max-width:999px) and (min-width:761px){
+    .dx-pane[data-pane="subscribers"] .dx-grid>.c-4:nth-child(n){grid-column:span 2}
+    .dx-pane[data-pane="audience"] .dx-grid>.c-4{grid-column:span 2}
+  }
+  /* phones held sideways: short screens, so nothing but the bar stays pinned */
+  @media (orientation:landscape) and (max-height:520px){
+    :root{--dx-toph:52px}
+    .dx-top{padding:5px 5px 5px 16px}
+    .dx .dx-acts .ad-btn,.dx .dx-acts .ad-live,.dx .dx-acts .theme-toggle{height:38px}
+    .dx .dx-icon,.dx .dx-acts .theme-toggle{width:38px}
+    .dx .ad-filters{position:static}
+    .dx-head{padding:10px 6px 4px}
+    .dx-head h1{font-size:24px;margin:0}
+    .dx-head #updated{margin-top:4px}
+    .dx-glance{padding:8px 12px;font-size:12.5px}
+    body.dx .ad-kpis .ad-kpi:first-child b{font-size:44px}
+    .dx-eyebrow{display:none}
+    body.dx .ad-kpis .ad-kpi{min-height:128px}
+    .dx-feed .ad-feed{max-height:260px}
+  }
+
+  /* ---------- phones */
+  @media (max-width:760px){
+    :root{--rc:22px;--gap:10px;--dx-toph:54px}
+    body.dx main.wrap.ad{padding-bottom:calc(108px + env(safe-area-inset-bottom,0px))}
+    .dx-top{padding:6px 6px 6px 16px;gap:6px;background:var(--glass-hi)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}  /* a blurred bar would trap the fixed tab bar inside it */
+    .dx-logo img{height:16px}
+    .dx .dx-acts .ad-btn,.dx .dx-acts .ad-live,.dx .dx-acts .theme-toggle{height:40px}
+    .dx .dx-icon,.dx .dx-acts .theme-toggle{width:40px}
+    .dx .ad-live{padding:0 12px}
+    .dx .ad-live span{font-size:12.5px}
+    .dx-nav{position:fixed;z-index:80;left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));margin:0;
+      justify-content:space-between;padding:6px;border-radius:26px;background:var(--glass-hi)!important;-webkit-backdrop-filter:blur(24px) saturate(1.6)!important;backdrop-filter:blur(24px) saturate(1.6)!important;
+      box-shadow:0 18px 40px -16px rgba(17,17,16,.35),inset 0 0 0 1px var(--glass-line)!important}
+    .dx-nav button{flex:1 1 0;flex-direction:column;gap:4px;padding:8px 2px 7px;border-radius:20px;font-size:10.5px;min-width:0}
+    .dx-nav button span,.dx-nav button[aria-current="page"] span{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+    .dx-nav svg{width:21px;height:21px}
+    .dx-head{padding:18px 4px 10px}
+    .dx-head h1{font-size:clamp(30px,8.6vw,40px)}
+    .dx .ad-filters{top:calc(var(--dx-toph) + 16px + env(safe-area-inset-top,0px));border-radius:22px;padding:6px}
+    .dx .ad-filters>.ad-seg{flex:1 1 0;min-width:0}
+    .dx .ad-fsel.open{display:grid;grid-template-columns:1fr 1fr}
+    .dx .ad-fsel select{max-width:none}
+    .dx .ad-fbtn{margin-left:0}
+    .dx-grid,.dx-grid>.c-4,.dx-grid>.c-5,.dx-grid>.c-6,.dx-grid>.c-7,.dx-grid>.c-8{grid-template-columns:minmax(0,1fr)}
+    .dx-grid>*,.dx-grid>.c-4,.dx-grid>.c-5,.dx-grid>.c-6,.dx-grid>.c-7,.dx-grid>.c-8,.dx-pane[data-pane="audience"] .dx-grid>.c-4:nth-of-type(3n){grid-column:1/-1}
+    body.dx .ad-kpis{grid-template-columns:1fr 1fr}
+    body.dx .ad-kpis .ad-kpi{min-height:132px;padding:14px 14px 12px}
+    body.dx .ad-kpis .ad-kpi:first-child{grid-column:span 2;min-height:140px}
+    body.dx .ad-kpis .ad-kpi:last-child{grid-column:span 2}
+    body.dx .ad-kpis .ad-kpi b{font-size:30px}
+    body.dx .ad-kpis .ad-kpi:first-child b{font-size:54px}
+    .dx-sp{margin:8px -14px -12px}
+    .dx-mini{grid-template-columns:1fr 1fr}
+    .dx-toggle{margin-left:0}
+    .dx-sum b{font-size:36px}
+    .dx-glance-row{margin:0 calc(-1*var(--dx-padx));padding:2px var(--dx-padx)}
+  }
+  @media (max-width:380px){.dx .ad-live span{display:none}.dx .ad-live{width:40px;padding:0;justify-content:center}}
+  /* the app installed on a phone */
+  @media (display-mode:standalone){.dx-top{margin-top:env(safe-area-inset-top,0px)}}
+  :root[data-theme="dark"] .dx-seg button[aria-pressed="true"]{background:rgba(255,255,255,.16)}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .dx-seg button[aria-pressed="true"]{background:rgba(255,255,255,.16)}}
+
+</style>
 </head>
-<body class="ad-page">
-<nav class="site-nav" aria-label="Main">
-  <a href="/" class="nav-logo"><img src="/assets/logo.png" alt="NMX Labs" width="102" height="19"></a>
-  <div class="nav-links"><a href="/blog/">Blog</a><a href="/tools/backend-check/">Setup check</a><a href="/tools/push-keys/">Notification keys</a><a href="/learn/">Learn</a><a href="/play/">Play</a></div>
-  <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark theme" aria-pressed="false"><svg class="i-sun nx-f" viewBox="0 0 24 24" aria-hidden="true" data-i="sun"><path fill="currentColor" stroke="none" d="M7.6 12a4.4 4.4 0 1 0 8.8 0a4.4 4.4 0 1 0 -8.8 0z"/><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.3" d="M12 2.4v2.2M12 19.4v2.2M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M2.4 12h2.2M19.4 12h2.2M5.2 18.8l1.6-1.6M17.2 6.8l1.6-1.6"/></svg><svg class="i-moon nx-f" viewBox="0 0 24 24" aria-hidden="true" data-i="moon"><path fill="currentColor" stroke="none" d="M20.6 14.6A8.6 8.6 0 0 1 9.4 3.4a8.6 8.6 0 1 0 11.2 11.2z"/></svg></button>
-  <button class="nav-burger" id="navBurger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu"><span></span><span></span><span></span></button>
-</nav>
-<div class="mobile-menu nx-mm18" id="mobileMenu"><a href="/">Home</a><a href="/blog/">Blog</a><a href="/news/">News</a><a href="/tools/backend-check/">Setup check</a><a href="/tools/push-keys/">Notification keys</a><a href="/learn/">Learn</a><a href="/play/">Play</a></div>
+<body class="ad-page dx">
 <main class="wrap ad">
 
 <section id="login" class="ad-login" hidden>
@@ -544,26 +806,22 @@
 </section>
 
 <section id="dash" hidden>
-  <div class="ad-top">
-    <div><h1>Dashboard</h1><p id="updated">Loading…</p></div>
-    <div class="ad-acts">
-      <button class="ad-live" id="live" type="button" aria-pressed="true" title="Checks every 30 seconds while this tab is open. Tap to pause."><i></i><span id="liveTxt">Live</span></button>
-      <a class="ad-btn" href="/dashboard/proposals/" title="Proposals sent, follow-ups and the Proposal Creator">Proposals</a>
-      <button class="ad-btn" id="refresh" type="button">Refresh</button>
-      <details class="ad-more" id="more"><summary class="ad-btn" aria-label="More actions">More</summary>
+  <header class="dx-top" id="dxTop">
+    <a class="dx-logo" href="/" title="Back to the site"><img src="/assets/logo.png" alt="NMX Labs" width="102" height="19"></a>
+    <nav class="dx-nav" aria-label="Dashboard sections"><button type="button" data-go="overview" aria-current="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h6V4H4zm10 7h6v-9h-6zM4 20h6v-4H4zm10-11h6V4h-6z"/></svg><span>Overview</span></button><button type="button" data-go="audience" aria-current="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-7 9c0-3.3 3.1-6 7-6s7 2.7 7 6M17 3.5a4 4 0 0 1 0 7.5M22 20c0-2.6-1.8-4.8-4.5-5.6"/></svg><span>Readers</span></button><button type="button" data-go="subscribers" aria-current="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10.3 20a1.9 1.9 0 0 0 3.4 0"/></svg><span>Subscribers</span></button><button type="button" data-go="publish" aria-current="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg><span>Publish</span></button><button type="button" data-go="leads" aria-current="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v12H7l-3 3zM8 9h8M8 12h5"/></svg><span>Leads</span></button><button type="button" data-go="settings" aria-current="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.8 1.2V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 7 19.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0-1.2-2.8H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.7 7l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 2.8-1.2V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.8 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.8H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Settings</span></button></nav>
+    <div class="dx-acts"><button class="ad-live" id="live" type="button" aria-pressed="true" title="Updates every 15 seconds while this tab is open. Tap to pause."><i></i><span id="liveTxt">Live</span></button><a class="ad-btn dx-prop-btn" href="/dashboard/proposals/">Proposals</a><button class="ad-btn dx-icon" id="refresh" type="button" aria-label="Refresh" title="Refresh everything"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.6-6.4M21 3v6h-6"/></svg></button><button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark theme" aria-pressed="false"><svg class="i-sun nx-f" viewBox="0 0 24 24" aria-hidden="true" data-i="sun"><path fill="currentColor" stroke="none" d="M7.6 12a4.4 4.4 0 1 0 8.8 0a4.4 4.4 0 1 0 -8.8 0z"/><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.3" d="M12 2.4v2.2M12 19.4v2.2M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M2.4 12h2.2M19.4 12h2.2M5.2 18.8l1.6-1.6M17.2 6.8l1.6-1.6"/></svg><svg class="i-moon nx-f" viewBox="0 0 24 24" aria-hidden="true" data-i="moon"><path fill="currentColor" stroke="none" d="M20.6 14.6A8.6 8.6 0 0 1 9.4 3.4a8.6 8.6 0 1 0 11.2 11.2z"/></svg></button><details class="ad-more" id="more"><summary class="ad-btn dx-icon" aria-label="More actions" title="More"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></summary>
         <div class="ad-more-in">
+          <a class="ad-btn" href="/dashboard/proposals/">Proposals</a>
+          <a class="ad-btn" href="/dashboard/proposals/new/?new=1">New proposal</a>
           <button class="ad-btn" id="appTop" type="button" hidden>Install app</button>
           <a class="ad-btn" id="sheet" href="#" target="_blank" rel="noopener">Open the Google Sheet</a>
+          <a class="ad-btn" href="/" >Back to the site</a>
           <button class="ad-btn" id="signout" type="button">Sign out</button>
         </div>
-      </details>
-    </div>
-  </div>
+      </details></div>
+  </header>
+  <div class="dx-head"><div><p class="dx-eyebrow">NMX Labs · Dashboard</p><h1 id="dxTitle">Dashboard</h1><p id="updated">Loading…</p></div></div>
 
-  <div class="ad-card" id="setup" style="margin:0 0 14px" hidden>
-    <h2>Finish setting up</h2><p class="ad-sub">This list disappears once everything is connected.</p>
-    <ul class="ad-checks" id="checks"></ul>
-  </div>
 
   <div class="ad-filters" id="filters" role="group" aria-label="Filters">
     <div class="ad-seg" id="period" role="group" aria-label="Period">
@@ -584,14 +842,20 @@
     </div>
   </div>
 
-  <div class="bx">
-    <div class="ad-kpis" id="kpis"></div>
-
-    <div class="ad-card s8 ad-chart"><h2>Visitors and page views</h2><p class="ad-sub" id="visitSub"></p><div class="ad-chartwrap" id="visits"></div>
+  <section class="dx-pane" data-pane="overview" aria-label="Overview">
+  <div class="dx-grid">
+    <div class="dx-glance-row c-12" id="glance" hidden></div>
+    <div class="ad-kpis c-12" id="kpis"></div>
+    <div class="ad-card c-8 dx-trend" id="trendCard">
+      <div class="dx-cardhead"><div><h2>Trends</h2><p class="ad-sub">Pick what to chart and how. The dashed line is the period before, for comparison.</p></div></div>
+      <div class="dx-sum" id="trendSum"></div>
+      <div class="dx-ctl" id="trendCtl"></div>
+      <div class="ad-chartwrap dx-chart" id="trend"></div>
+    </div>
+    <div class="ad-card c-4 dx-feed"><div class="dx-cardhead"><div><h2>On the site now</h2><p class="ad-sub" id="feedSub">Last 30 minutes, newest first.</p></div><span class="dx-livedot" aria-hidden="true"></span></div><ul class="ad-feed" id="feed"><li class="ad-empty" style="display:block;border:0">Waiting for the first check…</li></ul></div>
+    <div hidden class="ad-card ad-chart c-8" id="visitCard"><h2>Visitors and page views</h2><p class="ad-sub" id="visitSub"></p><div class="ad-chartwrap" id="visits"></div>
       <div class="ad-legend"><span><i style="background:var(--orange)"></i>People</span><span><i style="background:var(--ink);opacity:.2"></i>Page views</span></div></div>
-    <div class="ad-card s4"><h2>On the site now</h2><p class="ad-sub" id="feedSub">Last 30 minutes, newest first.</p><ul class="ad-feed" id="feed"><li class="ad-empty" style="display:block;border:0">Waiting for the first check…</li></ul></div>
-
-    <div class="ad-card ad-chcard">
+    <div class="ad-card ad-chcard c-12">
       <div class="ad-chhead">
         <div><h2>Channels</h2><p class="ad-sub" id="chSub">Visits that arrived from each channel. Tap one to filter the whole dashboard.</p></div>
         <div class="ad-chtools">
@@ -605,14 +869,63 @@
       </div>
       <div class="ad-chs" id="chs"></div>
     </div>
+  </div>
+  </section>
 
-    <div class="ad-card s7" id="upCard">
+  <section class="dx-pane" data-pane="audience" aria-label="Readers" hidden>
+  <div class="dx-grid">
+    <div class="dx-h c-12"><h2>Traffic</h2><p>Each visit counted once, under the source it arrived from. Tap anything to filter the whole dashboard.</p></div>
+    <div class="ad-card c-8"><h2>Where visits come from</h2><p class="ad-sub" id="tsSub">Each visit is counted once, under the source it arrived from.</p>
+      <div class="ad-stack" id="tsStack"></div><ul class="ad-bars" id="tsVisits"></ul></div>
+    <div class="ad-card c-4"><h2 id="tsDetailH">Top sources</h2><p class="ad-sub" id="tsDetailSub">Tap a traffic source on the left to see what’s inside it.</p><ul class="ad-bars" id="tsDetail"></ul></div>
+    <div class="dx-h c-12"><h2>What they read and on what</h2></div>
+    <div class="ad-card c-4"><h2>Top pages</h2><ul class="ad-bars" id="vPages"></ul></div>
+    <div class="ad-card c-4"><h2>Where they came from</h2><ul class="ad-bars" id="vRefs"></ul><h3>Campaigns (UTM)</h3><ul class="ad-bars" id="vUtm"></ul></div>
+    <div class="ad-card c-4"><h2>Devices</h2><ul class="ad-bars" id="vDevice"></ul><h3>Countries</h3><ul class="ad-bars" id="vCountry"></ul></div>
+    <div class="dx-h c-12"><h2>When they come and who comes back</h2></div>
+    <div class="ad-card c-7"><h2>When readers show up</h2><p class="ad-sub">Page views by day and hour, India time. Busier hours are better times to send your own notifications.</p><div class="ad-hscroll"><div class="ad-heat" id="heat"></div></div></div>
+    <div class="ad-card c-5"><h2>Learn and Play</h2><p class="ad-sub" id="schoolSub"></p><div class="ad-chips" id="schoolChips"></div>
+      <div class="ad-grid ad-g2" style="margin-top:6px"><div><h3>Most-read lessons</h3><ul class="ad-bars" id="lessons"></ul></div><div><h3>Games and quizzes</h3><ul class="ad-bars" id="games"></ul></div></div></div>
+    <div class="ad-card c-12"><h2>Who comes back, and how often</h2><p class="ad-sub" id="rdSub">Each reader is a browser that has visited. A name or email shows only when the reader typed it into one of your forms.</p>
+      <div class="ad-chips" id="rdChips"></div>
+      <div class="ad-rdtools"><div class="ad-seg" id="rdMode" role="group" aria-label="Which readers"><button type="button" data-m="returning" aria-pressed="true">Came back</button><button type="button" data-m="all" aria-pressed="false">Everyone</button><button type="button" data-m="subs" aria-pressed="false">Subscribed</button><button type="button" data-m="known" aria-pressed="false">Known</button></div>
+        <input type="search" id="rdQ" placeholder="Find by name, email, ID, country or source" aria-label="Find a reader"></div>
+      <div class="ad-scroll"><table class="ad-table"><thead><tr><th>Reader</th><th class="n">Visits</th><th class="n">Days</th><th class="n">Time on site</th><th class="n">Pages</th><th>First came from</th><th>Last seen</th><th>Subscribed</th></tr></thead><tbody id="readers"></tbody></table></div>
+    </div>
+    <p class="ad-note c-12" style="margin:0 4px">Tap a browser, country, device, traffic source, referrer or page to filter the whole dashboard by it; tap it again to clear. Visitor numbers come from your own site script and skip people with Do Not Track on, so Google Analytics will show somewhat more.</p>
+  </div>
+  </section>
+
+  <section class="dx-pane" data-pane="subscribers" aria-label="Subscribers" hidden>
+  <div class="dx-grid">
+    <div class="ad-card ad-chart c-7" id="growthCard"><h2>Subscribers gained and lost</h2><p class="ad-sub" id="growthSub"></p><div class="dx-ctl" id="growthCtl"></div><div class="ad-chartwrap dx-chart" id="growth"></div>
+      <div class="ad-legend"><span><i style="background:var(--ink)"></i>New</span><span><i style="background:var(--orange)"></i>Lost (unsubscribed, blocked or expired)</span></div></div>
+    <div class="ad-card c-5"><h2>How people subscribe</h2><p class="ad-sub">Where the offer was seen, how many tapped it, and how many ended up subscribed.</p>
+      <div class="ad-funnel" id="funnel"></div>
+      <div class="ad-legend"><span><i style="background:rgba(17,17,16,.16)"></i>Saw it</span><span><i style="background:var(--yellow)"></i>Tapped</span><span><i style="background:var(--ink)"></i>Subscribed</span></div>
+      <h3>After subscribing</h3><div class="ad-chips" id="checksOut"></div>
+    </div>
+    <div class="dx-h c-12"><h2>Who subscribed</h2><p class="dx-scope"></p></div>
+    <div class="ad-card c-4"><h2>Browsers</h2><ul class="ad-bars" id="pBrowser"></ul></div>
+    <div class="ad-card c-4"><h2>Devices</h2><ul class="ad-bars" id="pDevice"></ul><h3>Topics</h3><ul class="ad-bars" id="pTopics"></ul></div>
+    <div class="ad-card c-4"><h2>Countries</h2><ul class="ad-bars" id="pCountry"></ul></div>
+    <div class="ad-card c-6"><h2>How notification followers found you</h2><p class="ad-sub">The source of the visit when they first came to the site.</p><ul class="ad-bars" id="tsSubs"></ul></div>
+    <div class="ad-card c-6"><h2>How email subscribers found you</h2><p class="ad-sub">People who signed up before this update show as Unknown.</p><ul class="ad-bars" id="tsEmail"></ul></div>
+    <div class="ad-card c-12"><h2>Newest subscribers</h2><p class="ad-sub" id="recentSub"></p>
+      <div class="ad-scroll"><table class="ad-table"><thead><tr><th>When</th><th>Status</th><th>Topics</th><th>Browser</th><th>Device</th><th>Country</th><th>Signed up on</th><th>Came from</th><th>Email</th><th class="n">Received</th></tr></thead><tbody id="recent"></tbody></table></div>
+    </div>
+  </div>
+  </section>
+
+  <section class="dx-pane" data-pane="publish" aria-label="Publish" hidden>
+  <div class="dx-grid">
+    <div class="ad-card c-7" id="upCard">
       <div class="ad-post-head"><div><h2>Coming up</h2><p class="ad-sub" id="upSub" style="margin:0">Checking what’s scheduled…</p></div>
         <div class="ad-up-tools"><button class="ad-btn" id="upRefresh" type="button">Refresh</button></div></div>
       <div id="upList"></div>
       <p class="ad-status" id="upStatus" role="status"></p>
     </div>
-    <div class="ad-card s5" id="postCard">
+    <div class="ad-card c-5" id="postCard">
     <div class="ad-post-head"><div><h2>Latest blog post</h2><p class="ad-sub" id="postSub" style="margin:0">Checking what the automatic sender has done…</p></div>
       <select id="postPick" aria-label="Choose a post" hidden></select></div>
     <div class="ad-post" id="postBody" hidden>
@@ -634,20 +947,7 @@
       </div>
     </div>
   </div>
-
-    <div class="ad-card s6 ad-chart"><h2>Notification subscribers</h2><p class="ad-sub" id="growthSub"></p><div class="ad-chartwrap" id="growth"></div>
-      <div class="ad-legend"><span><i style="background:var(--ink)"></i>New</span><span><i style="background:var(--orange)"></i>Lost (unsubscribed, blocked or expired)</span></div></div>
-    <div class="ad-card s6"><h2>How people subscribe</h2><p class="ad-sub">Where the offer was seen, how many tapped it, and how many ended up subscribed.</p>
-      <div class="ad-funnel" id="funnel"></div>
-      <div class="ad-legend"><span><i style="background:rgba(17,17,16,.16)"></i>Saw it</span><span><i style="background:var(--yellow)"></i>Tapped</span><span><i style="background:var(--ink)"></i>Subscribed</span></div>
-      <h3>After subscribing</h3><div class="ad-chips" id="checksOut"></div>
-    </div>
-
-    <div class="ad-card s7"><h2>When readers show up</h2><p class="ad-sub">Page views by day and hour, India time. Busier hours are better times to send your own notifications.</p><div class="ad-hscroll"><div class="ad-heat" id="heat"></div></div></div>
-    <div class="ad-card s5"><h2>Learn and Play</h2><p class="ad-sub" id="schoolSub"></p><div class="ad-chips" id="schoolChips"></div>
-      <div class="ad-grid ad-g2" style="margin-top:6px"><div><h3>Most-read lessons</h3><ul class="ad-bars" id="lessons"></ul></div><div><h3>Games and quizzes</h3><ul class="ad-bars" id="games"></ul></div></div></div>
-
-    <div class="ad-card s7" id="composer">
+    <div class="ad-card c-7" id="composer">
       <h2>Send to your readers</h2><p class="ad-sub">New blog posts and YouTube videos go out by themselves. Use this for newsletters, offers, updates and one-off notifications.</p>
       <div class="ad-tabs" role="tablist" aria-label="What to send">
         <button type="button" role="tab" aria-selected="true" data-mode="push"><svg class="nx-f" viewBox="0 0 24 24" aria-hidden="true" data-i="bell"><path fill="currentColor" stroke="none" d="M12 2.8c-3.4 0-6.1 2.7-6.1 6.2v4.2l-1.7 2.6c-.4.7.1 1.6.9 1.6h13.8c.8 0 1.3-.9.9-1.6l-1.7-2.6V9c0-3.5-2.7-6.2-6.1-6.2z"/><path fill="currentColor" stroke="none" d="M9.4 18.6h5.2a2.6 2.6 0 0 1-5.2 0z"/></svg>Notification</button>
@@ -691,51 +991,39 @@
         <div class="ad-mailprev" id="mailPrevBox" hidden><p id="mailPrevSubj"></p><iframe id="mailFrame" title="Email preview" sandbox=""></iframe></div>
       </form>
     </div>
-    <div class="ad-card s5"><h2>Campaigns</h2><p class="ad-sub">Click-through = taps ÷ delivered. GitHub runs usually finish within a minute or two.</p>
+    <div class="ad-card c-5"><h2>Campaigns</h2><p class="ad-sub">Click-through = taps ÷ delivered. GitHub runs usually finish within a minute or two.</p>
       <div class="ad-scroll"><table class="ad-table"><thead><tr><th>Sent</th><th>Title</th><th>Status</th><th class="n">Delivered</th><th class="n">Taps</th><th></th></tr></thead><tbody id="camps"></tbody></table></div>
     </div>
-
-    <div class="ad-card"><h2>Email campaigns</h2><p class="ad-sub" id="mailSub">Newsletters, offers and updates sent from this page.</p>
+    <div class="ad-card c-12"><h2>Email campaigns</h2><p class="ad-sub" id="mailSub">Newsletters, offers and updates sent from this page.</p>
       <div class="ad-scroll"><table class="ad-table"><thead><tr><th>Sent</th><th>Subject</th><th>Type</th><th>Status</th><th class="n">Emails</th><th></th></tr></thead><tbody id="mails"><tr><td colspan="6" class="ad-empty">Loading…</td></tr></tbody></table></div>
     </div>
+  </div>
+  </section>
 
-    <h2 class="ad-h">Traffic sources</h2>
-    <div class="ad-card s8"><h2>Where visits come from</h2><p class="ad-sub" id="tsSub">Each visit is counted once, under the source it arrived from.</p>
-      <div class="ad-stack" id="tsStack"></div><ul class="ad-bars" id="tsVisits"></ul></div>
-    <div class="ad-card s4"><h2 id="tsDetailH">Top sources</h2><p class="ad-sub" id="tsDetailSub">Tap a traffic source on the left to see what’s inside it.</p><ul class="ad-bars" id="tsDetail"></ul></div>
-    <div class="ad-card s6"><h2>How notification followers found you</h2><p class="ad-sub">The source of the visit when they first came to the site.</p><ul class="ad-bars" id="tsSubs"></ul></div>
-    <div class="ad-card s6"><h2>How email subscribers found you</h2><p class="ad-sub">People who signed up before this update show as Unknown.</p><ul class="ad-bars" id="tsEmail"></ul></div>
+  <section class="dx-pane" data-pane="leads" aria-label="Leads and proposals" hidden>
+  <div class="dx-grid">
+    <div class="ad-card c-5 dx-propcard" id="propCard"><div class="dx-cardhead"><div><h2>Proposals</h2><p class="ad-sub">From the Proposals tab of your Sheet. Follow-ups due today come first.</p></div></div><div id="propBox"></div></div>
+    <div class="ad-card c-7" id="leadsCard"><h2>Leads from the site assistant</h2><p class="ad-sub">Each one was also emailed to you.</p><div class="ad-scroll"><table class="ad-table"><thead><tr><th>When</th><th>Name</th><th>Contact</th><th>Message</th><th>Source</th></tr></thead><tbody id="leads"></tbody></table></div></div>
+    <div class="ad-card c-12" id="asksCard"><h2>What visitors ask the assistant</h2><p class="ad-sub" id="askSub"></p><div class="ad-scroll"><table class="ad-table"><thead><tr><th>When</th><th>Question</th><th>Page</th></tr></thead><tbody id="asks"></tbody></table></div></div>
+  </div>
+  </section>
 
-    <h2 class="ad-h">Returning readers</h2>
-    <div class="ad-card"><h2>Who comes back, and how often</h2><p class="ad-sub" id="rdSub">Each reader is a browser that has visited. A name or email shows only when the reader typed it into one of your forms.</p>
-      <div class="ad-chips" id="rdChips"></div>
-      <div class="ad-rdtools"><div class="ad-seg" id="rdMode" role="group" aria-label="Which readers"><button type="button" data-m="returning" aria-pressed="true">Came back</button><button type="button" data-m="all" aria-pressed="false">Everyone</button><button type="button" data-m="subs" aria-pressed="false">Subscribed</button><button type="button" data-m="known" aria-pressed="false">Known</button></div>
-        <input type="search" id="rdQ" placeholder="Find by name, email, ID, country or source" aria-label="Find a reader"></div>
-      <div class="ad-scroll"><table class="ad-table"><thead><tr><th>Reader</th><th class="n">Visits</th><th class="n">Days</th><th class="n">Time on site</th><th class="n">Pages</th><th>First came from</th><th>Last seen</th><th>Subscribed</th></tr></thead><tbody id="readers"></tbody></table></div>
-    </div>
-
-    <h2 class="ad-h">Subscribers</h2>
-    <div class="ad-card s4"><h2>Browsers</h2><ul class="ad-bars" id="pBrowser"></ul></div>
-    <div class="ad-card s4"><h2>Devices</h2><ul class="ad-bars" id="pDevice"></ul><h3>Topics</h3><ul class="ad-bars" id="pTopics"></ul></div>
-    <div class="ad-card s4"><h2>Countries</h2><ul class="ad-bars" id="pCountry"></ul></div>
-    <div class="ad-card"><h2>Newest subscribers</h2><p class="ad-sub" id="recentSub"></p>
-      <div class="ad-scroll"><table class="ad-table"><thead><tr><th>When</th><th>Status</th><th>Topics</th><th>Browser</th><th>Device</th><th>Country</th><th>Signed up on</th><th>Came from</th><th>Email</th><th class="n">Received</th></tr></thead><tbody id="recent"></tbody></table></div>
-    </div>
-
-    <h2 class="ad-h">Visitors</h2>
-    <div class="ad-card s4"><h2>Top pages</h2><ul class="ad-bars" id="vPages"></ul></div>
-    <div class="ad-card s4"><h2>Where they came from</h2><ul class="ad-bars" id="vRefs"></ul><h3>Campaigns (UTM)</h3><ul class="ad-bars" id="vUtm"></ul></div>
-    <div class="ad-card s4"><h2>Devices</h2><ul class="ad-bars" id="vDevice"></ul><h3>Countries</h3><ul class="ad-bars" id="vCountry"></ul></div>
-    <p class="ad-note" style="grid-column:1/-1;margin:0 4px">Tap a browser, country, device, traffic source, referrer or page to filter the whole dashboard by it; tap it again to clear. Visitor numbers come from your own site script and skip people with Do Not Track on, so Google Analytics will show somewhat more.</p>
-
-    <div class="ad-card s6"><h2>Leads from the site assistant</h2><p class="ad-sub">Each one was also emailed to you.</p><div class="ad-scroll"><table class="ad-table"><thead><tr><th>When</th><th>Name</th><th>Contact</th><th>Message</th><th>Source</th></tr></thead><tbody id="leads"></tbody></table></div></div>
-    <div class="ad-card s6"><h2>What visitors ask the assistant</h2><p class="ad-sub" id="askSub"></p><div class="ad-scroll"><table class="ad-table"><thead><tr><th>When</th><th>Question</th><th>Page</th></tr></thead><tbody id="asks"></tbody></table></div></div>
-
-    <div class="ad-card ad-acct" id="acct">
+  <section class="dx-pane" data-pane="settings" aria-label="Settings" hidden>
+  <div class="dx-grid">
+    <div class="ad-card dx-setup c-12" id="setup" hidden>
+    <h2>Finish setting up</h2><p class="ad-sub">This list disappears once everything is connected.</p>
+    <ul class="ad-checks" id="checks"></ul>
+  </div>
+    <div class="ad-card ad-acct c-12" id="acct">
     <h2>Sign-in, phone app and alerts</h2>
-    <p class="ad-sub">Only you can open this dashboard: it needs your admin key, or your user ID and password, which unlock it.</p>
+    <p class="ad-sub">Who can open the dashboard, the dashboard as an app on your phone, and alerts for new enquiries.</p>
     <div class="ad-grid ad-g3">
       <div class="ad-acct-col">
+        <h3>Sign-in</h3>
+        <p class="ad-hint" id="gState"></p>
+        <p class="ad-hint">Only <b>your Google account</b> opens this dashboard and the proposals, checked by your Apps Script backend. The admin key still works as a backup.</p>
+        <div class="ad-row"><button class="ad-btn" type="button" onclick="document.getElementById('signout').click()">Sign out on this device</button></div>
+        <div hidden>
         <h3>User ID and password</h3>
         <p class="ad-hint" id="pwState"></p>
         <form id="pwSet" class="ad-form">
@@ -749,6 +1037,7 @@
           <p class="ad-hint">Works on this device now. To sign in the same way on your other phones and computers, upload this small file to the <code>dashboard</code> folder on GitHub. It holds your admin key locked with your password, so without the password it’s useless.</p>
           <button class="ad-btn" id="pwDl" type="button">Download access.json</button>
         </div>
+      </div>
       </div>
       <div class="ad-acct-col">
         <h3>Dashboard on your phone</h3>
@@ -777,6 +1066,7 @@
     </div>
   </div>
   </div>
+  </section>
 </section>
 <aside class="ad-drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drH" hidden><div class="ad-drawer-in"><div class="ad-drawer-top"><p>Reader journey</p><button class="ad-btn" id="drClose" type="button">Close</button></div><div id="drBody"></div></div></aside>
 </main>
@@ -788,6 +1078,7 @@ b.addEventListener('click',function(){set(!m.classList.contains('open'));});
 m.addEventListener('click',function(e){if(e.target.closest('a'))set(false);});
 document.addEventListener('keydown',function(e){if(e.key==='Escape')set(false);});})();
 </script>
-<script src="/dashboard/dashboard.js?v=18" defer></script>
+<script src="/dashboard/gate.js?v=1" defer></script>
+<script src="/dashboard/dashboard.js?v=19" defer></script>
 </body>
 </html>
