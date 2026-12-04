@@ -85,6 +85,11 @@ except Exception as _e:
     build_v12 = None
     print('v13 layer skipped: ' + str(_e))
 try:
+    import build_v13   # v13: Web Stories plumbing (sitemap, links from posts and home, checks). If it breaks, everything else still builds.
+except Exception as _e:
+    build_v13 = None
+    print('Web Stories skipped: ' + str(_e))
+try:
     import build_news  # v6: news front page, homepage wire, "Latest in" bar. If it breaks, blog publishing still runs.
 except Exception as _e:
     build_news = None
@@ -550,6 +555,7 @@ def build_footers(published):
     for dirpath, _, files in os.walk(ROOT):
         rel = os.path.relpath(dirpath, ROOT)
         if rel.startswith(('_scheduled', '.git', 'scripts', 'content')) or '/amp' in rel.replace('\\', '/'): continue
+        if rel.replace('\\', '/').startswith('stories/'): continue                          # v13: AMP stories (made by the Web Story panel of the Content Creator) are left exactly as built
         for f in files:
             if not f.endswith('.html'): continue
             p = os.path.normpath(os.path.join(rel, f))
@@ -758,7 +764,7 @@ def discover_pages():
     for dirpath, dirs, files in os.walk(ROOT):
         rel = os.path.relpath(dirpath, ROOT).replace('\\', '/')
         top = rel.split('/')[0]
-        if rel != '.' and (top in SKIP_TOP or top.startswith('.') or '/amp' in '/' + rel):
+        if rel != '.' and (top in SKIP_TOP or top.startswith('.') or '/amp' in '/' + rel or rel.startswith('stories/')):   # v13: stories have their own sitemap (sitemap-stories.xml)
             dirs[:] = []; continue
         for f in files:
             if not f.endswith('.html'): continue
@@ -909,12 +915,18 @@ def main():
         try: build_v11.thin_pages(published, CATEGORIES)
         except Exception as e: print('v11 noindex step skipped: ' + str(e))
     for p in published: build_post(p, published)
+    if build_v13:                                                      # v13: Web Stories + the link under each post's takeaways
+        try: build_v13.build(published, published_iso, modified_iso)
+        except Exception as e: print('Web Stories not rebuilt: ' + str(e))
     global WIRE_BAR
     news, news_home = [], ''
     if build_news:                                                     # v6: news page, homepage wire and the "Latest in" bar
         try: news, WIRE_BAR, news_home = build_news.build(today, published, NOW_HM, live_run=bool(os.environ.get('GITHUB_ACTIONS')) and not a.today); CHANGED.extend(build_news.WRITTEN)   # v15: live_at and instant push only on GitHub
         except Exception as e: print('News not rebuilt: ' + str(e))
     build_home(published, today, news_home)
+    if build_v13:                                                      # v13: the Web Stories row, after build_home has rebuilt that section
+        try: build_v13.home(published)
+        except Exception as e: print('Home Web Stories row skipped: ' + str(e))
     lessons = []
     if build_learn:                                                    # v5: before the footer pass, so new pages get it too
         try: lessons = build_learn.build(today); CHANGED.extend(build_learn.WRITTEN)
@@ -942,6 +954,9 @@ def main():
     if V9_OK:                                                          # v9: sitemap_index.xml + section sitemaps
         try: print('v9 sitemaps: %d posts, %d pages, %d learn, %d news, %d videos' % build_v9.sitemaps(published, today))
         except Exception as e: print('Section sitemaps not rebuilt: ' + str(e))
+    if build_v13:                                                      # v13: sitemap-stories.xml + its line in sitemap_index.xml
+        try: build_v13.sitemaps(today)
+        except Exception as e: print('Web Stories sitemap not written: ' + str(e))
     build_html_sitemap(published, live_cats)
     build_public_json(published)
     build_llms(published, lessons, news)
@@ -962,6 +977,9 @@ def main():
     if build_v12:
         CHANGED.extend(build_v12.WRITTEN)
         for note in build_v12.NOTES: print('v12: ' + note)
+    if build_v13:
+        CHANGED.extend(build_v13.WRITTEN)
+        for note in build_v13.NOTES: print('v13: ' + note)
     try:                                                                # v36: one footer on every page, always
         import sync_chrome; sync_chrome.main()
     except Exception as e: print('footer sync skipped:', e)
