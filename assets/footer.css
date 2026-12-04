@@ -53,3 +53,24 @@ footer.site-footer.nx-foot{display:block!important;width:100%;border-top:1px sol
   .nx-foot .footer-inner,.nx-foot .footer-bottom{max-width:none;padding-left:max(clamp(20px,5vw,40px),calc((100% - 1200px) / 2));padding-right:max(clamp(20px,5vw,40px),calc((100% - 1200px) / 2))}
 }
 @media (max-width:1180px) and (min-width:761px){.nx-foot .footer-inner{grid-template-columns:repeat(3,minmax(0,1fr))}.nx-foot .footer-brand{grid-column:1/-1}}
+
+/* v40: regular weight everywhere except the column headings, and every line on one line
+   (long titles end in "…" instead of wrapping). The address moves to the bottom line on desktop. */
+.nx-foot,.nx-foot a,.nx-foot li,.nx-foot p,.nx-foot span,.nx-foot .footer-bottom,.nx-foot .footer-bottom a{font-weight:400!important}
+.nx-foot h4,.nx-foot .nx-fold{font-weight:600!important}
+.nx-foot .footer-brand p.footer-tag{color:var(--ink,#111110)}
+.nx-foot .footer-brand p.footer-world{margin-top:4px}
+.nx-foot .footer-col li,.nx-foot .footer-col a,.nx-foot .footer-brand p,.nx-foot .footer-bottom > span{white-space:nowrap}
+.nx-foot .footer-col li{overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.nx-foot .footer-col a{display:inline}
+.nx-foot .footer-col{min-width:0}
+@media (min-width:1181px){
+  .nx-foot .footer-inner{grid-template-columns:max-content max-content max-content minmax(0,1fr) max-content max-content!important;column-gap:clamp(28px,3vw,44px)!important}
+  .nx-foot .footer-brand p.footer-addr{display:none}
+  .nx-foot .footer-brand p.footer-world{margin-top:12px}
+}
+@media (max-width:1180px){.nx-foot .footer-bottom .fb-addr{display:none!important}}
+@media (max-width:760px){
+  .nx-foot .footer-brand p.footer-addr{margin-top:12px}
+  .nx-foot .footer-bottom > span:last-child{white-space:normal}
+}

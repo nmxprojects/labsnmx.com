@@ -1,44 +1,61 @@
-/* v39 — desktop menus that open on hover (and on keyboard focus).
-   Every link is a plain <a> in the page's HTML, so Google crawls the whole menu without running any script.
-   The top-level words stay links too: a click on "Blog" still goes to /blog/. Phones keep the full-screen menu. */
-.site-nav .nav-links{align-items:center}
-.nav-links .nav-item{position:relative;display:flex;align-items:center}
-.nav-links .nav-item > a{display:inline-flex;align-items:center;gap:5px}
-.nav-links .nav-item > a::after{content:"";width:7px;height:7px;margin-top:-3px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;
-  transform:rotate(45deg);opacity:.55;transition:transform .2s ease,opacity .2s ease}
-.nav-links .nav-item:hover > a,.nav-links .nav-item:focus-within > a{opacity:1}
-.nav-links .nav-item:hover > a::after,.nav-links .nav-item:focus-within > a::after{transform:rotate(225deg) translate(-2px,-2px);opacity:.9}
+/* v40/v41 — Apple-style menus on desktop. Hover (or keyboard focus) on Blog, News, Learn, Services or About and a
+   full-width panel slides down from the header: a big "Explore" column, then smaller columns, and the page behind
+   softens. Every link is a plain <a> in the HTML, so Google crawls the whole menu; the top words are still links.
+   Phones and touch tablets keep the full-screen menu. */
+@media (min-width:861px) and (hover:hover){
+  .site-nav .nav-links{gap:0!important;align-self:stretch;align-items:center}
+  .site-nav .nav-links > a,.site-nav .nav-links > .nav-item > a{padding:30px 14px!important;margin:-30px 0!important}
+  .nav-links .nav-item{position:static;display:flex;align-items:center}
+  .nav-links .nav-item:hover > a,.nav-links .nav-item:focus-within > a{opacity:1}
 
-/* the panel; padding-top is an invisible bridge so the pointer can travel from the word to the panel */
-.nav-links .nav-sub{position:absolute;top:100%;left:50%;z-index:60;padding-top:14px;min-width:250px;
-  opacity:0;visibility:hidden;transform:translate(-50%,6px);pointer-events:none;
-  transition:opacity .18s ease,transform .18s ease,visibility 0s linear .18s}
-.nav-links .nav-item:hover > .nav-sub,.nav-links .nav-item:focus-within > .nav-sub{opacity:1;visibility:visible;transform:translate(-50%,0);pointer-events:auto;
-  transition:opacity .18s ease .06s,transform .18s ease .06s,visibility 0s}
-.nav-links .nav-sub-in{display:flex;gap:6px;padding:10px;border-radius:18px;background:var(--surface,#fff);border:1px solid var(--line,rgba(17,17,16,.1));
-  box-shadow:0 24px 48px -22px rgba(17,17,16,.32),0 2px 6px rgba(17,17,16,.05);text-align:left}
-.nav-links .nav-col{display:flex;flex-direction:column;min-width:240px;max-width:300px}
-.nav-links .nav-item > a[href="/services/"] + .nav-sub .nav-col,.nav-links .nav-item > a[href="/news/"] + .nav-sub .nav-col,.nav-links .nav-item > a[href="/learn/"] + .nav-sub .nav-col{min-width:290px}
-.nav-links .nav-col + .nav-col{border-left:1px solid var(--line,rgba(17,17,16,.1));padding-left:6px}
-.nav-links .nav-h{margin:6px 12px 4px;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted,#6f6d67)}
+  /* the panel: header and menu become one frosted sheet, 70% opaque with the page blurred behind it.
+     It starts at the very top (behind the header's words) so the header and panel read as one surface. */
+  .site-nav:has(.nav-item.has-sub:hover),.site-nav:has(.nav-item.has-sub:focus-within){background:transparent!important;
+    -webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-bottom-color:transparent!important;box-shadow:none!important}
+  .nav-links .nav-sub{position:absolute;left:0;right:0;top:0;z-index:-1;
+    background:rgba(250,249,246,.7);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);
+    border-bottom:1px solid rgba(17,17,16,.08);
+    clip-path:inset(0 0 calc(100% - var(--navh,76px)) 0);visibility:hidden;pointer-events:none;
+    transition:clip-path .32s cubic-bezier(.4,0,.2,1),visibility 0s linear .32s}
+  .nav-links .nav-item:hover > .nav-sub,.nav-links .nav-item:focus-within > .nav-sub{clip-path:inset(0 0 0 0);visibility:visible;pointer-events:auto;
+    transition:clip-path .38s cubic-bezier(.4,0,.2,1) .08s,visibility 0s}
+  .nav-links .nav-sub-in{display:flex;gap:clamp(40px,6vw,96px);align-items:flex-start;
+    padding:calc(var(--navh,76px) + 36px) max(clamp(20px,5vw,40px),calc((100% - 1200px) / 2)) 56px;
+    opacity:0;transform:translateY(-8px);transition:opacity .2s ease,transform .2s ease}
+  .nav-links .nav-item:hover .nav-sub-in,.nav-links .nav-item:focus-within .nav-sub-in{opacity:1;transform:none;transition:opacity .3s ease .16s,transform .3s ease .16s}
 
-/* links inside a panel: undo the top-bar link styles */
-.nav-links .nav-sub a{opacity:1!important;display:block!important;padding:9px 12px!important;border-radius:11px;margin:0!important;
-  font-size:14px!important;font-weight:600!important;line-height:1.3!important;letter-spacing:0!important;color:var(--ink,#111110)!important;
-  text-decoration:none!important;white-space:normal;background:none}
-.nav-links .nav-sub a::before,.nav-links .nav-sub a::after{display:none!important}
-.nav-links .nav-sub a span{display:block;margin-top:2px;font-size:12.5px;font-weight:400;line-height:1.4;color:var(--muted,#6f6d67)}
-.nav-links .nav-sub a:hover,.nav-links .nav-sub a:focus-visible{background:rgba(17,17,16,.05)}
-.nav-links .nav-sub a.nav-all{color:var(--orange,#ff5a2b)!important}
-.nav-links .nav-sub a.nav-post{font-weight:500!important;max-width:300px}
+  /* the page below the panel softens too */
+  .nav-links .nav-item.has-sub::after{content:"";position:absolute;left:0;right:0;top:0;height:100vh;z-index:-2;pointer-events:none;
+    background:rgba(17,17,16,.1);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);opacity:0;visibility:hidden;transition:opacity .25s ease,visibility 0s linear .25s}
+  .nav-links .nav-item.has-sub:hover::after,.nav-links .nav-item.has-sub:focus-within::after{opacity:1;visibility:visible;transition:opacity .3s ease .08s,visibility 0s}
 
-:root[data-theme="dark"] .nav-links .nav-sub-in{background:#1b1b1a;border-color:rgba(255,255,255,.1)}
-:root[data-theme="dark"] .nav-links .nav-sub a{color:#f3f2ee!important}
-:root[data-theme="dark"] .nav-links .nav-sub a:hover{background:rgba(255,255,255,.07)}
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]) .nav-links .nav-sub-in{background:#1b1b1a;border-color:rgba(255,255,255,.1)}
-  :root:not([data-theme="light"]) .nav-links .nav-sub a{color:#f3f2ee!important}
+  /* columns */
+  .nav-links .nav-col{min-width:0}
+  .nav-links .nav-col ul{list-style:none;margin:0;padding:0}
+  .nav-links .nav-h{margin:0 0 14px;font-size:12px;font-weight:400;letter-spacing:0;text-transform:none;color:var(--muted,#6f6d67)}
+  .nav-links .nav-sub a{display:inline-block!important;padding:0!important;margin:0!important;opacity:1!important;background:none!important;
+    font-size:13px!important;font-weight:600!important;line-height:1.3!important;letter-spacing:0!important;color:var(--ink,#111110)!important;text-decoration:none!important}
+  .nav-links .nav-sub a::before,.nav-links .nav-sub a::after{display:none!important}
+  .nav-links .nav-col li + li{margin-top:9px}
+  .nav-links .nav-col--big a{font-size:26px!important;font-weight:600!important;line-height:1.15!important;letter-spacing:-.015em!important}
+  .nav-links .nav-col--big li + li{margin-top:8px}
+  .nav-links .nav-sub a:hover,.nav-links .nav-sub a:focus-visible{color:var(--orange,#ff5a2b)!important}
+  .nav-links .nav-col:last-child a{max-width:300px;white-space:normal}
+
+  /* the panel's links appear one after another, like Apple's */
+  .nav-links .nav-col li{opacity:0;transform:translateY(-4px);transition:opacity .2s ease,transform .2s ease}
+  .nav-links .nav-item:hover .nav-col li,.nav-links .nav-item:focus-within .nav-col li{opacity:1;transform:none;transition:opacity .3s ease .2s,transform .3s ease .2s}
+  .nav-links .nav-item:hover .nav-col li:nth-child(2){transition-delay:.23s}.nav-links .nav-item:hover .nav-col li:nth-child(3){transition-delay:.26s}
+  .nav-links .nav-item:hover .nav-col li:nth-child(4){transition-delay:.29s}.nav-links .nav-item:hover .nav-col li:nth-child(5){transition-delay:.32s}
+  .nav-links .nav-item:hover .nav-col li:nth-child(n+6){transition-delay:.35s}
 }
-/* Phones and small tablets use the full-screen menu instead */
-@media (max-width:860px),(hover:none){.nav-links .nav-sub{display:none}.nav-links .nav-item > a::after{display:none}}
-@media (prefers-reduced-motion:reduce){.nav-links .nav-sub{transition:none}}
+:root[data-theme="dark"] .nav-links .nav-sub a{color:#f3f2ee!important}
+:root[data-theme="dark"] .nav-links .nav-item.has-sub::after{background:rgba(0,0,0,.3)}
+:root[data-theme="dark"] .nav-links .nav-sub{background:rgba(18,18,17,.7);border-bottom-color:rgba(255,255,255,.08)}
+@media (max-width:860px),(hover:none){.nav-links .nav-sub,.nav-links .nav-item.has-sub::after{display:none}}
+@media (prefers-reduced-motion:reduce){.nav-links .nav-sub,.nav-links .nav-sub-in,.nav-links .nav-col li,.nav-links .nav-item.has-sub::after{transition:none!important}}
+/* moving from one menu word to the next swaps the panel without the slide */
+@media (min-width:861px) and (hover:hover){
+  .nav-links.nx-open .nav-sub,.nav-links.nx-open .nav-sub-in,.nav-links.nx-open .nav-col li,.nav-links.nx-open .nav-item.has-sub::after{transition:none!important}
+}
+@media (min-width:861px) and (hover:hover){.site-nav:has(.nav-item.has-sub:hover) .nav-links a[aria-current]::after,.site-nav:has(.nav-item.has-sub:focus-within) .nav-links a[aria-current]::after{opacity:0}}
