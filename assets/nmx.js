@@ -34,7 +34,7 @@
     var mf = doc.createElement('link'); mf.rel = 'manifest'; mf.href = '/manifest.webmanifest'; doc.head.appendChild(mf);
   }
   if (!window.NMX_NO_ENGAGE && !/\/amp\/?$/.test(path)) {
-    var ej = doc.createElement('script'); ej.src = '/assets/engage.js?v=4'; ej.defer = true; doc.head.appendChild(ej);
+    var ej = doc.createElement('script'); ej.src = '/assets/engage.js?v=5'; ej.defer = true; doc.head.appendChild(ej);
   }
 
   /* ===== analytics ===== */
