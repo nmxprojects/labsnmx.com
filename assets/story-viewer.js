@@ -1,12 +1,12 @@
 /* NMX Labs story viewer (v19, 29 Nov 2026).
    Web Stories open over the page in a phone-sized player instead of a stretched full-screen page: a close button,
    Esc, a tap outside the player or the Back button closes it, and arrows move to the next or previous story.
-   Works for every link to /stories/<slug>/ on the page (home, blog, posts and the Web Stories page). Ctrl/Cmd-click
+   Works for every link to /web-stories/<slug>/ on the page (home, blog, posts and the Web Stories page). Ctrl/Cmd-click
    and middle-click still open the story on its own. Share links like labsnmx.com/blog/#story-<slug> open it too. */
 (function () {
   'use strict';
   if (window.NMX_STORY_VIEWER) return; window.NMX_STORY_VIEWER = true;
-  var doc = document, RE = /^\/stories\/([a-z0-9-]+)\/?$/, REDUCED = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var doc = document, RE = /^\/web-stories\/([a-z0-9-]+)\/?$/, REDUCED = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   var LIST = null, ov = null, frame = null, cur = '', pushed = false, lastFocus = null, scrollY0 = 0;
 
   function track(n, p) { try { if (window.nmxEvent) window.nmxEvent(n, p || ''); } catch (e) {} }
@@ -21,7 +21,7 @@
   }
   function list() {
     if (LIST) return LIST;
-    LIST = fetch('/stories/stories.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : { stories: [] }; })
+    LIST = fetch('/web-stories/stories.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : { stories: [] }; })
       .then(function (j) { return ((j && j.stories) || []).filter(function (x) { return x && x.slug; }); }).catch(function () { return []; });
     return LIST;
   }
@@ -74,7 +74,7 @@
     ov.querySelector('.nsv-bg').style.backgroundImage = x.poster ? 'url("' + x.poster + '")' : '';
     ov.querySelector('.nsv-prev').disabled = i <= 0;
     ov.querySelector('.nsv-next').disabled = i < 0 || i >= list.length - 1;
-    load('/stories/' + slug + '/');
+    load('/web-stories/' + slug + '/');
   }
   // A fresh iframe for each story (and none when closed): changing an iframe's address would add entries to the
   // browser history, so Back would need extra presses. A new iframe's first page adds none.

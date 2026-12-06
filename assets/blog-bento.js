@@ -3,7 +3,7 @@
    - /blog/: a "Latest" bento of the newest posts comes first, then "Most read", then picks and the full archive.
    - Home page: the "From the blog" section becomes a bento grid (big cover, tall card, wide card, the count of posts).
    - Web Stories (v18.1): a row of story cards on the blog page and the home page, and "Watch this as a Web Story" on a post
-     that has one. Reads /stories/stories.json (written by Content Stories Creator); nothing shows until the first story exists.
+     that has one. Reads /web-stories/stories.json (written by Content Stories Creator); nothing shows until the first story exists.
    - Every card has a curiosity line: the post's Hook from Content Blog Creator (blog/extras.json), else its summary's
      first sentence. Posts get their tags at the end, and /blog/?tag=… shows the posts with that tag.
    Reads /blog/posts.json (written by the site build) and /blog/extras.json (written by Content Blog Creator v11).
@@ -89,12 +89,12 @@
   var STORIES = null;
   function getStories() {
     if (STORIES) return STORIES;
-    STORIES = getJSON('/stories/stories.json').then(function (j) { return ((j && j.stories) || []).filter(function (x) { return x && x.slug && x.title; }); }).catch(function () { return []; });
+    STORIES = getJSON('/web-stories/stories.json').then(function (j) { return ((j && j.stories) || []).filter(function (x) { return x && x.slug && x.title; }); }).catch(function () { return []; });
     return STORIES;
   }
   function storyRail(list, where) {
     var sec = doc.createElement('section'); sec.className = 'bb-stories'; sec.setAttribute('aria-labelledby', 'bbStoriesH-' + where);
-    sec.innerHTML = '<div class="bb-sh"><h2 id="bbStoriesH-' + where + '">Web Stories</h2><a href="/stories/">See all</a></div><ul class="bb-srow">' +
+    sec.innerHTML = '<div class="bb-sh"><h2 id="bbStoriesH-' + where + '">Web Stories</h2><a href="/web-stories/">See all</a></div><ul class="bb-srow">' +
       list.slice(0, 12).map(function (x) {
         return '<li><a href="' + esc(x.url) + '" data-bb="story:' + esc(x.slug) + '"><img src="' + esc(x.poster) + '" alt="" width="640" height="853" loading="lazy" decoding="async">' +
           '<span class="bb-sb">' + (x.video ? '<span class="bb-sv">Video</span>' : '') + '<span class="bb-st">' + esc(x.title) + '</span></span></a></li>';
