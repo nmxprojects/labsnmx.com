@@ -1,6 +1,6 @@
 {
  "_how": "Readers per post over the last 30 days, refreshed by the daily build. Counts only: no personal data.",
- "updated": "2026-12-04",
+ "updated": "2026-12-06",
  "window_days": 30,
  "items": [
   {
@@ -10,8 +10,8 @@
   },
   {
    "slug": "desi-batman-viral-sujal-jaiswar-ai-content",
-   "readers": 15,
-   "views": 18
+   "readers": 22,
+   "views": 25
   },
   {
    "slug": "cadbury-not-just-a-cadbury-ad-ai-personalisation",
@@ -79,6 +79,11 @@
    "views": 3
   },
   {
+   "slug": "quick-commerce-brand-war-blinkit-zepto-instamart",
+   "readers": 3,
+   "views": 3
+  },
+  {
    "slug": "fmcg-brands-shifting-tv-to-digital-advertising-india",
    "readers": 3,
    "views": 3
@@ -94,14 +99,9 @@
    "views": 3
   },
   {
-   "slug": "blogging-is-dead-why-are-you-reading-this",
+   "slug": "spotifys-advertiser-wrapped-is-a-planning-tool-not-proof-of",
    "readers": 2,
-   "views": 2
-  },
-  {
-   "slug": "quick-commerce-brand-war-blinkit-zepto-instamart",
-   "readers": 2,
-   "views": 2
+   "views": 3
   }
  ],
  "youtube": "https://www.youtube.com/channel/UC-Y-8OmJ7tm285GW8VNRBwQ"
