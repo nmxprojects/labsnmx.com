@@ -555,7 +555,7 @@ def build_footers(published):
     for dirpath, _, files in os.walk(ROOT):
         rel = os.path.relpath(dirpath, ROOT)
         if rel.startswith(('_scheduled', '.git', 'scripts', 'content')) or '/amp' in rel.replace('\\', '/'): continue
-        if rel.replace('\\', '/').startswith('stories/'): continue                          # v13: AMP stories (made by the Web Story panel of the Content Creator) are left exactly as built
+        if rel.replace('\\', '/').startswith('web-stories/'): continue                          # v13: AMP stories (made by the Web Story panel of the Content Creator) are left exactly as built
         for f in files:
             if not f.endswith('.html'): continue
             p = os.path.normpath(os.path.join(rel, f))
@@ -764,7 +764,7 @@ def discover_pages():
     for dirpath, dirs, files in os.walk(ROOT):
         rel = os.path.relpath(dirpath, ROOT).replace('\\', '/')
         top = rel.split('/')[0]
-        if rel != '.' and (top in SKIP_TOP or top.startswith('.') or '/amp' in '/' + rel or rel.startswith('stories/')):   # v13: stories have their own sitemap (sitemap-stories.xml)
+        if rel != '.' and (top in SKIP_TOP or top.startswith('.') or '/amp' in '/' + rel or rel.startswith('web-stories/')):   # v13: stories have their own sitemap (sitemap-stories.xml)
             dirs[:] = []; continue
         for f in files:
             if not f.endswith('.html'): continue

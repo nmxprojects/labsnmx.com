@@ -320,7 +320,7 @@
   (function menuComplete() {
     var m = $('#mobileMenu') || $('.mobile-menu'), b = $('#navBurger') || $('.nav-burger'); if (!m) return;
     var box = $('.mobile-menu-links', m) || m, html = doc.documentElement;
-    var CANON = [['/', 'Home'], ['/blog/', 'Blog'], ['/news/', 'News'], ['/videos/', 'Videos'], ['/stories/', 'Stories'], ['/learn/', 'Learn'], ['/play/', 'Play'], ['/services/', 'Services'],
+    var CANON = [['/', 'Home'], ['/blog/', 'Blog'], ['/news/', 'News'], ['/videos/', 'Videos'], ['/web-stories/', 'Web Stories'], ['/learn/', 'Learn'], ['/play/', 'Play'], ['/services/', 'Services'],
       ['/clients/', 'Clients'], ['/#faq', 'FAQ'], ['/about/', 'About'], ['/contact/', 'Contact']];
     var key = function (a) { try { var u = new URL(a.getAttribute('href'), location.href); return u.hostname.replace(/^www\./, '') === location.hostname.replace(/^www\./, '') ? u.pathname.replace(/index\.html$/, '') + (u.hash === '#faq' ? '#faq' : '') : ''; } catch (e) { return ''; } };
     var have = {}; $$('a', box).forEach(function (a) { var k = key(a); if (k) have[k] = a; });

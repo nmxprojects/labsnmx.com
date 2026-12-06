@@ -1,8 +1,8 @@
 """NMX Labs - Web Stories plumbing (v13 layer, 5 December 2026).
 
 The stories themselves are made in the Web Story panel of the NMX Content Creator, which writes
-  stories/<slug>/index.html (valid AMP), stories/<slug>/story.json, assets/stories/<slug>/..., stories/stories.json,
-  stories/index.html (the Web Stories page) and stories/sitemap.xml.
+  web-stories/<slug>/index.html (valid AMP), web-stories/<slug>/story.json, assets/web-stories/<slug>/..., web-stories/stories.json,
+  web-stories/index.html (the Web Stories page) and sitemap-stories.xml.
 This build never creates, edits or deletes a story. It reads what is there and does the site-wide work around it, every run:
 
   sitemap-stories.xml     every live story (found by scanning stories/*/index.html, so it can't go stale), with its poster,
@@ -45,7 +45,7 @@ def check(slug, s):
     if not re.search(r'<html[^>]*(amp|⚡)', s[:400]): out.append('not an AMP page')
     can = re.search(r'<link rel="canonical" href="([^"]+)"', s)
     if not can: out.append('no canonical link')
-    elif can.group(1) != f'{SITE}/stories/{slug}/': out.append('canonical is not the story\'s own address')
+    elif can.group(1) != f'{SITE}/web-stories/{slug}/': out.append('canonical is not the story\'s own address')
     if re.search(r'<meta name="robots" content="[^"]*noindex', s, re.I): out.append('set to noindex')
     if not re.search(r'<meta name="description" content="[^"]{20,}', s): out.append('meta description missing or too short')
     n = len(re.findall(r'<amp-story-page\b', s))
@@ -57,7 +57,7 @@ def check(slug, s):
 
 def scan():
     """Every real AMP story in stories/, merged with stories/stories.json (title, post, pages...)."""
-    base = os.path.join(ROOT, 'stories')
+    base = os.path.join(ROOT, 'web-stories')
     meta = {}
     try:
         for x in json.load(open(os.path.join(base, 'stories.json'), encoding='utf-8')).get('stories') or []:
@@ -68,7 +68,7 @@ def scan():
     for d in sorted(os.listdir(base)):
         f = os.path.join(base, d, 'index.html')
         if not os.path.isfile(f): continue
-        s = rd(f'stories/{d}/index.html')
+        s = rd(f'web-stories/{d}/index.html')
         if not re.search(r'<html[^>]*(amp|⚡)', s[:400]): continue                       # the retired redirect pages
         problems = check(d, s)
         if 'set to noindex' in problems or 'not an AMP page' in problems: continue
@@ -78,7 +78,7 @@ def scan():
         poster = m.get('poster') or re.sub(r'^https://labsnmx\.com', '', attr(tag, 'poster-portrait-src'))
         sq = m.get('poster_square') or re.sub(r'^https://labsnmx\.com', '', attr(tag, 'poster-square-src')) or poster
         for q in problems: NOTES.append(f'story {d}: {q}')
-        out.append({'slug': d, 'title': m.get('title') or attr(tag, 'title') or d, 'url': f'/stories/{d}/', 'abs': f'{SITE}/stories/{d}/',
+        out.append({'slug': d, 'title': m.get('title') or attr(tag, 'title') or d, 'url': f'/web-stories/{d}/', 'abs': f'{SITE}/web-stories/{d}/',
                     'poster': poster, 'poster_square': sq, 'pages': m.get('pages') or len(re.findall(r'<amp-story-page\b', s)), 'post': m.get('post') or '',
                     'mod': mod[:10], 'date': (m.get('date') or mod)[:10]})
     out.sort(key=lambda x: (x['date'], x['mod']), reverse=True)
@@ -123,7 +123,7 @@ def home_strip():
         return
     li = ''.join(f'<li><a href="{x["url"]}" data-bb="story:{x["slug"]}"><img src="{x["poster"]}" alt="" width="640" height="853" loading="lazy" decoding="async">'
                  f'<span class="bb-sb"><span class="bb-st">{esc(x["title"])}</span></span></a></li>' for x in STORIES[:12])
-    sec = ('<!--WS-HOME--><section class="bb-stories" aria-labelledby="bbStoriesH-home"><div class="bb-sh"><h2 id="bbStoriesH-home">Web Stories</h2><a href="/stories/">See all</a></div>'
+    sec = ('<!--WS-HOME--><section class="bb-stories" aria-labelledby="bbStoriesH-home"><div class="bb-sh"><h2 id="bbStoriesH-home">Web Stories</h2><a href="/web-stories/">See all</a></div>'
            f'<ul class="bb-srow">{li}</ul></section><!--/WS-HOME-->')
     if '<!--WS-HOME-->' in s: s = re.sub(r'<!--WS-HOME-->.*?<!--/WS-HOME-->', lambda m: sec, s, count=1, flags=re.S)
     else:
