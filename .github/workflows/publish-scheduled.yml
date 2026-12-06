@@ -22,7 +22,7 @@ on:
     - cron: '20,50 * * * *'        # every 30 minutes: anything whose date and time have come
   push:
     branches: [main, master]
-    paths: ['content/posts.json', '_scheduled/**', 'content/lessons.json', 'content/learn/**', 'content/quiz-extra.json', 'content/courses.json', 'content/news.json', 'content/home-carousel.json', 'content/videos.json', 'content/youtube.json', 'scripts/build.py', 'scripts/build_v9.py', 'scripts/build_v10.py', 'scripts/build_learn.py', 'scripts/build_news.py']
+    paths: ['content/posts.json', '_scheduled/**', 'content/lessons.json', 'content/learn/**', 'content/quiz-extra.json', 'content/courses.json', 'content/news.json', 'content/home-carousel.json', 'content/videos.json', 'content/youtube.json', 'scripts/build.py', 'scripts/build_v9.py', 'scripts/build_v10.py', 'scripts/build_learn.py', 'scripts/build_news.py', 'scripts/build_v13.py', 'web-stories/stories.json']
   workflow_dispatch:
 
 permissions:
