@@ -1,7 +1,7 @@
 [
  {
   "slug": "panchayat-makes-fans-work-for-its-release-date-a-d2c-brand",
-  "status": "scheduled",
+  "status": "published",
   "date": "2026-12-07",
   "modified": "2026-12-07",
   "track": "studio",
@@ -35,7 +35,8 @@
    "D2C",
    "fan engagement"
   ],
-  "article_type": "NewsArticle"
+  "article_type": "NewsArticle",
+  "live_at": "2026-12-08T05:47:36Z"
  },
  {
   "slug": "spotifys-advertiser-wrapped-is-a-planning-tool-not-proof-of",

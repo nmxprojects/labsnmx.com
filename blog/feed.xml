@@ -6,7 +6,17 @@
   <atom:link href="https://labsnmx.com/blog/feed.xml" rel="self" type="application/rss+xml"/>
   <description>AI and creative tools, advertising, branding and platform growth for Indian brands, from NMX Labs, Gurugram.</description>
   <language>en-IN</language>
-  <lastBuildDate>Thu, 03 Dec 2026 09:00:00 +0530</lastBuildDate>
+  <lastBuildDate>Mon, 07 Dec 2026 09:00:00 +0530</lastBuildDate>
+  <item>
+    <title>Panchayat makes fans work for its release date. A D2C brand can&#x27;t spend goodwill it hasn&#x27;t earned</title>
+    <link>https://labsnmx.com/blog/panchayat-makes-fans-work-for-its-release-date-a-d2c-brand/</link>
+    <enclosure url="https://labsnmx.com/assets/blog/panchayat-makes-fans-work-for-its-release-date-a-d2c-brand.jpg" length="157165" type="image/jpeg"/>
+    <author>nmxprojects@gmail.com (Neeraj)</author>
+    <guid isPermaLink="true">https://labsnmx.com/blog/panchayat-makes-fans-work-for-its-release-date-a-d2c-brand/</guid>
+    <category>Brand stories</category>
+    <pubDate>Mon, 07 Dec 2026 09:22:00 +0530</pubDate>
+    <description>Three Panchayat seasons in a row, Prime Video turned the release date into the campaign, and the Season 5 version began with a claimed delay. This post compares the three mechanics and argues that a D2C launch can copy the small fan task but not the fake delay, because the delay spends goodwill a new brand doesn&#x27;t have.</description>
+  </item>
   <item>
     <title>Spotify&#x27;s advertiser Wrapped is a planning tool, not proof of impact</title>
     <link>https://labsnmx.com/blog/spotifys-advertiser-wrapped-is-a-planning-tool-not-proof-of/</link>
@@ -296,16 +306,6 @@
     <category>Meta ads</category>
     <pubDate>Thu, 08 Oct 2026 09:00:00 +0530</pubDate>
     <description>Most brands brief Meta creative one ad at a time. Then they can’t tell why anything worked. This is the system we use to make creative testable, repeatable and cheaper to refresh.</description>
-  </item>
-  <item>
-    <title>Packaging labels in India: the mandatory details your designer must leave room for</title>
-    <link>https://labsnmx.com/blog/packaging-label-rules-india-d2c/</link>
-    <enclosure url="https://labsnmx.com/assets/blog/packaging-label-rules-india-d2c.jpg" length="37489" type="image/jpeg"/>
-    <author>nmxprojects@gmail.com (Aanya)</author>
-    <guid isPermaLink="true">https://labsnmx.com/blog/packaging-label-rules-india-d2c/</guid>
-    <category>Branding</category>
-    <pubDate>Thu, 01 Oct 2026 09:00:00 +0530</pubDate>
-    <description>A beautiful pack that’s missing the unit sale price or the month of manufacture can be held up at a warehouse or a marketplace. Plan the legal text before the artwork.</description>
   </item>
 </channel>
 </rss>

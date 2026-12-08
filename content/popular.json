@@ -1,6 +1,6 @@
 {
  "_how": "Readers per post over the last 30 days, refreshed by the daily build. Counts only: no personal data.",
- "updated": "2026-12-06",
+ "updated": "2026-12-08",
  "window_days": 30,
  "items": [
   {
@@ -10,8 +10,8 @@
   },
   {
    "slug": "desi-batman-viral-sujal-jaiswar-ai-content",
-   "readers": 22,
-   "views": 25
+   "readers": 23,
+   "views": 26
   },
   {
    "slug": "cadbury-not-just-a-cadbury-ad-ai-personalisation",
