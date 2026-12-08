@@ -2093,9 +2093,10 @@
   function drawInsights() {
     var box = $('aiBody'); if (!box) return;
     if (!INS) { box.innerHTML = '<p class="ad-sub">Loading…</p>'; return; }
-    if (!INS.ok) { box.innerHTML = '<p class="ad-sub">' + esc(/Unknown request/.test(INS.error || '') ? 'Paste Code-Blog.gs v20 into Apps Script and deploy a new version to turn this on.' : INS.error || 'The backend didn’t answer.') + '</p>'; return; }
+    if (!INS.ok) { box.innerHTML = '<p class="ad-sub">' + esc(/Unknown request/.test(INS.error || '') ? 'Paste Code-Blog.gs v22 into Apps Script and deploy a new version to turn this on.' : INS.error || 'The backend didn’t answer.') + '</p>'; return; }
+    var g = $('aiGem'); if (g) g.hidden = !INS.auto;                                            // v22: Gemini only when its key is set
     var x = INS.latest;
-    if (!x) { box.innerHTML = '<p class="ad-sub">No analysis yet. Press “Analyse now”, or wait for tonight’s run (about 3 am).</p>'; return; }
+    if (!x) { box.innerHTML = '<p class="ad-sub">No analysis yet. Press “Analyse with AI”: it builds the prompt from your latest numbers, you run it in ChatGPT, Claude or Gemini and paste the answer back.</p>'; return; }
     var a = x.analysis || {};
     box.innerHTML = '<p class="ad-sub">Analysed ' + esc(new Date(x.at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })) + ' · ' + esc(x.period || '') + (a.confidence ? ' · confidence: ' + esc(a.confidence) : '') + '</p>' +
       (a.summary ? '<p style="font-size:1.05em;margin:10px 0 14px">' + esc(a.summary) + '</p>' : '') +
@@ -2109,12 +2110,70 @@
   }
   function loadInsights(run) {
     if (!$('aiBody')) return;
-    var b = $('aiRun'); if (run && b) { b.disabled = true; b.textContent = 'Analysing (about 30 seconds)…'; }
+    var b = $('aiGem'); if (run && b) { b.disabled = true; b.textContent = 'Analysing (about 30 seconds)…'; }
     return api({ op: run ? 'insights_run' : 'insights' }).then(function (r) { INS = r; drawInsights(); })
       .catch(function () { INS = { ok: false, error: 'The backend didn’t answer.' }; drawInsights(); })
-      .then(function () { if (b) { b.disabled = false; b.textContent = 'Analyse now'; } });
+      .then(function () { if (b && run) { b.disabled = false; b.textContent = 'Run with Gemini'; } });
   }
-  document.addEventListener('click', function (e) { if (e.target.id === 'aiRun') loadInsights(true); });
+  document.addEventListener('click', function (e) { if (e.target.id === 'aiGem') loadInsights(true); if (e.target.id === 'aiRun') aiDialog(); });
+
+  /* v22 ---------------------------------------------------------------- analyse with any AI chat
+     Same way as the Content Creator: the backend builds the prompt from your latest numbers, you paste it into ChatGPT,
+     Claude or Gemini, paste the answer back, and it is saved in the Insights tab for the dashboard and the Creator. */
+  var CHATS = [['chatgpt', 'ChatGPT', 'https://chatgpt.com/'], ['claude', 'Claude', 'https://claude.ai/new'], ['gemini', 'Gemini', 'https://gemini.google.com/app']];
+  function chatPick() { var c = 'chatgpt'; try { c = localStorage.getItem('nmx-ai-chat') || c; } catch (e) {} return CHATS.filter(function (x) { return x[0] === c; })[0] || CHATS[0]; }
+  function copyText(t) {
+    var ok = false, ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+    document.body.appendChild(ta); ta.select(); try { ok = document.execCommand('copy'); } catch (e) {} ta.remove();
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).catch(function () {});
+    return ok || !!(navigator.clipboard && navigator.clipboard.writeText);
+  }
+  function jsonFrom(text) {
+    var re = /```(?:json)?\s*([\s\S]*?)```/g, m, last = null; while ((m = re.exec(text))) last = m[1];
+    var t = last || text, a = t.indexOf('{'), b = t.lastIndexOf('}'); if (a < 0 || b < a) throw new Error('No JSON in that answer.');
+    t = t.slice(a, b + 1);
+    try { return JSON.parse(t); } catch (e) {}
+    return JSON.parse(t.replace(/[\u201c\u201d]/g, '"').replace(/,\s*([}\]])/g, '$1'));
+  }
+  function aiDialog() {
+    var d = $('aiDlg');
+    if (!d) { d = document.createElement('dialog'); d.id = 'aiDlg'; d.className = 'ad-dlg'; document.body.appendChild(d); }
+    var c = chatPick();
+    d.innerHTML = '<form method="dialog" class="ad-dlg-x"><button class="ad-btn" aria-label="Close">✕</button></form><h2>Analyse with AI</h2>' +
+      '<ol class="ad-list"><li>Copy the prompt (your last 60 days, your own devices left out) and paste it into ChatGPT, Claude or Gemini.</li><li>When the answer is complete, copy all of it and paste it below. It’s saved in the Insights tab, and the Content Creator uses it.</li></ol>' +
+      '<p class="ad-sub" id="aiDst" role="status" style="margin-top:10px">Getting your latest numbers…</p>' +
+      '<div class="ad-row" style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button class="ad-btn ad-btn--go" type="button" id="aiCopy" disabled>Copy the prompt</button>' +
+      '<button class="ad-btn" type="button" id="aiOpen" disabled>Copy and open ' + esc(c[1]) + '</button>' +
+      '<select id="aiChat" aria-label="AI chat to open">' + CHATS.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === c[0] ? ' selected' : '') + '>' + esc(x[1]) + '</option>'; }).join('') + '</select></div>' +
+      '<details><summary class="ad-sub" style="cursor:pointer">See the prompt</summary><textarea id="aiPrompt" readonly rows="6" style="width:100%"></textarea></details>' +
+      '<label class="ad-sub" style="display:block;margin-top:12px">The AI’s answer<textarea id="aiAns" rows="8" style="width:100%;margin-top:6px" placeholder="Paste the whole answer here"></textarea></label>' +
+      '<div style="display:flex;gap:8px;align-items:center;margin-top:10px"><button class="ad-btn ad-btn--go" type="button" id="aiSave">Save this analysis</button><span class="ad-sub" id="aiSst" role="status"></span></div>';
+    d.showModal();
+    var P = '', st = $('aiDst');
+    api({ op: 'insights_data' }).then(function (r) {
+      if (!r || !r.ok) { st.textContent = r && /Unknown request/.test(r.error || '') ? 'Paste Code-Blog.gs v22 into Apps Script and deploy a new version first.' : (r && r.error) || 'The backend didn’t answer.'; return; }
+      P = r.prompt; $('aiPrompt').value = P; $('aiCopy').disabled = $('aiOpen').disabled = false;
+      st.textContent = 'Ready: ' + num(r.visitors) + ' visitors and ' + num(r.posts) + ' posts from the last 60 days. Copy the prompt.';
+    }).catch(function () { st.textContent = 'The backend didn’t answer. Try again.'; });
+    $('aiCopy').onclick = function () { st.textContent = copyText(P) ? 'Prompt copied. Paste it into the chat.' : 'Open “See the prompt” and copy it from the box.'; };
+    $('aiOpen').onclick = function () {
+      var ok = copyText(P), x = chatPick(), w = window.open(x[2], '_blank', 'noopener');
+      st.textContent = (ok ? 'Prompt copied. ' : 'Copy the prompt from “See the prompt”. ') + (w !== null ? x[1] + ' is opening in a new tab: paste it there.' : 'Open ' + x[2] + ' and paste it there.');
+    };
+    $('aiChat').onchange = function () { try { localStorage.setItem('nmx-ai-chat', this.value); } catch (e) {} $('aiOpen').textContent = 'Copy and open ' + chatPick()[1]; };
+    $('aiSave').onclick = function () {
+      var t = $('aiAns').value.trim(), s2 = $('aiSst'), a;
+      if (!t) { s2.textContent = 'Paste the AI’s answer first.'; return; }
+      try { a = jsonFrom(t); } catch (e) { s2.textContent = 'That answer isn’t JSON. Ask the chat: “resend that as one JSON object in a json code block”, then paste it again.'; return; }
+      this.disabled = true; s2.textContent = 'Saving…';
+      var btn = this;
+      api({ op: 'insights_save', analysis: JSON.stringify(a), chat: chatPick()[1] }).then(function (r) {
+        btn.disabled = false;
+        if (!r || !r.ok) { s2.textContent = (r && r.error) || 'Not saved. Try again.'; return; }
+        INS = r; drawInsights(); d.close();
+      }).catch(function () { btn.disabled = false; s2.textContent = 'Not saved. Try again.'; });
+    };
+  }
   var insOnce = false;
   function insightsOnce() { if (!insOnce) { insOnce = true; loadInsights(false); } }
 })();
