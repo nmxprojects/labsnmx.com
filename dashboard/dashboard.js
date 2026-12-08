@@ -282,7 +282,7 @@
       (j.subs || []).forEach(function (i) { types[D(RAW.visits[i][1])] = 1; });
       var f = SX[j.ses[0]] || {};
       return { vid: Number(k), id: D(k), visits: sids.length, days: Object.keys(p.days).length, pv: p.pv, secs: secs, last: p.last, co: D(p.r[12]), dev: D(p.r[9]), br: D(p.r[10]),
-        os: D(p.r[11]), md: D(p.r[16]), ov: D(p.r[17]), sc: D(p.r[18]),                          // v19: model, OS version, screen
+        os: D(p.r[11]), md: cleanMd(D(p.r[16])), ov: cleanOv(D(p.r[17])), sc: cleanSc(D(p.r[18])),   // v19: model, OS version, screen (v20: checked)
         src: f.td || f.tc || 'Direct', every: every(j),
         sub: types.push_subscribe && types.email_subscribe ? 'Notifications + email' : types.push_subscribe ? 'Notifications' : types.email_subscribe ? 'Email' : '' };
     }).sort(function (a, b) { return b.visits - a.visits || b.last - a.last; });
@@ -294,6 +294,8 @@
         { metric: 'views', v: V.pv, label: 'Page views', sub: num(sesN) + ' visits · ' + (sesN ? (Math.round(V.pv / sesN * 10) / 10) : 0) + ' pages a visit', d: [V.pv, V.prevPv] },
         ALLP ? { metric: 'subs', v: P.active, label: 'Notification subscribers', sub: num(P.newIn) + ' joined, ' + num(P.lostIn) + ' left in the data kept' }
              : { metric: 'subs', v: P.newIn, label: 'New notification subscribers', sub: '−' + num(P.lostIn) + ' left · ' + num(P.active) + ' active in total', d: [P.newIn, P.prevNew] },
+        ALLP ? null : { metric: 'subs', v: P.active, label: 'Active subscribers', sub: (P.newIn - P.lostIn >= 0 ? '+' : '−') + num(Math.abs(P.newIn - P.lostIn)) + ' this period (' + num(P.newIn) + ' joined, ' + num(P.lostIn) + ' left)',
+          d: [P.active, P.active - (P.newIn - P.lostIn)] },                                                 // v20: everyone subscribed now, minus those who left
         { metric: 'taps', v: taps, label: 'Notification taps', sub: pct(taps, delivered) + ' of ' + num(delivered) + ' delivered', d: [taps, prevTaps] },
         { metric: 'optin', v: seenAll ? Math.round(subAll / seenAll * 1000) / 10 : 0, pct: true, label: 'Opt-in rate', sub: num(subAll) + ' of ' + num(seenAll) + ' who saw an offer' + (secs.length ? ', ' + secs[Math.floor(secs.length / 2)] + 's median' : '') },
         ALLP ? { metric: 'email', v: emailActive, label: 'Email subscribers', sub: num(emailNew) + ' signed up in the data kept' }
@@ -342,7 +344,7 @@
     });
     RAW.email.forEach(function (r) { var s = slot(r[0] * 1000); if (s && s[1] > -1) s[0].email[s[1]]++; });
     var prevName = F.period === 'today' ? 'yesterday, same hours' : F.period === 'all' ? '' : 'the ' + (len === 1 ? 'day' : len + ' days') + ' before';
-    var out = { totals: { people: [Object.keys(allP).length, Object.keys(allPp).length] }, gran: gran, len: len, labels: B.labels, m: M, p: Pv, canCompare: F.period !== 'all', prevName: prevName, rangeName: rangeName(RG) };
+    var out = { totals: { people: [Object.keys(allP).length, Object.keys(allPp).length] }, gran: gran, len: len, labels: B.labels, idx: B.idx, start: RG.start, end: RG.end, m: M, p: Pv, canCompare: F.period !== 'all', prevName: prevName, rangeName: rangeName(RG) };
     if (granPick(len, GV.gran) !== gran) {                                    // the growth chart can have its own grouping
       var g2 = granPick(len, GV.gran), B2 = buckets(RG.start, RG.end, g2), up = [], down = [];
       for (var k = 0; k < B2.n; k++) { up.push(0); down.push(0); }
@@ -383,6 +385,7 @@
 
   /* ---------------- drawing ---------------- */
   function kpis(m) {
+    m.kpi = m.kpi.filter(Boolean);                                                   // v20: some cards only show for a period
     var box = $('kpis');
     if (box.children.length !== m.kpi.length) box.innerHTML = m.kpi.map(function () { return '<div class="ad-kpi" tabindex="0"><span></span><b data-v="0">0</b><small></small><i class="dx-sp"></i></div>'; }).join('');
     m.kpi.forEach(function (k, i) {
@@ -540,7 +543,7 @@
     $('growthSub').textContent = MODEL.growthSub;
     if (MODEL.trend) { MODEL.trendG = MODEL.trend.g || MODEL.trend; drawTrend(MODEL); drawGrowth(MODEL); $('trendCard').hidden = false; $('visitCard').hidden = true; }
     else { $('trendCard').hidden = true; $('visitCard').hidden = false; $('visitSub').textContent = MODEL.visitSub; visitChart('visits', MODEL.days, MODEL.series.people, MODEL.series.views); growthChart('growth', MODEL.days, MODEL.series.gained, MODEL.series.lost); }
-    funnel(MODEL); heat(MODEL); school(MODEL); camps(MODEL);
+    funnel(MODEL); heat(MODEL); school(MODEL); camps(MODEL); drawPosts();                      // v20: posts
     Object.keys(MODEL.bars).forEach(function (k) { bars(k, MODEL.bars[k], k === 'pTopics' ? Math.max(1, MODEL.scoped != null ? MODEL.scoped : MODEL.active) : 0); });
     document.querySelectorAll('.dx-scope').forEach(function (e) { e.textContent = MODEL.scopeNote || ''; });
     if (RAW) { drawLeads(); drawGlance(); drawProposals(); }
@@ -664,6 +667,10 @@
     if (sec < 3600) return Math.floor(sec / 60) + 'm' + (sec % 60 >= 10 ? ' ' + (sec % 60) + 's' : '');
     return Math.floor(sec / 3600) + 'h ' + Math.round(sec % 3600 / 60) + 'm';
   }
+  // v20: a phone model, OS version or screen size is only shown when it looks like one.
+  function cleanMd(v) { v = String(v || '').trim(); return v && v.length <= 40 && !/GMT|\d{4}-\d{2}-\d{2}|\d{1,2}:\d{2}/.test(v) && /[A-Za-z]/.test(v) ? v : ''; }
+  function cleanOv(v) { v = String(v || '').trim(); return /^\d{1,3}(\.\d{1,4}){0,3}$/.test(v) ? v : ''; }
+  function cleanSc(v) { v = String(v || '').trim(); return /^\d{3,5}x\d{3,5}@[\d.]+$/.test(v) ? v : ''; }
   function shortId(v) { return String(v || '').slice(0, 8) || 'unknown'; }
   function every(j) {
     var S = RAW._s, t = j.ses.map(function (s) { return S[s] ? S[s].a : 0; }).filter(Boolean);
@@ -735,19 +742,11 @@
     $('rdChips').innerHTML = [[num(ret.length), 'returning readers (2+ visits)'], [m.readers.length ? Math.round(ret.length / m.readers.length * 100) + '%' : '–', 'of readers came back'],
       [ret.length ? (Math.round(avgV / ret.length * 10) / 10) : '–', 'visits each, on average'], [ret.length ? dur(avgT / ret.length) : '–', 'per visit, returning readers'],
       [num(subRet), 'of them subscribed']].map(function (x) { return '<span class="ad-chip"><b>' + x[0] + '</b>' + x[1] + '</span>'; }).join('');
-    if ($('rdPhones')) {                                                                         // v19: which phones, for device targeting in ads
-      var ph = {}, nr = 0; m.readers.forEach(function (r) { if (r.dev !== 'Mobile' && r.dev !== 'Tablet') return; nr++; var k = r.md || (r.os ? r.os + ' (model not reported)' : 'Unknown'); ph[k] = (ph[k] || 0) + 1; });
-      var top = Object.keys(ph).sort(function (a, b) { return ph[b] - ph[a]; }).slice(0, 12);
-      $('rdPhones').innerHTML = top.length ? '<b>Phones in this view</b> (' + num(nr) + ' readers on a phone or tablet): ' + top.map(function (k) {
-        var code = /model not reported|Unknown|^iP/.test(k) ? esc(k) : '<a href="https://www.google.com/search?q=' + encodeURIComponent(k + ' phone model') + '" target="_blank" rel="noopener" title="Look up this model code">' + esc(k) + '</a>';
-        return code + ' <small>' + ph[k] + '</small>';
-      }).join(' · ') + '<br><small>Use these in Meta Ads (Ad set › Audience › Devices) or Google Ads (Devices). Android phones report a model code; iPhones never report their model. Your own devices are never in this list unless you switch them on.</small>' : '';
-    }
     $('rdSub').textContent = num(list.length) + ' readers in this view' + ((RAW.owners || []).length && !SHOW_MINE ? ' (your own ' + ((RAW.owners || []).length === 1 ? 'device is' : (RAW.owners || []).length + ' devices are') + ' left out)' : '') + (list.length > 300 ? ', the 300 most frequent shown' : '') + '. Tap a reader to see their whole journey.';
     body.innerHTML = list.length ? list.slice(0, 300).map(function (r) {
       var w = whoOf(r.id), idCell = w && (w.name || w.email || w.phone) ? '<span class="ad-who">' + esc(w.name || w.email || w.phone) + (w.name && (w.email || w.phone) ? '<small>' + esc(w.email || w.phone) + '</small>' : '') + '</span>'
         : '<b class="ad-rid">' + esc(shortId(r.id)) + '</b><br>';
-      return '<tr class="ad-rd" data-vid="' + r.vid + '" tabindex="0"><td>' + idCell + '<small>' + esc([r.md || r.dev, r.br, r.os && r.ov ? r.os + ' ' + r.ov.split('.')[0] : '', r.co].filter(Boolean).join(' · ')) + '</small></td>' +
+      return '<tr class="ad-rd" data-vid="' + r.vid + '" tabindex="0"><td>' + idCell + '<small>' + esc([r.dev, r.md || (r.os === 'iOS' ? (r.dev === 'Tablet' ? 'iPad' : 'iPhone') : '')].filter(Boolean).join(' · ')) + '</small></td>' +
         '<td class="n"><b>' + num(r.visits) + '</b>' + (r.every ? '<br><small>' + esc(r.every) + '</small>' : '') + '</td><td class="n">' + num(r.days) + '</td><td class="n">' + dur(r.secs) + '</td><td class="n">' + num(r.pv) + '</td>' +
         '<td>' + esc(r.src) + '</td><td>' + when(r.last) + '</td><td>' + (r.sub ? '<span class="ad-pill ok">' + esc(r.sub) + '</span>' : '<span class="ad-pill">Not yet</span>') + '</td></tr>';
     }).join('') : '<tr><td colspan="8" class="ad-empty">' + (RD.mode === 'returning' ? 'Nobody has come back more than once in this view yet.' : RD.mode === 'known' ? 'Nobody in this view has typed their name or email into one of your forms yet. They show here once they sign up, comment or send an enquiry (needs Code-Blog.gs v13).' : 'No readers match this view.') + '</td></tr>';
@@ -788,7 +787,7 @@
     var span = visits.length ? Math.max(1, Math.round((visits[visits.length - 1].s.a - visits[0].s.a) / 86400) + 1) : 1;
     var wk = whoOf(D(v)), nm = wk && (wk.name || wk.email || wk.phone);
     var h = '<div class="ad-jhead"><span class="ad-avatar" aria-hidden="true">' + esc((nm ? wk.name || wk.email || '?' : shortId(D(v))).slice(0, 2).toUpperCase()) + '</span><div><h2 id="drH">' + (nm ? esc(nm) : 'Reader ' + esc(shortId(D(v)))) + '</h2>' +
-      '<p>' + esc([D(who[16]) || D(who[9]), D(who[10]), D(who[11]) + (D(who[17]) ? ' ' + D(who[17]) : ''), D(who[12]), D(who[18]) ? 'screen ' + D(who[18]) : ''].filter(Boolean).join(' · ')) + '</p></div></div>' +
+      '<p>' + esc([D(who[9]), cleanMd(D(who[16])), D(who[10]), D(who[11]) + (cleanOv(D(who[17])) ? ' ' + cleanOv(D(who[17])) : ''), D(who[12]), cleanSc(D(who[18])) ? 'screen ' + cleanSc(D(who[18])) : ''].filter(Boolean).join(' · ')) + '</p></div></div>' +
       '<form class="ad-nameit" data-vid="' + esc(D(v)) + '" style="display:flex;gap:8px;margin:10px 0"><input name="n" maxlength="60" placeholder="Name this reader (only you see it)" value="' + esc(wk && wk.name || '') + '" style="flex:1;min-width:0"><button class="ad-btn" type="submit">Save name</button></form>' +
       (wk ? '<div>' + [wk.email ? '<a class="ad-whochip" href="mailto:' + esc(wk.email) + '">' + esc(wk.email) + '</a>' : '', wk.phone ? '<a class="ad-whochip" href="https://wa.me/' + esc(wk.phone.replace(/\D/g, '')) + '" target="_blank" rel="noopener">' + esc(wk.phone) + '</a>' : '',
         wk.from ? '<span class="ad-whochip">From: ' + esc(wk.from) + '</span>' : ''].join('') + '</div>' : '');
@@ -1027,7 +1026,7 @@
     if (!quiet) { $('updated').textContent = 'Loading…'; $('dash').classList.add('ad-loading'); }
     return api({ op: 'raw', days: '120' }).then(function (d) {
       if (d && d.ok) {
-        var y = window.scrollY; RAW = d; RAW._full = Date.now(); STATS = null; dropOwner(); markMine(); renderStatic(d); QUIET = !!quiet; try { render(); } finally { QUIET = false; }
+        var y = window.scrollY; RAW = d; RAW._full = Date.now(); STATS = null; dropOwner(); markMine(); insightsOnce(); renderStatic(d); QUIET = !!quiet; try { render(); } finally { QUIET = false; }
         if (quiet) { window.scrollTo(0, y); return; }
         pollDelta(); loadMail(); loadPost(); loadUp(); loadProposals(true); return;
       }
@@ -1658,8 +1657,15 @@
       var tip = labels[j] + ': ' + S.map(function (s) { return num(s.values[j]) + ' ' + (s.unit || s.name.toLowerCase()) + (cfg.compare && s.prev ? ' (before: ' + num(s.prev[j]) + ')' : ''); }).join(', ');
       hits += '<rect class="hit" x="' + (x(j) - bw / 2) + '" y="' + T + '" width="' + bw + '" height="' + plot + '" data-tip="' + esc(tip) + '"/>';
     }
+    var mk = '';                                                                                  // v20: posts on the chart
+    (cfg.marks || []).forEach(function (m) {
+      if (m.i < 0 || m.i >= n) return; var xx = x(m.i) + (m.off || 0);
+      mk += '<line x1="' + xx + '" x2="' + xx + '" y1="' + (T - 4) + '" y2="' + (T + plot) + '" stroke="var(--ink)" stroke-opacity=".45" stroke-width="1.25" stroke-dasharray="2 4"/>' +
+        '<rect x="' + (xx - 5) + '" y="' + (T - 12) + '" width="10" height="10" rx="2" transform="rotate(45 ' + xx + ' ' + (T - 7) + ')" fill="var(--ink)" stroke="var(--surface,#fff)" stroke-width="1.5"/>' +
+        '<rect class="hit" x="' + (xx - 8) + '" y="' + (T - 14) + '" width="16" height="' + (plot + 14) + '" data-tip="' + esc(m.tip) + '"/>';
+    });
     el.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(cfg.aria || 'Chart') + '"><defs>' + defs + '</defs>' + grid + body +
-      '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + (T + plot) + '" y2="' + (T + plot) + '" stroke="var(--muted)" opacity=".5"/>' + ax + hits + '</svg>';
+      '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + (T + plot) + '" y2="' + (T + plot) + '" stroke="var(--muted)" opacity=".5"/>' + ax + hits + mk + '</svg>';
     tipper(el);
     if (anim) nextFrame(function () {
       el.querySelectorAll('.grow').forEach(function (r) { r.style.transform = 'scaleY(1)'; });
@@ -1712,12 +1718,13 @@
       }).join('') + '</div>' +
       '<div class="dx-ctlrow">' + segHTML('type', [['area', 'Area'], ['line', 'Line'], ['bars', 'Bars'], ['table', 'Table']], TV.type) +
       segHTML('gran', gransFor(T.len).map(function (g) { return [g, GRAN_NAME[g]]; }), gran) +
-      (T.canCompare ? '<label class="dx-toggle"><input type="checkbox" data-ctl="compare"' + (cmp ? ' checked' : '') + '><span></span>Compare with ' + esc(T.prevName) + '</label>' : '') + '</div>';
+      (T.canCompare ? '<label class="dx-toggle"><input type="checkbox" data-ctl="compare"' + (cmp ? ' checked' : '') + '><span></span>Compare with ' + esc(T.prevName) + '</label>' : '') +
+      '<label class="dx-toggle"><input type="checkbox" data-ctl="posts"' + (SHOW_POSTS ? ' checked' : '') + '><span></span>Show posts</label>' + '</div>';     // v20
     var tt = totOf(T, met), tot = tt[0], prev = tt[1], peak = 0; T.m[met].forEach(function (v, i) { if (v > T.m[met][peak]) peak = i; });
     $('trendSum').innerHTML = '<b>' + num(tot) + '</b><span>' + esc(METRICS[met][0].toLowerCase()) + ' ' + esc(T.rangeName) + '</span>' +
       (cmp ? '<em class="' + (tot >= prev ? 'up' : 'down') + '">' + (prev ? (tot >= prev ? '▲ ' : '▼ ') + Math.abs(Math.round((tot - prev) / prev * 100)) + '%' : tot ? 'new' : '–') + '</em><small>' + num(prev) + ' ' + esc(T.prevName) + '</small>' : '') +
       (tot ? '<small>Peak: ' + esc(T.labels[peak]) + ' (' + num(T.m[met][peak]) + ')</small>' : '');
-    chartSVG($('trend'), { labels: T.labels, type: TV.type, compare: cmp, granName: GRAN_NAME[gran], aria: METRICS[met][0] + ' by ' + gran,
+    chartSVG($('trend'), { labels: T.labels, type: TV.type, compare: cmp, granName: GRAN_NAME[gran], aria: METRICS[met][0] + ' by ' + gran, marks: postMarks(T),
       series: [{ name: METRICS[met][0], unit: METRICS[met][2], color: METRICS[met][1], values: T.m[met], prev: T.p[met] }] });
   }
   function drawGrowth(m) {
@@ -1742,6 +1749,10 @@
   });
   document.addEventListener('change', function (e) {
     if (e.target.getAttribute && e.target.getAttribute('data-ctl') === 'compare') { TV.compare = e.target.checked; saveViews(); drawTrend(MODEL); }
+    if (e.target.getAttribute && e.target.getAttribute('data-ctl') === 'posts') {                     // v20
+      SHOW_POSTS = e.target.checked; try { localStorage.setItem('nmx-show-posts', SHOW_POSTS ? '1' : '0'); } catch (er) {}
+      loadPosts().then(function () { drawTrend(MODEL); });
+    }
   });
   // A KPI tile opens its trend.
   document.addEventListener('click', function (e) {
@@ -1919,4 +1930,152 @@
     if ((G && G.signedIn()) || (KEY && !G)) { show('dash'); load(false); }
     else signIn();
   });
+
+  /* v20 ---------------------------------------------------------------- posts: what's working, and when
+     For every post published in the period: readers in its first 48 hours (launch strength), all readers, engaged time,
+     read-through (75%+ scrolled), recirculation (went on to another page), new subscribers (on the post, or later in the
+     same visit), subscribers per 1,000 readers, readers it brought who came back, and its main traffic source. Then the
+     same numbers by category, author, publish day, publish time and length, so the pattern shows, not just the winner. */
+  var POSTS = null, POSTS_AT = 0, PROWS = {}, PSORT = 'r48', SHOW_POSTS = false;
+  try { SHOW_POSTS = localStorage.getItem('nmx-show-posts') === '1'; PSORT = localStorage.getItem('nmx-post-sort') || 'r48'; } catch (e) {}
+  var IST_MS = 19800000, WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  function loadPosts() {
+    if (POSTS && Date.now() - POSTS_AT < 10 * 60000) return Promise.resolve(POSTS);
+    return fetch('/blog/posts.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+      POSTS = ((j && j.posts) || j || []).filter(function (p) { return p && p.slug; }).map(function (p) {
+        var at = Date.parse(p.live_at || '') || Date.parse(p.date + 'T09:00:00+05:30');
+        return { slug: p.slug, title: p.title || p.slug, cat: p.category || '', author: p.author || '', min: Number(p.read_min) || 0, at: at };
+      });
+      POSTS_AT = Date.now(); return POSTS;
+    }).catch(function () { POSTS = POSTS || []; return POSTS; });
+  }
+  function postStats(list) {
+    var d = RAW.dict, D = function (i) { return d[i] || ''; }, by = {}, re = /^\/blog\/([a-z0-9-]+)\/(?:amp\/)?$/, ses = {}, first = {}, vses = {};
+    list.forEach(function (p) { by[p.slug] = { p: p, views: 0, readers: {}, r48: {}, secs: {}, deep: {}, recirc: {}, on: {}, assist: {}, src: {} }; });
+    RAW.visits.forEach(function (r) { (ses[r[3]] = ses[r[3]] || []).push(r); });
+    Object.keys(ses).forEach(function (sid) {
+      var seen = [];
+      ses[sid].sort(function (a, b) { return a[0] - b[0]; }).forEach(function (r) {
+        var ev = D(r[1]), m = re.exec(D(r[4])), slug = m && m[1], x = slug && by[slug], vid = r[2];
+        if (ev === 'pageview') {
+          (vses[vid] = vses[vid] || {})[sid] = 1;
+          if (!first[vid] || r[0] < first[vid][0]) first[vid] = [r[0], slug || ''];
+          seen.forEach(function (s0) { if (s0 !== slug) by[s0].recirc[vid] = 1; });
+          if (x) {
+            x.views++; x.readers[vid] = 1;
+            var ms = r[0] * 1000; if (ms >= x.p.at - 36e5 && ms < x.p.at + 48 * 36e5) x.r48[vid] = 1;
+            var sc = D(r[14]) || 'Direct'; x.src[sc] = (x.src[sc] || 0) + 1;
+            if (seen.indexOf(slug) < 0) seen.push(slug);
+          }
+        } else if (ev === 'page_end' && x) {
+          var q = D(r[13]).split('|'); x.secs[vid] = (x.secs[vid] || 0) + (parseInt(q[0], 10) || 0); if ((parseInt(q[1], 10) || 0) >= 75) x.deep[vid] = 1;
+        } else if (ev === 'push_subscribe' || (ev === 'email_subscribe' && !/^already/.test(D(r[13])))) {
+          if (x) x.on[vid] = 1;
+          seen.forEach(function (s0) { if (s0 !== slug) by[s0].assist[vid] = 1; });
+        }
+      });
+    });
+    return list.map(function (p) {
+      var x = by[p.slug], n = Object.keys(x.readers).length, e = Object.keys(x.secs), t = 0, subs = {}, ret = 0;
+      e.forEach(function (v) { t += x.secs[v]; });
+      Object.keys(x.on).concat(Object.keys(x.assist)).forEach(function (v) { subs[v] = 1; });
+      Object.keys(first).forEach(function (v) { if (first[v][1] === p.slug && Object.keys(vses[v] || {}).length > 1) ret++; });
+      var top = Object.keys(x.src).sort(function (a, b) { return x.src[b] - x.src[a]; })[0] || '';
+      return { p: p, readers: n, views: x.views, r48: Object.keys(x.r48).length, eng: e.length ? t / e.length : 0, deep: n ? Object.keys(x.deep).length / n : 0,
+        recirc: n ? Object.keys(x.recirc).length / n : 0, on: Object.keys(x.on).length, subs: Object.keys(subs).length, per1k: n ? Object.keys(subs).length / n * 1000 : 0, ret: ret, top: top };
+    });
+  }
+  function slotOf(at) { var h = new Date(at + IST_MS).getUTCHours(); return h < 6 ? 'Night (12–6 am)' : h < 9 ? 'Early (6–9 am)' : h < 12 ? 'Morning (9 am–12)' : h < 15 ? 'Midday (12–3 pm)' : h < 18 ? 'Afternoon (3–6 pm)' : h < 21 ? 'Evening (6–9 pm)' : 'Late (9 pm–12)'; }
+  function lenOf(min) { return !min ? '' : min <= 5 ? 'Short (5 min or less)' : min <= 8 ? 'Medium (6–8 min)' : 'Long (9+ min)'; }
+  function groups(rows, fn) {
+    var g = {}; rows.forEach(function (r) { var k = fn(r); if (k) (g[k] = g[k] || []).push(r); });
+    return Object.keys(g).map(function (k) {
+      var a = g[k], R = 0, r48 = 0, eng = 0, S = 0; a.forEach(function (r) { R += r.readers; r48 += r.r48; eng += r.eng; S += r.subs; });
+      return { k: k, n: a.length, r48: r48 / a.length, eng: eng / a.length, per1k: R ? S / R * 1000 : 0 };
+    }).sort(function (a, b) { return b.r48 - a.r48; });
+  }
+  function verdict(r, med, avg1k) {
+    var reach = r.r48 >= med && r.r48 > 0, conv = r.subs > 0 && r.per1k >= avg1k;
+    return reach && conv ? ['Reach + subscribers', 'ok'] : reach ? ['Reach', ''] : conv ? ['Converts', 'ok'] : r.readers ? ['Quiet', 'warn'] : ['No readers yet', 'warn'];
+  }
+  function drawPosts() {
+    if (!$('pwCard') || !RAW) return;
+    loadPosts().then(function (all) {
+      var RG = range(Date.now()), list = all.filter(function (p) { return p.at >= RG.start && p.at <= RG.end; });
+      var rows = postStats(list); PROWS = {}; rows.forEach(function (r) { PROWS[r.p.slug] = r; });
+      $('pwSub').textContent = list.length ? num(list.length) + ' post' + (list.length === 1 ? '' : 's') + ' published ' + rangeName(RG) + '. A post’s numbers count every visit since it went live (your own devices left out). Patterns need several posts: treat groups of one or two as hints.'
+        : 'No posts were published ' + rangeName(RG) + '. Pick a longer period to compare posts.';
+      if (!rows.length) { $('postRows').innerHTML = ''; $('postGroups').innerHTML = ''; $('postChips').innerHTML = ''; return; }
+      var R = 0, S = 0; rows.forEach(function (r) { R += r.readers; S += r.subs; });
+      var avg1k = R ? S / R * 1000 : 0, m48 = rows.map(function (r) { return r.r48; }).sort(function (a, b) { return a - b; }), med = m48[Math.floor(m48.length / 2)];
+      $('postChips').innerHTML = [[num(R), 'readers of these posts'], [num(S), S === 1 ? 'new subscriber they led to' : 'new subscribers they led to'], [Math.round(avg1k * 10) / 10, 'subscribers per 1,000 readers'], [num(Math.round(med)), 'first-48-hour readers for the middle post']]
+        .map(function (x) { return '<span class="ad-chip"><b>' + x[0] + '</b>' + x[1] + '</span>'; }).join('');
+      var G = [['By category', function (r) { return r.p.cat; }], ['By publish time (India)', function (r) { return slotOf(r.p.at); }], ['By day published', function (r) { return WEEKDAYS[new Date(r.p.at + IST_MS).getUTCDay()]; }],
+        ['By length', function (r) { return lenOf(r.p.min); }], ['By author', function (r) { return r.p.author; }]];
+      $('postGroups').innerHTML = G.map(function (g) {
+        var gs = groups(rows, g[1]); if (!gs.length) return '';
+        var best1k = gs.slice().sort(function (a, b) { return b.per1k - a.per1k; })[0];
+        return '<div><h3>' + esc(g[0]) + '</h3><table class="ad-table"><thead><tr><th></th><th class="n">Posts</th><th class="n">48h readers</th><th class="n">Engaged</th><th class="n">Subs / 1k</th></tr></thead><tbody>' +
+          gs.map(function (x, i) { return '<tr><td>' + esc(x.k) + (i === 0 && gs.length > 1 ? ' <span class="ad-pill ok">most read</span>' : '') + (x === best1k && x.per1k > 0 && gs.length > 1 ? ' <span class="ad-pill ok">converts best</span>' : '') + '</td><td class="n">' + x.n + '</td><td class="n">' + num(Math.round(x.r48)) + '</td><td class="n">' + dur(x.eng) + '</td><td class="n">' + (Math.round(x.per1k * 10) / 10) + '</td></tr>'; }).join('') +
+          '</tbody></table></div>';
+      }).join('');
+      var key = { r48: 'r48', readers: 'readers', subs: 'subs', per1k: 'per1k', eng: 'eng', deep: 'deep', at: 'at' }[PSORT] || 'r48';
+      rows.sort(function (a, b) { return key === 'at' ? b.p.at - a.p.at : (b[key] - a[key]) || (b.readers - a.readers); });
+      $('postSort').value = key;
+      $('postRows').innerHTML = rows.map(function (r) {
+        var v = verdict(r, med, avg1k), t = new Date(r.p.at + IST_MS);
+        return '<tr><td><a href="/blog/' + esc(r.p.slug) + '/" target="_blank" rel="noopener"><b>' + esc(r.p.title) + '</b></a><br><small>' + esc([r.p.cat, r.p.author, WEEKDAYS[t.getUTCDay()].slice(0, 3) + ' ' + t.getUTCDate() + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][t.getUTCMonth()] + ', ' + ((t.getUTCHours() % 12) || 12) + ':' + ('0' + t.getUTCMinutes()).slice(-2) + (t.getUTCHours() < 12 ? ' am' : ' pm'), r.p.min ? r.p.min + ' min' : ''].filter(Boolean).join(' · ')) + '</small></td>' +
+          '<td class="n"><b>' + num(r.r48) + '</b></td><td class="n">' + num(r.readers) + '</td><td class="n">' + dur(r.eng) + '</td><td class="n">' + Math.round(r.deep * 100) + '%</td><td class="n">' + Math.round(r.recirc * 100) + '%</td>' +
+          '<td class="n">' + num(r.subs) + (r.on ? '<br><small>' + num(r.on) + ' on the post</small>' : '') + '</td><td class="n">' + (Math.round(r.per1k * 10) / 10) + '</td><td class="n">' + num(r.ret) + '</td><td>' + esc(r.top) + '</td>' +
+          '<td><span class="ad-pill ' + v[1] + '">' + esc(v[0]) + '</span></td></tr>';
+      }).join('');
+      if (SHOW_POSTS && MODEL && MODEL.trend) drawTrend(MODEL);
+    });
+  }
+  function postMarks(T) {
+    if (!SHOW_POSTS || !POSTS || !T.idx) return [];
+    var seen = {};
+    return POSTS.filter(function (p) { return p.at >= T.start && p.at <= T.end; }).map(function (p) {
+      var i = T.idx(p.at), k = seen[i] = (seen[i] || 0) + 1, r = PROWS[p.slug], t = new Date(p.at + IST_MS);
+      return { i: i, off: (k - 1) * 6, tip: 'Published ' + t.getUTCDate() + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][t.getUTCMonth()] + ', ' + ((t.getUTCHours() % 12) || 12) + ':' + ('0' + t.getUTCMinutes()).slice(-2) + (t.getUTCHours() < 12 ? ' am' : ' pm') + ': ' + p.title +
+        (r ? ' · first 48 hours: ' + num(r.r48) + ' reader' + (r.r48 === 1 ? '' : 's') + ' · ' + num(r.subs) + ' new subscriber' + (r.subs === 1 ? '' : 's') : '') };
+    });
+  }
+  document.addEventListener('change', function (e) {
+    if (e.target.id !== 'postSort') return;
+    PSORT = e.target.value; try { localStorage.setItem('nmx-post-sort', PSORT); } catch (er) {} drawPosts();
+  });
+
+  /* v20 ---------------------------------------------------------------- AI analyst
+     Your backend asks Gemini to read these numbers every night (and when you press the button) and keeps every analysis
+     in the "Insights" tab of your Sheet. The Content Creator reads the latest one, so research and writing follow it. */
+  var INS = null;
+  function insList(a) { return (a || []).map(function (x) { return '<li>' + (typeof x === 'string' ? esc(x) : '<b>' + esc(x.action || x.what || '') + '</b>' + (x.why ? ' <small>' + esc(x.why) + '</small>' : '')) + '</li>'; }).join(''); }
+  function drawInsights() {
+    var box = $('aiBody'); if (!box) return;
+    if (!INS) { box.innerHTML = '<p class="ad-sub">Loading…</p>'; return; }
+    if (!INS.ok) { box.innerHTML = '<p class="ad-sub">' + esc(/Unknown request/.test(INS.error || '') ? 'Paste Code-Blog.gs v20 into Apps Script and deploy a new version to turn this on.' : INS.error || 'The backend didn’t answer.') + '</p>'; return; }
+    var x = INS.latest;
+    if (!x) { box.innerHTML = '<p class="ad-sub">No analysis yet. Press “Analyse now”, or wait for tonight’s run (about 3 am).</p>'; return; }
+    var a = x.analysis || {};
+    box.innerHTML = '<p class="ad-sub">Analysed ' + esc(new Date(x.at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })) + ' · ' + esc(x.period || '') + (a.confidence ? ' · confidence: ' + esc(a.confidence) : '') + '</p>' +
+      (a.summary ? '<p style="font-size:1.05em;margin:10px 0 14px">' + esc(a.summary) + '</p>' : '') +
+      '<div class="ad-grid ad-g2">' +
+      (a.working && a.working.length ? '<div><h3>Working</h3><ul class="ad-list">' + insList(a.working) + '</ul></div>' : '') +
+      (a.not_working && a.not_working.length ? '<div><h3>Not working</h3><ul class="ad-list">' + insList(a.not_working) + '</ul></div>' : '') +
+      (a.next && a.next.length ? '<div><h3>Do next</h3><ol class="ad-list">' + insList(a.next) + '</ol></div>' : '') +
+      ((a.timing || a.topics_more || a.topics_less) ? '<div><h3>When and what</h3><ul class="ad-list">' + (a.timing ? '<li><b>Timing:</b> ' + esc(a.timing) + '</li>' : '') + (a.topics_more && a.topics_more.length ? '<li><b>More of:</b> ' + esc(a.topics_more.join(', ')) + '</li>' : '') + (a.topics_less && a.topics_less.length ? '<li><b>Less of:</b> ' + esc(a.topics_less.join(', ')) + '</li>' : '') + '</ul></div>' : '') +
+      (a.watch && a.watch.length ? '<div><h3>Watch</h3><ul class="ad-list">' + insList(a.watch) + '</ul></div>' : '') +
+      '</div>' + ((INS.history || []).length > 1 ? '<p class="ad-sub" style="margin-top:12px">Earlier analyses: ' + INS.history.slice(1, 8).map(function (h) { return esc(new Date(h.at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })) + ': ' + esc((h.summary || '').slice(0, 90)) + (h.summary && h.summary.length > 90 ? '…' : ''); }).join(' · ') + '</p>' : '');
+  }
+  function loadInsights(run) {
+    if (!$('aiBody')) return;
+    var b = $('aiRun'); if (run && b) { b.disabled = true; b.textContent = 'Analysing (about 30 seconds)…'; }
+    return api({ op: run ? 'insights_run' : 'insights' }).then(function (r) { INS = r; drawInsights(); })
+      .catch(function () { INS = { ok: false, error: 'The backend didn’t answer.' }; drawInsights(); })
+      .then(function () { if (b) { b.disabled = false; b.textContent = 'Analyse now'; } });
+  }
+  document.addEventListener('click', function (e) { if (e.target.id === 'aiRun') loadInsights(true); });
+  var insOnce = false;
+  function insightsOnce() { if (!insOnce) { insOnce = true; loadInsights(false); } }
 })();

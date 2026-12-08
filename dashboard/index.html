@@ -146,6 +146,10 @@
   .ad-scroll{overflow-x:auto}
   .ad-pill{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:600;background:var(--cream);white-space:nowrap}
   .ad-pill.ok{background:#e3eedb;color:#2f5a1e}.ad-pill.bad{background:#ffe0d6;color:#9c2b0a}
+  .ad-pill.warn{background:#fff1cc;color:#7a5a00}:root[data-theme="dark"] .ad-pill.warn{background:#3a3015;color:#f0cd6e}
+  .ad-list{margin:6px 0 0;padding-left:18px;display:grid;gap:8px;line-height:1.45}.ad-list small{display:block;color:var(--muted)}
+  #aiCard h3,#postGroups h3{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:0 0 6px}
+  #postRows small{color:var(--muted)}#postRows td{vertical-align:top}
   :root[data-theme="dark"] .ad-pill.ok{background:#25331d;color:#a5c493}:root[data-theme="dark"] .ad-pill.bad{background:#3a1d14;color:#ff8a65}
   .ad-ctr{display:block;width:100%;height:5px;border-radius:5px;background:var(--cream);margin-top:5px;overflow:hidden}
   .ad-ctr b{display:block;height:100%;background:var(--orange)}
@@ -302,6 +306,9 @@
   .ad-sched{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px}
   .ad-sched li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;border:1px dashed var(--line);border-radius:14px;font-size:13px}
   .ad-sched li.done{border-style:solid;color:var(--muted)}
+
+  /* v20: seven cards when a period is picked (Active subscribers) */
+  @media (min-width:1201px){body.dx .ad-kpis:has(> :nth-child(7)){grid-template-columns:minmax(0,1.4fr) repeat(6,minmax(0,1fr))}}
 </style>
 <link rel="stylesheet" href="/assets/icons.css?v=14">
 <style>
@@ -856,6 +863,13 @@
     <div class="ad-card c-4 dx-feed"><div class="dx-cardhead"><div><h2>On the site now</h2><p class="ad-sub" id="feedSub">Last 30 minutes, newest first.</p></div><span class="dx-livedot" aria-hidden="true"></span></div><ul class="ad-feed" id="feed"><li class="ad-empty" style="display:block;border:0">Waiting for the first check…</li></ul></div>
     <div hidden class="ad-card ad-chart c-8" id="visitCard"><h2>Visitors and page views</h2><p class="ad-sub" id="visitSub"></p><div class="ad-chartwrap" id="visits"></div>
       <div class="ad-legend"><span><i style="background:var(--orange)"></i>People</span><span><i style="background:var(--ink);opacity:.2"></i>Page views</span></div></div>
+    <div class="ad-card c-12" id="aiCard"><div class="dx-cardhead"><div><h2>AI analyst</h2><p class="ad-sub">Reads your visits, subscribers and posts every night at about 3 am (and when you ask), and says what is working and what to do next. Every analysis is kept in the Insights tab of your Sheet, and the Content Creator uses the latest one.</p></div><button class="ad-btn" type="button" id="aiRun" style="white-space:nowrap">Analyse now</button></div>
+      <div id="aiBody"></div></div>
+    <div class="ad-card c-12" id="pwCard"><div class="dx-cardhead"><div><h2>What’s working: posts</h2><p class="ad-sub" id="pwSub"></p></div>
+      <label class="ad-sub" style="display:flex;gap:8px;align-items:center">Sort by <select id="postSort"><option value="r48">First 48 hours</option><option value="readers">Readers</option><option value="subs">New subscribers</option><option value="per1k">Subscribers per 1,000</option><option value="eng">Engaged time</option><option value="deep">Read-through</option><option value="at">Newest</option></select></label></div>
+      <div class="ad-chips" id="postChips"></div>
+      <div class="ad-scroll"><table class="ad-table"><thead><tr><th>Post</th><th class="n" title="Readers in the first 48 hours after it went live">48h readers</th><th class="n">Readers</th><th class="n" title="Average engaged time per reader">Engaged</th><th class="n" title="Readers who scrolled 75% or more">Read-through</th><th class="n" title="Readers who went on to another page">Went on</th><th class="n" title="Subscribed on the post, or later in the same visit">New subs</th><th class="n">Subs / 1k</th><th class="n" title="Readers whose first page was this post and who came back">Brought back</th><th>Main source</th><th>Verdict</th></tr></thead><tbody id="postRows"></tbody></table></div>
+      <div class="ad-grid ad-g2" id="postGroups" style="margin-top:16px"></div></div>
     <div class="ad-card ad-chcard c-12">
       <div class="ad-chhead">
         <div><h2>Channels</h2><p class="ad-sub" id="chSub">Visits that arrived from each channel. Tap one to filter the whole dashboard.</p></div>
@@ -889,7 +903,6 @@
       <div class="ad-grid ad-g2" style="margin-top:6px"><div><h3>Most-read lessons</h3><ul class="ad-bars" id="lessons"></ul></div><div><h3>Games and quizzes</h3><ul class="ad-bars" id="games"></ul></div></div></div>
     <div class="ad-card c-12"><h2>Who comes back, and how often</h2><p class="ad-sub" id="rdSub">Each reader is a browser that has visited. A name or email shows only when the reader typed it into one of your forms.</p>
       <div class="ad-chips" id="rdChips"></div>
-      <p class="ad-sub" id="rdPhones" style="margin:6px 0 10px"></p>
       <label class="ad-sub" style="display:inline-flex;gap:8px;align-items:center;margin:0 0 8px"><input type="checkbox" id="rdMine"> Include my own devices (shows them as “Neeraj (you)”, and counts them everywhere)</label>
       <div class="ad-rdtools"><div class="ad-seg" id="rdMode" role="group" aria-label="Which readers"><button type="button" data-m="returning" aria-pressed="true">Came back</button><button type="button" data-m="all" aria-pressed="false">Everyone</button><button type="button" data-m="subs" aria-pressed="false">Subscribed</button><button type="button" data-m="known" aria-pressed="false">Known</button></div>
         <input type="search" id="rdQ" placeholder="Find by name, email, ID, country or source" aria-label="Find a reader"></div>
@@ -1082,6 +1095,6 @@ m.addEventListener('click',function(e){if(e.target.closest('a'))set(false);});
 document.addEventListener('keydown',function(e){if(e.key==='Escape')set(false);});})();
 </script>
 <script src="/dashboard/gate.js?v=1" defer></script>
-<script src="/dashboard/dashboard.js?v=22" defer></script>
+<script src="/dashboard/dashboard.js?v=23" defer></script>
 </body>
 </html>
