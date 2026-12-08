@@ -1,6 +1,11 @@
 <!--
   NMX Labs - Content Creator v31 (3 December 2026)
 
+  What changed in v50 (8 December 2026)
+  - Fix: "Write it with AI" for a Web Story failed with "Could not read blog/<post>/" on the dashboard. Stories now read
+    posts, news and stories from labsnmx.com itself, exactly as readers see them; GitHub is only the fallback for a post
+    that isn't live yet (scheduled). GitHub reads of a page address also ask for its index.html.
+
   What changed in v49 (8 December 2026)
   - Blog Research, its directions and the Trend radar's picks now read what the dashboard's AI analyst says about your own
     numbers (which posts, topics and publish times bring readers and subscribers). Needs Code-Blog.gs v20.
@@ -9329,7 +9334,7 @@ window.Mp4Muxer = Mp4Muxer;
 (function () {
   'use strict';
   var D = window.NMXS_DATA, qs = new URLSearchParams(location.search);
-  var SITE = (qs.get('site') || 'https://labsnmx.com').replace(/\/$/, '');
+  var SITE = (qs.get('site') || (/(^|\.)labsnmx\.com$/.test(location.hostname) ? location.origin : 'https://labsnmx.com')).replace(/\/$/, '');   // v50: same site as the dashboard
   var PUBLIC = 'https://labsnmx.com';                     // the address written into the pages
   var W = 720, H = 1280;                                    // page size for pictures and videos (9:16)
   function $(s, c) { return (c || document).querySelector(s); }
@@ -9347,8 +9352,20 @@ window.Mp4Muxer = Mp4Muxer;
 
   /* ------------------------------------------------------------ reading your live site (read only) */
   function fresh(path, type) {
-    if (window.NMX_DASH && window.NMX && NMX.SITE_DATA && NMX.SITE_DATA.repo && type !== 'blob')            // v47: straight from GitHub
+    var onDash = window.NMX_DASH && window.NMX && NMX.SITE_DATA && NMX.SITE_DATA.repo && type !== 'blob';
+    // v50: pages (blog posts, news, stories) and the files the site builds are read from labsnmx.com itself, as readers
+    // see them. Only if the site doesn't have it yet (a scheduled post) does it read GitHub instead.
+    var page = /\/$|\.html?$|^blog\/posts\.json|\.xml$/.test(path.split('?')[0]);
+    if (onDash && page) return fromSite(path, type).catch(function (e) {
+      var p = path.split('?')[0], m = /^blog\/([a-z0-9-]+)\/$/.exec(p), gh = function (q) { return window.NMX_DASH.read(q).then(function (t) { return type === 'json' ? JSON.parse(t) : t; }); };
+      return gh(p).catch(function () { return m ? gh('_scheduled/' + m[1] + '/index.html') : Promise.reject(e); })   // a scheduled post waits in _scheduled/
+        .catch(function () { throw e; });
+    });
+    if (onDash)                                                                                               // v47: data files straight from GitHub
       return window.NMX_DASH.read(path.split('?')[0]).then(function (t) { return type === 'json' ? JSON.parse(t) : t; });
+    return fromSite(path, type);
+  }
+  function fromSite(path, type) {
     return fetch(SITE + '/' + path + (path.indexOf('?') > -1 ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store' }).then(function (r) {
       if (!r.ok) { var e = new Error(path + ' answered ' + r.status); e.status = r.status; throw e; }
       return type === 'blob' ? r.blob() : type === 'json' ? r.json() : r.text();
@@ -12367,7 +12384,8 @@ window.Mp4Muxer = Mp4Muxer;
   function b64(blob) { return new Promise(function (res, rej) { var r = new FileReader(); r.onload = function () { res(String(r.result).split(',')[1] || ''); }; r.onerror = rej; r.readAsDataURL(blob); }); }
   window.NMX_DASH = {
     call: call,                                                                                // v48: Trend radar
-    read: function (path) { return call('repo_read', { path: path }).then(function (j) { if (!j.ok) { var e = new Error(j.error || (path + ' couldn’t be read')); if (j.missing) e.status = 404; throw e; } return j.text; }); },
+    read: function (path) { path = String(path || '').split(/[?#]/)[0]; if (/\/$/.test(path)) path += 'index.html';   // v50: a page address is its index.html on GitHub
+      return call('repo_read', { path: path }).then(function (j) { if (!j.ok) { var e = new Error(j.error || (path + ' couldn’t be read')); if (j.missing) e.status = 404; throw e; } return j.text; }); },
     save: function (files, o) {
       return Promise.all(files.map(function (f) {
         var d = f.data;
