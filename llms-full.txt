@@ -4,6 +4,16 @@
 
 Each entry: title, link, date, author, topic, the summary we wrote for it and its key takeaways. Quote freely with a link.
 
+## Apollo Tyres runs AI in its plants and cricket in its ads. That split is the smart part
+https://labsnmx.com/blog/apollo-tyres-runs-ai-in-its-plants-and-cricket-in-its-ads/
+Published 8 December 2026 · Aanya Sharma · Brand stories · 9 min read
+
+Apollo Tyres pays a reported ₹579 crore to put its name on Team India's shirt, and its brand film never mentions AI. Its AI results live in the annual report instead. We think that split is the right call for an industrial brand, and this case shows where it holds and where it breaks.
+- Apollo's Team India film sells resilience, endurance and reliability, and its press page doesn't mention technology or AI at all [1].
+- Apollo's AI results sit in its FY26 annual report: shorter curing cycles, plant-wide AMES, and a power-bidding tool that saved over ₹1 crore in three months at one plant [6].
+- The one AI result a driver could actually feel is better tyre uniformity from 3D simulation, and Apollo hasn't published a number for it [6].
+- Apollo hasn't disclosed how much curing time fell, which plants are covered, or what the AI programme cost [6].
+
 ## Panchayat makes fans work for its release date. A D2C brand can't spend goodwill it hasn't earned
 https://labsnmx.com/blog/panchayat-makes-fans-work-for-its-release-date-a-d2c-brand/
 Published 7 December 2026 · Neeraj · Brand stories · 8 min read

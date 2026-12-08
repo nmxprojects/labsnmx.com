@@ -1,6 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
   <url>
+    <loc>https://labsnmx.com/blog/apollo-tyres-runs-ai-in-its-plants-and-cricket-in-its-ads/</loc>
+    <news:news>
+      <news:publication><news:name>NMX Labs</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-08T17:51:21+05:30</news:publication_date>
+      <news:title>Apollo Tyres runs AI in its plants and cricket in its ads. That split is the smart part</news:title>
+    </news:news>
+  </url>
+  <url>
     <loc>https://labsnmx.com/blog/panchayat-makes-fans-work-for-its-release-date-a-d2c-brand/</loc>
     <news:news>
       <news:publication><news:name>NMX Labs</news:name><news:language>en</news:language></news:publication>
