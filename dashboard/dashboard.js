@@ -246,7 +246,7 @@
     // v19: with a period picked, the breakdowns describe the people who subscribed in it (All time: everyone active now).
     var ALLP = F.period === 'all';
     var P = { active: 0, gained: zero(), lost: zero(), newIn: 0, newActive: 0, prevNew: 0, lostIn: 0, prevLost: 0, br: {}, dev: {}, co: {}, blog: 0, yt: 0, withEmail: 0, installed: 0, ts: {}, scoped: 0 };
-    var subs = RAW.push.filter(subOk);
+    var subs = persons(RAW.push).filter(subOk);                                         // v18: people, not addresses
     subs.forEach(function (r) {
       var st = D(r[2]), sub = r[0] * 1000, upd = r[1] * 1000, inP = sub >= start && sub <= end;
       if (st === 'Active') P.active++;
@@ -282,6 +282,7 @@
       (j.subs || []).forEach(function (i) { types[D(RAW.visits[i][1])] = 1; });
       var f = SX[j.ses[0]] || {};
       return { vid: Number(k), id: D(k), visits: sids.length, days: Object.keys(p.days).length, pv: p.pv, secs: secs, last: p.last, co: D(p.r[12]), dev: D(p.r[9]), br: D(p.r[10]),
+        os: D(p.r[11]), md: D(p.r[16]), ov: D(p.r[17]), sc: D(p.r[18]),                          // v19: model, OS version, screen
         src: f.td || f.tc || 'Direct', every: every(j),
         sub: types.push_subscribe && types.email_subscribe ? 'Notifications + email' : types.push_subscribe ? 'Notifications' : types.email_subscribe ? 'Email' : '' };
     }).sort(function (a, b) { return b.visits - a.visits || b.last - a.last; });
@@ -335,7 +336,7 @@
       if (D(r[2])) (s[0] === M ? allP : allPp)[r[2]] = 1;
       if (D(r[3]) && !s[3][r[3]]) { s[3][r[3]] = 1; s[0].visits[i]++; }
     });
-    RAW.push.filter(subOk).forEach(function (r) {
+    persons(RAW.push).filter(subOk).forEach(function (r) {
       var s = slot(r[0] * 1000); if (s && s[1] > -1) s[0].subs[s[1]]++;
       if (D(r[2]) !== 'Active') { var u = slot(r[1] * 1000); if (u && u[1] > -1) u[0].lost[u[1]]++; }
     });
@@ -345,7 +346,7 @@
     if (granPick(len, GV.gran) !== gran) {                                    // the growth chart can have its own grouping
       var g2 = granPick(len, GV.gran), B2 = buckets(RG.start, RG.end, g2), up = [], down = [];
       for (var k = 0; k < B2.n; k++) { up.push(0); down.push(0); }
-      RAW.push.filter(subOk).forEach(function (r) {
+      persons(RAW.push).filter(subOk).forEach(function (r) {
         var ms = r[0] * 1000; if (ms >= RG.start && ms <= RG.end) { var i = B2.idx(ms); if (i > -1) up[i]++; }
         var u = r[1] * 1000; if (D(r[2]) !== 'Active' && u >= RG.start && u <= RG.end) { var j = B2.idx(u); if (j > -1) down[j]++; }
       });
@@ -734,11 +735,19 @@
     $('rdChips').innerHTML = [[num(ret.length), 'returning readers (2+ visits)'], [m.readers.length ? Math.round(ret.length / m.readers.length * 100) + '%' : '–', 'of readers came back'],
       [ret.length ? (Math.round(avgV / ret.length * 10) / 10) : '–', 'visits each, on average'], [ret.length ? dur(avgT / ret.length) : '–', 'per visit, returning readers'],
       [num(subRet), 'of them subscribed']].map(function (x) { return '<span class="ad-chip"><b>' + x[0] + '</b>' + x[1] + '</span>'; }).join('');
-    $('rdSub').textContent = num(list.length) + ' readers in this view' + (list.length > 300 ? ', the 300 most frequent shown' : '') + '. Tap a reader to see their whole journey.';
+    if ($('rdPhones')) {                                                                         // v19: which phones, for device targeting in ads
+      var ph = {}, nr = 0; m.readers.forEach(function (r) { if (r.dev !== 'Mobile' && r.dev !== 'Tablet') return; nr++; var k = r.md || (r.os ? r.os + ' (model not reported)' : 'Unknown'); ph[k] = (ph[k] || 0) + 1; });
+      var top = Object.keys(ph).sort(function (a, b) { return ph[b] - ph[a]; }).slice(0, 12);
+      $('rdPhones').innerHTML = top.length ? '<b>Phones in this view</b> (' + num(nr) + ' readers on a phone or tablet): ' + top.map(function (k) {
+        var code = /model not reported|Unknown|^iP/.test(k) ? esc(k) : '<a href="https://www.google.com/search?q=' + encodeURIComponent(k + ' phone model') + '" target="_blank" rel="noopener" title="Look up this model code">' + esc(k) + '</a>';
+        return code + ' <small>' + ph[k] + '</small>';
+      }).join(' · ') + '<br><small>Use these in Meta Ads (Ad set › Audience › Devices) or Google Ads (Devices). Android phones report a model code; iPhones never report their model. Your own devices are never in this list unless you switch them on.</small>' : '';
+    }
+    $('rdSub').textContent = num(list.length) + ' readers in this view' + ((RAW.owners || []).length && !SHOW_MINE ? ' (your own ' + ((RAW.owners || []).length === 1 ? 'device is' : (RAW.owners || []).length + ' devices are') + ' left out)' : '') + (list.length > 300 ? ', the 300 most frequent shown' : '') + '. Tap a reader to see their whole journey.';
     body.innerHTML = list.length ? list.slice(0, 300).map(function (r) {
       var w = whoOf(r.id), idCell = w && (w.name || w.email || w.phone) ? '<span class="ad-who">' + esc(w.name || w.email || w.phone) + (w.name && (w.email || w.phone) ? '<small>' + esc(w.email || w.phone) + '</small>' : '') + '</span>'
         : '<b class="ad-rid">' + esc(shortId(r.id)) + '</b><br>';
-      return '<tr class="ad-rd" data-vid="' + r.vid + '" tabindex="0"><td>' + idCell + '<small>' + esc([r.dev, r.br, r.co].filter(Boolean).join(' · ')) + '</small></td>' +
+      return '<tr class="ad-rd" data-vid="' + r.vid + '" tabindex="0"><td>' + idCell + '<small>' + esc([r.md || r.dev, r.br, r.os && r.ov ? r.os + ' ' + r.ov.split('.')[0] : '', r.co].filter(Boolean).join(' · ')) + '</small></td>' +
         '<td class="n"><b>' + num(r.visits) + '</b>' + (r.every ? '<br><small>' + esc(r.every) + '</small>' : '') + '</td><td class="n">' + num(r.days) + '</td><td class="n">' + dur(r.secs) + '</td><td class="n">' + num(r.pv) + '</td>' +
         '<td>' + esc(r.src) + '</td><td>' + when(r.last) + '</td><td>' + (r.sub ? '<span class="ad-pill ok">' + esc(r.sub) + '</span>' : '<span class="ad-pill">Not yet</span>') + '</td></tr>';
     }).join('') : '<tr><td colspan="8" class="ad-empty">' + (RD.mode === 'returning' ? 'Nobody has come back more than once in this view yet.' : RD.mode === 'known' ? 'Nobody in this view has typed their name or email into one of your forms yet. They show here once they sign up, comment or send an enquiry (needs Code-Blog.gs v13).' : 'No readers match this view.') + '</td></tr>';
@@ -779,7 +788,8 @@
     var span = visits.length ? Math.max(1, Math.round((visits[visits.length - 1].s.a - visits[0].s.a) / 86400) + 1) : 1;
     var wk = whoOf(D(v)), nm = wk && (wk.name || wk.email || wk.phone);
     var h = '<div class="ad-jhead"><span class="ad-avatar" aria-hidden="true">' + esc((nm ? wk.name || wk.email || '?' : shortId(D(v))).slice(0, 2).toUpperCase()) + '</span><div><h2 id="drH">' + (nm ? esc(nm) : 'Reader ' + esc(shortId(D(v)))) + '</h2>' +
-      '<p>' + esc([D(who[9]), D(who[10]), D(who[11]), D(who[12])].filter(Boolean).join(' · ')) + '</p></div></div>' +
+      '<p>' + esc([D(who[16]) || D(who[9]), D(who[10]), D(who[11]) + (D(who[17]) ? ' ' + D(who[17]) : ''), D(who[12]), D(who[18]) ? 'screen ' + D(who[18]) : ''].filter(Boolean).join(' · ')) + '</p></div></div>' +
+      '<form class="ad-nameit" data-vid="' + esc(D(v)) + '" style="display:flex;gap:8px;margin:10px 0"><input name="n" maxlength="60" placeholder="Name this reader (only you see it)" value="' + esc(wk && wk.name || '') + '" style="flex:1;min-width:0"><button class="ad-btn" type="submit">Save name</button></form>' +
       (wk ? '<div>' + [wk.email ? '<a class="ad-whochip" href="mailto:' + esc(wk.email) + '">' + esc(wk.email) + '</a>' : '', wk.phone ? '<a class="ad-whochip" href="https://wa.me/' + esc(wk.phone.replace(/\D/g, '')) + '" target="_blank" rel="noopener">' + esc(wk.phone) + '</a>' : '',
         wk.from ? '<span class="ad-whochip">From: ' + esc(wk.from) + '</span>' : ''].join('') + '</div>' : '');
     h += '<div class="ad-chips">' + [[num(visits.length), visits.length === 1 ? 'visit' : 'visits'], [num(span), span === 1 ? 'day' : 'days, first to last'], [dur(secs), 'on the site'],
@@ -1017,7 +1027,7 @@
     if (!quiet) { $('updated').textContent = 'Loading…'; $('dash').classList.add('ad-loading'); }
     return api({ op: 'raw', days: '120' }).then(function (d) {
       if (d && d.ok) {
-        var y = window.scrollY; RAW = d; RAW._full = Date.now(); STATS = null; renderStatic(d); QUIET = !!quiet; try { render(); } finally { QUIET = false; }
+        var y = window.scrollY; RAW = d; RAW._full = Date.now(); STATS = null; dropOwner(); markMine(); renderStatic(d); QUIET = !!quiet; try { render(); } finally { QUIET = false; }
         if (quiet) { window.scrollTo(0, y); return; }
         pollDelta(); loadMail(); loadPost(); loadUp(); loadProposals(true); return;
       }
@@ -1067,7 +1077,7 @@
   function activeFor(a) {
     if (/^(topic|region|role):/.test(a)) return 'the readers who picked this';   // v9: worked out by the backend at send time
     if (!RAW) return a === 'all' ? STATS.push.active : STATS.push.topics[a];
-    return RAW.push.filter(function (r) { return RAW.dict[r[2]] === 'Active' && (a === 'all' || RAW.dict[r[3]].split(',').indexOf(a) > -1); }).length;
+    return persons(RAW.push).filter(function (r) { return RAW.dict[r[2]] === 'Active' && (a === 'all' || RAW.dict[r[3]].split(',').indexOf(a) > -1); }).length;
   }
   function send(audience) {
     var st = $('sendStatus');
@@ -1800,18 +1810,71 @@
   var DELTA = { t: null, ok: true, busy: false, n: 0 };
   function dictIndex() { if (!RAW._ix) { RAW._ix = {}; RAW.dict.forEach(function (v, i) { RAW._ix[v] = i; }); } return RAW._ix; }
   function lastT() { var m = 0; RAW.visits.forEach(function (r) { if (r[0] > m) m = r[0]; }); return m; }
+
+  /* v18 ------------------------------------------------------------------ people, not browser addresses; never the owner */
+  // One reader on one browser can have several notification rows (Chrome changes the address now and then). Count them once:
+  // first subscribed date, active if any row is active, gone only when every row is gone.
+  function persons(rows) {
+    var by = {}, out = [], act = RAW.dict.indexOf('Active');
+    rows.forEach(function (r) { var k = r[16] && RAW.dict[r[16]] ? 'v' + r[16] + '|' + r[4] + '|' + r[6] : 'r' + (r[17] || Math.random()); (by[k] = by[k] || []).push(r); });
+    Object.keys(by).forEach(function (k) {
+      var g = by[k]; if (g.length === 1) { out.push(g[0]); return; }
+      g.sort(function (a, b) { return a[0] - b[0]; });
+      var live = g.filter(function (r) { return r[2] === act; }), m;
+      if (live.length) { m = live[live.length - 1].slice(); m[0] = g[0][0]; }
+      else { m = g[g.length - 1].slice(); m[0] = g[0][0]; m[1] = Math.max.apply(null, g.map(function (r) { return r[1]; })); }
+      m[12] = g.reduce(function (t, r) { return t + (Number(r[12]) || 0); }, 0);
+      out.push(m);
+    });
+    return out;
+  }
+  var OWN = {};
+  function ownerSet() { OWN = {}; (RAW.owners || []).forEach(function (v) { var i = RAW.dict.indexOf(v); if (i > -1) OWN[i] = 1; }); }
+  var SHOW_MINE = false; try { SHOW_MINE = localStorage.getItem('nmx-show-mine') === '1'; } catch (e) {}
+  function dropOwner() {
+    if (!RAW) return; ownerSet(); var cb = document.getElementById('rdMine'); if (cb) cb.checked = SHOW_MINE; if (SHOW_MINE) { OWN = {}; return; }
+    RAW.visits = RAW.visits.filter(function (r) { return !OWN[r[2]]; });
+    RAW.push = RAW.push.filter(function (r) { return !OWN[r[16]]; });
+    RAW.email = RAW.email.filter(function (r) { return !r[5]; });
+  }
+  // The device you open the dashboard on is yours: remember it so its visits and subscriptions are left out everywhere.
+  function markMine() {
+    var v = null; try { v = localStorage.getItem('nmx-vid'); if (sessionStorage.getItem('nmx-mine') === v) return; } catch (e) { return; }
+    if (!v) return;
+    api({ op: 'owner_device', vid: v, what: (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '' }).then(function (r) {
+      if (!r || !r.ok) return;
+      try { sessionStorage.setItem('nmx-mine', v); } catch (e) {}
+      if (RAW && (RAW.owners || []).indexOf(v) < 0) load(false, true);                // take this device's past visits out now
+    }).catch(function () {});
+  }
+  document.addEventListener('submit', function (e) {                                            // v19: name a reader
+    var f = e.target.closest && e.target.closest('.ad-nameit'); if (!f) return; e.preventDefault();
+    var vid = f.getAttribute('data-vid'), name = f.elements.n.value.trim(), btn = f.querySelector('button'); btn.disabled = true; btn.textContent = 'Saving…';
+    api({ op: 'reader_name', vid: vid, name: name }).then(function (r) {
+      btn.disabled = false;
+      if (!r || !r.ok) { btn.textContent = r && /Unknown request/.test(r.error || '') ? 'Needs backend v19' : 'Try again'; return; }
+      RAW.people = RAW.people || {}; var o = RAW.people[vid] || (RAW.people[vid] = ['', '', '', '']); o[0] = name; if (!name && !o[1] && !o[2]) delete RAW.people[vid];
+      btn.textContent = 'Saved'; try { render(); } catch (er) {}
+    }).catch(function () { btn.disabled = false; btn.textContent = 'Try again'; });
+  });
+  document.addEventListener('change', function (e) {
+    if (e.target.id !== 'rdMine') return;
+    SHOW_MINE = e.target.checked; try { localStorage.setItem('nmx-show-mine', SHOW_MINE ? '1' : '0'); } catch (er) {}
+    load(false, true);                                                                          // fetch again so every number follows the switch
+  });
   function mergeDelta(x) {
     var ix = dictIndex(), map = x.dict.map(function (v) { var i = ix[v]; if (i === undefined) { i = RAW.dict.length; RAW.dict.push(v); ix[v] = i; } return i; });
     var mapRow = function (r, cols) { return r.map(function (v, j) { return cols.indexOf(j) > -1 ? map[v] : v; }); };
-    var VC = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], PCx = [2, 3, 4, 5, 6, 7, 8, 9, 10, 14, 15, 16, 17], EC = [3, 4];
+    var VC = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18], PCx = [2, 3, 4, 5, 6, 7, 8, 9, 10, 14, 15, 16, 17], EC = [3, 4];
     var lt = RAW._lt || lastT(), added = 0;
-    (x.visits || []).forEach(function (r) { if (r[0] > lt) { RAW.visits.push(mapRow(r, VC)); added++; } });
+    if (x.owners) RAW.owners = x.owners; ownerSet(); if (SHOW_MINE) OWN = {};              // v18; v19: unless you asked to see them
+    (x.visits || []).forEach(function (r) { if (r[0] > lt) { var m = mapRow(r, VC); if (OWN[m[2]]) { lt = Math.max(lt, r[0]); return; } RAW.visits.push(m); added++; } });
     if (added) { RAW._lt = Math.max.apply(null, RAW.visits.slice(-added).map(function (r) { return r[0]; }).concat([lt])); RAW._s = null; RAW._j = null; }
     var pushSig = JSON.stringify(x.push), emailSig = JSON.stringify(x.email), campSig = JSON.stringify(x.campaigns), leadSig = JSON.stringify(x.leads);
     var changed = added || pushSig !== RAW._ps || emailSig !== RAW._es || campSig !== RAW._cs || leadSig !== RAW._ls;
     RAW._ps = pushSig; RAW._es = emailSig; RAW._cs = campSig; RAW._ls = leadSig;
-    RAW.push = (x.push || []).map(function (r) { return mapRow(r, PCx); });
-    RAW.email = (x.email || []).map(function (r) { return mapRow(r, EC); });
+    RAW.push = (x.push || []).map(function (r) { return mapRow(r, PCx); }).filter(function (r) { return !OWN[r[16]]; });
+    RAW.email = (x.email || []).map(function (r) { return mapRow(r, EC); }).filter(function (r) { return !r[5]; });
     if (x.campaigns) RAW.campaigns = x.campaigns; if (x.leads) RAW.leads = x.leads; if (x.asks) RAW.asks = x.asks;
     return { changed: changed, added: added };
   }

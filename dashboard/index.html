@@ -889,6 +889,8 @@
       <div class="ad-grid ad-g2" style="margin-top:6px"><div><h3>Most-read lessons</h3><ul class="ad-bars" id="lessons"></ul></div><div><h3>Games and quizzes</h3><ul class="ad-bars" id="games"></ul></div></div></div>
     <div class="ad-card c-12"><h2>Who comes back, and how often</h2><p class="ad-sub" id="rdSub">Each reader is a browser that has visited. A name or email shows only when the reader typed it into one of your forms.</p>
       <div class="ad-chips" id="rdChips"></div>
+      <p class="ad-sub" id="rdPhones" style="margin:6px 0 10px"></p>
+      <label class="ad-sub" style="display:inline-flex;gap:8px;align-items:center;margin:0 0 8px"><input type="checkbox" id="rdMine"> Include my own devices (shows them as “Neeraj (you)”, and counts them everywhere)</label>
       <div class="ad-rdtools"><div class="ad-seg" id="rdMode" role="group" aria-label="Which readers"><button type="button" data-m="returning" aria-pressed="true">Came back</button><button type="button" data-m="all" aria-pressed="false">Everyone</button><button type="button" data-m="subs" aria-pressed="false">Subscribed</button><button type="button" data-m="known" aria-pressed="false">Known</button></div>
         <input type="search" id="rdQ" placeholder="Find by name, email, ID, country or source" aria-label="Find a reader"></div>
       <div class="ad-scroll"><table class="ad-table"><thead><tr><th>Reader</th><th class="n">Visits</th><th class="n">Days</th><th class="n">Time on site</th><th class="n">Pages</th><th>First came from</th><th>Last seen</th><th>Subscribed</th></tr></thead><tbody id="readers"></tbody></table></div>
@@ -1080,6 +1082,6 @@ m.addEventListener('click',function(e){if(e.target.closest('a'))set(false);});
 document.addEventListener('keydown',function(e){if(e.key==='Escape')set(false);});})();
 </script>
 <script src="/dashboard/gate.js?v=1" defer></script>
-<script src="/dashboard/dashboard.js?v=20" defer></script>
+<script src="/dashboard/dashboard.js?v=22" defer></script>
 </body>
 </html>

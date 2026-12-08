@@ -79,6 +79,18 @@
     else if (/Mobi|iPhone|Android/.test(UAS)) dev = 'Mobile';
     return { br: br, os: os, dev: dev };
   })();
+  // v19: phone model, OS version and screen size, for the dashboard's device report (and so ads can target the right
+  // devices). Chrome and Edge on Android report the model; iPhones and iPads never do, so they show as "iPhone" or "iPad".
+  var HW = readJSON('nmx-hw', {}) || {};
+  try {
+    if (!HW.t && navigator.userAgentData && navigator.userAgentData.getHighEntropyValues)
+      navigator.userAgentData.getHighEntropyValues(['model', 'platformVersion']).then(function (h) {
+        HW = { md: String(h.model || '').slice(0, 40), ov: String(h.platformVersion || '').slice(0, 20), t: 1 }; store('nmx-hw', JSON.stringify(HW));
+      }).catch(function () {});
+  } catch (e) {}
+  function hwModel() { return HW.md || (U.os === 'iOS' ? (U.dev === 'Tablet' ? 'iPad' : 'iPhone') : ''); }
+  function hwOs() { if (HW.ov) return HW.ov; var m = /(?:iPhone OS|CPU OS|Android) (\d+)(?:[_.](\d+))?/.exec(UAS); return m ? m[1] + (m[2] ? '.' + m[2] : '') : ''; }
+  var SCR = ''; try { SCR = screen.width + 'x' + screen.height + '@' + (Math.round((window.devicePixelRatio || 1) * 10) / 10); } catch (e) {}
   var BOT = navigator.webdriver || /bot|crawl|spider|slurp|lighthouse|headless|preview|facebookexternalhit|mediapartners/i.test(UAS);
   var NO_TRACK = navigator.doNotTrack === '1' || window.doNotTrack === '1' || navigator.globalPrivacyControl === true;
   var TZ = ''; try { TZ = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
@@ -265,7 +277,7 @@
     var body = new URLSearchParams({ action: 'event', t: type, vid: VID, sid: SES.id, path: path.slice(0, 200), title: doc.title.slice(0, 150),
       ref: type === 'pageview' ? refHost : '', us: SES.us || '', um: SES.um || '', uc: SES.uc || '', dev: U.dev, br: U.br, os: U.os, co: COUNTRY,
       lang: navigator.language || '', d: String(detail || '').slice(0, 200), tc: SES.tc || '', td: SES.td || '',
-      sn: SES.sn || '', pl: SES.pl || '', ap: APP || '', ct: SES.ct || '', ut: SES.ut || '' });
+      sn: SES.sn || '', pl: SES.pl || '', ap: APP || '', ct: SES.ct || '', ut: SES.ut || '', md: hwModel(), ov: hwOs(), sc: SCR });
     try { if (navigator.sendBeacon && navigator.sendBeacon(CFG.BACKEND_URL, body)) return; } catch (e) {}
     fetch(CFG.BACKEND_URL, { method: 'POST', body: body, mode: 'no-cors', keepalive: true }).catch(function () {});
   }
@@ -276,8 +288,14 @@
   if (!window.NMX_NO_BENTO && (path === '/' || path === '/index.html' || /^\/blog\/([a-z0-9-]+\/)?$/.test(path)) && !/^\/blog\/(category|author)\//.test(path)) {
     var bj = doc.createElement('script'); bj.src = '/assets/blog-bento.js?v=20'; bj.defer = true; doc.head.appendChild(bj);
   }
-  if (doc.readyState === 'complete') setTimeout(function () { logEvent('pageview'); }, 600);
-  else addEventListener('load', function () { setTimeout(function () { logEvent('pageview'); }, 600); });
+  // v19: audiences for Meta and Google ads. "EngagedReader" fires once per reader, on their third page; build a website
+  // custom audience from it (Meta: Events Manager > Custom audience > Website > EngagedReader; Google Ads: Audience manager).
+  function audience() {
+    if (BOT) return;
+    try { var n = Number(read('nmx-pv') || 0) + 1; store('nmx-pv', String(n)); if (n >= 3 && !read('nmx-eng')) { store('nmx-eng', '1'); track('EngagedReader', { pages: n, page_path: path }); } } catch (e) {}
+  }
+  if (doc.readyState === 'complete') setTimeout(function () { logEvent('pageview'); audience(); }, 600);
+  else addEventListener('load', function () { setTimeout(function () { logEvent('pageview'); audience(); }, 600); });
 
   // v10: time actually spent on the page. Counts only while the tab is visible and the reader has scrolled, tapped or
   // typed in the last 90 seconds. Sent when the page is hidden or closed as "page_end" with "seconds|deepest scroll %";
@@ -290,7 +308,13 @@
     ['pointerdown', 'keydown', 'touchstart', 'wheel'].forEach(function (t) { addEventListener(t, poke, { passive: true }); });
     addEventListener('scroll', function () { poke(); var d = depth(); if (d > deepest) deepest = d; }, { passive: true });
     setInterval(function () { if (doc.visibilityState === 'visible' && Date.now() - lastAct < 90000) active++; }, 1000);
-    function flush() { var sec = Math.min(3600, active); if (sec < 1) return; active = 0; logEvent('page_end', sec + '|' + Math.max(deepest, depth())); }
+    var totalRead = 0, deepSent = false;
+    function flush() {
+      var sec = Math.min(3600, active); if (sec < 1) return; active = 0; totalRead += sec; var dp = Math.max(deepest, depth());
+      logEvent('page_end', sec + '|' + dp);
+      // v19: "DeepRead" (a minute or more on a post and most of it scrolled): the strongest audience to show ads to
+      if (!deepSent && /^\/blog\/[a-z0-9-]+\/?$/.test(path) && totalRead >= 60 && dp >= 70) { deepSent = true; track('DeepRead', { page_path: path, seconds: totalRead }); }
+    }
     doc.addEventListener('visibilitychange', function () { if (doc.visibilityState === 'hidden') flush(); else poke(); });
     addEventListener('pagehide', flush);
   })();
