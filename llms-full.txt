@@ -4,6 +4,16 @@
 
 Each entry: title, link, date, author, topic, the summary we wrote for it and its key takeaways. Quote freely with a link.
 
+## Searching for Nano Banana 3? Several top results aren't Google's
+https://labsnmx.com/blog/searching-for-nano-banana-3-several-top-results-arent/
+Published 8 December 2026 · Neeraj · AI design · 8 min read
+
+Google released Nano Banana 3 on 8 December 2026 in Gemini, Flow and Search. Some of the sites that rank beside Google for the name are separate businesses. Here is where the real model lives, what it costs in rupees, and the Flow watermark rule for India that changes the maths for packshots.
+- Nano Banana 3 is officially available in the Gemini app to users aged 18 and over, with limits that depend on your plan [1].
+- In Google Flow it adds layer extraction, SVG extraction and upscaling to 8K, but the new image editor and Flow Tools are web-only [2].
+- Flow's help page says a visible watermark is added automatically for users in India, unless they are on the AI Ultra 20x plan [4].
+- Two sites using the Nano Banana name name no company and carry no statement about whether they are connected to Google [6][7].
+
 ## Apollo Tyres runs AI in its plants and cricket in its ads. That split is the smart part
 https://labsnmx.com/blog/apollo-tyres-runs-ai-in-its-plants-and-cricket-in-its-ads/
 Published 8 December 2026 · Aanya Sharma · Brand stories · 9 min read
