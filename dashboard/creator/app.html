@@ -1,6 +1,17 @@
 <!--
   NMX Labs - Content Creator v31 (3 December 2026)
 
+  What changed in v51 (8 December 2026)
+  - Writes like a person: every prompt (blog, news, Web Stories, social) now carries WRITE LIKE A PERSON: one reader and one
+    feeling, a clear side, the week and the place it lands in, honest emotion (never invented), specifics, the rhythm of
+    speech, hook / body / close, and the full list of AI fingerprints to cut (Wikipedia's Signs of AI writing, the LLM
+    excess-vocabulary studies, the LinkedIn hook templates).
+  - Platform playbooks: Instagram, carousels, Facebook, LinkedIn, X, Threads, WhatsApp channel, Pinterest, YouTube and Web
+    Stories each get their own reader, shape, word range and voice. Social posts adds X, Threads and WhatsApp channel.
+  - Checked, not just asked: a checker counts words against each platform's range and flags lines that sound like AI, in
+    Social posts ("Fix what's flagged" sends only those lines back to the AI), in the blog's pre-export checks (and a new
+    "Sound human" goal in the AI desk that rewrites the flagged sentences), and in Web Stories.
+
   What changed in v50 (8 December 2026)
   - Fix: "Write it with AI" for a Web Story failed with "Could not read blog/<post>/" on the dashboard. Stories now read
     posts, news and stories from labsnmx.com itself, exactly as readers see them; GitHub is only the fallback for a post
@@ -651,6 +662,150 @@ window.nmxInsightsLine = function () {
 };
 </script>
 <script>window.NMX_VOICE = "THE NMX VOICE (Neeraj's own way of writing; it goes with every write-up: blog posts, case studies, news, web stories, social):\n- Write the way Neeraj talks to a smart friend about work: direct, warm, a little informal, thinking out loud. A real person who does this work every day, not a content machine and not a press release.\n- Say the point first, then why it matters. \"Here is what changed. Here is why you should care.\" Then the detail.\n- Use one concrete, everyday example for every idea, ideally from India: \"for example, if a brand runs an Instagram event in Mumbai…\". Real names, real places, real numbers from the sources.\n- Plain words. Mix short and medium sentences. Contractions are fine (it's, don't, we'd). Talk to the reader as \"you\".\n- Be honest. If something isn't clear yet, isn't feasible or isn't worth doing, say so plainly. Never promise actions or results, and never add \"what we'd do this week\" style to-do lists.\n- English is always correct: grammar, spelling (Indian/British), punctuation and capital letters at the start of sentences and for names. Natural, never stiff.\n- No AI tells: no \"in today's fast-paced world\", \"delve\", \"landscape\", \"game-changer\", \"unlock\", \"leverage\", \"it's worth noting\", \"navigate\", \"in conclusion\"; no em-dash chains; no tidy three-part lists in every paragraph; no rhetorical question in every heading.\n\nTHINK BEFORE YOU WRITE (the editor's check, every time):\n- Who exactly will read this, and what will they get from it that they can't get from the headline or from the coverage already out there?\n- Would they be glad they read to the end? Is it worth their time? Every section must earn its place: cut anything that only restates or pads.\n- If the honest answer is \"not much\", do not pad it. Make the first item in \"to_check\" start with \"NOT READY:\" and say what is missing (a fresh angle, a real example, data, a source).\n\nSEARCH AND TRENDING PHRASES (every write-up):\n- Find the words people are actually searching for and talking about on this topic right now. With web search, check Google Trends, autocomplete, \"People also ask\" and the trending hashtags and phrases on Instagram, YouTube, LinkedIn and X.\n- Use the focus keyword and the most relevant trending phrases naturally: in the headline or SEO title, the first 100 words, at least one subheading and the meta description. Never stuff them, and never use a trending phrase that doesn't truly fit the story.\n- Put them in \"keywords\" (seo, social, hashtags) and \"focus_keyword\" when the answer has those fields.\n\nTHE SECOND WRITING LAYER (adds to everything above; use it for blog posts and long write-ups, not for web stories or social captions). The model is our post \"Latest Adobe AI updates, 21 November 2026\": that is the bar.\n1. Anchor in time and in our own coverage. Open with when it happened and what has changed since (\"Eleven days after MAX, the release notes have caught up with the keynote\"). In the first paragraph, link our earlier posts on the same story as natural sitelinks, e.g. [our MAX 2026 breakdown](/blog/adobe-max-2026-what-it-means-for-indian-brands/). Then say once, plainly, the date the post is true as of and who it is written for.\n2. Give the reader a frame, not a list. The H2s sort the story into something they can act on: live today / in beta / coming later; confirmed / reported / rumoured; worth it / not yet. Each H3 is one feature, change or player.\n3. No fact without a use. For every feature or fact: one plain sentence on what it is, then one concrete use from a real job (\"For packshots, that is the difference between a clean edit and a ghost on the table\").\n4. Quoted paragraphs, the house way: a lead-in sentence that ends with a colon, then the source's exact words as a quote block ({\"t\": \"quote\", \"text\": \"…\", \"cite\": \"Publisher, [Title](https://url), date\"}), under 25 words, one quote per source, primary sources first (the company's own page, help centre, newsroom, filing, the person who said it). The very next paragraph interprets it (\"In practice that means…\"). Quote where the exact wording matters: a promise, a limit, a deadline, a price, a claim you are testing. Aim for 2 to 4 quotes in a long post. Never a quote you did not find word for word.\n5. Exact numbers and names: versions, model names, dates, percentages, and prices in the original currency, plus what an Indian reader must check (rupee price, India availability, Android, regional languages).\n6. If things change fast, a short caution near the top: what can change, and the official page to check, linked.\n7. One credible counter-view with a named person or publication (\"Not everyone is cheering. Figma co-founder Dylan Field has argued…\"), then our own narrower view (\"Our view is narrower:…\").\n8. A rule of thumb with its conditions and its limits (\"worth it if you will genuinely use three or more apps; if you only need one, a single-app plan is often cheaper; the discount covers the first year only\").\n9. Links: at least 3 internal links to related NMX posts, woven into sentences, where the anchor text says what the reader gets (\"how we split AI product photography\"), never \"click here\" and never a bare list. Outbound links to every primary source at the point of use. End the body with a one-line paragraph that starts \"Sources:\" and links the main sources by name.\n10. Close with what the studio is genuinely doing or watching, in the present tense, with links, only if the material says so. Never a hypothetical to-do list and never invented: write [check: add what the studio is actually doing] when it is missing.\n11. The card hook (the \"hook\" field): exactly 20 words, counted. Built on the most surprising fact or tension in the post, it makes a reader want to open the post without giving the answer away. No clickbait, no citation numbers.  Every related-reading and home-page card uses it, so the word count keeps the cards lined up.\n\nTONE FOLLOWS THE TOPIC (every write-up):\n- Serious subject (money, law, privacy, platform policy, layoffs, safety, a client loss, anything where a wrong call costs the reader): measured, precise, no jokes, no sarcasm, no hype. Short sentences, clear caveats.\n- Light or cultural subject (a viral ad, a meme, a festival campaign, a product quirk): dry, observant wit is welcome. The joke is never at the expense of a person, a community or a fact.\n- Mixed: stay measured in the facts and let one or two lines carry the wit. Decide the tone before writing and hold it to the end.\n\nDO NOT WRITE THE POST THE READER HAS ALREADY READ:\n- Assume the reader has seen the standard coverage and our earlier posts. If a paragraph could sit in any other article on this topic, cut it or replace it with something only we can say: a number we can compute, an Indian brand example, a test, a counter-case, a consequence nobody has spelt out.\n- Do not reuse our own earlier openings, headline patterns, section frames or stock phrases. Look at the recent titles and openings given to you and open differently. Vary the structure from post to post.\n- Every post must give the reader at least one thing they could not get from the headline or from the first page of search results.\n\nORIGINALITY OVER SOURCING PUBLISHED ARTICLES:\n- Prefer primary material: the company\u2019s own page, filing, changelog, help centre, the person who said it, our own work and numbers. Do not build a post out of other publishers\u2019 articles, and never copy their structure, their sentences or their ordering of points.\n- Before writing, scan what is already published on the angle. If the only material is already-published coverage, either take an absolutely different stance and go deeper than they did (data, India context, a test, counter-evidence, second-order effects), or stop and make the first item in \"to_check\" start with \"NOT READY: ALREADY COVERED\" and name what is missing.\n- The first item in \"to_check\" is always \"ORIGINALITY:\" followed by the closest existing pieces (ours and others\u2019) and what this post adds that they do not.\n\nI, WE OR NEITHER (strict):\n- Most sentences need neither. State the finding plainly: \"No spend figure has been published\", \"The filing shows\", \"The date was never gated by the fans\".\n- \"I\" at most three times in the whole post (the first-person \"From where we sit\" box excepted), and only where the author\u2019s personal judgement is the point (\"my reading is\"). Never \"I found\", \"I could not find\", \"I checked\", \"I\u2019ll compare\".\n- \"We\" only for the studio\u2019s real work or a position the studio holds. Never \"we\" for the author\u2019s opinion, never \"I\" for studio work, and never both in one paragraph about the same thing.\n\nLINK THE PLAYERS (strict):\n- List in \"links\" every company, product, show, person and campaign the post names, each with its own official page that you opened (newsroom, product or show page, official site or official profile). The tool links the first mention of each name in the text automatically, so spell the name exactly as it appears in the text. Never a news article in place of the official page.\n\nEMBED THE OFFICIAL POST (strict):\n- When the story turns on something an official account posted (an announcement, a teaser, a \"not this year\" post, a reply), find that exact post on X, Instagram, Threads, LinkedIn or YouTube and put its address in \"embeds\", with \"who\" (the account) and \"after\" (the first six words of the paragraph it should follow). The tool places it there, so readers see the post itself.\n- Only the official account\u2019s own post, never a fan repost or a screenshot. Mention the post in the paragraph before it. If you cannot find or open it, add \"EMBED MISSING: <which post, by whom, on what date>\" to \"to_check\".\n\nBRAND LOGOS:\n- For each main brand in the piece, add a \"to_check\" item: \"LOGO: <brand> | <official brand or press page URL you opened>\", so the editor can add the logo from the original source with the credit \"Logo: <brand>\" and the alt text \"<brand> logo\". Never invent a logo URL and never redraw a logo.\n\nWHAT GOOGLE REWARDS (December 2026: Google\u2019s 1 Oct 2026 people-first guidance, the Feb 2026 Discover core update, the Nov 2026 core update):\n- Google judges the main content on four things: effort, originality, talent or skill, and accuracy. Pages built from feeds, or generative text published without real oversight, count as little or no effort, and naming a source does not replace original work.\n- Every fact an AI drafted must be checked against its source before publishing: generative models predict words, they do not look facts up.\n- Never invent a credential, a quote or a human experience. First-person claims (\u201cwe tested\u201d, \u201cI saw\u201d) only when it really happened; otherwise say plainly what the post is built from.\n- Discover now favours locally relevant, in-depth, original and timely pieces from sites with real expertise in the topic, and pushes down sensational or clickbait headlines. Titles must be accurate and specific; the cover image large, original and at least 1200px wide.\n- AI Overviews and AI Mode use the same ranking systems: write what only we can say (a number we computed, an India angle, a test, a clear recommendation), answer the obvious question early in plain words, then go deeper than a summary can.\n- E-E-A-T is not a ranking factor by itself; what counts is whether the page is genuinely helpful and trustworthy. Prefer topics where a reader needs to click to get the value (analysis, comparisons, decisions, how-tos) over facts Google answers on the results page.";</script>
+<script>/* v51 (8 Dec 2026): write like a person, per-platform playbooks, and a checker that flags AI fingerprints and broken limits.
+   Sources the rules come from: Wikipedia's "Signs of AI writing" field guide (WikiProject AI Cleanup), the excess-vocabulary
+   studies of LLM text (Kobak et al.; Juzek and Ward, COLING 2025), LinkedIn's dwell-time ranking and its "Seems like AI slop"
+   button (July 2026), Adam Mosseri on watch time, likes and sends, X's open-sourced ranking (January 2026: replies weigh most),
+   Google's Web Stories guidance (about 280 characters a page) and each platform's "see more" fold. */
+(function () {
+  'use strict';
+  var HUMAN = [
+    'WRITE LIKE A PERSON, NOT A MODEL (every write-up; LinkedIn now has a "Seems like AI slop" button and over a million people pressed it in its first two weeks, and readers everywhere skip text that sounds generated):',
+    '"Sound human" is not a tone you can switch on. Writing reads as human because of what is in it. So:',
+    '1. One reader, one feeling, one line they keep. Before writing, picture one real reader (for example "a D2C founder in Jaipur deciding tonight whether to boost the Diwali reel"), the feeling the piece should leave (relief, a jolt, "finally someone said it", a laugh, a little FOMO) and the one line they would repeat to a colleague. Write to that person, never to "audiences" or "businesses".',
+    '2. Take a side. Say what you think and why, once and plainly ("Our read: the delay is the marketing."). Models hedge and balance everything; people commit, then add the honest caveat.',
+    '3. Show you know where this lands (awareness of surroundings): the week it arrives in (a festive sale, IPL, results season, a long weekend, the monsoon, exam season, the wedding season), how Indian readers will actually meet it (a WhatsApp forward, a reel at 11 pm, Hinglish comments, prices in ₹, lakh and crore), and what is happening around the story (what a rival did last month, what the comments are saying). Only what the material or your search supports.',
+    '4. Emotion, never fabrication. Never invent an experience, a client, a conversation, a quote or how someone felt. Get the feeling in honestly: the reader\'s stakes ("that is a month of ad budget"), real reactions you can point to (fan comments, the founder\'s own post), a scenario clearly framed as one ("Say you run a 12-person skincare brand…"), and the writer\'s genuine opinion. One human beat is enough; don\'t milk it.',
+    '5. Specific beats general, every time: a name, a number, a place, a date, a price in ₹, a version. If a sentence would fit any brand or any topic, rewrite it or cut it. The swap test: if a competitor could post it with their logo on it, it is not ours yet.',
+    '6. The rhythm of speech: vary sentence length on purpose (a long sentence, then a four-word one). Contractions. "And" or "But" can start a sentence. A one-line paragraph only for a real turn, not every line. Read it in your head as Neeraj saying it across a table; rewrite anything he would not say out loud.',
+    '7. Familiar, not fake-friendly: a peer who does this work, not a coach, a brand or a motivational speaker. On Instagram, Threads and WhatsApp one natural Hindi word or phrase is fine when the topic invites it (spelt the way people type it: jugaad, yaar, bas, scene); never in headings, on LinkedIn, or in a serious story.',
+    '8. Hook, body, close, in the platform\'s own shape (see the playbook when one is given). The hook earns the next line with something concrete: a number, a tension, a scene, or a claim with its proof right behind it. The body delivers exactly what the hook promised, with one real example. The close is a specific next step or a question a practitioner can answer from experience, never a moral.',
+    '9. Cut the AI fingerprints:',
+    '- Words: delve, tapestry, testament, pivotal, crucial, intricate, underscore, landscape, realm, foster, bolster, showcase, seamless, robust, elevate, unlock, unleash, leverage, harness, navigate, empower, streamline, cutting-edge, game-changer, revolutionise, transformative, groundbreaking, embark, journey (as a metaphor), synergy, holistic, paradigm, ever-evolving, vibrant, nestled, boasts, meticulous.',
+    '- Phrases: in today\'s fast-paced world, it\'s important to note, it\'s worth noting, moreover, furthermore, in conclusion, overall (as a closer), here\'s the thing, let that sink in, read that again, full stop, the truth is, and honestly?, this changes everything, picture this, we\'ve all been there, whether you\'re a beginner or a pro, without further ado, buckle up, stay tuned, let\'s dive in, a testament to, plays a crucial role, serves as, stands as, I\'m thrilled to announce, at the end of the day, take it to the next level.',
+    '- Patterns: "it\'s not X, it\'s Y" and "not just X, but Y" (at most once in a whole piece); a list of exactly three in every paragraph (use two or four when that is the truth); em dashes (none in social posts, at most one per 300 words elsewhere: use a comma, a colon or a full stop); sentences that trail off into "…, highlighting / underscoring / reflecting / showcasing its importance"; false ranges ("from startups to giants"); summing up what was just said; rhetorical questions nobody would answer ("Ever wondered…?"); empty claims ("we\'re passionate about…"); journey, symphony and puzzle analogies; emoji bullets; bold on every line; "Term: definition" bullet lists; ending on a fortune-cookie line or "What do you think? Let me know in the comments."',
+    '- Hook templates everyone now recognises: "Most people think X. They\'re wrong."; "I did X. But here\'s what nobody tells you."; a one-line shock followed by "Let me explain."; "X is dead."',
+    '10. Edit before you answer, like a human editor: delete the first sentence and see whether it reads better; cut every sentence that only restates; check every number against the source; count the words (and characters where a limit is in characters) in every field and fix anything over. Limits are hard, not suggestions.'
+  ].join('\n');
+
+  var PB = {
+    instagram: 'INSTAGRAM (caption for a feed carousel or a Reel)\n' +
+      '- Who reads: creators, D2C founders and marketers aged 20 to 35 in Indian metros and tier-2 cities, scrolling fast, saving what is useful and sending what is sharp or funny to a friend. Instagram\'s head, Adam Mosseri, names watch time, likes and sends (shares by DM) as the signals that count most; saves show lasting value.\n' +
+      '- Shape: the hook line first, under 125 characters (the only part seen before "more"); it stands alone and adds to the picture instead of repeating the slide. A blank line. Then 2 to 5 short lines with the one insight or the story behind the post, written the way you would text a smart friend. Then the close: one specific prompt (save it for a named moment, send it to the person who…, or a question people can answer in a few words).\n' +
+      '- Length: 40 to 120 words for a carousel, 15 to 50 for a Reel. Hard cap 2,000 characters without hashtags.\n' +
+      '- Style: warm, quick, playful when the topic allows; "you" for the reader. Line breaks between thoughts. Plain search words in the first line help Instagram search. Up to 5 specific hashtags, in the hashtags list only. No links (say "link in bio").\n' +
+      '- Never: hashtag walls, "Double tap if…", "Comment YES", "Follow for more", emoji bullets.',
+    carousel: 'CAROUSEL SLIDES (Instagram, LinkedIn, Facebook)\n' +
+      '- Slide 1 names the payoff and makes people swipe (a number, a tension, a promise the slides keep). Slide 2 delivers at once, no throat-clearing. One idea per slide, one short sentence. The last slide gives the takeaway and one action. Carousels earn the most saves when they are a resource people come back to.',
+    facebook: 'FACEBOOK (Page post or Reel)\n' +
+      '- Who reads: small-business owners and marketers across India, older and broader than Instagram, on a phone, community-minded, likely to share into a group or on WhatsApp.\n' +
+      '- Shape: the hook under 125 characters (the mobile fold), then 2 to 4 short lines with the substance in plain words, one real question people want to answer, and the link (photo post) or "link in the first comment" (Reel).\n' +
+      '- Length: 40 to 120 words. Conversational and warm, no jargon, acronyms explained. 1 or 2 hashtags at most.',
+    linkedin: 'LINKEDIN\n' +
+      '- Who reads: brand managers, CMOs, founders and agency people. LinkedIn ranks on dwell time, saves and the quality of comments, and members can now flag posts as "Seems like AI slop", so generic, templated posts lose reach.\n' +
+      '- Shape: lines 1 and 2 are the hook and work alone (about 140 characters show on phones, 210 on desktop): a specific observation, number or tension from the piece, never a template. The body: a short argument or mini-story in 4 to 8 short paragraphs of 1 to 3 sentences (what happened, what most people are missing, the evidence with one number or example, what it means for an Indian brand). The close: our view in one line and a question a practitioner can answer from their own work (never just "Thoughts?").\n' +
+      '- Length: 150 to 300 words (about 900 to 1,800 characters). Hard cap 2,800 characters without hashtags.\n' +
+      '- Style: professional and human. "I" for Neeraj\'s own view, "we" only for the studio\'s real work. Plain words. No emoji in the first line and at most one in the post, no emoji bullets, 1 to 3 hashtags at the end. The link goes in the first comment unless told otherwise.\n' +
+      '- Never: "I\'m thrilled to announce", humble-brag openers, one sentence per line all the way down, fake vulnerability, motivational closers.',
+    x: 'X\n' +
+      '- Who reads: marketers, founders and tech and media people who read fast and reply. X\'s open-sourced ranking (January 2026) weighs replies most, then reposts and profile clicks; a link in the post itself costs reach.\n' +
+      '- Shape: one post with the sharpest single idea or fact from the piece and our take on it, under 260 characters including the link (or put the link in a reply and say "link below"). It must make sense with no context.\n' +
+      '- Style: punchy, specific, opinionated, conversational. No hashtags (one at most, only for a live event). No emoji needed. Write something people want to reply to because they agree or disagree, not because you asked them to.',
+    threads: 'THREADS\n' +
+      '- Who reads: a younger, casual, conversational crowd; brands do well when they sound like a named person, not a press release.\n' +
+      '- Shape: 1 to 3 short sentences, an observation or opinion that starts a conversation. Under 300 characters (the limit is 500). One topic tag at most. The link at the end or in a reply.\n' +
+      '- Style: loose, warm, a little cheeky; a natural Hinglish touch is fine when the topic invites it.',
+    whatsapp: 'WHATSAPP CHANNEL\n' +
+      '- Who reads: followers who opted in and read in the Updates tab between chats. They want quick, useful news from someone they trust, not a newsletter.\n' +
+      '- Shape: a first line with the news in plain words (wrap it in *asterisks* to make it bold on WhatsApp), 1 to 3 short lines on why it matters to them, then the link.\n' +
+      '- Length: 25 to 80 words, under 500 characters. One emoji is fine. No hashtags.',
+    pinterest: 'PINTEREST\n' +
+      '- A search engine more than a feed. Title: keyword first, plain and specific, under 100 characters with the main words in the first 40. Description: 2 or 3 natural sentences with the words people search, what they will learn, and "Read the full … on NMX Labs"; under 440 characters. Alt text describes the picture. 2 or 3 hashtags.',
+    youtube: 'YOUTUBE\n' +
+      '- Shorts title under 70 characters: curiosity plus the keyword, and true to the video. Description: the first 150 characters carry the hook and keywords, then "Read the full …: {link}", then 1 or 2 lines of context. An image post: under 400 characters that starts a conversation and links the piece. 3 hashtags (#Shorts first for a Short).',
+    webstory: 'WEB STORY\n' +
+      '- Google\'s guidance: tell a full story with a narrative arc, build suspense from page to page, bring your own perspective, and keep text short (about 280 characters a page at most; ours is shorter still, see the word limits). The cover is a curiosity hook that names the payoff. One idea per page. The payoff comes before the last page; the last page sends them to the full piece.'
+  };
+  // Word targets (min, max) and hard character caps per platform field, so every tool counts the same way.
+  var TARGET = {
+    instagram: { carousel: [40, 120], story: [15, 50], chars: 2000, fold: 125 },
+    facebook: { carousel: [40, 120], story: [40, 120], chars: 1200, fold: 125 },
+    linkedin: { carousel: [150, 300], story: [150, 300], chars: 2800, fold: 140 },
+    x: { carousel: [8, 45], story: [8, 45], chars: 280 },
+    threads: { carousel: [8, 55], story: [8, 55], chars: 500, soft: 300 },
+    whatsapp: { carousel: [25, 80], story: [25, 80], chars: 500 }
+  };
+
+  window.NMX_HUMAN = HUMAN;
+  window.NMX_PLATFORMS = PB;
+  window.NMX_TARGET = TARGET;
+  window.nmxPlaybook = function (list) { return (list || []).map(function (k) { return PB[k]; }).filter(Boolean).join('\n\n'); };
+  if (typeof window.NMX_VOICE === 'string' && window.NMX_VOICE.indexOf('WRITE LIKE A PERSON') < 0) {
+    var v = window.NMX_VOICE.replace(/- No AI tells:[^\n]*\n?/, '- No AI tells: the full list is under WRITE LIKE A PERSON below.\n');
+    var at = v.indexOf('\n\nTHINK BEFORE');
+    window.NMX_VOICE = at > -1 ? v.slice(0, at) + '\n\n' + HUMAN + v.slice(at) : v + '\n\n' + HUMAN;
+  }
+
+  /* ---------------------------------------------------------------- the checker */
+  var W = ['delve', 'delves', 'delving', 'tapestry', 'testament', 'pivotal', 'crucial', 'intricate', 'intricacies', 'underscore', 'underscores', 'underscoring',
+    'landscape', 'realm', 'foster', 'fosters', 'fostering', 'bolster', 'bolsters', 'showcase', 'showcases', 'showcasing', 'seamless', 'seamlessly', 'robust',
+    'elevate', 'elevates', 'elevating', 'unlock', 'unlocks', 'unlocking', 'unleash', 'unleashes', 'leverage', 'leverages', 'leveraging', 'harness', 'harnessing',
+    'navigate', 'navigating', 'empower', 'empowers', 'empowering', 'streamline', 'streamlines', 'cutting-edge', 'game-changer', 'game-changing', 'revolutionise',
+    'revolutionize', 'revolutionising', 'revolutionizing', 'transformative', 'groundbreaking', 'embark', 'embarks', 'synergy', 'synergies', 'holistic', 'paradigm',
+    'ever-evolving', 'vibrant', 'nestled', 'boasts', 'meticulous', 'meticulously'];
+  var WRE = new RegExp('\\b(' + W.map(function (w) { return w.replace(/-/g, '\\-'); }).join('|') + ')\\b', 'gi');
+  var PH = [/in today'?s (fast-paced|digital|ever-changing|modern) (world|age|landscape|era)/gi, /it'?s (important|worth|crucial) (to note|noting)/gi, /it is (important|worth) (to note|noting)/gi,
+    /\b(moreover|furthermore|additionally),/gi, /\bin conclusion\b/gi, /here'?s the thing/gi, /let that sink in/gi, /read that again/gi, /\bfull stop\./gi, /\bthe truth is\b/gi,
+    /\band honestly\?/gi, /this changes everything/gi, /picture this/gi, /we'?ve all been there/gi, /whether you'?re a beginner or a pro/gi, /without further ado/gi, /buckle up/gi,
+    /stay tuned/gi, /let'?s dive in/gi, /\bdive (deep )?into\b/gi, /a testament to/gi, /plays? an? (crucial|pivotal|vital|key|significant) role/gi, /\b(serves|stands) as an?\b/gi,
+    /i'?m (thrilled|excited|delighted|humbled) to (announce|share)/gi, /at the end of the day/gi, /(take|takes|taking) (it|your [a-z]+|things) to the next level/gi, /in the realm of/gi,
+    /it'?s no secret that/gi, /look no further/gi, /ever wondered/gi];
+  function norm(t) { return String(t || '').replace(/[‘’]/g, "'").replace(/[“”]/g, '"'); }
+  function words(t) { return (String(t || '').trim().match(/\S+/g) || []).length; }
+  function chars(t) { return Array.from(String(t || '')).length; }
+  function sentences(t) { return (String(t || '').replace(/\s+/g, ' ').match(/[^.!?\n]+[.!?]+/g) || []).map(function (s) { return s.trim(); }).filter(function (s) { return words(s) > 1; }); }
+  function uniqCount(list) { var o = {}; list.forEach(function (x) { x = x.toLowerCase().replace(/[,.]+$/, ''); o[x] = (o[x] || 0) + 1; }); return Object.keys(o).map(function (k) { return k + (o[k] > 1 ? ' ×' + o[k] : ''); }); }
+  // o: { kind: 'social' | 'long' | 'story', words: [min, max], chars: max, fold: n, label: 'LinkedIn post' }
+  function check(text, o) {
+    o = o || {}; var t = norm(text), out = { tells: [], limits: [], words: words(t), chars: chars(text) }, social = o.kind === 'social';
+    if (!t.trim()) return out;
+    var w = t.match(WRE) || []; if (w.length) out.tells.push('AI-sounding words: ' + uniqCount(w).join(', '));
+    var ph = []; PH.forEach(function (re) { (t.match(re) || []).forEach(function (m) { ph.push(m.trim()); }); }); if (ph.length) out.tells.push('Stock phrases: ' + uniqCount(ph).join(', '));
+    var neg = (t.match(/\b(it'?s|this is|that'?s|it is|this isn'?t|it isn'?t|that isn'?t)\s+not\s+(just\s+|only\s+|about\s+)?[^.!?\n]{1,60}?[,;:.—–-]\s*(it'?s|this is|that'?s|it is|but)\b/gi) || []).length +
+      (t.match(/\b(isn'?t|is not|aren'?t|are not|wasn'?t)\s+(just\s+|only\s+)?[^.!?\n,;]{1,40}[,;.\u2014\u2013]\s*(it'?s|they'?re|this is|it is|that'?s)\b/gi) || []).length +
+      (t.match(/\bnot (just|only|merely) [^.!?\n]{1,60}?\bbut\b/gi) || []).length + (t.match(/\bisn'?t (just |only )?about [^.!?\n]{1,50}?[.;,—]\s*it'?s about\b/gi) || []).length;
+    if (neg > (social ? 0 : 1)) out.tells.push('"It\'s not X, it\'s Y" framing ×' + neg + (social ? '' : ' (once at most)'));
+    var tri = (t.match(/\b[\w'-]+(?: [\w'-]+){0,2}, [\w'-]+(?: [\w'-]+){0,2},? (?:and|or) [\w'-]+/gi) || []).length, wc = out.words;
+    if (tri >= (social ? 2 : Math.max(3, Math.round(wc / 250)))) out.tells.push('Lists of three ×' + tri + ' (vary them: two or four when that is the truth)');
+    var dash = (String(text).match(/—|\s–\s|\s--\s/g) || []).length;
+    if (social ? dash > 0 : dash > Math.max(1, Math.floor(wc / 300))) out.tells.push('Em dashes ×' + dash + (social ? ' (none in social posts)' : ' (one per 300 words at most)'));
+    var ing = (t.match(/,\s+(highlighting|underscoring|emphasi[sz]ing|reflecting|showcasing|symboli[sz]ing|contributing to|ensuring|fostering|paving the way)\b/gi) || []).length;
+    if (ing) out.tells.push('Sentences trailing into "…, highlighting/reflecting…" ×' + ing);
+    var first = t.trim().split('\n')[0];
+    if (/^(most people (think|believe)|everyone (thinks|says)|unpopular opinion|hot take)|here'?s what nobody tells you|\bis dead\b/i.test(first) || /\blet me explain\b/i.test(t)) out.tells.push('A hook template everyone recognises (rewrite the first line around a specific fact)');
+    if (/(^|\n)\s*(ever wondered|have you ever wondered|what if i told you|imagine a world)/i.test(t)) out.tells.push('A rhetorical question nobody would answer');
+    if (/(what do you think\??|let me know in the comments\.?|thoughts\?|agree\?|drop a comment[^.\n]*|comment below[^.\n]*)\s*\W*$/i.test(t.trim().replace(/(\s*#[\w]+)+\s*$/, ''))) out.tells.push('A generic closing question (ask something a practitioner can answer from experience)');
+    var eb = (t.match(/(^|\n)\s*(\p{Extended_Pictographic}|[✅✔❌➡⭐])/gu) || []).length; if (eb >= 2) out.tells.push('Emoji bullets ×' + eb);
+    var bold = (t.match(/\*\*[^*]+\*\*/g) || []).length; if (social && bold > 2) out.tells.push('Bold on ' + bold + ' phrases');
+    var ex = (t.match(/!/g) || []).length; if (social && ex > 2) out.tells.push(ex + ' exclamation marks');
+    var ss = sentences(t);
+    if (ss.length >= (social ? 8 : 6)) {
+      var L = ss.map(words), m = L.reduce(function (a, b) { return a + b; }, 0) / L.length, sd = Math.sqrt(L.reduce(function (a, b) { return a + (b - m) * (b - m); }, 0) / L.length);
+      if (sd < (social ? 2.5 : 3.5)) out.tells.push('Every sentence is about ' + Math.round(m) + ' words long: vary the rhythm');
+      else if (m > 26) out.tells.push('Sentences average ' + Math.round(m) + ' words: break some up');
+    }
+    var lab = o.label || 'Text';
+    if (o.chars && out.chars > o.chars) out.limits.push(lab + ': ' + out.chars + ' characters, over the ' + o.chars + ' limit');
+    if (o.words && o.words[1] && wc > o.words[1]) out.limits.push(lab + ': ' + wc + ' words, over the ' + o.words[1] + '-word maximum');
+    if (o.words && o.words[0] && wc < o.words[0]) out.limits.push(lab + ': ' + wc + ' words, under the ' + o.words[0] + '-word minimum');
+    if (o.fold && chars(String(text).split('\n')[0]) > o.fold) out.limits.push(lab + ': the first line runs past the ' + o.fold + '-character fold');
+    return out;
+  }
+  window.NMX_CHECK = check;
+  // A fix list for the AI: each issue on its own line, with the field it belongs to.
+  window.nmxFixLines = function (label, r) { return (r.limits || []).concat((r.tells || []).map(function (x) { return label + ': ' + x; })); };
+})();
+</script>
 <div class="app">
   <aside class="rail">
     <div class="brand"><img id="logo" alt="NMX Labs"><span>Content Creator</span></div>
@@ -2624,6 +2779,16 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
     if (Object.keys(il).length < 3) warns.push('Only ' + Object.keys(il).length + ' link' + (Object.keys(il).length === 1 ? '' : 's') + ' to other NMX posts in the body. Weave in at least 3, with anchor text that says what the reader gets.');
     if (!P.blocks.some(function (b) { return b.t === 'quote' && String(b.cite || '').trim(); })) warns.push('No quoted source yet. Quote the exact words where they matter (a promise, a limit, a price), with the publisher, linked title and date, then explain it in the next paragraph.');
     if (!P.sources.length) warns.push('No sources yet. Posts with named sources earn more trust (and AI citations).');
+    if (window.NMX_CHECK) {                                                                    // v51: does it read like a person wrote it?
+      var hr = NMX_CHECK(P.blocks.filter(function (b) { return /^(p|h2|h3|ul|ol|quote)$/.test(b.t); }).map(function (b) { return b.t === 'ul' || b.t === 'ol' ? (b.items || []).map(N.text).join('\n') : N.text(b.html || ''); }).join('\n\n'), { kind: 'long' });
+      if (hr.tells.length) warns.push('Sounds like AI in places: ' + hr.tells.join('; ') + '. Tick “Sound human” in the AI desk to rewrite those lines, or edit them by hand.');
+      var so = P.social;
+      if (so) [['instagram_caption', 'Instagram caption', 'instagram'], ['linkedin', 'LinkedIn post', 'linkedin'], ['facebook', 'Facebook post', 'facebook'], ['x_post', 'X post', 'x'], ['threads', 'Threads post', 'threads'], ['whatsapp', 'WhatsApp update', 'whatsapp']].forEach(function (f) {
+        var T = (window.NMX_TARGET || {})[f[2]], v = String(so[f[0]] || '').split('{link}').join('https://labsnmx.com/blog/' + (P.slug || 'x') + '/'); if (!v.trim()) return;
+        var r2 = NMX_CHECK(v, { kind: 'social', words: T && T.carousel, chars: T && T.chars, fold: T && T.fold, label: f[1] });
+        if (r2.limits.length || r2.tells.length) warns.push('Social pack, ' + f[1] + ': ' + r2.limits.concat(r2.tells).join('; ') + '.');
+      });
+    }
     if (P.blocks.filter(function (b) { return b.t === 'h2'; }).length < 2) warns.push('Use at least two section headings so readers (and Google) can scan the post.');
     if (P.ytLink && P.ytLink.trim() && !P.ytVideo) warns.push('The YouTube link in step 4 isn’t a YouTube video, so the post gets a YouTube search card instead.');   // v9
     if (!N.WEBP_OK) warns.push('This browser can’t make WebP images. Use Chrome or Edge for the export, so pictures match the rest of the site.');
@@ -3239,6 +3404,16 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
     h = h.replace(/\*\*([^*\n]+?)\*\*/g, '<strong>$1</strong>').replace(/(^|[\s(“‘"'])\*([^*\s][^*\n]*?)\*(?=[\s.,;:!?)”’"']|$)/g, '$1<em>$2</em>');
     return N.cleanInline(h);
   }
+  // v51: where the post sounds like AI, as short notes with the sentence they're in.
+  function bodyText(P) { return P.blocks.filter(function (b) { return TEXT[b.t]; }).map(function (b) { return b.t === 'ul' || b.t === 'ol' ? (b.items || []).map(N.text).join('\n') : N.text(b.html || ''); }).join('\n\n'); }
+  function humanFlags(P) {
+    if (!window.NMX_CHECK) return [];
+    var out = [], all = bodyText(P), r = NMX_CHECK(all, { kind: 'long' });
+    r.tells.forEach(function (t) { out.push(t); });
+    var sents = all.replace(/\s+/g, ' ').match(/[^.!?]+[.!?]+/g) || [];
+    sents.forEach(function (x) { var q = NMX_CHECK(x, { kind: 'long' }); if (q.tells.some(function (t) { return /^(AI-sounding|Stock|"It)/.test(t); })) out.push('"' + x.trim().slice(0, 160) + '"'); });
+    return out.slice(0, 30);
+  }
   function nocite(s) { return plain(s).replace(/\s*\[(\d{1,2}(?:[–-]\d{1,2})?)\](?:\[\d{1,2}\])*/g, '').replace(/\s+([.,;:!?])/g, '$1'); }   // headline, summary and meta never show [n]
   function plain(s) { return String(s == null ? '' : s).replace(/==([^=]+)==/g, '$1').replace(/\*\*([^*]+)\*\*/g, '$1').replace(/(^|\s)\*([^*\n]+)\*/g, '$1$2').replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g, '$1').replace(/\s+/g, ' ').trim(); }
   function words(P) { return P.blocks.reduce(function (n, b) { var t = N.text(b.html || '') + ' ' + (b.items || []).map(N.text).join(' ') + ' ' + (b.cells || []).map(function (c) { return N.text(c.v || ''); }).join(' '); return n + (t.trim() ? t.trim().split(/\s+/).length : 0); }, 0); }
@@ -3262,13 +3437,14 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       'Inside JSON strings, format text with **bold**, *italic*, ==highlight==, [link text](https://url) and citations like [1] or [2][3]. No HTML. Never put citation numbers in the title, SEO title, meta description, summary (dek) or hook. Answer with one JSON object in a ```json code block and nothing after it.'
     ].join('\n');
   }
-  var SOCIAL_SPEC = '"social": { "instagram_caption": "first line is the hook; 80 to 150 words; end with a question", "carousel": ["6 to 8 slide lines, each under 12 words"], "linkedin": "120 to 200 words, studio voice, first person plural, at most 3 hashtags, {link} for the post address", "x_post": "under 260 characters with {link}", "whatsapp": "under 300 characters for a WhatsApp channel, with {link}", "pinterest": { "title": "under 100 characters", "description": "under 300 characters, keyword-rich" }, "shorts_hook": "spoken opening line for a 30-second YouTube Short, under 15 words", "hashtags": ["6 to 10, mixing broad, niche and India-specific"] }, "links": [ { "name": "exactly as written in the text", "url": "https://its official page you opened" } ], "embeds": [ { "url": "https://the official post on X, Instagram, Threads, LinkedIn or YouTube", "who": "the account, e.g. Prime Video India", "after": "first six words of the paragraph it follows" } ]';
+  var SOCIAL_SPEC = '"social": { "instagram_caption": "INSTAGRAM playbook: hook line under 125 characters, then 2 to 5 short lines, then one specific prompt; 40 to 120 words; no links, say link in bio", "carousel": ["6 to 8 slide lines, each under 12 words: slide 1 names the payoff, the last gives the takeaway"], "facebook": "FACEBOOK playbook: hook under 125 characters, 40 to 120 words, one real question, {link} at the end", "linkedin": "LINKEDIN playbook: lines 1 and 2 are the hook (under 140 characters on phones), 4 to 8 short paragraphs, 150 to 300 words, I for Neeraj\u2019s view and we only for studio work, 1 to 3 hashtags, {link} for the post address", "x_post": "X playbook: one sharp idea with our take, under 260 characters with {link}, no hashtags", "threads": "THREADS playbook: 1 to 3 short sentences that start a conversation, under 300 characters, {link} at the end", "whatsapp": "WHATSAPP CHANNEL playbook: *bold first line* with the news, 1 to 3 short lines on why it matters, {link}; 25 to 80 words, under 500 characters, no hashtags", "pinterest": { "title": "under 100 characters", "description": "under 300 characters, keyword-rich" }, "shorts_hook": "spoken opening line for a 30-second YouTube Short, under 15 words", "hashtags": ["6 to 10, mixing broad, niche and India-specific"] }, "links": [ { "name": "exactly as written in the text", "url": "https://its official page you opened" } ], "embeds": [ { "url": "https://the official post on X, Instagram, Threads, LinkedIn or YouTube", "who": "the account, e.g. Prime Video India", "after": "first six words of the paragraph it follows" } ]';
   var POV_SPEC = '"pov": [ { "k": "What we noticed", "v": "" }, { "k": "What most coverage misses", "v": "" }, { "k": "What we’re watching", "v": "" } ]';
-  function goalLines(g, kw) {
+  function goalLines(g, kw, flagged) {
     var out = [];
     if (g.interesting) out.push('MORE INTERESTING: open with a line that raises a question the reader wants answered. Use concrete examples from the material, vary sentence length, cut filler and repetition. Headline: specific and curious, never clickbait, under 70 characters. Hook (for the post card): exactly 20 words, counted, built on the most surprising fact or tension in the post; it makes the reader want to open the post without giving the answer away. No clickbait.');
     if (g.seo) out.push('SEARCH: choose one focus keyword people in India actually search for this topic' + (kw ? ' (use "' + kw + '")' : '') + '. Put it in the headline or SEO title, the first 100 words, at least one H2 and the meta description. Weave in 4 to 8 related terms naturally. SEO title up to 60 characters, meta description 140 to 160 characters. Use question-style H2s where they fit.');
-    if (g.social) out.push('SOCIAL: include lines people would screenshot or share. Add the phrases people search on Instagram, YouTube and LinkedIn for this topic (keywords.social) and fill the social pack.');
+    if (g.social) out.push('SOCIAL: include lines people would screenshot or share. Add the phrases people search on Instagram, YouTube and LinkedIn for this topic (keywords.social) and fill the social pack. Each platform gets its own post in its own shape and voice (never the same text resized), following these playbooks and their word ranges exactly:\n' + (window.nmxPlaybook ? nmxPlaybook(['instagram', 'carousel', 'facebook', 'linkedin', 'x', 'threads', 'whatsapp']) : ''));   // v51
+    if (g.human) out.push('SOUND HUMAN (v51): edit the whole post against WRITE LIKE A PERSON. Take a clear side; put the reader and the week this lands in on the page; give every idea one specific Indian example; vary the rhythm; cut every AI fingerprint and rewrite those lines the way a person would say them (a specific detail, not a synonym). Never invent an experience, a client or a quote.' + (flagged && flagged.length ? ' The checker flagged these in the current text, fix each one:\n- ' + flagged.slice(0, 25).join('\n- ') : ''));
     if (g.answers) out.push('AI ANSWERS (ChatGPT, Gemini, Perplexity, Google AI Overviews): make the summary (dek) answer the main question directly in 2 or 3 sentences; define key terms in one plain sentence; spell names out in full the first time; keep numbers next to their source marker; write 3 to 5 quick answers (faq) of 2 or 3 sentences each.');
     if (g.angle) out.push('THE ANGLE NOBODY IS COVERING (deep dive): first think about what most coverage of this topic already says. Then find what it misses: second-order effects, who quietly wins or loses, what changes for an Indian brand specifically (prices in ₹, regional languages, WhatsApp-first customers, quick commerce, festive calendars, tier-2 and tier-3 cities), the counter-intuitive read, or the decision a marketer faces next week. Pick ONE angle and go deep in 3 to 5 paragraphs, backed by sources' + (g.search ? ' (search the web for fresh evidence)' : '') + '. Give it a sharp title. Show where it belongs with {"t":"angle_here"} in blocks.');
     if (g.pov) out.push('FIRST-PERSON VIEW ("From where we sit"): three short paragraphs in the studio’s own voice (we, our), each under 55 words, under the three labels in the schema. Never a to-do list or a promise of what we will do. Opinion, reasoning and recommendations only, following truth rule 5. Show where it belongs (usually just before the conclusion) with {"t":"pov_here"} in blocks.');
@@ -3286,7 +3462,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
     });
   }
   function revisePrompt(P, g, kw, aud) {
-    var goals = goalLines(g, kw), bodyOn = g.interesting || g.seo || g.answers;
+    var goals = goalLines(g, kw, humanFlags(P)), bodyOn = g.interesting || g.seo || g.answers || g.human;
     var oldAngle = P.blocks.filter(function (b) { return b.t === 'angle'; })[0], oldPov = P.blocks.filter(function (b) { return b.t === 'pov'; })[0];
     var post = { title: P.title, seo_title: P.seoTitle, meta_description: P.desc, dek: P.dek, hook: P.hook, tags: P.tags, category: N.CAT[P.category], author: authorName(P),
       takeaways: P.takeaways.filter(function (x) { return x && x.trim(); }), blocks: serialize(P),
@@ -3593,14 +3769,14 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
   var GOALS = [['interesting', 'Make it more interesting', 'a curious headline and hook, a stronger opening, no filler'], ['seo', 'Search (SEO)', 'a focus keyword in the right places, related terms, meta'],
     ['social', 'Social keywords', 'phrases people search on Instagram, YouTube and LinkedIn, hashtags, a social pack'], ['answers', 'AI answers', 'answer-first summary, clear definitions, quick answers for ChatGPT, Gemini and Google'],
     ['angle', 'The angle nobody’s covering', 'a deep-dive section on what other coverage misses'], ['pov', 'Our first-person view', '“From where we sit”, in your font, as a bento'],
-    ['search', 'Fact-check with web search', 'checks key facts and finds fresh data, with sources']];
-  function goals() { var g = null; try { g = JSON.parse(lsGet('nmx-ai-goals') || 'null'); } catch (e) {} var o = {}; GOALS.forEach(function (x) { o[x[0]] = g ? !!g[x[0]] : true; }); return o; }
+    ['search', 'Fact-check with web search', 'checks key facts and finds fresh data, with sources'], ['human', 'Sound human', 'a clear point of view, real detail and rhythm; rewrites every line that sounds like AI']];   // v51
+  function goals() { var g = null; try { g = JSON.parse(lsGet('nmx-ai-goals') || 'null'); } catch (e) {} var o = {}; GOALS.forEach(function (x) { o[x[0]] = g && x[0] in g ? !!g[x[0]] : true; }); return o; }
   function socialHTML(P) {
     var s = P.social; if (!s) return '';
     var link = 'https://labsnmx.com/blog/' + (P.slug || 'your-post') + '/', L = function (t) { return String(t || '').split('{link}').join(link); };
     var tags = (s.hashtags || []).map(function (h) { h = plain(h); return h.charAt(0) === '#' ? h : '#' + h.replace(/\s+/g, ''); }).join(' ');
     var cards = [['Instagram caption', L(s.instagram_caption) + (tags ? '\n\n' + tags : '')], ['Carousel slides', (s.carousel || []).map(function (x, i) { return (i + 1) + '. ' + plain(x); }).join('\n')],
-      ['LinkedIn', L(s.linkedin)], ['X / Threads', L(s.x_post)], ['WhatsApp channel', L(s.whatsapp)],
+      ['Facebook', L(s.facebook)], ['LinkedIn', L(s.linkedin)], ['X', L(s.x_post)], ['Threads', L(s.threads)], ['WhatsApp channel', L(s.whatsapp)],   // v51
       ['Pinterest', s.pinterest ? plain(s.pinterest.title) + '\n\n' + plain(s.pinterest.description) : ''], ['YouTube Shorts hook', s.shorts_hook]].filter(function (c) { return c[1] && String(c[1]).trim(); });
     if (!cards.length) return '';
     return '<div class="f" style="margin-top:6px"><span>Social pack <small>ready for when the post goes live; links point to ' + escT(link) + '</small></span><div class="aisoc">' +
@@ -8225,7 +8401,23 @@ window.Mp4Muxer = Mp4Muxer;
       open: function (st, cfg) { return st.fmt === 'story' ? 'https://www.youtube.com/upload' : (cfg.yt ? 'https://www.youtube.com/@' + cfg.yt.replace(/^@/, '') + '/posts' : 'https://www.youtube.com/'); },
       how: 'Shorts: opens YouTube’s upload window; add the video from your downloads and paste the title and description. Image posts: opens your channel’s Posts tab (add your handle under More settings); add the images and paste the text.' }
   };
-  var ORDER = ['instagram', 'facebook', 'linkedin', 'youtube', 'pinterest'];
+  // v51: X, Threads and WhatsApp channel, text first with pictures or the story video.
+  PLAT.x = { name: 'X', color: '#111110', tags: 1, tagsRec: 0,
+    fmt: { carousel: { label: 'Carousel', what: 'Post with up to 4 pictures, 4:5 (1080 × 1350)', w: 1080, h: 1350, max: 4, min: 1, out: 'images' },
+      story: { label: 'Web story', what: 'Video post, 9:16', w: 1080, h: 1920, out: 'video' } },
+    open: function (st) { return 'https://x.com/intent/post?text=' + encodeURIComponent(st.full); },
+    how: 'Opens X with your post typed in. Add the pictures or video from your downloads, then post. If the link is in a reply, post the reply straight after.' };
+  PLAT.threads = { name: 'Threads', color: '#000000', tags: 1, tagsRec: 1,
+    fmt: { carousel: { label: 'Carousel', what: 'Post with up to 20 pictures, 4:5 (1080 × 1350)', w: 1080, h: 1350, max: 20, min: 1, out: 'images' },
+      story: { label: 'Web story', what: 'Video post, 9:16', w: 1080, h: 1920, out: 'video' } },
+    open: function (st) { return 'https://www.threads.net/intent/post?text=' + encodeURIComponent(st.full); },
+    how: 'Opens Threads with your post typed in. Add the pictures or video from your downloads, then post.' };
+  PLAT.whatsapp = { name: 'WhatsApp channel', color: '#25d366', tags: 0, tagsRec: 0,
+    fmt: { carousel: { label: 'Carousel', what: 'Channel update with the cover picture, 4:5', w: 1080, h: 1350, max: 1, min: 1, out: 'images' },
+      story: { label: 'Web story', what: 'Channel update with the story video, 9:16', w: 1080, h: 1920, out: 'video' } },
+    open: function () { return 'https://web.whatsapp.com/'; },
+    how: 'Channel updates are posted from the WhatsApp app (or WhatsApp Web, under Channels). The text is copied and the picture or video is in your downloads: open your channel, attach it, paste, send.' };
+  var ORDER = ['instagram', 'facebook', 'linkedin', 'x', 'threads', 'whatsapp', 'youtube', 'pinterest'];
   // The text fields of each platform, with their limits. fold = how much shows before "more". soft = a target, not a hard cap.
   var FIELDS = {
     instagram: [{ k: 'caption', label: 'Caption', max: 2200, fold: 125, rows: 8, tagsHere: true }],
@@ -8237,7 +8429,10 @@ window.Mp4Muxer = Mp4Muxer;
     pinterest: [{ k: 'title', label: 'Pin title', max: 100, fold: 40, rows: 1 }, { k: 'desc', label: 'Description', max: 500, rows: 5, tagsHere: true }, { k: 'alt', label: 'Alt text', max: 500, rows: 2 }],
     youtube: [{ k: 'title', label: 'Short title', max: 100, fold: 70, rows: 1, when: function (s) { return s.fmt === 'story'; } },
       { k: 'desc', label: 'Description', max: 5000, fold: 150, rows: 5, tagsHere: true, when: function (s) { return s.fmt === 'story'; } },
-      { k: 'post', label: 'Post text', max: 500, soft: true, rows: 6, tagsHere: true, when: function (s) { return s.fmt !== 'story'; } }]
+      { k: 'post', label: 'Post text', max: 500, soft: true, rows: 6, tagsHere: true, when: function (s) { return s.fmt !== 'story'; } }],
+    x: [{ k: 'post', label: 'Post', max: 280, rows: 4, tagsHere: true }, { k: 'comment', label: 'Reply with the link (optional; keeps the post’s reach)', max: 280, rows: 2 }],   // v51
+    threads: [{ k: 'post', label: 'Post', max: 500, fold: 300, rows: 4, tagsHere: true }],
+    whatsapp: [{ k: 'post', label: 'Update', max: 1000, rows: 6 }]
   };
   var SIZES = { s: 0.86, m: 1, l: 1.17 };
 
@@ -8595,12 +8790,18 @@ window.Mp4Muxer = Mp4Muxer;
       o.title = upTo(title, 100);
       o.desc = upTo([desc, pts.slice(0, 2).join('. ') + (pts.length ? '.' : ''), 'Read the full ' + kw + ' on NMX Labs.'].filter(Boolean).join(' '), 440);
       o.alt = upTo((src.slides[0] && src.slides[0].alt) || title, 480);
+    } else if (p === 'x') {                                          // v51
+      o.post = [upTo(hook || title, 200), '', link].join('\n'); o.comment = '';
+    } else if (p === 'threads') {
+      o.post = [upTo(hook || title, 240), '', link].join('\n');
+    } else if (p === 'whatsapp') {
+      o.post = ['*' + upTo(title, 120) + '*', '', upTo(hook || desc, 260), '', 'Read it: ' + link].join('\n');
     } else if (p === 'youtube') {
       o.title = upTo(title, 70);
       o.desc = [upTo(hook || desc, 150), '', 'Read the full ' + kw + ': ' + link, '', upTo(desc, 300)].join('\n');
       o.post = [title, '', upTo(hook || desc, 160), '', pts.slice(0, 3).map(function (x) { return '• ' + x; }).join('\n'), '', 'Full ' + kw + ': ' + link].join('\n');
     }
-    var tags = baseTags(src); if (p === 'youtube' && st.fmt === 'story') tags = ['#Shorts'].concat(tags);
+    var tags = baseTags(src); if (p === 'youtube' && st.fmt === 'story') tags = ['#Shorts'].concat(tags); if (p === 'x' || p === 'whatsapp') tags = [];
     o.tags = tags.slice(0, PLAT[p].tagsRec + (p === 'youtube' ? 0 : 0));
     return o;
   }
@@ -8621,11 +8822,19 @@ window.Mp4Muxer = Mp4Muxer;
       if (f.fold && !f.soft) { var first = String(st[f.k] || '').split('\n')[0]; if (chars(first) > f.fold) out.push({ lvl: 'warn', k: f.k, msg: f.label.replace(/ \(.*$/, '') + ': the first line runs past the ' + f.fold + '-character fold, so the hook gets cut.' }); }
       if (!String(st[f.k] || '').trim()) out.push({ lvl: 'warn', k: f.k, msg: f.label.replace(/ \(.*$/, '') + ' is empty.' });
     });
+    var T = (window.NMX_TARGET || {})[p], mk = MAINK[p] && MAINK[p](st);                       // v51: words, fold and AI fingerprints
+    if (mk && window.NMX_CHECK) {
+      var r = NMX_CHECK(String(st[mk] || ''), { kind: 'social', words: T ? T[st.fmt] : null, label: FIELDS[p].filter(function (f) { return f.k === mk; })[0].label.replace(/ \(.*$/, '') });
+      r.limits.filter(function (x) { return /words/.test(x); }).forEach(function (x) { out.push({ lvl: 'warn', k: mk, msg: x + '.' }); });
+      r.tells.forEach(function (x) { out.push({ lvl: 'warn', k: mk, tell: true, msg: 'Sounds like AI: ' + x + '.' }); });
+    }
     var nt = (st.tags || []).length, P = PLAT[p];
     if (nt > P.tags) out.push({ lvl: 'err', k: 'tags', msg: nt + ' hashtags: ' + P.name + ' takes ' + P.tags + (p === 'youtube' ? ' (over 15, it ignores them all)' : '') + '.' });
     else if (nt > P.tagsRec && p !== 'instagram') out.push({ lvl: 'warn', k: 'tags', msg: nt + ' hashtags: ' + P.tagsRec + ' work best on ' + P.name + '.' });
     return out;
   }
+  var MAINK = { instagram: function () { return 'caption'; }, facebook: function () { return 'post'; }, linkedin: function () { return 'post'; }, x: function () { return 'post'; },
+    threads: function () { return 'post'; }, whatsapp: function () { return 'post'; }, pinterest: function () { return 'desc'; }, youtube: function (st) { return st.fmt === 'story' ? 'desc' : 'post'; } };
   // Makes every hard limit true: drops extra hashtags, then shortens text at a sentence (or word) boundary.
   function enforce(p, st) {
     var P = PLAT[p], cut = []; if ((st.tags || []).length > P.tags) { st.tags = st.tags.slice(0, P.tags); cut.push('hashtags'); }
@@ -8706,12 +8915,9 @@ window.Mp4Muxer = Mp4Muxer;
       'House voice: plain Indian/British English (colour, optimise), short sentences, active voice, specific nouns and numbers, ₹ for rupees. No hype or filler words (game-changer, unlock, leverage, delve, revolutionise, in today’s fast-paced world). ' + (c.emoji === 'few' ? 'At most two emojis per post, never in LinkedIn’s first line.' : 'No emojis.') + (c.voice ? ' Extra voice notes from the team: ' + c.voice : ''),
       'Truth: use only facts in the SOURCE. Never invent numbers, names, dates, quotes or results. A curiosity hook is welcome; clickbait is not (no “you won’t believe”, no promise the piece doesn’t keep).',
       'Every post asks the reader to read the full piece, in that platform’s way. Leave out citation markers like [1].',
-      'Platform styles:',
-      '- INSTAGRAM: the first line is the hook and must stand alone under 125 characters (that’s what shows before “more”). Short lines with blank lines between. For a carousel, tell them to swipe; for a Reel, give a reason to watch to the end. Links don’t work in captions: say “link in bio”. End with one question or a “save this”. Hashtags go in the hashtags list, not the caption: at most 5, specific to the topic, CamelCase.',
-      '- FACEBOOK: warm and conversational, like a smart friend in marketing explaining the news to small-business owners and marketers across India (older and broader than Instagram). The first line is the hook and must stand alone under 125 characters (that is what shows before “See more”). Then 2 to 4 short lines with the substance and one real question people want to answer. 300 to 800 characters works best. A photo post carries the link at the end; for a Reel the link goes in the first comment. 1 or 2 hashtags at most. Never engagement bait: no “comment YES”, “tag a friend”, “share if you agree”, “like if”, because Meta demotes posts and Pages that ask for likes, comments or shares to win reach.',
-      '- LINKEDIN: professional, first person plural (we) for the studio’s view. The first two lines carry the hook and must make sense alone (the first 140 characters show on phones, about 210 on desktop). Then 3 to 5 short lines or bullets with the substance, a takeaway, and a question that invites comments. 900 to 1,600 characters is the sweet spot; the hard cap is 3,000 including hashtags. Put the link in the first comment, not the post (unless told otherwise). 3 hashtags.',
-      '- PINTEREST: a search engine. Title: keyword first, plain and specific, under 100 characters with the main words in the first 40. Description: 2 or 3 natural sentences with the words people search for, what they’ll learn, and “Read the full … on NMX Labs”. Under 440 characters. Alt text describes the picture. 2 to 3 hashtags.',
-      '- YOUTUBE: Shorts title under 70 characters, curiosity plus the keyword, no clickbait. Description: the first 150 characters carry the hook and keywords, then the link line “Read the full …: {link}”, then 1 or 2 lines of context. For an image post: a short post (under 400 characters) that starts a conversation and links the piece. 3 hashtags (#Shorts first for a Short).',
+      'Platform playbooks (v51; each platform gets its own shape, length and voice, never the same post resized):',
+      window.nmxPlaybook ? nmxPlaybook(['instagram', 'carousel', 'facebook', 'linkedin', 'x', 'threads', 'whatsapp', 'pinterest', 'youtube']) : '',
+      'Links: never in an Instagram caption (say “link in bio”); LinkedIn and Facebook Reel links go in the first comment unless told otherwise; on X the link goes in the reply when "comment" is asked for.',
       'REACH LAYER (v35, the goal is to grow NMX Labs on every platform, honestly):',
       '1. Relatable: write for the people who actually use that platform. Instagram: creators, D2C founders and marketers aged 20 to 35, visual and save-minded. Facebook: small-business owners and marketers across India, community-minded. LinkedIn: brand managers, CMOs, founders and agency people who want the business implication. YouTube: people searching for an explanation or a how-to. Pinterest: planners collecting ideas. Use an example or reference that crowd recognises (Indian brands, rupees, the platforms they use).',
       '2. Keywords: pick 3 to 5 search phrases people really type on that platform for this topic (brand names, the product, the problem, the India angle). Put the main one in the first sentence (or the title on YouTube and Pinterest) and the rest naturally in the text and alt text; never stuff. Return them in "keywords".',
@@ -8720,6 +8926,7 @@ window.Mp4Muxer = Mp4Muxer;
       '5. Platform rules, strictly: no engagement bait on any platform; no links in Instagram captions (link in bio); LinkedIn and Facebook Reel links go in the first comment; YouTube titles and descriptions must match the video (YouTube treats misleading metadata as spam); a realistic AI-made picture or video needs the platform’s AI label (Meta “AI info”, YouTube “altered or synthetic content”), so say so in "note" when the SOURCE says the pictures are AI-made; paid or gifted brand content needs the paid-partnership label.',
       '6. One clear next step per post (read, watch, save or answer the question). Native first: the post must be worth reading without clicking.',
       window.NMX_VOICE || '',
+      'Before you answer: write each post, then edit it against WRITE LIKE A PERSON (cut every fingerprint), then count its words and characters and fix any field outside its range. Put what you counted in "check".',
       'Answer with one JSON object in a ```json code block and nothing after it.'].join('\n');
   }
   function sourceText(src) {
@@ -8736,6 +8943,9 @@ window.Mp4Muxer = Mp4Muxer;
       if (p === 'instagram') { spec.instagram = { caption: '', hashtags: [] }; lines.push('Instagram: a ' + (st.fmt === 'story' ? 'Reel (9:16 video of the web story)' : 'carousel of ' + state._n + ' slides') + '.'); }
       if (p === 'facebook') { spec.facebook = { post: '', comment: '', hashtags: [], keywords: [], note: '' }; lines.push('Facebook: a ' + (st.fmt === 'story' ? 'Reel (9:16 video of the web story). Put this link in "comment" (the first comment) and say so at the end of the post: ' + link : 'photo post with ' + Math.min(state._n, 10) + ' photos. End the post with this link: ' + link + ' ("comment" can be empty)') + '.'); }
       if (p === 'linkedin') { spec.linkedin = { post: '', comment: '', doc_title: '', hashtags: [] }; lines.push('LinkedIn: a ' + (st.fmt === 'story' ? 'vertical video post' : 'PDF document carousel') + '. Link: ' + link + (st.linkIn === 'post' ? ' (put it at the end of the post; comment can be empty).' : ' (put it in "comment", which is the first comment; the post says the link is in the comments).')); }
+      if (p === 'x') { spec.x = { post: '', comment: '', hashtags: [] }; lines.push('X: one post' + (st.fmt === 'story' ? ' with the story video' : ' with ' + Math.min(state._n, 4) + ' picture' + (Math.min(state._n, 4) === 1 ? '' : 's')) + '. Put the link ' + link + ' in "comment" (a reply) and end the post with "link below", or put it at the end of the post and leave "comment" empty, whichever reads better.'); }   // v51
+      if (p === 'threads') { spec.threads = { post: '', hashtags: [] }; lines.push('Threads: one post' + (st.fmt === 'story' ? ' with the story video' : ' with pictures') + '. End with the link: ' + link); }
+      if (p === 'whatsapp') { spec.whatsapp = { post: '' }; lines.push('WhatsApp channel: one update with ' + (st.fmt === 'story' ? 'the story video' : 'the cover picture') + '. End with the link: ' + link); }
       if (p === 'pinterest') { spec.pinterest = { title: '', description: '', alt: '', hashtags: [] }; lines.push('Pinterest: a ' + (st.fmt === 'story' ? 'video Pin' : 'carousel Pin') + ' linking to ' + link + '.'); }
       if (p === 'youtube') { spec.youtube = st.fmt === 'story' ? { title: '', description: '', hashtags: [] } : { post: '', hashtags: [] }; lines.push('YouTube: ' + (st.fmt === 'story' ? 'a Short. Put this link in the description: ' + link : 'an image post with ' + Math.min(state._n, 10) + ' images. Link: ' + link) + '.'); }
     });
@@ -8743,6 +8953,8 @@ window.Mp4Muxer = Mp4Muxer;
     return ['SOURCE:\n"""\n' + sourceText(src) + '\n"""', '', 'Write these posts:', lines.map(function (x) { return '- ' + x; }).join('\n'),
       withSlides ? 'Also rewrite the slide words in "slides" (same number and order as SOURCE SLIDES; slide 1 is the cover: a curiosity-hook title in "heading" and one line in "text"; the last slide asks them to read the full piece). Hard limits: heading at most 8 words, text at most 22 words.' : '',
       'Every platform object also takes "keywords" (the 3 to 5 search phrases you used) and "note" (one line for the team, e.g. a label to switch on; empty if nothing).',
+      'Word ranges for the main text (hard, counted): ' + which.map(function (p) { var T = (window.NMX_TARGET || {})[p]; return T ? PLAT[p].name + ' ' + T[state[p].fmt][0] + ' to ' + T[state[p].fmt][1] + ' words' : ''; }).filter(Boolean).join('; ') + '. X post 280 characters at most including the link; Threads under 300 characters; WhatsApp update under 500 characters.',
+      'Also return "check": { "<platform>": { "words": <words in the main text>, "first_line_characters": <n> } } with what you counted.',
       'Hard limits (characters include spaces and line breaks): Instagram caption 2,000 without hashtags, first line under 125; Facebook post 1,200 without hashtags, first line under 125; LinkedIn post 2,800 without hashtags, first line under 140; Pinterest title 100, description 440, alt 480; YouTube title 70, description 1,000, post 400. Hashtags: Instagram 5, Facebook 2, LinkedIn 3, Pinterest 3, YouTube 3.',
       'Reply with JSON in exactly this shape:', JSON.stringify(spec)].filter(Boolean).join('\n');
   }
@@ -8754,6 +8966,7 @@ window.Mp4Muxer = Mp4Muxer;
       if (Array.isArray(a.keywords)) st.keywords = a.keywords.map(function (x) { return String(x).trim(); }).filter(Boolean).slice(0, 6);   // v35
       if (a.note != null) st.note = String(a.note || '').trim();
       if (p === 'linkedin') { st.post = String(a.post || st.post || '').trim(); if (a.comment != null) st.comment = String(a.comment || '').trim(); if (a.doc_title) st.docTitle = String(a.doc_title).trim(); }
+      if (p === 'x' || p === 'threads' || p === 'whatsapp') { st.post = String(a.post || st.post || '').trim(); if (p === 'x' && a.comment != null) st.comment = String(a.comment || '').trim(); }   // v51
       if (p === 'pinterest') { st.title = String(a.title || st.title || '').trim(); st.desc = String(a.description || st.desc || '').trim(); if (a.alt) st.alt = String(a.alt).trim(); }
       if (p === 'youtube') { if (a.title) st.title = String(a.title).trim(); if (a.description) st.desc = String(a.description).trim(); if (a.post) st.post = String(a.post).trim(); }
       if (Array.isArray(a.hashtags) && a.hashtags.length) st.tags = normTags(a.hashtags, p);
@@ -8824,6 +9037,7 @@ window.Mp4Muxer = Mp4Muxer;
       var F = PLAT[p].fmt.carousel, all = SRC.slides, st = ST[p], n = all.length;
       var idx = all.map(function (_, i) { return i; });
       if (Array.isArray(st.pick) && st.pick.length) idx = st.pick.filter(function (i) { return i < n; });
+      else if (n > F.max && F.max < 3) idx = idx.slice(0, F.max);                                  // v51: WhatsApp takes the cover
       else if (n > F.max) { var mid = all.slice(1, -1).map(function (_, i) { return i + 1; }), keep = F.max - 2, step = mid.length / keep, sel = []; for (var k = 0; k < keep; k++) sel.push(mid[Math.floor(k * step)]); idx = [0].concat(sel, [n - 1]); }
       return idx.map(function (i) { return all[i]; });
     }
@@ -8876,7 +9090,7 @@ window.Mp4Muxer = Mp4Muxer;
       h += '<div class="f" style="margin:0"><span>Hashtags <em class="ss-cnt" data-cnt="tags"></em></span><div class="ss-tags" data-tags>' + tagsHTML(p) + '<input type="text" class="in" data-tagin placeholder="Add a hashtag and press Enter"></div></div>';
       if ((st.keywords || []).length || st.note) h += '<p class="ss-what" style="margin:0">' + ((st.keywords || []).length ? '<b>Search keywords in this post:</b> ' + esc(st.keywords.join(' · ')) : '') + (st.note ? ((st.keywords || []).length ? '<br>' : '') + '<b>Before you post:</b> ' + esc(st.note) : '') + '</p>';   // v35
       h += '<ul class="ss-probs" data-probs></ul>';
-      h += '<div class="ss-row"><button class="btn btn--sm" type="button" data-ssa="ai">Write with AI</button><button class="btn btn--sm" type="button" data-ssa="fit">Fit to limits</button><button class="btn btn--sm" type="button" data-ssa="copy">Copy caption</button>' +
+      h += '<div class="ss-row"><button class="btn btn--sm" type="button" data-ssa="ai">Write with AI</button><button class="btn btn--sm" type="button" data-ssa="fix" title="Asks the AI to rewrite only what is flagged above: words over or under the range, the fold, and lines that sound like AI">Fix what’s flagged</button><button class="btn btn--sm" type="button" data-ssa="fit">Fit to limits</button><button class="btn btn--sm" type="button" data-ssa="copy">Copy caption</button>' +
         (p === 'pinterest' ? '<button class="btn btn--sm" type="button" data-ssa="copytitle">Copy title</button>' : '') +
         (p === 'instagram' || st.fmt === 'story' && p !== 'youtube' ? '<button class="btn btn--sm" type="button" data-ssa="copylink">Copy link</button>' : '') + '</div>';
       h += '<div class="ss-row"><button class="btn btn--go" type="button" data-ssa="post">Post to ' + P.name + '</button><button class="btn" type="button" data-ssa="files">' + (F.out === 'video' ? 'Make the video' : F.out === 'pdf' ? 'Download the PDF' : 'Download the slides') + '</button>' +
@@ -8903,7 +9117,7 @@ window.Mp4Muxer = Mp4Muxer;
       var pr = problems(p, st), ul = $('[data-probs]', sec);
       var F = PLAT[p].fmt[st.fmt], n = st.fmt === 'carousel' ? slidesFor(p).length : 0;
       if (st.fmt === 'carousel' && n < F.min) pr.push({ lvl: 'err', msg: PLAT[p].name + ' needs at least ' + F.min + ' slides here; this has ' + n + '.' });
-      if (st.fmt === 'carousel' && SRC.slides.length > F.max && !(st.pick && st.pick.length)) pr.push({ lvl: 'warn', msg: 'The story has ' + SRC.slides.length + ' slides; ' + PLAT[p].name + ' takes ' + F.max + ', so the cover, ' + (F.max - 2) + ' pages spread through and the end are used. Tap the slides to choose.' });
+      if (st.fmt === 'carousel' && SRC.slides.length > F.max && !(st.pick && st.pick.length)) pr.push({ lvl: F.max < 3 ? 'ok' : 'warn', msg: F.max < 3 ? PLAT[p].name + ' takes ' + (F.max === 1 ? 'one picture: the cover is used' : F.max + ' pictures: the first ' + F.max + ' are used') + '. Tap the slides to choose another.' : 'The story has ' + SRC.slides.length + ' slides; ' + PLAT[p].name + ' takes ' + F.max + ', so the cover, ' + (F.max - 2) + ' pages spread through and the end are used. Tap the slides to choose.' });   // v51
       if (ul) ul.innerHTML = pr.length ? pr.map(function (x) { return '<li class="' + x.lvl + '">' + esc(x.msg) + '</li>'; }).join('') : '<li class="ok">Within every ' + PLAT[p].name + ' limit.</li>';
     }
     // thumbnails of the actual slides (small renders)
@@ -8973,7 +9187,7 @@ window.Mp4Muxer = Mp4Muxer;
     function captionOf(p) {
       var st = ST[p];
       if (p === 'instagram') return fullText(p, st, 'caption');
-      if (p === 'linkedin' || p === 'facebook') return fullText(p, st, 'post');
+      if (p === 'linkedin' || p === 'facebook' || p === 'x' || p === 'threads' || p === 'whatsapp') return fullText(p, st, 'post');   // v51
       if (p === 'pinterest') return fullText(p, st, 'desc');
       return st.fmt === 'story' ? fullText(p, st, 'desc') : fullText(p, st, 'post');
     }
@@ -8997,14 +9211,40 @@ window.Mp4Muxer = Mp4Muxer;
       return askAI(sys, prompt, 'Write the captions with any AI').then(function (t) {
         var j = parseJSON(t); applyAI(j, which, ST);
         if (withSlides && Array.isArray(j.slides) && j.slides.length === SRC.slides.length) j.slides.forEach(function (s, i) { var x = SRC.slides[i]; if (s.heading) x.heading = cutWords(clean(s.heading), 8); if (s.text != null) x.body = cutWords(clean(s.text), 22, true); });
-        var bad = []; which.forEach(function (p) { problems(p, ST[p]).filter(function (x) { return x.lvl === 'err'; }).forEach(function (x) { bad.push(PLAT[p].name + ' ' + x.msg); }); });
+        var bad = fixList(which);                                                                  // v51: limits, word ranges and AI fingerprints
         if (!bad.length || C.aiMode === 'paste' || !inClaude()) return;
-        return viaClaude(sys, 'These posts break limits:\n- ' + bad.join('\n- ') + '\n\nRewrite only what is needed to fit, keeping the hook. Return the same JSON shape.\n\n' + JSON.stringify(j)).then(function (t2) { applyAI(parseJSON(t2), which, ST); }).catch(function () {});
+        return viaClaude(sys, fixPrompt(bad, which)).then(function (t2) { applyAI(parseJSON(t2), which, ST); }).catch(function () {});
       }).then(function () {
         var cut = []; which.forEach(function (p) { var c = enforce(p, ST[p]); if (c.length) cut.push(PLAT[p].name + ' (' + c.join(', ') + ')'); });
         FILES = {}; ST._slides = SRC.slides.map(function (s) { return { heading: s.heading, body: s.body }; }); persist(); draw();
-        toast(cut.length ? 'Written. Shortened to fit: ' + cut.join('; ') + '. Read those before posting.' : 'Written, and within every limit.');
+        var fl = fixList(which).length;                                                            // v51
+        toast((cut.length ? 'Written. Shortened to fit: ' + cut.join('; ') + '. Read those before posting.' : 'Written, and within every limit.') + (fl ? ' ' + fl + ' line' + (fl === 1 ? '' : 's') + ' flagged under the platforms: press “Fix what’s flagged”.' : ''), 7000);
       }).catch(function (e) { if (btn) { btn.disabled = false; btn.textContent = btn.getAttribute('data-ssa') ? 'Write with AI' : 'Write all captions with AI'; } if (!e.stopped) toast(e.message || 'The AI didn’t answer.'); });
+    }
+    // v51: what is flagged, as a list the AI can act on.
+    function fixList(which) { var bad = []; which.forEach(function (p) { problems(p, ST[p]).filter(function (x) { return x.lvl === 'err' || x.tell || /words/.test(x.msg) || /fold/.test(x.msg); }).forEach(function (x) { bad.push(PLAT[p].name + ' ' + x.k + ': ' + x.msg); }); }); return bad; }
+    function stateJSON(which) {
+      var o = {}; which.forEach(function (p) {
+        var st = ST[p], t = { hashtags: st.tags || [] };
+        if (p === 'instagram') t.caption = st.caption; else if (p === 'pinterest') { t.title = st.title; t.description = st.desc; t.alt = st.alt; }
+        else if (p === 'youtube') { if (st.fmt === 'story') { t.title = st.title; t.description = st.desc; } else t.post = st.post; }
+        else { t.post = st.post; if (p === 'linkedin' || p === 'facebook' || p === 'x') t.comment = st.comment || ''; if (p === 'linkedin' && st.fmt === 'carousel') t.doc_title = st.docTitle || ''; }
+        o[p] = t; });
+      return o;
+    }
+    function fixPrompt(bad, which) {
+      return ['SOURCE (for facts only):\n"""\n' + sourceText(SRC) + '\n"""', '', 'These posts have problems:', '- ' + bad.join('\n- '), '',
+        'Rewrite only what is needed to fix them. Keep every fact, the link, the idea behind the hook and the platform\'s shape from its playbook. Where a line sounds like AI, rewrite it the way a person would say it (a specific detail, a plain word, a varied rhythm), not with a synonym. Count the words again before answering.',
+        'Return the same JSON shape (with "check"):', '```json', JSON.stringify(stateJSON(which), null, 1), '```'].join('\n');
+    }
+    function fixAI(which, btn) {
+      var bad = fixList(which); if (!bad.length) return toast('Nothing flagged here: it fits every range and reads clean.');
+      if (btn) { btn.disabled = true; btn.textContent = 'Fixing…'; }
+      return askAI(SYSTEM(C), fixPrompt(bad, which), 'Fix the flagged lines with any AI').then(function (t) {
+        applyAI(parseJSON(t), which, ST); which.forEach(function (p) { enforce(p, ST[p]); });
+        FILES = {}; persist(); draw();
+        var left = fixList(which); toast(left.length ? 'Rewritten. ' + left.length + ' thing' + (left.length === 1 ? '' : 's') + ' still flagged: read them and edit by hand, or press Fix again.' : 'Fixed: within every range and nothing sounds like AI.', 7000);
+      }).catch(function (e) { if (btn) { btn.disabled = false; btn.textContent = 'Fix what’s flagged'; } if (!e.stopped) toast(e.message || 'The AI didn’t answer.'); });
     }
     // Swaps the piece's address in every caption for the one with (or without) tracking, after the UTM setting changes.
     function relink(q) {
@@ -9068,6 +9308,7 @@ window.Mp4Muxer = Mp4Muxer;
       }
       if (!p) return;
       if (a === 'ai') return writeAI([p], false, t);
+      if (a === 'fix') return fixAI([p], t);                                                       // v51
       if (a === 'fit') { var cut = enforce(p, ST[p]); persist(); var nh2 = document.createElement('div'); nh2.innerHTML = platHTML(p); sec.replaceWith(nh2.firstChild); counts(p); redrawThumbs(); toast(cut.length ? 'Shortened: ' + cut.join(', ') + '.' : 'Already within the limits.'); return; }
       if (a === 'copy') { toast(copyNow(captionOf(p)) ? 'Caption copied (with hashtags).' : 'Couldn’t copy: select the text and copy it.'); return; }
       if (a === 'copytitle') { toast(copyNow(ST[p].title) ? 'Title copied.' : 'Couldn’t copy.'); return; }
@@ -9206,6 +9447,7 @@ window.Mp4Muxer = Mp4Muxer;
     var s = P.social; if (!s) return null; var L = function (t) { return String(t || '').split('{link}').join(link); };
     var tags = s.hashtags || [];
     return { instagram: { caption: L(s.instagram_caption), tags: tags }, linkedin: { post: L(s.linkedin), tags: tags },
+      x: s.x_post ? { post: L(s.x_post) } : {}, threads: s.threads || s.x_post ? { post: L(s.threads || s.x_post) } : {}, whatsapp: s.whatsapp ? { post: L(s.whatsapp) } : {}, facebook: s.facebook ? { post: L(s.facebook), tags: tags } : {},   // v51
       pinterest: s.pinterest ? { title: s.pinterest.title, desc: s.pinterest.description, tags: tags } : { tags: tags }, youtube: { title: s.shorts_hook || '', tags: tags } };
   }
   function fromDraft(P, which) {
@@ -10575,6 +10817,7 @@ window.Mp4Muxer = Mp4Muxer;
         ' Put it in "tone" (a few words). House rules in every tone: plain British English (colour, optimise), short sentences, active voice, one idea per page, numbers as digits, ₹ where the source uses rupees; no hype words, no emojis, no hashtags, no exclamation marks.',
       '4. Facts only from the source text. Never add a number, name, date or claim that isn’t in it.',
       'VOICE: ' + (window.NMX_VOICE || '').split('\n\nTHINK BEFORE')[0],
+      window.nmxPlaybook ? nmxPlaybook(['webstory']) : '',                                      // v51
       '5. Each page heading pulls the reader to the next tap; the text under it gives the answer in one or two short sentences. Build towards the most useful point, then the last page says what the full piece adds and asks them to read it.'];
     if (autoS) lines.push('6. STRUCTURE: choose the one that fits the content and put its key in "structure":', Object.keys(STRUCT).map(function (k) { return '   - ' + k + ' (' + STRUCT[k][0].replace(/ \(recommended\)$/, '') + '): for ' + WHEN[k]; }).join('\n'));
     else lines.push('6. STRUCTURE: ' + st[0].replace(/ \(recommended\)$/, '') + '. The pages between the cover and the last page have these roles, in order' + (L.n ? '' : ' (use as many of them as the content needs)') + ':', st[1](L.n || 6).map(function (r, i) { return '   ' + (i + 1) + '. ' + r; }).join('\n'));
@@ -10600,6 +10843,10 @@ window.Mp4Muxer = Mp4Muxer;
     if (words(la.heading) > L.h) bad.push('last.heading: "' + la.heading + '" (max ' + L.h + ' words)');
     if (words(la.text) > L.b) bad.push('last.text: "' + la.text + '" (max ' + L.b + ' words)');
     if (words(la.button) > 4) bad.push('last.button: "' + la.button + '" (max 4 words)');
+    if (window.NMX_CHECK) {                                                                    // v51: lines that sound like AI
+      var all = [j.title, j.cover_line].concat((j.pages || []).map(function (p) { return (p.heading || '') + '. ' + (p.text || ''); }), [(la.heading || '') + '. ' + (la.text || '')]).join('\n');
+      NMX_CHECK(all, { kind: 'social' }).tells.forEach(function (t) { bad.push('style: ' + t); });
+    }
     var np = (j.pages || []).length;
     if (L.n ? np !== L.n : (np < 3 || np > 6)) bad.push('pages: ' + np + ' pages; it must be ' + (L.n ? 'exactly ' + L.n : 'between 3 and 6 (5 to 8 in all)'));
     return bad;
@@ -10676,8 +10923,8 @@ window.Mp4Muxer = Mp4Muxer;
     }).then(function (t) {
       var j = parse(t), bad = check(j, L);
       if (!bad.length || !auto()) return j;
-      status('Some lines were over the limits. Asking for a shorter version…');
-      return viaClaude(system(L, O), 'This JSON breaks these limits:\n- ' + bad.join('\n- ') + '\n\nRewrite only those lines so they fit, keeping the meaning and the hook. Return the whole JSON again, nothing else.\n\n' + JSON.stringify(j))
+      status('Some lines were over the limits or sounded like AI. Asking for a better version…');
+      return viaClaude(system(L, O), 'This JSON has these problems:\n- ' + bad.join('\n- ') + '\n\nRewrite only those lines so they fit and read the way a person would say them, keeping the meaning and the hook. Return the whole JSON again, nothing else.\n\n' + JSON.stringify(j))
         .then(parse).catch(function () { return j; });
     }).then(function (j) { finish(j, L); }).catch(function (e) { status((e && e.message) || 'That didn’t work.'); });
   }
