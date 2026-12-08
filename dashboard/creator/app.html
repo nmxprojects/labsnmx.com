@@ -1,6 +1,15 @@
 <!--
   NMX Labs - Content Creator v31 (3 December 2026)
 
+  What changed in v54 (9 December 2026)
+  - No more [check: …] notes, ever: the AI is told to use a real example from the sources or leave the line out, and
+    any note that still comes back is removed quietly before you see it. Nothing stops the export for it.
+  - Flywheel keeps only a top 10 (Code-Blog.gs v25): every story must pass six tests (on topic for marketing,
+    advertising, branding, design or AI; fresh; trusted; new to us; room for an original angle; no noise) before it is
+    ranked. Each story has News and Blog ticks; "Send to News" has News Research write them up in our words, ready for
+    the upload list; "Send to Blog" opens Blog Research. "Ask AI: News or Blog?" pre-ticks its suggestion for each.
+    Your territories and techniques now lift a story's rank at the next gather.
+
   What changed in v53 (8 December 2026)
   - Flywheel hunts like Blog Research: the same twelve territories and eight hunting techniques, about 75 sources
     (Code-Blog.gs v24) tagged by territory, each story marked with the techniques it suits and its primary source.
@@ -677,7 +686,7 @@ window.nmxInsightsLine = function () {
   var t = window.NMX_INSIGHTS; return t ? 'WHAT OUR OWN NUMBERS SAY (the dashboard\'s AI analyst, from labsnmx.com\'s first-party data; weigh it, do not force a subject into it, and ignore it when the evidence is marked thin): ' + t : '';
 };
 </script>
-<script>window.NMX_VOICE = "THE NMX VOICE (Neeraj's own way of writing; it goes with every write-up: blog posts, case studies, news, web stories, social):\n- Write the way Neeraj talks to a smart friend about work: direct, warm, a little informal, thinking out loud. A real person who does this work every day, not a content machine and not a press release.\n- Say the point first, then why it matters. \"Here is what changed. Here is why you should care.\" Then the detail.\n- Use one concrete, everyday example for every idea, ideally from India: \"for example, if a brand runs an Instagram event in Mumbai…\". Real names, real places, real numbers from the sources.\n- Plain words. Mix short and medium sentences. Contractions are fine (it's, don't, we'd). Talk to the reader as \"you\".\n- Be honest. If something isn't clear yet, isn't feasible or isn't worth doing, say so plainly. Never promise actions or results, and never add \"what we'd do this week\" style to-do lists.\n- English is always correct: grammar, spelling (Indian/British), punctuation and capital letters at the start of sentences and for names. Natural, never stiff.\n- No AI tells: no \"in today's fast-paced world\", \"delve\", \"landscape\", \"game-changer\", \"unlock\", \"leverage\", \"it's worth noting\", \"navigate\", \"in conclusion\"; no em-dash chains; no tidy three-part lists in every paragraph; no rhetorical question in every heading.\n\nTHINK BEFORE YOU WRITE (the editor's check, every time):\n- Who exactly will read this, and what will they get from it that they can't get from the headline or from the coverage already out there?\n- Would they be glad they read to the end? Is it worth their time? Every section must earn its place: cut anything that only restates or pads.\n- If the honest answer is \"not much\", do not pad it. Make the first item in \"to_check\" start with \"NOT READY:\" and say what is missing (a fresh angle, a real example, data, a source).\n\nSEARCH AND TRENDING PHRASES (every write-up):\n- Find the words people are actually searching for and talking about on this topic right now. With web search, check Google Trends, autocomplete, \"People also ask\" and the trending hashtags and phrases on Instagram, YouTube, LinkedIn and X.\n- Use the focus keyword and the most relevant trending phrases naturally: in the headline or SEO title, the first 100 words, at least one subheading and the meta description. Never stuff them, and never use a trending phrase that doesn't truly fit the story.\n- Put them in \"keywords\" (seo, social, hashtags) and \"focus_keyword\" when the answer has those fields.\n\nTHE SECOND WRITING LAYER (adds to everything above; use it for blog posts and long write-ups, not for web stories or social captions). The model is our post \"Latest Adobe AI updates, 21 November 2026\": that is the bar.\n1. Anchor in time and in our own coverage. Open with when it happened and what has changed since (\"Eleven days after MAX, the release notes have caught up with the keynote\"). In the first paragraph, link our earlier posts on the same story as natural sitelinks, e.g. [our MAX 2026 breakdown](/blog/adobe-max-2026-what-it-means-for-indian-brands/). Then say once, plainly, the date the post is true as of and who it is written for.\n2. Give the reader a frame, not a list. The H2s sort the story into something they can act on: live today / in beta / coming later; confirmed / reported / rumoured; worth it / not yet. Each H3 is one feature, change or player.\n3. No fact without a use. For every feature or fact: one plain sentence on what it is, then one concrete use from a real job (\"For packshots, that is the difference between a clean edit and a ghost on the table\").\n4. Quoted paragraphs, the house way: a lead-in sentence that ends with a colon, then the source's exact words as a quote block ({\"t\": \"quote\", \"text\": \"…\", \"cite\": \"Publisher, [Title](https://url), date\"}), under 25 words, one quote per source, primary sources first (the company's own page, help centre, newsroom, filing, the person who said it). The very next paragraph interprets it (\"In practice that means…\"). Quote where the exact wording matters: a promise, a limit, a deadline, a price, a claim you are testing. Aim for 2 to 4 quotes in a long post. Never a quote you did not find word for word.\n5. Exact numbers and names: versions, model names, dates, percentages, and prices in the original currency, plus what an Indian reader must check (rupee price, India availability, Android, regional languages).\n6. If things change fast, a short caution near the top: what can change, and the official page to check, linked.\n7. One credible counter-view with a named person or publication (\"Not everyone is cheering. Figma co-founder Dylan Field has argued…\"), then our own narrower view (\"Our view is narrower:…\").\n8. A rule of thumb with its conditions and its limits (\"worth it if you will genuinely use three or more apps; if you only need one, a single-app plan is often cheaper; the discount covers the first year only\").\n9. Links: at least 3 internal links to related NMX posts, woven into sentences, where the anchor text says what the reader gets (\"how we split AI product photography\"), never \"click here\" and never a bare list. Outbound links to every primary source at the point of use. End the body with a one-line paragraph that starts \"Sources:\" and links the main sources by name.\n10. Close with what the studio is genuinely doing or watching, in the present tense, with links, only if the material says so. Never a hypothetical to-do list and never invented: write [check: add what the studio is actually doing] when it is missing.\n11. The card hook (the \"hook\" field): exactly 20 words, counted. Built on the most surprising fact or tension in the post, it makes a reader want to open the post without giving the answer away. No clickbait, no citation numbers.  Every related-reading and home-page card uses it, so the word count keeps the cards lined up.\n\nTONE FOLLOWS THE TOPIC (every write-up):\n- Serious subject (money, law, privacy, platform policy, layoffs, safety, a client loss, anything where a wrong call costs the reader): measured, precise, no jokes, no sarcasm, no hype. Short sentences, clear caveats.\n- Light or cultural subject (a viral ad, a meme, a festival campaign, a product quirk): dry, observant wit is welcome. The joke is never at the expense of a person, a community or a fact.\n- Mixed: stay measured in the facts and let one or two lines carry the wit. Decide the tone before writing and hold it to the end.\n\nDO NOT WRITE THE POST THE READER HAS ALREADY READ:\n- Assume the reader has seen the standard coverage and our earlier posts. If a paragraph could sit in any other article on this topic, cut it or replace it with something only we can say: a number we can compute, an Indian brand example, a test, a counter-case, a consequence nobody has spelt out.\n- Do not reuse our own earlier openings, headline patterns, section frames or stock phrases. Look at the recent titles and openings given to you and open differently. Vary the structure from post to post.\n- Every post must give the reader at least one thing they could not get from the headline or from the first page of search results.\n\nORIGINALITY OVER SOURCING PUBLISHED ARTICLES:\n- Prefer primary material: the company\u2019s own page, filing, changelog, help centre, the person who said it, our own work and numbers. Do not build a post out of other publishers\u2019 articles, and never copy their structure, their sentences or their ordering of points.\n- Before writing, scan what is already published on the angle. If the only material is already-published coverage, either take an absolutely different stance and go deeper than they did (data, India context, a test, counter-evidence, second-order effects), or stop and make the first item in \"to_check\" start with \"NOT READY: ALREADY COVERED\" and name what is missing.\n- The first item in \"to_check\" is always \"ORIGINALITY:\" followed by the closest existing pieces (ours and others\u2019) and what this post adds that they do not.\n\nI, WE OR NEITHER (strict):\n- Most sentences need neither. State the finding plainly: \"No spend figure has been published\", \"The filing shows\", \"The date was never gated by the fans\".\n- \"I\" at most three times in the whole post (the first-person \"From where we sit\" box excepted), and only where the author\u2019s personal judgement is the point (\"my reading is\"). Never \"I found\", \"I could not find\", \"I checked\", \"I\u2019ll compare\".\n- \"We\" only for the studio\u2019s real work or a position the studio holds. Never \"we\" for the author\u2019s opinion, never \"I\" for studio work, and never both in one paragraph about the same thing.\n\nLINK THE PLAYERS (strict):\n- List in \"links\" every company, product, show, person and campaign the post names, each with its own official page that you opened (newsroom, product or show page, official site or official profile). The tool links the first mention of each name in the text automatically, so spell the name exactly as it appears in the text. Never a news article in place of the official page.\n\nEMBED THE OFFICIAL POST (strict):\n- When the story turns on something an official account posted (an announcement, a teaser, a \"not this year\" post, a reply), find that exact post on X, Instagram, Threads, LinkedIn or YouTube and put its address in \"embeds\", with \"who\" (the account) and \"after\" (the first six words of the paragraph it should follow). The tool places it there, so readers see the post itself.\n- Only the official account\u2019s own post, never a fan repost or a screenshot. Mention the post in the paragraph before it. If you cannot find or open it, add \"EMBED MISSING: <which post, by whom, on what date>\" to \"to_check\".\n\nBRAND LOGOS:\n- For each main brand in the piece, add a \"to_check\" item: \"LOGO: <brand> | <official brand or press page URL you opened>\", so the editor can add the logo from the original source with the credit \"Logo: <brand>\" and the alt text \"<brand> logo\". Never invent a logo URL and never redraw a logo.\n\nWHAT GOOGLE REWARDS (December 2026: Google\u2019s 1 Oct 2026 people-first guidance, the Feb 2026 Discover core update, the Nov 2026 core update):\n- Google judges the main content on four things: effort, originality, talent or skill, and accuracy. Pages built from feeds, or generative text published without real oversight, count as little or no effort, and naming a source does not replace original work.\n- Every fact an AI drafted must be checked against its source before publishing: generative models predict words, they do not look facts up.\n- Never invent a credential, a quote or a human experience. First-person claims (\u201cwe tested\u201d, \u201cI saw\u201d) only when it really happened; otherwise say plainly what the post is built from.\n- Discover now favours locally relevant, in-depth, original and timely pieces from sites with real expertise in the topic, and pushes down sensational or clickbait headlines. Titles must be accurate and specific; the cover image large, original and at least 1200px wide.\n- AI Overviews and AI Mode use the same ranking systems: write what only we can say (a number we computed, an India angle, a test, a clear recommendation), answer the obvious question early in plain words, then go deeper than a summary can.\n- E-E-A-T is not a ranking factor by itself; what counts is whether the page is genuinely helpful and trustworthy. Prefer topics where a reader needs to click to get the value (analysis, comparisons, decisions, how-tos) over facts Google answers on the results page.";</script>
+<script>window.NMX_VOICE = "THE NMX VOICE (Neeraj's own way of writing; it goes with every write-up: blog posts, case studies, news, web stories, social):\n- Write the way Neeraj talks to a smart friend about work: direct, warm, a little informal, thinking out loud. A real person who does this work every day, not a content machine and not a press release.\n- Say the point first, then why it matters. \"Here is what changed. Here is why you should care.\" Then the detail.\n- Use one concrete, everyday example for every idea, ideally from India: \"for example, if a brand runs an Instagram event in Mumbai…\". Real names, real places, real numbers from the sources.\n- Plain words. Mix short and medium sentences. Contractions are fine (it's, don't, we'd). Talk to the reader as \"you\".\n- Be honest. If something isn't clear yet, isn't feasible or isn't worth doing, say so plainly. Never promise actions or results, and never add \"what we'd do this week\" style to-do lists.\n- English is always correct: grammar, spelling (Indian/British), punctuation and capital letters at the start of sentences and for names. Natural, never stiff.\n- No AI tells: no \"in today's fast-paced world\", \"delve\", \"landscape\", \"game-changer\", \"unlock\", \"leverage\", \"it's worth noting\", \"navigate\", \"in conclusion\"; no em-dash chains; no tidy three-part lists in every paragraph; no rhetorical question in every heading.\n\nTHINK BEFORE YOU WRITE (the editor's check, every time):\n- Who exactly will read this, and what will they get from it that they can't get from the headline or from the coverage already out there?\n- Would they be glad they read to the end? Is it worth their time? Every section must earn its place: cut anything that only restates or pads.\n- If the honest answer is \"not much\", do not pad it. Make the first item in \"to_check\" start with \"NOT READY:\" and say what is missing (a fresh angle, a real example, data, a source).\n\nSEARCH AND TRENDING PHRASES (every write-up):\n- Find the words people are actually searching for and talking about on this topic right now. With web search, check Google Trends, autocomplete, \"People also ask\" and the trending hashtags and phrases on Instagram, YouTube, LinkedIn and X.\n- Use the focus keyword and the most relevant trending phrases naturally: in the headline or SEO title, the first 100 words, at least one subheading and the meta description. Never stuff them, and never use a trending phrase that doesn't truly fit the story.\n- Put them in \"keywords\" (seo, social, hashtags) and \"focus_keyword\" when the answer has those fields.\n\nTHE SECOND WRITING LAYER (adds to everything above; use it for blog posts and long write-ups, not for web stories or social captions). The model is our post \"Latest Adobe AI updates, 21 November 2026\": that is the bar.\n1. Anchor in time and in our own coverage. Open with when it happened and what has changed since (\"Eleven days after MAX, the release notes have caught up with the keynote\"). In the first paragraph, link our earlier posts on the same story as natural sitelinks, e.g. [our MAX 2026 breakdown](/blog/adobe-max-2026-what-it-means-for-indian-brands/). Then say once, plainly, the date the post is true as of and who it is written for.\n2. Give the reader a frame, not a list. The H2s sort the story into something they can act on: live today / in beta / coming later; confirmed / reported / rumoured; worth it / not yet. Each H3 is one feature, change or player.\n3. No fact without a use. For every feature or fact: one plain sentence on what it is, then one concrete use from a real job (\"For packshots, that is the difference between a clean edit and a ghost on the table\").\n4. Quoted paragraphs, the house way: a lead-in sentence that ends with a colon, then the source's exact words as a quote block ({\"t\": \"quote\", \"text\": \"…\", \"cite\": \"Publisher, [Title](https://url), date\"}), under 25 words, one quote per source, primary sources first (the company's own page, help centre, newsroom, filing, the person who said it). The very next paragraph interprets it (\"In practice that means…\"). Quote where the exact wording matters: a promise, a limit, a deadline, a price, a claim you are testing. Aim for 2 to 4 quotes in a long post. Never a quote you did not find word for word.\n5. Exact numbers and names: versions, model names, dates, percentages, and prices in the original currency, plus what an Indian reader must check (rupee price, India availability, Android, regional languages).\n6. If things change fast, a short caution near the top: what can change, and the official page to check, linked.\n7. One credible counter-view with a named person or publication (\"Not everyone is cheering. Figma co-founder Dylan Field has argued…\"), then our own narrower view (\"Our view is narrower:…\").\n8. A rule of thumb with its conditions and its limits (\"worth it if you will genuinely use three or more apps; if you only need one, a single-app plan is often cheaper; the discount covers the first year only\").\n9. Links: at least 3 internal links to related NMX posts, woven into sentences, where the anchor text says what the reader gets (\"how we split AI product photography\"), never \"click here\" and never a bare list. Outbound links to every primary source at the point of use. End the body with a one-line paragraph that starts \"Sources:\" and links the main sources by name.\n10. Close with what the studio is genuinely doing or watching, in the present tense, with links, only if the material says so. Never a hypothetical to-do list and never invented: if the material doesn't say what the studio is doing, end without it.\n11. The card hook (the \"hook\" field): exactly 20 words, counted. Built on the most surprising fact or tension in the post, it makes a reader want to open the post without giving the answer away. No clickbait, no citation numbers.  Every related-reading and home-page card uses it, so the word count keeps the cards lined up.\n\nTONE FOLLOWS THE TOPIC (every write-up):\n- Serious subject (money, law, privacy, platform policy, layoffs, safety, a client loss, anything where a wrong call costs the reader): measured, precise, no jokes, no sarcasm, no hype. Short sentences, clear caveats.\n- Light or cultural subject (a viral ad, a meme, a festival campaign, a product quirk): dry, observant wit is welcome. The joke is never at the expense of a person, a community or a fact.\n- Mixed: stay measured in the facts and let one or two lines carry the wit. Decide the tone before writing and hold it to the end.\n\nDO NOT WRITE THE POST THE READER HAS ALREADY READ:\n- Assume the reader has seen the standard coverage and our earlier posts. If a paragraph could sit in any other article on this topic, cut it or replace it with something only we can say: a number we can compute, an Indian brand example, a test, a counter-case, a consequence nobody has spelt out.\n- Do not reuse our own earlier openings, headline patterns, section frames or stock phrases. Look at the recent titles and openings given to you and open differently. Vary the structure from post to post.\n- Every post must give the reader at least one thing they could not get from the headline or from the first page of search results.\n\nORIGINALITY OVER SOURCING PUBLISHED ARTICLES:\n- Prefer primary material: the company\u2019s own page, filing, changelog, help centre, the person who said it, our own work and numbers. Do not build a post out of other publishers\u2019 articles, and never copy their structure, their sentences or their ordering of points.\n- Before writing, scan what is already published on the angle. If the only material is already-published coverage, either take an absolutely different stance and go deeper than they did (data, India context, a test, counter-evidence, second-order effects), or stop and make the first item in \"to_check\" start with \"NOT READY: ALREADY COVERED\" and name what is missing.\n- The first item in \"to_check\" is always \"ORIGINALITY:\" followed by the closest existing pieces (ours and others\u2019) and what this post adds that they do not.\n\nI, WE OR NEITHER (strict):\n- Most sentences need neither. State the finding plainly: \"No spend figure has been published\", \"The filing shows\", \"The date was never gated by the fans\".\n- \"I\" at most three times in the whole post (the first-person \"From where we sit\" box excepted), and only where the author\u2019s personal judgement is the point (\"my reading is\"). Never \"I found\", \"I could not find\", \"I checked\", \"I\u2019ll compare\".\n- \"We\" only for the studio\u2019s real work or a position the studio holds. Never \"we\" for the author\u2019s opinion, never \"I\" for studio work, and never both in one paragraph about the same thing.\n\nLINK THE PLAYERS (strict):\n- List in \"links\" every company, product, show, person and campaign the post names, each with its own official page that you opened (newsroom, product or show page, official site or official profile). The tool links the first mention of each name in the text automatically, so spell the name exactly as it appears in the text. Never a news article in place of the official page.\n\nEMBED THE OFFICIAL POST (strict):\n- When the story turns on something an official account posted (an announcement, a teaser, a \"not this year\" post, a reply), find that exact post on X, Instagram, Threads, LinkedIn or YouTube and put its address in \"embeds\", with \"who\" (the account) and \"after\" (the first six words of the paragraph it should follow). The tool places it there, so readers see the post itself.\n- Only the official account\u2019s own post, never a fan repost or a screenshot. Mention the post in the paragraph before it. If you cannot find or open it, add \"EMBED MISSING: <which post, by whom, on what date>\" to \"to_check\".\n\nBRAND LOGOS:\n- For each main brand in the piece, add a \"to_check\" item: \"LOGO: <brand> | <official brand or press page URL you opened>\", so the editor can add the logo from the original source with the credit \"Logo: <brand>\" and the alt text \"<brand> logo\". Never invent a logo URL and never redraw a logo.\n\nWHAT GOOGLE REWARDS (December 2026: Google\u2019s 1 Oct 2026 people-first guidance, the Feb 2026 Discover core update, the Nov 2026 core update):\n- Google judges the main content on four things: effort, originality, talent or skill, and accuracy. Pages built from feeds, or generative text published without real oversight, count as little or no effort, and naming a source does not replace original work.\n- Every fact an AI drafted must be checked against its source before publishing: generative models predict words, they do not look facts up.\n- Never invent a credential, a quote or a human experience. First-person claims (\u201cwe tested\u201d, \u201cI saw\u201d) only when it really happened; otherwise say plainly what the post is built from.\n- Discover now favours locally relevant, in-depth, original and timely pieces from sites with real expertise in the topic, and pushes down sensational or clickbait headlines. Titles must be accurate and specific; the cover image large, original and at least 1200px wide.\n- AI Overviews and AI Mode use the same ranking systems: write what only we can say (a number we computed, an India angle, a test, a clear recommendation), answer the obvious question early in plain words, then go deeper than a summary can.\n- E-E-A-T is not a ranking factor by itself; what counts is whether the page is genuinely helpful and trustworthy. Prefer topics where a reader needs to click to get the value (analysis, comparisons, decisions, how-tos) over facts Google answers on the results page.";</script>
 <script>/* v51 (8 Dec 2026): write like a person, per-platform playbooks, and a checker that flags AI fingerprints and broken limits.
    Sources the rules come from: Wikipedia's "Signs of AI writing" field guide (WikiProject AI Cleanup), the excess-vocabulary
    studies of LLM text (Kobak et al.; Juzek and Ward, COLING 2025), LinkedIn's dwell-time ranking and its "Seems like AI slop"
@@ -3348,6 +3357,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
     });
   }
   function parseJSON(text) {
+    text = String(text || '').replace(/[ \t]*\[check\b[^\]\n]*\]/gi, '');   // v54: placeholder notes never reach the post
     var re = /```(?:json)?\s*([\s\S]*?)```/g, m, last = null;
     while ((m = re.exec(text))) last = m[1];
     var s = last || text, a = s.indexOf('{'), b = s.lastIndexOf('}');
@@ -3445,7 +3455,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       '2. Every factual claim comes from the material given to you or from a page you found with web search in this conversation, and carries its source number in square brackets, like [3], matching the numbered sources list.',
       '3. Keep existing [n] markers attached to the claims they support.',
       '4. If something can’t be verified, leave it out or present it clearly as opinion.',
-      '5. First person (we, our) is the studio’s opinion, reasoning and recommendations. Never say the studio did, tested, saw or measured something unless the material says so. Where the writer’s own example would make a line stronger, write [check: add your own example] instead of making one up.',
+      '5. First person (we, our) is the studio’s opinion, reasoning and recommendations. Never say the studio did, tested, saw or measured something unless the material says so. Where an example would make a line stronger, use a real one from the sources; if there is none, write the line without an example. Never make one up, and never leave a placeholder or a note in square brackets in the text.',
       window.NMX_VOICE || '',
       "HOW OUR POSTS READ (the house format, like our Adobe MAX Sneaks post): a detailed analysis written by a person, not a summary. Break the subject into its real parts (each announcement, change, campaign or question gets its own H2 or H3). In each part: (a) say plainly what it is and how it works, with the specific detail a reader could not get from the headline; (b) where the exact words matter, quote the source as a quote block, {\"t\": \"quote\", \"text\": \"…\", \"cite\": \"Publisher, [Title](https://url), date\"}: copied word for word, under 25 words, at most one quote per source, and never a quote you did not find; (c) then a paragraph that starts with **For brand work:** (or **What it means for you:** when the reader is not a brand) giving our honest, practical read: who should care, what it changes, what to try, and what is still unclear. Prefer depth over breadth: fewer parts, each properly explained, beats a long list. HIGHLIGHTS: wrap the 2 to 4 lines a reader must not miss (the central claim, the number that matters, the practical verdict) in ==double equals==. They show with a highlighter, so use them sparingly, never on headings or quotes.",
       'Inside JSON strings, format text with **bold**, *italic*, ==highlight==, [link text](https://url) and citations like [1] or [2][3]. No HTML. Never put citation numbers in the title, SEO title, meta description, summary (dek) or hook. Answer with one JSON object in a ```json code block and nothing after it.'
@@ -3620,7 +3630,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       '<div class="opt"><h3>Apply</h3>' + opts.map(function (o) { return '<label class="chip on" style="width:100%;border-radius:12px"><input type="checkbox" data-aion="' + o[0] + '" checked> ' + escT(o[1]) + '</label>'; }).join('') +
       ((j.new_sources || []).length ? '<p class="hint" style="margin:4px 0 0">' + j.new_sources.length + ' new source' + (j.new_sources.length === 1 ? '' : 's') + ' from the web search join your list when the text you apply cites them.</p>' : '') + '</div>' +
       ((j.changes || []).length ? '<div class="opt"><h3>What changed</h3><ul class="got">' + li(j.changes) + '</ul></div>' : '') +
-      ((j.to_check || []).length ? '<div class="opt" style="background:#fff8e6"><h3>Check before you publish</h3><ul class="got">' + li(j.to_check) + '</ul><p class="hint" style="margin:6px 0 0">Any [check: …] note left in the text stops the export until you replace it with your own words or delete it.</p></div>' : '') +
+      ((j.to_check || []).length ? '<div class="opt" style="background:#fff8e6"><h3>Check before you publish</h3><ul class="got">' + li(j.to_check) + '</ul></div>' : '') +
       '<div class="row"><button class="btn btn--go" type="button" data-aiok>Apply</button><button class="btn" type="button" data-aicancel>Cancel</button></div>';
     box.style.maxHeight = '86vh'; box.style.overflow = 'auto';
     box.querySelector('[data-aicancel]').onclick = function () { dlg.close(); };
@@ -3895,11 +3905,25 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
     return out;
   }
   N.originality = originality;
+  // v54: any [check: …] placeholder (older drafts, pasted text) is taken out of the post itself; an emptied paragraph goes too
+  function dropCheckNotes(P) {
+    var re = /[ \t]*\[check\b[^\]]*\]/gi, cl = function (v) { return typeof v === 'string' ? v.replace(re, '').replace(/\s+([.,;:!?])/g, '$1') : v; };
+    ['title', 'dek', 'hook', 'desc', 'seoTitle'].forEach(function (k) { if (typeof P[k] === 'string') P[k] = cl(P[k]); });
+    if (Array.isArray(P.takeaways)) P.takeaways = P.takeaways.map(cl);
+    (P.faq || []).forEach(function (f) { if (f) { f.q = cl(f.q); f.a = cl(f.a); } });
+    P.blocks = (P.blocks || []).filter(function (b) {
+      if (typeof b.html === 'string') b.html = cl(b.html);
+      if (Array.isArray(b.items)) b.items = b.items.map(cl).filter(function (x) { return typeof x !== 'string' || N.text(x).trim(); });
+      if (Array.isArray(b.cells)) b.cells.forEach(function (c, i) { if (typeof c === 'string') b.cells[i] = cl(c); else if (c && typeof c.v === 'string') c.v = cl(c.v); });
+      if (typeof b.title === 'string') b.title = cl(b.title);
+      return !((b.t === 'p' || /^h[234]$/.test(b.t)) && !N.text(b.html || '').trim()) && !((b.t === 'ul' || b.t === 'ol') && !(b.items || []).length);
+    });
+  }
   var check0 = N.check;
   N.check = function (P) {
     var c = check0(P);
     var all = JSON.stringify([P.title, P.dek, P.hook, P.takeaways, P.blocks.map(function (b) { return [b.html, b.items, b.cells, b.title]; }), P.faq]);
-    if (/\[check\b/i.test(all)) c.errs.push('The AI left [check: …] notes for you. Replace each with your own example, or delete it, before publishing.');
+    if (/\[check\b/i.test(all)) dropCheckNotes(P);   // v54: removed quietly, never a warning
     var pov = P.blocks.filter(function (b) { return b.t === 'pov'; });
     if (!pov.length) c.warns.push('Add your first-person view (“From where we sit”): every post carries one. The AI desk can draft it for you to edit.');
     else if (!pov.some(function (b) { return (b.cells || []).some(function (x) { return N.text(x.v || ''); }); })) c.warns.push('“From where we sit” is empty: write at least one line, or delete the block.');
@@ -4040,6 +4064,8 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       (window.NMX_VOICE ? window.NMX_VOICE + '\n' : '') + 'You are a news researcher on the NMX Labs desk. Work the way a researcher at a real newsroom works: find where the story actually broke, confirm it against people who are not each other, and only then write it up. Today is ' + N.human(N.todayIST()) + ' (India). The window is the ' + o.win + '.',
       '',
       'BEATS: ' + o.beats.join('; ') + '.' + (o.q ? '\nALSO LOOK SPECIFICALLY FOR: ' + o.q : ''),
+      (o.leads && o.leads.length ? '\nTHE EDITOR’S PICKS (from the Flywheel; write exactly these, one item each, in this order, and nothing else). Each line says where it was first seen and the primary source if we have it. Trace each one to its origin as section 1 says, and write it in our own words. If one cannot be verified, leave it out and say why in "no_results".\n' +
+        o.leads.map(function (l, i) { return (i + 1) + '. ' + l.title + ' | first seen: ' + (l.source ? l.source + ', ' : '') + l.url + (l.primary && l.primary !== l.url ? ' | primary source: ' + l.primary : ' | primary source: find it') + (l.who ? ' | person: ' + l.who : '') + (l.angle ? ' | our angle: ' + l.angle : ''); }).join('\n') : ''),
       '',
       'READERS: ' + (o.reg === 'global' ? 'marketers and brand teams worldwide, India as one market among many' : 'founders and marketers at Indian brands first, then global') + '.',
       '',
@@ -4626,12 +4652,29 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
   }
 
   window.NMX_HIDE_NR = hideNewsResearch;   // v28: so the Stories view can close it too
+  // v54: the Flywheel sends its News picks here; the desk writes exactly those, and they land in the list below
+  function nrFromFlywheel(leads) {
+    if (!leads || !leads.length) return;
+    if (nrBtn) nrBtn.click();
+    var mode = 'mixed', beats = NRBEATS.map(function (b) { return b[1]; });
+    busy(true, 'Writing up ' + leads.length + (leads.length === 1 ? ' story' : ' stories') + ' from the Flywheel, traced to where each broke…');
+    askAI({ system: SYSTEM(), prompt: nrPrompt({ beats: beats, win: 'last 7 days', reg: 'india', q: '', want: leads.length, mode: mode, leads: leads }),
+      search: Math.min(24, 6 + leads.length * 3), max: 20000, title: 'Write the Flywheel’s news picks with any AI' }).then(function (r) {
+      var j = parseJSON(r.text), got = (j.items || []).filter(function (x) { return x && x.headline; });
+      NR = { at: new Date().toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }), searched: plain(j.searched || ''), note: '', items: got, mode: mode };
+      nrApplySchedule();
+      NR.note = got.length ? got.length + ' of ' + leads.length + ' Flywheel picks written up at ' + NR.at + '. Check each, set the times, then add the ticked ones to the upload list.' + (got.length < leads.length && j.no_results ? ' Left out: ' + plain(j.no_results) : '')
+        : 'None could be verified. ' + (plain(j.no_results || '') || '');
+      try { ssSet('nmx-newsresearch', JSON.stringify(NR)); } catch (e) {}
+      busy(false); drawNR();
+    }).catch(function (e) { busy(false); N.toast(e.message, !e.stopped); });
+  }
   window.NMX_NR = { topics: NR_TOPICS, regions: NR_REGIONS, section: nrSection, bucket: nrRegionBucket,
     // v28: Blog Research is a second entry point onto the same desk, so it borrows the pieces
     // that are already proven here rather than growing a parallel copy of them.
     ask: askAI, parseJSON: parseJSON, postFromJSON: postFromJSON, SYSTEM: SYSTEM, busy: busy,
     words: words, plain: plain, authorName: authorName, goalLines: goalLines,
-    POV_SPEC: POV_SPEC, SOCIAL_SPEC: SOCIAL_SPEC };
+    POV_SPEC: POV_SPEC, SOCIAL_SPEC: SOCIAL_SPEC, fromFlywheel: nrFromFlywheel };
 
   addNewsResearch();
 })();
@@ -12794,16 +12837,14 @@ window.Mp4Muxer = Mp4Muxer;
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(mount, 400); }); else setTimeout(mount, 400);
 })();
 </script>
-<script>/* v52: Flywheel, the morning research desk. Gathered at about 7:45 am by the backend (and on "Gather now"), sorted by
-   score into Act today / Coming up / Watch, picked by you (with the AI prompt if you like), sent to Blog Research, and
-   followed through Shortlisted > Researching > Written > Published. What works on the site feeds tomorrow's scores. */
+<script>/* v54: Flywheel, the morning research desk. The backend reads every source at about 7:45 am (and on "Gather now"), runs
+   six tests (on topic, fresh, trusted, new to us, room for an original angle, no noise) and keeps only the best 10.
+   You tick News, Blog or both on each; News goes to News Research to be written up, Blog to Blog Research.
+   Your territories and techniques lift a story's rank at the next gather. */
 (function () {
   var N = window.NMX; if (!N) return;
-  var $ = N.$, $$ = N.$$, esc = N.esc, escT = N.escT, sec = null, btn = null, D = null, TAB = 'today', SR = null, BUSY = '', OPEN = {};
-  var STAGES = [['gathered', 'Gathered', 'Every source read this morning'], ['today', 'Sorted', 'Scored into act today, coming up and watch'], ['short', 'Shortlisted', 'You or the AI picked it'],
-    ['research', 'Researching', 'Sent to Blog Research'], ['written', 'Written', 'Draft done'], ['published', 'Published', 'Live on the site'], ['measured', 'Measured', 'The dashboard shows what worked; that lifts tomorrow’s scores']];
+  var $ = N.$, $$ = N.$$, esc = N.esc, escT = N.escT, sec = null, btn = null, D = null, TAB = 'top', SR = null, BUSY = '', SEL = {};
   var TYPES = { official: 'Official', leader: 'Leader', trade: 'Trade press', upcoming: 'Coming up', news: 'News', community: 'People talking', manual: 'Added by you' };
-  // v53: the same territories and hunting techniques as Blog Research's "Where to hunt"
   var TERR = [['marketing', 'Marketing and advertising', 1], ['brand', 'Branding and identity', 1], ['design', 'Design and creative work', 1], ['ai', 'AI inside creative and marketing work', 1],
     ['d2c', 'D2C, e-commerce and quick commerce', 0], ['web', 'Websites, product and technology', 0], ['creator', 'Creators, community and social platforms', 0], ['retail', 'Retail, packaging and print', 0],
     ['startup', 'Startups, funding and the business of brands', 0], ['policy', 'Rules, privacy and regulation', 0], ['culture', 'Consumer behaviour and culture', 0],
@@ -12818,52 +12859,70 @@ window.Mp4Muxer = Mp4Muxer;
     ['cross', 'A lesson from another industry', 'Something that worked in gaming, sport, hospitality, fashion or retail that marketing has not borrowed yet.', 1]];
   var TL = {}; TERR.forEach(function (t) { TL[t[0]] = t[1]; }); var HL = {}; TECH.forEach(function (t) { HL[t[0]] = t[1]; });
   function loadSel(k, list) { var o = {}; try { var v = JSON.parse(localStorage.getItem(k) || 'null'); if (v) { v.forEach(function (x) { o[x] = 1; }); return o; } } catch (e) {} list.forEach(function (t) { if (t[t.length - 1] === 1) o[t[0]] = 1; }); return o; }
-  var ST = loadSel('nmx-fly-terr', TERR), SH = loadSel('nmx-fly-tech', TECH), ONLYH = false;
-  function saveSel() { try { localStorage.setItem('nmx-fly-terr', JSON.stringify(Object.keys(ST))); localStorage.setItem('nmx-fly-tech', JSON.stringify(Object.keys(SH))); } catch (e) {} }
-  function inTerr(x) { var t = x.terr || []; if (!t.length) return true; return t.some(function (k) { return ST[k]; }); }
-  function inTech(x) { return !ONLYH || (x.tech || []).some(function (k) { return SH[k]; }); }
+  var ST = loadSel('nmx-fly-terr', TERR), SH = loadSel('nmx-fly-tech', TECH), PT = 0;
+  function saveSel() {
+    try { localStorage.setItem('nmx-fly-terr', JSON.stringify(Object.keys(ST))); localStorage.setItem('nmx-fly-tech', JSON.stringify(Object.keys(SH))); } catch (e) {}
+    clearTimeout(PT); PT = setTimeout(function () { call('fly_prefs', { terr: Object.keys(ST).join(','), tech: Object.keys(SH).join(',') }).catch(function () {}); }, 800);   // the next gather ranks with them
+  }
   function call(op, p) {
     if (window.NMX_DASH && window.NMX_DASH.call) return window.NMX_DASH.call(op, p).then(function (j) { if (!j || !j.ok) throw new Error((j && j.error) || 'The backend didn’t answer.'); return j; });
     return N.admin(op, p).then(function (j) { if (!j || !j.ok) throw new Error((j && j.error) || 'The backend didn’t answer.'); return j; })
       .catch(function (e) { throw new Error(e.message === 'no-key' ? 'Open the Creator from your dashboard (labsnmx.com/dashboard/creator/).' : e.message); });
   }
-  function fix(e) { return /Unknown request/.test(e.message || '') ? 'Paste Code-Blog.gs v23 into Apps Script and deploy a new version first.' : (e.message || 'Something went wrong.'); }
+  function fix(e) { return /Unknown request/.test(e.message || '') ? 'Paste Code-Blog.gs v25 into Apps Script and deploy a new version first.' : (e.message || 'Something went wrong.'); }
   function ago(t) { t = typeof t === 'number' ? t : Date.parse(t); if (!t) return ''; var h = (Date.now() - t) / 36e5; return h < 1 ? 'just now' : h < 48 ? Math.round(h) + ' h ago' : Math.round(h / 24) + ' d ago'; }
   function hm(t) { var d = new Date(t); return isNaN(d) ? '' : d.toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }); }
   function items() { return (D && D.items) || []; }
+  function sameRun(a, b) { var x = Date.parse(a), y = Date.parse(b); return !!x && !!y && Math.abs(x - y) < 6e4; }
+  function isToday(x) { return sameRun(x.run, D && D.meta && D.meta.run); }
+  var SENT = { news: 'news', blog: 'blog', both: 'both', research: 'blog' };
+  function sentNews(x) { return x.status === 'news' || x.status === 'both'; }
+  function sentBlog(x) { return x.status === 'blog' || x.status === 'both' || x.status === 'research'; }
   function inTab(x, t) {
-    if (!inTerr(x) || !inTech(x)) return false;                                                    // v53
-    if (t === 'today' || t === 'plan' || t === 'watch') return x.bucket === t && (x.status === 'new' || x.status === 'short');
+    if (t === 'top') return isToday(x) && x.status !== 'skip';
+    if (t === 'earlier') return !isToday(x) && (x.status === 'new' || x.status === 'short');
+    if (t === 'news') return sentNews(x);
+    if (t === 'blog') return sentBlog(x);
     return x.status === t;
   }
   function count(t) { return items().filter(function (x) { return inTab(x, t); }).length; }
-  function badge(s) { var c = s >= 70 ? '#1f7a3a' : s >= 50 ? '#b26a00' : '#777'; return '<span class="fw-score" style="border-color:' + c + ';color:' + c + '" title="Score out of 100">' + s + '</span>'; }
+  function sel(x) {                                                  // what is ticked: what was sent, else the AI's suggestion
+    if (!SEL[x.id]) SEL[x.id] = { news: sentNews(x) || (!SENT[x.status] && (x.desk === 'news' || x.desk === 'both')), blog: sentBlog(x) || (!SENT[x.status] && (x.desk === 'blog' || x.desk === 'both')) };
+    return SEL[x.id];
+  }
+  function badge(s) { var c = s >= 70 ? '#1f7a3a' : s >= 50 ? '#b26a00' : '#777'; return '<span class="fw-score" style="border-color:' + c + ';color:' + c + '" title="Rank score out of 100">' + s + '</span>'; }
   function card(x, from) {
-    var more = (x.more || []).length;
+    var more = (x.more || []).length, s = from === 'search' ? null : sel(x);
+    var tick = function (k, label, done) { return '<label class="fw-desk' + (s[k] ? ' on' : '') + (done ? ' done' : '') + '"><input type="checkbox" data-fwdesk="' + k + '"' + (s[k] ? ' checked' : '') + (done ? ' disabled' : '') + '> ' + label + (done ? ' ✓ sent' : '') + '</label>'; };
     return '<li class="fw-item" data-id="' + esc(x.id) + '">' + badge(x.score) + '<div class="fw-body">' +
       '<a href="' + esc(x.url) + '" target="_blank" rel="noopener"><b>' + escT(x.title) + '</b></a>' +
-      '<small>' + escT([x.source, TYPES[x.type] || '', x.who].filter(Boolean).join(' · ')) + '</small>' +
-      '<small class="fw-why">' + escT(x.why || '') + '</small>' +
+      '<small>' + escT([x.source, TYPES[x.type] || '', x.who, ago(x.at)].filter(Boolean).join(' · ')) + '</small>' +
       (x.summary ? '<small class="fw-sum">' + escT(x.summary) + '</small>' : '') +
+      ((x.tests || []).length ? '<div class="fw-tests">' + x.tests.map(function (t) { return '<span>✓ ' + escT(t) + '</span>'; }).join('') + '</div>' : '') +
+      '<small class="fw-why">' + escT(x.why || '') + '</small>' +
       '<div class="fw-tags">' + (x.terr || []).filter(function (t) { return TL[t]; }).slice(0, 3).map(function (t) { return '<span class="fw-t">' + escT(TL[t].split(/[,:]/)[0]) + '</span>'; }).join('') +
         (x.tech || []).filter(function (t) { return HL[t]; }).map(function (t) { return '<span class="fw-h' + (SH[t] ? ' on' : '') + '" title="A good fit for this way of hunting">' + escT(HL[t]) + '</span>'; }).join('') + '</div>' +
       (x.primary ? '<small class="fw-prim">Primary source: <a href="' + esc(x.primary) + '" target="_blank" rel="noopener">' + escT(x.primary.replace(/^https?:\/\/(www\.)?/, '').slice(0, 70)) + '</a></small>'
-        : '<small class="fw-prim warn">No primary source yet: the research starts by finding it (the company’s own post, filing, changelog or data).</small>') +
+        : '<small class="fw-prim warn">Primary source to be found in the research (the company’s own post, filing, changelog or data).</small>') +
       (more ? '<details class="fw-more"><summary>' + more + ' more outlet' + (more === 1 ? '' : 's') + ' on this story</summary><ul>' + x.more.map(function (m) { return '<li><a href="' + esc(m.url) + '" target="_blank" rel="noopener">' + escT(m.source) + '</a></li>'; }).join('') + '</ul></details>' : '') +
       (x.note ? '<div class="fw-note">' + escT(x.note).replace(/\n/g, '<br>') + '</div>' : '') +
       '</div><div class="fw-act">' +
-      (from === 'search' ? '<button class="btn btn--sm btn--go" type="button" data-fw="add">Add to Flywheel</button><button class="btn btn--sm" type="button" data-fw="research">Research it</button>'
-        : '<button class="btn btn--sm btn--go" type="button" data-fw="research">Research it</button>' +
-          '<select class="fw-status" aria-label="Where it is">' + [['new', 'New'], ['short', 'Shortlisted'], ['research', 'Researching'], ['written', 'Written'], ['published', 'Published'], ['skip', 'Skipped']].map(function (o) { return '<option value="' + o[0] + '"' + (x.status === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>') +
+      (from === 'search' ? '<button class="btn btn--sm btn--go" type="button" data-fw="add">Add to the list</button>'
+        : tick('news', 'News', sentNews(x)) + tick('blog', 'Blog', sentBlog(x)) +
+          (sentBlog(x) ? '<button class="btn btn--sm" type="button" data-fw="research">' + (x.status === 'research' ? 'Open in Blog Research' : 'Start the blog') + '</button>' : '') +
+          (x.status === 'skip' ? '<button class="btn btn--sm" type="button" data-fw="unskip">Bring back</button>' : SENT[x.status] ? '' : '<button class="btn btn--sm fw-skip" type="button" data-fw="skip">Skip</button>') +
+          (SENT[x.status] || x.status === 'written' || x.status === 'published' ? '<select class="fw-status" aria-label="Where it is">' + [['news', 'Sent to News'], ['blog', 'Sent to Blog'], ['both', 'News and Blog'], ['research', 'In Blog Research'], ['written', 'Written'], ['published', 'Published']].map(function (o) { return '<option value="' + o[0] + '"' + (x.status === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>' : '')) +
       '</div></li>';
   }
   function journey() {
-    var n = items().length, sorted = count('today') + count('plan') + count('watch');
-    var vals = { gathered: n, today: sorted, short: count('short'), research: count('research'), written: count('written'), published: count('published'), measured: '' };
-    var tab = { gathered: 'today', today: 'today', short: 'short', research: 'research', written: 'written', published: 'published', measured: '' };
-    return '<ol class="fw-wheel">' + STAGES.map(function (s, i) {
-      return '<li><button type="button" class="fw-stage' + (tab[s[0]] && tab[s[0]] === TAB && s[0] !== 'gathered' ? ' on' : '') + '" data-fwtab="' + (tab[s[0]] || 'measured') + '" title="' + esc(s[2]) + '"><span class="fw-n">' + (i + 1) + '</span><b>' + s[1] + '</b><small>' + (vals[s[0]] === '' ? 'on the dashboard' : vals[s[0]]) + '</small></button></li>';
-    }).join('') + '<li class="fw-loop" title="What worked lifts tomorrow’s scores">↺ back to 1</li></ol>';
+    var m = (D && D.meta) || {}, nN = count('news'), nB = count('blog');
+    var st = [['gathered', 'Gathered', m.found != null ? m.found : '…', 'Every item read from every source'], ['passed', 'Passed the tests', m.passed != null ? m.passed : '…', 'On topic, fresh, trusted, new to us, room for an original angle, no noise'],
+      ['top', 'Top 10', count('top'), 'The best of what passed, at most 2 from one source'], ['news', 'News', nN, 'Sent to News Research'], ['blog', 'Blog', nB, 'Sent to Blog Research'],
+      ['written', 'Written', count('written'), 'Draft done'], ['published', 'Published', count('published'), 'Live on the site'], ['measured', 'Measured', 'on the dashboard', 'What worked lifts tomorrow’s ranks']];
+    var tab = { top: 'top', news: 'news', blog: 'blog', written: 'written', published: 'published', measured: 'measured', gathered: 'how', passed: 'how' };
+    return '<ol class="fw-wheel">' + st.map(function (s, i) {
+      return '<li><button type="button" class="fw-stage' + (tab[s[0]] === TAB ? ' on' : '') + '" data-fwtab="' + tab[s[0]] + '" title="' + esc(s[3]) + '"><span class="fw-n">' + (i + 1) + '</span><b>' + s[1] + '</b><small>' + s[2] + '</small></button></li>';
+    }).join('') + '<li class="fw-loop" title="What worked lifts tomorrow’s ranks">↺ back to 1</li></ol>';
   }
   function sourcesHTML() {
     var S = (D && D.sources) || [], H = {}; ((D && D.meta && D.meta.health) || []).forEach(function (h) { H[h.id] = h; });
@@ -12884,75 +12943,106 @@ window.Mp4Muxer = Mp4Muxer;
       '<input id="fwAName" placeholder="Name, e.g. Kunal Shah or Netflix India" style="flex:1;min-width:220px"><input id="fwAUrl" placeholder="Feed address (only for a feed)" style="flex:1;min-width:220px">' +
       '<button class="btn" type="button" id="fwAdd">Add</button></div></div>';
   }
+  var FUN = { stories: 'stories after grouping the same news', topic: 'on topic: marketing, advertising, branding, design or AI', fresh: 'fresh (72 hours)', trust: 'from a source you can trust', covered: 'new to us', angle: 'with room for an original angle', noise: 'no noise (deals, prices, scores, stock moves, live blogs)', top: 'kept: the top 10' };
+  function howHTML() {
+    var m = (D && D.meta) || {}, f = m.funnel || [];
+    return '<div class="fw-howbox"><h3 class="fw-h3">How today’s 10 were picked</h3>' +
+      (f.length ? '<ol class="fw-funnel"><li><b>' + (m.found || 0) + '</b> items read</li>' + f.map(function (s) { return '<li><b>' + s.n + '</b> ' + escT(FUN[s.k] || s.k) + '</li>'; }).join('') + '</ol>' : '<p class="hint">Press Gather now to see the funnel.</p>') +
+      '<p class="hint">Every story must pass all six tests, in this order: <b>on topic</b> (a marketing, advertising, branding, design or AI word in the headline, or in the summary for a development with a clear use for them; a platform name alone isn’t enough), <b>fresh</b> (under 72 hours), <b>trusted</b> (an official source, a leader, trade press, a coming date, two or more outlets, or a busy forum thread), <b>new to us</b> (not on our blog or news page), <b>room for an original angle</b> (a primary source, a named leader, a hunting technique or two territories meeting) and <b>no noise</b>. What passes is ranked out of 100: the source (official 30, leader 26, trade 18), freshness (up to 25), fit (up to 20), India (10), outlets carrying it (up to 15), a coming date (+5), your territories and techniques (+5 each), topics that worked on the dashboard (±5). The best 10 are kept, at most 2 from one source.</p></div>';
+  }
   function draw() {
     if (!sec) return;
     var m = (D && D.meta) || {}, ok = (m.health || []).filter(function (h) { return h.ok; }).length, all = (m.health || []).length;
-    var h = '<header class="vh"><h1>Flywheel</h1><p class="hint">Your morning research desk. Every day at about 7:45 am it reads the official newsrooms, the people who run the platforms and brands, the trade press, upcoming launches and what people are talking about; groups the same story; and sorts it by what’s worth writing. The short list is in your inbox at 8 am. Pick here, send to Blog Research, and move it along.</p></header>' +
+    var tN = cands('news').length, tB = cands('blog').length;
+    var h = '<header class="vh"><h1>Flywheel</h1><p class="hint">Your morning research desk. At about 7:45 am it reads every source, keeps only what passes six tests, and picks the best 10 in marketing, advertising, branding, design and AI. Tick <b>News</b>, <b>Blog</b> or both on each, then send. The top 10 is in your inbox at 8 am.</p></header>' +
       '<div class="card">' + journey() +
-      '<div class="row" style="flex-wrap:wrap;gap:8px;margin-top:14px"><button class="btn btn--go" type="button" id="fwRun"' + (BUSY ? ' disabled' : '') + '>Gather now</button><button class="btn" type="button" id="fwPick"' + (D && count('today') + count('plan') ? '' : ' disabled') + '>Pick with AI</button>' +
-      '<span class="status" id="fwSt">' + escT(BUSY || (m.at ? 'Gathered ' + hm(m.at) + ' (' + (m.why || '') + '): ' + (m.found || 0) + ' found, ' + (m.stories || 0) + ' stories, ' + ok + ' of ' + all + ' sources answered.' : D ? 'Not gathered yet. Press Gather now, or wait for the morning run.' : 'Loading…')) + '</span></div>' +
-      '<div class="row" style="flex-wrap:wrap;gap:8px;margin-top:10px"><input id="fwQ" placeholder="Search anything: a brand, a person, a launch (e.g. WhatsApp ads, Zomato rebrand)" style="flex:2;min-width:240px"><select id="fwDays"><option value="2">2 days</option><option value="7" selected>7 days</option><option value="30">30 days</option></select><button class="btn" type="button" id="fwFind">Search</button></div>' +
-      '<div class="row" style="flex-wrap:wrap;gap:8px;margin-top:8px"><input id="fwUrl" placeholder="Saw something on X, Instagram or anywhere? Paste its link" style="flex:2;min-width:240px"><button class="btn" type="button" id="fwPaste">Add link</button></div>' +
-      '<div class="fw-hunt"><h3 class="fw-h3">Territory</h3><div class="row" style="flex-wrap:wrap;gap:6px">' + TERR.map(function (t) {
-        return '<label class="fw-tc' + (ST[t[0]] ? ' on' : '') + '"><input type="checkbox" data-fwterr="' + t[0] + '"' + (ST[t[0]] ? ' checked' : '') + '> ' + escT(t[1]) + ' <small>' + items().filter(function (x) { return (x.terr || []).indexOf(t[0]) > -1 && x.status !== 'skip'; }).length + '</small></label>'; }).join('') + '</div>' +
-      '<h3 class="fw-h3">How to hunt <small style="text-transform:none;letter-spacing:0;opacity:.7">the editorial techniques the AI picks and researches with</small></h3><div class="fw-hgrid">' + TECH.map(function (t) {
-        return '<button type="button" class="fw-hc' + (SH[t[0]] ? ' on' : '') + '" data-fwtech="' + t[0] + '"><b>' + escT(t[1]) + '</b><small>' + escT(t[2]) + '</small></button>'; }).join('') + '</div>' +
-      '<label class="fw-only"><input type="checkbox" id="fwOnly"' + (ONLYH ? ' checked' : '') + '> Show only stories that already suit a chosen technique</label></div>' +
-      '<details class="fw-how"><summary>How the score works</summary><p class="hint">Out of 100: the source (official 30, a leader 26, added by you 22, trade press 18, coming up 16, news 12, people talking 8), how fresh it is (up to 25), how well it fits our topics (up to 20), India (10), how many outlets carry it (up to 15), coming up (+5), topics that have worked for us on the dashboard (+5, or −5 for ones that haven’t), and −20 if we already covered it. Act today: 55 or more and under 36 hours old. Coming up: a launch, release or date ahead.</p></details></div>';
+      '<div class="row" style="flex-wrap:wrap;gap:8px;margin-top:14px"><button class="btn btn--go" type="button" id="fwRun"' + (BUSY ? ' disabled' : '') + '>Gather now</button><button class="btn" type="button" id="fwPick"' + (D && count('top') + count('earlier') ? '' : ' disabled') + '>Ask AI: News or Blog?</button>' +
+      '<span class="status" id="fwSt">' + escT(BUSY || (m.at ? 'Gathered ' + hm(m.at) + ' (' + (m.why || '') + '): ' + (m.found || 0) + ' read from ' + ok + ' of ' + all + ' sources, ' + (m.passed != null ? m.passed + ' passed every test, ' : '') + count('top') + ' kept.' : D ? 'Not gathered yet. Press Gather now, or wait for the morning run.' : 'Loading…')) + '</span></div>' +
+      '<div class="row" style="flex-wrap:wrap;gap:8px;margin-top:10px"><input id="fwQ" placeholder="Search anything in our topics: a brand, a person, a launch (e.g. WhatsApp ads, Zomato rebrand)" style="flex:2;min-width:240px"><select id="fwDays"><option value="2">2 days</option><option value="7" selected>7 days</option><option value="30">30 days</option></select><button class="btn" type="button" id="fwFind">Search</button></div>' +
+      '<div class="row" style="flex-wrap:wrap;gap:8px;margin-top:8px"><input id="fwUrl" placeholder="Saw something on X, Instagram or anywhere? Paste its link to add it to today’s list" style="flex:2;min-width:240px"><button class="btn" type="button" id="fwPaste">Add link</button></div>' +
+      '<details class="fw-hunt"' + (TAB === 'how' ? ' open' : '') + '><summary>Where to hunt <small>your territories and techniques lift a story’s rank at the next gather</small></summary><h3 class="fw-h3">Territory</h3><div class="row" style="flex-wrap:wrap;gap:6px">' + TERR.map(function (t) {
+        return '<label class="fw-tc' + (ST[t[0]] ? ' on' : '') + '"><input type="checkbox" data-fwterr="' + t[0] + '"' + (ST[t[0]] ? ' checked' : '') + '> ' + escT(t[1]) + '</label>'; }).join('') + '</div>' +
+      '<h3 class="fw-h3">How to hunt</h3><div class="fw-hgrid">' + TECH.map(function (t) {
+        return '<button type="button" class="fw-hc' + (SH[t[0]] ? ' on' : '') + '" data-fwtech="' + t[0] + '"><b>' + escT(t[1]) + '</b><small>' + escT(t[2]) + '</small></button>'; }).join('') + '</div></details>' +
+      (TAB === 'how' ? howHTML() : '<details class="fw-how"><summary>How the 10 are picked</summary>' + howHTML() + '</details>') + '</div>';
     if (SR) h += '<div class="card" style="margin-top:16px"><div class="row" style="justify-content:space-between"><h2 class="nh">Search: ' + escT(SR.q) + '</h2><button class="btn btn--sm" type="button" id="fwClose">Close</button></div>' +
-      (SR.items.length ? '<ol class="fw-list">' + SR.items.map(function (x) { return card(x, 'search'); }).join('') + '</ol>' : '<p class="hint">Nothing found. Try fewer words.</p>') + '</div>';
-    var tabs = [['today', 'Act today'], ['plan', 'Coming up'], ['watch', 'Watch'], ['short', 'Shortlisted'], ['research', 'Researching'], ['written', 'Written'], ['published', 'Published'], ['skip', 'Skipped'], ['sources', 'Sources']];
+      '<p class="hint">Only results that pass the same tests are shown' + (SR.dropped ? ' (' + SR.dropped + ' left out as off topic, untrusted, already covered or noise)' : '') + '.</p>' +
+      (SR.items.length ? '<ol class="fw-list">' + SR.items.map(function (x) { return card(x, 'search'); }).join('') + '</ol>' : '<p class="hint">Nothing passed. Try other words, or more days.</p>') + '</div>';
+    var tabs = [['top', 'Today’s top 10'], ['earlier', 'Earlier picks'], ['news', 'News'], ['blog', 'Blog'], ['written', 'Written'], ['published', 'Published'], ['skip', 'Skipped'], ['sources', 'Sources']];
     h += '<div class="card" style="margin-top:16px"><div class="row fw-tabs" style="flex-wrap:wrap;gap:6px">' + tabs.map(function (t) {
       return '<button class="chip' + (TAB === t[0] ? ' on' : '') + '" type="button" data-fwtab="' + t[0] + '">' + t[1] + (t[0] === 'sources' ? '' : ' (' + count(t[0]) + ')') + '</button>'; }).join('') + '</div>';
     if (TAB === 'sources') h += sourcesHTML();
-    else if (TAB === 'measured') h += '<p class="hint" style="margin-top:12px">Open your dashboard: “What’s working: posts” shows which posts brought readers and subscribers, and the AI analyst turns that into topics to do more and less of. Those topics lift or lower tomorrow’s Flywheel scores by themselves.</p><a class="btn" href="/dashboard/" target="_blank" rel="noopener">Open the dashboard</a>';
+    else if (TAB === 'measured') h += '<p class="hint" style="margin-top:12px">Open your dashboard: “What’s working: posts” shows which posts brought readers and subscribers, and the AI analyst turns that into topics to do more and less of. Those topics lift or lower tomorrow’s ranks by themselves.</p><a class="btn" href="/dashboard/" target="_blank" rel="noopener">Open the dashboard</a>';
     else {
-      var list = items().filter(function (x) { return inTab(x, TAB); });
-      h += list.length ? '<ol class="fw-list">' + list.slice(0, 80).map(function (x) { return card(x); }).join('') + '</ol>' + (list.length > 80 ? '<p class="hint">Showing the top 80 of ' + list.length + '.</p>' : '')
-        : '<p class="hint" style="margin-top:12px">' + ({ today: 'Nothing urgent right now.', plan: 'No launches or dates coming up in what was gathered.', watch: 'Nothing here.', short: 'Nothing shortlisted yet. Press Pick with AI, or set a story to Shortlisted.', research: 'Nothing in research. Press “Research it” on a story.', written: 'Nothing marked written yet.', published: 'Nothing marked published yet.', skip: 'Nothing skipped.' }[TAB] || '') + '</p>';
+      var t3 = TAB === 'how' ? 'top' : TAB, list = items().filter(function (x) { return inTab(x, t3); }).sort(function (a, b) { return b.score - a.score; });
+      h += list.length ? '<ol class="fw-list">' + list.map(function (x) { return card(x); }).join('') + '</ol>'
+        : '<p class="hint" style="margin-top:12px">' + ({ top: D && D.meta && D.meta.run ? 'Nothing passed every test in the last gather.' : 'Press Gather now.', earlier: 'No unused picks from the last 3 days.', news: 'Nothing sent to News yet. Tick News on a story, then press Send to News.', blog: 'Nothing sent to Blog yet. Tick Blog on a story, then press Send to Blog.', written: 'Nothing marked written yet.', published: 'Nothing marked published yet.', skip: 'Nothing skipped.' }[t3] || '') + '</p>';
+      if (/^(top|earlier|news|blog)$/.test(t3) && list.length) h += '<div class="fw-send"><button class="btn btn--go" type="button" id="fwSendN"' + (tN ? '' : ' disabled') + '>Send ' + tN + ' to News</button><button class="btn btn--go" type="button" id="fwSendB"' + (tB ? '' : ' disabled') + '>Send ' + tB + ' to Blog</button>' +
+        '<span class="hint">News: News Research writes them up in our words, traced to where each broke, ready for the upload list. Blog: each goes to Blog Research, one at a time.</span></div>';
     }
     sec.innerHTML = h + '</div>';
   }
-  function load() { call('fly_list', {}).then(function (j) { D = j; draw(); }).catch(function (e) { D = { items: [], meta: {} }; BUSY = ''; draw(); var st = $('#fwSt', sec); if (st) st.textContent = fix(e); }); }
+  function load() { return call('fly_list', {}).then(function (j) { D = j; if (j.prefs && j.prefs.terr && j.prefs.terr.length) { ST = {}; j.prefs.terr.forEach(function (k) { ST[k] = 1; }); } if (j.prefs && j.prefs.tech && j.prefs.tech.length) { SH = {}; j.prefs.tech.forEach(function (k) { SH[k] = 1; }); } draw(); }).catch(function (e) { D = { items: [], meta: {} }; BUSY = ''; draw(); var st = $('#fwSt', sec); if (st) st.textContent = fix(e); }); }
   function run() {
-    BUSY = 'Reading every source (about 30 seconds)…'; draw();
-    call('fly_run', {}).then(function (j) { BUSY = ''; D = j; TAB = 'today'; draw(); }).catch(function (e) { BUSY = ''; draw(); $('#fwSt', sec).textContent = fix(e); });
+    BUSY = 'Reading every source and running the tests (about a minute)…'; draw();
+    call('fly_run', {}).then(function (j) { BUSY = ''; D = j; SEL = {}; TAB = 'top'; draw(); }).catch(function (e) { BUSY = ''; draw(); $('#fwSt', sec).textContent = fix(e); });
   }
   function search() {
     var q = ($('#fwQ', sec).value || '').trim(); if (!q) return;
     var st = $('#fwSt', sec); st.textContent = 'Searching “' + q + '”…';
-    call('fly_search', { q: q, days: $('#fwDays', sec).value }).then(function (j) { SR = { q: q, items: j.items || [] }; draw(); $('#fwQ', sec).value = q; }).catch(function (e) { st.textContent = fix(e); });
+    call('fly_search', { q: q, days: $('#fwDays', sec).value }).then(function (j) { SR = { q: q, items: j.items || [], dropped: j.dropped || 0 }; draw(); $('#fwQ', sec).value = q; }).catch(function (e) { st.textContent = fix(e); });
   }
   function find(id) { var all = items().concat(SR ? SR.items : []); for (var i = 0; i < all.length; i++) if (all[i].id === id) return all[i]; return null; }
   function mark(id, status, note) { var x = find(id); if (x) x.status = status; return call('fly_mark', { id: id, status: status, note: note }).catch(function (e) { N.toast(fix(e), true); }); }
-  function research(x, fromSearch) {
+  function note(x, k) { var m = new RegExp(k + ': (.*)').exec(x.note || ''); return m ? m[1].trim() : ''; }
+  function prim(x) { return (note(x, 'Primary source').split(/\s/)[0]) || x.primary || ''; }
+  function research(x) {
     if (!window.NMX_BR_PUSH) { N.toast('Blog Research isn’t loaded.', true); return; }
-    var angle = /Angle: (.*)/.exec(x.note || ''), tech = /Technique: (.*)/.exec(x.note || ''), src = /Primary source: (\S+)/.exec(x.note || '');
-    var prim = (src && src[1]) || x.primary || '';
-    var go = function () { window.NMX_BR_PUSH({ title: x.title, where: prim ? 'the primary source ' + prim + (x.url !== prim ? ' (first seen at ' + x.source + ': ' + x.url + ')' : '') : x.source + ' (' + x.url + '): find the primary source first',
-      angle: [angle ? angle[1] : '', tech ? 'Technique: ' + tech[1] : (x.tech || []).filter(function (t) { return SH[t]; }).map(function (t) { return 'Technique: ' + HL[t] + '.'; })[0] || '',
-        'Build it only from the primary source and our own analysis; never re-tell another outlet\'s article.'].filter(Boolean).join(' ') }); };
-    if (fromSearch) call('fly_add', { url: x.url, title: x.title, status: 'research' }).then(function () { load(); }).catch(function () {}); else { mark(x.id, 'research'); }
-    go();
+    var p = prim(x), angle = note(x, 'Angle'), tech = note(x, 'Technique');
+    if (x.status === 'blog') mark(x.id, 'research'); else if (x.status === 'both') { /* stays News and Blog */ }
+    window.NMX_BR_PUSH({ title: note(x, 'Headline') || x.title, where: p ? 'the primary source ' + p + (x.url !== p ? ' (first seen at ' + x.source + ': ' + x.url + ')' : '') : x.source + ' (' + x.url + '): find the primary source first',
+      angle: [angle, tech ? 'Technique: ' + tech + '.' : (x.tech || []).filter(function (t) { return SH[t]; }).map(function (t) { return 'Technique: ' + HL[t] + '.'; })[0] || '',
+        'Build it only from the primary source and our own analysis; never re-tell another outlet\'s article.'].filter(Boolean).join(' ') });
+  }
+  function sentTo(x, desk) { return desk === 'news' ? sentNews(x) : sentBlog(x); }
+  function cands(desk) { var t = TAB === 'how' ? 'top' : TAB; return /^(top|earlier|news|blog)$/.test(t) ? items().filter(function (x) { return inTab(x, t) && x.status !== 'skip' && sel(x)[desk] && !sentTo(x, desk); }) : []; }
+  // Each button sends only to its own desk. A story already sent to the other desk becomes "both".
+  function send(desk) {
+    var list = cands(desk); if (!list.length) return;
+    var st = $('#fwSt', sec), groups = {};
+    list.forEach(function (x) { var ns = desk === 'news' ? (sentBlog(x) ? 'both' : 'news') : (sentNews(x) ? 'both' : 'blog'); (groups[ns] = groups[ns] || []).push(x); });
+    Promise.all(Object.keys(groups).map(function (k) { var xs = groups[k]; xs.forEach(function (x) { x.status = k; }); return call('fly_mark', { ids: xs.map(function (x) { return x.id; }).join(','), status: k }); })).then(function () {
+      draw();
+      if (desk === 'news') {
+        if (window.NMX_NR && window.NMX_NR.fromFlywheel) window.NMX_NR.fromFlywheel(list.map(function (x) { return { title: note(x, 'Headline') || x.title, url: x.url, source: x.source, primary: prim(x), who: x.who || '', angle: note(x, 'Angle'), at: x.at }; }));
+        else N.toast('News Research isn’t loaded.', true);
+      } else {
+        research(list[0]);
+        if (list.length > 1) N.toast('The first is in Blog Research now. The other ' + (list.length - 1) + ' wait in the Flywheel under Blog: press “Start the blog” on each when you’re ready.');
+      }
+    }).catch(function (e) { st.textContent = fix(e); });
   }
   function pick() {
     var NR = window.NMX_NR; if (!NR || !D) return;
-    var list = items().filter(function (x) { return inTerr(x) && (x.status === 'new' || x.status === 'short') && (x.bucket === 'today' || x.bucket === 'plan'); }).slice(0, 45);
-    if (list.length < 45) list = list.concat(items().filter(function (x) { return inTerr(x) && x.status === 'new' && x.bucket === 'watch'; }).slice(0, 45 - list.length));
+    var list = items().filter(function (x) { return (inTab(x, 'top') || inTab(x, 'earlier')) && !SENT[x.status]; }).sort(function (a, b) { return b.score - a.score; }).slice(0, 15);
+    if (!list.length) return;
     var prompt = [
       'You are the editor-in-chief of NMX Labs (labsnmx.com): marketing, advertising, branding, design and AI, written for founders and marketers at Indian brands first. Today is ' + N.human(N.todayIST()) + ' (India).',
       window.nmxInsightsLine ? window.nmxInsightsLine() : '',
-      'Below is this morning’s Flywheel: stories from official newsrooms, the people who run the platforms and brands, trade press, upcoming launches and communities, each with a score and why. Decide what we act on.',
-      'TERRITORY (only these): ' + TERR.filter(function (t) { return ST[t[0]]; }).map(function (t) { return t[1]; }).join('; ') + '.',
-      'HOW TO HUNT (each pick must use one of these techniques, named in "technique"):', TECH.filter(function (t) { return SH[t[0]]; }).map(function (t) { return '- ' + t[1] + ': ' + t[2]; }).join('\n'),
-      'ORIGINALITY (non-negotiable): every pick is built from a primary source: the company\'s or platform\'s own post, changelog, help page, filing, regulator order, data release, award list or the forum thread itself. If a story only exists in trade press or news coverage, find and name the primary source (search for it), or skip it. Never re-tell another outlet\'s article: our piece is what the primary source says plus our own analysis for Indian brands, in a way no one else has written. Prefer the small, overlooked, primary-sourced story over the one every outlet already ran.',
-      'For each story: write (worth a piece now), plan (a date or launch is coming: prepare), or skip. Pick at most 6 to write and 4 to plan. Use the score as a hint, not a rule. Search to check the primary source. Never invent facts.',
-      '', items().length ? list.map(function (x) { return x.id + ' | ' + x.score + ' | ' + x.title + ' | ' + x.source + (x.who ? ' | ' + x.who : '') + ' | ' + (x.primary ? 'primary: ' + x.primary : 'no primary yet: ' + x.url) + ' | ' + x.why + ((x.tech || []).length ? ' | suits: ' + x.tech.map(function (t) { return HL[t] || t; }).join(', ') : ''); }).join('\n') : '', '',
-      'Answer with JSON only, in a json code block: { "picks": [ { "id": "<id>", "verdict": "write | plan | skip", "format": "news | article | web story | social", "when": "today | this week | <date>", "technique": "<one of the techniques above>", "primary": "<the primary source URL you checked>", "angle": "the piece only we would write, one sentence", "headline": "a headline a person would write", "why": "why now and why our readers, under 25 words" } ] }. Include only write and plan picks plus any you are sure to skip.'].join('\n');
-    var st = $('#fwSt', sec); st.textContent = 'Asking the AI to pick…';
-    NR.ask({ system: NR.SYSTEM(), prompt: prompt, search: 3, max: 4000, title: 'Pick this morning’s stories with any AI' }).then(function (r) {
+      'Below are today’s Flywheel picks: each already passed six tests (on topic, fresh, trusted, new to us, room for an original angle, no noise). For each, decide where it goes:',
+      '- news: a short news item (what happened, our take, a link to where it broke). Right for a fresh official announcement, a launch, a rule, a number.',
+      '- blog: a full analysis post. Right when there is a real angle only we would write: a contradiction, what happens next, a test, an Indian brand example, a lesson from another industry.',
+      '- both: news today, and a deeper blog post after.',
+      '- skip: only if, after checking, it has no real use for marketing, advertising, branding, design or AI work, or no primary source can be found.',
+      'TERRITORY: ' + TERR.filter(function (t) { return ST[t[0]]; }).map(function (t) { return t[1]; }).join('; ') + '.',
+      'HOW TO HUNT (name the technique for every blog pick):', TECH.filter(function (t) { return SH[t[0]]; }).map(function (t) { return '- ' + t[1] + ': ' + t[2]; }).join('\n'),
+      'ORIGINALITY (non-negotiable): every piece is built from a primary source: the company\'s or platform\'s own post, changelog, help page, filing, regulator order, data release, award list or the forum thread itself. Search for it and name it. Never re-tell another outlet\'s article.',
+      '', list.map(function (x) { return x.id + ' | ' + x.score + ' | ' + x.title + ' | ' + x.source + (x.who ? ' | ' + x.who : '') + ' | ' + (x.primary ? 'primary: ' + x.primary : 'no primary yet: ' + x.url) + ' | ' + x.why; }).join('\n'), '',
+      'Answer with JSON only, in a json code block: { "picks": [ { "id": "<id>", "desk": "news | blog | both | skip", "technique": "<one of the techniques above, for blog>", "primary": "<the primary source URL you checked>", "angle": "the piece only we would write, one sentence", "headline": "a headline a person would write", "why": "why now and why our readers, under 25 words" } ] }. One entry for every id.'].join('\n');
+    var st = $('#fwSt', sec); st.textContent = 'Asking the AI…';
+    NR.ask({ system: NR.SYSTEM(), prompt: prompt, search: 3, max: 4000, title: 'News or Blog? Ask any AI' }).then(function (r) {
       var j = NR.parseJSON(r.text);
-      return call('fly_mark', { picks: JSON.stringify(j) }).then(function (res) { st.textContent = 'Saved ' + res.marked + ' picks. Shortlisted ones are under Shortlisted.'; TAB = 'short'; return load(); });
+      return call('fly_mark', { picks: JSON.stringify(j) }).then(function (res) { SEL = {}; return load().then(function () { var s2 = $('#fwSt', sec); if (s2) s2.textContent = 'The AI’s suggestions are ticked on ' + res.marked + ' stories. Change any tick, then send.'; }); });
     }).catch(function (e) { st.textContent = fix(e); });
   }
   function mount() {
@@ -12972,6 +13062,10 @@ window.Mp4Muxer = Mp4Muxer;
       '.fw-hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}.fw-hc{text-align:left;border:1px solid var(--line,#e2ddd3);border-radius:14px;padding:12px;background:#fff;font:inherit;cursor:pointer}.fw-hc.on{background:#fff4d6;border:2px solid #222;padding:11px}.fw-hc b{display:block;margin-bottom:4px}.fw-hc small{opacity:.75;font-size:12.5px;line-height:1.4}' +
       '.fw-only{display:block;margin-top:8px;font-size:13px}' +
       '#v-flywheel input,#v-flywheel select{font:inherit;border:1px solid var(--line,#e2ddd3);border-radius:10px;padding:8px 10px;background:#fff}@media (max-width:700px){.fw-item{grid-template-columns:auto 1fr}.fw-act{grid-column:1/-1;flex-direction:row;flex-wrap:wrap}}';
+    css.textContent += '.fw-tests{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:6px;font-size:12px;color:#1f7a3a}.fw-desk{display:flex;align-items:center;gap:6px;border:1px solid var(--line,#e2ddd3);border-radius:10px;padding:6px 10px;font-size:13px;cursor:pointer;background:#fff}' +
+      '.fw-desk.on{background:#fff4d6;border-color:#e0b54a;font-weight:600}.fw-desk.done{background:#eef5ee;border-color:#cfe0cf;color:#1f5a2a;cursor:default}.fw-desk input{margin:0}.fw-skip{opacity:.7}' +
+      '.fw-send{position:sticky;bottom:0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;padding:12px 0 4px;background:var(--card,#fff);border-top:1px solid var(--line,#e8e4dc)}.fw-send .hint{flex:1;min-width:220px;margin:0}' +
+      '.fw-hunt summary,.fw-how summary{cursor:pointer;font-size:13px;opacity:.85}.fw-hunt summary small{opacity:.7;margin-left:6px}.fw-howbox{margin-top:10px}.fw-funnel{margin:6px 0 10px;padding-left:20px;font-size:13.5px;line-height:1.7}';
     document.head.appendChild(css);
     btn = document.createElement('button'); btn.type = 'button'; btn.setAttribute('data-view', 'flywheel');
     btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/><circle cx="12" cy="12" r="2.5"/></svg>Flywheel';
@@ -12990,11 +13084,13 @@ window.Mp4Muxer = Mp4Muxer;
       if (b.id === 'fwRun') return run();
       if (b.id === 'fwPick') return pick();
       if (b.id === 'fwFind') return search();
+      if (b.id === 'fwSendN') return send('news');
+      if (b.id === 'fwSendB') return send('blog');
       if (b.id === 'fwClose') { SR = null; return draw(); }
       if (b.id === 'fwPaste') {
         var u = ($('#fwUrl', sec).value || '').trim(); if (!u) return;
         $('#fwSt', sec).textContent = 'Reading the link…';
-        return call('fly_add', { url: u, status: 'short' }).then(function () { TAB = 'short'; load(); }).catch(function (er) { $('#fwSt', sec).textContent = fix(er); });
+        return call('fly_add', { url: u, status: 'new', run: (D && D.meta && D.meta.run) || '' }).then(function () { TAB = 'top'; load(); }).catch(function (er) { $('#fwSt', sec).textContent = fix(er); });
       }
       if (b.id === 'fwAdd') {
         var t = $('#fwAType', sec).value, name = ($('#fwAName', sec).value || '').trim(), url = ($('#fwAUrl', sec).value || '').trim(); if (!name) return;
@@ -13003,18 +13099,20 @@ window.Mp4Muxer = Mp4Muxer;
           .then(function (j) { D.sources = j.sources; draw(); N.toast('Added. It’s read from the next gather.'); }).catch(function (er) { N.toast(fix(er), true); });
       }
       if (b.hasAttribute('data-fwdel')) return call('fly_sources', { remove: b.getAttribute('data-fwdel') }).then(function (j) { D.sources = j.sources; draw(); });
-      if (b.hasAttribute('data-fwtab')) { var t2 = b.getAttribute('data-fwtab'); TAB = t2 === 'gathered' ? 'today' : t2; return draw(); }
-      if (b.hasAttribute('data-fwtech')) { var k2 = b.getAttribute('data-fwtech'); if (SH[k2]) { if (Object.keys(SH).length > 1) delete SH[k2]; } else SH[k2] = 1; saveSel(); return draw(); }   // v53: at least one stays on
+      if (b.hasAttribute('data-fwtab')) { TAB = b.getAttribute('data-fwtab'); return draw(); }
+      if (b.hasAttribute('data-fwtech')) { var k2 = b.getAttribute('data-fwtech'); if (SH[k2]) { if (Object.keys(SH).length > 1) delete SH[k2]; } else SH[k2] = 1; saveSel(); return draw(); }   // at least one stays on
       var li = b.closest('.fw-item'); if (!li) return;
-      var id = li.getAttribute('data-id'), x = find(id), fromS = !!b.closest('.card') && SR && SR.items.indexOf(x) > -1;
-      if (b.getAttribute('data-fw') === 'research') return research(x, fromS);
-      if (b.getAttribute('data-fw') === 'add') { b.disabled = true; return call('fly_add', { url: x.url, title: x.title, status: 'short' }).then(function () { b.textContent = 'Added'; load(); }).catch(function (er) { b.disabled = false; N.toast(fix(er), true); }); }
+      var id = li.getAttribute('data-id'), x = find(id), act = b.getAttribute('data-fw');
+      if (act === 'research') return research(x);
+      if (act === 'skip') { delete SEL[id]; return mark(id, 'skip').then(draw); }
+      if (act === 'unskip') return mark(id, 'new').then(draw);
+      if (act === 'add') { b.disabled = true; return call('fly_add', { url: x.url, title: x.title, status: 'new', run: (D && D.meta && D.meta.run) || '' }).then(function () { b.textContent = 'Added to today’s list'; load(); }).catch(function (er) { b.disabled = false; N.toast(fix(er), true); }); }
     });
     sec.addEventListener('change', function (e) {
       var s = e.target;
+      if (s.hasAttribute('data-fwdesk')) { var li0 = s.closest('.fw-item'), x0 = find(li0.getAttribute('data-id')); if (x0) { sel(x0)[s.getAttribute('data-fwdesk')] = s.checked; draw(); } return; }
       if (s.classList.contains('fw-status')) { var li = s.closest('.fw-item'); mark(li.getAttribute('data-id'), s.value).then(function () { draw(); }); return; }
-      if (s.hasAttribute('data-fwterr')) { var k3 = s.getAttribute('data-fwterr'); if (s.checked) ST[k3] = 1; else if (Object.keys(ST).length > 1) delete ST[k3]; saveSel(); return draw(); }   // v53
-      if (s.id === 'fwOnly') { ONLYH = s.checked; return draw(); }
+      if (s.hasAttribute('data-fwterr')) { var k3 = s.getAttribute('data-fwterr'); if (s.checked) ST[k3] = 1; else if (Object.keys(ST).length > 1) delete ST[k3]; saveSel(); return draw(); }
       if (s.hasAttribute('data-fwsrc')) {
         var off = $$('[data-fwsrc]', sec).filter(function (c) { return !c.checked; }).map(function (c) { return c.getAttribute('data-fwsrc'); });
         call('fly_sources', { off: off.join(',') }).then(function (j) { D.sources = j.sources; }).catch(function (er) { N.toast(fix(er), true); });
