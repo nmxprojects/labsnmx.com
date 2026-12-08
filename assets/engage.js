@@ -110,6 +110,7 @@
   })();
 
   var VID = read('nmx-vid'); if (!VID) { VID = rid(); store('nmx-vid', VID); }
+  var OWNER = read('nmx-owner') === '1' ? '1' : '';                                          // v21: the dashboard was opened in this browser
   var views = Number(read('nmx-views') || 0) + 1; store('nmx-views', String(views));
   var qs = new URLSearchParams(location.search);
   var refHost = ''; try { var rh = doc.referrer ? new URL(doc.referrer).hostname.replace(/^www\./, '') : ''; if (rh && rh !== location.hostname.replace(/^www\./, '')) refHost = rh; } catch (e) {}
@@ -277,7 +278,7 @@
     var body = new URLSearchParams({ action: 'event', t: type, vid: VID, sid: SES.id, path: path.slice(0, 200), title: doc.title.slice(0, 150),
       ref: type === 'pageview' ? refHost : '', us: SES.us || '', um: SES.um || '', uc: SES.uc || '', dev: U.dev, br: U.br, os: U.os, co: COUNTRY,
       lang: navigator.language || '', d: String(detail || '').slice(0, 200), tc: SES.tc || '', td: SES.td || '',
-      sn: SES.sn || '', pl: SES.pl || '', ap: APP || '', ct: SES.ct || '', ut: SES.ut || '', md: hwModel(), ov: hwOs(), sc: SCR });
+      sn: SES.sn || '', pl: SES.pl || '', ap: APP || '', ct: SES.ct || '', ut: SES.ut || '', md: hwModel(), ov: hwOs(), sc: SCR, own: OWNER });
     try { if (navigator.sendBeacon && navigator.sendBeacon(CFG.BACKEND_URL, body)) return; } catch (e) {}
     fetch(CFG.BACKEND_URL, { method: 'POST', body: body, mode: 'no-cors', keepalive: true }).catch(function () {});
   }
@@ -661,7 +662,7 @@
       old_endpoint: oldEndpoint || '', br: U.br, os: U.os, dev: U.dev, co: COUNTRY, tz: TZ, lang: navigator.language || '',
       page: path, ref: FIRST.ref || SES.ref || '', us: FIRST.us || SES.us || '', um: FIRST.um || SES.um || '', uc: FIRST.uc || SES.uc || '',
       vid: VID, email: read('nmx-sub-email') || '', standalone: STANDALONE ? '1' : '', tc: FIRST.tc || SES.tc || '', td: FIRST.td || SES.td || '',
-      sn: SES.sn || '', pl: SES.pl || '', ct: SES.ct || '', ut: SES.ut || '' };
+      sn: SES.sn || '', pl: SES.pl || '', ct: SES.ct || '', ut: SES.ut || '', own: OWNER };
   }
   // Saving can take a few seconds, so it runs in the background with retries.
   // If the reader leaves first, the browser still delivers it (sendBeacon), and the next page view retries anyway.
@@ -692,7 +693,8 @@
         else if (!st || st.endpoint !== sub.endpoint) {
           idFor(sub.endpoint).then(function (id) {
             setPushState({ id: id || (st && st.id) || '', endpoint: sub.endpoint, topics: (st && st.topics) || 'blog,youtube', seen: today(), pending: true, verified: st && st.verified });
-            queueSave(subParams(sub, (st && st.topics) || 'blog,youtube', st && st.endpoint));
+            var q = subParams(sub, (st && st.topics) || 'blog,youtube', st && st.endpoint); q.resync = '1';   // v21: the browser re-sent it; nobody tapped Allow
+            queueSave(q);
           });
         } else if (st.seen !== today()) { st.seen = today(); setPushState(st); post({ action: 'push_seen', id: st.id, endpoint: st.endpoint }).catch(function () {}); }
       } else if (st && st.endpoint && !sub) {
@@ -801,7 +803,7 @@
           var st = pushState() || {};
           st.endpoint = sub.endpoint; st.id = id || st.id || ''; st.topics = topics; st.seen = today(); st.pending = true;
           setPushState(st);
-          queueSave(subParams(sub, topics));
+          var q = subParams(sub, topics); q.asked = '1'; queueSave(q);                        // v21: the reader tapped Allow
           return reg;
         });
       });

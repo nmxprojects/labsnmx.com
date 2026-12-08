@@ -245,7 +245,7 @@
     // Notification subscribers
     // v19: with a period picked, the breakdowns describe the people who subscribed in it (All time: everyone active now).
     var ALLP = F.period === 'all';
-    var P = { active: 0, gained: zero(), lost: zero(), newIn: 0, newActive: 0, prevNew: 0, lostIn: 0, prevLost: 0, br: {}, dev: {}, co: {}, blog: 0, yt: 0, withEmail: 0, installed: 0, ts: {}, scoped: 0 };
+    var P = { active: 0, resyncIn: 0, gained: zero(), lost: zero(), newIn: 0, newActive: 0, prevNew: 0, lostIn: 0, prevLost: 0, br: {}, dev: {}, co: {}, blog: 0, yt: 0, withEmail: 0, installed: 0, ts: {}, scoped: 0 };
     var subs = persons(RAW.push).filter(subOk);                                         // v18: people, not addresses
     subs.forEach(function (r) {
       var st = D(r[2]), sub = r[0] * 1000, upd = r[1] * 1000, inP = sub >= start && sub <= end;
@@ -255,13 +255,15 @@
         D(r[3]).split(',').forEach(function (x) { if (x === 'blog') P.blog++; if (x === 'youtube') P.yt++; });
         if (D(r[10])) P.withEmail++; if (r[11]) P.installed++;
       }
-      if (inP) { P.newIn++; if (st === 'Active') P.newActive++; var g = dk(sub); if (g in P.gained) P.gained[g]++; } else if (sub >= prevStart && sub <= prevEnd) P.prevNew++;
+      var nw = isNew(r);                                                                     // v21
+      if (inP && !nw) P.resyncIn++;
+      else if (inP) { P.newIn++; if (st === 'Active') P.newActive++; var g = dk(sub); if (g in P.gained) P.gained[g]++; } else if (sub >= prevStart && sub <= prevEnd && nw) P.prevNew++;
       if (st !== 'Active' && upd >= start && upd <= end) { P.lostIn++; var l = dk(upd); if (l in P.lost) P.lost[l]++; }
       else if (st !== 'Active' && upd >= prevStart && upd <= prevEnd) P.prevLost++;
     });
     var recent = subs.filter(function (r) { return ALLP || (r[0] * 1000 >= start && r[0] * 1000 <= end); }).slice().sort(function (a, b) { return b[0] - a[0]; }).slice(0, 15).map(function (r) {
       return { at: r[0], status: D(r[2]), topics: D(r[3]), browser: D(r[4]), os: D(r[5]), device: D(r[6]), country: D(r[7]), page: D(r[8]),
-        source: (D(r[14]) ? D(r[14]) + (D(r[15]) ? ' · ' + relabelTraffic(D(r[14]), D(r[15])) : '') : D(r[9])), email: D(r[10]), received: r[12] };
+        source: (D(r[14]) ? D(r[14]) + (D(r[15]) ? ' · ' + relabelTraffic(D(r[14]), D(r[15])) : '') : D(r[9])), email: D(r[10]), received: r[12], how: howOf(r), vid: D(r[16]) };
     });
 
     var camps = RAW.campaigns.filter(function (c) { var ct = Date.parse(c.at); return ct >= start && ct <= end; }), delivered = 0;
@@ -293,7 +295,7 @@
         { metric: 'people', v: uniq, label: 'Visitors', sub: num(Object.keys(V.uniq).filter(function (x) { return V.firstSeen[x] >= start; }).length) + ' new to the site', d: [uniq, Object.keys(V.prevUniq).length] },
         { metric: 'views', v: V.pv, label: 'Page views', sub: num(sesN) + ' visits · ' + (sesN ? (Math.round(V.pv / sesN * 10) / 10) : 0) + ' pages a visit', d: [V.pv, V.prevPv] },
         ALLP ? { metric: 'subs', v: P.active, label: 'Notification subscribers', sub: num(P.newIn) + ' joined, ' + num(P.lostIn) + ' left in the data kept' }
-             : { metric: 'subs', v: P.newIn, label: 'New notification subscribers', sub: '−' + num(P.lostIn) + ' left · ' + num(P.active) + ' active in total', d: [P.newIn, P.prevNew] },
+             : { metric: 'subs', v: P.newIn, label: 'New notification subscribers', sub: '−' + num(P.lostIn) + ' left · ' + num(P.active) + ' active in total' + (P.resyncIn ? ' · ' + num(P.resyncIn) + ' re-sent by a browser, not counted' : ''), d: [P.newIn, P.prevNew] },
         ALLP ? null : { metric: 'subs', v: P.active, label: 'Active subscribers', sub: (P.newIn - P.lostIn >= 0 ? '+' : '−') + num(Math.abs(P.newIn - P.lostIn)) + ' this period (' + num(P.newIn) + ' joined, ' + num(P.lostIn) + ' left)',
           d: [P.active, P.active - (P.newIn - P.lostIn)] },                                                 // v20: everyone subscribed now, minus those who left
         { metric: 'taps', v: taps, label: 'Notification taps', sub: pct(taps, delivered) + ' of ' + num(delivered) + ' delivered', d: [taps, prevTaps] },
@@ -339,7 +341,7 @@
       if (D(r[3]) && !s[3][r[3]]) { s[3][r[3]] = 1; s[0].visits[i]++; }
     });
     persons(RAW.push).filter(subOk).forEach(function (r) {
-      var s = slot(r[0] * 1000); if (s && s[1] > -1) s[0].subs[s[1]]++;
+      var s = isNew(r) && slot(r[0] * 1000); if (s && s[1] > -1) s[0].subs[s[1]]++;     // v21: only people who tapped Allow
       if (D(r[2]) !== 'Active') { var u = slot(r[1] * 1000); if (u && u[1] > -1) u[0].lost[u[1]]++; }
     });
     RAW.email.forEach(function (r) { var s = slot(r[0] * 1000); if (s && s[1] > -1) s[0].email[s[1]]++; });
@@ -349,7 +351,7 @@
       var g2 = granPick(len, GV.gran), B2 = buckets(RG.start, RG.end, g2), up = [], down = [];
       for (var k = 0; k < B2.n; k++) { up.push(0); down.push(0); }
       persons(RAW.push).filter(subOk).forEach(function (r) {
-        var ms = r[0] * 1000; if (ms >= RG.start && ms <= RG.end) { var i = B2.idx(ms); if (i > -1) up[i]++; }
+        var ms = r[0] * 1000; if (isNew(r) && ms >= RG.start && ms <= RG.end) { var i = B2.idx(ms); if (i > -1) up[i]++; }
         var u = r[1] * 1000; if (D(r[2]) !== 'Active' && u >= RG.start && u <= RG.end) { var j = B2.idx(u); if (j > -1) down[j]++; }
       });
       out.g = { gran: g2, labels: B2.labels, m: { subs: up, lost: down } };
@@ -550,8 +552,10 @@
     trafficHead(MODEL); drawChannels(MODEL); drawReaders(MODEL); filterCount();
     $('recentSub').textContent = MODEL.recentSub;
     $('recent').innerHTML = MODEL.recent.length ? MODEL.recent.map(function (r) {
-      return '<tr><td>' + when(r.at) + '</td><td>' + esc(r.status) + '</td><td>' + esc(r.topics) + '</td><td>' + esc(r.browser) + '</td><td>' + esc(r.device) + ' · ' + esc(r.os) + '</td><td>' + esc(r.country) + '</td><td>' + esc(r.page) + '</td><td>' + esc(r.source) + '</td><td>' + esc(r.email) + '</td><td class="n">' + num(r.received) + '</td></tr>';
-    }).join('') : '<tr><td colspan="10" class="ad-empty">' + (F.period === 'all' ? 'No subscribers match this view.' : 'Nobody subscribed ' + esc(MODEL.rangeName || 'in this period') + ' yet.') + '</td></tr>';
+      return '<tr><td>' + when(r.at) + '</td><td>' + esc(r.status) + '</td><td>' + esc(r.topics) + '</td><td>' + esc(r.browser) + '</td><td>' + esc(r.device) + ' · ' + esc(r.os) + '</td><td>' + esc(r.country) + '</td><td>' + esc(r.page) + '</td><td>' + esc(r.source) + '</td><td>' + esc(r.email) + '</td><td class="n">' + num(r.received) + '</td>' +
+        '<td>' + (r.how === 'asked' ? '<span class="ad-pill ok">Tapped Allow</span>' : '<span class="ad-pill warn" title="This browser had allowed notifications before and sent its subscription again on its own. Not counted as new.">Re-sent by browser</span>') + '</td>' +
+        '<td>' + (r.vid ? '<button class="ad-btn ad-me" type="button" data-vid="' + esc(r.vid) + '">This is me</button>' : '') + '</td></tr>';
+    }).join('') : '<tr><td colspan="12" class="ad-empty">' + (F.period === 'all' ? 'No subscribers match this view.' : 'Nobody subscribed ' + esc(MODEL.rangeName || 'in this period') + ' yet.') + '</td></tr>';
     $('askSub').textContent = num(MODEL.asks) + ' questions ' + (MODEL.rangeName || 'in this view') + '; the AI-answered ones are listed here, the rest are in the Visitors tab.';
     try { localStorage.setItem('nmx-dash-period', JSON.stringify({ p: F.period, from: F.from, to: F.to })); } catch (e) {}
   }
@@ -788,7 +792,7 @@
     var wk = whoOf(D(v)), nm = wk && (wk.name || wk.email || wk.phone);
     var h = '<div class="ad-jhead"><span class="ad-avatar" aria-hidden="true">' + esc((nm ? wk.name || wk.email || '?' : shortId(D(v))).slice(0, 2).toUpperCase()) + '</span><div><h2 id="drH">' + (nm ? esc(nm) : 'Reader ' + esc(shortId(D(v)))) + '</h2>' +
       '<p>' + esc([D(who[9]), cleanMd(D(who[16])), D(who[10]), D(who[11]) + (cleanOv(D(who[17])) ? ' ' + cleanOv(D(who[17])) : ''), D(who[12]), cleanSc(D(who[18])) ? 'screen ' + cleanSc(D(who[18])) : ''].filter(Boolean).join(' · ')) + '</p></div></div>' +
-      '<form class="ad-nameit" data-vid="' + esc(D(v)) + '" style="display:flex;gap:8px;margin:10px 0"><input name="n" maxlength="60" placeholder="Name this reader (only you see it)" value="' + esc(wk && wk.name || '') + '" style="flex:1;min-width:0"><button class="ad-btn" type="submit">Save name</button></form>' +
+      '<form class="ad-nameit" data-vid="' + esc(D(v)) + '" style="display:flex;gap:8px;margin:10px 0"><input name="n" maxlength="60" placeholder="Name this reader (only you see it)" value="' + esc(wk && wk.name || '') + '" style="flex:1;min-width:0"><button class="ad-btn" type="submit">Save name</button><button class="ad-btn ad-me" type="button" data-vid="' + esc(D(v)) + '">This is me</button></form>' +
       (wk ? '<div>' + [wk.email ? '<a class="ad-whochip" href="mailto:' + esc(wk.email) + '">' + esc(wk.email) + '</a>' : '', wk.phone ? '<a class="ad-whochip" href="https://wa.me/' + esc(wk.phone.replace(/\D/g, '')) + '" target="_blank" rel="noopener">' + esc(wk.phone) + '</a>' : '',
         wk.from ? '<span class="ad-whochip">From: ' + esc(wk.from) + '</span>' : ''].join('') + '</div>' : '');
     h += '<div class="ad-chips">' + [[num(visits.length), visits.length === 1 ? 'visit' : 'visits'], [num(span), span === 1 ? 'day' : 'days, first to last'], [dur(secs), 'on the site'],
@@ -1026,7 +1030,7 @@
     if (!quiet) { $('updated').textContent = 'Loading…'; $('dash').classList.add('ad-loading'); }
     return api({ op: 'raw', days: '120' }).then(function (d) {
       if (d && d.ok) {
-        var y = window.scrollY; RAW = d; RAW._full = Date.now(); STATS = null; dropOwner(); markMine(); insightsOnce(); renderStatic(d); QUIET = !!quiet; try { render(); } finally { QUIET = false; }
+        var y = window.scrollY; RAW = d; RAW._full = Date.now(); STATS = null; dropOwner(); tapSet(); markMine(); insightsOnce(); renderStatic(d); QUIET = !!quiet; try { render(); } finally { QUIET = false; }
         if (quiet) { window.scrollTo(0, y); return; }
         pollDelta(); loadMail(); loadPost(); loadUp(); loadProposals(true); return;
       }
@@ -1835,10 +1839,26 @@
       if (live.length) { m = live[live.length - 1].slice(); m[0] = g[0][0]; }
       else { m = g[g.length - 1].slice(); m[0] = g[0][0]; m[1] = Math.max.apply(null, g.map(function (r) { return r[1]; })); }
       m[12] = g.reduce(function (t, r) { return t + (Number(r[12]) || 0); }, 0);
+      if (g.some(function (r) { return RAW.dict[r[18]] === 'Asked'; })) m[18] = RAW.dict.indexOf('Asked');   // v21
+      if (g.some(function (r) { return TAPPED[r[16]]; })) m._tap = 1;
       out.push(m);
     });
     return out;
   }
+  /* v21: a new subscriber is someone who tapped Allow. A browser that allowed notifications earlier (months ago, while
+     testing, say) sends its subscription again on its own when its storage was reset; that is not a new subscriber. */
+  var TAPPED = {};
+  function tapSet() {
+    TAPPED = {}; var t = RAW.dict.indexOf('push_subscribe'); if (t < 0) return;
+    RAW.visits.forEach(function (r) { if (r[1] === t && r[2]) TAPPED[r[2]] = 1; });
+  }
+  function howOf(r) {
+    var h = RAW.dict[r[18]] || '';
+    if (h === 'Asked' || TAPPED[r[16]] || r._tap) return 'asked';
+    if (h === 'Re-synced') return 'resync';
+    return r[0] * 1000 < Date.now() - (RAW.days || 120) * DAY ? 'asked' : 'resync';     // older than the visit log: can't check, count it
+  }
+  function isNew(r) { return howOf(r) === 'asked'; }
   var OWN = {};
   function ownerSet() { OWN = {}; (RAW.owners || []).forEach(function (v) { var i = RAW.dict.indexOf(v); if (i > -1) OWN[i] = 1; }); }
   var SHOW_MINE = false; try { SHOW_MINE = localStorage.getItem('nmx-show-mine') === '1'; } catch (e) {}
@@ -1848,11 +1868,29 @@
     RAW.push = RAW.push.filter(function (r) { return !OWN[r[16]]; });
     RAW.email = RAW.email.filter(function (r) { return !r[5]; });
   }
+  // v21: "This is me": hide a device everywhere (asks once more first, then reloads the numbers).
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.ad-me'); if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    if (!b.classList.contains('is-sure')) { b.classList.add('is-sure'); b.textContent = 'Hide this device from all numbers?'; setTimeout(function () { if (b.isConnected && b.classList.contains('is-sure')) { b.classList.remove('is-sure'); b.textContent = 'This is me'; } }, 6000); return; }
+    b.disabled = true; b.textContent = 'Hiding…';
+    api({ op: 'owner_device', vid: b.getAttribute('data-vid'), what: 'marked “This is me” in the dashboard' }).then(function (r) {
+      if (!r || !r.ok) { b.disabled = false; b.textContent = (r && r.error) || 'Try again'; return; }
+      b.textContent = 'Hidden. Updating…'; load(false, true);
+    }).catch(function () { b.disabled = false; b.textContent = 'Try again'; });
+  });
   // The device you open the dashboard on is yours: remember it so its visits and subscriptions are left out everywhere.
   function markMine() {
-    var v = null; try { v = localStorage.getItem('nmx-vid'); if (sessionStorage.getItem('nmx-mine') === v) return; } catch (e) { return; }
-    if (!v) return;
-    api({ op: 'owner_device', vid: v, what: (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '' }).then(function (r) {
+    var v = null;
+    try {
+      localStorage.setItem('nmx-owner', '1');                                                // v21: pages opened in this browser say they're yours
+      v = localStorage.getItem('nmx-vid');
+      if (!v) { var a = new Uint8Array(8); crypto.getRandomValues(a); v = Array.prototype.map.call(a, function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); localStorage.setItem('nmx-vid', v); }
+      if (sessionStorage.getItem('nmx-mine') === v) return;
+    } catch (e) { return; }
+    var ep = navigator.serviceWorker && navigator.serviceWorker.getRegistration ? navigator.serviceWorker.getRegistration('/').then(function (reg) {
+      return reg && reg.pushManager ? reg.pushManager.getSubscription() : null; }).then(function (s) { return s ? s.endpoint : ''; }).catch(function () { return ''; }) : Promise.resolve('');
+    ep.then(function (endpoint) { return api({ op: 'owner_device', vid: v, endpoint: endpoint, what: (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '' }); }).then(function (r) {
       if (!r || !r.ok) return;
       try { sessionStorage.setItem('nmx-mine', v); } catch (e) {}
       if (RAW && (RAW.owners || []).indexOf(v) < 0) load(false, true);                // take this device's past visits out now
@@ -1876,7 +1914,7 @@
   function mergeDelta(x) {
     var ix = dictIndex(), map = x.dict.map(function (v) { var i = ix[v]; if (i === undefined) { i = RAW.dict.length; RAW.dict.push(v); ix[v] = i; } return i; });
     var mapRow = function (r, cols) { return r.map(function (v, j) { return cols.indexOf(j) > -1 ? map[v] : v; }); };
-    var VC = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18], PCx = [2, 3, 4, 5, 6, 7, 8, 9, 10, 14, 15, 16, 17], EC = [3, 4];
+    var VC = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18], PCx = [2, 3, 4, 5, 6, 7, 8, 9, 10, 14, 15, 16, 17, 18], EC = [3, 4];
     var lt = RAW._lt || lastT(), added = 0;
     if (x.owners) RAW.owners = x.owners; ownerSet(); if (SHOW_MINE) OWN = {};              // v18; v19: unless you asked to see them
     (x.visits || []).forEach(function (r) { if (r[0] > lt) { var m = mapRow(r, VC); if (OWN[m[2]]) { lt = Math.max(lt, r[0]); return; } RAW.visits.push(m); added++; } });
@@ -1885,6 +1923,7 @@
     var changed = added || pushSig !== RAW._ps || emailSig !== RAW._es || campSig !== RAW._cs || leadSig !== RAW._ls;
     RAW._ps = pushSig; RAW._es = emailSig; RAW._cs = campSig; RAW._ls = leadSig;
     RAW.push = (x.push || []).map(function (r) { return mapRow(r, PCx); }).filter(function (r) { return !OWN[r[16]]; });
+    tapSet();                                                                                // v21
     RAW.email = (x.email || []).map(function (r) { return mapRow(r, EC); }).filter(function (r) { return !r[5]; });
     if (x.campaigns) RAW.campaigns = x.campaigns; if (x.leads) RAW.leads = x.leads; if (x.asks) RAW.asks = x.asks;
     return { changed: changed, added: added };

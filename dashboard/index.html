@@ -146,6 +146,7 @@
   .ad-scroll{overflow-x:auto}
   .ad-pill{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:600;background:var(--cream);white-space:nowrap}
   .ad-pill.ok{background:#e3eedb;color:#2f5a1e}.ad-pill.bad{background:#ffe0d6;color:#9c2b0a}
+  .ad-me{padding:6px 10px;font-size:12px;white-space:nowrap}.ad-me.is-sure{background:var(--ink);color:var(--bg)}
   .ad-pill.warn{background:#fff1cc;color:#7a5a00}:root[data-theme="dark"] .ad-pill.warn{background:#3a3015;color:#f0cd6e}
   .ad-list{margin:6px 0 0;padding-left:18px;display:grid;gap:8px;line-height:1.45}.ad-list small{display:block;color:var(--muted)}
   #aiCard h3,#postGroups h3{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:0 0 6px}
@@ -928,7 +929,7 @@
     <div class="ad-card c-6"><h2>How notification followers found you</h2><p class="ad-sub">The source of the visit when they first came to the site.</p><ul class="ad-bars" id="tsSubs"></ul></div>
     <div class="ad-card c-6"><h2>How email subscribers found you</h2><p class="ad-sub">People who signed up before this update show as Unknown.</p><ul class="ad-bars" id="tsEmail"></ul></div>
     <div class="ad-card c-12"><h2>Newest subscribers</h2><p class="ad-sub" id="recentSub"></p>
-      <div class="ad-scroll"><table class="ad-table"><thead><tr><th>When</th><th>Status</th><th>Topics</th><th>Browser</th><th>Device</th><th>Country</th><th>Signed up on</th><th>Came from</th><th>Email</th><th class="n">Received</th></tr></thead><tbody id="recent"></tbody></table></div>
+      <div class="ad-scroll"><table class="ad-table"><thead><tr><th>When</th><th>Status</th><th>Topics</th><th>Browser</th><th>Device</th><th>Country</th><th>Signed up on</th><th>Came from</th><th>Email</th><th class="n">Received</th><th>How</th><th></th></tr></thead><tbody id="recent"></tbody></table></div>
     </div>
   </div>
   </section>
@@ -1095,6 +1096,6 @@ m.addEventListener('click',function(e){if(e.target.closest('a'))set(false);});
 document.addEventListener('keydown',function(e){if(e.key==='Escape')set(false);});})();
 </script>
 <script src="/dashboard/gate.js?v=1" defer></script>
-<script src="/dashboard/dashboard.js?v=23" defer></script>
+<script src="/dashboard/dashboard.js?v=24" defer></script>
 </body>
 </html>
