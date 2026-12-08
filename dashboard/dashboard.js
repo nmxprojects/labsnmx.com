@@ -910,7 +910,7 @@
     return api({ op: 'upcoming' }).then(function (r) {
       if (!r || !r.ok) {
         UP = null; $('upList').innerHTML = '';
-        $('upSub').textContent = r && /Unknown request/.test(r.error || '') ? 'Paste Code-Blog.gs v13 into Apps Script and deploy a new version to see what’s coming up.' : (r && r.error) || 'The backend didn’t answer.';
+        $('upSub').textContent = r && /Unknown request/.test(r.error || '') ? 'Paste Code-Blog.gs v17 into Apps Script and deploy a new version to see what’s coming up.' : (r && r.error) || 'The backend didn’t answer.';
         return;
       }
       UP = r; drawUp();
@@ -918,13 +918,19 @@
     }).catch(function () { $('upSub').textContent = 'The backend didn’t answer. Tap Refresh to try again.'; });
   }
   function drawUp() {
-    var all = UP.items.concat(UP.sends.map(function (j) { var p = istParts(j.at); j.date = p.d; j.time = p.t; return j; }));
+    var lost = UP.items.filter(function (x) { return x.kind === 'orphan'; });                       // v17: waiting but not scheduled
+    var all = UP.items.filter(function (x) { return x.kind !== 'orphan'; }).concat(UP.sends.map(function (j) { var p = istParts(j.at); j.date = p.d; j.time = p.t; return j; }));
     all.sort(function (a, b) { return (a.at || 0) - (b.at || 0); });
-    var posts = UP.items.filter(function (x) { return x.kind === 'post'; }).length, news = UP.items.length - posts;
+    var posts = UP.items.filter(function (x) { return x.kind === 'post'; }).length, news = UP.items.filter(function (x) { return x.kind === 'news'; }).length;
     $('upSub').textContent = all.length ? [posts ? posts + ' blog ' + (posts === 1 ? 'post' : 'posts') : '', news ? news + ' news ' + (news === 1 ? 'story' : 'stories') : '',
       UP.sends.length ? UP.sends.length + ' timed ' + (UP.sends.length === 1 ? 'send' : 'sends') : ''].filter(Boolean).join(', ') + ' waiting. Times are India time.'
       : 'Nothing is scheduled. Posts and stories you schedule in Content Blog Creator show up here.';
-    var html = '', day = '';
+    var html = lost.length ? '<p class="ad-upday" style="color:#b42318">Waiting, but not in the schedule</p><ul class="ad-uplist">' + lost.map(function (x) {
+      var key = 'orphan:' + x.id;
+      return '<li class="ad-up" data-up="' + esc(key) + '"><span class="ad-up-pic">' + IC_SEND + '</span><div class="ad-up-t"><span class="ad-kind ad-kind--due">Not scheduled</span><b>' + esc(x.title) + '</b>' +
+        '<small>Its page is on the site but it is missing from the schedule, so it won’t go live. Put it back with a time, or remove it.</small></div>' +
+        '<div class="ad-up-acts"><button class="ad-btn ad-btn--go" type="button" data-up-edit="' + esc(key) + '">Put back</button><button class="ad-btn" type="button" data-up-remove="' + esc(key) + '">Remove</button></div></li>';
+    }).join('') + '</ul>' : '', day = '';
     all.forEach(function (x) {
       if (x.date !== day) { if (day) html += '</ul>'; day = x.date; html += '<p class="ad-upday">' + esc(dayHead(day)) + '</p><ul class="ad-uplist">'; }
       var kind = x.kind === 'post' ? 'Blog post' : x.kind === 'news' ? 'News' : [x.mail ? 'Email' : '', x.push ? 'Notification' : ''].filter(Boolean).join(' + ') || 'Send';
@@ -938,7 +944,8 @@
       html += '<li class="ad-up" data-up="' + esc(key) + '">' + (x.url && x.kind !== 'send' ? '<a href="' + esc(x.url) + '" target="_blank" rel="noopener" tabindex="-1">' + pic + '</a>' : pic) +
         '<div class="ad-up-t"><span class="ad-kind ad-kind--' + x.kind + '">' + esc(kind) + '</span>' + state + '<b>' + esc(title) + '</b><small>' + meta + '</small></div>' +
         '<div class="ad-up-acts"><button class="ad-btn" type="button" data-up-edit="' + esc(key) + '">Change time</button>' +
-        (x.kind === 'send' ? '<button class="ad-btn" type="button" data-up-cancel="' + esc(x.id) + '">Cancel</button>' : '') + '</div></li>';
+        (x.kind === 'post' ? '<a class="ad-btn" href="/dashboard/creator/#edit=' + encodeURIComponent(x.id) + '">Edit</a>' : '') +                    // v17
+        (x.kind === 'send' ? '<button class="ad-btn" type="button" data-up-cancel="' + esc(x.id) + '">Cancel</button>' : '<button class="ad-btn" type="button" data-up-remove="' + esc(key) + '">Remove</button>') + '</div></li>';
     });
     if (day) html += '</ul>';
     $('upList').innerHTML = html;
@@ -958,10 +965,10 @@
     if (b.hasAttribute('data-up-edit')) {
       var open = li.querySelector('.ad-up-edit'); if (open) { open.remove(); return; }
       var x = upItem(b.getAttribute('data-up-edit')); if (!x) return;
-      var p = x.at ? istParts(Math.max(x.at, Date.now() + 10 * 60000)) : { d: dk(Date.now()), t: '09:00' };
+      var p = istParts(x.at ? Math.max(x.at, Date.now() + 10 * 60000) : Math.ceil((Date.now() + 30 * 60000) / 300000) * 300000);   // v17: never a time that has already passed
       var f = document.createElement('form'); f.className = 'ad-up-edit'; f.noValidate = true;
       f.innerHTML = '<input type="date" name="d" aria-label="Date" min="' + dk(Date.now()) + '" value="' + p.d + '"><input type="time" name="t" step="300" aria-label="Time, India" value="' + p.t + '">' +
-        '<button class="ad-btn ad-btn--go" type="submit">Save</button>' + (x.kind !== 'send' ? '<button class="ad-btn" type="button" data-up-now>Publish now</button>' : '') +
+        '<button class="ad-btn ad-btn--go" type="submit">' + (x.kind === 'orphan' ? 'Put back for this time' : 'Save') + '</button>' + (x.kind !== 'send' ? '<button class="ad-btn" type="button" data-up-now>Publish now</button>' : '') +
         '<button class="ad-btn" type="button" data-up-close>Close</button><small></small>';
       li.appendChild(f);
       var note = f.querySelector('small');
@@ -972,6 +979,16 @@
         if (ev.target.hasAttribute('data-up-close')) f.remove();
         if (ev.target.hasAttribute('data-up-now')) { var n = istParts(Date.now() + 60000); if (confirm('Put “' + x.title + '” live now?')) saveUp(x, n.d, n.t, f); }
       });
+      return;
+    }
+    if (b.hasAttribute('data-up-remove')) {                                                        // v17
+      var y = upItem(b.getAttribute('data-up-remove')); if (!y) return;
+      if (!confirm('Remove “' + y.title + '”?\n\n' + (y.kind === 'news' ? 'The story is taken out of the schedule and won’t go live.' : 'Its page and pictures are deleted from the site, so it won’t go live. This can’t be undone from the dashboard.'))) return;
+      b.disabled = true; st.textContent = 'Removing…';
+      api({ op: 'post_remove', kind: y.kind === 'news' ? 'news' : 'post', id: y.id }).then(function (r) {
+        st.textContent = r && r.ok ? r.label || 'Removed.' : r && /Unknown request/.test(r.error || '') ? 'Paste Code-Blog.gs v17 into Apps Script first.' : (r && r.error) || 'That didn’t work.';
+        b.disabled = false; loadUp();
+      }).catch(function () { b.disabled = false; st.textContent = 'The backend didn’t answer. Check the list before trying again.'; });
       return;
     }
     if (b.hasAttribute('data-up-cancel')) {
@@ -986,9 +1003,9 @@
     if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || !/^\d{2}:\d{2}$/.test(t)) { st.textContent = 'Pick a date and a time.'; return; }
     var w = perDayNote(x, d); if (/already/.test(w)) { st.textContent = w; return; }
     lock(true); st.textContent = 'Saving…';
-    var req = x.kind === 'send' ? api({ op: 'send_move', id: x.id, at: d + 'T' + t }) : api({ op: 'schedule_set', kind: x.kind, id: x.id, date: d, time: t });
+    var req = x.kind === 'send' ? api({ op: 'send_move', id: x.id, at: d + 'T' + t }) : x.kind === 'orphan' ? api({ op: 'orphan_restore', id: x.id, date: d, time: t }) : api({ op: 'schedule_set', kind: x.kind, id: x.id, date: d, time: t });
     req.then(function (r) {
-      if (!r || !r.ok) { st.textContent = (r && r.error) || 'That didn’t work.'; lock(false); return; }
+      if (!r || !r.ok) { st.textContent = r && /Unknown request/.test(r.error || '') ? 'Paste Code-Blog.gs v17 into Apps Script first.' : (r && r.error) || 'That didn’t work.'; lock(false); return; }
       st.textContent = x.kind === 'send' ? 'Moved to ' + r.label + ' India time.' : r.due ? 'Saved. GitHub is putting it live now (about 2 minutes).' : 'Saved for ' + r.label + ' India time. GitHub updates your site within a minute.';
       loadUp(); if (x.kind === 'send') loadPost();
     }).catch(function () { st.textContent = 'The backend didn’t answer. Check the list before trying again.'; lock(false); });
