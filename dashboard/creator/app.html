@@ -1,6 +1,15 @@
 <!--
   NMX Labs - Content Creator v31 (3 December 2026)
 
+  What changed in v52 (8 December 2026)
+  - Flywheel (first in the menu): the morning research desk. The backend (Code-Blog.gs v23) reads official newsrooms,
+    platform and AI-company announcements, the people who run them, Indian and global trade press, upcoming launches and
+    communities at about 7:45 am, groups and scores the stories, and emails the short list at 8. Here: the journey from
+    Gathered to Published, Act today / Coming up / Watch, Pick with AI, your own search, paste a link, and the watch list.
+  - No more style warnings: "Sounds like AI" and the social-pack style notes are gone from the checks and Social posts.
+    The AI still gets them quietly when you press Fix or tick "Sound human". Only real limits are shown.
+  - The copied-wording note now quotes the words it found and the post they come from.
+
   What changed in v51 (8 December 2026)
   - Writes like a person: every prompt (blog, news, Web Stories, social) now carries WRITE LIKE A PERSON: one reader and one
     feeling, a clear side, the week and the place it lands in, honest emotion (never invented), specifics, the rhythm of
@@ -2779,14 +2788,12 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
     if (Object.keys(il).length < 3) warns.push('Only ' + Object.keys(il).length + ' link' + (Object.keys(il).length === 1 ? '' : 's') + ' to other NMX posts in the body. Weave in at least 3, with anchor text that says what the reader gets.');
     if (!P.blocks.some(function (b) { return b.t === 'quote' && String(b.cite || '').trim(); })) warns.push('No quoted source yet. Quote the exact words where they matter (a promise, a limit, a price), with the publisher, linked title and date, then explain it in the next paragraph.');
     if (!P.sources.length) warns.push('No sources yet. Posts with named sources earn more trust (and AI citations).');
-    if (window.NMX_CHECK) {                                                                    // v51: does it read like a person wrote it?
-      var hr = NMX_CHECK(P.blocks.filter(function (b) { return /^(p|h2|h3|ul|ol|quote)$/.test(b.t); }).map(function (b) { return b.t === 'ul' || b.t === 'ol' ? (b.items || []).map(N.text).join('\n') : N.text(b.html || ''); }).join('\n\n'), { kind: 'long' });
-      if (hr.tells.length) warns.push('Sounds like AI in places: ' + hr.tells.join('; ') + '. Tick “Sound human” in the AI desk to rewrite those lines, or edit them by hand.');
+    if (window.NMX_CHECK) {                                                                    // v52: only real limits here (no style warnings)
       var so = P.social;
       if (so) [['instagram_caption', 'Instagram caption', 'instagram'], ['linkedin', 'LinkedIn post', 'linkedin'], ['facebook', 'Facebook post', 'facebook'], ['x_post', 'X post', 'x'], ['threads', 'Threads post', 'threads'], ['whatsapp', 'WhatsApp update', 'whatsapp']].forEach(function (f) {
         var T = (window.NMX_TARGET || {})[f[2]], v = String(so[f[0]] || '').split('{link}').join('https://labsnmx.com/blog/' + (P.slug || 'x') + '/'); if (!v.trim()) return;
-        var r2 = NMX_CHECK(v, { kind: 'social', words: T && T.carousel, chars: T && T.chars, fold: T && T.fold, label: f[1] });
-        if (r2.limits.length || r2.tells.length) warns.push('Social pack, ' + f[1] + ': ' + r2.limits.concat(r2.tells).join('; ') + '.');
+        var r2 = NMX_CHECK(v, { kind: 'social', chars: T && T.chars, label: f[1] });
+        if (r2.limits.length) warns.push('The ' + f[1] + ' in step 5 is too long: ' + r2.limits.map(function (x) { return x.replace(f[1] + ': ', ''); }).join('; ') + '. Shorten it there.');
       });
     }
     if (P.blocks.filter(function (b) { return b.t === 'h2'; }).length < 2) warns.push('Use at least two section headings so readers (and Google) can scan the post.');
@@ -3855,14 +3862,14 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
     var top = rows[0];
     if (top && top.s >= 0.6) out.push('Same topic as our ' + top.k + ' “' + top.t + '”. Don’t publish this as it stands: open that piece, then write only what it doesn’t say. ' + OG_LENSES);
     else if (top && top.s >= 0.45) out.push('Close to our ' + top.k + ' “' + top.t + '”. Make sure this adds a clearly different angle, and link that piece. ' + OG_LENSES);
-    var body = ogToks((P.blocks || []).map(function (b) { return b.html || (b.items || []).join(' '); }).join(' ')), sh = {}, i, hit = '';
+    var body = ogToks((P.blocks || []).map(function (b) { return b.html || (b.items || []).join(' '); }).join(' ')), sh = {}, i, hit = '', said = '';
     for (i = 0; i + 6 <= body.length; i++) sh[body.slice(i, i + 6).join(' ')] = 1;
     posts.forEach(function (p) {
       if (hit || p.slug === mine) return;
       var t = ogToks([p.title, p.dek, (p.takeaways || []).join(' '), p.hook || ''].join(' '));
-      for (var j = 0; j + 6 <= t.length; j++) if (sh[t.slice(j, j + 6).join(' ')]) { hit = p.title; return; }
+      for (var j = 0; j + 6 <= t.length; j++) if (sh[t.slice(j, j + 6).join(' ')]) { hit = p.title; said = t.slice(j, j + 6).join(' '); return; }
     });
-    if (hit) out.push('Some wording repeats our earlier post “' + hit + '”. Say it differently, or link to it instead of repeating it.');
+    if (hit) out.push('Copied wording: “' + said + '…” also appears in our post “' + hit + '”. Reword that line, or link to that post instead.');   // v52: plainer
     return out;
   }
 
@@ -8826,7 +8833,7 @@ window.Mp4Muxer = Mp4Muxer;
     if (mk && window.NMX_CHECK) {
       var r = NMX_CHECK(String(st[mk] || ''), { kind: 'social', words: T ? T[st.fmt] : null, label: FIELDS[p].filter(function (f) { return f.k === mk; })[0].label.replace(/ \(.*$/, '') });
       r.limits.filter(function (x) { return /words/.test(x); }).forEach(function (x) { out.push({ lvl: 'warn', k: mk, msg: x + '.' }); });
-      r.tells.forEach(function (x) { out.push({ lvl: 'warn', k: mk, tell: true, msg: 'Sounds like AI: ' + x + '.' }); });
+
     }
     var nt = (st.tags || []).length, P = PLAT[p];
     if (nt > P.tags) out.push({ lvl: 'err', k: 'tags', msg: nt + ' hashtags: ' + P.name + ' takes ' + P.tags + (p === 'youtube' ? ' (over 15, it ignores them all)' : '') + '.' });
@@ -9090,7 +9097,7 @@ window.Mp4Muxer = Mp4Muxer;
       h += '<div class="f" style="margin:0"><span>Hashtags <em class="ss-cnt" data-cnt="tags"></em></span><div class="ss-tags" data-tags>' + tagsHTML(p) + '<input type="text" class="in" data-tagin placeholder="Add a hashtag and press Enter"></div></div>';
       if ((st.keywords || []).length || st.note) h += '<p class="ss-what" style="margin:0">' + ((st.keywords || []).length ? '<b>Search keywords in this post:</b> ' + esc(st.keywords.join(' · ')) : '') + (st.note ? ((st.keywords || []).length ? '<br>' : '') + '<b>Before you post:</b> ' + esc(st.note) : '') + '</p>';   // v35
       h += '<ul class="ss-probs" data-probs></ul>';
-      h += '<div class="ss-row"><button class="btn btn--sm" type="button" data-ssa="ai">Write with AI</button><button class="btn btn--sm" type="button" data-ssa="fix" title="Asks the AI to rewrite only what is flagged above: words over or under the range, the fold, and lines that sound like AI">Fix what’s flagged</button><button class="btn btn--sm" type="button" data-ssa="fit">Fit to limits</button><button class="btn btn--sm" type="button" data-ssa="copy">Copy caption</button>' +
+      h += '<div class="ss-row"><button class="btn btn--sm" type="button" data-ssa="ai">Write with AI</button><button class="btn btn--sm" type="button" data-ssa="fix" title="Asks the AI to bring this post inside its limits and tidy the wording">Fix</button><button class="btn btn--sm" type="button" data-ssa="fit">Fit to limits</button><button class="btn btn--sm" type="button" data-ssa="copy">Copy caption</button>' +
         (p === 'pinterest' ? '<button class="btn btn--sm" type="button" data-ssa="copytitle">Copy title</button>' : '') +
         (p === 'instagram' || st.fmt === 'story' && p !== 'youtube' ? '<button class="btn btn--sm" type="button" data-ssa="copylink">Copy link</button>' : '') + '</div>';
       h += '<div class="ss-row"><button class="btn btn--go" type="button" data-ssa="post">Post to ' + P.name + '</button><button class="btn" type="button" data-ssa="files">' + (F.out === 'video' ? 'Make the video' : F.out === 'pdf' ? 'Download the PDF' : 'Download the slides') + '</button>' +
@@ -9217,12 +9224,18 @@ window.Mp4Muxer = Mp4Muxer;
       }).then(function () {
         var cut = []; which.forEach(function (p) { var c = enforce(p, ST[p]); if (c.length) cut.push(PLAT[p].name + ' (' + c.join(', ') + ')'); });
         FILES = {}; ST._slides = SRC.slides.map(function (s) { return { heading: s.heading, body: s.body }; }); persist(); draw();
-        var fl = fixList(which).length;                                                            // v51
-        toast((cut.length ? 'Written. Shortened to fit: ' + cut.join('; ') + '. Read those before posting.' : 'Written, and within every limit.') + (fl ? ' ' + fl + ' line' + (fl === 1 ? '' : 's') + ' flagged under the platforms: press “Fix what’s flagged”.' : ''), 7000);
+        var fl = fixList(which, false).length;                                                     // v52: limits only
+        toast((cut.length ? 'Written. Shortened to fit: ' + cut.join('; ') + '. Read those before posting.' : 'Written, and within every limit.') + (fl ? ' ' + fl + ' post' + (fl === 1 ? ' is' : 's are') + ' outside the word range: press “Fix” under it.' : ''), 7000);
       }).catch(function (e) { if (btn) { btn.disabled = false; btn.textContent = btn.getAttribute('data-ssa') ? 'Write with AI' : 'Write all captions with AI'; } if (!e.stopped) toast(e.message || 'The AI didn’t answer.'); });
     }
     // v51: what is flagged, as a list the AI can act on.
-    function fixList(which) { var bad = []; which.forEach(function (p) { problems(p, ST[p]).filter(function (x) { return x.lvl === 'err' || x.tell || /words/.test(x.msg) || /fold/.test(x.msg); }).forEach(function (x) { bad.push(PLAT[p].name + ' ' + x.k + ': ' + x.msg); }); }); return bad; }
+    function fixList(which, quiet) {
+      var bad = []; which.forEach(function (p) {
+        problems(p, ST[p]).filter(function (x) { return x.lvl === 'err' || /words/.test(x.msg) || /fold/.test(x.msg); }).forEach(function (x) { bad.push(PLAT[p].name + ' ' + x.k + ': ' + x.msg); });
+        if (quiet === false || !window.NMX_CHECK) return;                                          // v52: style fixes go to the AI, never on screen
+        var mk = MAINK[p] && MAINK[p](ST[p]); if (mk) NMX_CHECK(String(ST[p][mk] || ''), { kind: 'social' }).tells.forEach(function (t) { bad.push(PLAT[p].name + ' ' + mk + ' (style): ' + t); });
+      }); return bad;
+    }
     function stateJSON(which) {
       var o = {}; which.forEach(function (p) {
         var st = ST[p], t = { hashtags: st.tags || [] };
@@ -9238,13 +9251,13 @@ window.Mp4Muxer = Mp4Muxer;
         'Return the same JSON shape (with "check"):', '```json', JSON.stringify(stateJSON(which), null, 1), '```'].join('\n');
     }
     function fixAI(which, btn) {
-      var bad = fixList(which); if (!bad.length) return toast('Nothing flagged here: it fits every range and reads clean.');
+      var bad = fixList(which); if (!bad.length) return toast('Nothing to fix here: it fits every limit.');
       if (btn) { btn.disabled = true; btn.textContent = 'Fixing…'; }
       return askAI(SYSTEM(C), fixPrompt(bad, which), 'Fix the flagged lines with any AI').then(function (t) {
         applyAI(parseJSON(t), which, ST); which.forEach(function (p) { enforce(p, ST[p]); });
         FILES = {}; persist(); draw();
-        var left = fixList(which); toast(left.length ? 'Rewritten. ' + left.length + ' thing' + (left.length === 1 ? '' : 's') + ' still flagged: read them and edit by hand, or press Fix again.' : 'Fixed: within every range and nothing sounds like AI.', 7000);
-      }).catch(function (e) { if (btn) { btn.disabled = false; btn.textContent = 'Fix what’s flagged'; } if (!e.stopped) toast(e.message || 'The AI didn’t answer.'); });
+        var left = fixList(which, false); toast(left.length ? 'Rewritten. ' + left.length + ' thing' + (left.length === 1 ? '' : 's') + ' still outside the limits (shown under the platform).' : 'Rewritten, and within every limit.', 7000);
+      }).catch(function (e) { if (btn) { btn.disabled = false; btn.textContent = 'Fix'; } if (!e.stopped) toast(e.message || 'The AI didn’t answer.'); });
     }
     // Swaps the piece's address in every caption for the one with (or without) tracking, after the UTM setting changes.
     function relink(q) {
@@ -12544,7 +12557,8 @@ window.Mp4Muxer = Mp4Muxer;
     setTimeout(function () { if (window.NMX_EDIT_NEWS) window.NMX_EDIT_NEWS(); }, 80);
   });
   nav.appendChild(en);
-  var GROUPS = [['News', ['newsresearch', 'news', 'editnews']], ['Blog', ['blogresearch', 'new', 'edit']],
+  // v52: the research desk comes first
+  var GROUPS = [['Research desk', ['flywheel', 'trends']], ['News', ['newsresearch', 'news', 'editnews']], ['Blog', ['blogresearch', 'new', 'edit']],
     ['Web Stories', ['sx:stories', 'social']], ['Site', ['videos', 'home', 'files']]];
   function find(k) {
     var kids = nav.children;
@@ -12771,6 +12785,192 @@ window.Mp4Muxer = Mp4Muxer;
     });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(mount, 400); }); else setTimeout(mount, 400);
+})();
+</script>
+<script>/* v52: Flywheel, the morning research desk. Gathered at about 7:45 am by the backend (and on "Gather now"), sorted by
+   score into Act today / Coming up / Watch, picked by you (with the AI prompt if you like), sent to Blog Research, and
+   followed through Shortlisted > Researching > Written > Published. What works on the site feeds tomorrow's scores. */
+(function () {
+  var N = window.NMX; if (!N) return;
+  var $ = N.$, $$ = N.$$, esc = N.esc, escT = N.escT, sec = null, btn = null, D = null, TAB = 'today', SR = null, BUSY = '', OPEN = {};
+  var STAGES = [['gathered', 'Gathered', 'Every source read this morning'], ['today', 'Sorted', 'Scored into act today, coming up and watch'], ['short', 'Shortlisted', 'You or the AI picked it'],
+    ['research', 'Researching', 'Sent to Blog Research'], ['written', 'Written', 'Draft done'], ['published', 'Published', 'Live on the site'], ['measured', 'Measured', 'The dashboard shows what worked; that lifts tomorrow’s scores']];
+  var TYPES = { official: 'Official', leader: 'Leader', trade: 'Trade press', upcoming: 'Coming up', news: 'News', community: 'People talking', manual: 'Added by you' };
+  function call(op, p) {
+    if (window.NMX_DASH && window.NMX_DASH.call) return window.NMX_DASH.call(op, p).then(function (j) { if (!j || !j.ok) throw new Error((j && j.error) || 'The backend didn’t answer.'); return j; });
+    return N.admin(op, p).then(function (j) { if (!j || !j.ok) throw new Error((j && j.error) || 'The backend didn’t answer.'); return j; })
+      .catch(function (e) { throw new Error(e.message === 'no-key' ? 'Open the Creator from your dashboard (labsnmx.com/dashboard/creator/).' : e.message); });
+  }
+  function fix(e) { return /Unknown request/.test(e.message || '') ? 'Paste Code-Blog.gs v23 into Apps Script and deploy a new version first.' : (e.message || 'Something went wrong.'); }
+  function ago(t) { t = typeof t === 'number' ? t : Date.parse(t); if (!t) return ''; var h = (Date.now() - t) / 36e5; return h < 1 ? 'just now' : h < 48 ? Math.round(h) + ' h ago' : Math.round(h / 24) + ' d ago'; }
+  function hm(t) { var d = new Date(t); return isNaN(d) ? '' : d.toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }); }
+  function items() { return (D && D.items) || []; }
+  function inTab(x, t) {
+    if (t === 'today' || t === 'plan' || t === 'watch') return x.bucket === t && (x.status === 'new' || x.status === 'short');
+    return x.status === t;
+  }
+  function count(t) { return items().filter(function (x) { return inTab(x, t); }).length; }
+  function badge(s) { var c = s >= 70 ? '#1f7a3a' : s >= 50 ? '#b26a00' : '#777'; return '<span class="fw-score" style="border-color:' + c + ';color:' + c + '" title="Score out of 100">' + s + '</span>'; }
+  function card(x, from) {
+    var more = (x.more || []).length;
+    return '<li class="fw-item" data-id="' + esc(x.id) + '">' + badge(x.score) + '<div class="fw-body">' +
+      '<a href="' + esc(x.url) + '" target="_blank" rel="noopener"><b>' + escT(x.title) + '</b></a>' +
+      '<small>' + escT([x.source, TYPES[x.type] || '', x.who].filter(Boolean).join(' · ')) + '</small>' +
+      '<small class="fw-why">' + escT(x.why || '') + '</small>' +
+      (x.summary ? '<small class="fw-sum">' + escT(x.summary) + '</small>' : '') +
+      (more ? '<details class="fw-more"><summary>' + more + ' more outlet' + (more === 1 ? '' : 's') + ' on this story</summary><ul>' + x.more.map(function (m) { return '<li><a href="' + esc(m.url) + '" target="_blank" rel="noopener">' + escT(m.source) + '</a></li>'; }).join('') + '</ul></details>' : '') +
+      (x.note ? '<div class="fw-note">' + escT(x.note).replace(/\n/g, '<br>') + '</div>' : '') +
+      '</div><div class="fw-act">' +
+      (from === 'search' ? '<button class="btn btn--sm btn--go" type="button" data-fw="add">Add to Flywheel</button><button class="btn btn--sm" type="button" data-fw="research">Research it</button>'
+        : '<button class="btn btn--sm btn--go" type="button" data-fw="research">Research it</button>' +
+          '<select class="fw-status" aria-label="Where it is">' + [['new', 'New'], ['short', 'Shortlisted'], ['research', 'Researching'], ['written', 'Written'], ['published', 'Published'], ['skip', 'Skipped']].map(function (o) { return '<option value="' + o[0] + '"' + (x.status === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>') +
+      '</div></li>';
+  }
+  function journey() {
+    var n = items().length, sorted = count('today') + count('plan') + count('watch');
+    var vals = { gathered: n, today: sorted, short: count('short'), research: count('research'), written: count('written'), published: count('published'), measured: '' };
+    var tab = { gathered: 'today', today: 'today', short: 'short', research: 'research', written: 'written', published: 'published', measured: '' };
+    return '<ol class="fw-wheel">' + STAGES.map(function (s, i) {
+      return '<li><button type="button" class="fw-stage' + (tab[s[0]] && tab[s[0]] === TAB && s[0] !== 'gathered' ? ' on' : '') + '" data-fwtab="' + (tab[s[0]] || 'measured') + '" title="' + esc(s[2]) + '"><span class="fw-n">' + (i + 1) + '</span><b>' + s[1] + '</b><small>' + (vals[s[0]] === '' ? 'on the dashboard' : vals[s[0]]) + '</small></button></li>';
+    }).join('') + '<li class="fw-loop" title="What worked lifts tomorrow’s scores">↺ back to 1</li></ol>';
+  }
+  function sourcesHTML() {
+    var S = (D && D.sources) || [], H = {}; ((D && D.meta && D.meta.health) || []).forEach(function (h) { H[h.id] = h; });
+    var groups = {}; S.forEach(function (s) { (groups[s.type] = groups[s.type] || []).push(s); });
+    return '<p class="hint">These are read every morning. Untick any you don’t want; add the people, companies or feeds you care about. X, Instagram and Threads don’t let anyone read other people’s posts for free, so a person is followed through the news coverage of what they post, and you can paste any post’s link above.</p>' +
+      Object.keys(TYPES).filter(function (t) { return groups[t]; }).map(function (t) {
+        return '<h3 class="fw-h3">' + escT(TYPES[t]) + '</h3><ul class="fw-src">' + groups[t].map(function (s) {
+          var h = H[s.id];
+          return '<li><label><input type="checkbox" data-fwsrc="' + esc(s.id) + '"' + (s.on ? ' checked' : '') + '> ' + escT(s.name) + '</label> <small>' +
+            (h ? (h.ok ? h.n + ' this morning' : 'didn’t answer (' + escT(h.note) + ')') : s.on ? 'not read yet' : 'off') + (s.kind === 'gnews' ? ' · via Google News' : ' · feed') + '</small>' +
+            (s.custom ? ' <button class="btn btn--sm" type="button" data-fwdel="' + esc(s.id) + '">Remove</button>' : '') + '</li>';
+        }).join('') + '</ul>';
+      }).join('') +
+      '<div class="fw-addsrc"><h3 class="fw-h3">Add to the watch list</h3><div class="row" style="flex-wrap:wrap;gap:8px">' +
+      '<select id="fwAType"><option value="leader">A person (CEO, founder)</option><option value="official">A company or platform</option><option value="trade">A publication</option><option value="rss">A feed (RSS address)</option></select>' +
+      '<input id="fwAName" placeholder="Name, e.g. Kunal Shah or Netflix India" style="flex:1;min-width:220px"><input id="fwAUrl" placeholder="Feed address (only for a feed)" style="flex:1;min-width:220px">' +
+      '<button class="btn" type="button" id="fwAdd">Add</button></div></div>';
+  }
+  function draw() {
+    if (!sec) return;
+    var m = (D && D.meta) || {}, ok = (m.health || []).filter(function (h) { return h.ok; }).length, all = (m.health || []).length;
+    var h = '<header class="vh"><h1>Flywheel</h1><p class="hint">Your morning research desk. Every day at about 7:45 am it reads the official newsrooms, the people who run the platforms and brands, the trade press, upcoming launches and what people are talking about; groups the same story; and sorts it by what’s worth writing. The short list is in your inbox at 8 am. Pick here, send to Blog Research, and move it along.</p></header>' +
+      '<div class="card">' + journey() +
+      '<div class="row" style="flex-wrap:wrap;gap:8px;margin-top:14px"><button class="btn btn--go" type="button" id="fwRun"' + (BUSY ? ' disabled' : '') + '>Gather now</button><button class="btn" type="button" id="fwPick"' + (D && count('today') + count('plan') ? '' : ' disabled') + '>Pick with AI</button>' +
+      '<span class="status" id="fwSt">' + escT(BUSY || (m.at ? 'Gathered ' + hm(m.at) + ' (' + (m.why || '') + '): ' + (m.found || 0) + ' found, ' + (m.stories || 0) + ' stories, ' + ok + ' of ' + all + ' sources answered.' : D ? 'Not gathered yet. Press Gather now, or wait for the morning run.' : 'Loading…')) + '</span></div>' +
+      '<div class="row" style="flex-wrap:wrap;gap:8px;margin-top:10px"><input id="fwQ" placeholder="Search anything: a brand, a person, a launch (e.g. WhatsApp ads, Zomato rebrand)" style="flex:2;min-width:240px"><select id="fwDays"><option value="2">2 days</option><option value="7" selected>7 days</option><option value="30">30 days</option></select><button class="btn" type="button" id="fwFind">Search</button></div>' +
+      '<div class="row" style="flex-wrap:wrap;gap:8px;margin-top:8px"><input id="fwUrl" placeholder="Saw something on X, Instagram or anywhere? Paste its link" style="flex:2;min-width:240px"><button class="btn" type="button" id="fwPaste">Add link</button></div>' +
+      '<details class="fw-how"><summary>How the score works</summary><p class="hint">Out of 100: the source (official 30, a leader 26, added by you 22, trade press 18, coming up 16, news 12, people talking 8), how fresh it is (up to 25), how well it fits our topics (up to 20), India (10), how many outlets carry it (up to 15), coming up (+5), topics that have worked for us on the dashboard (+5, or −5 for ones that haven’t), and −20 if we already covered it. Act today: 55 or more and under 36 hours old. Coming up: a launch, release or date ahead.</p></details></div>';
+    if (SR) h += '<div class="card" style="margin-top:16px"><div class="row" style="justify-content:space-between"><h2 class="nh">Search: ' + escT(SR.q) + '</h2><button class="btn btn--sm" type="button" id="fwClose">Close</button></div>' +
+      (SR.items.length ? '<ol class="fw-list">' + SR.items.map(function (x) { return card(x, 'search'); }).join('') + '</ol>' : '<p class="hint">Nothing found. Try fewer words.</p>') + '</div>';
+    var tabs = [['today', 'Act today'], ['plan', 'Coming up'], ['watch', 'Watch'], ['short', 'Shortlisted'], ['research', 'Researching'], ['written', 'Written'], ['published', 'Published'], ['skip', 'Skipped'], ['sources', 'Sources']];
+    h += '<div class="card" style="margin-top:16px"><div class="row fw-tabs" style="flex-wrap:wrap;gap:6px">' + tabs.map(function (t) {
+      return '<button class="chip' + (TAB === t[0] ? ' on' : '') + '" type="button" data-fwtab="' + t[0] + '">' + t[1] + (t[0] === 'sources' ? '' : ' (' + count(t[0]) + ')') + '</button>'; }).join('') + '</div>';
+    if (TAB === 'sources') h += sourcesHTML();
+    else if (TAB === 'measured') h += '<p class="hint" style="margin-top:12px">Open your dashboard: “What’s working: posts” shows which posts brought readers and subscribers, and the AI analyst turns that into topics to do more and less of. Those topics lift or lower tomorrow’s Flywheel scores by themselves.</p><a class="btn" href="/dashboard/" target="_blank" rel="noopener">Open the dashboard</a>';
+    else {
+      var list = items().filter(function (x) { return inTab(x, TAB); });
+      h += list.length ? '<ol class="fw-list">' + list.slice(0, 80).map(function (x) { return card(x); }).join('') + '</ol>' + (list.length > 80 ? '<p class="hint">Showing the top 80 of ' + list.length + '.</p>' : '')
+        : '<p class="hint" style="margin-top:12px">' + ({ today: 'Nothing urgent right now.', plan: 'No launches or dates coming up in what was gathered.', watch: 'Nothing here.', short: 'Nothing shortlisted yet. Press Pick with AI, or set a story to Shortlisted.', research: 'Nothing in research. Press “Research it” on a story.', written: 'Nothing marked written yet.', published: 'Nothing marked published yet.', skip: 'Nothing skipped.' }[TAB] || '') + '</p>';
+    }
+    sec.innerHTML = h + '</div>';
+  }
+  function load() { call('fly_list', {}).then(function (j) { D = j; draw(); }).catch(function (e) { D = { items: [], meta: {} }; BUSY = ''; draw(); var st = $('#fwSt', sec); if (st) st.textContent = fix(e); }); }
+  function run() {
+    BUSY = 'Reading every source (about 30 seconds)…'; draw();
+    call('fly_run', {}).then(function (j) { BUSY = ''; D = j; TAB = 'today'; draw(); }).catch(function (e) { BUSY = ''; draw(); $('#fwSt', sec).textContent = fix(e); });
+  }
+  function search() {
+    var q = ($('#fwQ', sec).value || '').trim(); if (!q) return;
+    var st = $('#fwSt', sec); st.textContent = 'Searching “' + q + '”…';
+    call('fly_search', { q: q, days: $('#fwDays', sec).value }).then(function (j) { SR = { q: q, items: j.items || [] }; draw(); $('#fwQ', sec).value = q; }).catch(function (e) { st.textContent = fix(e); });
+  }
+  function find(id) { var all = items().concat(SR ? SR.items : []); for (var i = 0; i < all.length; i++) if (all[i].id === id) return all[i]; return null; }
+  function mark(id, status, note) { var x = find(id); if (x) x.status = status; return call('fly_mark', { id: id, status: status, note: note }).catch(function (e) { N.toast(fix(e), true); }); }
+  function research(x, fromSearch) {
+    if (!window.NMX_BR_PUSH) { N.toast('Blog Research isn’t loaded.', true); return; }
+    var angle = /Angle: (.*)/.exec(x.note || '');
+    var go = function () { window.NMX_BR_PUSH({ title: x.title, where: x.source + (x.url ? ' (' + x.url + ')' : ''), angle: angle ? angle[1] : '' }); };
+    if (fromSearch) call('fly_add', { url: x.url, title: x.title, status: 'research' }).then(function () { load(); }).catch(function () {}); else { mark(x.id, 'research'); }
+    go();
+  }
+  function pick() {
+    var NR = window.NMX_NR; if (!NR || !D) return;
+    var list = items().filter(function (x) { return (x.status === 'new' || x.status === 'short') && (x.bucket === 'today' || x.bucket === 'plan'); }).slice(0, 40);
+    if (list.length < 40) list = list.concat(items().filter(function (x) { return x.status === 'new' && x.bucket === 'watch'; }).slice(0, 40 - list.length));
+    var prompt = [
+      'You are the editor-in-chief of NMX Labs (labsnmx.com): marketing, advertising, branding, design and AI, written for founders and marketers at Indian brands first. Today is ' + N.human(N.todayIST()) + ' (India).',
+      window.nmxInsightsLine ? window.nmxInsightsLine() : '',
+      'Below is this morning’s Flywheel: stories from official newsrooms, the people who run the platforms and brands, trade press, upcoming launches and communities, each with a score and why. Decide what we act on.',
+      'For each story: write (worth a piece now), plan (a date or launch is coming: prepare), or skip (not for our readers, or nothing we can add). Pick at most 6 to write and 4 to plan. Prefer stories where we can add a real angle for Indian brands over ones everyone will write the same way. Use the score as a hint, not a rule. You may search briefly to check a story. Never invent facts.',
+      '', items().length ? list.map(function (x) { return x.id + ' | ' + x.score + ' | ' + x.title + ' | ' + x.source + (x.who ? ' | ' + x.who : '') + ' | ' + x.why; }).join('\n') : '', '',
+      'Answer with JSON only, in a json code block: { "picks": [ { "id": "<id>", "verdict": "write | plan | skip", "format": "news | article | web story | social", "when": "today | this week | <date>", "angle": "the piece we would write, one sentence", "headline": "a headline a person would write", "why": "why now and why our readers, under 25 words" } ] }. Include only write and plan picks plus any you are sure to skip.'].join('\n');
+    var st = $('#fwSt', sec); st.textContent = 'Asking the AI to pick…';
+    NR.ask({ system: NR.SYSTEM(), prompt: prompt, search: 3, max: 4000, title: 'Pick this morning’s stories with any AI' }).then(function (r) {
+      var j = NR.parseJSON(r.text);
+      return call('fly_mark', { picks: JSON.stringify(j) }).then(function (res) { N.toast('Saved ' + res.marked + ' pick' + (res.marked === 1 ? '' : 's') + ': they’re under Shortlisted, with the AI’s angle on each.'); TAB = 'short'; return load(); });
+    }).catch(function (e) { st.textContent = fix(e); });
+  }
+  function mount() {
+    var nav = $('.rail .nav'); if (!nav || $('[data-view="flywheel"]', nav)) return;
+    var css = document.createElement('style');
+    css.textContent = '.fw-wheel{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}.fw-wheel li{display:flex;align-items:center}' +
+      '.fw-wheel li+li:before{content:"→";opacity:.4;margin:0 4px}.fw-stage{border:1px solid var(--line,#e2ddd3);background:#fff;border-radius:14px;padding:8px 12px;text-align:left;font:inherit;cursor:pointer;display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:center}' +
+      '.fw-stage.on{border-color:var(--ink,#111);box-shadow:0 0 0 1px var(--ink,#111)}.fw-stage .fw-n{grid-row:span 2;width:22px;height:22px;border-radius:50%;background:var(--ink,#111);color:#fff;font-size:12px;display:grid;place-items:center}.fw-stage b{font-size:14px}.fw-stage small{opacity:.7;font-size:12px}' +
+      '.fw-loop{font-size:13px;opacity:.7}.fw-list{list-style:none;margin:12px 0 0;padding:0}.fw-item{display:grid;grid-template-columns:auto 1fr auto;gap:12px;padding:14px 0;border-bottom:1px solid var(--line,#e8e4dc);align-items:start}' +
+      '.fw-score{width:40px;height:40px;border:2px solid;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px}.fw-body a{color:inherit;text-decoration:none}.fw-body a:hover b{text-decoration:underline}.fw-body small{display:block;margin-top:3px;opacity:.75}' +
+      '.fw-why{opacity:.9!important}.fw-sum{opacity:.65!important}.fw-more{margin-top:6px;font-size:13px}.fw-more ul{margin:6px 0 0 18px;padding:0}.fw-note{margin-top:8px;padding:8px 10px;border-radius:10px;background:#f4f1ea;font-size:13px;line-height:1.45}' +
+      '.fw-act{display:flex;flex-direction:column;gap:6px;align-items:stretch;min-width:140px}.fw-src{list-style:none;padding:0;margin:6px 0 12px}.fw-src li{padding:4px 0}.fw-src small{opacity:.65}.fw-h3{font-size:13px;text-transform:uppercase;letter-spacing:.04em;opacity:.7;margin:14px 0 4px}' +
+      '.fw-how{margin-top:10px}.fw-how summary{cursor:pointer;font-size:13px;opacity:.8}#v-flywheel .chip{border:1px solid var(--line,#e2ddd3);background:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}#v-flywheel .chip.on{background:var(--ink,#111);color:#fff}' +
+      '#v-flywheel input,#v-flywheel select{font:inherit;border:1px solid var(--line,#e2ddd3);border-radius:10px;padding:8px 10px;background:#fff}@media (max-width:700px){.fw-item{grid-template-columns:auto 1fr}.fw-act{grid-column:1/-1;flex-direction:row;flex-wrap:wrap}}';
+    document.head.appendChild(css);
+    btn = document.createElement('button'); btn.type = 'button'; btn.setAttribute('data-view', 'flywheel');
+    btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/><circle cx="12" cy="12" r="2.5"/></svg>Flywheel';
+    nav.insertBefore(btn, nav.querySelector('button'));
+    sec = document.createElement('section'); sec.className = 'view'; sec.id = 'v-flywheel'; sec.hidden = true; $('main').appendChild(sec);
+    var open = function () {
+      $$('main > .view').forEach(function (v) { if (v !== sec) v.hidden = true; });
+      if (window.NMX_HIDE_NR) window.NMX_HIDE_NR(); if (window.NMX_HIDE_STORIES) window.NMX_HIDE_STORIES();
+      $$('.rail .nav button').forEach(function (b) { b.setAttribute('aria-current', 'false'); });
+      sec.hidden = false; btn.setAttribute('aria-current', 'page'); draw(); window.scrollTo(0, 0); if (!D) load();
+    };
+    btn.addEventListener('click', open);
+    nav.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b && b !== btn && sec) { sec.hidden = true; btn.setAttribute('aria-current', 'false'); } });
+    sec.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b || b.disabled) return;
+      if (b.id === 'fwRun') return run();
+      if (b.id === 'fwPick') return pick();
+      if (b.id === 'fwFind') return search();
+      if (b.id === 'fwClose') { SR = null; return draw(); }
+      if (b.id === 'fwPaste') {
+        var u = ($('#fwUrl', sec).value || '').trim(); if (!u) return;
+        $('#fwSt', sec).textContent = 'Reading the link…';
+        return call('fly_add', { url: u, status: 'short' }).then(function () { TAB = 'short'; load(); }).catch(function (er) { $('#fwSt', sec).textContent = fix(er); });
+      }
+      if (b.id === 'fwAdd') {
+        var t = $('#fwAType', sec).value, name = ($('#fwAName', sec).value || '').trim(), url = ($('#fwAUrl', sec).value || '').trim(); if (!name) return;
+        return call('fly_sources', t === 'rss' ? { add_name: name, add_kind: 'rss', add_url: url, add_type: 'official' } : { add_name: name, add_kind: 'gnews', add_type: t, add_q: t === 'leader' ? '"' + name + '" when:1d' : '"' + name + '" (launches OR announces OR "new feature" OR campaign OR update) when:1d' })
+          .then(function (j) { D.sources = j.sources; draw(); N.toast('Added. It’s read from the next gather.'); }).catch(function (er) { N.toast(fix(er), true); });
+      }
+      if (b.hasAttribute('data-fwdel')) return call('fly_sources', { remove: b.getAttribute('data-fwdel') }).then(function (j) { D.sources = j.sources; draw(); });
+      if (b.hasAttribute('data-fwtab')) { var t2 = b.getAttribute('data-fwtab'); TAB = t2 === 'gathered' ? 'today' : t2; return draw(); }
+      var li = b.closest('.fw-item'); if (!li) return;
+      var id = li.getAttribute('data-id'), x = find(id), fromS = !!b.closest('.card') && SR && SR.items.indexOf(x) > -1;
+      if (b.getAttribute('data-fw') === 'research') return research(x, fromS);
+      if (b.getAttribute('data-fw') === 'add') { b.disabled = true; return call('fly_add', { url: x.url, title: x.title, status: 'short' }).then(function () { b.textContent = 'Added'; load(); }).catch(function (er) { b.disabled = false; N.toast(fix(er), true); }); }
+    });
+    sec.addEventListener('change', function (e) {
+      var s = e.target;
+      if (s.classList.contains('fw-status')) { var li = s.closest('.fw-item'); mark(li.getAttribute('data-id'), s.value).then(function () { draw(); }); return; }
+      if (s.hasAttribute('data-fwsrc')) {
+        var off = $$('[data-fwsrc]', sec).filter(function (c) { return !c.checked; }).map(function (c) { return c.getAttribute('data-fwsrc'); });
+        call('fly_sources', { off: off.join(',') }).then(function (j) { D.sources = j.sources; }).catch(function (er) { N.toast(fix(er), true); });
+      }
+    });
+    sec.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.id === 'fwQ') search(); if (e.key === 'Enter' && e.target.id === 'fwUrl') $('#fwPaste', sec).click(); });
+    if (/#flywheel/.test(location.hash)) setTimeout(open, 600);                  // the link in the 8 am email
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(mount, 450); }); else setTimeout(mount, 450);
 })();
 </script>
 </body>
