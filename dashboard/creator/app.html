@@ -1,6 +1,19 @@
 <!--
   NMX Labs - Content Creator v31 (3 December 2026)
 
+  What changed in v57 (9 December 2026)
+  - Flywheel cards say when each story came out, to the minute, in India time: "Out" (the origin's own timestamp),
+    "Posted on X / LinkedIn" (read from the post's own number, so it is exact), "Listed on Google News" or "First seen by
+    us" (a watched page with no date). Under it: the first publication to carry the story and when, or "No publication
+    has it yet". The same line is in the morning email. Needs Code-Blog.gs v28.
+  - One "Look back" window (24 hours, 48 hours, 3 days, 7 days) next to Gather now. It is saved, so it no longer jumps
+    back to 7 days, and Gather now, the 7:45 am run and Search all use it. The separate days menu by Search is gone.
+  - Leaders said shows only leaders' own posts; Earlier days shows only picks that came straight from the origin. The
+    old pre-v26 picks found through publications are cleared at the next gather.
+  - Guides on every screen: what it does, what to have done before, what to do after, and where it sits in the flow
+    (Find, Write, Publish, Spread). The main buttons have an (i); tabs, stages, list buttons and the left menu explain
+    themselves when you point at them. "Hide" folds a screen's guide away and it stays folded.
+
   What changed in v56 (9 December 2026)
   - Flywheel's five-stage filter (Code-Blog.gs v27), shown as a milestone timeline you can open stage by stage to see
     what each one set aside and why: 1 Source (straight from the origin), 2 Fit (a named group of our readers would act
@@ -12858,7 +12871,10 @@ window.Mp4Muxer = Mp4Muxer;
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(mount, 400); }); else setTimeout(mount, 400);
 })();
 </script>
-<script>/* v56: FIVE STAGES. Every story is filtered in five stages, shown as a milestone timeline: 1 Source (straight from the
+<script>/* v57: every card says when the story came out (or was posted), to the minute in India time, and when the first
+   publication carried it. One look-back window (24 hours to 7 days) for Gather now, the 7:45 am run and Search; it is
+   saved and stays as you set it. Old pre-v26 picks no longer show under Leaders said or Earlier days.
+   v56: FIVE STAGES. Every story is filtered in five stages, shown as a milestone timeline: 1 Source (straight from the
    origin), 2 Fit (a named group of our readers would act on it), 3 News (fresh, never shown before, ahead of the press),
    4 Panel (five AI editors modelled on BBC News, ABC News, The Economic Times, The Times of India and Business Standard
    vote, and the origin is fact-checked), 5 Package (headline, hook, who it is for, whom to suggest it to, where and
@@ -12894,16 +12910,19 @@ window.Mp4Muxer = Mp4Muxer;
   var TL = {}; TERR.forEach(function (t) { TL[t[0]] = t[1]; }); var HL = {}; TECH.forEach(function (t) { HL[t[0]] = t[1]; });
   function loadSel(k, list) { var o = {}; try { var v = JSON.parse(localStorage.getItem(k) || 'null'); if (v) { v.forEach(function (x) { o[x] = 1; }); return o; } } catch (e) {} list.forEach(function (t) { if (t[t.length - 1] === 1) o[t[0]] = 1; }); return o; }
   var ST = loadSel('nmx-fly-terr', TERR), SH = loadSel('nmx-fly-tech', TECH), PT = 0;
+  var WINS = [[24, '24 hours'], [48, '48 hours'], [72, '3 days'], [168, '7 days']], WIN = (function () { try { return Number(localStorage.getItem('nmx-fly-win')) || 48; } catch (e) { return 48; } })();
+  function winName(w) { return (WINS.filter(function (x) { return x[0] === w; })[0] || [0, w + ' hours'])[1]; }
+  function setWin(w) { WIN = w; try { localStorage.setItem('nmx-fly-win', String(w)); } catch (e) {} call('fly_prefs', { win: w, terr: Object.keys(ST).join(','), tech: Object.keys(SH).join(',') }).catch(function () {}); }   // the areas go too, so an older backend keeps them
   function saveSel() {
     try { localStorage.setItem('nmx-fly-terr', JSON.stringify(Object.keys(ST))); localStorage.setItem('nmx-fly-tech', JSON.stringify(Object.keys(SH))); } catch (e) {}
-    clearTimeout(PT); PT = setTimeout(function () { call('fly_prefs', { terr: Object.keys(ST).join(','), tech: Object.keys(SH).join(',') }).catch(function () {}); }, 800);   // the next gather ranks with them
+    clearTimeout(PT); PT = setTimeout(function () { call('fly_prefs', { terr: Object.keys(ST).join(','), tech: Object.keys(SH).join(','), win: WIN }).catch(function () {}); }, 800);   // the next gather ranks with them
   }
   function call(op, p) {
     if (window.NMX_DASH && window.NMX_DASH.call) return window.NMX_DASH.call(op, p).then(function (j) { if (!j || !j.ok) throw new Error((j && j.error) || 'The backend didn’t answer.'); return j; });
     return N.admin(op, p).then(function (j) { if (!j || !j.ok) throw new Error((j && j.error) || 'The backend didn’t answer.'); return j; })
       .catch(function (e) { throw new Error(e.message === 'no-key' ? 'Open the Creator from your dashboard (labsnmx.com/dashboard/creator/).' : e.message); });
   }
-  function fix(e) { return /Unknown request/.test(e.message || '') ? 'Paste Code-Blog.gs v27 into Apps Script and deploy a new version first.' : (e.message || 'Something went wrong.'); }
+  function fix(e) { return /Unknown request/.test(e.message || '') ? 'Paste Code-Blog.gs v28 into Apps Script and deploy a new version first.' : (e.message || 'Something went wrong.'); }
   function ago(t) { t = typeof t === 'number' ? t : Date.parse(t); if (!t) return ''; var h = (Date.now() - t) / 36e5; return h < 1 ? 'just now' : h < 48 ? Math.round(h) + ' h ago' : Math.round(h / 24) + ' d ago'; }
   function hm(t) { var d = new Date(t); return isNaN(d) ? '' : d.toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }); }
   function items() { return (D && D.items) || []; }
@@ -12915,8 +12934,8 @@ window.Mp4Muxer = Mp4Muxer;
   function inTab(x, t) {
     if (t === 'top') return !!x.top && x.status !== 'skip';
     if (t === 'short') return isToday(x) && x.status !== 'skip';
-    if (t === 'said') return x.type === 'leader' && x.status !== 'skip' && (isToday(x) || x.status === 'new');
-    if (t === 'earlier') return !isToday(x) && (x.status === 'new' || x.status === 'short');
+    if (t === 'said') return x.type === 'leader' && fromOrigin(x) && x.status !== 'skip' && (isToday(x) || x.status === 'new');
+    if (t === 'earlier') return !isToday(x) && (x.status === 'new' || x.status === 'short') && fromOrigin(x);
     if (t === 'news') return sentNews(x);
     if (t === 'blog') return sentBlog(x);
     return x.status === t;
@@ -12924,6 +12943,19 @@ window.Mp4Muxer = Mp4Muxer;
   function count(t) { return items().filter(function (x) { return inTab(x, t); }).length; }
   function vs(x) { return x.top ? x.final : x.hook && x.hook.vscore ? x.hook.vscore : x.score; }
   function byV(a, b) { return (a.top || 99) - (b.top || 99) || vs(b) - vs(a); }
+  // v57: when the story came out, in India time, and when the first publication carried it
+  // v57: picks made before v26 came through publications; they stay out of Leaders said and Earlier days
+  function fromOrigin(x) { return /^(1 |Straight from|Added by you)/.test(String((x.tests || [])[0] || '')); }
+  function ist(ms, dayOnly) { var d = new Date(typeof ms === 'string' && !/^\d+$/.test(ms) ? Date.parse(ms) : Number(ms)); if (isNaN(d) || !d.getTime()) return ''; var o = dayOnly ? { timeZone: 'Asia/Kolkata', weekday: 'short', day: 'numeric', month: 'short' } : { timeZone: 'Asia/Kolkata', weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }; return d.toLocaleString('en-IN', o).replace(/\b(am|pm)\b/g, function (m) { return m.toLowerCase(); }) + (dayOnly ? '' : ' IST'); }
+  function span(ms) { ms = Math.abs(ms); var m = Math.round(ms / 6e4); if (m < 60) return m + ' min'; var h = Math.floor(m / 60), r = m % 60; if (h < 48) return h + ' h' + (r ? ' ' + r + ' min' : ''); return Math.round(h / 24) + ' days'; }
+  function whenHTML(x) {
+    if (!x.at) return '';
+    var t = x.timing || {}, plat = /x\.com|twitter\.com/.test(x.embed || x.url || '') ? 'X' : /linkedin/.test(x.embed || x.url || '') ? 'LinkedIn' : /threads/.test(x.embed || x.url || '') ? 'Threads' : /instagram/.test(x.embed || x.url || '') ? 'Instagram' : /youtu/.test(x.embed || x.url || '') ? 'YouTube' : '';
+    var day = /-day$/.test(t.ak || ''), k = { posted: 'Posted on ' + (plat || 'their account'), 'posted-day': 'Posted on ' + (plat || 'their account'), 'press-day': 'Seen in the press on', listed: 'Listed on Google News', seen: 'First seen by us', added: 'Added by you' }[t.ak] || (x.type === 'campaign' ? 'Uploaded' : 'Out');
+    var main = '<b>' + escT(k) + ' ' + escT(ist(x.at, day)) + '</b>' + (day ? '' : ' <span>· ' + escT(ago(x.at)) + '</span>') + (t.ak === 'seen' ? ' <small>(the page shows no date)</small>' : t.ak === 'listed' ? ' <small>(Google News’ time)</small>' : day ? ' <small>(the day only)</small>' : '');
+    var fp = !t.ak ? '' : t.fpat ? 'First publication: <b>' + escT(t.fp) + '</b> at ' + escT(ist(t.fpat)) + (Date.parse(t.fpat) > x.at ? ', ' + span(Date.parse(t.fpat) - x.at) + ' after the origin' : '') : x.type === 'manual' ? '' : 'No publication has it yet' + (Date.now() - x.at > 36e5 ? ', ' + span(Date.now() - x.at) + ' after it came out' : '');
+    return '<p class="fw-when"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>' + main + (fp ? '<br><span class="fw-fp' + (t.fpat ? '' : ' none') + '">' + fp + '</span>' : '') + '</span></p>';
+  }
   function audL(k) { var a = ((D && D.aud) || []).filter(function (z) { return z.k === k; })[0]; return a ? a.l : k; }
   // The live post, shown inside the card: X, LinkedIn, Threads, Instagram and YouTube all offer an embeddable page.
   function embedSrc(u) {
@@ -12974,11 +13006,11 @@ window.Mp4Muxer = Mp4Muxer;
     return '<li class="fw-item' + (x.top ? ' fw-top' : '') + '" data-id="' + esc(x.id) + '"><div class="fw-v ' + c + '" title="' + (x.top ? 'Final score: half the panel’s virality, half its average vote' : h && h.vscore ? 'Virality, judged by the panel' : 'Virality signals, counted by the backend') + '"><b>' + v + '</b><small>' + (x.top ? 'No. ' + x.top : h && h.vscore ? 'virality' : 'signals') + '</small></div><div class="fw-body">' +
       (x.type === 'leader' ? '<div class="fw-kick">Leader’s own post</div>' : x.type === 'campaign' ? '<div class="fw-kick">New ad film</div>' : x.type === 'manual' ? '<div class="fw-kick">Added by you</div>' : '') +
       '<h3 class="fw-head">' + escT(h && h.headline ? h.headline : x.title) + '</h3>' +
-      (h && h.hook ? '<p class="fw-hook">' + escT(h.hook) + '</p>' : '') +
+      (h && h.hook ? '<p class="fw-hook">' + escT(h.hook) + '</p>' : '') + whenHTML(x) +
       (from === 'search' ? '' : trail) + votes + (from === 'search' ? '' : who) +
       (h ? '<dl class="fw-pack">' + row('pull', 'Why they’ll read') + row('detail', 'The detail others miss') + row('angle', 'Virality angle') + row('cover', 'Cover idea') + row('alt', 'Second headline') + row('vwhy', 'The score') + '</dl>' : '') +
       '<div class="fw-sigs">' + sig + '<span class="fw-fives" title="Which of the five newsrooms already have it">' + five + '</span></div>' +
-      '<small class="fw-orig">From the origin: <a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + escT(h && h.headline ? x.title : (x.source || '').replace(/ \(watched for new posts\)$/, '')) + '</a>' + (h && h.headline ? ' · ' + escT(x.source || '') : '') + (x.at ? ' · ' + ago(x.at) : '') + '</small>' +
+      '<small class="fw-orig">From the origin: <a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + escT(h && h.headline ? x.title : (x.source || '').replace(/ \(watched for new posts\)$/, '')) + '</a>' + (h && h.headline ? ' · ' + escT(x.source || '') : '') + '</small>' +
       (em ? '<div class="fw-embed" data-src="' + esc(em.src) + '" data-h="' + em.h + '"><button class="btn btn--sm" type="button" data-fw="post">Show the ' + em.name + ' post</button><small> It goes on your page too, when you send it to News or Blog.</small></div>' : '') +
       (x.summary ? '<small class="fw-sum">' + escT(x.summary) + '</small>' : '') +
       (more ? '<details class="fw-more"><summary>Press radar: ' + more + ' publication' + (more === 1 ? ' has' : 's have') + ' it</summary><ul>' + x.more.map(function (m) { return '<li><a href="' + esc(m.url) + '" target="_blank" rel="noopener">' + escT(m.source) + '</a></li>'; }).join('') + '</ul></details>' : '') +
@@ -13007,7 +13039,8 @@ window.Mp4Muxer = Mp4Muxer;
       news: 'Under 48 hours old; never shown to you before (the Flywheel log remembers every story you were shown); not already on labsnmx.com; not already in five or more publications; big enough to lead with. It also checks BBC News, ABC News, The Economic Times, The Times of India and Business Standard.',
       panel: PANEL_HELP, package: 'For every story the panel runs: the headline and a second one, the first line, why they’ll read, the detail others miss, the virality angle and score, the cover idea, who it is for, whom to suggest it to (notification, LinkedIn, Instagram, WhatsApp, people to tag, where they gather) and the best time. The best 10 are today’s top 10.' }[OPEN];
     var pop = d || ex ? '<div class="fw-tlpop"><p class="hint">' + escT(ex || '') + '</p>' + (d && d.rej && d.rej.length ? '<h4>Set aside at this stage' + (d.n > d.rej.length ? ' (the ' + d.rej.length + ' strongest of ' + nf(d.n) + ')' : '') + '</h4><ul class="fw-rej">' + d.rej.map(function (r) { return '<li><b>' + escT(r.t) + '</b> <small>' + escT(r.s || '') + '</small><span>' + escT(r.why) + '</span></li>'; }).join('') + '</ul>' : '') + '</div>' : '';
-    return '<div class="fw-tl"><div class="fw-tl-head"><b>Today’s five-stage filter</b><span>' + (m.at ? 'Gathered ' + hm(m.at) + ' · ' + nf(m.found) + ' read · ' + nf(m.origin) + ' from the origin · ' + nf(m.leaders || 0) + ' leaders’ posts' + (m.xlive ? ' (X live)' : '') : 'Not gathered yet') + '</span></div><ol class="fw-ms">' + ms + '</ol>' + pop + '</div>';
+    var lt = ((m.health || []).filter(function (h0) { return h0.id === 'leaders_trace'; })[0] || {}).note || '';
+    return '<div class="fw-tl"><div class="fw-tl-head"><b>Today’s five-stage filter</b><span>' + (m.at ? 'Gathered ' + escT(ist(m.at)) + ' · window ' + escT(winName(Number(m.win) || WIN)) + ' · ' + nf(m.found) + ' read · ' + nf(m.origin) + ' from the origin · ' + nf(m.leaders || 0) + ' leaders’ posts' + (m.xlive ? ' (X live)' : '') + (lt ? ' <small title="How the free leader search went">(' + escT(lt) + ')</small>' : '') : 'Not gathered yet') + '</span></div><ol class="fw-ms">' + ms + '</ol>' + pop + '</div>';
   }
   function leadersHTML() {
     var Ls = (D && D.leaders) || [], G = (D && D.groups) || {};
@@ -13047,10 +13080,11 @@ window.Mp4Muxer = Mp4Muxer;
     var tN = cands('news').length, tB = cands('blog').length, nS = count('short'), nT = count('top'), waiting = items().filter(function (x) { return inTab(x, 'short') && !x.panel; }).length;
     var h = '<header class="vh"><h1>Flywheel</h1><p class="hint">Your research desk. Every morning at about 7:45 it reads the origins (the platforms’, companies’, regulators’ and brands’ own newsrooms and channels, and leaders’ own posts) and puts every story through five stages. You convene the panel; the stories it runs become today’s top 10, each with its hook, who it is for and whom to suggest it to. Tick <b>News</b>, <b>Blog</b> or both, then send.</p></header>' +
       '<div class="card">' + timeline() +
-      '<div class="row" style="flex-wrap:wrap;gap:8px;margin-top:14px"><button class="btn" type="button" id="fwRun"' + (BUSY ? ' disabled' : '') + '>Gather now</button>' +
+      '<div class="row" style="flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center"><button class="btn" type="button" id="fwRun"' + (BUSY ? ' disabled' : '') + '>Gather now</button>' +
+      '<label class="fw-win">Look back <select id="fwWin" aria-label="Look back">' + WINS.map(function (w) { return '<option value="' + w[0] + '"' + (w[0] === WIN ? ' selected' : '') + '>' + w[1] + '</option>'; }).join('') + '</select></label>' +
       '<button class="btn' + (waiting ? ' btn--go' : '') + '" type="button" id="fwPick"' + (nS ? '' : ' disabled') + '>' + (waiting ? 'Convene the panel (' + waiting + (waiting === 1 ? ' story)' : ' stories)') : nS ? 'Convene the panel again' : 'Convene the panel') + '</button>' +
       '<span class="status" id="fwSt">' + escT(BUSY || (m.at ? nT + ' in today’s top 10' + (waiting ? ', ' + waiting + ' waiting for the panel' : '') + '. ' + ok + ' of ' + all + ' sources answered.' + (D && D.auto ? ' The panel sits by itself every morning (Gemini).' : '') : D ? 'Not gathered yet. Press Gather now, or wait for the morning run.' : 'Loading…')) + '</span></div>' +
-      '<div class="row" style="flex-wrap:wrap;gap:8px;margin-top:10px"><input id="fwQ" placeholder="Search the origins: a brand, a feature, a rule (e.g. WhatsApp ads, Zomato film, ASCI)" style="flex:2;min-width:240px"><select id="fwDays"><option value="2">2 days</option><option value="7" selected>7 days</option><option value="30">30 days</option></select><button class="btn" type="button" id="fwFind">Search</button></div>' +
+      '<div class="row" style="flex-wrap:wrap;gap:8px;margin-top:10px"><input id="fwQ" placeholder="Search the origins: a brand, a feature, a rule (e.g. WhatsApp ads, Zomato film, ASCI)" style="flex:2;min-width:240px"><button class="btn" type="button" id="fwFind">Search the last ' + escT(winName(WIN)) + '</button></div>' +
       '<div class="row" style="flex-wrap:wrap;gap:8px;margin-top:8px"><input id="fwUrl" placeholder="Saw a leader’s post on X, LinkedIn or Instagram? Paste its link to put it through the stages" style="flex:2;min-width:240px"><button class="btn" type="button" id="fwPaste">Add link</button></div>' +
       '<details class="fw-hunt"><summary>Where to hunt <small>your territories and techniques lift a story’s rank at the next gather</small></summary><h3 class="fw-h3">Territory</h3><div class="row" style="flex-wrap:wrap;gap:6px">' + TERR.map(function (t) {
         return '<label class="fw-tc' + (ST[t[0]] ? ' on' : '') + '"><input type="checkbox" data-fwterr="' + t[0] + '"' + (ST[t[0]] ? ' checked' : '') + '> ' + escT(t[1]) + '</label>'; }).join('') + '</div>' +
@@ -13058,7 +13092,7 @@ window.Mp4Muxer = Mp4Muxer;
         return '<button type="button" class="fw-hc' + (SH[t[0]] ? ' on' : '') + '" data-fwtech="' + t[0] + '"><b>' + escT(t[1]) + '</b><small>' + escT(t[2]) + '</small></button>'; }).join('') + '</div></details></div>';
     if (SR) h += '<div class="card" style="margin-top:16px"><div class="row" style="justify-content:space-between"><h2 class="nh">Search: ' + escT(SR.q) + '</h2><button class="btn btn--sm" type="button" id="fwClose">Close</button></div>' +
       '<p class="hint">Only the origins are searched, and only what passes stages 1 and 2 is shown' + (SR.dropped ? ' (' + SR.dropped + ' left out)' : '') + '. Add one to put it through stage 3 and the panel.</p>' +
-      (SR.items.length ? '<ol class="fw-list">' + SR.items.map(function (x) { return card(x, 'search'); }).join('') + '</ol>' : '<p class="hint">No origin has said anything on this that passes. Try other words, or more days.</p>') + '</div>';
+      (SR.items.length ? '<ol class="fw-list">' + SR.items.map(function (x) { return card(x, 'search'); }).join('') + '</ol>' : '<p class="hint">No origin has said anything on this that passes. Try other words, or a longer look-back window.</p>') + '</div>';
     var tabs = [['top', 'Today’s top 10'], ['short', 'Shortlist'], ['said', 'Leaders said'], ['earlier', 'Earlier days'], ['news', 'News'], ['blog', 'Blog'], ['written', 'Written'], ['published', 'Published'], ['skip', 'Skipped'], ['sources', 'Sources'], ['leaders', 'Leaders']];
     h += '<div class="card" style="margin-top:16px"><div class="row fw-tabs" style="flex-wrap:wrap;gap:6px">' + tabs.map(function (t) {
       return '<button class="chip' + (TAB === t[0] ? ' on' : '') + '" type="button" data-fwtab="' + t[0] + '">' + t[1] + (/^(sources|leaders)$/.test(t[0]) ? '' : ' (' + count(t[0]) + ')') + '</button>'; }).join('') + '</div>';
@@ -13075,15 +13109,15 @@ window.Mp4Muxer = Mp4Muxer;
     }
     sec.innerHTML = h + '</div>';
   }
-  function load() { return call('fly_list', {}).then(function (j) { D = j; if (j.prefs && j.prefs.terr && j.prefs.terr.length) { ST = {}; j.prefs.terr.forEach(function (k) { ST[k] = 1; }); } if (j.prefs && j.prefs.tech && j.prefs.tech.length) { SH = {}; j.prefs.tech.forEach(function (k) { SH[k] = 1; }); } draw(); }).catch(function (e) { D = { items: [], meta: {} }; BUSY = ''; draw(); var st = $('#fwSt', sec); if (st) st.textContent = fix(e); }); }
+  function load() { return call('fly_list', {}).then(function (j) { D = j; if (j.prefs && j.prefs.win) { WIN = Number(j.prefs.win) || WIN; try { localStorage.setItem('nmx-fly-win', String(WIN)); } catch (e) {} } if (j.prefs && j.prefs.terr && j.prefs.terr.length) { ST = {}; j.prefs.terr.forEach(function (k) { ST[k] = 1; }); } if (j.prefs && j.prefs.tech && j.prefs.tech.length) { SH = {}; j.prefs.tech.forEach(function (k) { SH[k] = 1; }); } draw(); }).catch(function (e) { D = { items: [], meta: {} }; BUSY = ''; draw(); var st = $('#fwSt', sec); if (st) st.textContent = fix(e); }); }
   function run() {
     BUSY = 'Reading every source and running the tests (about a minute)…'; draw();
-    call('fly_run', {}).then(function (j) { BUSY = ''; D = j; SEL = {}; TAB = 'top'; draw(); }).catch(function (e) { BUSY = ''; draw(); $('#fwSt', sec).textContent = fix(e); });
+    call('fly_run', { win: WIN }).then(function (j) { BUSY = ''; D = j; SEL = {}; TAB = 'top'; draw(); }).catch(function (e) { BUSY = ''; draw(); $('#fwSt', sec).textContent = fix(e); });
   }
   function search() {
     var q = ($('#fwQ', sec).value || '').trim(); if (!q) return;
     var st = $('#fwSt', sec); st.textContent = 'Searching “' + q + '”…';
-    call('fly_search', { q: q, days: $('#fwDays', sec).value }).then(function (j) { SR = { q: q, items: j.items || [], dropped: j.dropped || 0 }; draw(); $('#fwQ', sec).value = q; }).catch(function (e) { st.textContent = fix(e); });
+    call('fly_search', { q: q, days: Math.ceil(WIN / 24) }).then(function (j) { SR = { q: q, items: j.items || [], dropped: j.dropped || 0 }; draw(); $('#fwQ', sec).value = q; }).catch(function (e) { st.textContent = fix(e); });
   }
   function find(id) { var all = items().concat(SR ? SR.items : []); for (var i = 0; i < all.length; i++) if (all[i].id === id) return all[i]; return null; }
   function mark(id, status, note) { var x = find(id); if (x) x.status = status; return call('fly_mark', { id: id, status: status, note: note }).catch(function (e) { N.toast(fix(e), true); }); }
@@ -13143,7 +13177,9 @@ window.Mp4Muxer = Mp4Muxer;
       '.fw-hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}.fw-hc{text-align:left;border:1px solid var(--line,#e2ddd3);border-radius:14px;padding:12px;background:#fff;font:inherit;cursor:pointer}.fw-hc.on{background:#fff4d6;border:2px solid #222;padding:11px}.fw-hc b{display:block;margin-bottom:4px}.fw-hc small{opacity:.75;font-size:12.5px;line-height:1.4}' +
       '.fw-only{display:block;margin-top:8px;font-size:13px}' +
       '#v-flywheel input,#v-flywheel select{font:inherit;border:1px solid var(--line,#e2ddd3);border-radius:10px;padding:8px 10px;background:#fff}@media (max-width:700px){.fw-item{grid-template-columns:auto 1fr}.fw-act{grid-column:1/-1;flex-direction:row;flex-wrap:wrap}}';
-    css.textContent += '.fw-tl{border:1px solid var(--line,#e2ddd3);border-radius:18px;padding:16px 18px;background:linear-gradient(180deg,#fff,#faf9f6)}.fw-tl-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;align-items:baseline;margin-bottom:14px}.fw-tl-head b{font-size:15px}.fw-tl-head span{font-size:12.5px;color:var(--muted)}' +
+    css.textContent += '.fw-when{display:flex;gap:8px;align-items:flex-start;margin:0 0 8px;font-size:13px;line-height:1.45;color:#333}.fw-when svg{flex:none;width:16px;height:16px;margin-top:2px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.fw-when small{color:var(--muted)}.fw-when span>span{color:var(--muted)}' +
+      '.fw-fp{color:#8a2a1c!important}.fw-fp.none{color:#14532d!important;font-weight:600}.fw-win{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}.fw-win select{font:inherit;padding:8px 10px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink)}' +
+      '.fw-tl{border:1px solid var(--line,#e2ddd3);border-radius:18px;padding:16px 18px;background:linear-gradient(180deg,#fff,#faf9f6)}.fw-tl-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;align-items:baseline;margin-bottom:14px}.fw-tl-head b{font-size:15px}.fw-tl-head span{font-size:12.5px;color:var(--muted)}' +
       '.fw-ms{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;position:relative}.fw-ms:before{content:"";position:absolute;left:10%;right:10%;top:17px;height:2px;background:var(--line,#e2ddd3)}' +
       '.fw-m button{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;width:100%;background:none;border:0;font:inherit;cursor:pointer;padding:0 6px 8px;border-radius:14px}.fw-m button:hover{background:rgba(17,17,16,.03)}' +
       '.fw-dot{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;background:#fff;border:2px solid var(--line,#d9d4c9);color:var(--muted);margin-bottom:6px;position:relative;z-index:1}' +
@@ -13228,6 +13264,7 @@ window.Mp4Muxer = Mp4Muxer;
       if (s.hasAttribute('data-fwdesk')) { var li0 = s.closest('.fw-item'), x0 = find(li0.getAttribute('data-id')); if (x0) { sel(x0)[s.getAttribute('data-fwdesk')] = s.checked; draw(); } return; }
       if (s.classList.contains('fw-status')) { var li = s.closest('.fw-item'); mark(li.getAttribute('data-id'), s.value).then(function () { draw(); }); return; }
       if (s.hasAttribute('data-fwterr')) { var k3 = s.getAttribute('data-fwterr'); if (s.checked) ST[k3] = 1; else if (Object.keys(ST).length > 1) delete ST[k3]; saveSel(); return draw(); }
+      if (s.id === 'fwWin') { setWin(Number(s.value) || 48); draw(); var w0 = $('#fwSt', sec); if (w0) w0.textContent = 'Look-back window set to ' + winName(WIN) + '. Gather now, the 7:45 am run and Search all use it.'; return; }   // v57
       if (s.hasAttribute('data-fwlead')) {                              // v56: a leader on or off
         var offL = $$('[data-fwlead]', sec).filter(function (c) { return !c.checked; }).map(function (c) { return c.getAttribute('data-fwlead'); });
         call('fly_leaders_save', { off: offL.join(',') }).then(function (j) { D.leaders = j.leaders; }).catch(function (er) { N.toast(fix(er), true); });
@@ -13242,6 +13279,357 @@ window.Mp4Muxer = Mp4Muxer;
     if (/#flywheel/.test(location.hash)) setTimeout(open, 600);                  // the link in the 8 am email
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(mount, 450); }); else setTimeout(mount, 450);
+})();
+</script>
+<script>/* v57: GUIDES. Every screen opens with a short strip: what it does, what to have done before, what to do after, and
+   where it sits in the daily flow (Find, Write, Publish, Spread). The main buttons carry a small (i): hover, tap or tab
+   to it for what that button does, what it needs first and what comes next. Tabs, stages and the left menu explain
+   themselves when you point at them. A strip folds away with "Hide" and stays folded for that screen until you press
+   "Show". Nothing here changes how any screen works. */
+(function () {
+  'use strict';
+  var FLOW = [['find', 'Find'], ['write', 'Write'], ['publish', 'Publish'], ['spread', 'Spread']];
+  var DASH = 'On the dashboard the Creator reads your site by itself. In a saved copy of this page, press Load site data (bottom left) first.';
+  var TOKEN = 'To save straight to GitHub, the token in Apps Script needs Contents: Read and write.';
+
+  /* tips: [selector, name, what it does, before, after]. hover: [selector, text], explained when you point at it. */
+  var G = {
+    flywheel: { name: 'Flywheel', flow: ['find'],
+      what: 'Finds the day’s stories at the origin, before any publication, and filters them in five stages; the panel’s picks become today’s top 10. Each card says when the story came out, to the minute, and whether any publication has it yet.',
+      before: ['Backend v28 pasted into Apps Script and deployed as a new version (once).', 'Look back set: 24 or 48 hours on a normal day, 3 or 7 days after a weekend or a break.', 'Optional, in Script properties: GEMINI_API_KEY so the panel sits by itself, X_BEARER_TOKEN for leaders’ posts on X as they happen.'],
+      after: ['Convene the panel for anything waiting on the shortlist.', 'Tick News or Blog on the stories you want, then send them.', 'News picks are written up in News Research; blog picks open in Blog Research.'],
+      tips: [
+        ['#fwRun', 'Gather now', 'Reads every origin right now instead of waiting for the 7:45 am run, and puts what it finds through stages 1 to 3, inside your look-back window.', 'Set Look back. It takes a minute or two.', 'Convene the panel for the new shortlist.'],
+        ['label.fw-win', 'Look back', 'How old a story can be and still count: 24 hours, 48 hours, 3 days or 7 days. It is saved, and Gather now, the 7:45 am run and Search all use it.', '24 or 48 hours on a normal day; 3 or 7 days after a weekend or a break.', 'Press Gather now to use it straight away. Otherwise the next morning run uses it.'],
+        ['#fwPick', 'Convene the panel', 'Five AI editors, modelled on BBC News, ABC News, The Economic Times, The Times of India and Business Standard, score each shortlisted story, vote run, hold or spike, check the claim at the origin, and write the package: headline, hook, who it is for and whom to suggest it to.', 'Gather first. Without a Gemini key you get a prompt: paste it into your AI chat, then paste the answer back.', 'The stories it runs become today’s top 10. Tick News or Blog on each and send.'],
+        ['#fwFind', 'Search', 'Searches only the origins, never publications, for a brand, a feature or a rule, inside your look-back window. You see what passes stages 1 and 2.', 'One to three exact words work best, such as “WhatsApp ads”.', 'Press Add to today’s list on a result to put it through stage 3 and the panel.'],
+        ['#fwPaste', 'Add link', 'Puts a post or page you found yourself through the stages: a leader’s post on X, LinkedIn or Instagram, or a company’s own announcement.', 'Copy the post’s own link, not an article about it.', 'It joins the shortlist. Convene the panel.'],
+        ['details.fw-hunt > summary', 'Where to hunt', 'Your territories and ways of hunting. They lift a story’s rank at the next gather; they never hide a story.', '', 'Changes count from the next gather.'],
+        ['#fwSendN', 'Send to News', 'Sends the stories ticked News to News Research, with the hook, who each one is for and the original post to embed. The AI writes each one up there.', 'Tick News on the cards you want.', 'In News Research, check each story and set its time, add it to the upload list, then save it from News story.'],
+        ['#fwSendB', 'Send to Blog', 'Sends the stories ticked Blog to Blog Research, one at a time.', 'Tick Blog on the cards you want.', 'In Blog Research, read the brief, confirm a direction and write the draft. The rest wait under Blog: press Start the blog on each.'],
+        ['#fwLAdd', 'Add a leader', 'Adds someone whose posts move the industry. Their posts are looked for at every gather, and their own post is what we embed.', '', 'Their next post that passes the stages shows under Leaders said.']
+      ],
+      hover: [
+        ['[data-fwtab="top"]', 'Today’s top 10: the stories the panel ran today, best first.'],
+        ['[data-fwtab="short"]', 'Shortlist: passed stages 1 to 3 and waiting for the panel, or held by it.'],
+        ['[data-fwtab="said"]', 'Leaders said: posts by the leaders you follow, from their own accounts.'],
+        ['[data-fwtab="earlier"]', 'Earlier days: picks from the last three days you haven’t used. All came from the origin.'],
+        ['[data-fwtab="news"]', 'The stories you have sent to News.'],
+        ['[data-fwtab="blog"]', 'The stories you have sent to Blog. Press Start the blog on each when you are ready.'],
+        ['[data-fwstage="source"]', 'Stage 1, Source: only the origin itself counts (the company, platform, regulator or leader). A publication’s article is never a source. Click to see what was set aside and why.'],
+        ['[data-fwstage="fit"]', 'Stage 2, Fit: a named group of our readers (performance marketers, brand managers, founders, designers, creators, SEO people, AI users or agencies) would act on it. Click to see what was set aside.'],
+        ['[data-fwstage="news"]', 'Stage 3, News: inside your look-back window, never shown to you before, and not yet everywhere. Click to see what was set aside.'],
+        ['[data-fwstage="panel"]', 'Stage 4, Panel: five AI editors vote. A story runs with 3 votes or more, an average of 6.5 or more, and a claim the origin proves.'],
+        ['[data-fwstage="package"]', 'Stage 5, Package: headline, hook, who it is for, whom to suggest it to and the post to embed. These are today’s top 10.'],
+        ['[data-fw="post"]', 'Shows the original post inside the card. The same post is embedded in the news story.'],
+        ['[data-fw="research"]', 'Opens this story in Blog Research to write it up.'],
+        ['[data-fw="add"]', 'Puts this result through stage 3 and onto the shortlist for the panel.'],
+        ['[data-fw="skip"]', 'Sets the story aside so it stops showing in today’s lists.']
+      ] },
+
+    trends: { name: 'Trend radar', flow: ['find'],
+      what: 'What people in India are searching for, sharing and arguing about right now: Google Trends, Google News, Reddit, Hacker News, Product Hunt and YouTube. Use it for timing; the facts still come from the origin.',
+      before: ['Nothing to set up. “Pick the best for NMX” uses your AI connection, or copy and paste.'],
+      after: ['Press Send to Blog Research on a trend worth a full post.', 'Check the facts at the origin before you write.'],
+      tips: [
+        ['#trGo', 'Find what’s trending now', 'Reads every trend source now. Results are kept for 15 minutes.', '', 'Pick the best for NMX, or send one to Blog Research.'],
+        ['#trPick', 'Pick the best for NMX (AI)', 'The AI picks the trends that suit our readers and says why, how sure it is and when to post.', 'Find what’s trending first.', 'Send the good ones to Blog Research.']
+      ] },
+
+    newsresearch: { name: 'News Research', flow: ['find'],
+      what: 'Finds today’s real stories in your beats and traces each one back to where it broke. Every story comes back in our own words, with an NMX take and the original link. Nothing publishes from here.',
+      before: ['Pick your beats under “1. What to look for”.', 'Stories you sent from the Flywheel arrive here already written up.'],
+      after: ['Check each story and set its time.', 'Add the ticked stories to the upload list, then save them from News story.'],
+      tips: [
+        ['#nrGo', 'Find the news', 'Searches your beats and writes up what it finds, each story traced to where it broke.', 'Pick the beats. Without an AI connection it gives you a prompt to paste into your AI chat.', 'Tick the stories worth running.'],
+        ['#nrWire', 'Show the live wire (no AI)', 'Shows the latest headlines as they are, with no AI. Good for a quick look.', '', 'Write up the one you want.'],
+        ['#nrAll', 'Add the ticked stories to the upload list', 'Moves the ticked stories to the upload list in News story, ready to save.', 'Tick the stories and set their times.', 'Go to News story and press Save to the site, or download the zip.']
+      ] },
+
+    news: { name: 'News story', flow: ['write', 'publish'],
+      what: 'Turns one story (from News Research, the live wire, an article link, or a Word or PDF file) into a story for the news page, with your NMX take. The upload list and the save button are at the bottom.',
+      before: [DASH, TOKEN],
+      after: ['Press Save to the site, or download the upload zip and put its files on GitHub.', 'Then make a Web Story or social posts from it.'],
+      tips: [
+        ['[data-n="wire"]', 'Load the live wire', 'Brings in the latest headlines to pick from.', '', 'Press Use on one to start the story.'],
+        ['[data-n="read"]', 'Read the link', 'Reads an article or post from its link and fills in the story.', 'Paste the link first. The origin’s own page is best.', 'Add your NMX take, then add the story to the download.'],
+        ['[data-n="doc"]', 'From Word or PDF', 'Reads a Word or PDF file into the story.', 'The Word template keeps it tidy (Post type: News story).', 'Check the words and the picture, then add the story to the download.'],
+        ['[data-n="queue"]', 'Add this story to the download', 'Puts this story on the upload list at the bottom. You can add several before you save.', 'Headline, summary, NMX take and picture filled in.', 'Save to the site, or download the upload zip.'],
+        ['[data-n="tosite"]', 'Save to the site', 'Saves everything on the upload list straight to GitHub. The news page rebuilds by itself.', 'Only on the dashboard. ' + TOKEN, 'Check labsnmx.com/news/ after a few minutes.'],
+        ['[data-n="export"]', 'Download upload zip', 'Downloads every file on the upload list, in the right folders.', '', 'Upload the files to GitHub, keeping the folders (Files and uploading shows where).'],
+        ['[data-n="sendnow"]', 'Send now', 'Sends the notification straight away for a story that is already live. It uses your admin key.', 'The story must be live on the site.', '']
+      ],
+      hover: [
+        ['[data-n="editlive"]', 'Opens this live story in the form above to change it. Then add it to the download again and save.'],
+        ['[data-n="kill"]', 'Takes this story off the news page when you save. Its picture is deleted too.']
+      ] },
+
+    editnews: { name: 'Edit news', flow: ['publish'],
+      what: 'Change or remove a story that is already live on the news page. The live stories are listed under the form.',
+      before: [DASH],
+      after: ['Save to the site. A removed story takes its picture with it.'],
+      tips: null },   // uses the News story tips: it is the same screen
+
+    blogresearch: { name: 'Blog Research', flow: ['find'],
+      what: 'Finds ideas worth a full post that nobody has written yet: primary documents and filings first, the trade press to confirm, and the places practitioners argue. Anything already published, or old with nothing new, is refused.',
+      before: ['Choose your territory and how to hunt under Where to hunt.', 'Ideas you sent from the Flywheel or Trend radar are waiting here.'],
+      after: ['Pick an idea, read the brief, confirm a direction and write the draft.', 'The draft opens in Blog story, ready to check and export.'],
+      tips: [
+        ['#brFind', 'Find the ideas', 'Hunts for ideas in your territories, scores them and shows where each came from.', 'Choose territory and how to hunt.', 'Pick the strongest idea and read its brief.'],
+        ['#brBrief', 'See the brief', 'Shows the full brief the AI writes from: the idea, the angle, the sources and the shape of the post.', '', 'Suggest directions, then confirm one.'],
+        ['#brPrompt', 'See the brief', 'Shows the full brief the AI writes from: the idea, the angle, the sources and the shape of the post.', '', 'Suggest directions, then confirm one.'],
+        ['#brGo', 'Suggest directions, then write', 'First it suggests a few directions for the post. Once you confirm one, it writes the draft.', 'Pick the idea and read the brief.', 'The draft opens in Blog story.'],
+        ['#brDirOk', 'Confirm and write (final)', 'Locks in the direction you chose and writes the full draft.', '', 'Check it in Blog story, then export.'],
+        ['#brCsv', 'Download it as a spreadsheet', 'Saves the ideas table as a spreadsheet.', '', '']
+      ] },
+
+    'new': { name: 'Blog story', flow: ['write', 'publish'],
+      what: 'Builds a blog post from your Word or PDF research, a draft from Blog Research, or a blank page, and exports it with its pictures and every list it belongs in.',
+      before: ['Have the research file ready, or a draft from Blog Research.', 'Open draft file brings back work you saved earlier.', DASH],
+      after: ['At the bottom, under Check and export: Save to the site, or download the zip.', 'Then make a Web Story (From a blog post) and social posts.'],
+      tips: [
+        ['#draftSave', 'Save draft file', 'Saves your work so far as a file on your computer.', '', 'Open draft file brings it back later.'],
+        ['#draftOpen', 'Open draft file', 'Opens a draft you saved earlier.', '', ''],
+        ['#draftNew', 'Start over', 'Clears this post and starts a new one.', 'Save a draft file first if you want to keep it.', ''],
+        ['[data-act="pickdoc"]', 'Choose a file', 'Reads your Word or PDF research, with its pictures.', 'The Word template keeps headings and pictures in order.', 'Check the headline and details next.'],
+        ['[data-act="site"]', 'Save to the site', 'Saves the post, its pictures and every list it belongs in straight to GitHub.', 'Fix anything the checks above flag. ' + TOKEN, 'It goes live on its date and time; the email and notification go out by themselves (9 am to 9 pm India time).'],
+        ['[data-act="zip"]', 'Download the zip', 'Downloads the same files as a zip.', '', 'Upload the files to GitHub, keeping the folders.']
+      ] },
+
+    edit: { name: 'Edit a post', flow: ['write', 'publish'],
+      what: 'Changes text, sections or pictures in a post that is already published. Everything you don’t touch stays exactly as it is.',
+      before: [DASH, 'Know which post you want to change.'],
+      after: ['Check and save the changes at the bottom.', 'Look at the live page after a few minutes.'],
+      tips: [
+        ['#editOpen', 'Open', 'Opens the post you picked from your site.', 'Pick the post from the list.', 'Change what you need, then check and save.'],
+        ['#editFile', 'Choose its index.html', 'Opens a post from its index.html file on your computer.', '', 'Change what you need, then check and save.'],
+        ['[data-act="site"]', 'Save to the site', 'Saves your changes straight to GitHub.', TOKEN, 'Check the live page after a few minutes.']
+      ] },
+
+    stories: { name: 'Web Stories', flow: ['spread'],
+      what: 'The Stories Creator: build a Web Story from scratch, from a blog post or from news, open one that is already live, and turn any of them into social posts. It keeps its own files, separate from the post you are writing.',
+      before: ['Publish the blog post or news story first if the story will link to it.', 'Have portrait pictures or videos ready (9:16 works best).'],
+      after: ['Save to the site, or download the zip.', 'Then turn it into social posts.'],
+      tips: [
+        ['[data-act="ai"]', 'Write it with AI', 'Writes the words for every page from the post or your notes.', '', 'Read each page in the preview and change what you need.'],
+        ['[data-act="tosite"]', 'Save to the site', 'Saves the story, its pictures and videos, and your updated Web Stories page, list and sitemap straight to GitHub.', 'Check every page in the preview. ' + TOKEN, 'Turn it into social posts.']
+      ],
+      hover: [
+        ['#sx-nav button[data-view="new"]', 'Start a Web Story from scratch.'],
+        ['#sx-nav button[data-view="frompost"]', 'Start a Web Story from a blog post that is already live.'],
+        ['#sx-nav button[data-view="queue"]', 'Every blog post and news story on the site, newest first, and whether it has a Web Story yet.'],
+        ['#sx-nav button[data-view="edit"]', 'The story you are working on, page by page.'],
+        ['#sx-nav button[data-view="open"]', 'Open a live Web Story to change it.'],
+        ['#sx-nav button[data-view="all"]', 'Every Web Story on the site.'],
+        ['#sx-nav button[data-view="social"]', 'Turn a story into posts for Instagram, LinkedIn, X and WhatsApp.'],
+        ['#sx-nav button[data-view="settings"]', 'Settings for the Stories Creator.']
+      ] },
+
+    social: { name: 'Social posts', flow: ['spread'],
+      what: 'Turns a blog post, news story or Web Story into posts for Instagram, Facebook, LinkedIn, YouTube and Pinterest: a carousel or a 9:16 video for each, with captions written for each platform’s crowd and limits.',
+      before: ['The post or story should be live, so its link works.', DASH],
+      after: ['Download the files and captions, and post them on each platform (Meta Business Suite for Instagram and Facebook).'] },
+
+    videos: { name: 'Videos page', flow: ['site'],
+      what: 'Keeps labsnmx.com/videos/ up to date. Add YouTube, Google Drive or .mp4 links, or upload a file; the page and Google’s video markup are rebuilt for you.',
+      before: [DASH],
+      after: ['Download upload zip and put its files on GitHub, keeping the folders.'],
+      tips: [['#videosExport', 'Download upload zip', 'Downloads the rebuilt videos page and its files, in the right folders.', 'Add or remove the videos first.', 'Upload the files to GitHub (Files and uploading shows where).']] },
+
+    home: { name: 'Homepage carousel', flow: ['site'],
+      what: '“The wire” under the homepage hero: graphic slides for offers, launches and events, and pictures on news cards.',
+      before: [DASH, 'Have the graphics ready.'],
+      after: ['Download upload zip and put its files on GitHub, keeping the folders.'],
+      tips: [['#homeExport', 'Download upload zip', 'Downloads the updated carousel and its pictures, in the right folders.', 'Add, change or remove the slides first.', 'Upload the files to GitHub (Files and uploading shows where).']] },
+
+    files: { name: 'Files and uploading', flow: ['site'],
+      what: 'The reference: what each task needs from your site, what it gives back, and where every file goes on GitHub.',
+      before: ['Nothing. Come here whenever an upload isn’t clear.'],
+      after: ['Upload exactly the files listed for your task, in the folders shown.'] }
+  };
+  G.editnews.tips = G.news.tips; G.editnews.hover = G.news.hover;
+
+  var GLOBAL = [['#loadBtn', 'Load site data', 'Reads today’s files from labsnmx.com or GitHub, so new posts slot into the right place and nothing newer gets overwritten. It never reads or changes your keys.', 'On the dashboard you don’t need it: the Creator reads GitHub by itself.', 'Lists, links and exports now match the live site.']];   // explained on pointing, not with an (i)
+  var RAIL = [
+    ['flywheel', 'Find: today’s top 10 straight from the origins, with hooks and who each story is for.'],
+    ['trends', 'Find: what people are searching for and sharing right now.'],
+    ['newsresearch', 'Find: today’s stories in your beats, written up and traced to where they broke.'],
+    ['news', 'Write and publish a news story.'],
+    ['editnews', 'Change or remove a live news story.'],
+    ['blogresearch', 'Find: ideas for full posts that nobody has written yet.'],
+    ['new', 'Write and publish a blog post.'],
+    ['edit', 'Change a blog post that is already live.'],
+    ['social', 'Spread: posts for Instagram, Facebook, LinkedIn, YouTube and Pinterest.'],
+    ['videos', 'Site: the videos page.'],
+    ['home', 'Site: the homepage carousel.'],
+    ['files', 'Site: where every file goes on GitHub.']
+  ];
+
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function store(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
+  function stored(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+
+  /* --------------------------------------------------------------- which screen is open */
+  function view() {
+    var vs = document.querySelectorAll('main > .view');
+    for (var i = 0; i < vs.length; i++) if (!vs[i].hidden) return vs[i];
+    return null;
+  }
+  function keyOf(sec) {
+    var k = String(sec.id || '').replace(/^v-/, '');
+    if (k === 'news') { var en = document.querySelector('.rail button[data-view="editnews"]'); if (en && en.getAttribute('aria-current') === 'page') return 'editnews'; }
+    return G[k] ? k : '';
+  }
+
+  /* --------------------------------------------------------------- the strip */
+  function strip(k) {
+    var g = G[k], min = stored('nmx-guide-min-' + k) === '1', d = document.createElement('div');
+    d.className = 'gd' + (min ? ' min' : ''); d.setAttribute('data-gd', k); d.setAttribute('role', 'note');
+    var flow = g.flow[0] === 'site' ? '<span class="gd-flow"><i class="on">Site upkeep</i></span>' :
+      '<span class="gd-flow" aria-label="Where this fits in the daily flow">' + FLOW.map(function (f, i) { return (i ? '<s aria-hidden="true">›</s>' : '') + '<i' + (g.flow.indexOf(f[0]) > -1 ? ' class="on"' : '') + '>' + f[1] + '</i>'; }).join('') + '</span>';
+    var list = function (a) { return a && a.length ? '<ul>' + a.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '<p>Nothing.</p>'; };
+    d.innerHTML = '<div class="gd-top"><b>How this screen works</b>' + flow + '<button type="button" class="gd-x" aria-expanded="' + !min + '">' + (min ? 'Show' : 'Hide') + '</button></div>' +
+      '<div class="gd-body"><div><h4>What it does</h4><p>' + esc(g.what) + '</p></div><div><h4>Before you start</h4>' + list(g.before) + '</div><div><h4>When you’re done</h4>' + list(g.after) + '</div></div>';
+    return d;
+  }
+  function placeStrip(sec, k) {
+    var have = sec.querySelector('.gd');
+    if (have && have.getAttribute('data-gd') === k) return;
+    if (have) have.remove();
+    var s = strip(k), head = sec.querySelector('.vh');
+    if (head && head.parentNode) head.parentNode.insertBefore(s, head.nextSibling); else sec.insertBefore(s, sec.firstChild);
+  }
+
+  /* --------------------------------------------------------------- the (i) marks */
+  var TIPS = {};
+  function mark(el, id, name) {
+    var nx = el.nextElementSibling;
+    if (nx && nx.classList.contains('gd-i')) return;
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'gd-i'; b.setAttribute('data-gdk', id); b.setAttribute('aria-label', 'What “' + name + '” does'); b.textContent = 'i';
+    if (el.tagName === 'SUMMARY') { el.appendChild(b); return; }
+    el.parentNode.insertBefore(b, el.nextSibling);
+  }
+  function marks(root, k, list) {                                       // one (i) per button: the first one on screen
+    (list || []).forEach(function (t, i) {
+      var id = k + '|' + i; TIPS[id] = t;
+      var els = root.querySelectorAll(t[0]);
+      for (var j = 0; j < els.length; j++) {
+        var el = els[j];
+        if (el.hidden || el.closest('[hidden]')) continue;                   // a part of the screen that is closed
+        if (el.tagName === 'SUMMARY') { if (!el.querySelector('.gd-i')) mark(el, id, t[1]); break; }
+        mark(el, id, t[1]); break;
+      }
+    });
+  }
+  function hovers(root, k, list) {                                       // [selector, text] or [selector, name, what, before, after]
+    (list || []).forEach(function (h, i) {
+      var els = root.querySelectorAll(h[0]), v = h.length > 2 ? '@' + k + '~' + i : h[1];
+      if (h.length > 2) TIPS['@' + k + '~' + i] = h;
+      for (var j = 0; j < els.length; j++) if (els[j].getAttribute('data-gd-tip') !== v) els[j].setAttribute('data-gd-tip', v);
+    });
+  }
+
+  /* --------------------------------------------------------------- keep it all in place */
+  var railDone = false;
+  function apply() {
+    var sec = view(), k = sec ? keyOf(sec) : '';
+    if (sec && k) {
+      placeStrip(sec, k);
+      marks(sec, k, G[k].tips);
+      hovers(sec, k, G[k].hover);
+    }
+    hovers(document, 'global', GLOBAL);
+    var rail = document.querySelector('.rail');
+    if (rail) {
+      RAIL.forEach(function (r) { var b = rail.querySelector('button[data-view="' + r[0] + '"]'); if (b && b.getAttribute('data-gd-tip') !== r[1]) b.setAttribute('data-gd-tip', r[1]); });
+      var ws = rail.querySelector('button[data-sxview="stories"]'); if (ws && !ws.getAttribute('data-gd-tip')) ws.setAttribute('data-gd-tip', 'Spread: Web Stories, from scratch, from a post or from news.');
+      railDone = true;
+    }
+  }
+
+  /* --------------------------------------------------------------- the floating explanation */
+  var tip = null, timer = 0, on = null, shownAt = 0;
+  function tipEl() {
+    if (tip) return tip;
+    tip = document.createElement('div'); tip.id = 'gdTip'; tip.setAttribute('role', 'tooltip'); document.body.appendChild(tip); return tip;
+  }
+  function body(el) {
+    if (el.classList.contains('gd-i')) {
+      var t = TIPS[el.getAttribute('data-gdk')]; if (!t) return '';
+      return '<b>' + esc(t[1]) + '</b><p>' + esc(t[2]) + '</p>' + (t[3] ? '<p><em>Before:</em> ' + esc(t[3]) + '</p>' : '') + (t[4] ? '<p><em>After:</em> ' + esc(t[4]) + '</p>' : '');
+    }
+    var v = el.getAttribute('data-gd-tip') || '', s = v.charAt(0) === '@' ? TIPS[v] : null;
+    if (s) return '<b>' + esc(s[1]) + '</b><p>' + esc(s[2]) + '</p>' + (s[3] ? '<p><em>Before:</em> ' + esc(s[3]) + '</p>' : '') + (s[4] ? '<p><em>After:</em> ' + esc(s[4]) + '</p>' : '');
+    return '<p>' + esc(v) + '</p>';
+  }
+  function show(el) {
+    var h = body(el); if (!h) return;
+    var t = tipEl(); t.innerHTML = h; t.style.display = 'block'; if (on !== el) shownAt = Date.now(); on = el;
+    var r = el.getBoundingClientRect(), w = t.offsetWidth, hh = t.offsetHeight, vw = window.innerWidth, vh = window.innerHeight, x, y;
+    if (el.closest('.rail')) { x = r.right + 10; y = r.top + r.height / 2 - hh / 2; }
+    else { x = r.left + r.width / 2 - w / 2; y = r.bottom + 8; if (y + hh > vh - 8) y = r.top - hh - 8; }
+    t.style.left = Math.max(8, Math.min(vw - w - 8, x)) + 'px'; t.style.top = Math.max(8, Math.min(vh - hh - 8, y)) + 'px';
+  }
+  function hide() { clearTimeout(timer); on = null; if (tip) tip.style.display = 'none'; }
+  function target(e) { var t = e.target; return t && t.closest ? t.closest('.gd-i, [data-gd-tip]') : null; }
+  var lastTouch = 0;
+  document.addEventListener('touchstart', function () { lastTouch = Date.now(); }, { passive: true, capture: true });
+  document.addEventListener('mouseover', function (e) {
+    if (Date.now() - lastTouch < 1200) return;                          // a tap, not a pointer: the (i) answers taps
+    var el = target(e); if (!el || el === on) return;
+    clearTimeout(timer); timer = setTimeout(function () { show(el); }, el.classList.contains('gd-i') ? 80 : 450);
+  });
+  document.addEventListener('mouseout', function (e) {
+    var el = target(e); if (!el) return;
+    if (e.relatedTarget && el.contains(e.relatedTarget)) return;
+    hide();
+  });
+  document.addEventListener('focusin', function (e) { var el = target(e); if (el && el.classList.contains('gd-i')) show(el); });
+  document.addEventListener('focusout', function (e) { if (target(e)) hide(); });
+  document.addEventListener('click', function (e) {
+    var i = e.target && e.target.closest ? e.target.closest('.gd-i') : null;
+    if (i) { e.preventDefault(); e.stopPropagation(); if (on === i && Date.now() - shownAt > 600) hide(); else show(i); return; }   // a tap shows it; a second tap hides it
+    var x = e.target && e.target.closest ? e.target.closest('.gd-x') : null;
+    if (x) {
+      var s = x.closest('.gd'), k = s.getAttribute('data-gd'), min = !s.classList.contains('min');
+      s.classList.toggle('min', min); x.textContent = min ? 'Show' : 'Hide'; x.setAttribute('aria-expanded', String(!min));
+      store('nmx-guide-min-' + k, min ? '1' : null); return;
+    }
+    hide();                                                             // any other click: nothing pops up afterwards
+  }, true);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hide(); });
+  window.addEventListener('scroll', function () { if (on) { on = null; if (tip) tip.style.display = 'none'; } }, true);   // a pending one still shows, where the thing now is
+  window.addEventListener('resize', hide);
+
+  /* --------------------------------------------------------------- look */
+  var css = document.createElement('style');
+  css.textContent =
+    '.gd{margin:0 0 18px;border:1px solid var(--line);border-radius:16px;background:var(--surface,#fff);padding:12px 16px 14px;font-size:13.5px;line-height:1.5;color:var(--ink)}' +
+    '.gd-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.gd-top>b{font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:700}' +
+    '.gd-flow{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--muted)}.gd-flow s{text-decoration:none;opacity:.6}' +
+    '.gd-flow i{font-style:normal;padding:2px 10px;border-radius:999px;border:1px solid var(--line)}.gd-flow i.on{background:var(--ink);color:var(--bg,#faf9f6);border-color:var(--ink)}' +
+    '.gd-x{margin-left:auto;background:none;border:0;padding:4px 2px;color:var(--muted);font:inherit;font-size:12.5px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}.gd-x:hover{color:var(--ink)}' +
+    '.gd-body{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:20px;margin-top:10px}.gd-body h4{margin:0 0 4px;font-size:12.5px;font-weight:700;color:var(--ink)}' +
+    '.gd-body p{margin:0;color:#3d3c38}.gd-body ul{margin:0;padding-left:17px;color:#3d3c38}.gd-body li{margin:0 0 4px}.gd.min{padding-bottom:12px}.gd.min .gd-body{display:none}' +
+    '@media (max-width:900px){.gd-body{grid-template-columns:1fr;gap:12px}}' +
+    '.gd-i{display:inline-flex;align-items:center;justify-content:center;flex:none;width:19px;height:19px;margin:0 4px 0 -2px;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--surface,#fff);' +
+    'color:var(--muted);font:italic 600 11.5px/1 Georgia,"Times New Roman",serif;cursor:help;vertical-align:middle;box-shadow:none}.gd-i:hover,.gd-i:focus-visible{color:var(--ink);border-color:var(--ink);outline:none}' +
+    'summary .gd-i{margin-left:8px}[data-gd-tip]{cursor:help}.rail [data-gd-tip],button[data-gd-tip]{cursor:pointer}' +
+    '#gdTip{position:fixed;z-index:2147483000;display:none;max-width:330px;background:var(--ink);color:var(--bg,#faf9f6);border-radius:12px;padding:11px 13px;font-size:12.5px;line-height:1.5;' +
+    'box-shadow:0 12px 32px rgba(0,0,0,.22);pointer-events:none;font-family:var(--font-body)}#gdTip b{display:block;margin:0 0 3px;font-size:13px}#gdTip p{margin:4px 0 0}#gdTip p:first-child{margin-top:0}' +
+    '#gdTip em{font-style:normal;font-weight:700;color:var(--yellow)}';
+  document.head.appendChild(css);
+
+  /* --------------------------------------------------------------- start, and follow every redraw */
+  function start() {
+    apply();
+    var busy = false;
+    new MutationObserver(function () { if (busy) return; busy = true; try { apply(); } finally { busy = false; } })
+      .observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'aria-current'] });
+  }
+  window.NMX_GUIDE = { apply: apply, G: G };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(start, 900); }); else setTimeout(start, 900);
 })();
 </script>
 </body>
