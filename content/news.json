@@ -2,6 +2,35 @@
  "_how": "One entry per curated story. Newest first is not required; the build sorts by date. topic: Design, AI or Marketing. region: India, UK, US or Global. deep: optional link to our own post (only shown once that post is live). trending: true puts it in the Trending tab and the homepage lead.",
  "items": [
   {
+   "date": "2026-12-09",
+   "topic": "Marketing",
+   "tag": "AI regulation",
+   "region": "India",
+   "title": "IAMAI wants TRAI's telecom AI rules lighter, while IFF wanted users told when AI decides",
+   "summary": "TRAI has posted the Internet and Mobile Association of India's comments on its draft rules for AI in telecom networks. Comments were due by 4 December 2026, after TRAI extended its original 27 November deadline. IAMAI says the definitions could catch ordinary automation and asks for lighter rules on low-risk systems. It also wants ISO/IEC 42001 or SOC 2 certificates…",
+   "take": "For brand teams this is mostly background. The draft covers licensed telcos, not advertisers, and says nothing about chatbots or marketing. We'd watch the supplier-audit clause, because messaging vendors that hold telecom authorisations could pass compliance costs on to brands.",
+   "source": "TRAI consultation page, IAMAI submission",
+   "url": "https://www.trai.gov.in/sites/default/files/2026-12/IAMAI_08122026.pdf",
+   "id": "iamai-wants-trai-s-telecom-ai-rules-lighter-while-iff-wanted",
+   "brief": "TRAI has posted the Internet and Mobile Association of India's comments on its draft rules for AI in telecom networks.",
+   "topic_label": "Rules, privacy and regulation",
+   "origin": {
+    "platform": "Filing",
+    "name": "TRAI consultation page, IAMAI submission",
+    "handle": "",
+    "published": "8 December 2026 (date taken from TRAI's file name; the document itself is undated)",
+    "url": "https://www.trai.gov.in/sites/default/files/2026-12/IAMAI_08122026.pdf"
+   },
+   "reported_by": [
+    {
+     "source": "Internet Freedom Foundation (on the draft and its deadline, not on IAMAI's submission)",
+     "url": "https://internetfreedom.in/four-weeks-is-not-enough-iff-writes-to-trai-on-telecom-ai-guidelines/"
+    }
+   ],
+   "added_at": "2026-12-09T06:15:19Z",
+   "saved_at": "2026-12-09T06:15:19Z"
+  },
+  {
    "date": "2026-12-02",
    "topic": "AI",
    "tag": "AI",
