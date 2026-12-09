@@ -1,6 +1,6 @@
 {
  "_how": "Readers per post over the last 30 days, refreshed by the daily build. Counts only: no personal data.",
- "updated": "2026-12-08",
+ "updated": "2026-12-09",
  "window_days": 30,
  "items": [
   {
@@ -25,8 +25,18 @@
   },
   {
    "slug": "ten-minute-food-zepto-cafe-swiggy-bolt-blinkit-bistro",
-   "readers": 9,
-   "views": 11
+   "readers": 10,
+   "views": 12
+  },
+  {
+   "slug": "instagram-for-tv-india-reels-living-room-brands",
+   "readers": 8,
+   "views": 10
+  },
+  {
+   "slug": "rebrand-for-ai-agents-docker-futurebrand",
+   "readers": 8,
+   "views": 9
   },
   {
    "slug": "asia-cup-2026-cricket-sponsorship-brands",
@@ -34,14 +44,14 @@
    "views": 20
   },
   {
-   "slug": "instagram-for-tv-india-reels-living-room-brands",
-   "readers": 7,
-   "views": 9
+   "slug": "panchayat-makes-fans-work-for-its-release-date-a-d2c-brand",
+   "readers": 6,
+   "views": 10
   },
   {
-   "slug": "rebrand-for-ai-agents-docker-futurebrand",
-   "readers": 7,
-   "views": 7
+   "slug": "searching-for-nano-banana-3-several-top-results-arent",
+   "readers": 6,
+   "views": 9
   },
   {
    "slug": "canva-figma-adobe-ai-design-war",
@@ -54,14 +64,19 @@
    "views": 12
   },
   {
+   "slug": "zomato-to-eternal-house-of-brands",
+   "readers": 5,
+   "views": 5
+  },
+  {
    "slug": "swiggy-zomato-push-notification-copy-war",
    "readers": 5,
    "views": 5
   },
   {
-   "slug": "panchayat-makes-fans-work-for-its-release-date-a-d2c-brand",
+   "slug": "apollo-tyres-runs-ai-in-its-plants-and-cricket-in-its-ads",
    "readers": 4,
-   "views": 7
+   "views": 5
   },
   {
    "slug": "amul-topical-ads-moment-marketing",
@@ -79,11 +94,6 @@
    "views": 9
   },
   {
-   "slug": "zomato-to-eternal-house-of-brands",
-   "readers": 3,
-   "views": 3
-  },
-  {
    "slug": "quick-commerce-brand-war-blinkit-zepto-instamart",
    "readers": 3,
    "views": 3
@@ -91,16 +101,6 @@
   {
    "slug": "fmcg-brands-shifting-tv-to-digital-advertising-india",
    "readers": 3,
-   "views": 3
-  },
-  {
-   "slug": "john-lewis-christmas-ad-2026-backlash-vs-effectiveness",
-   "readers": 2,
-   "views": 3
-  },
-  {
-   "slug": "google-november-2026-core-update-calm-guide",
-   "readers": 2,
    "views": 3
   }
  ],
