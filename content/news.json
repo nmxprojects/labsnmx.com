@@ -3,6 +3,35 @@
  "items": [
   {
    "date": "2026-12-09",
+   "topic": "AI",
+   "tag": "AI agent",
+   "region": "Global",
+   "title": "Gemini agent goes global for businesses, with OpenAI models due next week",
+   "summary": "Sundar Pichai's 9 December post opens the Gemini agent to businesses worldwide on web and mobile. It's Google's single agent for questions, knowledge work, media and code. The agent is coming into Google Workspace, specialised 'minis' are in preview, and OpenAI models start a preview inside the agent next week. The post names no plans, prices or country list.",
+   "take": "For an Indian marketing team on Workspace, the real question is which AI seats you pay for. We'd ask the Google admin whether the agent is live on your domain before renewing a separate ChatGPT or Claude licence.",
+   "source": "Sundar Pichai, Google: The Keyword",
+   "url": "https://blog.google/company-news/inside-google/message-ceo/gemini-agent-expansion/",
+   "id": "gemini-agent-goes-global-for-businesses-with-openai-models-d",
+   "brief": "Sundar Pichai's 9 December post opens the Gemini agent to businesses worldwide on web and mobile. It's Google's single agent for questions, knowledge work, media and code.",
+   "origin": {
+    "platform": "Product blog",
+    "name": "Sundar Pichai, Google: The Keyword",
+    "handle": "",
+    "published": "9 December 2026",
+    "url": "https://blog.google/company-news/inside-google/message-ceo/gemini-agent-expansion/"
+   },
+   "reported_by": [
+    {
+     "source": "VentureBeat",
+     "url": "https://venturebeat.com/orchestration/google-launches-its-gemini-agent-for-workspace-with-support-for-anthropic-openai-and-new-minis-for-individual-employees"
+    }
+   ],
+   "trending": true,
+   "added_at": "2026-12-09T16:02:32Z",
+   "saved_at": "2026-12-09T16:02:32Z"
+  },
+  {
+   "date": "2026-12-09",
    "topic": "Marketing",
    "tag": "AI regulation",
    "region": "India",
