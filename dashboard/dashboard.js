@@ -1,4 +1,7 @@
-/* v26 (9 Dec 2026): the Analysis card follows the range picked at the top. Your numbers, worked out at once in six
+/* v27 (9 Dec 2026): the Analysis card in a calm, glassy look: white cards and a few washed in one soft colour, light type
+   and one short verdict line (never a paragraph in bold); charts that draw in, follow the pointer and hold a value on a
+   click; open arrows and insight rows that take you to the detail. No card is taller than two stat cards.
+   v26 (9 Dec 2026): the Analysis card follows the range picked at the top. Your numbers, worked out at once in six
    gradient cards and a list of insights; the saved AI analysis that covers the range, with its week and post notes cut to
    it; a prompt to add the days since the last analysis; and the switch that lets the Flywheel follow it. Needs
    Code-Blog.gs v29 for ranges (an older backend still shows its latest analysis).
@@ -2089,7 +2092,10 @@
     PSORT = e.target.value; try { localStorage.setItem('nmx-post-sort', PSORT); } catch (er) {} drawPosts();
   });
 
-  /* v26 ---------------------------------------------------------------- ANALYSIS
+  /* v27 (9 Dec 2026): glass cards with one colour each, a little grain and a glow that follows the pointer; charts that
+     draw themselves in, show each day's value when you point at them (the card's big number follows), and hold it when
+     you click; the "What the AI has read" bar opens an analysed range when clicked; no card taller than two stat cards.
+     v26 ---------------------------------------------------------------- ANALYSIS
      Replaces the v20/v22 AI analyst. Three layers, all for the range picked at the top (Today, 7, 30 or 90 days, All or
      Custom):
      1. Your numbers, worked out in the browser the moment the range changes: six gradient cards (readers, page views,
@@ -2158,63 +2164,84 @@
     var subs = 0, subsP = 0, subBy = {}; persons(RAW.push).filter(isNew).forEach(function (r) { var ms = r[0] * 1000; if (ms >= RG.start && ms <= RG.end) { subs++; var pg = RAW.dict[r[8]] || ''; subBy[pg] = (subBy[pg] || 0) + 1; } else if (ms >= pS && ms <= pE) subsP++; });
     var days = []; for (var t = RG.start; t <= RG.end; t += DAY) days.push(dk(t));
     var step = days.length > 92 ? 7 : 1, ser = function (f) { var out = []; for (var i = 0; i < days.length; i += step) { var v = 0, pp = {}; for (var j = i; j < Math.min(days.length, i + step); j++) { var x = cur.day[days[j]]; if (x) { v += x.v; Object.keys(x.p).forEach(function (q) { pp[q] = 1; }); } } out.push(f === 'v' ? v : K(pp)); } return out; };
+    var labs = []; for (var li = 0; li < days.length; li += step) labs.push(step === 1 ? anDay(days[li]) : 'Week of ' + anNice(days[li]));
+    var pr = rows.slice().sort(function (a, b) { return a.p.at - b.p.at; });
     var org = cur.v ? (cur.src['Organic Search'] || 0) / cur.v : 0, orgP = prv.v ? (prv.src['Organic Search'] || 0) / prv.v : 0;
     var med = rows.map(function (r) { return r.r48; }).sort(function (a, b) { return a - b; })[Math.floor(rows.length / 2)] || 0;
     var cmp = F.period !== 'all' && pS >= Date.now() - (RAW.days || 120) * DAY, before = len === 1 ? 'the same hours yesterday' : 'the ' + len + ' days before';
     var delta = function (a, b, pts) { if (!cmp || (!b && !a)) return null; if (pts) { var dp = Math.round((a - b) * 1000) / 10; return { t: (dp >= 0 ? '+' : '') + dp + ' pts', tone: dp >= 3 ? 'up' : dp <= -3 ? 'down' : 'flat' }; } if (!b) return { t: 'new', tone: 'up' }; var c = Math.round((a - b) / b * 100); return { t: (c >= 0 ? '+' : '') + c + '%', tone: c >= 10 ? 'up' : c <= -10 ? 'down' : 'flat' }; };
+    var reach = rows.length ? rows.filter(function (r) { return r.r48 > 0; }).length / rows.length : 0, rate = people ? subs / people * 1000 : 0, rateP = peopleP ? subsP / peopleP * 1000 : 0;
+    var dtx = function (d) { return d ? d.t : ''; }, prLabs = pr.map(function (r) { return r.p.title.slice(0, 56) + ' · ' + anDay(dk(r.p.at)); });
     var stats = [
-      { g: 'g-sage', label: 'Readers', v: num(people), sub: cmp ? num(peopleP) + (len === 1 ? ' by now yesterday' : ' in the ' + len + ' days before') : 'people', d: delta(people, peopleP), chart: anSpark(ser('p')) },
-      { g: 'g-sun', label: 'Page views', v: num(cur.v), sub: people ? (Math.round(cur.v / people * 10) / 10) + ' per reader' : '', d: delta(cur.v, prv.v), chart: anBars(ser('v')) },
-      { g: 'g-sky', label: 'From search', v: Math.round(org * 100) + '%', sub: 'of page views' + (cmp && prv.v ? ' · ' + Math.round(orgP * 100) + '% before' : ''), d: delta(org, orgP, true), chart: anGauge(org) },
-      { g: 'g-pink', label: 'Engaged time', v: En ? dur(E / En) : '–', sub: En ? 'per reader · ' + Math.round(Dp / Dn * 100) + '% read to the end' : 'no post readers yet', d: null, chart: anRing(Dn ? Dp / Dn : 0) },
-      { g: 'g-peach', label: 'New subscribers', v: num(subs), sub: people ? (Math.round(subs / people * 10000) / 10) + ' per 1,000 readers' : '', d: delta(subs, subsP), chart: anDots(subs) },
-      { g: 'g-plain', label: 'Posts published', v: num(list.length), sub: list.length ? 'the middle post had ' + num(med) + ' reader' + (med === 1 ? '' : 's') + ' in its first 48 hours' : 'none in this range', d: null, chart: anBars(rows.slice().sort(function (a, b) { return a.p.at - b.p.at; }).map(function (r) { return r.r48; }), true) }
+      { w: 'w-sage', label: 'Readers', go: 'audience', n: people, f: 'num', unit: people === 1 ? 'reader' : 'readers', pill: delta(people, peopleP), scrub: 'readers on',
+        viz: anWave(ser('p'), labs, 'on-wash'), foot: [cmp ? num(peopleP) + ' before' : 'every day kept', dtx(delta(people, peopleP)) || 'this range'] },
+      { w: 'w-peach', label: 'From search', go: 'audience', n: Math.round(org * 100), f: 'pct', unit: 'of page views', viz: anMarker(org, cmp && prv.v ? orgP : null, 'Search'),
+        tip: num(cur.src['Organic Search'] || 0) + ' of ' + num(cur.v) + ' page views came from search' + (cmp && prv.v ? '. Before: ' + Math.round(orgP * 100) + '%. Click to compare.' : ''), foot: ['0%', '100%'] },
+      { w: '', label: 'Page views', go: 'trendCard', n: cur.v, f: 'num', unit: 'page views', scrub: 'page views on', viz: anBars(ser('v'), false, labs, 'blue'),
+        foot: [people ? (Math.round(cur.v / people * 10) / 10) + ' per reader' : '–', dtx(delta(cur.v, prv.v))] },
+      { w: '', label: 'Engaged time', go: 'pwCard', n: En ? Math.round(E / En) : null, f: 'dur', unit: 'per reader, on posts', scrub: 'engaged time on', viz: anWave(pr.map(function (r) { return Math.round(r.eng); }), prLabs, 'blue'),
+        foot: [Dn ? Math.round(Dp / Dn * 100) + '% read to the end' : 'no post readers yet', ''] },
+      { w: 'w-pink', label: 'New subscribers', go: 'subscribers', n: subs, f: 'num', unit: (Math.round(rate * 10) / 10) + ' per 1,000 readers', viz: anArc(Math.min(1, rate / 20), cmp && peopleP ? Math.min(1, rateP / 20) : null),
+        tip: subs ? num(subs) + ' people tapped Allow. The dot is ' + (Math.round(rate * 10) / 10) + ' per 1,000 readers; the far end is 20.' + (cmp && peopleP ? ' Click to compare with before.' : '') : 'No one subscribed in this range.', foot: [rate < 5 ? 'Low' : rate < 12 ? 'Fair' : 'Good', dtx(delta(subs, subsP))] },
+      { w: '', label: 'Posts published', go: 'pwCard', n: list.length, f: 'num', unit: list.length === 1 ? 'post' : 'posts', scrub: 'first-48h readers:', viz: anBars(pr.map(function (r) { return r.r48; }), true, prLabs, 'grey'),
+        prog: rows.length ? { p: reach, t: Math.round(reach * 100) + '% found readers in 48 h' } : null, foot: null }
     ];
     // insights, most telling first
     var I = [], hint = function (n) { return n < 3 ? ' (only ' + n + ' post' + (n === 1 ? '' : 's') + ': a hint)' : ''; };
-    if (cmp && peopleP >= 5) { var c = Math.round((people - peopleP) / peopleP * 100); if (Math.abs(c) >= 5) I.push({ tone: c > 0 ? 'good' : 'bad', ic: c > 0 ? 'up' : 'down', t: 'Readers ' + (c > 0 ? 'up ' : 'down ') + Math.abs(c) + '% on ' + before, s: num(people) + ' against ' + num(peopleP) + '. Page views ' + (cur.v >= prv.v ? 'rose' : 'fell') + ' from ' + num(prv.v) + ' to ' + num(cur.v) + '.' }); }
-    if (cur.v >= 20) { var dp = Math.round((org - orgP) * 100); I.push({ tone: dp >= 3 ? 'good' : dp <= -3 ? 'bad' : 'note', ic: 'search', t: 'Search brings ' + Math.round(org * 100) + '% of page views' + (cmp && prv.v && Math.abs(dp) >= 3 ? ', ' + (dp > 0 ? 'up ' : 'down ') + Math.abs(dp) + ' points' : ''), s: num(cur.src['Organic Search'] || 0) + ' of ' + num(cur.v) + ' page views came from Google and other search engines.' }); }
-    var so = ss.Social; if (so && so.n >= 8) { var pp = Math.round(so.post / so.n * 100), tp = Object.keys(so.pages).sort(function (a, b) { return so.pages[b] - so.pages[a]; }).slice(0, 3); I.push({ tone: pp < 40 ? 'bad' : 'good', ic: 'social', t: pp + '% of visits from social land on a post', s: num(so.n) + ' visits from social. Most land on ' + tp.map(function (q) { return (q === '/' ? 'the homepage' : q) + ' (' + so.pages[q] + ')'; }).join(', ') + '.' }); }
+    if (cmp && peopleP >= 5) { var c = Math.round((people - peopleP) / peopleP * 100); if (Math.abs(c) >= 5) I.push({ tone: c > 0 ? 'good' : 'bad', ic: c > 0 ? 'up' : 'down', go: 'audience', t: 'Readers ' + (c > 0 ? 'up ' : 'down ') + Math.abs(c) + '% on ' + before, s: num(people) + ' against ' + num(peopleP) + '. Page views ' + (cur.v >= prv.v ? 'rose' : 'fell') + ' from ' + num(prv.v) + ' to ' + num(cur.v) + '.' }); }
+    if (cur.v >= 20) { var dp = Math.round((org - orgP) * 100); I.push({ go: 'audience', tone: dp >= 3 ? 'good' : dp <= -3 ? 'bad' : 'note', ic: 'search', t: 'Search brings ' + Math.round(org * 100) + '% of page views' + (cmp && prv.v && Math.abs(dp) >= 3 ? ', ' + (dp > 0 ? 'up ' : 'down ') + Math.abs(dp) + ' points' : ''), s: num(cur.src['Organic Search'] || 0) + ' of ' + num(cur.v) + ' page views came from Google and other search engines.' }); }
+    var so = ss.Social; if (so && so.n >= 8) { var pp = Math.round(so.post / so.n * 100), tp = Object.keys(so.pages).sort(function (a, b) { return so.pages[b] - so.pages[a]; }).slice(0, 3); I.push({ go: 'audience', tone: pp < 40 ? 'bad' : 'good', ic: 'social', t: pp + '% of visits from social land on a post', s: num(so.n) + ' visits from social. Most land on ' + tp.map(function (q) { return (q === '/' ? 'the homepage' : q) + ' (' + so.pages[q] + ')'; }).join(', ') + '.' }); }
     if (rows.length >= 2) {
       var by = function (fn) { var g = {}; rows.forEach(function (r) { var k = fn(r); if (k) (g[k] = g[k] || []).push(r); }); return Object.keys(g).map(function (k) { var a = g[k], s = 0; a.forEach(function (r) { s += r.readers; }); return { k: k, n: a.length, avg: s / a.length }; }); };
       var cats = by(function (r) { return r.p.cat; }).filter(function (x) { return x.n >= 2; }).sort(function (a, b) { return b.avg - a.avg; });
-      if (cats.length >= 2 && cats[0].avg >= 1.4 * cats[cats.length - 1].avg) I.push({ tone: 'good', ic: 'spark', t: 'Most readers per post: ' + cats[0].k, s: Math.round(cats[0].avg) + ' readers a post on average, against ' + Math.round(cats[cats.length - 1].avg) + ' for ' + cats[cats.length - 1].k + '.' + hint(cats[0].n) });
+      if (cats.length >= 2 && cats[0].avg >= 1.4 * cats[cats.length - 1].avg) I.push({ go: 'pwCard', tone: 'good', ic: 'spark', t: 'Most readers per post: ' + cats[0].k, s: Math.round(cats[0].avg) + ' readers a post on average, against ' + Math.round(cats[cats.length - 1].avg) + ' for ' + cats[cats.length - 1].k + '.' + hint(cats[0].n) });
       var br = by(function (r) { return AN_BRANDS.test(r.p.title) ? 'b' : 'n'; }), b1 = br.filter(function (x) { return x.k === 'b'; })[0], b0 = br.filter(function (x) { return x.k === 'n'; })[0];
-      if (b1 && b0 && b1.n >= 2 && b0.n >= 2 && b1.avg >= 1.3 * b0.avg) I.push({ tone: 'good', ic: 'spark', t: 'Titles that name an Indian brand get ' + (Math.round(b1.avg / Math.max(0.1, b0.avg) * 10) / 10) + '× the readers', s: b1.n + ' posts average ' + Math.round(b1.avg) + ' readers; the other ' + b0.n + ' average ' + Math.round(b0.avg) + '.' });
-      var tail = R ? Math.round((R - R48) / R * 100) : 0; if (R >= 10 && tail >= 50) I.push({ tone: 'good', ic: 'leaf', t: tail + '% of post readers came after the first 48 hours', s: 'The long tail, mostly search: posts keep earning readers for weeks.' });
+      if (b1 && b0 && b1.n >= 2 && b0.n >= 2 && b1.avg >= 1.3 * b0.avg) I.push({ go: 'pwCard', tone: 'good', ic: 'spark', t: 'Titles that name an Indian brand get ' + (Math.round(b1.avg / Math.max(0.1, b0.avg) * 10) / 10) + '× the readers', s: b1.n + ' posts average ' + Math.round(b1.avg) + ' readers; the other ' + b0.n + ' average ' + Math.round(b0.avg) + '.' });
+      var tail = R ? Math.round((R - R48) / R * 100) : 0; if (R >= 10 && tail >= 50) I.push({ go: 'pwCard', tone: 'good', ic: 'leaf', t: tail + '% of post readers came after the first 48 hours', s: 'The long tail, mostly search: posts keep earning readers for weeks.' });
       var slot = by(function (r) { return slotOf(r.p.at); }).filter(function (x) { return x.n >= 2; }).sort(function (a, b) { return b.avg - a.avg; });
-      if (slot.length >= 2 && slot[0].avg >= 1.5 * slot[slot.length - 1].avg) I.push({ tone: 'note', ic: 'clock', t: 'Posts published in the ' + slot[0].k.charAt(0).toLowerCase() + slot[0].k.slice(1) + ' do best', s: Math.round(slot[0].avg) + ' readers a post, against ' + Math.round(slot[slot.length - 1].avg) + ' for the ' + slot[slot.length - 1].k.charAt(0).toLowerCase() + slot[slot.length - 1].k.slice(1) + '.' + hint(slot[0].n) });
+      if (slot.length >= 2 && slot[0].avg >= 1.5 * slot[slot.length - 1].avg) I.push({ go: 'pwCard', tone: 'note', ic: 'clock', t: 'Posts published in the ' + slot[0].k.charAt(0).toLowerCase() + slot[0].k.slice(1) + ' do best', s: Math.round(slot[0].avg) + ' readers a post, against ' + Math.round(slot[slot.length - 1].avg) + ' for the ' + slot[slot.length - 1].k.charAt(0).toLowerCase() + slot[slot.length - 1].k.slice(1) + '.' + hint(slot[0].n) });
     }
-    var zero = rows.filter(function (r) { return !r.readers && Date.now() - r.p.at > DAY; }); if (zero.length) I.push({ tone: 'bad', ic: 'down', t: zero.length + ' post' + (zero.length === 1 ? '' : 's') + ' got no readers', s: zero.slice(0, 3).map(function (r) { return '“' + r.p.title.slice(0, 48) + '”'; }).join(', ') + '.' });
-    var broken = rows.filter(function (r) { return r.readers >= 3 && !r.eng; }); if (broken.length) I.push({ tone: 'warn', ic: 'warn', t: 'Engaged time is missing on ' + broken.length + ' post' + (broken.length === 1 ? '' : 's'), s: 'They have readers but no time recorded (' + broken.slice(0, 2).map(function (r) { return '“' + r.p.title.slice(0, 36) + '”'; }).join(', ') + '). Read it as missing, not zero.' });
+    var zero = rows.filter(function (r) { return !r.readers && Date.now() - r.p.at > DAY; }); if (zero.length) I.push({ go: '/blog/' + zero[0].p.slug + '/', tone: 'bad', ic: 'down', t: zero.length + ' post' + (zero.length === 1 ? '' : 's') + ' got no readers', s: zero.slice(0, 3).map(function (r) { return '“' + r.p.title.slice(0, 48) + '”'; }).join(', ') + '.' });
+    var broken = rows.filter(function (r) { return r.readers >= 3 && !r.eng; }); if (broken.length) I.push({ go: 'pwCard', tone: 'warn', ic: 'warn', t: 'Engaged time is missing on ' + broken.length + ' post' + (broken.length === 1 ? '' : 's'), s: 'They have readers but no time recorded (' + broken.slice(0, 2).map(function (r) { return '“' + r.p.title.slice(0, 36) + '”'; }).join(', ') + '). Read it as missing, not zero.' });
     var olds = Object.keys(oldR).map(function (s) { return [s, K(oldR[s])]; }).sort(function (a, b) { return b[1] - a[1]; });
-    if (olds.length && olds[0][1] >= 3) { var op = bySlug[olds[0][0]]; I.push({ tone: 'good', ic: 'leaf', t: 'An older post is still pulling readers', s: '“' + op.title.slice(0, 60) + '” (' + new Date(op.at + IST).toISOString().slice(0, 10).split('-').reverse().slice(0, 2).join('/') + ') drew ' + olds[0][1] + ' readers in this range.' }); }
-    var hrs = Object.keys(cur.hour).sort(function (a, b) { return cur.hour[b] - cur.hour[a]; }); if (cur.v >= 30 && hrs.length) { var h0 = Number(hrs[0]); I.push({ tone: 'note', ic: 'clock', t: 'Readers are busiest around ' + ((h0 % 12) || 12) + (h0 < 12 ? ' am' : ' pm'), s: cur.hour[h0] + ' page views in that hour' + (hrs[1] ? '; next ' + (((Number(hrs[1]) % 12) || 12) + (Number(hrs[1]) < 12 ? ' am' : ' pm')) + ' (' + cur.hour[hrs[1]] + ')' : '') + '. India time.' }); }
-    if (subs) { var sp = Object.keys(subBy).sort(function (a, b) { return subBy[b] - subBy[a]; })[0]; I.push({ tone: 'good', ic: 'bell', t: num(subs) + ' new subscriber' + (subs === 1 ? '' : 's') + (cmp && subsP ? ' (' + num(subsP) + ' before)' : ''), s: sp && subBy[sp] > 1 ? 'Most signed up on ' + (sp === '/' ? 'the homepage' : sp) + ' (' + subBy[sp] + ').' : 'Each one tapped Allow themselves.' }); }
+    if (olds.length && olds[0][1] >= 3) { var op = bySlug[olds[0][0]]; I.push({ go: '/blog/' + op.slug + '/', tone: 'good', ic: 'leaf', t: 'An older post is still pulling readers', s: '“' + op.title.slice(0, 60) + '” (' + new Date(op.at + IST).toISOString().slice(0, 10).split('-').reverse().slice(0, 2).join('/') + ') drew ' + olds[0][1] + ' readers in this range.' }); }
+    var hrs = Object.keys(cur.hour).sort(function (a, b) { return cur.hour[b] - cur.hour[a]; }); if (cur.v >= 30 && hrs.length) { var h0 = Number(hrs[0]); I.push({ go: 'trendCard', tone: 'note', ic: 'clock', t: 'Readers are busiest around ' + ((h0 % 12) || 12) + (h0 < 12 ? ' am' : ' pm'), s: cur.hour[h0] + ' page views in that hour' + (hrs[1] ? '; next ' + (((Number(hrs[1]) % 12) || 12) + (Number(hrs[1]) < 12 ? ' am' : ' pm')) + ' (' + cur.hour[hrs[1]] + ')' : '') + '. India time.' }); }
+    if (subs) { var sp = Object.keys(subBy).sort(function (a, b) { return subBy[b] - subBy[a]; })[0]; I.push({ go: 'subscribers', tone: 'good', ic: 'bell', t: num(subs) + ' new subscriber' + (subs === 1 ? '' : 's') + (cmp && subsP ? ' (' + num(subsP) + ' before)' : ''), s: sp && subBy[sp] > 1 ? 'Most signed up on ' + (sp === '/' ? 'the homepage' : sp) + ' (' + subBy[sp] + ').' : 'Each one tapped Allow themselves.' }); }
     var head = I.length ? I.slice(0, 2).map(function (x) { return x.t; }).join('. ') + '.' : 'Not enough activity in this range to say much yet.';
     return { stats: stats, items: I.slice(0, 9), head: head, rows: rows, list: list };
   }
-  function anSpark(vals) {
-    if (!vals || vals.length < 2) return '';
-    var W = 160, H = 44, max = Math.max.apply(null, vals.concat([1])), n = vals.length, pts = vals.map(function (v, i) { return (i * W / (n - 1)).toFixed(1) + ',' + (H - 4 - (H - 12) * v / max).toFixed(1); });
-    return '<svg class="an-chart" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true"><path d="M' + pts.join(' L') + ' L' + W + ',' + H + ' L0,' + H + ' Z" fill="currentColor" opacity=".14"/><path d="M' + pts.join(' L') + '" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>';
+  function anDay(d) { return new Date(anMs(d) + 6 * 36e5).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', weekday: 'short', day: 'numeric', month: 'short' }); }
+  function anData(vals, labels) { return ' data-vals="' + esc(JSON.stringify(vals)) + '" data-labels="' + esc(JSON.stringify(labels || [])) + '"'; }
+  function anWave(vals, labels, tone) {                                  // a smooth line: white on a coloured card, blue on a clear one
+    if (!vals || vals.length < 2) return '<div class="an-empty-viz"></div>';
+    var W = 200, H = 56, max = Math.max.apply(null, vals.concat([1])), n = vals.length, P = vals.map(function (v, i) { return [i * W / (n - 1), H - 6 - (H - 16) * v / max]; });
+    var d = 'M' + P[0][0].toFixed(1) + ',' + P[0][1].toFixed(1), cl = function (y) { return Math.max(4, Math.min(H - 4, y)).toFixed(1); };
+    for (var i = 1; i < n; i++) {
+      var p0 = P[i - 2] || P[i - 1], p1 = P[i - 1], p2 = P[i], p3 = P[i + 1] || P[i];
+      d += ' C' + (p1[0] + (p2[0] - p0[0]) / 6).toFixed(1) + ',' + cl(p1[1] + (p2[1] - p0[1]) / 6) + ' ' + (p2[0] - (p3[0] - p1[0]) / 6).toFixed(1) + ',' + cl(p2[1] - (p3[1] - p1[1]) / 6) + ' ' + p2[0].toFixed(1) + ',' + p2[1].toFixed(1);
+    }
+    return '<div class="an-spk an-hit ' + tone + '"' + anData(vals, labels) + ' data-max="' + max + '" data-h="' + H + '"><svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true">' +
+      '<path class="an-area" d="' + d + ' L' + W + ',' + H + ' L0,' + H + ' Z"/><path class="an-line" pathLength="1" d="' + d + '" vector-effect="non-scaling-stroke"/></svg><i class="an-gd"></i><i class="an-pt"></i></div>';
   }
-  function anBars(vals, hl) {
-    vals = (vals || []).slice(-30); if (!vals.length) return '';
-    var max = Math.max.apply(null, vals.concat([1]));
-    return '<div class="an-bars" aria-hidden="true">' + vals.map(function (v, i) { return '<i style="height:' + Math.max(6, Math.round(v / max * 100)) + '%"' + (hl && v === max || (!hl && i === vals.length - 1) ? ' class="on"' : '') + '></i>'; }).join('') + '</div>';
+  function anBars(vals, hl, labels, tone) {                               // thin bars, one darker
+    vals = (vals || []).slice(-40); labels = (labels || []).slice(-40); if (!vals.length) return '<div class="an-empty-viz"></div>';
+    var max = Math.max.apply(null, vals.concat([1])), top = vals.indexOf(Math.max.apply(null, vals));
+    return '<div class="an-bars an-hit ' + (tone || '') + '"' + anData(vals, labels) + '>' + vals.map(function (v, i) { return '<i data-i="' + i + '" style="--h:' + Math.max(5, Math.round(v / max * 100)) + '%;--k:' + i + '"' + ((hl ? i === top : i === vals.length - 1) ? ' class="on"' : '') + '></i>'; }).join('') + '</div>';
   }
-  function anGauge(p) {
-    p = Math.max(0, Math.min(1, p || 0)); var a = Math.PI * (1 - p), x = 50 + 40 * Math.cos(a), y = 50 - 40 * Math.sin(a);
-    return '<svg class="an-gauge" viewBox="0 0 100 56" aria-hidden="true"><path d="M10 50 A40 40 0 0 1 90 50" fill="none" stroke="currentColor" stroke-opacity=".18" stroke-width="8" stroke-linecap="round"/>' +
-      (p > 0 ? '<path d="M10 50 A40 40 0 0 1 ' + x.toFixed(1) + ' ' + y.toFixed(1) + '" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"/>' : '') + '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="5" fill="var(--surface)" stroke="currentColor" stroke-width="2.5"/></svg>';
+  function anMarker(p, prev, label) {                                     // white waves, and a marker where the value sits (0 to 100%)
+    p = Math.max(0, Math.min(1, p || 0));
+    return '<div class="an-mk an-hit" style="--p:' + (p * 100).toFixed(1) + '%' + (prev != null ? ';--q:' + (Math.max(0, Math.min(1, prev)) * 100).toFixed(1) + '%' : '') + '">' +
+      '<svg class="an-waves" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34 C50 14 100 14 150 34 S250 54 300 34 S350 14 400 34"/><path d="M0 40 C60 54 110 54 160 40 S260 22 320 40 S370 54 400 40"/></svg>' +
+      '<b class="an-mk-l" aria-hidden="true"><i></i><span>' + esc(label) + '</span></b>' + (prev != null ? '<b class="an-mk-q" aria-hidden="true"><i></i><span>before</span></b>' : '') + '</div>';
   }
-  function anRing(p) {
-    p = Math.max(0, Math.min(1, p || 0)); var c = 2 * Math.PI * 18;
-    return '<svg class="an-ring" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="18" fill="none" stroke="currentColor" stroke-opacity=".18" stroke-width="6"/><circle cx="24" cy="24" r="18" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-dasharray="' + (c * p).toFixed(1) + ' ' + c.toFixed(1) + '" transform="rotate(-90 24 24)"/></svg>';
+  function anArc(p, prev) {                                               // a faint half circle with a dot on it
+    p = Math.max(0, Math.min(1, p || 0));
+    var pt = function (v) { var a = Math.PI * (1 - v); return [100 + 78 * Math.cos(a), 92 - 78 * Math.sin(a)]; }, x = pt(p), q = prev != null ? pt(Math.max(0, Math.min(1, prev))) : null;
+    return '<div class="an-arcw an-hit"><svg class="an-arc-svg" viewBox="0 0 200 100" aria-hidden="true"><path class="an-arc-bg" d="M22 92 A78 78 0 0 1 178 92"/><path class="an-arc" pathLength="100" d="M22 92 A78 78 0 0 1 178 92" style="--gp:' + Math.round(p * 100) + '"/>' +
+      (q ? '<circle class="an-arc-q" cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="4"/>' : '') + '<line class="an-arc-ln" x1="' + x[0].toFixed(1) + '" y1="' + x[1].toFixed(1) + '" x2="' + x[0].toFixed(1) + '" y2="' + Math.min(96, x[1] + 26).toFixed(1) + '"/><circle class="an-arc-dot" cx="' + x[0].toFixed(1) + '" cy="' + x[1].toFixed(1) + '" r="5"/></svg></div>';
   }
-  function anDots(n) { n = Math.min(24, n || 0); var h = ''; for (var i = 0; i < 24; i++) h += '<i' + (i < n ? ' class="on"' : '') + '></i>'; return '<div class="an-dots" aria-hidden="true">' + h + '</div>'; }
-  var AN_IC = { up: 'M5 15l5-5 4 4 5-6M15 8h4v4', down: 'M5 9l5 5 4-4 5 6M15 16h4v-4', search: 'M10.5 17a6.5 6.5 0 1 1 0-13 6.5 6.5 0 0 1 0 13zM15.5 15.5 20 20', social: 'M8 12a3 3 0 1 1-.01 0M16 6.5a2.5 2.5 0 1 1-.01 0M16 17.5a2.5 2.5 0 1 1-.01 0M10.6 10.8l3.2-2.2M10.6 13.2l3.2 2.2',
+  function anProg(p, t) { p = Math.max(0, Math.min(1, p || 0)); return '<div class="an-prog"><small>' + esc(t) + '</small><i><b style="--p:' + Math.round(p * 100) + '%"></b></i></div>'; }
+  var AN_IC = { open: 'M8 16L16 8M9.5 8H16v6.5', up: 'M5 15l5-5 4 4 5-6M15 8h4v4', down: 'M5 9l5 5 4-4 5 6M15 16h4v-4', search: 'M10.5 17a6.5 6.5 0 1 1 0-13 6.5 6.5 0 0 1 0 13zM15.5 15.5 20 20', social: 'M8 12a3 3 0 1 1-.01 0M16 6.5a2.5 2.5 0 1 1-.01 0M16 17.5a2.5 2.5 0 1 1-.01 0M10.6 10.8l3.2-2.2M10.6 13.2l3.2 2.2',
     spark: 'M12 3v4M12 17v4M3 12h4M17 12h4M6.3 6.3l2.5 2.5M15.2 15.2l2.5 2.5M6.3 17.7l2.5-2.5M15.2 8.8l2.5-2.5', leaf: 'M5 19c0-8 5-14 14-14 0 9-6 14-14 14zM5 19l7-7', clock: 'M12 21a9 9 0 1 1 0-18 9 9 0 0 1 0 18zM12 7v5l3 2', warn: 'M12 4l9 16H3zM12 10v4M12 17v.5', bell: 'M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0' };
   function anIcon(k) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + (AN_IC[k] || AN_IC.spark) + '"/></svg>'; }
 
@@ -2229,11 +2256,14 @@
     });
     return { weeks: Object.keys(weeks).sort().map(function (k) { return weeks[k]; }), posts: Object.keys(posts).map(function (k) { return posts[k]; }).sort(function (a, b) { return b.p.at - a.p.at; }) };
   }
-  function anItems(a, k) {
+  function anShort(t, n) { t = String(t || '').replace(/\s+/g, ' ').trim(); if (t.length <= n) return t; var c = t.slice(0, n), k = c.lastIndexOf(' '); return (k > n * 0.6 ? c.slice(0, k) : c).replace(/[,;:\s]+$/, '') + '…'; }
+  function anFirst(t) { t = String(t || '').trim(); var m = /^(.{12,}?[.!?])(\s|$)/.exec(t); return m ? m[1] : t; }
+  function anItems(a) {                                                   // short lines, no bold: the title in medium weight, the proof in grey
     return (a || []).slice(0, 5).map(function (x) {
-      if (typeof x === 'string') return '<li><b>' + esc(x) + '</b></li>';
-      var t = x.what || x.action || '', chips = [x.impact ? '<span class="an-chip">' + esc(x.impact) + ' impact</span>' : '', x.confidence ? '<span class="an-chip">' + esc(x.confidence) + ' confidence</span>' : '', x.by ? '<span class="an-chip">by ' + esc(/^\d{4}-\d{2}-\d{2}$/.test(x.by) ? anNice(x.by) : x.by) + '</span>' : ''].join('');
-      return '<li><b>' + esc(t) + '</b>' + (x.why ? '<small>' + esc(x.why) + '</small>' : '') + (x.fix ? '<small class="an-fix">Fix: ' + esc(x.fix) + '</small>' : '') + (x.metric ? '<small class="an-fix">Proof: ' + esc(x.metric) + '</small>' : '') + (chips ? '<span class="an-chips">' + chips + '</span>' : '') + '</li>';
+      if (typeof x === 'string') return '<li><span class="an-it">' + esc(anShort(x, 120)) + '</span></li>';
+      var t = x.what || x.action || '', meta = [x.impact ? esc(x.impact) + ' impact' : '', x.confidence ? esc(x.confidence) + ' confidence' : '', x.by ? 'by ' + esc(/^\d{4}-\d{2}-\d{2}$/.test(x.by) ? anNice(x.by) : x.by) : ''].filter(Boolean).join(' · ');
+      return '<li><span class="an-it">' + esc(anShort(t, 110)) + '</span>' + (x.why ? '<small>' + esc(anShort(x.why, 170)) + '</small>' : '') + (x.fix ? '<small class="an-fix">Fix: ' + esc(anShort(x.fix, 120)) + '</small>' : '') +
+        (x.metric ? '<small class="an-fix">Proof: ' + esc(anShort(x.metric, 100)) + '</small>' : '') + (meta ? '<small class="an-meta2">' + meta + '</small>' : '') + '</li>';
     }).join('');
   }
   function anFlyTerms(a) {
@@ -2251,70 +2281,208 @@
     var my = ++AN_BUSY;
     loadPosts().then(function (all) { if (my === AN_BUSY) anDraw(box, all); });
   }
+  function anHead(a, fb) {                                                // one short line for the verdict; the rest goes in the grey text below it
+    if (!a) return { h: anShort(anFirst(fb), 96), r: '' };
+    var src = String(a.headline || a.summary || '').replace(/\s+/g, ' ').trim(), first = anFirst(src), more = String(a.headline ? a.summary || '' : src.slice(first.length)).trim();
+    if (first.length <= 96) return { h: first, r: more };
+    var m = /^(.{24,96}?)(?:\s*[:;\u2014\u2013]\s+|\s+-\s+)(.+)$/.exec(first) || /^(.{40,96}),\s+(.+)$/.exec(first);
+    if (m) { var tail = m[2].charAt(0).toUpperCase() + m[2].slice(1); return { h: m[1].replace(/[,;:\s]+$/, ''), r: (tail + (/[.!?]$/.test(tail) ? '' : '.') + (more ? ' ' + more : '')).trim() }; }
+    return { h: anShort(first, 96), r: (a.headline ? src + ' ' + more : src).trim() };
+  }
+  function anKeep(box) {
+    var st = [].slice.call(box.querySelectorAll('.an-stat'));
+    return { cmp: st.map(function (c) { return c.classList.contains('is-cmp'); }), pin: st.map(function (c) { return c.classList.contains('is-pin') ? c._i : null; }),
+      sum: !!box.querySelector('.an-sum.is-open'), sc: [].map.call(box.querySelectorAll('.an-scroll'), function (x) { return x.scrollTop; }) };
+  }
+  function anRestore(box, k) {
+    box.querySelectorAll('.an-stat').forEach(function (c, i) {
+      if (k.cmp[i]) c.classList.add('is-cmp');
+      if (k.pin[i] != null) { var ch = c.querySelector('.an-hit[data-vals]'); if (ch && anScrub(c, ch, null, k.pin[i])) c.classList.add('is-pin'); }
+    });
+    var sm = box.querySelector('.an-sum'); if (k.sum && sm) sm.classList.add('is-open');
+    box.querySelectorAll('.an-scroll').forEach(function (x, i) { if (k.sc[i]) x.scrollTop = k.sc[i]; });
+  }
   function anDraw(box, all) {
     var Rn = anRange(), RG = Rn.RG, N = anInstantM(RG, all), auto = !!(INS && INS.auto), ok = INS && INS.ok;
-    var g = $('aiGem'); if (g) g.hidden = !auto;
     var pk = ok ? anPick(Rn.from, Rn.to) : null, a = pk && pk.x.analysis, gap = ok ? anGap() : null, h = '';
     var gapNo = ''; try { gapNo = localStorage.getItem('nmx-ins-gap-no') || ''; } catch (e) {}
     if (gap && Rn.to >= gap.from && gapNo !== gap.base.to + '|' + gap.to)
-      h += '<div class="an-gap" role="status"><span class="an-ic">' + anIcon('clock') + '</span><div><b>' + gap.days + ' day' + (gap.days === 1 ? '' : 's') + ' since your last analysis aren’t counted yet (' + esc(anSpan(gap.from, gap.to)) + ').</b><small>Your newest analysis runs to ' + esc(anNice(gap.base.to)) + '. Add just the new days: the AI gets that analysis and the numbers for the whole span, and tells you what changed.</small></div>' +
-        '<div class="an-gapb"><button class="ad-btn ad-btn--go" type="button" data-an="update" data-base="' + esc(gap.base.id) + '">Add the ' + gap.days + ' new day' + (gap.days === 1 ? '' : 's') + '</button><button class="ad-btn" type="button" data-an="range">Analyse this whole range</button><button class="ad-reset" type="button" data-an="gapno" data-k="' + esc(gap.base.to + '|' + gap.to) + '">Not now</button></div></div>';
-    // the verdict and the coverage timeline
-    var conf = a && a.confidence ? '<span class="an-pill">' + esc(a.confidence) + ' confidence</span>' : '';
-    var meta = a ? 'Analysed ' + esc(new Date(pk.x.at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })) + (pk.x.model ? ' with ' + esc(pk.x.model) : '') + ' · ' + (pk.exact ? 'exactly this range' : pk.covers ? 'from a longer analysis (' + esc(anSpan(pk.x.from, pk.x.to)) + ')' : 'covers ' + pk.ov + ' of these ' + pk.want + ' days') + (pk.x.kind === 'update' ? ' · updated' : '') : '';
-    h += '<div class="an-hero"><div class="an-card an-verdict g-sun"><p class="an-eye">' + (a ? 'Verdict' : 'Your numbers') + ' · ' + esc(anSpan(Rn.from, Rn.to)) + ' ' + conf + '</p>' +
-      '<h3>' + esc(a ? (a.headline || a.summary || '') : N.head) + '</h3>' + (a && a.headline && a.summary ? '<p class="an-sum">' + esc(a.summary) + '</p>' : '') +
-      (a ? '<p class="an-meta">' + meta + '</p>' : '<p class="an-meta">' + (ok && anList().length ? 'No AI analysis covers this range yet. Below is what your numbers say; analyse it for the AI’s read.' : 'Worked out from your numbers just now. Press “Analyse this range” for the AI’s read.') + '</p>') +
-      '<div class="an-act"><button class="ad-btn ad-btn--go" type="button" data-an="range">' + (pk && pk.exact ? 'Analyse again' : 'Analyse this range') + '</button>' + (auto ? '<button class="ad-btn" type="button" data-an="gem">Run with Gemini</button>' : '') + '</div></div>' + anCover(Rn, gap) + '</div>';
-    // six cards
-    h += '<div class="an-stats">' + N.stats.map(function (s) {
-      return '<div class="an-card an-stat ' + s.g + '"><div class="an-st-top"><span>' + esc(s.label) + '</span>' + (s.d ? '<em class="an-d ' + s.d.tone + '">' + esc(s.d.t) + '</em>' : '') + '</div><b>' + esc(s.v) + '</b><small>' + esc(s.sub) + '</small>' + s.chart + '</div>';
+      h += '<div class="an-card an-gap w-peach" role="status"><span class="an-ic">' + anIcon('clock') + '</span><div><span class="an-it">' + gap.days + ' day' + (gap.days === 1 ? '' : 's') + ' since your last analysis aren’t counted yet</span><small>' + esc(anSpan(gap.from, gap.to)) + '. Add just these days: the AI reads your last analysis and the whole span, and says what changed.</small></div>' +
+        '<div class="an-gapb"><button class="ad-btn ad-btn--go" type="button" data-an="update" data-base="' + esc(gap.base.id) + '">Add the ' + gap.days + ' new day' + (gap.days === 1 ? '' : 's') + '</button><button class="ad-btn" type="button" data-an="range">Analyse the whole range</button><button class="ad-reset" type="button" data-an="gapno" data-k="' + esc(gap.base.to + '|' + gap.to) + '">Not now</button></div></div>';
+    // the verdict: one short line and a short summary that opens in place; never a paragraph in bold
+    var HD = anHead(a, N.head), head = HD.h, rest = HD.r;
+    var meta = a ? 'Analysed ' + esc(new Date(pk.x.at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })) + (pk.x.model ? ' with ' + esc(pk.x.model) : '') + ' · ' + (pk.exact ? 'this exact range' : pk.covers ? 'from ' + esc(anSpan(pk.x.from, pk.x.to)) : pk.ov + ' of ' + pk.want + ' days') + (pk.x.kind === 'update' ? ' · updated' : '')
+      : (ok && anList().length ? 'No AI analysis covers this range yet: these are your numbers.' : 'Worked out from your numbers just now.');
+    var nx = a ? (a.next || []).slice(0, 2).map(function (x) { return typeof x === 'string' ? { t: x, s: '', ic: 'spark', tone: 'note', go: '#anNext' } : { t: x.action || x.what || '', s: x.metric ? 'Proof: ' + x.metric : x.why || '', ic: 'spark', tone: 'note', go: '#anNext' }; })
+      : N.items.filter(function (x) { return x.tone === 'bad' || x.tone === 'warn'; }).slice(0, 2);
+    var vnext = nx.length ? '<p class="an-h4b">' + (a ? 'Do next' : 'Worth a look') + '</p><ul class="an-vnext">' + nx.map(function (x) { return '<li class="t-' + x.tone + (x.go ? ' is-go" data-ango="' + esc(x.go) + '" tabindex="0" role="button"' : '"') + '><span class="an-ic">' + anIcon(x.ic) + '</span><div><span class="an-it">' + esc(anShort(x.t, 80)) + '</span>' + (x.s ? '<small>' + esc(anShort(x.s, 110)) + '</small>' : '') + '</div>' + (x.go ? '<i class="an-chev" aria-hidden="true">›</i>' : '') + '</li>'; }).join('') + '</ul>' : '';
+    var verdict = '<div class="an-card an-verdict"><p class="an-eye"><span>' + (a ? 'Verdict' : 'Your numbers') + '</span><span>' + esc(anSpan(Rn.from, Rn.to)) + '</span>' + (a && a.confidence ? '<span class="an-pill">' + esc(a.confidence) + ' confidence</span>' : '') + '</p>' +
+      '<h3>' + esc(head) + '</h3>' + (rest ? '<p class="an-sum" tabindex="0" title="Click to read it all">' + esc(rest) + '</p>' : '') + vnext + '<p class="an-meta">' + meta + '</p>' +
+      '<div class="an-act"><button class="ad-btn ad-btn--go" type="button" data-an="range">' + (pk && pk.exact ? 'Analyse again' : 'Analyse this range') + '</button>' + (auto ? '<button class="ad-btn" type="button" data-an="gem">Run with Gemini</button>' : '') + '</div></div>';
+    var stats = '<div class="an-stats">' + N.stats.map(function (st) {
+      return '<div class="an-card an-stat ' + st.w + '"' + (st.tip ? ' data-tip="' + esc(st.tip) + '"' : '') + (st.scrub ? ' data-unit="' + esc(st.scrub) + '"' : '') + ' data-f="' + st.f + '">' +
+        '<div class="an-st-top"><span>' + esc(st.label) + '</span><button type="button" class="an-go" data-ango="' + st.go + '" aria-label="Open ' + esc(st.label.toLowerCase()) + '">' + anIcon('open') + '</button></div>' +
+        '<div class="an-val"><b class="an-num"' + (st.n != null ? ' data-n="' + st.n + '"' : '') + '>' + esc(st.n == null ? '–' : anFmt(st.f, st.n)) + '</b>' + (st.pill ? '<em class="an-pill ' + st.pill.tone + '">' + esc(st.pill.t) + '</em>' : '') + '</div>' +
+        '<small class="an-unit" data-sub="' + esc(st.unit) + '">' + esc(st.unit) + '</small><div class="an-viz">' + st.viz + '</div>' + (st.prog ? anProg(st.prog.p, st.prog.t) : '') +
+        (st.foot ? '<div class="an-foot"><span>' + esc(st.foot[0]) + '</span><span>' + esc(st.foot[1] || '') + '</span></div>' : '') + '</div>';
     }).join('') + '</div>';
-    // working, not working, next, when and what
+    h += '<div class="an-top">' + verdict + stats + '</div>';
+    // the timeline of what the AI has read, and the insights for the range
+    h += '<div class="an-row">' + anCover(Rn, gap) + '<div class="an-card an-ins"><div class="an-st-top"><span>Insights for this range</span><small>from your numbers</small></div><ul class="an-scroll">' +
+      (N.items.length ? N.items.map(function (x) { return '<li class="t-' + x.tone + (x.go ? ' is-go" data-ango="' + esc(x.go) : '') + '"' + (x.go ? ' tabindex="0" role="button"' : '') + '><span class="an-ic">' + anIcon(x.ic) + '</span><div><span class="an-it">' + esc(anShort(x.t, 90)) + '</span><small>' + esc(anShort(x.s, 150)) + '</small></div>' + (x.go ? '<i class="an-chev" aria-hidden="true">›</i>' : '') + '</li>'; }).join('') : '<li><div><small>Not enough activity in this range yet.</small></div></li>') + '</ul></div></div>';
+    // what the AI says
     var good = N.items.filter(function (x) { return x.tone === 'good'; }), bad = N.items.filter(function (x) { return x.tone === 'bad' || x.tone === 'warn'; });
-    var fromN = function (l) { return l.map(function (x) { return '<li><b>' + esc(x.t) + '</b><small>' + esc(x.s) + '</small></li>'; }).join(''); };
-    var col = function (cls, ttl, sub, body, ol) { return '<div class="an-card an-col ' + cls + '"><h4>' + ttl + '</h4>' + (sub ? '<p class="an-note">' + sub + '</p>' : '') + (body ? (ol ? '<ol class="an-li">' : '<ul class="an-li">') + body + (ol ? '</ol>' : '</ul>') : '<p class="an-note">Nothing yet.</p>') + '</div>'; };
+    var fromN = function (l) { return l.map(function (x) { return '<li><span class="an-it">' + esc(anShort(x.t, 90)) + '</span><small>' + esc(anShort(x.s, 150)) + '</small></li>'; }).join(''); };
+    var col = function (cls, ttl, sub, body, ol) { return '<div class="an-card an-col ' + cls + '"' + (ol ? ' id="anNext"' : '') + '><div class="an-st-top"><span>' + ttl + '</span>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>' + (body ? (ol ? '<ol class="an-li an-scroll">' : '<ul class="an-li an-scroll">') + body + (ol ? '</ol>' : '</ul>') : '<p class="an-note">Nothing yet.</p>') + '</div>'; };
+    var ww = function (l) { return (l || []).map(function (t) { return esc(anShort(t, 120)); }).join(' · '); };
     h += '<div class="an-cols">' +
-      col('g-sage', 'What’s working', a ? '' : 'From your numbers, no AI', a ? anItems(a.working) : fromN(good)) +
-      col('g-pink', 'What’s not', a ? '' : 'From your numbers, no AI', a ? anItems(a.not_working) : fromN(bad)) +
-      (a ? col('g-peach', 'Do next', 'Ranked by impact', anItems(a.next), true) : '') +
-      (a ? '<div class="an-card an-col g-sky"><h4>When and what</h4><ul class="an-li">' + (a.timing ? '<li><b>Timing</b><small>' + esc(a.timing) + '</small></li>' : '') +
-        (a.topics_more && a.topics_more.length ? '<li><b>More of</b><small>' + esc(a.topics_more.join(' · ')) + '</small></li>' : '') + (a.topics_less && a.topics_less.length ? '<li><b>Less of</b><small>' + esc(a.topics_less.join(' · ')) + '</small></li>' : '') +
-        (a.stop && a.stop.length ? '<li><b>Stop</b><small>' + esc(a.stop.slice(0, 3).join(' · ')) + '</small></li>' : '') + (a.watch && a.watch.length ? '<li><b>Watch</b><small>' + esc(a.watch.slice(0, 3).join(' · ')) + '</small></li>' : '') + '</ul></div>' : '') + '</div>';
-    // insights for the range, and the AI's notes cut to it
+      col('w-sage', 'What’s working', a ? '' : 'from your numbers', a ? anItems(a.working) : fromN(good)) +
+      col('w-pink', 'What’s not', a ? '' : 'from your numbers', a ? anItems(a.not_working) : fromN(bad)) +
+      (a ? col('', 'Do next', 'ranked by impact', anItems(a.next), true) : '') +
+      (a ? '<div class="an-card an-col"><div class="an-st-top"><span>When and what</span></div><ul class="an-li an-scroll">' + (a.timing ? '<li><span class="an-it">Timing</span><small>' + esc(anShort(a.timing, 220)) + '</small></li>' : '') +
+        (a.topics_more && a.topics_more.length ? '<li><span class="an-it">More of</span><small>' + ww(a.topics_more) + '</small></li>' : '') + (a.topics_less && a.topics_less.length ? '<li><span class="an-it">Less of</span><small>' + ww(a.topics_less) + '</small></li>' : '') +
+        (a.stop && a.stop.length ? '<li><span class="an-it">Stop</span><small>' + ww(a.stop.slice(0, 3)) + '</small></li>' : '') + (a.watch && a.watch.length ? '<li><span class="an-it">Watch</span><small>' + ww(a.watch.slice(0, 3)) + '</small></li>' : '') + '</ul></div>' : '') + '</div>';
+    // the AI's notes cut to the range, and the Flywheel
     var notes = anNotes(Rn.from, Rn.to, all), ch = a && a.changes && a.changes.length ? a.changes : [];
-    h += '<div class="an-two"><div class="an-card an-ins"><h4>Insights for this range</h4><p class="an-note">Worked out from your numbers just now · ' + esc(anSpan(Rn.from, Rn.to)) + '</p><ul>' +
-      (N.items.length ? N.items.map(function (x) { return '<li class="t-' + x.tone + '"><span class="an-ic">' + anIcon(x.ic) + '</span><div><b>' + esc(x.t) + '</b><small>' + esc(x.s) + '</small></div></li>'; }).join('') : '<li><div><small>Not enough activity in this range yet.</small></div></li>') + '</ul></div>' +
-      '<div class="an-card an-notes"><h4>' + (ch.length ? 'What changed' : 'Week by week') + '</h4>' +
-      (ch.length ? '<ul class="an-li">' + ch.slice(0, 5).map(function (c) { return '<li><b>' + esc(c.what || '') + '</b>' + (c.direction ? '<small>' + esc(c.direction) + '</small>' : '') + '</li>'; }).join('') + '</ul><h4 class="an-h4b">Week by week</h4>' : '') +
-      (notes.weeks.length ? '<ul class="an-wk">' + notes.weeks.map(function (w) { return '<li><span>' + esc(anSpan(w.from, w.to)) + '</span><p>' + esc(w.note) + '</p></li>'; }).join('') + '</ul>' : '<p class="an-note">' + (a ? 'This analysis has no week notes for these days.' : 'Analyse a range to get a note on every week.') + '</p>') +
-      '<h4 class="an-h4b">Posts in this range</h4>' + (notes.posts.length ? '<ul class="an-pn">' + notes.posts.slice(0, 12).map(function (q) { return '<li class="v-' + esc(q.v.replace(/[^a-z_]/g, '')) + '"><a href="/blog/' + esc(q.p.slug) + '/" target="_blank" rel="noopener">' + esc(q.p.title) + '</a><small>' + esc(q.note) + '</small></li>'; }).join('') + '</ul>' : '<p class="an-note">' + (N.list.length ? 'No AI notes on these posts yet.' : 'No posts were published in this range.') + '</p>') + '</div></div>';
-    // the Flywheel
-    h = '<div class="an">' + h + anFly(pk) + '</div>';
-    if (box._an !== h) { box._an = h; box.innerHTML = h; }
+    h += '<div class="an-row an-end"><div class="an-card an-notes"><div class="an-st-top"><span>' + (ch.length ? 'What changed' : 'Week by week') + '</span><small>the AI’s notes, cut to this range</small></div><div class="an-nbody an-scroll">' +
+      (ch.length ? '<ul class="an-li">' + ch.slice(0, 5).map(function (c) { return '<li><span class="an-it">' + esc(anShort(c.what || '', 110)) + '</span>' + (c.direction ? '<small>' + esc(c.direction) + '</small>' : '') + '</li>'; }).join('') + '</ul><p class="an-h4b">Week by week</p>' : '') +
+      (notes.weeks.length ? '<ul class="an-wk">' + notes.weeks.map(function (w) { return '<li><span>' + esc(anSpan(w.from, w.to)) + '</span><p>' + esc(anShort(w.note, 160)) + '</p></li>'; }).join('') + '</ul>' : '<p class="an-note">' + (a ? 'No week notes for these days.' : 'Analyse a range to get a note on every week.') + '</p>') +
+      '<p class="an-h4b">Posts in this range</p>' + (notes.posts.length ? '<ul class="an-pn">' + notes.posts.slice(0, 14).map(function (q) { return '<li class="v-' + esc(q.v.replace(/[^a-z_]/g, '')) + '"><a href="/blog/' + esc(q.p.slug) + '/" target="_blank" rel="noopener">' + esc(anShort(q.p.title, 80)) + '</a><small>' + esc(anShort(q.note, 130)) + '</small></li>'; }).join('') + '</ul>' : '<p class="an-note">' + (N.list.length ? 'No AI notes on these posts yet.' : 'No posts were published in this range.') + '</p>') + '</div></div>' +
+      anFly(pk) + '</div>';
+    h = '<div class="an">' + h + '</div>';
+    if (box._an !== h) {
+      var fresh = box._ak !== Rn.from + '|' + Rn.to, keep = fresh ? null : anKeep(box); box._an = h; box._ak = Rn.from + '|' + Rn.to; box.innerHTML = h;
+      anMount(box, fresh); if (keep) anRestore(box, keep);                // live updates keep what you pinned, opened or scrolled
+    }
   }
-  function anCover(Rn, gap) {
+  function anCover(Rn, gap) {                                             // like a day's timeline: what the AI has read in this range
     var A = anList().filter(function (x) { return x.from && x.to && x.to >= Rn.from && x.from <= Rn.to; }), s = anMs(Rn.from), e = anMs(Rn.to, true), w = e - s, pos = function (day, end) { return Math.max(0, Math.min(100, (anMs(day, end) - s) / w * 100)); };
-    var segs = A.map(function (x) { var l = pos(x.from > Rn.from ? x.from : Rn.from), r = pos(x.to < Rn.to ? x.to : Rn.to, true); return '<i class="an-seg ok" style="left:' + l.toFixed(2) + '%;width:' + Math.max(0.8, r - l).toFixed(2) + '%"></i>'; }).join('');
-    if (gap && gap.to >= Rn.from && gap.from <= Rn.to) { var gl = pos(gap.from > Rn.from ? gap.from : Rn.from), gr = pos(gap.to < Rn.to ? gap.to : Rn.to, true); segs += '<i class="an-seg gap" style="left:' + gl.toFixed(2) + '%;width:' + Math.max(0.8, gr - gl).toFixed(2) + '%"></i>'; }
-    var nowP = Math.max(0, Math.min(100, (Date.now() - s) / w * 100)), lab = function (day) { return anNice(day); };
-    var rows = A.slice(0, 3).map(function (x) { return '<li><i class="dot ok"></i><span>Analysed</span><small>' + esc(anSpan(x.from, x.to)) + (x.model ? ' · ' + esc(x.model) : '') + '</small><em>' + esc(x.kind === 'update' ? 'Updated' : 'Done') + '</em></li>'; }).join('');
-    if (gap && gap.to >= Rn.from) rows += '<li><i class="dot gap"></i><span>Not yet</span><small>' + esc(anSpan(gap.from, gap.to)) + '</small><em class="wait">Waiting</em></li>';
-    if (!A.length && !(gap && gap.to >= Rn.from)) rows += '<li><i class="dot"></i><span>Not analysed</span><small>' + esc(anSpan(Rn.from, Rn.to)) + '</small><em class="wait">Your choice</em></li>';
-    return '<div class="an-card an-cover g-sky"><div class="an-st-top"><span>What the AI has read</span></div><div class="an-track">' + segs + (nowP > 0 && nowP <= 100 ? '<b class="an-now' + (nowP > 88 ? ' end' : nowP < 12 ? ' start' : '') + '" style="left:' + nowP.toFixed(2) + '%"><span>Today</span></b>' : '') + '</div>' +
-      '<div class="an-axis"><span>' + esc(lab(Rn.from)) + '</span><span>' + esc(lab(Rn.to)) + '</span></div><ul class="an-cl">' + rows + '</ul></div>';
+    var segs = A.map(function (x, k) { return [x, k]; }).reverse().map(function (q) { var x = q[0], k = q[1]; var l = pos(x.from > Rn.from ? x.from : Rn.from), r = pos(x.to < Rn.to ? x.to : Rn.to, true); return '<i class="an-seg ok c' + (k % 3) + '" role="button" tabindex="0" data-from="' + esc(x.from) + '" data-to="' + esc(x.to) + '" data-tip="' + esc('Analysed ' + anSpan(x.from, x.to) + (x.model ? ' with ' + x.model : '') + '. Click to open this range.') + '" style="left:' + l.toFixed(2) + '%;width:' + Math.max(1.2, r - l).toFixed(2) + '%;--k:' + (A.length - 1 - k) + '"></i>'; }).join('');
+    var seen = {}; A.forEach(function (x) { for (var d = anMs(x.from > Rn.from ? x.from : Rn.from); d <= anMs(x.to < Rn.to ? x.to : Rn.to); d += DAY) seen[dk(d)] = 1; });
+    var read = Object.keys(seen).length, all = Math.max(1, Rn.days || anDays(Rn.from, Rn.to));
+    if (gap && gap.to >= Rn.from && gap.from <= Rn.to) { var gl = pos(gap.from > Rn.from ? gap.from : Rn.from), gr = pos(gap.to < Rn.to ? gap.to : Rn.to, true); segs += '<i class="an-seg gap" role="button" tabindex="0" data-an="update" data-base="' + esc(gap.base.id) + '" data-tip="' + esc(gap.days + ' day' + (gap.days === 1 ? '' : 's') + ' not analysed yet. Click to add them.') + '" style="left:' + gl.toFixed(2) + '%;width:' + Math.max(1.2, gr - gl).toFixed(2) + '%;--k:3"></i>'; }
+    var nowP = Math.max(0, Math.min(100, (Date.now() - s) / w * 100)), ticks = '';
+    for (var t = 0; t <= 4; t++) ticks += '<span>' + esc(anNice(dk(s + (e - s) * t / 4))) + '</span>';
+    var rows = A.slice(0, 3).map(function (x, k) { return '<li><i class="dot c' + (k % 3) + '"></i><div><span>' + esc(x.model || 'AI') + (x.kind === 'update' ? ' (update)' : '') + '</span><small>' + esc(anSpan(x.from, x.to)) + '</small></div><em>' + (x.from <= Rn.from && x.to >= Rn.to ? 'Covers it' : 'Done') + '</em></li>'; }).join('');
+    if (gap && gap.to >= Rn.from) rows += '<li><i class="dot gap"></i><div><span>Not read yet</span><small>' + esc(anSpan(gap.from, gap.to)) + '</small></div><em class="wait">Waiting</em></li>';
+    if (!A.length && !(gap && gap.to >= Rn.from)) rows += '<li><i class="dot"></i><div><span>Not analysed</span><small>' + esc(anSpan(Rn.from, Rn.to)) + '</small></div><em class="up">Your choice</em></li>';
+    return '<div class="an-card an-cover"><div class="an-st-top"><span>What the AI has read</span><button type="button" class="an-plus" data-an="range" aria-label="Analyse this range">+</button></div><div class="an-track">' + segs +
+      (nowP > 0 && nowP <= 100 ? '<b class="an-now' + (nowP > 88 ? ' end' : nowP < 12 ? ' start' : '') + '" style="left:' + nowP.toFixed(2) + '%"><span>Today</span></b>' : '') + '</div><div class="an-ticks">' + ticks + '</div><ul class="an-cl">' + rows + '</ul>' + anProg(Math.min(1, read / all), read ? 'The AI has read ' + Math.min(read, all) + ' of ' + all + ' day' + (all === 1 ? '' : 's') : 'The AI hasn’t read any of these days') + '</div>';
   }
   function anFly(pk) {
     var G = (INS && INS.guide) || { on: true, id: '' }, list = anList(), newest = list.filter(function (x) { return x.analysis; })[0];
     var shown = pk && pk.x, follow = G.id ? list.filter(function (x) { return x.id === G.id; })[0] : newest;
     var isThis = !!(G.on && shown && follow && follow.id === shown.id), t = anFlyTerms(shown ? shown.analysis : follow && follow.analysis);
-    var chips = function (l, cls) { return l.slice(0, 5).map(function (x) { return '<span class="an-tag ' + cls + '" title="' + esc(x.t.join(', ')) + '">' + esc(x.l) + '</span>'; }).join(''); };
-    var state = !list.length ? 'Analyse a range first: the Flywheel then lifts stories like what works for your readers.' : !G.on ? 'Off: the Flywheel ranks stories on news value alone.' :
-      isThis ? 'On: tomorrow’s 7:45 am gather (and Gather now) ranks stories like these higher.' : follow ? 'On, following your analysis of ' + anSpan(follow.from, follow.to) + '.' : 'On.';
-    return '<div class="an-card an-fly g-lilac"><div class="an-fly-h"><div><h4>Flywheel follows this analysis</h4><p class="an-note">' + esc(state) + '</p></div>' +
-      (list.length ? '<button type="button" class="an-sw" role="switch" aria-checked="' + (G.on && (isThis || !shown)) + '" data-an="fly"' + (shown ? ' data-id="' + esc(shown.id) + '"' : '') + ' aria-label="The Flywheel follows this analysis"><i></i></button>' : '') + '</div>' +
-      (t.m.length || t.l.length ? '<div class="an-tags">' + (t.m.length ? '<span class="an-tl">More of</span>' + chips(t.m, 'up') : '') + (t.l.length ? '<span class="an-tl">Less of</span>' + chips(t.l, 'down') : '') + '</div>' : '') +
+    var chips = function (l, cls) { return l.slice(0, 5).map(function (x) { return '<span class="an-tag ' + cls + '" title="' + esc(x.t.join(', ')) + '">' + esc(anShort(x.l, 40)) + '</span>'; }).join(''); };
+    var state = !list.length ? 'Analyse a range first; the Flywheel then lifts stories like what works for your readers.' : !G.on ? 'Off: stories are ranked on news value alone.' :
+      isThis ? 'On: the next gather ranks stories like these higher.' : follow ? 'On, following ' + anSpan(follow.from, follow.to) + '.' : 'On.';
+    return '<div class="an-card an-fly"><div class="an-st-top"><span>Flywheel follows this analysis</span>' + (list.length ? '<button type="button" class="an-sw" role="switch" aria-checked="' + (G.on && (isThis || !shown)) + '" data-an="fly"' + (shown ? ' data-id="' + esc(shown.id) + '"' : '') + ' aria-label="The Flywheel follows this analysis"><i></i></button>' : '') + '</div>' +
+      '<p class="an-note">' + esc(state) + '</p>' + (t.m.length || t.l.length ? '<div class="an-tags">' + (t.m.length ? '<span class="an-tl">More of</span>' + chips(t.m, 'up') : '') + (t.l.length ? '<span class="an-tl">Less of</span>' + chips(t.l, 'down') : '') + '</div>' : '') +
       (G.on && shown && follow && !isThis ? '<p class="an-note"><button class="ad-reset" type="button" data-an="fly" data-id="' + esc(shown.id) + '" data-force="1">Follow this analysis instead</button></p>' : '') + '</div>';
+  }
+  /* ---- v27: motion and touch ---- */
+  var AN_REDUCE = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, anTipEl = null, AN_EV = false;
+  function anFmt(f, v) { return f === 'pct' ? Math.round(v) + '%' : f === 'dur' ? dur(v) : num(Math.round(v)); }
+  function anMount(box, fresh) {
+    var root = box.querySelector('.an'); if (!root) return;
+    anEvents();
+    root.querySelectorAll('.an-ins ul, .an-col .an-li, .an-nbody').forEach(function (el) {
+      var chk = function () { el.classList.toggle('an-more', el.scrollHeight > el.clientHeight + 4 && el.scrollTop + el.clientHeight < el.scrollHeight - 4); };
+      el.addEventListener('scroll', chk, { passive: true }); chk();
+    });
+    if (!fresh || AN_REDUCE) { root.classList.add('an-ready'); return; }
+    root.querySelectorAll('.an-card').forEach(function (c, i) { c.style.transitionDelay = Math.min(i, 12) * 40 + 'ms'; setTimeout(function () { c.style.transitionDelay = ''; }, 1400); });
+    root.querySelectorAll('.an-stat b[data-n]').forEach(function (b) {
+      var to = Number(b.getAttribute('data-n')), f = b.closest('.an-stat').getAttribute('data-f'), t0 = 0; if (!(to > 0)) return;
+      b.textContent = anFmt(f, 0);
+      var step = function (t) { if (!t0) t0 = t; var k = Math.min(1, (t - t0) / 950), e = 1 - Math.pow(1 - k, 3); if (!b._hold) b.textContent = anFmt(f, to * e); if (k < 1) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    });
+    requestAnimationFrame(function () { requestAnimationFrame(function () { root.classList.add('an-ready'); }); });
+    setTimeout(function () { root.classList.add('an-ready'); }, 900);                // in case the tab was hidden
+  }
+  function anTip(t, x, y) {
+    if (!anTipEl) { anTipEl = document.createElement('div'); anTipEl.className = 'an-tip'; anTipEl.setAttribute('role', 'tooltip'); document.body.appendChild(anTipEl); }
+    if (!t) { anTipEl.classList.remove('on'); return; }
+    anTipEl.textContent = t; anTipEl.classList.add('on');
+    var w = anTipEl.offsetWidth, h = anTipEl.offsetHeight; anTipEl.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, x - w / 2)) + 'px'; anTipEl.style.top = Math.max(8, y - h - 10) + 'px';
+  }
+  // point at a chart: the card's big number shows that day (or post), the line gets a dot, the bar lights up
+  function anScrub(st, ch, e, at) {
+    var vals = [], labs = []; try { vals = JSON.parse(ch.getAttribute('data-vals') || '[]'); labs = JSON.parse(ch.getAttribute('data-labels') || '[]'); } catch (er) {}
+    if (!vals.length) return null;
+    var r = ch.getBoundingClientRect(), bar = at == null && ch.classList.contains('an-bars') && e.target.closest ? e.target.closest('i[data-i]') : null;
+    var i = at != null ? at : bar ? Number(bar.getAttribute('data-i')) : Math.round(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * (vals.length - 1));
+    i = Math.max(0, Math.min(vals.length - 1, i)); st._i = i;
+    var v = vals[i], b = st.querySelector('b[data-n]'), sm = st.querySelector('small[data-sub]'), f = st.getAttribute('data-f') || 'num', unit = st.getAttribute('data-unit') || '';
+    if (b) { b._hold = 1; b.textContent = anFmt(f, v); }
+    if (sm) sm.textContent = (unit ? unit + ' ' : '') + (labs[i] || '');
+    if (ch.classList.contains('an-spk')) {
+      var mx = Number(ch.getAttribute('data-max')) || 1, H = Number(ch.getAttribute('data-h')) || 56, x = vals.length > 1 ? i / (vals.length - 1) * 100 : 50, y = (H - 6 - (H - 16) * v / mx) / H * 100;
+      var pt = ch.querySelector('.an-pt'), gd = ch.querySelector('.an-gd'); if (pt) { pt.style.left = x + '%'; pt.style.top = y + '%'; } if (gd) gd.style.left = x + '%';
+    } else ch.querySelectorAll('i[data-i]').forEach(function (q, k) { q.classList.toggle('hot', k === i); });
+    ch.classList.add('is-on');
+    return (labs[i] ? labs[i] + ': ' : '') + anFmt(f, v);
+  }
+  function anUnscrub(st) {
+    if (!st || st.classList.contains('is-pin')) return;
+    var b = st.querySelector('b[data-n]'), sm = st.querySelector('small[data-sub]'), f = st.getAttribute('data-f') || 'num';
+    if (b) { b._hold = 0; b.textContent = anFmt(f, Number(b.getAttribute('data-n'))); }
+    if (sm) sm.textContent = sm.getAttribute('data-sub');
+    st.querySelectorAll('.an-hit').forEach(function (ch) { ch.classList.remove('is-on'); ch.querySelectorAll('i.hot').forEach(function (q) { q.classList.remove('hot'); }); });
+  }
+  function anGo(g) {                                                     // the open arrows and the rows with a › take you to the detail
+    if (!g) return;
+    if (g.charAt(0) === '/') { window.open(g, '_blank', 'noopener'); return; }
+    if (PANES.indexOf(g) > -1) { setPane(g); return; }                    // another tab of the dashboard, from the top
+    if (PANE !== 'overview') setPane('overview', false);
+    var at = document.getElementById(g.charAt(0) === '#' ? g.slice(1) : g); if (!at) return;
+    at.scrollIntoView({ block: g.charAt(0) === '#' ? 'center' : 'start', behavior: AN_REDUCE ? 'auto' : 'smooth' });
+    if (g.charAt(0) === '#') { at.classList.remove('is-flash'); void at.offsetWidth; at.classList.add('is-flash'); }
+  }
+  function anSetRange(from, to) {                                         // open an analysed range on the whole dashboard
+    if (!from || !to) return; F.period = 'custom'; F.from = from; F.to = to; render();
+    var c = $('aiCard'); if (c) c.scrollIntoView({ block: 'start', behavior: AN_REDUCE ? 'auto' : 'smooth' });
+  }
+  function anEvents() {
+    if (AN_EV) return; var box = $('aiBody'); if (!box) return; AN_EV = true;
+    var raf = 0, lastE = null;
+    box.addEventListener('pointermove', function (e) {
+      lastE = e; if (raf) return;
+      raf = requestAnimationFrame(function () {
+        raf = 0; var ev = lastE, t = ev.target; if (!t || !t.closest) return;
+        var card = t.closest('.an-card');
+        if (card && ev.pointerType !== 'touch') { var r = card.getBoundingClientRect(); card.style.setProperty('--gx', ((ev.clientX - r.left) / r.width * 100).toFixed(1) + '%'); card.style.setProperty('--gy', ((ev.clientY - r.top) / r.height * 100).toFixed(1) + '%'); card.classList.add('is-hot'); }
+        var seg = t.closest('.an-seg'); if (seg) { anTip(seg.getAttribute('data-tip'), ev.clientX, seg.getBoundingClientRect().top); return; }
+        var ch = t.closest('.an-hit'), st = ch && ch.closest('.an-stat');
+        if (ch && st) {
+          if (ch.hasAttribute('data-vals')) { if (!st.classList.contains('is-pin')) { var tt = anScrub(st, ch, ev); if (tt) anTip(tt, ev.clientX, ch.getBoundingClientRect().top); } }
+          else { anTip(st.getAttribute('data-tip'), ev.clientX, ch.getBoundingClientRect().top); ch.classList.add('is-on'); }
+          return;
+        }
+        anTip('');
+      });
+    });
+    box.addEventListener('pointerout', function (e) {
+      var t = e.target; if (!t || !t.closest) return; var rel = e.relatedTarget;
+      var ch = t.closest('.an-hit'); if (ch && !(rel && ch.contains(rel))) { anTip(''); ch.classList.remove('is-on'); anUnscrub(ch.closest('.an-stat')); }
+      var card = t.closest('.an-card'); if (card && !(rel && card.contains(rel))) { card.style.removeProperty('--gx'); card.style.removeProperty('--gy'); card.classList.remove('is-hot', 'is-press'); anUnscrub(card.classList.contains('an-stat') ? card : null); anTip(''); }
+    });
+    box.addEventListener('pointerdown', function (e) { var c = e.target.closest && e.target.closest('.an-card'); if (c && !e.target.closest('button,a,select,input,textarea')) c.classList.add('is-press'); });
+    document.addEventListener('pointerup', function () { box.querySelectorAll('.an-card.is-press').forEach(function (c) { c.classList.remove('is-press'); }); });
+    box.addEventListener('click', function (e) {
+      var t = e.target; if (!t || !t.closest) return;
+      var seg = t.closest('.an-seg.ok'); if (seg) { anSetRange(seg.getAttribute('data-from'), seg.getAttribute('data-to')); return; }
+      var go = t.closest('.an-go, .an-ins li.is-go, .an-vnext li.is-go'); if (go) { anGo(go.getAttribute('data-ango')); return; }
+      var sum = t.closest('.an-sum'); if (sum) { sum.classList.toggle('is-open'); return; }
+      var cm = t.closest('.an-mk, .an-arcw'); if (cm) { var sc = cm.closest('.an-stat'); if (sc) sc.classList.toggle('is-cmp'); return; }
+      var ch = t.closest('.an-hit[data-vals]'), st = ch && ch.closest('.an-stat');
+      box.querySelectorAll('.an-stat.is-pin').forEach(function (x) { if (x !== st) { x.classList.remove('is-pin'); anUnscrub(x); } });
+      if (!ch || !st) return;
+      if (st.classList.contains('is-pin')) { st.classList.remove('is-pin'); anScrub(st, ch, e); }      // click again: let go
+      else { anScrub(st, ch, e); st.classList.add('is-pin'); }                                         // click: hold that value
+    });
+    box.addEventListener('keydown', function (e) { var k = e.target.closest && e.target.closest('.an-seg, .an-ins li.is-go, .an-vnext li.is-go, .an-sum'); if (k && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); k.click(); } });
   }
   function loadInsights(run, params) {
     if (!$('aiBody')) return;

@@ -1,0 +1,187 @@
+/* NMX Labs news page v60 (9 Dec 2026): cards that move, and a story that opens beside the news.
+   - Cards rise into view as you scroll, a soft light follows the pointer, and a press sinks a card a little.
+   - A click on a card (or its ↗) opens the whole story on the left, Pinterest-style: picture, full text, the NMX take,
+     the original post and the links, with previous and next. The rest of the news moves to the right and keeps
+     scrolling while the story stays in view. The address gets ?story=<id>, so a story can be shared or bookmarked;
+     Esc, ✕ or "All news" closes it, and the arrow keys move between stories. On a phone the story opens above the news.
+   - Card text is trimmed to the space the card has, so no card grows past two rows of the grid.
+   - Bars under the filter chips show how much of the news each filter holds.
+   Built by scripts/build_news.py into /news/; nothing here changes what the page says. */
+(function () {
+  'use strict';
+  var grid = document.getElementById('nbGrid'); if (!grid) return;
+  var cards = [].slice.call(grid.querySelectorAll('.nb-card')), reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  grid.classList.add('nb-js');
+  var wrap = document.createElement('div'), det = document.createElement('aside'), cur = null;   // the story opens in det, beside the grid
+  wrap.className = 'nb-wrap'; wrap.id = 'nbWrap'; det.className = 'nb-detail'; det.id = 'nbDetail'; det.setAttribute('aria-label', 'The story'); det.hidden = true;
+  grid.parentNode.insertBefore(wrap, grid); wrap.appendChild(det); wrap.appendChild(grid);
+  // the original post's markup, kept before the platform's own script turns it into a live post
+  cards.forEach(function (c) { var f = c.querySelector('figure.sx'); if (f) c._sx = f.outerHTML; });
+
+  /* 1. into view */
+  var io = !reduce && 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } });
+  }, { rootMargin: '0px 0px -6% 0px' }) : null;
+  cards.forEach(function (c, i) { c.style.setProperty('--d', (i % 8) * 55 + 'ms'); if (io) io.observe(c); else c.classList.add('is-in'); });
+  setTimeout(function () { cards.forEach(function (c) { c.classList.add('is-in'); }); }, 2500);   // never leave a card invisible
+
+  /* 2. a soft light follows the pointer */
+  var raf = 0, last = null;
+  grid.addEventListener('pointermove', function (e) {
+    var c = e.target.closest && e.target.closest('.nb-card'); if (!c || e.pointerType === 'touch') return;
+    last = [c, e.clientX, e.clientY];
+    if (raf) return;
+    raf = requestAnimationFrame(function () {
+      raf = 0; var k = last[0], r = k.getBoundingClientRect();
+      k.style.setProperty('--gx', ((last[1] - r.left) / r.width * 100).toFixed(1) + '%');
+      k.style.setProperty('--gy', ((last[2] - r.top) / r.height * 100).toFixed(1) + '%');
+      k.classList.add('is-hot');
+    });
+  });
+  grid.addEventListener('pointerout', function (e) {
+    var c = e.target.closest && e.target.closest('.nb-card'); if (!c || (e.relatedTarget && c.contains(e.relatedTarget))) return;
+    c.style.removeProperty('--gx'); c.style.removeProperty('--gy'); c.classList.remove('is-hot', 'is-press');
+  });
+  grid.addEventListener('pointerdown', function (e) { var c = e.target.closest && e.target.closest('.nb-card'); if (c && !e.target.closest('a,button,iframe,.sx,.nb-pside')) c.classList.add('is-press'); });
+  document.addEventListener('pointerup', function () { cards.forEach(function (c) { c.classList.remove('is-press'); }); });
+
+  /* 3. text fits its card */
+  function fit() {
+    cards.forEach(function (c) {
+      if (c.hidden) return;
+      var b = c.querySelector('.nb-body'), s = c.querySelector('.nb-sum'); if (!b || !s) return;
+      if (window.innerWidth <= 620) { s.style.removeProperty('--lines'); return; }
+      s.style.setProperty('--lines', 99);
+      var lh = parseFloat(getComputedStyle(s).lineHeight) || 20, over = b.scrollHeight - b.clientHeight;
+      var have = s.getBoundingClientRect().height - Math.max(0, over), n = Math.max(1, Math.floor((have + 1) / lh));
+      s.style.setProperty('--lines', n);
+    });
+  }
+  var ft = 0; function refit() { clearTimeout(ft); ft = setTimeout(fit, 80); }
+  window.addEventListener('resize', refit);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(refit);
+  window.addEventListener('load', refit); refit();
+
+  /* 4. the story beside the news */
+  function shown() { return cards.filter(function (c) { return !c.hidden; }); }
+  function navTop() { var n = document.querySelector('.site-nav'); return (n ? Math.round(n.getBoundingClientRect().height) : 76) + 14; }
+  function dark() { var t = document.documentElement.getAttribute('data-theme'); return t === 'dark' || (t !== 'light' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches); }
+  function setUrl(id) {
+    try {
+      var p = new URLSearchParams(location.search); if (id) p.set('story', id); else p.delete('story');
+      var qs = p.toString(); history.replaceState(null, '', location.pathname + (qs ? '?' + qs : ''));
+    } catch (e) {}
+  }
+  function near(d) { var i = cards.indexOf(cur); for (var k = i + d; i > -1 && k >= 0 && k < cards.length; k += d) if (!cards[k].hidden) return cards[k]; return null; }   // even when a filter hides this story
+  function barHTML() {
+    var list = shown(), i = list.indexOf(cur);
+    return '<button type="button" class="nb-d-back" data-d="close">← All news</button><span class="nb-d-pos">' + (i > -1 ? (i + 1) + ' of ' + list.length : list.length + ' in this filter') + '</span>' +
+      '<button type="button" data-d="prev" aria-label="Previous story"' + (near(-1) ? '' : ' disabled') + '>‹</button>' +
+      '<button type="button" data-d="next" aria-label="Next story"' + (near(1) ? '' : ' disabled') + '>›</button>' +
+      '<button type="button" data-d="close" aria-label="Close the story">✕</button>';
+  }
+  function storyHTML(c) {
+    var q = function (s) { return c.querySelector(s); }, more = q('.nb-more'), h = '<div class="nb-d-bar">' + barHTML() + '</div>';
+    h += '<div class="nb-d-head">' + (q('.nb-meta') ? '<p class="nb-meta">' + q('.nb-meta').innerHTML + '</p>' : '') + '<h2 tabindex="-1">' + (q('h3') ? q('h3').innerHTML : '') + '</h2></div>';
+    if (q('.nb-fig')) h += q('.nb-fig').outerHTML;
+    h += '<div class="nb-d-body">';
+    if (more) h += more.innerHTML;
+    else { if (q('.nb-sum')) h += '<p>' + q('.nb-sum').innerHTML + '</p>'; if (q('.nb-take')) h += q('.nb-take').outerHTML; }
+    if (c._sx) h += c._sx;
+    if (q('.nb-links')) h += '<p class="nb-links">' + q('.nb-links').innerHTML + '</p>';
+    return h + '</div>';
+  }
+  function addScript(src) { if (document.querySelector('script[src="' + src + '"]')) return; var s = document.createElement('script'); s.async = true; s.src = src; document.body.appendChild(s); }
+  function embeds() {                                                    // the original post, live in the story
+    var f = det.querySelector('figure.sx'); if (!f) return;
+    var k = f.getAttribute('data-sx');
+    if (k === 'x') { var bq = f.querySelector('blockquote.twitter-tweet'); if (bq && dark()) bq.setAttribute('data-theme', 'dark'); if (window.twttr && twttr.widgets) try { twttr.widgets.load(f); } catch (e) {} else addScript('https://platform.twitter.com/widgets.js'); }
+    if (k === 'instagram') { if (window.instgrm && instgrm.Embeds) try { instgrm.Embeds.process(); } catch (e) {} else addScript('https://www.instagram.com/embed.js'); }
+  }
+  function morph(fn) {                                                   // the cards glide to their new places where the browser can
+    if (reduce || !document.startViewTransition) { fn(); return; }
+    var named = [], vh = window.innerHeight;
+    shown().forEach(function (c) { var r = c.getBoundingClientRect(); if (r.bottom > -300 && r.top < vh + 300) { c.style.viewTransitionName = 'nb-' + c.id.replace(/[^\w-]/g, ''); named.push(c); } });
+    try {
+      var t = document.startViewTransition(fn);
+      t.finished.then(clean, clean);
+    } catch (e) { fn(); clean(); }
+    function clean() { named.forEach(function (c) { c.style.viewTransitionName = ''; }); }
+  }
+  function open(c, o) {
+    if (!c) return; o = o || {};
+    if (cur === c && !o.force) return;
+    var first = !wrap.classList.contains('is-split');
+    var go = function () {
+      if (cur) cur.classList.remove('is-sel');
+      cur = c; c.classList.add('is-sel');
+      det.style.setProperty('--hue', getComputedStyle(c).getPropertyValue('--hue'));
+      det.innerHTML = storyHTML(c); det.hidden = false; det.scrollTop = 0;
+      wrap.style.setProperty('--nb-top', navTop() + 'px');
+      wrap.classList.add('is-split');
+    };
+    if (first && !o.instant) morph(go); else go();
+    setUrl(c.id);
+    if (!reduce) { det.classList.remove('is-anim'); void det.offsetWidth; det.classList.add('is-anim'); }
+    embeds(); refit();
+    var stacked = window.innerWidth <= 900, how = o.instant || reduce ? 'auto' : 'smooth';
+    setTimeout(function () {
+      if (stacked) det.scrollIntoView({ block: 'start', behavior: how });
+      else c.scrollIntoView({ block: 'nearest', behavior: how });
+      var h2 = det.querySelector('h2'); if (h2 && !o.quiet) try { h2.focus({ preventScroll: true }); } catch (e) {}
+    }, first && !o.instant && !reduce && document.startViewTransition ? 260 : 0);
+  }
+  function close() {
+    if (!cur) return; var c = cur;
+    var go = function () { wrap.classList.remove('is-split'); det.hidden = true; det.innerHTML = ''; c.classList.remove('is-sel'); cur = null; };
+    morph(go); setUrl(''); refit();
+    setTimeout(function () {
+      c.scrollIntoView({ block: 'center', behavior: 'auto' });
+      var b = c.querySelector('.nb-open'); if (b) try { b.focus({ preventScroll: true }); } catch (e) {}
+    }, reduce || !document.startViewTransition ? 0 : 260);
+  }
+  function step(d) { var n = near(d); if (n) open(n, { nav: true }); }
+  det.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-d]'); if (!b || b.disabled) return;
+    var k = b.getAttribute('data-d'); if (k === 'close') close(); else step(k === 'prev' ? -1 : 1);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (!cur) return;
+    if (e.key === 'Escape') { close(); return; }
+    var t = e.target; if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); step(e.key === 'ArrowLeft' ? -1 : 1); }
+  });
+  // a filter can change what "previous" and "next" mean
+  new MutationObserver(function () { refit(); if (cur) { var bar = det.querySelector('.nb-d-bar'); if (bar) bar.innerHTML = barHTML(); } })
+    .observe(grid, { attributes: true, subtree: true, attributeFilter: ['hidden'] });
+  cards.forEach(function (c) {
+    if (!c.querySelector('.nb-meta')) return;
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'nb-open'; b.setAttribute('aria-label', 'Open the story: ' + (c.getAttribute('data-title') || ''));
+    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16L16 8M9.5 8H16v6.5"/></svg>';
+    c.appendChild(b);
+  });
+  grid.addEventListener('click', function (e) {
+    var c = e.target.closest && e.target.closest('.nb-card'); if (!c) return;
+    if (e.target.closest('.nb-open')) { open(c); return; }
+    if (e.target.closest('a,button,iframe,.sx,.nb-pside,figcaption')) return;
+    if (String(window.getSelection && getSelection()).length) return;      // selecting text, not opening
+    open(c);
+  });
+  // a shared link (?story=…) or a link from the ticker (#…) opens its story
+  var want = ''; try { want = new URLSearchParams(location.search).get('story') || ''; } catch (e) {}
+  if (!want && location.hash) want = decodeURIComponent(location.hash.slice(1));
+  var c0 = want ? document.getElementById(want) : null;
+  if (c0 && grid.contains(c0) && c0.classList.contains('nb-card')) {
+    if (c0.hidden) { var all = document.querySelector('.nb-chip[data-filter="all"]'); if (all) all.click(); }
+    open(c0, { instant: true, quiet: true });
+  }
+
+  /* 5. bars under the filter chips */
+  var chips = [].slice.call(document.querySelectorAll('.nb-chip')), total = 0;
+  chips.forEach(function (b) { if (b.getAttribute('data-filter') === 'all') total = Number((b.querySelector('span') || {}).textContent) || 0; });
+  if (total) chips.forEach(function (b, i) {
+    var n = Number((b.querySelector('span') || {}).textContent) || 0, bar = document.createElement('i');
+    bar.className = 'nb-bar'; bar.setAttribute('aria-hidden', 'true'); bar.innerHTML = '<b></b>'; b.appendChild(bar);
+    setTimeout(function () { bar.firstChild.style.width = Math.max(4, Math.round(n / total * 100)) + '%'; }, reduce ? 0 : 250 + i * 90);
+  });
+})();

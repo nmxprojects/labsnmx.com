@@ -60,6 +60,9 @@ def wr(p, s):
 def short(d): return f'{int(d[8:10])} {MONTHS[int(d[5:7]) - 1][:3]}'
 def human(d): return f'{int(d[8:10])} {MONTHS[int(d[5:7]) - 1]} {d[:4]}'
 def label(x): return x.get('date_label') or human(x['date'])
+def card_date(x, now):                                            # v60: "9 Dec" on a card this year, so the date fits beside the tags
+    if x.get('date_label') or not now or x['date'][:4] != str(now.year): return label(x)
+    return short(x['date'])
 def between(s, start, end, inner):
     if start not in s: return s
     if end not in s: return s.replace(start, start + inner + end, 1)
@@ -390,8 +393,12 @@ def bento_card(x, i, now):
     post = post_url(x)                                            # v57: the original post, shown in the card
     if post and size in ('', 'tall', 'wide'):
         size = 'post'
+    if x.get('image') and size in ('', 'tall'):                   # v60: a picture sits beside its story, never in a tall, narrow card
+        size = 'wide'
     if size:
         cls.append('nb-card--' + size)
+    if (fresh or trend) and not x.get('image') and size != 'post':  # v60: colour only on what matters now (trending or just in)
+        cls.append('nb-card--wash')
 
     badges = []
     if fresh:
@@ -425,20 +432,29 @@ def bento_card(x, i, now):
         summary = esc(x['brief']) if str(x.get('brief') or '').strip() else esc(clip(x['summary'], 180))
     take = ('<p class="nb-take"><strong>NMX take:</strong> ' + esc(x['take']) + '</p>') if size in ('lead', 'tall') else ''
 
+    # v60 (9 Dec 2026): no card is taller than two rows of the grid, so long text is trimmed on the card, and a click
+    # opens the whole story beside the news (/assets/news-cards.js). The full text rides along, hidden.
+    full = esc(x['summary'])
+    more = ''
+    if summary != full or (x.get('take') and not take):
+        more = ('<div class="nb-more" hidden><p>' + full + '</p>'
+                + ('<p class="nb-take"><strong>NMX take:</strong> ' + esc(x['take']) + '</p>' if x.get('take') else '') + '</div>')
+    sx = post_figure(post, str((x.get('origin') or {}).get('name') or (x.get('origin') or {}).get('handle') or x.get('source') or '').strip()) if post else ''
+    body = ('<div class="nb-body">'
+            + '<p class="nb-meta"><span class="nb-tag">' + esc(x['topic']) + '</span>'
+            + ''.join(badges)
+            + '<time datetime="' + x['date'] + '" title="' + esc(label(x)) + '">' + esc(card_date(x, now)) + '</time></p>'
+            + '<h3>' + esc(x['title']) + '</h3>'
+            + '<p class="nb-sum">' + summary + '</p>'
+            + take + more
+            + (sx if size != 'post' else '')
+            + '<p class="nb-links">' + ' · '.join(links) + '</p>'
+            + '</div>')
+    inner = ('<div class="nb-pmain">' + fig + body + '</div><div class="nb-pside">' + sx + '</div>') if size == 'post' else (fig + body)
     return ('<article class="' + ' '.join(cls) + '" id="' + esc(x['id']) + '" data-topic="' + esc(x['topic'].lower())
             + '" data-fresh="' + ('1' if fresh else '0') + '" data-trending="' + ('1' if trend else '0')
             + '" data-region="' + reg + '" data-title="' + esc(x['title']) + '">'
-            + fig
-            + '<div class="nb-body">'
-            + '<p class="nb-meta"><span class="nb-tag">' + esc(x['topic']) + '</span>'
-            + ''.join(badges)
-            + '<time datetime="' + x['date'] + '">' + esc(label(x)) + '</time></p>'
-            + '<h3>' + esc(x['title']) + '</h3>'
-            + '<p class="nb-sum">' + summary + '</p>'
-            + take
-            + (post_figure(post, str((x.get('origin') or {}).get('name') or (x.get('origin') or {}).get('handle') or x.get('source') or '').strip()) if post else '')
-            + '<p class="nb-links">' + ' · '.join(links) + '</p>'
-            + '</div></article>')
+            + inner + '</article>')
 
 
 def chip_row(items, now):
@@ -484,7 +500,10 @@ NB_JS = """<script>
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
     try {
-      history.replaceState(null, '', location.pathname + (key === 'all' ? '' : '?show=' + key) + hash0);
+      var qp = new URLSearchParams(location.search);              // v60: keeps ?story= (an open story) as it is
+      if (key === 'all') qp.delete('show'); else qp.set('show', key);
+      var qs = qp.toString();
+      history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + hash0);
     } catch (e) {}
   }
   chips.forEach(function(b){
@@ -525,6 +544,7 @@ def news_page(items, posts, now=None):
              + '<p class="nb-empty" id="nbEmpty" hidden>Nothing under that filter right now. Try <b>All</b>.</p>\n'
              + ('<aside class="nw-blog nb-blog"><h3>From our blog</h3><ul>' + ''.join(blog) + '</ul></aside>\n' if blog else '')
              + NB_JS + '\n'
+             + '<script src="/assets/news-cards.js?v=1" defer></script>\n'                       # v60: cards that move; a story opens beside the news
              + ('<script src="/assets/social-embeds.js" defer></script>\n' if 'class="sx ' in cards else ''))
     s = between(s, '<!--NEWS-FRONT-->', '<!--/NEWS-FRONT-->', front)
     s = re.sub(r'<h1>News feed</h1>', '<h1>News</h1>', s)
