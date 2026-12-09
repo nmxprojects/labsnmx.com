@@ -328,12 +328,68 @@ def tile_size(i, x, fresh):
     return ''
 
 
+# v57 (9 Dec 2026): a story whose origin is a post (X, LinkedIn, Instagram, Threads, YouTube) shows that post in its card.
+# The markup is the same <figure class="sx"> the blog uses: a plain link card that /assets/social-embeds.js turns into
+# the live X or Instagram post when it comes near the screen; LinkedIn, Threads and YouTube are ordinary lazy iframes.
+SOCIAL_RE = re.compile(r'^https://(?:www\.|mobile\.|[a-z]{2}\.)?(?:(?:x|twitter)\.com/\w{1,15}/status(?:es)?/\d+|linkedin\.com/(?:posts/[^\s?#]+|(?:embed/)?feed/update/urn:li:(?:activity|share|ugcPost):\d+)'
+                       r'|instagram\.com/(?:p|reel)/[\w-]+|threads\.(?:net|com)/@[\w.]+/post/[\w-]+|youtube\.com/(?:watch\?v=[\w-]{11}|shorts/[\w-]{11})|youtu\.be/[\w-]{11})', re.I)
+SX_NAME = {'x': 'X', 'instagram': 'Instagram', 'linkedin': 'LinkedIn', 'threads': 'Threads', 'youtube': 'YouTube'}
+SX_ICON = {'x': '<svg viewBox="0 0 24 24"><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.3-8.3L2 3h6.4l4.4 5.8L17.8 3zm-1.1 16.2h1.7L7.4 4.7H5.6l11.1 14.5z"/></svg>',
+           'instagram': '<svg viewBox="0 0 24 24"><path d="M12 7.3A4.7 4.7 0 1 0 12 16.7 4.7 4.7 0 0 0 12 7.3zm0 7.7a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm4.9-7.9a1.1 1.1 0 1 1-2.2 0 1.1 1.1 0 0 1 2.2 0zM12 4.2c2.5 0 2.8 0 3.8.1 2.6.1 3.8 1.3 3.9 3.9.1 1 .1 1.3.1 3.8s0 2.8-.1 3.8c-.1 2.6-1.3 3.8-3.9 3.9-1 .1-1.3.1-3.8.1s-2.8 0-3.8-.1c-2.6-.1-3.8-1.3-3.9-3.9-.1-1-.1-1.3-.1-3.8s0-2.8.1-3.8C4.4 5.6 5.6 4.4 8.2 4.3c1-.1 1.3-.1 3.8-.1z"/></svg>',
+           'linkedin': '<svg viewBox="0 0 24 24"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3zM9 9h3.8v1.7h.1c.5-1 1.8-2 3.7-2 4 0 4.7 2.6 4.7 6V21h-4v-5.6c0-1.3 0-3-1.9-3s-2.1 1.4-2.1 2.9V21H9z"/></svg>',
+           'threads': '<svg viewBox="0 0 24 24"><path d="M12.2 22c-5.4 0-8.9-3.4-8.9-10S6.8 2 12.2 2c4.1 0 7 2 8.2 5.6l-2 .6c-.9-2.8-3-4.2-6.2-4.2-4.2 0-6.7 2.7-6.7 8s2.5 8 6.7 8c3.4 0 5.6-1.7 5.6-4.2 0-1.8-1.1-3-3-3.4-.3 2.4-1.9 3.9-4.4 3.9-2.2 0-3.8-1.3-3.8-3.2 0-2.1 1.8-3.4 4.6-3.4.6 0 1.2 0 1.7.1-.2-1.4-1-2.1-2.5-2.1-1.1 0-2 .4-2.6 1.2l-1.6-1.2c.9-1.3 2.4-2 4.2-2 2.7 0 4.3 1.6 4.6 4.5 2.4.8 3.7 2.6 3.7 5 0 3.7-3.1 6.3-7.6 6.3zm-.4-9.5c-1.6 0-2.5.5-2.5 1.4 0 .8.7 1.3 1.8 1.3 1.4 0 2.3-.9 2.5-2.5-.6-.1-1.2-.2-1.8-.2z"/></svg>',
+           'youtube': '<svg viewBox="0 0 24 24"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.8 15.1V8.9l5.8 3.1-5.8 3.1z"/></svg>'}
+
+
+def post_url(x):
+    """The post to show: the story's own embed, else its origin or source link if that is a post."""
+    for u in (x.get('embed'), (x.get('origin') or {}).get('url'), x.get('url')):
+        u = str(u or '').strip()
+        if u and SOCIAL_RE.match(u):
+            return u
+    return ''
+
+
+def post_figure(u, who):
+    low = u.lower()
+    plat = ('x' if re.search(r'//(?:www\.|mobile\.)?(?:x|twitter)\.com/', low) else 'instagram' if 'instagram.com/' in low else
+            'linkedin' if 'linkedin.com/' in low else 'threads' if re.search(r'threads\.(?:net|com)/', low) else 'youtube')
+    name, href = SX_NAME[plat], u.split('?')[0] if plat != 'youtube' else u
+    card = ('<a href="' + esc(href if plat != 'x' else re.sub(r'^https://(?:www\.|mobile\.)?x\.com/', 'https://twitter.com/', href)) + '" target="_blank" rel="noopener">'
+            '<span class="sx-ic" aria-hidden="true">' + SX_ICON[plat] + '</span><span class="sx-l1">' + esc('Post' + (' by ' + who if who else '')) + '</span>'
+            '<span class="sx-l2">Open it on ' + name + '</span></a>')
+    if plat == 'x':
+        inner = '<blockquote class="twitter-tweet sx-fallback" data-dnt="true">' + card + '</blockquote>'
+    elif plat == 'instagram':
+        inner = ('<blockquote class="instagram-media sx-fallback" data-instgrm-permalink="' + esc(href) + '" data-instgrm-version="14" data-instgrm-captioned>'
+                 + card + '</blockquote>')
+    elif plat == 'linkedin':
+        m = re.search(r'urn:li:(activity|share|ugcPost):(\d+)', u) or re.search(r'(activity|share|ugcPost)-(\d{15,22})', u)
+        if not m:
+            inner = '<blockquote class="sx-fallback">' + card + '</blockquote>'
+        else:
+            inner = ('<iframe class="sx-li" src="https://www.linkedin.com/embed/feed/update/urn:li:' + m.group(1) + ':' + m.group(2)
+                     + '" height="560" title="' + esc('Post by ' + (who or 'the author') + ' on LinkedIn') + '" loading="lazy" allowfullscreen></iframe>')
+    elif plat == 'threads':
+        inner = ('<iframe class="sx-li" src="' + esc(href.rstrip('/') + '/embed') + '" height="540" title="' + esc('Post by ' + (who or 'the author') + ' on Threads')
+                 + '" loading="lazy"></iframe>')
+    else:
+        m = re.search(r'(?:v=|youtu\.be/|shorts/)([\w-]{11})', u)
+        inner = ('<div class="video-frame' + (' video-frame--short' if '/shorts/' in u else '') + '"><iframe src="https://www.youtube-nocookie.com/embed/' + esc(m.group(1) if m else '')
+                 + '" title="' + esc((who + ' on ' if who else '') + 'YouTube') + '" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>')
+    return ('<figure class="sx sx--' + plat + '" data-sx="' + plat + '" data-sx-url="' + esc(href) + '"><div class="sx-embed">' + inner + '</div>'
+            '<figcaption><a class="sx-src" href="' + esc(href) + '" target="_blank" rel="noopener">' + esc((who + ' on ' if who else 'View on ') + name) + '</a></figcaption></figure>')
+
+
 def bento_card(x, i, now):
     fresh = is_fresh(x, now)
     trend = bool(x.get('trending'))
     size = tile_size(i, x, fresh)
     reg = {'India': 'in', 'UK': 'uk', 'US': 'us', 'Middle East': 'me', 'Gulf': 'me', 'UAE': 'me'}.get(str(x.get('region') or ''), 'global')
     cls = ['nb-card', 'nb-card--' + TONE[x['topic']]]
+    post = post_url(x)                                            # v57: the original post, shown in the card
+    if post and size in ('', 'tall', 'wide'):
+        size = 'post'
     if size:
         cls.append('nb-card--' + size)
 
@@ -363,7 +419,7 @@ def bento_card(x, i, now):
     # A big tile carries the whole summary. A small one prefers the desk's own brief, written
     # to 30 words in the Content Creator, and only falls back to clipping the summary when
     # no brief was written. A hand-written line always reads better than a machine cut.
-    if size in ('lead', 'wide', 'tall'):
+    if size in ('lead', 'wide', 'tall', 'post'):
         summary = esc(x['summary'])
     else:
         summary = esc(x['brief']) if str(x.get('brief') or '').strip() else esc(clip(x['summary'], 180))
@@ -380,6 +436,7 @@ def bento_card(x, i, now):
             + '<h3>' + esc(x['title']) + '</h3>'
             + '<p class="nb-sum">' + summary + '</p>'
             + take
+            + (post_figure(post, str((x.get('origin') or {}).get('name') or (x.get('origin') or {}).get('handle') or x.get('source') or '').strip()) if post else '')
             + '<p class="nb-links">' + ' · '.join(links) + '</p>'
             + '</div></article>')
 
@@ -467,7 +524,8 @@ def news_page(items, posts, now=None):
              + '<div class="nb-grid" id="nbGrid">' + cards + '</div>\n'
              + '<p class="nb-empty" id="nbEmpty" hidden>Nothing under that filter right now. Try <b>All</b>.</p>\n'
              + ('<aside class="nw-blog nb-blog"><h3>From our blog</h3><ul>' + ''.join(blog) + '</ul></aside>\n' if blog else '')
-             + NB_JS + '\n')
+             + NB_JS + '\n'
+             + ('<script src="/assets/social-embeds.js" defer></script>\n' if 'class="sx ' in cards else ''))
     s = between(s, '<!--NEWS-FRONT-->', '<!--/NEWS-FRONT-->', front)
     s = re.sub(r'<h1>News feed</h1>', '<h1>News</h1>', s)
     s = re.sub(r'(<header class="page-head">\s*<p class="crumbs">.*?</p>\s*<h1>News</h1>\s*<p>).*?(</p>)',

@@ -1,6 +1,17 @@
 <!--
   NMX Labs - Content Creator v31 (3 December 2026)
 
+  What changed in v56 (9 December 2026)
+  - Flywheel's five-stage filter (Code-Blog.gs v27), shown as a milestone timeline you can open stage by stage to see
+    what each one set aside and why: 1 Source (straight from the origin), 2 Fit (a named group of our readers would act
+    on it; telecom, banking, markets, food safety and one-industry ad rules are set aside), 3 News (under 48 hours,
+    never shown to you before, ahead of the press, including BBC, ABC, ET, TOI and Business Standard), 4 Panel (five AI
+    editors modelled on those five newsrooms vote; the origin is fact-checked), 5 Package (headline, hook, who it is
+    for, whom to suggest it to, where and when). "Convene the panel" is one paste.
+  - Leaders desk: 53 CEOs, founders, platform heads and thinkers. Their posts are found free when the press embeds them,
+    or live with an X API token; every leader post is shown in the card and embedded on the page when you send it.
+  - Every story keeps its own five-stage trail, the panel's votes and the proof line from the origin.
+
   What changed in v55 (9 December 2026)
   - Flywheel is origin only (Code-Blog.gs v26): a story reaches the top 10 only from the platform's, company's,
     regulator's or brand's own newsroom, changelog, page or YouTube channel. Publications are the press radar, read only
@@ -4075,7 +4086,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       '',
       'BEATS: ' + o.beats.join('; ') + '.' + (o.q ? '\nALSO LOOK SPECIFICALLY FOR: ' + o.q : ''),
       (o.leads && o.leads.length ? '\nTHE EDITOR’S PICKS (from the Flywheel; write exactly these, one item each, in this order, and nothing else). Every one comes straight from the origin: the platform’s, company’s, regulator’s or brand’s own page or video, usually before any publication has it. Read the origin itself and build only from it and our own analysis; never from, or citing, another outlet’s article. Where the line gives our headline and first line, use them (tighten if a fact on the origin page demands it). If one cannot be verified on the origin page, leave it out and say why in "no_results".\n' +
-        o.leads.map(function (l, i) { return (i + 1) + '. ' + l.title + ' | origin: ' + (l.primary || l.url) + (l.source ? ' (' + l.source + ')' : '') + (l.headline ? ' | our headline: ' + l.headline : '') + (l.hook ? ' | first line: ' + l.hook : '') + (l.detail ? ' | the detail others miss: ' + l.detail : '') + (l.who ? ' | person: ' + l.who : '') + (l.angle ? ' | virality angle: ' + l.angle : ''); }).join('\n') : ''),
+        o.leads.map(function (l, i) { return (i + 1) + '. ' + l.title + ' | origin: ' + (l.primary || l.url) + (l.source ? ' (' + l.source + ')' : '') + (l.headline ? ' | our headline: ' + l.headline : '') + (l.hook ? ' | first line: ' + l.hook : '') + (l.detail ? ' | the detail others miss: ' + l.detail : '') + (l.who ? ' | written for: ' + l.who : '') + (l.angle ? ' | virality angle: ' + l.angle : '') + (l.embed ? ' | the original post to embed (put it in origin.embed_url): ' + l.embed : ''); }).join('\n') : ''),
       '',
       'READERS: ' + (o.reg === 'global' ? 'marketers and brand teams worldwide, India as one market among many' : 'founders and marketers at Indian brands first, then global') + '.',
       '',
@@ -12847,7 +12858,12 @@ window.Mp4Muxer = Mp4Muxer;
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(mount, 400); }); else setTimeout(mount, 400);
 })();
 </script>
-<script>/* v55: ORIGIN ONLY. Stories reach the top 10 only from the source itself (a platform's or company's own newsroom, a
+<script>/* v56: FIVE STAGES. Every story is filtered in five stages, shown as a milestone timeline: 1 Source (straight from the
+   origin), 2 Fit (a named group of our readers would act on it), 3 News (fresh, never shown before, ahead of the press),
+   4 Panel (five AI editors modelled on BBC News, ABC News, The Economic Times, The Times of India and Business Standard
+   vote, and the origin is fact-checked), 5 Package (headline, hook, who it is for, whom to suggest it to, where and
+   when). Leaders' own posts are found and shown live; the Leaders tab holds the watch list.
+   v55: ORIGIN ONLY. Stories reach the top 10 only from the source itself (a platform's or company's own newsroom, a
    regulator, a brand's own YouTube channel, a watched newsroom page). Publications are the press radar: they only tell us
    who is late. Each pick carries a hook package: headline, a second headline, the first line, why they'll read, the
    detail most people miss, the virality angle and share trigger, a virality score and a cover idea.
@@ -12858,7 +12874,10 @@ window.Mp4Muxer = Mp4Muxer;
 (function () {
   var N = window.NMX; if (!N) return;
   var $ = N.$, $$ = N.$$, esc = N.esc, escT = N.escT, sec = null, btn = null, D = null, TAB = 'top', SR = null, BUSY = '', SEL = {};
-  var TYPES = { official: 'The origin', campaign: 'Brand’s own channel', leader: 'Leader', trade: 'Trade press', upcoming: 'Coming up', news: 'News', press: 'Press radar', community: 'People talking', manual: 'Added by you' };
+  var TYPES = { official: 'The origin', leader: 'Leader’s own post', campaign: 'Brand’s own channel', leader: 'Leader', trade: 'Trade press', upcoming: 'Coming up', news: 'News', press: 'Press radar', community: 'People talking', manual: 'Added by you' };
+  var FIVE = [['bbc', 'BBC News', 'BBC'], ['abc', 'ABC News', 'ABC'], ['et', 'The Economic Times', 'ET'], ['toi', 'The Times of India', 'TOI'], ['bs', 'Business Standard', 'BS']];
+  var STAGES = [['source', 'Source', 'Straight from the origin'], ['fit', 'Fit', 'Right for our readers'], ['news', 'News', 'New, first, never repeated'], ['panel', 'Panel', 'Five editors vote'], ['package', 'Package', 'Ready to publish']];
+  var OPEN = '', PANEL_HELP = 'Five AI editors, each modelled on the published editorial standards and news sense of one newsroom: BBC News (accuracy, fairness, no hype), ABC News (would a broad audience care), The Economic Times (business impact in India), The Times of India (would millions relate and share) and Business Standard (depth, policy, data). They score 1 to 10 and vote run, hold or spike; the origin is fact-checked. A story runs with 3 votes or more, an average of 6.5 or more, and a verified claim. They are a lens, not those newsrooms.';
   var TRIG = { useful: 'Useful', surprise: 'Surprise', identity: 'Identity', stakes: 'Stakes', pride: 'India pride', debate: 'Debate', fomo: 'FOMO' };
   var TERR = [['marketing', 'Marketing and advertising', 1], ['brand', 'Branding and identity', 1], ['design', 'Design and creative work', 1], ['ai', 'AI inside creative and marketing work', 1],
     ['d2c', 'D2C, e-commerce and quick commerce', 0], ['web', 'Websites, product and technology', 0], ['creator', 'Creators, community and social platforms', 0], ['retail', 'Retail, packaging and print', 0],
@@ -12884,7 +12903,7 @@ window.Mp4Muxer = Mp4Muxer;
     return N.admin(op, p).then(function (j) { if (!j || !j.ok) throw new Error((j && j.error) || 'The backend didn’t answer.'); return j; })
       .catch(function (e) { throw new Error(e.message === 'no-key' ? 'Open the Creator from your dashboard (labsnmx.com/dashboard/creator/).' : e.message); });
   }
-  function fix(e) { return /Unknown request/.test(e.message || '') ? 'Paste Code-Blog.gs v26 into Apps Script and deploy a new version first.' : (e.message || 'Something went wrong.'); }
+  function fix(e) { return /Unknown request/.test(e.message || '') ? 'Paste Code-Blog.gs v27 into Apps Script and deploy a new version first.' : (e.message || 'Something went wrong.'); }
   function ago(t) { t = typeof t === 'number' ? t : Date.parse(t); if (!t) return ''; var h = (Date.now() - t) / 36e5; return h < 1 ? 'just now' : h < 48 ? Math.round(h) + ' h ago' : Math.round(h / 24) + ' d ago'; }
   function hm(t) { var d = new Date(t); return isNaN(d) ? '' : d.toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }); }
   function items() { return (D && D.items) || []; }
@@ -12894,66 +12913,120 @@ window.Mp4Muxer = Mp4Muxer;
   function sentNews(x) { return x.status === 'news' || x.status === 'both'; }
   function sentBlog(x) { return x.status === 'blog' || x.status === 'both' || x.status === 'research'; }
   function inTab(x, t) {
-    if (t === 'top') return isToday(x) && x.status !== 'skip';
+    if (t === 'top') return !!x.top && x.status !== 'skip';
+    if (t === 'short') return isToday(x) && x.status !== 'skip';
+    if (t === 'said') return x.type === 'leader' && x.status !== 'skip' && (isToday(x) || x.status === 'new');
     if (t === 'earlier') return !isToday(x) && (x.status === 'new' || x.status === 'short');
     if (t === 'news') return sentNews(x);
     if (t === 'blog') return sentBlog(x);
     return x.status === t;
   }
   function count(t) { return items().filter(function (x) { return inTab(x, t); }).length; }
-  function vs(x) { return x.hook && x.hook.vscore ? x.hook.vscore : x.score; }
-  function byV(a, b) { return vs(b) - vs(a); }
+  function vs(x) { return x.top ? x.final : x.hook && x.hook.vscore ? x.hook.vscore : x.score; }
+  function byV(a, b) { return (a.top || 99) - (b.top || 99) || vs(b) - vs(a); }
+  function audL(k) { var a = ((D && D.aud) || []).filter(function (z) { return z.k === k; })[0]; return a ? a.l : k; }
+  // The live post, shown inside the card: X, LinkedIn, Threads, Instagram and YouTube all offer an embeddable page.
+  function embedSrc(u) {
+    u = String(u || ''); var m;
+    if ((m = /(?:x|twitter)\.com\/[\w]+\/status(?:es)?\/(\d+)/.exec(u))) return { src: 'https://platform.twitter.com/embed/Tweet.html?id=' + m[1] + '&dnt=true', h: 560, name: 'X' };
+    if ((m = /linkedin\.com\/(?:embed\/)?feed\/update\/(urn:li:(?:activity|share|ugcPost):\d+)/.exec(u)) || (m = /linkedin\.com\/posts\/[^?#]*?(?:activity|share|ugcPost)-(\d{15,22})/.exec(u))) return { src: 'https://www.linkedin.com/embed/feed/update/' + (/^urn/.test(m[1]) ? m[1] : 'urn:li:activity:' + m[1]), h: 600, name: 'LinkedIn' };
+    if ((m = /threads\.(?:net|com)\/(@[\w.]+\/post\/[\w-]+)/.exec(u))) return { src: 'https://www.threads.com/' + m[1] + '/embed', h: 560, name: 'Threads' };
+    if ((m = /instagram\.com\/(p|reel)\/([\w-]+)/.exec(u))) return { src: 'https://www.instagram.com/' + m[1] + '/' + m[2] + '/embed/', h: 620, name: 'Instagram' };
+    if ((m = /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/)([\w-]{11})/.exec(u))) return { src: 'https://www.youtube-nocookie.com/embed/' + m[1], h: 315, name: 'YouTube' };
+    return null;
+  }
   function sel(x) {                                                  // what is ticked: what was sent, else the AI's suggestion
     if (!SEL[x.id]) SEL[x.id] = { news: sentNews(x) || (!SENT[x.status] && (x.desk === 'news' || x.desk === 'both')), blog: sentBlog(x) || (!SENT[x.status] && (x.desk === 'blog' || x.desk === 'both')) };
     return SEL[x.id];
   }
   function badge(s) { var c = s >= 70 ? '#1f7a3a' : s >= 50 ? '#b26a00' : '#777'; return '<span class="fw-score" style="border-color:' + c + ';color:' + c + '" title="Rank score out of 100">' + s + '</span>'; }
   function card(x, from) {
-    var more = (x.more || []).length, s = from === 'search' ? null : sel(x), h = x.hook || null, v = vs(x);
+    var more = (x.more || []).length, s = from === 'search' ? null : sel(x), h = x.hook || null, pv = x.panel || null, v = vs(x);
     var tick = function (k, label, done) { return '<label class="fw-desk' + (s[k] ? ' on' : '') + (done ? ' done' : '') + '"><input type="checkbox" data-fwdesk="' + k + '"' + (s[k] ? ' checked' : '') + (done ? ' disabled' : '') + '> ' + label + (done ? ' ✓ sent' : '') + '</label>'; };
     var sig = String(x.why || '').split(' · ').filter(Boolean).map(function (t) {
-      var c = /^No publication/.test(t) ? ' early' : /^Only \d publication/.test(t) ? ' soon' : /publications already/.test(t) ? ' late' : /^(Touches|From one)/.test(t) ? ' reach' : / old$/.test(t) ? ' age' : '';
+      var c = /^No publication|^Ahead of/.test(t) ? ' early' : /^Only \d publication/.test(t) ? ' soon' : /publications already| ha(s|ve) it$/.test(t) ? ' late' : /^(Touches|From )/.test(t) ? ' reach' : / old$/.test(t) ? ' age' : /^Scoop/.test(t) ? ' early' : '';
       return '<span class="fw-sig' + c + '">' + escT(t) + '</span>'; }).join('');
     var row = function (k, label) { return h && h[k] ? '<dt>' + label + '</dt><dd>' + escT(h[k]) + (k === 'angle' && h.trigger ? ' <span class="fw-trig">' + escT(TRIG[h.trigger] || h.trigger) + '</span>' : '') + '</dd>' : ''; };
-    var c = v >= 75 ? 'hot' : v >= 55 ? 'warm' : 'cool';
-    return '<li class="fw-item" data-id="' + esc(x.id) + '"><div class="fw-v ' + c + '" title="' + (h ? 'Virality, judged by the AI from the origin' : 'Virality signals, counted by the backend') + '"><b>' + v + '</b><small>' + (h ? 'virality' : 'signals') + '</small></div><div class="fw-body">' +
-      (x.type === 'campaign' ? '<div class="fw-kick">New ad film</div>' : x.type === 'manual' ? '<div class="fw-kick">Added by you</div>' : '') +
+    var c = v >= 75 ? 'hot' : v >= 55 ? 'warm' : 'cool', T = x.tests || [];
+    // the story's own trail through the five stages
+    var five = FIVE.map(function (f) { var has = (x.five || []).indexOf(f[0]) > -1; return '<span class="fw-5' + (has ? ' has' : '') + '" title="' + esc(f[1] + (has ? ' already has it' : ' doesn’t have it yet')) + '">' + f[2] + (has ? ' ✓' : '') + '</span>'; }).join('');
+    var st4 = pv ? (pv.pass ? 'ok' : 'no') : from === 'search' ? 'off' : 'wait', st5 = x.top ? 'ok' : pv && pv.pass && !(h && h.headline && h.hook && h.who) ? 'wait' : pv && !pv.pass ? 'off' : from === 'search' ? 'off' : 'wait';
+    var trail = '<ol class="fw-trail">' + [
+      ['ok', '1 Source', String(T[0] || '').replace(/^1 /, '') || 'From the origin'],
+      ['ok', '2 Fit', (x.seg || []).length ? 'For ' + x.seg.map(audL).join(', ') : String(T[1] || '').replace(/^2 /, '')],
+      ['ok', '3 News', String(T[2] || '').replace(/^3 New: /, '').replace(/^3 /, '') || 'Fresh and new to you'],
+      [st4, '4 Panel', pv ? pv.runs + ' of 5 run · average ' + pv.avg + (pv.ver ? ' · claim verified' : ' · claim not proven') : 'Waiting for the panel'],
+      [st5, '5 Package', x.top ? 'Ready · No. ' + x.top + ' today' : pv && !pv.pass ? 'Not packaged: ' + pv.why : 'After the panel']
+    ].map(function (t) { return '<li class="fw-t-' + t[0] + '"><i></i><b>' + t[1] + '</b><span>' + escT(t[2]) + '</span></li>'; }).join('') + '</ol>';
+    var votes = pv ? '<div class="fw-votes">' + FIVE.map(function (f) { var e = (h.panel || {})[f[0]] || {}; return '<span class="fw-vote v-' + esc(e.v || 'none') + '" title="' + esc(f[1] + ' lens: ' + (e.a || '') + (e.w ? ' — ' + e.w : '')) + '"><b>' + f[2] + '</b> ' + (e.s != null ? e.s : '–') + ' <em>' + escT(e.v || '') + '</em></span>'; }).join('') + '</div>' +
+      '<details class="fw-panel"><summary>What each editor would lead with</summary><dl>' + FIVE.map(function (f) { var e = (h.panel || {})[f[0]] || {}; return e.a || e.w ? '<dt>' + f[1] + ' lens</dt><dd>' + escT(e.a || '') + (e.w ? ' <small>' + escT(e.w) + '</small>' : '') + '</dd>' : ''; }).join('') + '</dl>' +
+      (h.verify && h.verify.line ? '<p class="fw-proof">' + (h.verify.ok ? '✓ Proof in the origin: ' : '✕ Not proven: ') + escT(h.verify.line) + '</p>' : '') + '</details>' : '';
+    // who it is for, and whom to suggest it to
+    var sg = h && h.suggest || null, push = sg && sg.push ? { news: 'News followers', blog: 'Blog followers', all: 'every subscriber', none: 'no notification' }[sg.push] : '';
+    var who = '<div class="fw-who"><div><h5>Who it’s for</h5>' + (h && h.who ? '<p><b>' + escT(h.who) + '</b>' + (h.also ? '<br><small>Also: ' + escT(h.also) + '</small>' : '') + '</p>' + (h.need ? '<p class="fw-need">' + escT(h.need) + '</p>' : '')
+        : '<p>' + ((x.seg || []).length ? escT(x.seg.map(audL).join(' · ')) : 'Our readers') + '</p><p class="fw-need">The panel names the exact reader.</p>') + '</div>' +
+      '<div><h5>Suggest it to</h5>' + (sg ? '<ul>' + (push ? '<li>Notification: <b>' + escT(push) + '</b></li>' : '') + (sg.forward ? '<li>Forward to ' + escT(sg.forward) + '</li>' : '') +
+        (sg.social || []).map(function (o) { return '<li><b>' + escT(o.where) + ':</b> ' + escT(o.how) + '</li>'; }).join('') +
+        ((sg.tag || []).length ? '<li>Tag: ' + sg.tag.map(escT).join(', ') + '</li>' : '') + ((sg.communities || []).length ? '<li>Where they gather: ' + sg.communities.map(escT).join('; ') + '</li>' : '') +
+        (h.time ? '<li>Best time: ' + escT(h.time) + '</li>' : '') + '</ul>'
+        : '<p class="fw-need">' + ((x.seg || []).indexOf('perf') > -1 || (x.seg || []).indexOf('seo') > -1 ? 'LinkedIn and the News followers' : (x.seg || []).indexOf('creator') > -1 || (x.seg || []).indexOf('design') > -1 ? 'Instagram and the Blog followers' : 'LinkedIn and the News followers') + ' for now; the panel says exactly where, to whom and when.</p>') + '</div></div>';
+    var em = x.embed ? embedSrc(x.embed) : null;
+    return '<li class="fw-item' + (x.top ? ' fw-top' : '') + '" data-id="' + esc(x.id) + '"><div class="fw-v ' + c + '" title="' + (x.top ? 'Final score: half the panel’s virality, half its average vote' : h && h.vscore ? 'Virality, judged by the panel' : 'Virality signals, counted by the backend') + '"><b>' + v + '</b><small>' + (x.top ? 'No. ' + x.top : h && h.vscore ? 'virality' : 'signals') + '</small></div><div class="fw-body">' +
+      (x.type === 'leader' ? '<div class="fw-kick">Leader’s own post</div>' : x.type === 'campaign' ? '<div class="fw-kick">New ad film</div>' : x.type === 'manual' ? '<div class="fw-kick">Added by you</div>' : '') +
       '<h3 class="fw-head">' + escT(h && h.headline ? h.headline : x.title) + '</h3>' +
       (h && h.hook ? '<p class="fw-hook">' + escT(h.hook) + '</p>' : '') +
-      (h ? '<dl class="fw-pack">' + row('pull', 'Why they’ll read') + row('detail', 'The detail others miss') + row('angle', 'Virality angle') + row('cover', 'Cover idea') + row('alt', 'Second headline') + row('vwhy', 'The score') + '</dl>'
-         : from === 'search' ? '' : '<p class="fw-nohook">No hook yet. Press <b>Write today’s hooks</b> above: one paste gives every story a headline, a first line, why they’ll read and the virality angle.</p>') +
-      '<div class="fw-sigs">' + sig + '</div>' +
+      (from === 'search' ? '' : trail) + votes + (from === 'search' ? '' : who) +
+      (h ? '<dl class="fw-pack">' + row('pull', 'Why they’ll read') + row('detail', 'The detail others miss') + row('angle', 'Virality angle') + row('cover', 'Cover idea') + row('alt', 'Second headline') + row('vwhy', 'The score') + '</dl>' : '') +
+      '<div class="fw-sigs">' + sig + '<span class="fw-fives" title="Which of the five newsrooms already have it">' + five + '</span></div>' +
       '<small class="fw-orig">From the origin: <a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + escT(h && h.headline ? x.title : (x.source || '').replace(/ \(watched for new posts\)$/, '')) + '</a>' + (h && h.headline ? ' · ' + escT(x.source || '') : '') + (x.at ? ' · ' + ago(x.at) : '') + '</small>' +
+      (em ? '<div class="fw-embed" data-src="' + esc(em.src) + '" data-h="' + em.h + '"><button class="btn btn--sm" type="button" data-fw="post">Show the ' + em.name + ' post</button><small> It goes on your page too, when you send it to News or Blog.</small></div>' : '') +
       (x.summary ? '<small class="fw-sum">' + escT(x.summary) + '</small>' : '') +
       (more ? '<details class="fw-more"><summary>Press radar: ' + more + ' publication' + (more === 1 ? ' has' : 's have') + ' it</summary><ul>' + x.more.map(function (m) { return '<li><a href="' + esc(m.url) + '" target="_blank" rel="noopener">' + escT(m.source) + '</a></li>'; }).join('') + '</ul></details>' : '') +
-      ((x.tests || []).length ? '<details class="fw-testsd"><summary>Passed ' + x.tests.length + ' of 6 tests</summary><div class="fw-tests">' + x.tests.map(function (t) { return '<span>✓ ' + escT(t) + '</span>'; }).join('') + '</div></details>' : '') +
-      ((x.tech || []).filter(function (t) { return HL[t]; }).length ? '<div class="fw-tags">' + (x.tech || []).filter(function (t) { return HL[t]; }).map(function (t) { return '<span class="fw-h' + (SH[t] ? ' on' : '') + '" title="A good fit for this way of hunting">' + escT(HL[t]) + '</span>'; }).join('') + '</div>' : '') +
       (x.note && !h ? '<div class="fw-note">' + escT(x.note).replace(/\n/g, '<br>') + '</div>' : '') +
       '</div><div class="fw-act">' +
       (from === 'search' ? '<button class="btn btn--sm btn--go" type="button" data-fw="add">Add to today’s list</button>'
-        : (h && x.desk && !SENT[x.status] ? '<small class="fw-sug">AI suggests: <b>' + ({ news: 'News', blog: 'Blog', both: 'News and Blog', skip: 'Skip' }[x.desk] || x.desk) + '</b></small>' : '') +
+        : (h && x.desk && !SENT[x.status] ? '<small class="fw-sug">The panel suggests: <b>' + ({ news: 'News', blog: 'Blog', both: 'News and Blog', skip: 'Skip' }[x.desk] || x.desk) + '</b></small>' : '') +
           tick('news', 'News', sentNews(x)) + tick('blog', 'Blog', sentBlog(x)) +
           (sentBlog(x) ? '<button class="btn btn--sm" type="button" data-fw="research">' + (x.status === 'research' ? 'Open in Blog Research' : 'Start the blog') + '</button>' : '') +
           (x.status === 'skip' ? '<button class="btn btn--sm" type="button" data-fw="unskip">Bring back</button>' : SENT[x.status] ? '' : '<button class="btn btn--sm fw-skip" type="button" data-fw="skip">Skip</button>') +
           (SENT[x.status] || x.status === 'written' || x.status === 'published' ? '<select class="fw-status" aria-label="Where it is">' + [['news', 'Sent to News'], ['blog', 'Sent to Blog'], ['both', 'News and Blog'], ['research', 'In Blog Research'], ['written', 'Written'], ['published', 'Published']].map(function (o) { return '<option value="' + o[0] + '"' + (x.status === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>' : '')) +
       '</div></li>';
   }
-  function journey() {
-    var m = (D && D.meta) || {}, nN = count('news'), nB = count('blog'), nH = items().filter(function (x) { return inTab(x, 'top') && x.hook; }).length;
-    var st = [['gathered', 'From the origin', m.origin != null ? m.origin : (m.found != null ? m.found : '…'), 'Items read from the origins themselves (the press radar is read too, only to see who is late)'],
-      ['passed', 'Passed the tests', m.passed != null ? m.passed : '…', 'From the origin, on topic, fresh, new to us, a reason to read, no noise'],
-      ['top', 'Top 10', count('top'), 'The best of what passed, at most 2 from one source and 3 ad films'], ['top', 'Hooks', nH + ' of ' + count('top'), 'Headline, first line, why they’ll read, virality angle'],
-      ['news', 'News', nN, 'Sent to News Research'], ['blog', 'Blog', nB, 'Sent to Blog Research'], ['published', 'Published', count('published'), 'Live on the site'], ['measured', 'Measured', 'on the dashboard', 'What worked lifts tomorrow’s ranks']];
-    var tab = { top: 'top', news: 'news', blog: 'blog', written: 'written', published: 'published', measured: 'measured', gathered: 'how', passed: 'how' };
-    return '<ol class="fw-wheel">' + st.map(function (s, i) {
-      return '<li><button type="button" class="fw-stage' + (tab[s[0]] === TAB && (i !== 3 || TAB !== 'top') ? ' on' : '') + '" data-fwtab="' + tab[s[0]] + '" title="' + esc(s[3]) + '"><span class="fw-n">' + (i + 1) + '</span><b>' + s[1] + '</b><small>' + s[2] + '</small></button></li>';
-    }).join('') + '<li class="fw-loop" title="What worked lifts tomorrow’s ranks">↺ back to 1</li></ol>';
+  function timeline() {
+    var m = (D && D.meta) || {}, S = m.stages || [], by = {}; S.forEach(function (x) { by[x.k] = x; });
+    var nf = function (n) { return n == null ? '…' : Number(n).toLocaleString('en-IN'); };
+    var ms = STAGES.map(function (st, i) {
+      var d = by[st[0]], state = !d ? 'todo' : st[0] === 'panel' && d.waiting ? 'wait' : st[0] === 'package' && by.panel && by.panel.waiting ? 'wait' : 'done';
+      var nums = !d ? '<em>after a gather</em>' : st[0] === 'panel' && d.waiting === d.in ? '<em>' + d.in + ' waiting</em>' : '<em><b>' + nf(d.out) + '</b> of ' + nf(d.in) + '</em>';
+      return '<li class="fw-m fw-m-' + state + (OPEN === st[0] ? ' open' : '') + '"><button type="button" data-fwstage="' + st[0] + '"><span class="fw-dot">' + (state === 'done' ? '✓' : i + 1) + '</span><b>' + st[1] + '</b><small>' + st[2] + '</small>' + nums +
+        (d && d.n ? '<span class="fw-out">' + nf(d.n) + ' set aside</span>' : st[0] === 'panel' && d && d.waiting ? '<span class="fw-out">press Convene the panel</span>' : '') + '</button></li>';
+    }).join('');
+    var d = by[OPEN], ex = {
+      source: 'Only the origin passes: the platform’s, company’s, regulator’s or brand’s own page or video, or a leader’s own post. A newspaper’s article is read only as press radar, to tell how early we are and to find leaders’ posts it embeds; it is never a source.',
+      fit: 'A story passes only if a named group of our readers would change what they do: ' + ((D && D.aud) || []).map(function (a) { return a.l; }).join(', ') + '. Telecom, banking, markets, food safety and other sector news is set aside, and so are rules for one industry’s ads.',
+      news: 'Under 48 hours old; never shown to you before (the Flywheel log remembers every story you were shown); not already on labsnmx.com; not already in five or more publications; big enough to lead with. It also checks BBC News, ABC News, The Economic Times, The Times of India and Business Standard.',
+      panel: PANEL_HELP, package: 'For every story the panel runs: the headline and a second one, the first line, why they’ll read, the detail others miss, the virality angle and score, the cover idea, who it is for, whom to suggest it to (notification, LinkedIn, Instagram, WhatsApp, people to tag, where they gather) and the best time. The best 10 are today’s top 10.' }[OPEN];
+    var pop = d || ex ? '<div class="fw-tlpop"><p class="hint">' + escT(ex || '') + '</p>' + (d && d.rej && d.rej.length ? '<h4>Set aside at this stage' + (d.n > d.rej.length ? ' (the ' + d.rej.length + ' strongest of ' + nf(d.n) + ')' : '') + '</h4><ul class="fw-rej">' + d.rej.map(function (r) { return '<li><b>' + escT(r.t) + '</b> <small>' + escT(r.s || '') + '</small><span>' + escT(r.why) + '</span></li>'; }).join('') + '</ul>' : '') + '</div>' : '';
+    return '<div class="fw-tl"><div class="fw-tl-head"><b>Today’s five-stage filter</b><span>' + (m.at ? 'Gathered ' + hm(m.at) + ' · ' + nf(m.found) + ' read · ' + nf(m.origin) + ' from the origin · ' + nf(m.leaders || 0) + ' leaders’ posts' + (m.xlive ? ' (X live)' : '') : 'Not gathered yet') + '</span></div><ol class="fw-ms">' + ms + '</ol>' + pop + '</div>';
+  }
+  function leadersHTML() {
+    var Ls = (D && D.leaders) || [], G = (D && D.groups) || {};
+    var li = function (l) { return '<li><label><input type="checkbox" data-fwlead="' + esc(l.id) + '"' + (l.on ? ' checked' : '') + '> <b>' + escT(l.name) + '</b></label> <small>' + escT(l.role) + '</small> <span class="fw-tier t' + l.tier + '" title="1: a post can change what thousands of brands do this week; 2: it moves a market or a platform; 3: it starts a debate">tier ' + l.tier + '</span>' +
+      (l.x ? ' <a class="fw-hdl" href="https://x.com/' + esc(l.x) + '" target="_blank" rel="noopener">@' + escT(l.x) + '</a>' + (l.quiet ? ' <small title="Posts so often that the paid X reading skips them">(free only)</small>' : '') : ' <small>(followed through the press and LinkedIn)</small>') +
+      ' <small class="fw-lfor">For ' + escT((l.aud || []).map(audL).join(', ')) + '</small>' + (l.custom ? ' <button class="btn btn--sm" type="button" data-fwldel="' + esc(l.id) + '">Remove</button>' : '') + '</li>'; };
+    return '<div class="fw-lhead"><p class="hint"><b>How leaders’ posts reach you.</b> Free, always on: when a newspaper embeds a leader’s post on X, LinkedIn or Threads, the post itself becomes the story (the article only tells us it exists, and counts as press radar). ' +
+      (D && D.xlive ? '<b>Live X reading is on:</b> each leader’s new X posts are read directly every gather, at X’s pay-per-use price (about $0.005 a post read).' : '<b>To see X posts the minute they go up</b>, add <code>X_BEARER_TOKEN</code> in Apps Script › Project settings › Script properties (from console.x.com, pay-per-use: about $0.005 a post read, so roughly $10 to $25 a month for this list; new accounts get free credits).') +
+      ' LinkedIn and Instagram don’t let anyone read other people’s posts automatically; those come through the press, or paste a post’s link above.</p></div>' +
+      Object.keys(G).map(function (g) { var L = Ls.filter(function (l) { return l.group === g; }); return L.length ? '<h3 class="fw-h3">' + escT(G[g]) + ' (' + L.length + ')</h3><ul class="fw-src fw-leads">' + L.map(li).join('') + '</ul>' : ''; }).join('') +
+      '<div class="fw-addsrc"><h3 class="fw-h3">Add a leader</h3><div class="row" style="flex-wrap:wrap;gap:8px"><input id="fwLName" placeholder="Name" style="flex:1;min-width:160px"><input id="fwLRole" placeholder="Role, company" style="flex:1.4;min-width:200px"><input id="fwLX" placeholder="X handle (optional)" style="flex:.8;min-width:140px">' +
+      '<select id="fwLGroup">' + Object.keys(G).map(function (g) { return '<option value="' + g + '">' + escT(G[g].split(':')[0]) + '</option>'; }).join('') + '</select><select id="fwLTier"><option value="1">Tier 1</option><option value="2" selected>Tier 2</option><option value="3">Tier 3</option></select>' +
+      '<select id="fwLAud">' + ((D && D.aud) || []).map(function (a) { return '<option value="' + a.k + '">For ' + escT(a.l) + '</option>'; }).join('') + '</select><button class="btn" type="button" id="fwLAdd">Add</button></div></div>';
   }
   function sourcesHTML() {
     var S = (D && D.sources) || [], H = {}; ((D && D.meta && D.meta.health) || []).forEach(function (h) { H[h.id] = h; });
-    var role = function (s) { return s.kind === 'yt' ? 'yt' : s.origin ? (/^(asci|go_gov_in|rbi|sebi|ftc|cma)$/.test(s.id) ? 'rules' : 'origin') : s.type === 'press' || s.type === 'trade' || s.type === 'news' ? 'press' : 'signal'; };
+    var role = function (s) { return s.kind === 'yt' ? 'yt' : s.origin ? (/^(asci|go_gov_in|rbi|sebi|ftc|cma)$/.test(s.id) ? 'rules' : 'origin') : s.five || s.id === 'press_five' ? 'five' : s.type === 'press' || s.type === 'trade' || s.type === 'news' ? 'press' : 'signal'; };
     var G = [['origin', 'The origin: platforms, companies and tools (their own newsrooms, changelogs and pages)'], ['yt', 'Brands’ and platforms’ own YouTube channels (ad films land here before anyone writes about them)'],
-      ['rules', 'The origin: regulators'], ['press', 'Press radar: never a source. It only tells us whether a publication already has the story'], ['signal', 'Signals: where practitioners talk (never a source)']];
+      ['rules', 'The origin: regulators'], ['five', 'The five newsrooms (BBC, ABC, ET, TOI, Business Standard): press radar for stage 3, and where leaders’ posts are found. Never a source'], ['press', 'Press radar: never a source. It only tells us whether a publication already has the story, and finds leaders’ posts it embeds'], ['signal', 'Signals: where practitioners talk (never a source)']];
     var li = function (s) { var h = H[s.id];
       return '<li><label><input type="checkbox" data-fwsrc="' + esc(s.id) + '"' + (s.on ? ' checked' : '') + '> ' + escT(s.name) + '</label> <small>' +
         (h ? (h.ok ? (h.note ? escT(h.note) : h.n + ' this morning') : 'didn’t answer (' + escT(h.note) + ')') : s.on ? 'not read yet' : 'off') +
@@ -12968,44 +13041,37 @@ window.Mp4Muxer = Mp4Muxer;
       '<input id="fwAUrl" placeholder="@zomato, or https://brand.com/newsroom/" style="flex:2;min-width:240px"><input id="fwAName" placeholder="Name (optional)" style="flex:1;min-width:160px">' +
       '<button class="btn" type="button" id="fwAdd">Add</button></div></div>';
   }
-  var FUN = { stories: 'stories after grouping the same news (origin stories lead; the press is matched to them)', origin: 'straight from the origin (no middleman)', topic: 'on topic: marketing, advertising, branding, design or AI, or a brand’s new film', fresh: 'fresh (72 hours)', covered: 'new to us', hook: 'with a reason to read', noise: 'no noise (deals, prices, scores, stock moves, live blogs)', top: 'kept: the top 10' };
-  function howHTML() {
-    var m = (D && D.meta) || {}, f = m.funnel || [];
-    return '<div class="fw-howbox"><h3 class="fw-h3">How today’s 10 were picked</h3>' +
-      (f.length ? '<ol class="fw-funnel"><li><b>' + (m.origin != null ? m.origin : m.found || 0) + '</b> items read from the origins' + (m.press != null ? ' (plus ' + m.press + ' from the press radar, only to see who is late)' : '') + '</li>' + f.map(function (s) { return '<li><b>' + s.n + '</b> ' + escT(FUN[s.k] || s.k) + '</li>'; }).join('') + '</ol>' : '<p class="hint">Press Gather now to see the funnel.</p>') +
-      '<p class="hint">Six tests, in order: <b>straight from the origin</b> (the platform’s, company’s, regulator’s or brand’s own page or video; a publication’s article can never be a source), <b>on topic</b>, <b>fresh</b> (under 72 hours), <b>new to us</b>, <b>a reason to read</b> (a number, something going away, money, stakes, a date to act on, a new film, or a big audience touched) and <b>no noise</b>. ' +
-      'What passes is ranked for virality out of 100: how early we are (no publication yet 25, one 15, two or three 6, more 0), freshness (up to 20), who it touches (up to 15), India (10), the hook signals (up to 22), a brand’s new film (8), people already arguing (5), your territories and techniques (+5 each), topics that worked on the dashboard (±5). The best 10 are kept, at most 2 from one source and 3 ad films. “Write today’s hooks” then has the AI read each origin and judge virality itself.</p></div>';
-  }
   function draw() {
     if (!sec) return;
     var m = (D && D.meta) || {}, ok = (m.health || []).filter(function (h) { return h.ok; }).length, all = (m.health || []).length;
-    var tN = cands('news').length, tB = cands('blog').length;
-    var nH = items().filter(function (x) { return inTab(x, 'top') && x.hook; }).length, nT = count('top');
-    var h = '<header class="vh"><h1>Flywheel</h1><p class="hint">Your morning research desk, straight from the origin: the platforms’, companies’, regulators’ and brands’ own newsrooms and channels, before the publications. At about 7:45 am it keeps only what passes six tests and ranks the best 10 for virality. Write the hooks, tick <b>News</b>, <b>Blog</b> or both, then send. The top 10 is in your inbox at 8 am.</p></header>' +
-      '<div class="card">' + journey() +
-      '<div class="row" style="flex-wrap:wrap;gap:8px;margin-top:14px"><button class="btn btn--go" type="button" id="fwRun"' + (BUSY ? ' disabled' : '') + '>Gather now</button><button class="btn' + (nT && nH < nT ? ' btn--go' : '') + '" type="button" id="fwPick"' + (nT ? '' : ' disabled') + '>' + (nT && nH >= nT ? 'Rewrite the hooks' : 'Write today’s hooks') + (nT && nH < nT ? ' (' + (nT - nH) + ')' : '') + '</button>' +
-      '<span class="status" id="fwSt">' + escT(BUSY || (m.at ? 'Gathered ' + hm(m.at) + ' (' + (m.why || '') + '): ' + (m.found || 0) + ' read from ' + ok + ' of ' + all + ' sources, ' + (m.origin != null ? m.origin + ' from the origin, ' : '') + (m.passed != null ? m.passed + ' passed every test, ' : '') + count('top') + ' kept' + (nT ? ', ' + nH + ' with hooks' : '') + '.' + (D && D.auto ? ' Hooks are written by Gemini every morning.' : '') : D ? 'Not gathered yet. Press Gather now, or wait for the morning run.' : 'Loading…')) + '</span></div>' +
+    var tN = cands('news').length, tB = cands('blog').length, nS = count('short'), nT = count('top'), waiting = items().filter(function (x) { return inTab(x, 'short') && !x.panel; }).length;
+    var h = '<header class="vh"><h1>Flywheel</h1><p class="hint">Your research desk. Every morning at about 7:45 it reads the origins (the platforms’, companies’, regulators’ and brands’ own newsrooms and channels, and leaders’ own posts) and puts every story through five stages. You convene the panel; the stories it runs become today’s top 10, each with its hook, who it is for and whom to suggest it to. Tick <b>News</b>, <b>Blog</b> or both, then send.</p></header>' +
+      '<div class="card">' + timeline() +
+      '<div class="row" style="flex-wrap:wrap;gap:8px;margin-top:14px"><button class="btn" type="button" id="fwRun"' + (BUSY ? ' disabled' : '') + '>Gather now</button>' +
+      '<button class="btn' + (waiting ? ' btn--go' : '') + '" type="button" id="fwPick"' + (nS ? '' : ' disabled') + '>' + (waiting ? 'Convene the panel (' + waiting + (waiting === 1 ? ' story)' : ' stories)') : nS ? 'Convene the panel again' : 'Convene the panel') + '</button>' +
+      '<span class="status" id="fwSt">' + escT(BUSY || (m.at ? nT + ' in today’s top 10' + (waiting ? ', ' + waiting + ' waiting for the panel' : '') + '. ' + ok + ' of ' + all + ' sources answered.' + (D && D.auto ? ' The panel sits by itself every morning (Gemini).' : '') : D ? 'Not gathered yet. Press Gather now, or wait for the morning run.' : 'Loading…')) + '</span></div>' +
       '<div class="row" style="flex-wrap:wrap;gap:8px;margin-top:10px"><input id="fwQ" placeholder="Search the origins: a brand, a feature, a rule (e.g. WhatsApp ads, Zomato film, ASCI)" style="flex:2;min-width:240px"><select id="fwDays"><option value="2">2 days</option><option value="7" selected>7 days</option><option value="30">30 days</option></select><button class="btn" type="button" id="fwFind">Search</button></div>' +
-      '<div class="row" style="flex-wrap:wrap;gap:8px;margin-top:8px"><input id="fwUrl" placeholder="Saw something on X, Instagram or anywhere? Paste its link to add it to today’s list" style="flex:2;min-width:240px"><button class="btn" type="button" id="fwPaste">Add link</button></div>' +
-      '<details class="fw-hunt"' + (TAB === 'how' ? ' open' : '') + '><summary>Where to hunt <small>your territories and techniques lift a story’s rank at the next gather</small></summary><h3 class="fw-h3">Territory</h3><div class="row" style="flex-wrap:wrap;gap:6px">' + TERR.map(function (t) {
+      '<div class="row" style="flex-wrap:wrap;gap:8px;margin-top:8px"><input id="fwUrl" placeholder="Saw a leader’s post on X, LinkedIn or Instagram? Paste its link to put it through the stages" style="flex:2;min-width:240px"><button class="btn" type="button" id="fwPaste">Add link</button></div>' +
+      '<details class="fw-hunt"><summary>Where to hunt <small>your territories and techniques lift a story’s rank at the next gather</small></summary><h3 class="fw-h3">Territory</h3><div class="row" style="flex-wrap:wrap;gap:6px">' + TERR.map(function (t) {
         return '<label class="fw-tc' + (ST[t[0]] ? ' on' : '') + '"><input type="checkbox" data-fwterr="' + t[0] + '"' + (ST[t[0]] ? ' checked' : '') + '> ' + escT(t[1]) + '</label>'; }).join('') + '</div>' +
       '<h3 class="fw-h3">How to hunt</h3><div class="fw-hgrid">' + TECH.map(function (t) {
-        return '<button type="button" class="fw-hc' + (SH[t[0]] ? ' on' : '') + '" data-fwtech="' + t[0] + '"><b>' + escT(t[1]) + '</b><small>' + escT(t[2]) + '</small></button>'; }).join('') + '</div></details>' +
-      (TAB === 'how' ? howHTML() : '<details class="fw-how"><summary>How the 10 are picked</summary>' + howHTML() + '</details>') + '</div>';
+        return '<button type="button" class="fw-hc' + (SH[t[0]] ? ' on' : '') + '" data-fwtech="' + t[0] + '"><b>' + escT(t[1]) + '</b><small>' + escT(t[2]) + '</small></button>'; }).join('') + '</div></details></div>';
     if (SR) h += '<div class="card" style="margin-top:16px"><div class="row" style="justify-content:space-between"><h2 class="nh">Search: ' + escT(SR.q) + '</h2><button class="btn btn--sm" type="button" id="fwClose">Close</button></div>' +
-      '<p class="hint">Only the origins are searched (their own newsrooms and pages), and only what passes the same tests is shown' + (SR.dropped ? ' (' + SR.dropped + ' left out: off topic, already covered or noise)' : '') + '. If it isn’t here, no origin has said it yet.</p>' +
+      '<p class="hint">Only the origins are searched, and only what passes stages 1 and 2 is shown' + (SR.dropped ? ' (' + SR.dropped + ' left out)' : '') + '. Add one to put it through stage 3 and the panel.</p>' +
       (SR.items.length ? '<ol class="fw-list">' + SR.items.map(function (x) { return card(x, 'search'); }).join('') + '</ol>' : '<p class="hint">No origin has said anything on this that passes. Try other words, or more days.</p>') + '</div>';
-    var tabs = [['top', 'Today’s top 10'], ['earlier', 'Earlier picks'], ['news', 'News'], ['blog', 'Blog'], ['written', 'Written'], ['published', 'Published'], ['skip', 'Skipped'], ['sources', 'Sources']];
+    var tabs = [['top', 'Today’s top 10'], ['short', 'Shortlist'], ['said', 'Leaders said'], ['earlier', 'Earlier days'], ['news', 'News'], ['blog', 'Blog'], ['written', 'Written'], ['published', 'Published'], ['skip', 'Skipped'], ['sources', 'Sources'], ['leaders', 'Leaders']];
     h += '<div class="card" style="margin-top:16px"><div class="row fw-tabs" style="flex-wrap:wrap;gap:6px">' + tabs.map(function (t) {
-      return '<button class="chip' + (TAB === t[0] ? ' on' : '') + '" type="button" data-fwtab="' + t[0] + '">' + t[1] + (t[0] === 'sources' ? '' : ' (' + count(t[0]) + ')') + '</button>'; }).join('') + '</div>';
+      return '<button class="chip' + (TAB === t[0] ? ' on' : '') + '" type="button" data-fwtab="' + t[0] + '">' + t[1] + (/^(sources|leaders)$/.test(t[0]) ? '' : ' (' + count(t[0]) + ')') + '</button>'; }).join('') + '</div>';
     if (TAB === 'sources') h += sourcesHTML();
-    else if (TAB === 'measured') h += '<p class="hint" style="margin-top:12px">Open your dashboard: “What’s working: posts” shows which posts brought readers and subscribers, and the AI analyst turns that into topics to do more and less of. Those topics lift or lower tomorrow’s ranks by themselves.</p><a class="btn" href="/dashboard/" target="_blank" rel="noopener">Open the dashboard</a>';
+    else if (TAB === 'leaders') h += leadersHTML();
     else {
-      var t3 = TAB === 'how' ? 'top' : TAB, list = items().filter(function (x) { return inTab(x, t3); }).sort(byV);
+      var list = items().filter(function (x) { return inTab(x, TAB); }).sort(byV);
+      if (TAB === 'top' && !list.length && nS) h += '<p class="hint" style="margin-top:12px">' + (waiting ? 'The panel hasn’t sat yet. Press <b>Convene the panel</b>: five editors vote on today’s ' + nS + ' shortlisted stories, the origins are fact-checked, and the ones they run land here with their full package. Until then, the shortlist is below.' : 'The panel ran nothing today. Every story it judged is in the Shortlist tab, with its votes and the reason it didn’t run.') + '</p>';
+      if (TAB === 'top' && !list.length) list = items().filter(function (x) { return inTab(x, 'short'); }).sort(byV);
       h += list.length ? '<ol class="fw-list">' + list.map(function (x) { return card(x); }).join('') + '</ol>'
-        : '<p class="hint" style="margin-top:12px">' + ({ top: D && D.meta && D.meta.run ? 'Nothing passed every test in the last gather.' : 'Press Gather now.', earlier: 'No unused picks from the last 3 days.', news: 'Nothing sent to News yet. Tick News on a story, then press Send to News.', blog: 'Nothing sent to Blog yet. Tick Blog on a story, then press Send to Blog.', written: 'Nothing marked written yet.', published: 'Nothing marked published yet.', skip: 'Nothing skipped.' }[t3] || '') + '</p>';
-      if (/^(top|earlier|news|blog)$/.test(t3) && list.length) h += '<div class="fw-send"><button class="btn btn--go" type="button" id="fwSendN"' + (tN ? '' : ' disabled') + '>Send ' + tN + ' to News</button><button class="btn btn--go" type="button" id="fwSendB"' + (tB ? '' : ' disabled') + '>Send ' + tB + ' to Blog</button>' +
-        '<span class="hint">News: News Research writes them in our words from the origin, with these headlines and first lines, ready for the upload list. Blog: each goes to Blog Research with its hook, one at a time.</span></div>';
+        : '<p class="hint" style="margin-top:12px">' + ({ top: D && D.meta && D.meta.run ? 'Nothing passed stages 1 to 3 in the last gather.' : 'Press Gather now.', short: 'Nothing on today’s shortlist yet.', said: 'No leader’s post passed the stages yet. They’re found free when the press embeds one, and live with X’s API (see the Leaders tab).', earlier: 'No unused picks from the last 3 days.', news: 'Nothing sent to News yet. Tick News on a story, then press Send to News.', blog: 'Nothing sent to Blog yet. Tick Blog on a story, then press Send to Blog.', written: 'Nothing marked written yet.', published: 'Nothing marked published yet.', skip: 'Nothing skipped.' }[TAB] || '') + '</p>';
+      if (/^(top|short|said|earlier|news|blog)$/.test(TAB) && list.length) h += '<div class="fw-send"><button class="btn btn--go" type="button" id="fwSendN"' + (tN ? '' : ' disabled') + '>Send ' + tN + ' to News</button><button class="btn btn--go" type="button" id="fwSendB"' + (tB ? '' : ' disabled') + '>Send ' + tB + ' to Blog</button>' +
+        '<span class="hint">News: News Research writes them in our words from the origin, with the leader’s post embedded on the page. Blog: each goes to Blog Research with its hook, audience and post, one at a time.</span></div>';
     }
     sec.innerHTML = h + '</div>';
   }
@@ -13028,11 +13094,11 @@ window.Mp4Muxer = Mp4Muxer;
     var h = x.hook || {}, p = h.primary || prim(x), angle = h.angle || note(x, 'Angle'), tech = h.technique || note(x, 'Technique');
     if (x.status === 'blog') mark(x.id, 'research');
     window.NMX_BR_PUSH({ title: h.headline || note(x, 'Headline') || x.title, where: 'the origin ' + (p || x.url) + ' (' + x.source + '). Build only from the origin and our own analysis; never from another outlet\'s article.',
-      angle: [h.hook ? 'Open with: ' + h.hook : '', h.pull ? 'The reader: ' + h.pull : '', h.detail ? 'The detail others miss: ' + h.detail : '', angle ? 'Virality angle: ' + angle : '', h.alt ? 'Second headline to test: ' + h.alt : '',
+      angle: [h.hook ? 'Open with: ' + h.hook : '', h.who ? 'Written for: ' + h.who + (h.need ? ' (after reading: ' + h.need + ')' : '') + '.' : '', (h.embed || x.embed) ? 'Embed the original post in the article: ' + (h.embed || x.embed) + '.' : '', h.pull ? 'The reader: ' + h.pull : '', h.detail ? 'The detail others miss: ' + h.detail : '', angle ? 'Virality angle: ' + angle : '', h.alt ? 'Second headline to test: ' + h.alt : '',
         tech ? 'Technique: ' + tech + '.' : (x.tech || []).filter(function (t) { return SH[t]; }).map(function (t) { return 'Technique: ' + HL[t] + '.'; })[0] || ''].filter(Boolean).join(' ') });
   }
   function sentTo(x, desk) { return desk === 'news' ? sentNews(x) : sentBlog(x); }
-  function cands(desk) { var t = TAB === 'how' ? 'top' : TAB; return /^(top|earlier|news|blog)$/.test(t) ? items().filter(function (x) { return inTab(x, t) && x.status !== 'skip' && sel(x)[desk] && !sentTo(x, desk); }) : []; }
+  function cands(desk) { var t = TAB; if (t === 'top' && !count('top')) t = 'short'; return /^(top|short|said|earlier|news|blog)$/.test(t) ? items().filter(function (x) { return inTab(x, t) && x.status !== 'skip' && sel(x)[desk] && !sentTo(x, desk); }) : []; }
   // Each button sends only to its own desk. A story already sent to the other desk becomes "both".
   function send(desk) {
     var list = cands(desk); if (!list.length) return;
@@ -13041,7 +13107,7 @@ window.Mp4Muxer = Mp4Muxer;
     Promise.all(Object.keys(groups).map(function (k) { var xs = groups[k]; xs.forEach(function (x) { x.status = k; }); return call('fly_mark', { ids: xs.map(function (x) { return x.id; }).join(','), status: k }); })).then(function () {
       draw();
       if (desk === 'news') {
-        if (window.NMX_NR && window.NMX_NR.fromFlywheel) window.NMX_NR.fromFlywheel(list.map(function (x) { var h = x.hook || {}; return { title: x.title, headline: h.headline || note(x, 'Headline'), hook: h.hook || '', detail: h.detail || '', url: x.url, source: x.source, primary: h.primary || prim(x), who: x.who || '', angle: h.angle || note(x, 'Angle'), at: x.at }; }));
+        if (window.NMX_NR && window.NMX_NR.fromFlywheel) window.NMX_NR.fromFlywheel(list.map(function (x) { var h = x.hook || {}; return { title: x.title, headline: h.headline || note(x, 'Headline'), hook: h.hook || '', detail: h.detail || '', url: x.url, source: x.source, primary: h.primary || prim(x), who: h.who || '', angle: h.angle || note(x, 'Angle'), at: x.at, embed: h.embed || x.embed || '' }; }));
         else N.toast('News Research isn’t loaded.', true);
       } else {
         research(list[0]);
@@ -13051,13 +13117,13 @@ window.Mp4Muxer = Mp4Muxer;
   }
   function pick() {
     var NR = window.NMX_NR; if (!NR || !D) return;
-    var st = $('#fwSt', sec); st.textContent = 'Building the prompt…';
-    call('fly_hook_prompt', {}).then(function (pr) {
-      st.textContent = 'Asking the AI to read ' + pr.n + ' origins and write the hooks…';
-      return NR.ask({ system: NR.SYSTEM(), prompt: pr.prompt, search: Math.min(20, 4 + pr.n), max: 9000, title: 'Write today’s hooks with any AI' });
+    var st = $('#fwSt', sec); st.textContent = 'Building the panel’s brief…';
+    call('fly_panel_prompt', {}).then(function (pr) {
+      st.textContent = 'The panel is reading ' + pr.n + ' origins…';
+      return NR.ask({ system: NR.SYSTEM(), prompt: pr.prompt, search: Math.min(24, 4 + pr.n), max: 16000, title: 'Convene the editors’ panel with any AI' });
     }).then(function (r) {
       var j = NR.parseJSON(r.text);
-      return call('fly_mark', { picks: JSON.stringify(j) }).then(function (res) { SEL = {}; return load().then(function () { var s2 = $('#fwSt', sec); if (s2) s2.textContent = 'Hooks written for ' + res.marked + ' stories, sorted by virality. The AI’s News or Blog suggestion is ticked; change any tick, then send.'; }); });
+      return call('fly_mark', { picks: JSON.stringify(j) }).then(function (res) { SEL = {}; TAB = 'top'; return load().then(function () { var s2 = $('#fwSt', sec); if (s2) s2.textContent = 'The panel judged ' + res.marked + ' stories; ' + count('top') + ' run today. Each card shows the votes, the proof in the origin, who it is for and whom to suggest it to.'; }); });
     }).catch(function (e) { st.textContent = fix(e); });
   }
   function mount() {
@@ -13077,7 +13143,23 @@ window.Mp4Muxer = Mp4Muxer;
       '.fw-hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}.fw-hc{text-align:left;border:1px solid var(--line,#e2ddd3);border-radius:14px;padding:12px;background:#fff;font:inherit;cursor:pointer}.fw-hc.on{background:#fff4d6;border:2px solid #222;padding:11px}.fw-hc b{display:block;margin-bottom:4px}.fw-hc small{opacity:.75;font-size:12.5px;line-height:1.4}' +
       '.fw-only{display:block;margin-top:8px;font-size:13px}' +
       '#v-flywheel input,#v-flywheel select{font:inherit;border:1px solid var(--line,#e2ddd3);border-radius:10px;padding:8px 10px;background:#fff}@media (max-width:700px){.fw-item{grid-template-columns:auto 1fr}.fw-act{grid-column:1/-1;flex-direction:row;flex-wrap:wrap}}';
-    css.textContent += '.fw-item{grid-template-columns:auto 1fr auto}.fw-v{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:58px;height:58px;border-radius:14px;background:#f1efe9;color:#555}.fw-v b{font-size:21px;line-height:1}.fw-v small{font-size:10px;text-transform:uppercase;letter-spacing:.06em;margin-top:3px}' +
+    css.textContent += '.fw-tl{border:1px solid var(--line,#e2ddd3);border-radius:18px;padding:16px 18px;background:linear-gradient(180deg,#fff,#faf9f6)}.fw-tl-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;align-items:baseline;margin-bottom:14px}.fw-tl-head b{font-size:15px}.fw-tl-head span{font-size:12.5px;color:var(--muted)}' +
+      '.fw-ms{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;position:relative}.fw-ms:before{content:"";position:absolute;left:10%;right:10%;top:17px;height:2px;background:var(--line,#e2ddd3)}' +
+      '.fw-m button{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;width:100%;background:none;border:0;font:inherit;cursor:pointer;padding:0 6px 8px;border-radius:14px}.fw-m button:hover{background:rgba(17,17,16,.03)}' +
+      '.fw-dot{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;background:#fff;border:2px solid var(--line,#d9d4c9);color:var(--muted);margin-bottom:6px;position:relative;z-index:1}' +
+      '.fw-m-done .fw-dot{background:#111110;border-color:#111110;color:#ffc530}.fw-m-wait .fw-dot{background:#ffc530;border-color:#111110;color:#111110;box-shadow:0 0 0 4px rgba(255,197,48,.25)}.fw-m b{font-size:14px}.fw-m small{font-size:11.5px;color:var(--muted);line-height:1.3}' +
+      '.fw-m em{font-style:normal;font-size:12.5px;margin-top:4px;color:#333}.fw-m em b{font-size:15px}.fw-out{font-size:11.5px;color:#8a2a1c;text-decoration:underline;text-underline-offset:2px;margin-top:2px}.fw-m-wait .fw-out{color:#111110;font-weight:600}.fw-m.open button{background:rgba(17,17,16,.05)}' +
+      '.fw-tlpop{margin-top:12px;border-top:1px solid var(--line,#e2ddd3);padding-top:12px}.fw-tlpop h4{margin:10px 0 6px;font-size:13px}.fw-rej{list-style:none;margin:0;padding:0;font-size:13px}.fw-rej li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:6px 0;border-bottom:1px solid var(--line2,#eee)}.fw-rej small{color:var(--muted)}.fw-rej span{grid-column:1/-1;color:#8a2a1c;font-size:12.5px}' +
+      '@media (max-width:760px){.fw-ms{grid-template-columns:1fr;gap:4px}.fw-ms:before{left:17px;right:auto;top:18px;bottom:18px;width:2px;height:auto}.fw-m button{flex-direction:row;flex-wrap:wrap;text-align:left;gap:4px 10px}.fw-dot{margin:0}}' +
+      '.fw-trail{list-style:none;margin:6px 0 10px;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.fw-trail li{border-top:3px solid var(--line,#e2ddd3);padding-top:6px;font-size:12px;line-height:1.35}.fw-trail i{display:none}.fw-trail b{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.05em}' +
+      '.fw-trail span{color:#444}.fw-t-ok{border-top-color:#1f7a3a!important}.fw-t-ok b{color:#1f7a3a}.fw-t-no{border-top-color:#c2410c!important}.fw-t-no b{color:#c2410c}.fw-t-wait{border-top-color:#ffc530!important}.fw-t-off{opacity:.55}' +
+      '@media (max-width:760px){.fw-trail{grid-template-columns:1fr 1fr}}.fw-votes{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}.fw-vote{font-size:12px;border:1px solid var(--line);border-radius:10px;padding:3px 8px;background:#fff}.fw-vote em{font-style:normal;font-size:11px;text-transform:uppercase;letter-spacing:.04em}' +
+      '.fw-vote.v-run{border-color:#9fd3ab;background:#e7f5ea}.fw-vote.v-hold{border-color:#ecd08a;background:#fff7e0}.fw-vote.v-spike{border-color:#f0b8b0;background:#fdecea}.fw-panel summary{cursor:pointer;font-size:12px;color:var(--muted)}.fw-panel dl{display:grid;grid-template-columns:170px 1fr;gap:4px 10px;font-size:13px;margin:6px 0}.fw-panel dt{color:var(--muted)}.fw-panel dd{margin:0}.fw-proof{font-size:13px;margin:4px 0 8px}' +
+      '.fw-who{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:6px 0 10px;padding:10px 12px;border-radius:12px;background:#f6f4ee}.fw-who h5{margin:0 0 4px;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}.fw-who p{margin:0 0 4px;font-size:13.5px}.fw-who ul{margin:0;padding-left:16px;font-size:13px}.fw-need{color:#555;font-size:12.5px!important}' +
+      '@media (max-width:760px){.fw-who{grid-template-columns:1fr}}.fw-fives{display:inline-flex;gap:3px;margin-left:4px}.fw-5{font-size:10.5px;font-weight:700;border-radius:6px;padding:2px 5px;background:#f1efe9;color:#8c887f}.fw-5.has{background:#fdecea;color:#8a2a1c}' +
+      '.fw-embed{margin:8px 0}.fw-embed iframe{width:100%;max-width:560px;border:1px solid var(--line);border-radius:12px;background:#fff;display:block}.fw-embed small{color:var(--muted)}.fw-top .fw-v{outline:2px solid #ffc530;outline-offset:2px}' +
+      '.fw-lhead{margin-top:10px}.fw-leads li{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;padding:6px 0;border-bottom:1px solid var(--line2,#eee)}.fw-tier{font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;background:#f1efe9}.fw-tier.t1{background:#111110;color:#ffc530}.fw-tier.t2{background:#ffc530;color:#111110}.fw-hdl{font-size:13px}.fw-lfor{color:var(--muted)}' +
+      '.fw-item{grid-template-columns:auto 1fr auto}.fw-v{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:58px;height:58px;border-radius:14px;background:#f1efe9;color:#555}.fw-v b{font-size:21px;line-height:1}.fw-v small{font-size:10px;text-transform:uppercase;letter-spacing:.06em;margin-top:3px}' +
       '.fw-v.hot{background:#111110;color:#ffc530}.fw-v.warm{background:#ffc530;color:#111110}.fw-kick{font-size:11px;text-transform:uppercase;letter-spacing:.08em;font-weight:700;color:#ff5a2b;margin-bottom:2px}' +
       '.fw-head{font-family:var(--display);font-size:22px;line-height:1.18;margin:0 0 6px;font-weight:400;letter-spacing:-.01em}.fw-hook{margin:0 0 8px;font-size:15px;line-height:1.45;color:#222;border-left:3px solid #ffc530;padding-left:10px}' +
       '.fw-pack{display:grid;grid-template-columns:150px 1fr;gap:4px 12px;margin:0 0 8px;font-size:13.5px}.fw-pack dt{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.05em;padding-top:2px}.fw-pack dd{margin:0}' +
@@ -13110,6 +13192,14 @@ window.Mp4Muxer = Mp4Muxer;
       if (b.id === 'fwFind') return search();
       if (b.id === 'fwSendN') return send('news');
       if (b.id === 'fwSendB') return send('blog');
+      if (b.hasAttribute('data-fwstage')) { var k0 = b.getAttribute('data-fwstage'); OPEN = OPEN === k0 ? '' : k0; return draw(); }   // v56: open a milestone
+      if (b.id === 'fwLAdd') {
+        var nm = ($('#fwLName', sec).value || '').trim(); if (!nm) return;
+        b.disabled = true;
+        return call('fly_leaders_save', { add_name: nm, add_role: $('#fwLRole', sec).value, add_x: $('#fwLX', sec).value, add_group: $('#fwLGroup', sec).value, add_tier: $('#fwLTier', sec).value, add_aud: $('#fwLAud', sec).value })
+          .then(function (j) { D.leaders = j.leaders; draw(); N.toast('Added. Their posts are looked for from the next gather.'); }).catch(function (er) { b.disabled = false; N.toast(fix(er), true); });
+      }
+      if (b.hasAttribute('data-fwldel')) return call('fly_leaders_save', { remove: b.getAttribute('data-fwldel') }).then(function (j) { D.leaders = j.leaders; draw(); });
       if (b.id === 'fwClose') { SR = null; return draw(); }
       if (b.id === 'fwPaste') {
         var u = ($('#fwUrl', sec).value || '').trim(); if (!u) return;
@@ -13127,6 +13217,7 @@ window.Mp4Muxer = Mp4Muxer;
       if (b.hasAttribute('data-fwtech')) { var k2 = b.getAttribute('data-fwtech'); if (SH[k2]) { if (Object.keys(SH).length > 1) delete SH[k2]; } else SH[k2] = 1; saveSel(); return draw(); }   // at least one stays on
       var li = b.closest('.fw-item'); if (!li) return;
       var id = li.getAttribute('data-id'), x = find(id), act = b.getAttribute('data-fw');
+      if (act === 'post') { var box = b.closest('.fw-embed'); box.innerHTML = '<iframe src="' + esc(box.getAttribute('data-src')) + '" height="' + (Number(box.getAttribute('data-h')) || 560) + '" loading="lazy" title="The original post" allowfullscreen></iframe>'; return; }
       if (act === 'research') return research(x);
       if (act === 'skip') { delete SEL[id]; return mark(id, 'skip').then(draw); }
       if (act === 'unskip') return mark(id, 'new').then(draw);
@@ -13137,6 +13228,11 @@ window.Mp4Muxer = Mp4Muxer;
       if (s.hasAttribute('data-fwdesk')) { var li0 = s.closest('.fw-item'), x0 = find(li0.getAttribute('data-id')); if (x0) { sel(x0)[s.getAttribute('data-fwdesk')] = s.checked; draw(); } return; }
       if (s.classList.contains('fw-status')) { var li = s.closest('.fw-item'); mark(li.getAttribute('data-id'), s.value).then(function () { draw(); }); return; }
       if (s.hasAttribute('data-fwterr')) { var k3 = s.getAttribute('data-fwterr'); if (s.checked) ST[k3] = 1; else if (Object.keys(ST).length > 1) delete ST[k3]; saveSel(); return draw(); }
+      if (s.hasAttribute('data-fwlead')) {                              // v56: a leader on or off
+        var offL = $$('[data-fwlead]', sec).filter(function (c) { return !c.checked; }).map(function (c) { return c.getAttribute('data-fwlead'); });
+        call('fly_leaders_save', { off: offL.join(',') }).then(function (j) { D.leaders = j.leaders; }).catch(function (er) { N.toast(fix(er), true); });
+        return;
+      }
       if (s.hasAttribute('data-fwsrc')) {
         var off = $$('[data-fwsrc]', sec).filter(function (c) { return !c.checked; }).map(function (c) { return c.getAttribute('data-fwsrc'); });
         call('fly_sources', { off: off.join(',') }).then(function (j) { D.sources = j.sources; }).catch(function (er) { N.toast(fix(er), true); });
