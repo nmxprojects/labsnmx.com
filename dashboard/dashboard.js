@@ -1,4 +1,7 @@
-/* v27 (9 Dec 2026): the Analysis card in a calm, glassy look: white cards and a few washed in one soft colour, light type
+/* v28 (9 Dec 2026): the Analysis card matched to Neeraj's reference: no borders or shadows; a grey-white panel with
+   cards a shade lighter; colour on three cards only, each a blurred mix of one family fading to white; the verdict sits
+   on the panel like the reference's greeting.
+   v27 (9 Dec 2026): the Analysis card in a calm, glassy look: white cards and a few washed in one soft colour, light type
    and one short verdict line (never a paragraph in bold); charts that draw in, follow the pointer and hold a value on a
    click; open arrows and insight rows that take you to the detail. No card is taller than two stat cards.
    v26 (9 Dec 2026): the Analysis card follows the range picked at the top. Your numbers, worked out at once in six
@@ -2092,7 +2095,10 @@
     PSORT = e.target.value; try { localStorage.setItem('nmx-post-sort', PSORT); } catch (er) {} drawPosts();
   });
 
-  /* v27 (9 Dec 2026): glass cards with one colour each, a little grain and a glow that follows the pointer; charts that
+  /* v28 (9 Dec 2026): matched to Neeraj's reference: no borders or shadows, cards a shade off the panel, colour on three
+     cards only (blurred green-lemon, orange-yellow-peach, pale pink), the verdict on the panel like a greeting, a shorter
+     verdict line, and tinted icons and dots instead of coloured lists.
+     v27 (9 Dec 2026): glass cards with one colour each, a little grain and a glow that follows the pointer; charts that
      draw themselves in, show each day's value when you point at them (the card's big number follows), and hold it when
      you click; the "What the AI has read" bar opens an analysed range when clicked; no card taller than two stat cards.
      v26 ---------------------------------------------------------------- ANALYSIS
@@ -2284,8 +2290,9 @@
   function anHead(a, fb) {                                                // one short line for the verdict; the rest goes in the grey text below it
     if (!a) return { h: anShort(anFirst(fb), 96), r: '' };
     var src = String(a.headline || a.summary || '').replace(/\s+/g, ' ').trim(), first = anFirst(src), more = String(a.headline ? a.summary || '' : src.slice(first.length)).trim();
-    if (first.length <= 96) return { h: first, r: more };
-    var m = /^(.{24,96}?)(?:\s*[:;\u2014\u2013]\s+|\s+-\s+)(.+)$/.exec(first) || /^(.{40,96}),\s+(.+)$/.exec(first);
+    var m = first.length > 64 ? /^(.{24,80}?)(?:\s*[:;\u2014\u2013]\s+|\s+-\s+)(.+)$/.exec(first) : null;
+    if (!m && first.length <= 96) return { h: first, r: more };
+    m = m || /^(.{40,96}),\s+(.+)$/.exec(first);
     if (m) { var tail = m[2].charAt(0).toUpperCase() + m[2].slice(1); return { h: m[1].replace(/[,;:\s]+$/, ''), r: (tail + (/[.!?]$/.test(tail) ? '' : '.') + (more ? ' ' + more : '')).trim() }; }
     return { h: anShort(first, 96), r: (a.headline ? src + ' ' + more : src).trim() };
   }
@@ -2307,7 +2314,7 @@
     var pk = ok ? anPick(Rn.from, Rn.to) : null, a = pk && pk.x.analysis, gap = ok ? anGap() : null, h = '';
     var gapNo = ''; try { gapNo = localStorage.getItem('nmx-ins-gap-no') || ''; } catch (e) {}
     if (gap && Rn.to >= gap.from && gapNo !== gap.base.to + '|' + gap.to)
-      h += '<div class="an-card an-gap w-peach" role="status"><span class="an-ic">' + anIcon('clock') + '</span><div><span class="an-it">' + gap.days + ' day' + (gap.days === 1 ? '' : 's') + ' since your last analysis aren’t counted yet</span><small>' + esc(anSpan(gap.from, gap.to)) + '. Add just these days: the AI reads your last analysis and the whole span, and says what changed.</small></div>' +
+      h += '<div class="an-card an-gap" role="status"><span class="an-ic">' + anIcon('clock') + '</span><div><span class="an-it">' + gap.days + ' day' + (gap.days === 1 ? '' : 's') + ' since your last analysis aren’t counted yet</span><small>' + esc(anSpan(gap.from, gap.to)) + '. Add just these days: the AI reads your last analysis and the whole span, and says what changed.</small></div>' +
         '<div class="an-gapb"><button class="ad-btn ad-btn--go" type="button" data-an="update" data-base="' + esc(gap.base.id) + '">Add the ' + gap.days + ' new day' + (gap.days === 1 ? '' : 's') + '</button><button class="ad-btn" type="button" data-an="range">Analyse the whole range</button><button class="ad-reset" type="button" data-an="gapno" data-k="' + esc(gap.base.to + '|' + gap.to) + '">Not now</button></div></div>';
     // the verdict: one short line and a short summary that opens in place; never a paragraph in bold
     var HD = anHead(a, N.head), head = HD.h, rest = HD.r;
@@ -2320,7 +2327,7 @@
       '<h3>' + esc(head) + '</h3>' + (rest ? '<p class="an-sum" tabindex="0" title="Click to read it all">' + esc(rest) + '</p>' : '') + vnext + '<p class="an-meta">' + meta + '</p>' +
       '<div class="an-act"><button class="ad-btn ad-btn--go" type="button" data-an="range">' + (pk && pk.exact ? 'Analyse again' : 'Analyse this range') + '</button>' + (auto ? '<button class="ad-btn" type="button" data-an="gem">Run with Gemini</button>' : '') + '</div></div>';
     var stats = '<div class="an-stats">' + N.stats.map(function (st) {
-      return '<div class="an-card an-stat ' + st.w + '"' + (st.tip ? ' data-tip="' + esc(st.tip) + '"' : '') + (st.scrub ? ' data-unit="' + esc(st.scrub) + '"' : '') + ' data-f="' + st.f + '">' +
+      return '<div class="an-card an-stat ' + st.w + '"' + (st.tip ? ' data-tip="' + esc(st.tip) + '"' : '') + (st.scrub ? ' data-unit="' + esc(st.scrub) + '"' : '') + ' data-f="' + st.f + '">' + (st.w === 'w-sage' ? '<i class="an-deco rings" aria-hidden="true"></i>' : '') +
         '<div class="an-st-top"><span>' + esc(st.label) + '</span><button type="button" class="an-go" data-ango="' + st.go + '" aria-label="Open ' + esc(st.label.toLowerCase()) + '">' + anIcon('open') + '</button></div>' +
         '<div class="an-val"><b class="an-num"' + (st.n != null ? ' data-n="' + st.n + '"' : '') + '>' + esc(st.n == null ? '–' : anFmt(st.f, st.n)) + '</b>' + (st.pill ? '<em class="an-pill ' + st.pill.tone + '">' + esc(st.pill.t) + '</em>' : '') + '</div>' +
         '<small class="an-unit" data-sub="' + esc(st.unit) + '">' + esc(st.unit) + '</small><div class="an-viz">' + st.viz + '</div>' + (st.prog ? anProg(st.prog.p, st.prog.t) : '') +
@@ -2336,8 +2343,8 @@
     var col = function (cls, ttl, sub, body, ol) { return '<div class="an-card an-col ' + cls + '"' + (ol ? ' id="anNext"' : '') + '><div class="an-st-top"><span>' + ttl + '</span>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>' + (body ? (ol ? '<ol class="an-li an-scroll">' : '<ul class="an-li an-scroll">') + body + (ol ? '</ol>' : '</ul>') : '<p class="an-note">Nothing yet.</p>') + '</div>'; };
     var ww = function (l) { return (l || []).map(function (t) { return esc(anShort(t, 120)); }).join(' · '); };
     h += '<div class="an-cols">' +
-      col('w-sage', 'What’s working', a ? '' : 'from your numbers', a ? anItems(a.working) : fromN(good)) +
-      col('w-pink', 'What’s not', a ? '' : 'from your numbers', a ? anItems(a.not_working) : fromN(bad)) +
+      col('t-good', 'What’s working', a ? '' : 'from your numbers', a ? anItems(a.working) : fromN(good)) +
+      col('t-bad', 'What’s not', a ? '' : 'from your numbers', a ? anItems(a.not_working) : fromN(bad)) +
       (a ? col('', 'Do next', 'ranked by impact', anItems(a.next), true) : '') +
       (a ? '<div class="an-card an-col"><div class="an-st-top"><span>When and what</span></div><ul class="an-li an-scroll">' + (a.timing ? '<li><span class="an-it">Timing</span><small>' + esc(anShort(a.timing, 220)) + '</small></li>' : '') +
         (a.topics_more && a.topics_more.length ? '<li><span class="an-it">More of</span><small>' + ww(a.topics_more) + '</small></li>' : '') + (a.topics_less && a.topics_less.length ? '<li><span class="an-it">Less of</span><small>' + ww(a.topics_less) + '</small></li>' : '') +

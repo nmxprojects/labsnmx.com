@@ -1,6 +1,10 @@
 <!--
   NMX Labs - Content Creator v31 (3 December 2026)
 
+  What changed in v60 (9 December 2026)
+  - The "Follows your analysis" strip matches the dashboard's reference look: no border or shadow, a blurred green with
+    lemon fading to white when on, plain off-white when off.
+
   What changed in v59 (9 December 2026)
   - The "Follows your analysis" strip in the Flywheel takes the dashboard's new look: one soft green wash with a little
     grain when it is on, plain white when it is off, light type and the same green switch.
@@ -13200,11 +13204,11 @@ window.Mp4Muxer = Mp4Muxer;
       '.fw-hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}.fw-hc{text-align:left;border:1px solid var(--line,#e2ddd3);border-radius:14px;padding:12px;background:#fff;font:inherit;cursor:pointer}.fw-hc.on{background:#fff4d6;border:2px solid #222;padding:11px}.fw-hc b{display:block;margin-bottom:4px}.fw-hc small{opacity:.75;font-size:12.5px;line-height:1.4}' +
       '.fw-only{display:block;margin-top:8px;font-size:13px}' +
       '#v-flywheel input,#v-flywheel select{font:inherit;border:1px solid var(--line,#e2ddd3);border-radius:10px;padding:8px 10px;background:#fff}@media (max-width:700px){.fw-item{grid-template-columns:auto 1fr}.fw-act{grid-column:1/-1;flex-direction:row;flex-wrap:wrap}}';
-    css.textContent += '.fw-guide{position:relative;isolation:isolate;overflow:hidden;display:flex;gap:12px;align-items:flex-start;margin:12px 0 0;padding:14px 16px;border-radius:18px;border:1px solid rgba(255,255,255,.7);box-shadow:0 1px 2px rgba(16,24,40,.04),0 10px 24px -18px rgba(16,24,40,.24);background:radial-gradient(120% 110% at 6% 100%,rgba(150,205,128,.5),transparent 62%),linear-gradient(158deg,#f1f8ec 0%,#ddefd4 50%,#cde8c1 100%);font-size:13px;line-height:1.45}' +
-      '.fw-guide::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.1;mix-blend-mode:multiply;background-size:180px;background-image:url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'180\' height=\'180\'%3E%3Cfilter id=\'n\'%3E%3CfeTurbulence type=\'fractalNoise\' baseFrequency=\'.85\' numOctaves=\'3\' stitchTiles=\'stitch\'/%3E%3CfeColorMatrix values=\'0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .9 0\'/%3E%3C/filter%3E%3Crect width=\'100%25\' height=\'100%25\' filter=\'url(%23n)\'/%3E%3C/svg%3E")}' +
-      '.fw-guide.off{background:rgba(255,255,255,.8);border-color:var(--line)}.fw-guide b{font-weight:500}.fw-guide small{color:var(--muted);font-size:12px}.fw-guide p{margin:2px 0 0;color:#5f5d57}' +
+    css.textContent += '.fw-guide{position:relative;isolation:isolate;overflow:hidden;display:flex;gap:12px;align-items:flex-start;margin:12px 0 0;padding:14px 16px;border-radius:16px;border:0;box-shadow:none;background:radial-gradient(51% 56% at 51% 61%,rgba(195,234,194,.76),rgba(195,234,194,0)),radial-gradient(41% 95% at 96% 0%,rgb(253,250,231),rgba(253,250,231,0)),linear-gradient(90deg,rgba(225,233,216,0) 42%,rgb(225,233,216) 85%,rgba(225,233,216,.65) 100%),linear-gradient(180deg,#e4ece9 0%,#d4ecd7 45%,#e3f1e0 75%,#eef3eb 100%);font-size:13px;line-height:1.45}' +
+      '.fw-guide::after{display:none}' +
+      '.fw-guide.off{background:#f6f5f2;border:0}.fw-guide b{font-weight:500}.fw-guide small{color:var(--muted);font-size:12px}.fw-guide p{margin:2px 0 0;color:#5f5d57}' +
       '.fw-sw{appearance:none;position:relative;flex:none;width:44px;height:26px;margin-top:1px;padding:0;border:0;border-radius:999px;background:rgba(17,17,16,.22);cursor:pointer}.fw-sw i{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}' +
-      '.fw-sw[aria-checked="true"]{background:#6cc070}.fw-sw[aria-checked="true"] i{transform:translateX(18px)}.fw-sw:focus-visible{outline:2px solid var(--orange);outline-offset:2px}' +
+      '.fw-sw[aria-checked="true"]{background:#7ad47e}.fw-sw[aria-checked="true"] i{transform:translateX(18px)}.fw-sw:focus-visible{outline:2px solid var(--orange);outline-offset:2px}' +
       '.fw-sig.works{background:#eef6e8;border-color:#b9d6a5;color:#2f5a1e;font-weight:600}.fw-sig.weak{background:#fdf0ea;border-color:#f0c4b0;color:#8a2a1c}' +
       '.fw-when{display:flex;gap:8px;align-items:flex-start;margin:0 0 8px;font-size:13px;line-height:1.45;color:#333}.fw-when svg{flex:none;width:16px;height:16px;margin-top:2px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.fw-when small{color:var(--muted)}.fw-when span>span{color:var(--muted)}' +
       '.fw-fp{color:#8a2a1c!important}.fw-fp.none{color:#14532d!important;font-weight:600}.fw-win{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}.fw-win select{font:inherit;padding:8px 10px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink)}' +

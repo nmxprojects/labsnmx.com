@@ -544,9 +544,10 @@ def news_page(items, posts, now=None):
              + '<p class="nb-empty" id="nbEmpty" hidden>Nothing under that filter right now. Try <b>All</b>.</p>\n'
              + ('<aside class="nw-blog nb-blog"><h3>From our blog</h3><ul>' + ''.join(blog) + '</ul></aside>\n' if blog else '')
              + NB_JS + '\n'
-             + '<script src="/assets/news-cards.js?v=1" defer></script>\n'                       # v60: cards that move; a story opens beside the news
+             + '<script src="/assets/news-cards.js?v=2" defer></script>\n'                       # v60: cards that move; a story opens beside the news
              + ('<script src="/assets/social-embeds.js" defer></script>\n' if 'class="sx ' in cards else ''))
     s = between(s, '<!--NEWS-FRONT-->', '<!--/NEWS-FRONT-->', front)
+    s = re.sub(r'href="/assets/news\.css(?:\?v=\d+)?"', 'href="/assets/news.css?v=61"', s)          # v61: a new look shows at once
     s = re.sub(r'<h1>News feed</h1>', '<h1>News</h1>', s)
     s = re.sub(r'(<header class="page-head">\s*<p class="crumbs">.*?</p>\s*<h1>News</h1>\s*<p>).*?(</p>)',
                lambda m: m.group(1) + 'Design, AI and marketing news from around the world, picked by the studio and explained in two minutes, with an honest take on what it means for your brand. Filter by what is latest or trending, and every story links to its original source.' + m.group(2),

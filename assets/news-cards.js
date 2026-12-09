@@ -1,4 +1,5 @@
-/* NMX Labs news page v60 (9 Dec 2026): cards that move, and a story that opens beside the news.
+/* NMX Labs news page v60 (9 Dec 2026; v61 adds the topic colour to the open story's head): cards that move, and a story
+   that opens beside the news.
    - Cards rise into view as you scroll, a soft light follows the pointer, and a press sinks a card a little.
    - A click on a card (or its ↗) opens the whole story on the left, Pinterest-style: picture, full text, the NMX take,
      the original post and the links, with previous and next. The rest of the news moves to the right and keeps
@@ -50,10 +51,12 @@
     cards.forEach(function (c) {
       if (c.hidden) return;
       var b = c.querySelector('.nb-body'), s = c.querySelector('.nb-sum'); if (!b || !s) return;
+      s.style.display = '';
       if (window.innerWidth <= 620) { s.style.removeProperty('--lines'); return; }
       s.style.setProperty('--lines', 99);
       var lh = parseFloat(getComputedStyle(s).lineHeight) || 20, over = b.scrollHeight - b.clientHeight;
-      var have = s.getBoundingClientRect().height - Math.max(0, over), n = Math.max(1, Math.floor((have + 1) / lh));
+      var have = s.getBoundingClientRect().height - Math.max(0, over), n = Math.floor((have + 1) / lh);
+      if (n < 1) { s.style.display = 'none'; return; }                    // no room for a whole line: hide it, never cut it
       s.style.setProperty('--lines', n);
     });
   }
@@ -106,7 +109,7 @@
       var t = document.startViewTransition(fn);
       t.finished.then(clean, clean);
     } catch (e) { fn(); clean(); }
-    function clean() { named.forEach(function (c) { c.style.viewTransitionName = ''; }); }
+    function clean() { named.forEach(function (c) { c.style.viewTransitionName = ''; }); refit(); }
   }
   function open(c, o) {
     if (!c) return; o = o || {};
@@ -116,6 +119,7 @@
       if (cur) cur.classList.remove('is-sel');
       cur = c; c.classList.add('is-sel');
       det.style.setProperty('--hue', getComputedStyle(c).getPropertyValue('--hue'));
+      det.setAttribute('data-tone', (/\bnb-card--([oyp])\b/.exec(c.className) || [])[1] || '');   // v61: the story's head in its topic's colour
       det.innerHTML = storyHTML(c); det.hidden = false; det.scrollTop = 0;
       wrap.style.setProperty('--nb-top', navTop() + 'px');
       wrap.classList.add('is-split');
@@ -123,7 +127,7 @@
     if (first && !o.instant) morph(go); else go();
     setUrl(c.id);
     if (!reduce) { det.classList.remove('is-anim'); void det.offsetWidth; det.classList.add('is-anim'); }
-    embeds(); refit();
+    embeds(); refit(); setTimeout(refit, 420);                              // again once the cards have settled in their new columns
     var stacked = window.innerWidth <= 900, how = o.instant || reduce ? 'auto' : 'smooth';
     setTimeout(function () {
       if (stacked) det.scrollIntoView({ block: 'start', behavior: how });
