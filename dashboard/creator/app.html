@@ -1,6 +1,11 @@
 <!--
   NMX Labs - Content Creator v31 (3 December 2026)
 
+  What changed in v58 (9 December 2026)
+  - The Flywheel can follow your analysis from the dashboard (Code-Blog.gs v29). A switch under the search rows turns it
+    on or off and says what it lifts ("More of") and lowers ("Less of"). Cards say "Like what works for our readers: ..."
+    or "Like what doesn't work for us: ...". It changes the order at the next gather; it never hides a story.
+  
   What changed in v57 (9 December 2026)
   - Flywheel cards say when each story came out, to the minute, in India time: "Out" (the origin's own timestamp),
     "Posted on X / LinkedIn" (read from the post's own number, so it is exact), "Listed on Google News" or "First seen by
@@ -12871,7 +12876,10 @@ window.Mp4Muxer = Mp4Muxer;
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(mount, 400); }); else setTimeout(mount, 400);
 })();
 </script>
-<script>/* v57: every card says when the story came out (or was posted), to the minute in India time, and when the first
+<script>/* v58: the Flywheel can follow your analysis (dashboard, Code-Blog.gs v29). A switch under the search rows turns it on
+   or off and says what it lifts and lowers; cards say when a story is like what works for your readers, or like what
+   doesn't. It changes the order at the next gather, never what is shown.
+   v57: every card says when the story came out (or was posted), to the minute in India time, and when the first
    publication carried it. One look-back window (24 hours to 7 days) for Gather now, the 7:45 am run and Search; it is
    saved and stays as you set it. Old pre-v26 picks no longer show under Leaders said or Earlier days.
    v56: FIVE STAGES. Every story is filtered in five stages, shown as a milestone timeline: 1 Source (straight from the
@@ -12922,7 +12930,7 @@ window.Mp4Muxer = Mp4Muxer;
     return N.admin(op, p).then(function (j) { if (!j || !j.ok) throw new Error((j && j.error) || 'The backend didn’t answer.'); return j; })
       .catch(function (e) { throw new Error(e.message === 'no-key' ? 'Open the Creator from your dashboard (labsnmx.com/dashboard/creator/).' : e.message); });
   }
-  function fix(e) { return /Unknown request/.test(e.message || '') ? 'Paste Code-Blog.gs v28 into Apps Script and deploy a new version first.' : (e.message || 'Something went wrong.'); }
+  function fix(e) { return /Unknown request/.test(e.message || '') ? 'Paste Code-Blog.gs v29 into Apps Script and deploy a new version first.' : (e.message || 'Something went wrong.'); }
   function ago(t) { t = typeof t === 'number' ? t : Date.parse(t); if (!t) return ''; var h = (Date.now() - t) / 36e5; return h < 1 ? 'just now' : h < 48 ? Math.round(h) + ' h ago' : Math.round(h / 24) + ' d ago'; }
   function hm(t) { var d = new Date(t); return isNaN(d) ? '' : d.toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }); }
   function items() { return (D && D.items) || []; }
@@ -12956,6 +12964,16 @@ window.Mp4Muxer = Mp4Muxer;
     var fp = !t.ak ? '' : t.fpat ? 'First publication: <b>' + escT(t.fp) + '</b> at ' + escT(ist(t.fpat)) + (Date.parse(t.fpat) > x.at ? ', ' + span(Date.parse(t.fpat) - x.at) + ' after the origin' : '') : x.type === 'manual' ? '' : 'No publication has it yet' + (Date.now() - x.at > 36e5 ? ', ' + span(Date.now() - x.at) + ' after it came out' : '');
     return '<p class="fw-when"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>' + main + (fp ? '<br><span class="fw-fp' + (t.fpat ? '' : ' none') + '">' + fp + '</span>' : '') + '</span></p>';
   }
+  // v58: what the analysis tells the Flywheel
+  function dNice(d) { var t = new Date(String(d) + 'T12:00:00+05:30'); return isNaN(t) ? String(d || '') : t.toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short' }); }
+  function guideHTML() {
+    var g = (D && D.guide) || null; if (!g) return '';
+    var lab = function (l) { return (l || []).slice(0, 3).map(function (x) { return escT(x.label); }).join(', '); };
+    if (g.none) return '<div class="fw-guide off"><div><b>The Flywheel can follow your analysis</b><p>Analyse a range on the dashboard (Analysis card) and the Flywheel ranks stories like what works for your readers higher.</p></div></div>';
+    return '<div class="fw-guide' + (g.on ? '' : ' off') + '"><button type="button" class="fw-sw" role="switch" id="fwGuide" aria-checked="' + !!g.on + '" aria-label="Follow the analysis"><i></i></button><div><b>' + (g.on ? 'Follows your analysis' : 'Not following your analysis') + '</b>' +
+      (g.on && g.from ? ' <small>' + escT(dNice(g.from)) + ' – ' + escT(dNice(g.to)) + '</small>' : '') +
+      '<p>' + (g.on ? ((g.more || []).length ? 'More of: ' + lab(g.more) + '. ' : '') + ((g.less || []).length ? 'Less of: ' + lab(g.less) + '. ' : '') + 'It lifts or lowers a story’s rank at the next gather; it never hides one.' : 'Stories are ranked on news value alone. Turn it on to rank stories like what works for your readers higher.') + '</p></div></div>';
+  }
   function audL(k) { var a = ((D && D.aud) || []).filter(function (z) { return z.k === k; })[0]; return a ? a.l : k; }
   // The live post, shown inside the card: X, LinkedIn, Threads, Instagram and YouTube all offer an embeddable page.
   function embedSrc(u) {
@@ -12976,7 +12994,7 @@ window.Mp4Muxer = Mp4Muxer;
     var more = (x.more || []).length, s = from === 'search' ? null : sel(x), h = x.hook || null, pv = x.panel || null, v = vs(x);
     var tick = function (k, label, done) { return '<label class="fw-desk' + (s[k] ? ' on' : '') + (done ? ' done' : '') + '"><input type="checkbox" data-fwdesk="' + k + '"' + (s[k] ? ' checked' : '') + (done ? ' disabled' : '') + '> ' + label + (done ? ' ✓ sent' : '') + '</label>'; };
     var sig = String(x.why || '').split(' · ').filter(Boolean).map(function (t) {
-      var c = /^No publication|^Ahead of/.test(t) ? ' early' : /^Only \d publication/.test(t) ? ' soon' : /publications already| ha(s|ve) it$/.test(t) ? ' late' : /^(Touches|From )/.test(t) ? ' reach' : / old$/.test(t) ? ' age' : /^Scoop/.test(t) ? ' early' : '';
+      var c = /^Like what works/.test(t) ? ' works' : /^Like what doesn/.test(t) ? ' weak' : /^No publication|^Ahead of/.test(t) ? ' early' : /^Only \d publication/.test(t) ? ' soon' : /publications already| ha(s|ve) it$/.test(t) ? ' late' : /^(Touches|From )/.test(t) ? ' reach' : / old$/.test(t) ? ' age' : /^Scoop/.test(t) ? ' early' : '';
       return '<span class="fw-sig' + c + '">' + escT(t) + '</span>'; }).join('');
     var row = function (k, label) { return h && h[k] ? '<dt>' + label + '</dt><dd>' + escT(h[k]) + (k === 'angle' && h.trigger ? ' <span class="fw-trig">' + escT(TRIG[h.trigger] || h.trigger) + '</span>' : '') + '</dd>' : ''; };
     var c = v >= 75 ? 'hot' : v >= 55 ? 'warm' : 'cool', T = x.tests || [];
@@ -13086,6 +13104,7 @@ window.Mp4Muxer = Mp4Muxer;
       '<span class="status" id="fwSt">' + escT(BUSY || (m.at ? nT + ' in today’s top 10' + (waiting ? ', ' + waiting + ' waiting for the panel' : '') + '. ' + ok + ' of ' + all + ' sources answered.' + (D && D.auto ? ' The panel sits by itself every morning (Gemini).' : '') : D ? 'Not gathered yet. Press Gather now, or wait for the morning run.' : 'Loading…')) + '</span></div>' +
       '<div class="row" style="flex-wrap:wrap;gap:8px;margin-top:10px"><input id="fwQ" placeholder="Search the origins: a brand, a feature, a rule (e.g. WhatsApp ads, Zomato film, ASCI)" style="flex:2;min-width:240px"><button class="btn" type="button" id="fwFind">Search the last ' + escT(winName(WIN)) + '</button></div>' +
       '<div class="row" style="flex-wrap:wrap;gap:8px;margin-top:8px"><input id="fwUrl" placeholder="Saw a leader’s post on X, LinkedIn or Instagram? Paste its link to put it through the stages" style="flex:2;min-width:240px"><button class="btn" type="button" id="fwPaste">Add link</button></div>' +
+      guideHTML() +
       '<details class="fw-hunt"><summary>Where to hunt <small>your territories and techniques lift a story’s rank at the next gather</small></summary><h3 class="fw-h3">Territory</h3><div class="row" style="flex-wrap:wrap;gap:6px">' + TERR.map(function (t) {
         return '<label class="fw-tc' + (ST[t[0]] ? ' on' : '') + '"><input type="checkbox" data-fwterr="' + t[0] + '"' + (ST[t[0]] ? ' checked' : '') + '> ' + escT(t[1]) + '</label>'; }).join('') + '</div>' +
       '<h3 class="fw-h3">How to hunt</h3><div class="fw-hgrid">' + TECH.map(function (t) {
@@ -13177,7 +13196,12 @@ window.Mp4Muxer = Mp4Muxer;
       '.fw-hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}.fw-hc{text-align:left;border:1px solid var(--line,#e2ddd3);border-radius:14px;padding:12px;background:#fff;font:inherit;cursor:pointer}.fw-hc.on{background:#fff4d6;border:2px solid #222;padding:11px}.fw-hc b{display:block;margin-bottom:4px}.fw-hc small{opacity:.75;font-size:12.5px;line-height:1.4}' +
       '.fw-only{display:block;margin-top:8px;font-size:13px}' +
       '#v-flywheel input,#v-flywheel select{font:inherit;border:1px solid var(--line,#e2ddd3);border-radius:10px;padding:8px 10px;background:#fff}@media (max-width:700px){.fw-item{grid-template-columns:auto 1fr}.fw-act{grid-column:1/-1;flex-direction:row;flex-wrap:wrap}}';
-    css.textContent += '.fw-when{display:flex;gap:8px;align-items:flex-start;margin:0 0 8px;font-size:13px;line-height:1.45;color:#333}.fw-when svg{flex:none;width:16px;height:16px;margin-top:2px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.fw-when small{color:var(--muted)}.fw-when span>span{color:var(--muted)}' +
+    css.textContent += '.fw-guide{display:flex;gap:12px;align-items:flex-start;margin:12px 0 0;padding:12px 14px;border-radius:16px;border:1px solid var(--line);background:radial-gradient(120% 100% at 0% 0%,rgba(127,148,113,.2),transparent 60%),radial-gradient(100% 100% at 100% 100%,rgba(255,197,48,.16),transparent 65%),#fff;font-size:13px;line-height:1.45}' +
+      '.fw-guide.off{background:#fff}.fw-guide b{font-weight:700}.fw-guide small{color:var(--muted);font-size:12px}.fw-guide p{margin:2px 0 0;color:#3d3c38}' +
+      '.fw-sw{appearance:none;position:relative;flex:none;width:44px;height:26px;margin-top:1px;padding:0;border:0;border-radius:999px;background:rgba(17,17,16,.22);cursor:pointer}.fw-sw i{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}' +
+      '.fw-sw[aria-checked="true"]{background:#5d8a3f}.fw-sw[aria-checked="true"] i{transform:translateX(18px)}.fw-sw:focus-visible{outline:2px solid var(--orange);outline-offset:2px}' +
+      '.fw-sig.works{background:#eef6e8;border-color:#b9d6a5;color:#2f5a1e;font-weight:600}.fw-sig.weak{background:#fdf0ea;border-color:#f0c4b0;color:#8a2a1c}' +
+      '.fw-when{display:flex;gap:8px;align-items:flex-start;margin:0 0 8px;font-size:13px;line-height:1.45;color:#333}.fw-when svg{flex:none;width:16px;height:16px;margin-top:2px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.fw-when small{color:var(--muted)}.fw-when span>span{color:var(--muted)}' +
       '.fw-fp{color:#8a2a1c!important}.fw-fp.none{color:#14532d!important;font-weight:600}.fw-win{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}.fw-win select{font:inherit;padding:8px 10px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink)}' +
       '.fw-tl{border:1px solid var(--line,#e2ddd3);border-radius:18px;padding:16px 18px;background:linear-gradient(180deg,#fff,#faf9f6)}.fw-tl-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;align-items:baseline;margin-bottom:14px}.fw-tl-head b{font-size:15px}.fw-tl-head span{font-size:12.5px;color:var(--muted)}' +
       '.fw-ms{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;position:relative}.fw-ms:before{content:"";position:absolute;left:10%;right:10%;top:17px;height:2px;background:var(--line,#e2ddd3)}' +
@@ -13224,6 +13248,13 @@ window.Mp4Muxer = Mp4Muxer;
     sec.addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b || b.disabled) return;
       if (b.id === 'fwRun') return run();
+      if (b.id === 'fwGuide') {                                             // v58: follow the analysis, or not
+        var on = b.getAttribute('aria-checked') !== 'true'; b.disabled = true;
+        return call('fly_prefs', { guide: on ? 'on' : 'off' }).then(function (j) {
+          if (j && j.guide) D.guide = j.guide; else if (D && D.guide) D.guide.on = on;
+          draw(); var st0 = $('#fwSt', sec); if (st0) st0.textContent = (on ? 'Following your analysis. ' : 'No longer following your analysis. ') + 'It counts from the next gather: press Gather now to re-rank today’s stories.';
+        }).catch(function () { b.disabled = false; N.toast('Not saved. Paste Code-Blog.gs v29 first.', true); });
+      }
       if (b.id === 'fwPick') return pick();
       if (b.id === 'fwFind') return search();
       if (b.id === 'fwSendN') return send('news');
@@ -13296,7 +13327,7 @@ window.Mp4Muxer = Mp4Muxer;
   var G = {
     flywheel: { name: 'Flywheel', flow: ['find'],
       what: 'Finds the day’s stories at the origin, before any publication, and filters them in five stages; the panel’s picks become today’s top 10. Each card says when the story came out, to the minute, and whether any publication has it yet.',
-      before: ['Backend v28 pasted into Apps Script and deployed as a new version (once).', 'Look back set: 24 or 48 hours on a normal day, 3 or 7 days after a weekend or a break.', 'Optional, in Script properties: GEMINI_API_KEY so the panel sits by itself, X_BEARER_TOKEN for leaders’ posts on X as they happen.'],
+      before: ['Backend v28 pasted into Apps Script and deployed as a new version (once).', 'Look back set: 24 or 48 hours on a normal day, 3 or 7 days after a weekend or a break.', 'Optional, in Script properties: GEMINI_API_KEY so the panel sits by itself, X_BEARER_TOKEN for leaders’ posts on X as they happen.', 'Optional: an analysis on the dashboard, so the Flywheel follows what works for your readers.'],
       after: ['Convene the panel for anything waiting on the shortlist.', 'Tick News or Blog on the stories you want, then send them.', 'News picks are written up in News Research; blog picks open in Blog Research.'],
       tips: [
         ['#fwRun', 'Gather now', 'Reads every origin right now instead of waiting for the 7:45 am run, and puts what it finds through stages 1 to 3, inside your look-back window.', 'Set Look back. It takes a minute or two.', 'Convene the panel for the new shortlist.'],
@@ -13307,6 +13338,7 @@ window.Mp4Muxer = Mp4Muxer;
         ['details.fw-hunt > summary', 'Where to hunt', 'Your territories and ways of hunting. They lift a story’s rank at the next gather; they never hide a story.', '', 'Changes count from the next gather.'],
         ['#fwSendN', 'Send to News', 'Sends the stories ticked News to News Research, with the hook, who each one is for and the original post to embed. The AI writes each one up there.', 'Tick News on the cards you want.', 'In News Research, check each story and set its time, add it to the upload list, then save it from News story.'],
         ['#fwSendB', 'Send to Blog', 'Sends the stories ticked Blog to Blog Research, one at a time.', 'Tick Blog on the cards you want.', 'In Blog Research, read the brief, confirm a direction and write the draft. The rest wait under Blog: press Start the blog on each.'],
+        ['#fwGuide', 'Follow the analysis', 'When it is on, the Flywheel ranks stories like what works for your readers higher and lowers what doesn’t, using your newest analysis from the dashboard. It never hides a story.', 'Analyse a range on the dashboard (Analysis card).', 'It counts from the next gather. Press Gather now to re-rank today’s stories.'],
         ['#fwLAdd', 'Add a leader', 'Adds someone whose posts move the industry. Their posts are looked for at every gather, and their own post is what we embed.', '', 'Their next post that passes the stages shows under Leaders said.']
       ],
       hover: [

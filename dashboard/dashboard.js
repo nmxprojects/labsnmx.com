@@ -1,4 +1,8 @@
-/* NMX Labs dashboard v18 (28 Nov 2026): a bento layout built for phones first, channels in one swipeable row with sorting
+/* v26 (9 Dec 2026): the Analysis card follows the range picked at the top. Your numbers, worked out at once in six
+   gradient cards and a list of insights; the saved AI analysis that covers the range, with its week and post notes cut to
+   it; a prompt to add the days since the last analysis; and the switch that lets the Flywheel follow it. Needs
+   Code-Blog.gs v29 for ranges (an older backend still shows its latest analysis).
+   NMX Labs dashboard v18 (28 Nov 2026): a bento layout built for phones first, channels in one swipeable row with sorting
    and Maximize, a "Coming up" card that lists scheduled posts, news stories and timed sends and changes their time, the
    names and emails readers typed into your forms, tables as cards on phones, and a clearer check for the iPhone app.
    The "Share links that count" card is gone.
@@ -545,7 +549,7 @@
     $('growthSub').textContent = MODEL.growthSub;
     if (MODEL.trend) { MODEL.trendG = MODEL.trend.g || MODEL.trend; drawTrend(MODEL); drawGrowth(MODEL); $('trendCard').hidden = false; $('visitCard').hidden = true; }
     else { $('trendCard').hidden = true; $('visitCard').hidden = false; $('visitSub').textContent = MODEL.visitSub; visitChart('visits', MODEL.days, MODEL.series.people, MODEL.series.views); growthChart('growth', MODEL.days, MODEL.series.gained, MODEL.series.lost); }
-    funnel(MODEL); heat(MODEL); school(MODEL); camps(MODEL); drawPosts();                      // v20: posts
+    funnel(MODEL); heat(MODEL); school(MODEL); camps(MODEL); drawPosts(); drawInsights();      // v20: posts; v26: the analysis follows the range
     Object.keys(MODEL.bars).forEach(function (k) { bars(k, MODEL.bars[k], k === 'pTopics' ? Math.max(1, MODEL.scoped != null ? MODEL.scoped : MODEL.active) : 0); });
     document.querySelectorAll('.dx-scope').forEach(function (e) { e.textContent = MODEL.scopeNote || ''; });
     if (RAW) { drawLeads(); drawGlance(); drawProposals(); }
@@ -2085,41 +2089,272 @@
     PSORT = e.target.value; try { localStorage.setItem('nmx-post-sort', PSORT); } catch (er) {} drawPosts();
   });
 
-  /* v20 ---------------------------------------------------------------- AI analyst
-     Your backend asks Gemini to read these numbers every night (and when you press the button) and keeps every analysis
-     in the "Insights" tab of your Sheet. The Content Creator reads the latest one, so research and writing follow it. */
+  /* v26 ---------------------------------------------------------------- ANALYSIS
+     Replaces the v20/v22 AI analyst. Three layers, all for the range picked at the top (Today, 7, 30 or 90 days, All or
+     Custom):
+     1. Your numbers, worked out in the browser the moment the range changes: six gradient cards (readers, page views,
+        search share, engaged time, new subscribers, posts) against the same number of days before, and a list of
+        insights for the range. No AI, nothing to wait for.
+     2. The AI's read. Every analysis is saved with its range (Code-Blog.gs v29). The one that covers the range you pick is
+        shown without asking an AI again; its week-by-week and post-by-post notes are cut to your range. You decide when
+        to analyse again ("Analyse this range").
+     3. When days have passed since your newest analysis, the card asks whether to add just those days (an update: the AI
+        gets its earlier analysis and the whole span) or to analyse the whole range again.
+     The Flywheel follows the analysis on show when its switch is on: it lifts stories like what works and lowers what
+     doesn't (Code-Blog.gs v29). */
   var INS = null;
-  function insList(a) { return (a || []).map(function (x) { return '<li>' + (typeof x === 'string' ? esc(x) : '<b>' + esc(x.action || x.what || '') + '</b>' + (x.why ? ' <small>' + esc(x.why) + '</small>' : '')) + '</li>'; }).join(''); }
+  var AN_BRANDS = /\b(zomato|swiggy|zepto|blinkit|instamart|bigbasket|flipkart|myntra|meesho|nykaa|ajio|cred|paytm|phonepe|razorpay|zerodha|groww|jio|airtel|tata|tanishq|titan|reliance|amul|cadbury|parle|britannia|haldiram|maggi|hul|itc|dabur|marico|godrej|asian paints|fevicol|pidilite|surf excel|mamaearth|boat|lenskart|urban company|ola|rapido|makemytrip|oyo|indigo|air india|irctc|dream11|ipl|bcci|hotstar|jiohotstar|zee5|sonyliv|maruti|mahindra|bajaj|hero motocorp|tvs|royal enfield|ather|lic|hdfc|icici|sbi|kotak|bisleri|thums up|frooti|paper boat|fabindia|bewakoof|snitch|desi batman|eternal|panchayat)\b/i;
+  function anMs(s, end) { return Date.parse(s + (end ? 'T23:59:59.999+05:30' : 'T00:00:00+05:30')); }
+  function anNice(s, yr) { return new Date(anMs(s) + 6 * 36e5).toLocaleDateString('en-IN', yr ? { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric' } : { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short' }); }
+  function anSpan(a, b) { if (!a || !b) return ''; if (a === b) return anNice(a); return a.slice(0, 7) === b.slice(0, 7) ? Number(a.slice(8)) + '–' + anNice(b) : anNice(a) + ' – ' + anNice(b); }
+  function anDays(a, b) { return Math.round((anMs(b) - anMs(a)) / DAY) + 1; }
+  function anOver(a1, a2, b1, b2) { var s = a1 > b1 ? a1 : b1, e = a2 < b2 ? a2 : b2; return s > e ? 0 : anDays(s, e); }
+  function anList() { return (INS && INS.list) || []; }
+  function anRange() { var RG = range(Date.now()); return { RG: RG, from: dk(RG.start), to: dk(RG.end), days: RG.len }; }
+  // The saved analysis for a range: exact, else the newest that covers it, else the one that covers most of it (half or more).
+  function anPick(from, to) {
+    var want = anDays(from, to), best = null, bs = -1;
+    anList().forEach(function (x, i) {
+      if (!x.from || !x.to || !x.analysis) return;
+      var ov = anOver(x.from, x.to, from, to); if (!ov || ov / want < 0.5) return;
+      var sc = (x.from === from && x.to === to ? 3e6 : x.from <= from && x.to >= to ? 2e6 : 0) + Math.round(ov / want * 1000) * 100 - i;
+      if (sc > bs) { bs = sc; best = x; }
+    });
+    return best ? { x: best, ov: anOver(best.from, best.to, from, to), want: want, exact: best.from === from && best.to === to, covers: best.from <= from && best.to >= to } : null;
+  }
+  // The days since the newest analysis ends.
+  function anGap() {
+    var L = anList().filter(function (x) { return x.to; }); if (!L.length) return null;
+    var n = L.slice().sort(function (a, b) { return a.to === b.to ? (a.at < b.at ? 1 : -1) : a.to < b.to ? 1 : -1; })[0], today = dk(Date.now());
+    if (n.to >= today) return null;
+    var from = dk(anMs(n.to) + DAY + 36e5); return { base: n, from: from, to: today, days: anDays(from, today) };
+  }
+
+  /* ---- 1. your numbers, no AI ---- */
+  var AN_MEMO = { k: '', v: null };
+  function anInstantM(RG, all) {
+    var k = RG.start + '|' + RG.end + '|' + RAW.visits.length + '|' + ((RAW.push || []).length) + '|' + all.length + '|' + F.period;
+    if (AN_MEMO.k !== k) AN_MEMO = { k: k, v: anInstant(RG, all) };
+    return AN_MEMO.v;
+  }
+  function anInstant(RG, all) {
+    var d = RAW.dict, D = function (i) { return d[i] || ''; }, len = RG.len, pS = RG.start - len * DAY, pE = Math.min(RG.start - 1, RG.end - len * DAY);   // like for like
+    var cur = { v: 0, p: {}, src: {}, hour: {}, day: {} }, prv = { v: 0, p: {}, src: {} }, first = {}, ss = {}, reB = /^\/blog\/([a-z0-9-]+)\/(?:amp\/)?$/, oldR = {};
+    var bySlug = {}; all.forEach(function (p) { bySlug[p.slug] = p; });
+    RAW.visits.forEach(function (r) { if (D(r[1]) !== 'pageview') return; var f = first[r[3]], ms = r[0] * 1000; if (!f || ms < f[0]) first[r[3]] = [ms, D(r[4]).split(/[?#]/)[0] || '/', D(r[14]) || 'Unknown']; });
+    RAW.visits.forEach(function (r) {
+      if (D(r[1]) !== 'pageview') return;
+      var ms = r[0] * 1000, A = ms >= RG.start && ms <= RG.end ? cur : ms >= pS && ms <= pE ? prv : null; if (!A) return;
+      var src = (first[r[3]] || [0, '', 'Unknown'])[2]; A.v++; if (r[2]) A.p[r[2]] = 1; A.src[src] = (A.src[src] || 0) + 1;
+      if (A !== cur) return;
+      cur.hour[new Date(ms + IST).getUTCHours()] = (cur.hour[new Date(ms + IST).getUTCHours()] || 0) + 1;
+      var k = dk(ms), x = cur.day[k] || (cur.day[k] = { v: 0, p: {} }); x.v++; if (r[2]) x.p[r[2]] = 1;
+      var m = reB.exec(D(r[4]).split(/[?#]/)[0]), p = m && bySlug[m[1]]; if (p && p.at < RG.start) (oldR[p.slug] = oldR[p.slug] || {})[r[2]] = 1;
+    });
+    Object.keys(first).forEach(function (sid) { var f = first[sid]; if (f[0] < RG.start || f[0] > RG.end) return; var L = ss[f[2]] || (ss[f[2]] = { n: 0, post: 0, pages: {} }); L.n++; if (reB.test(f[1])) L.post++; L.pages[f[1]] = (L.pages[f[1]] || 0) + 1; });
+    var K = function (o) { return Object.keys(o).length; }, people = K(cur.p), peopleP = K(prv.p);
+    var list = all.filter(function (p) { return p.at >= RG.start && p.at <= RG.end; }), rows = postStats(list);
+    var R = 0, R48 = 0, S = 0, E = 0, En = 0, Dp = 0, Dn = 0; rows.forEach(function (r) { R += r.readers; R48 += r.r48; S += r.subs; if (r.eng) { E += r.eng * r.readers; En += r.readers; Dp += r.deep * r.readers; Dn += r.readers; } });
+    var subs = 0, subsP = 0, subBy = {}; persons(RAW.push).filter(isNew).forEach(function (r) { var ms = r[0] * 1000; if (ms >= RG.start && ms <= RG.end) { subs++; var pg = RAW.dict[r[8]] || ''; subBy[pg] = (subBy[pg] || 0) + 1; } else if (ms >= pS && ms <= pE) subsP++; });
+    var days = []; for (var t = RG.start; t <= RG.end; t += DAY) days.push(dk(t));
+    var step = days.length > 92 ? 7 : 1, ser = function (f) { var out = []; for (var i = 0; i < days.length; i += step) { var v = 0, pp = {}; for (var j = i; j < Math.min(days.length, i + step); j++) { var x = cur.day[days[j]]; if (x) { v += x.v; Object.keys(x.p).forEach(function (q) { pp[q] = 1; }); } } out.push(f === 'v' ? v : K(pp)); } return out; };
+    var org = cur.v ? (cur.src['Organic Search'] || 0) / cur.v : 0, orgP = prv.v ? (prv.src['Organic Search'] || 0) / prv.v : 0;
+    var med = rows.map(function (r) { return r.r48; }).sort(function (a, b) { return a - b; })[Math.floor(rows.length / 2)] || 0;
+    var cmp = F.period !== 'all' && pS >= Date.now() - (RAW.days || 120) * DAY, before = len === 1 ? 'the same hours yesterday' : 'the ' + len + ' days before';
+    var delta = function (a, b, pts) { if (!cmp || (!b && !a)) return null; if (pts) { var dp = Math.round((a - b) * 1000) / 10; return { t: (dp >= 0 ? '+' : '') + dp + ' pts', tone: dp >= 3 ? 'up' : dp <= -3 ? 'down' : 'flat' }; } if (!b) return { t: 'new', tone: 'up' }; var c = Math.round((a - b) / b * 100); return { t: (c >= 0 ? '+' : '') + c + '%', tone: c >= 10 ? 'up' : c <= -10 ? 'down' : 'flat' }; };
+    var stats = [
+      { g: 'g-sage', label: 'Readers', v: num(people), sub: cmp ? num(peopleP) + (len === 1 ? ' by now yesterday' : ' in the ' + len + ' days before') : 'people', d: delta(people, peopleP), chart: anSpark(ser('p')) },
+      { g: 'g-sun', label: 'Page views', v: num(cur.v), sub: people ? (Math.round(cur.v / people * 10) / 10) + ' per reader' : '', d: delta(cur.v, prv.v), chart: anBars(ser('v')) },
+      { g: 'g-sky', label: 'From search', v: Math.round(org * 100) + '%', sub: 'of page views' + (cmp && prv.v ? ' · ' + Math.round(orgP * 100) + '% before' : ''), d: delta(org, orgP, true), chart: anGauge(org) },
+      { g: 'g-pink', label: 'Engaged time', v: En ? dur(E / En) : '–', sub: En ? 'per reader · ' + Math.round(Dp / Dn * 100) + '% read to the end' : 'no post readers yet', d: null, chart: anRing(Dn ? Dp / Dn : 0) },
+      { g: 'g-peach', label: 'New subscribers', v: num(subs), sub: people ? (Math.round(subs / people * 10000) / 10) + ' per 1,000 readers' : '', d: delta(subs, subsP), chart: anDots(subs) },
+      { g: 'g-plain', label: 'Posts published', v: num(list.length), sub: list.length ? 'the middle post had ' + num(med) + ' reader' + (med === 1 ? '' : 's') + ' in its first 48 hours' : 'none in this range', d: null, chart: anBars(rows.slice().sort(function (a, b) { return a.p.at - b.p.at; }).map(function (r) { return r.r48; }), true) }
+    ];
+    // insights, most telling first
+    var I = [], hint = function (n) { return n < 3 ? ' (only ' + n + ' post' + (n === 1 ? '' : 's') + ': a hint)' : ''; };
+    if (cmp && peopleP >= 5) { var c = Math.round((people - peopleP) / peopleP * 100); if (Math.abs(c) >= 5) I.push({ tone: c > 0 ? 'good' : 'bad', ic: c > 0 ? 'up' : 'down', t: 'Readers ' + (c > 0 ? 'up ' : 'down ') + Math.abs(c) + '% on ' + before, s: num(people) + ' against ' + num(peopleP) + '. Page views ' + (cur.v >= prv.v ? 'rose' : 'fell') + ' from ' + num(prv.v) + ' to ' + num(cur.v) + '.' }); }
+    if (cur.v >= 20) { var dp = Math.round((org - orgP) * 100); I.push({ tone: dp >= 3 ? 'good' : dp <= -3 ? 'bad' : 'note', ic: 'search', t: 'Search brings ' + Math.round(org * 100) + '% of page views' + (cmp && prv.v && Math.abs(dp) >= 3 ? ', ' + (dp > 0 ? 'up ' : 'down ') + Math.abs(dp) + ' points' : ''), s: num(cur.src['Organic Search'] || 0) + ' of ' + num(cur.v) + ' page views came from Google and other search engines.' }); }
+    var so = ss.Social; if (so && so.n >= 8) { var pp = Math.round(so.post / so.n * 100), tp = Object.keys(so.pages).sort(function (a, b) { return so.pages[b] - so.pages[a]; }).slice(0, 3); I.push({ tone: pp < 40 ? 'bad' : 'good', ic: 'social', t: pp + '% of visits from social land on a post', s: num(so.n) + ' visits from social. Most land on ' + tp.map(function (q) { return (q === '/' ? 'the homepage' : q) + ' (' + so.pages[q] + ')'; }).join(', ') + '.' }); }
+    if (rows.length >= 2) {
+      var by = function (fn) { var g = {}; rows.forEach(function (r) { var k = fn(r); if (k) (g[k] = g[k] || []).push(r); }); return Object.keys(g).map(function (k) { var a = g[k], s = 0; a.forEach(function (r) { s += r.readers; }); return { k: k, n: a.length, avg: s / a.length }; }); };
+      var cats = by(function (r) { return r.p.cat; }).filter(function (x) { return x.n >= 2; }).sort(function (a, b) { return b.avg - a.avg; });
+      if (cats.length >= 2 && cats[0].avg >= 1.4 * cats[cats.length - 1].avg) I.push({ tone: 'good', ic: 'spark', t: 'Most readers per post: ' + cats[0].k, s: Math.round(cats[0].avg) + ' readers a post on average, against ' + Math.round(cats[cats.length - 1].avg) + ' for ' + cats[cats.length - 1].k + '.' + hint(cats[0].n) });
+      var br = by(function (r) { return AN_BRANDS.test(r.p.title) ? 'b' : 'n'; }), b1 = br.filter(function (x) { return x.k === 'b'; })[0], b0 = br.filter(function (x) { return x.k === 'n'; })[0];
+      if (b1 && b0 && b1.n >= 2 && b0.n >= 2 && b1.avg >= 1.3 * b0.avg) I.push({ tone: 'good', ic: 'spark', t: 'Titles that name an Indian brand get ' + (Math.round(b1.avg / Math.max(0.1, b0.avg) * 10) / 10) + '× the readers', s: b1.n + ' posts average ' + Math.round(b1.avg) + ' readers; the other ' + b0.n + ' average ' + Math.round(b0.avg) + '.' });
+      var tail = R ? Math.round((R - R48) / R * 100) : 0; if (R >= 10 && tail >= 50) I.push({ tone: 'good', ic: 'leaf', t: tail + '% of post readers came after the first 48 hours', s: 'The long tail, mostly search: posts keep earning readers for weeks.' });
+      var slot = by(function (r) { return slotOf(r.p.at); }).filter(function (x) { return x.n >= 2; }).sort(function (a, b) { return b.avg - a.avg; });
+      if (slot.length >= 2 && slot[0].avg >= 1.5 * slot[slot.length - 1].avg) I.push({ tone: 'note', ic: 'clock', t: 'Posts published in the ' + slot[0].k.charAt(0).toLowerCase() + slot[0].k.slice(1) + ' do best', s: Math.round(slot[0].avg) + ' readers a post, against ' + Math.round(slot[slot.length - 1].avg) + ' for the ' + slot[slot.length - 1].k.charAt(0).toLowerCase() + slot[slot.length - 1].k.slice(1) + '.' + hint(slot[0].n) });
+    }
+    var zero = rows.filter(function (r) { return !r.readers && Date.now() - r.p.at > DAY; }); if (zero.length) I.push({ tone: 'bad', ic: 'down', t: zero.length + ' post' + (zero.length === 1 ? '' : 's') + ' got no readers', s: zero.slice(0, 3).map(function (r) { return '“' + r.p.title.slice(0, 48) + '”'; }).join(', ') + '.' });
+    var broken = rows.filter(function (r) { return r.readers >= 3 && !r.eng; }); if (broken.length) I.push({ tone: 'warn', ic: 'warn', t: 'Engaged time is missing on ' + broken.length + ' post' + (broken.length === 1 ? '' : 's'), s: 'They have readers but no time recorded (' + broken.slice(0, 2).map(function (r) { return '“' + r.p.title.slice(0, 36) + '”'; }).join(', ') + '). Read it as missing, not zero.' });
+    var olds = Object.keys(oldR).map(function (s) { return [s, K(oldR[s])]; }).sort(function (a, b) { return b[1] - a[1]; });
+    if (olds.length && olds[0][1] >= 3) { var op = bySlug[olds[0][0]]; I.push({ tone: 'good', ic: 'leaf', t: 'An older post is still pulling readers', s: '“' + op.title.slice(0, 60) + '” (' + new Date(op.at + IST).toISOString().slice(0, 10).split('-').reverse().slice(0, 2).join('/') + ') drew ' + olds[0][1] + ' readers in this range.' }); }
+    var hrs = Object.keys(cur.hour).sort(function (a, b) { return cur.hour[b] - cur.hour[a]; }); if (cur.v >= 30 && hrs.length) { var h0 = Number(hrs[0]); I.push({ tone: 'note', ic: 'clock', t: 'Readers are busiest around ' + ((h0 % 12) || 12) + (h0 < 12 ? ' am' : ' pm'), s: cur.hour[h0] + ' page views in that hour' + (hrs[1] ? '; next ' + (((Number(hrs[1]) % 12) || 12) + (Number(hrs[1]) < 12 ? ' am' : ' pm')) + ' (' + cur.hour[hrs[1]] + ')' : '') + '. India time.' }); }
+    if (subs) { var sp = Object.keys(subBy).sort(function (a, b) { return subBy[b] - subBy[a]; })[0]; I.push({ tone: 'good', ic: 'bell', t: num(subs) + ' new subscriber' + (subs === 1 ? '' : 's') + (cmp && subsP ? ' (' + num(subsP) + ' before)' : ''), s: sp && subBy[sp] > 1 ? 'Most signed up on ' + (sp === '/' ? 'the homepage' : sp) + ' (' + subBy[sp] + ').' : 'Each one tapped Allow themselves.' }); }
+    var head = I.length ? I.slice(0, 2).map(function (x) { return x.t; }).join('. ') + '.' : 'Not enough activity in this range to say much yet.';
+    return { stats: stats, items: I.slice(0, 9), head: head, rows: rows, list: list };
+  }
+  function anSpark(vals) {
+    if (!vals || vals.length < 2) return '';
+    var W = 160, H = 44, max = Math.max.apply(null, vals.concat([1])), n = vals.length, pts = vals.map(function (v, i) { return (i * W / (n - 1)).toFixed(1) + ',' + (H - 4 - (H - 12) * v / max).toFixed(1); });
+    return '<svg class="an-chart" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true"><path d="M' + pts.join(' L') + ' L' + W + ',' + H + ' L0,' + H + ' Z" fill="currentColor" opacity=".14"/><path d="M' + pts.join(' L') + '" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>';
+  }
+  function anBars(vals, hl) {
+    vals = (vals || []).slice(-30); if (!vals.length) return '';
+    var max = Math.max.apply(null, vals.concat([1]));
+    return '<div class="an-bars" aria-hidden="true">' + vals.map(function (v, i) { return '<i style="height:' + Math.max(6, Math.round(v / max * 100)) + '%"' + (hl && v === max || (!hl && i === vals.length - 1) ? ' class="on"' : '') + '></i>'; }).join('') + '</div>';
+  }
+  function anGauge(p) {
+    p = Math.max(0, Math.min(1, p || 0)); var a = Math.PI * (1 - p), x = 50 + 40 * Math.cos(a), y = 50 - 40 * Math.sin(a);
+    return '<svg class="an-gauge" viewBox="0 0 100 56" aria-hidden="true"><path d="M10 50 A40 40 0 0 1 90 50" fill="none" stroke="currentColor" stroke-opacity=".18" stroke-width="8" stroke-linecap="round"/>' +
+      (p > 0 ? '<path d="M10 50 A40 40 0 0 1 ' + x.toFixed(1) + ' ' + y.toFixed(1) + '" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"/>' : '') + '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="5" fill="var(--surface)" stroke="currentColor" stroke-width="2.5"/></svg>';
+  }
+  function anRing(p) {
+    p = Math.max(0, Math.min(1, p || 0)); var c = 2 * Math.PI * 18;
+    return '<svg class="an-ring" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="18" fill="none" stroke="currentColor" stroke-opacity=".18" stroke-width="6"/><circle cx="24" cy="24" r="18" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-dasharray="' + (c * p).toFixed(1) + ' ' + c.toFixed(1) + '" transform="rotate(-90 24 24)"/></svg>';
+  }
+  function anDots(n) { n = Math.min(24, n || 0); var h = ''; for (var i = 0; i < 24; i++) h += '<i' + (i < n ? ' class="on"' : '') + '></i>'; return '<div class="an-dots" aria-hidden="true">' + h + '</div>'; }
+  var AN_IC = { up: 'M5 15l5-5 4 4 5-6M15 8h4v4', down: 'M5 9l5 5 4-4 5 6M15 16h4v-4', search: 'M10.5 17a6.5 6.5 0 1 1 0-13 6.5 6.5 0 0 1 0 13zM15.5 15.5 20 20', social: 'M8 12a3 3 0 1 1-.01 0M16 6.5a2.5 2.5 0 1 1-.01 0M16 17.5a2.5 2.5 0 1 1-.01 0M10.6 10.8l3.2-2.2M10.6 13.2l3.2 2.2',
+    spark: 'M12 3v4M12 17v4M3 12h4M17 12h4M6.3 6.3l2.5 2.5M15.2 15.2l2.5 2.5M6.3 17.7l2.5-2.5M15.2 8.8l2.5-2.5', leaf: 'M5 19c0-8 5-14 14-14 0 9-6 14-14 14zM5 19l7-7', clock: 'M12 21a9 9 0 1 1 0-18 9 9 0 0 1 0 18zM12 7v5l3 2', warn: 'M12 4l9 16H3zM12 10v4M12 17v.5', bell: 'M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0' };
+  function anIcon(k) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + (AN_IC[k] || AN_IC.spark) + '"/></svg>'; }
+
+  /* ---- 2. the AI's read, cut to the range ---- */
+  function anNotes(from, to, list) {
+    var weeks = {}, posts = {}, nt = function (s) { return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); }, byT = {};
+    var a0 = anMs(from), a1 = anMs(to, true); (list || []).forEach(function (p) { if (p.at >= a0 && p.at <= a1) byT[nt(p.title)] = p; });
+    anList().forEach(function (x) {                                         // newest first: the newest note wins
+      var a = x.analysis; if (!a) return;
+      (a.weeks || []).forEach(function (w) { if (!w || !w.from || !w.note) return; var wf = String(w.from), wt = String(w.to || w.from); if (wt < from || wf > to || weeks[wf]) return; weeks[wf] = { from: wf, to: wt, note: String(w.note) }; });
+      (a.posts || []).forEach(function (q) { if (!q || !q.title || !q.note) return; var p = byT[nt(q.title)]; if (!p || posts[p.slug]) return; posts[p.slug] = { p: p, v: String(q.verdict || 'watch'), note: String(q.note) }; });
+    });
+    return { weeks: Object.keys(weeks).sort().map(function (k) { return weeks[k]; }), posts: Object.keys(posts).map(function (k) { return posts[k]; }).sort(function (a, b) { return b.p.at - a.p.at; }) };
+  }
+  function anItems(a, k) {
+    return (a || []).slice(0, 5).map(function (x) {
+      if (typeof x === 'string') return '<li><b>' + esc(x) + '</b></li>';
+      var t = x.what || x.action || '', chips = [x.impact ? '<span class="an-chip">' + esc(x.impact) + ' impact</span>' : '', x.confidence ? '<span class="an-chip">' + esc(x.confidence) + ' confidence</span>' : '', x.by ? '<span class="an-chip">by ' + esc(/^\d{4}-\d{2}-\d{2}$/.test(x.by) ? anNice(x.by) : x.by) + '</span>' : ''].join('');
+      return '<li><b>' + esc(t) + '</b>' + (x.why ? '<small>' + esc(x.why) + '</small>' : '') + (x.fix ? '<small class="an-fix">Fix: ' + esc(x.fix) + '</small>' : '') + (x.metric ? '<small class="an-fix">Proof: ' + esc(x.metric) + '</small>' : '') + (chips ? '<span class="an-chips">' + chips + '</span>' : '') + '</li>';
+    }).join('');
+  }
+  function anFlyTerms(a) {
+    var fw = (a && a.flywheel) || {}, pick = function (l) { return (l || []).map(function (x) { return { l: x.label || '', t: (x.terms || []).slice(0, 6) }; }).filter(function (x) { return x.l; }); };
+    var m = pick(fw.more), l = pick(fw.less);
+    if (!m.length && !l.length && a) { var tp = function (s) { return { l: String(s).replace(/\s*\(.*$/, '').slice(0, 60), t: ((/\(([^)]+)\)/.exec(s) || [])[1] || '').split(/[,;/]/).map(function (q) { return q.split(':')[0].trim(); }).filter(Boolean).slice(0, 6) }; }; m = (a.topics_more || []).map(tp); l = (a.topics_less || []).map(tp); }
+    return { m: m, l: l };
+  }
+
+  /* ---- drawing ---- */
+  var AN_BUSY = 0;
   function drawInsights() {
     var box = $('aiBody'); if (!box) return;
-    if (!INS) { box.innerHTML = '<p class="ad-sub">Loading…</p>'; return; }
-    if (!INS.ok) { box.innerHTML = '<p class="ad-sub">' + esc(/Unknown request/.test(INS.error || '') ? 'Paste Code-Blog.gs v22 into Apps Script and deploy a new version to turn this on.' : INS.error || 'The backend didn’t answer.') + '</p>'; return; }
-    var g = $('aiGem'); if (g) g.hidden = !INS.auto;                                            // v22: Gemini only when its key is set
-    var x = INS.latest;
-    if (!x) { box.innerHTML = '<p class="ad-sub">No analysis yet. Press “Analyse with AI”: it builds the prompt from your latest numbers, you run it in ChatGPT, Claude or Gemini and paste the answer back.</p>'; return; }
-    var a = x.analysis || {};
-    box.innerHTML = '<p class="ad-sub">Analysed ' + esc(new Date(x.at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })) + ' · ' + esc(x.period || '') + (a.confidence ? ' · confidence: ' + esc(a.confidence) : '') + '</p>' +
-      (a.summary ? '<p style="font-size:1.05em;margin:10px 0 14px">' + esc(a.summary) + '</p>' : '') +
-      '<div class="ad-grid ad-g2">' +
-      (a.working && a.working.length ? '<div><h3>Working</h3><ul class="ad-list">' + insList(a.working) + '</ul></div>' : '') +
-      (a.not_working && a.not_working.length ? '<div><h3>Not working</h3><ul class="ad-list">' + insList(a.not_working) + '</ul></div>' : '') +
-      (a.next && a.next.length ? '<div><h3>Do next</h3><ol class="ad-list">' + insList(a.next) + '</ol></div>' : '') +
-      ((a.timing || a.topics_more || a.topics_less) ? '<div><h3>When and what</h3><ul class="ad-list">' + (a.timing ? '<li><b>Timing:</b> ' + esc(a.timing) + '</li>' : '') + (a.topics_more && a.topics_more.length ? '<li><b>More of:</b> ' + esc(a.topics_more.join(', ')) + '</li>' : '') + (a.topics_less && a.topics_less.length ? '<li><b>Less of:</b> ' + esc(a.topics_less.join(', ')) + '</li>' : '') + '</ul></div>' : '') +
-      (a.watch && a.watch.length ? '<div><h3>Watch</h3><ul class="ad-list">' + insList(a.watch) + '</ul></div>' : '') +
-      '</div>' + ((INS.history || []).length > 1 ? '<p class="ad-sub" style="margin-top:12px">Earlier analyses: ' + INS.history.slice(1, 8).map(function (h) { return esc(new Date(h.at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })) + ': ' + esc((h.summary || '').slice(0, 90)) + (h.summary && h.summary.length > 90 ? '…' : ''); }).join(' · ') + '</p>' : '');
+    if (!RAW) { box.innerHTML = '<p class="ad-sub">Loading…</p>'; return; }
+    var my = ++AN_BUSY;
+    loadPosts().then(function (all) { if (my === AN_BUSY) anDraw(box, all); });
   }
-  function loadInsights(run) {
+  function anDraw(box, all) {
+    var Rn = anRange(), RG = Rn.RG, N = anInstantM(RG, all), auto = !!(INS && INS.auto), ok = INS && INS.ok;
+    var g = $('aiGem'); if (g) g.hidden = !auto;
+    var pk = ok ? anPick(Rn.from, Rn.to) : null, a = pk && pk.x.analysis, gap = ok ? anGap() : null, h = '';
+    var gapNo = ''; try { gapNo = localStorage.getItem('nmx-ins-gap-no') || ''; } catch (e) {}
+    if (gap && Rn.to >= gap.from && gapNo !== gap.base.to + '|' + gap.to)
+      h += '<div class="an-gap" role="status"><span class="an-ic">' + anIcon('clock') + '</span><div><b>' + gap.days + ' day' + (gap.days === 1 ? '' : 's') + ' since your last analysis aren’t counted yet (' + esc(anSpan(gap.from, gap.to)) + ').</b><small>Your newest analysis runs to ' + esc(anNice(gap.base.to)) + '. Add just the new days: the AI gets that analysis and the numbers for the whole span, and tells you what changed.</small></div>' +
+        '<div class="an-gapb"><button class="ad-btn ad-btn--go" type="button" data-an="update" data-base="' + esc(gap.base.id) + '">Add the ' + gap.days + ' new day' + (gap.days === 1 ? '' : 's') + '</button><button class="ad-btn" type="button" data-an="range">Analyse this whole range</button><button class="ad-reset" type="button" data-an="gapno" data-k="' + esc(gap.base.to + '|' + gap.to) + '">Not now</button></div></div>';
+    // the verdict and the coverage timeline
+    var conf = a && a.confidence ? '<span class="an-pill">' + esc(a.confidence) + ' confidence</span>' : '';
+    var meta = a ? 'Analysed ' + esc(new Date(pk.x.at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })) + (pk.x.model ? ' with ' + esc(pk.x.model) : '') + ' · ' + (pk.exact ? 'exactly this range' : pk.covers ? 'from a longer analysis (' + esc(anSpan(pk.x.from, pk.x.to)) + ')' : 'covers ' + pk.ov + ' of these ' + pk.want + ' days') + (pk.x.kind === 'update' ? ' · updated' : '') : '';
+    h += '<div class="an-hero"><div class="an-card an-verdict g-sun"><p class="an-eye">' + (a ? 'Verdict' : 'Your numbers') + ' · ' + esc(anSpan(Rn.from, Rn.to)) + ' ' + conf + '</p>' +
+      '<h3>' + esc(a ? (a.headline || a.summary || '') : N.head) + '</h3>' + (a && a.headline && a.summary ? '<p class="an-sum">' + esc(a.summary) + '</p>' : '') +
+      (a ? '<p class="an-meta">' + meta + '</p>' : '<p class="an-meta">' + (ok && anList().length ? 'No AI analysis covers this range yet. Below is what your numbers say; analyse it for the AI’s read.' : 'Worked out from your numbers just now. Press “Analyse this range” for the AI’s read.') + '</p>') +
+      '<div class="an-act"><button class="ad-btn ad-btn--go" type="button" data-an="range">' + (pk && pk.exact ? 'Analyse again' : 'Analyse this range') + '</button>' + (auto ? '<button class="ad-btn" type="button" data-an="gem">Run with Gemini</button>' : '') + '</div></div>' + anCover(Rn, gap) + '</div>';
+    // six cards
+    h += '<div class="an-stats">' + N.stats.map(function (s) {
+      return '<div class="an-card an-stat ' + s.g + '"><div class="an-st-top"><span>' + esc(s.label) + '</span>' + (s.d ? '<em class="an-d ' + s.d.tone + '">' + esc(s.d.t) + '</em>' : '') + '</div><b>' + esc(s.v) + '</b><small>' + esc(s.sub) + '</small>' + s.chart + '</div>';
+    }).join('') + '</div>';
+    // working, not working, next, when and what
+    var good = N.items.filter(function (x) { return x.tone === 'good'; }), bad = N.items.filter(function (x) { return x.tone === 'bad' || x.tone === 'warn'; });
+    var fromN = function (l) { return l.map(function (x) { return '<li><b>' + esc(x.t) + '</b><small>' + esc(x.s) + '</small></li>'; }).join(''); };
+    var col = function (cls, ttl, sub, body, ol) { return '<div class="an-card an-col ' + cls + '"><h4>' + ttl + '</h4>' + (sub ? '<p class="an-note">' + sub + '</p>' : '') + (body ? (ol ? '<ol class="an-li">' : '<ul class="an-li">') + body + (ol ? '</ol>' : '</ul>') : '<p class="an-note">Nothing yet.</p>') + '</div>'; };
+    h += '<div class="an-cols">' +
+      col('g-sage', 'What’s working', a ? '' : 'From your numbers, no AI', a ? anItems(a.working) : fromN(good)) +
+      col('g-pink', 'What’s not', a ? '' : 'From your numbers, no AI', a ? anItems(a.not_working) : fromN(bad)) +
+      (a ? col('g-peach', 'Do next', 'Ranked by impact', anItems(a.next), true) : '') +
+      (a ? '<div class="an-card an-col g-sky"><h4>When and what</h4><ul class="an-li">' + (a.timing ? '<li><b>Timing</b><small>' + esc(a.timing) + '</small></li>' : '') +
+        (a.topics_more && a.topics_more.length ? '<li><b>More of</b><small>' + esc(a.topics_more.join(' · ')) + '</small></li>' : '') + (a.topics_less && a.topics_less.length ? '<li><b>Less of</b><small>' + esc(a.topics_less.join(' · ')) + '</small></li>' : '') +
+        (a.stop && a.stop.length ? '<li><b>Stop</b><small>' + esc(a.stop.slice(0, 3).join(' · ')) + '</small></li>' : '') + (a.watch && a.watch.length ? '<li><b>Watch</b><small>' + esc(a.watch.slice(0, 3).join(' · ')) + '</small></li>' : '') + '</ul></div>' : '') + '</div>';
+    // insights for the range, and the AI's notes cut to it
+    var notes = anNotes(Rn.from, Rn.to, all), ch = a && a.changes && a.changes.length ? a.changes : [];
+    h += '<div class="an-two"><div class="an-card an-ins"><h4>Insights for this range</h4><p class="an-note">Worked out from your numbers just now · ' + esc(anSpan(Rn.from, Rn.to)) + '</p><ul>' +
+      (N.items.length ? N.items.map(function (x) { return '<li class="t-' + x.tone + '"><span class="an-ic">' + anIcon(x.ic) + '</span><div><b>' + esc(x.t) + '</b><small>' + esc(x.s) + '</small></div></li>'; }).join('') : '<li><div><small>Not enough activity in this range yet.</small></div></li>') + '</ul></div>' +
+      '<div class="an-card an-notes"><h4>' + (ch.length ? 'What changed' : 'Week by week') + '</h4>' +
+      (ch.length ? '<ul class="an-li">' + ch.slice(0, 5).map(function (c) { return '<li><b>' + esc(c.what || '') + '</b>' + (c.direction ? '<small>' + esc(c.direction) + '</small>' : '') + '</li>'; }).join('') + '</ul><h4 class="an-h4b">Week by week</h4>' : '') +
+      (notes.weeks.length ? '<ul class="an-wk">' + notes.weeks.map(function (w) { return '<li><span>' + esc(anSpan(w.from, w.to)) + '</span><p>' + esc(w.note) + '</p></li>'; }).join('') + '</ul>' : '<p class="an-note">' + (a ? 'This analysis has no week notes for these days.' : 'Analyse a range to get a note on every week.') + '</p>') +
+      '<h4 class="an-h4b">Posts in this range</h4>' + (notes.posts.length ? '<ul class="an-pn">' + notes.posts.slice(0, 12).map(function (q) { return '<li class="v-' + esc(q.v.replace(/[^a-z_]/g, '')) + '"><a href="/blog/' + esc(q.p.slug) + '/" target="_blank" rel="noopener">' + esc(q.p.title) + '</a><small>' + esc(q.note) + '</small></li>'; }).join('') + '</ul>' : '<p class="an-note">' + (N.list.length ? 'No AI notes on these posts yet.' : 'No posts were published in this range.') + '</p>') + '</div></div>';
+    // the Flywheel
+    h = '<div class="an">' + h + anFly(pk) + '</div>';
+    if (box._an !== h) { box._an = h; box.innerHTML = h; }
+  }
+  function anCover(Rn, gap) {
+    var A = anList().filter(function (x) { return x.from && x.to && x.to >= Rn.from && x.from <= Rn.to; }), s = anMs(Rn.from), e = anMs(Rn.to, true), w = e - s, pos = function (day, end) { return Math.max(0, Math.min(100, (anMs(day, end) - s) / w * 100)); };
+    var segs = A.map(function (x) { var l = pos(x.from > Rn.from ? x.from : Rn.from), r = pos(x.to < Rn.to ? x.to : Rn.to, true); return '<i class="an-seg ok" style="left:' + l.toFixed(2) + '%;width:' + Math.max(0.8, r - l).toFixed(2) + '%"></i>'; }).join('');
+    if (gap && gap.to >= Rn.from && gap.from <= Rn.to) { var gl = pos(gap.from > Rn.from ? gap.from : Rn.from), gr = pos(gap.to < Rn.to ? gap.to : Rn.to, true); segs += '<i class="an-seg gap" style="left:' + gl.toFixed(2) + '%;width:' + Math.max(0.8, gr - gl).toFixed(2) + '%"></i>'; }
+    var nowP = Math.max(0, Math.min(100, (Date.now() - s) / w * 100)), lab = function (day) { return anNice(day); };
+    var rows = A.slice(0, 3).map(function (x) { return '<li><i class="dot ok"></i><span>Analysed</span><small>' + esc(anSpan(x.from, x.to)) + (x.model ? ' · ' + esc(x.model) : '') + '</small><em>' + esc(x.kind === 'update' ? 'Updated' : 'Done') + '</em></li>'; }).join('');
+    if (gap && gap.to >= Rn.from) rows += '<li><i class="dot gap"></i><span>Not yet</span><small>' + esc(anSpan(gap.from, gap.to)) + '</small><em class="wait">Waiting</em></li>';
+    if (!A.length && !(gap && gap.to >= Rn.from)) rows += '<li><i class="dot"></i><span>Not analysed</span><small>' + esc(anSpan(Rn.from, Rn.to)) + '</small><em class="wait">Your choice</em></li>';
+    return '<div class="an-card an-cover g-sky"><div class="an-st-top"><span>What the AI has read</span></div><div class="an-track">' + segs + (nowP > 0 && nowP <= 100 ? '<b class="an-now' + (nowP > 88 ? ' end' : nowP < 12 ? ' start' : '') + '" style="left:' + nowP.toFixed(2) + '%"><span>Today</span></b>' : '') + '</div>' +
+      '<div class="an-axis"><span>' + esc(lab(Rn.from)) + '</span><span>' + esc(lab(Rn.to)) + '</span></div><ul class="an-cl">' + rows + '</ul></div>';
+  }
+  function anFly(pk) {
+    var G = (INS && INS.guide) || { on: true, id: '' }, list = anList(), newest = list.filter(function (x) { return x.analysis; })[0];
+    var shown = pk && pk.x, follow = G.id ? list.filter(function (x) { return x.id === G.id; })[0] : newest;
+    var isThis = !!(G.on && shown && follow && follow.id === shown.id), t = anFlyTerms(shown ? shown.analysis : follow && follow.analysis);
+    var chips = function (l, cls) { return l.slice(0, 5).map(function (x) { return '<span class="an-tag ' + cls + '" title="' + esc(x.t.join(', ')) + '">' + esc(x.l) + '</span>'; }).join(''); };
+    var state = !list.length ? 'Analyse a range first: the Flywheel then lifts stories like what works for your readers.' : !G.on ? 'Off: the Flywheel ranks stories on news value alone.' :
+      isThis ? 'On: tomorrow’s 7:45 am gather (and Gather now) ranks stories like these higher.' : follow ? 'On, following your analysis of ' + anSpan(follow.from, follow.to) + '.' : 'On.';
+    return '<div class="an-card an-fly g-lilac"><div class="an-fly-h"><div><h4>Flywheel follows this analysis</h4><p class="an-note">' + esc(state) + '</p></div>' +
+      (list.length ? '<button type="button" class="an-sw" role="switch" aria-checked="' + (G.on && (isThis || !shown)) + '" data-an="fly"' + (shown ? ' data-id="' + esc(shown.id) + '"' : '') + ' aria-label="The Flywheel follows this analysis"><i></i></button>' : '') + '</div>' +
+      (t.m.length || t.l.length ? '<div class="an-tags">' + (t.m.length ? '<span class="an-tl">More of</span>' + chips(t.m, 'up') : '') + (t.l.length ? '<span class="an-tl">Less of</span>' + chips(t.l, 'down') : '') + '</div>' : '') +
+      (G.on && shown && follow && !isThis ? '<p class="an-note"><button class="ad-reset" type="button" data-an="fly" data-id="' + esc(shown.id) + '" data-force="1">Follow this analysis instead</button></p>' : '') + '</div>';
+  }
+  function loadInsights(run, params) {
     if (!$('aiBody')) return;
-    var b = $('aiGem'); if (run && b) { b.disabled = true; b.textContent = 'Analysing (about 30 seconds)…'; }
-    return api({ op: run ? 'insights_run' : 'insights' }).then(function (r) { INS = r; drawInsights(); })
-      .catch(function () { INS = { ok: false, error: 'The backend didn’t answer.' }; drawInsights(); })
-      .then(function () { if (b && run) { b.disabled = false; b.textContent = 'Run with Gemini'; } });
+    var p = Object.assign({ op: run ? 'insights_run' : 'insights' }, params || {});
+    return api(p).then(function (r) {
+      if (r && r.ok && !r.list) {                                             // a backend before v29: one analysis of the 60 days before it was made
+        var L = r.latest, at = L && Date.parse(L.at); r.legacy = true;
+        r.list = L && at ? [{ id: 'latest', at: new Date(at).toISOString(), to: dk(at), from: dk(at - 59 * DAY), days: 60, kind: 'full', model: L.model || '', analysis: L.analysis || {} }] : [];
+      }
+      if (r && r.ok) INS = r; else INS = INS || r;
+      toastAn(r && r.ok ? (r.legacy ? 'Paste Code-Blog.gs v29 into Apps Script and deploy a new version to analyse any range and add new days.' : '') : (r && r.error) || 'The backend didn’t answer.');
+      drawInsights();
+    })
+      .catch(function () { INS = INS || { ok: false, error: 'The backend didn’t answer.' }; drawInsights(); });
   }
-  document.addEventListener('click', function (e) { if (e.target.id === 'aiGem') loadInsights(true); if (e.target.id === 'aiRun') aiDialog(); });
+  function toastAn(t) { var s = $('aiNote'); if (s) { s.textContent = t; s.hidden = !t; } }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('[data-an]') : null; if (!b) { if (e.target.id === 'aiRun') aiDialog(anRangeParams()); if (e.target.id === 'aiGem') anGem(anRangeParams(), e.target); return; }
+    var k = b.getAttribute('data-an');
+    if (k === 'range') aiDialog(anRangeParams());
+    else if (k === 'update') aiDialog({ mode: 'update', base: b.getAttribute('data-base'), to: dk(Date.now()) });
+    else if (k === 'gem') anGem(anRangeParams(), b);
+    else if (k === 'gapno') { try { localStorage.setItem('nmx-ins-gap-no', b.getAttribute('data-k')); } catch (er) {} drawInsights(); }
+    else if (k === 'fly') {
+      var G = (INS && INS.guide) || { on: true, id: '' }, id = b.getAttribute('data-id') || '', newest = anList().filter(function (x) { return x.analysis; })[0];
+      var turnOn = b.getAttribute('data-force') === '1' || b.getAttribute('aria-checked') !== 'true';
+      var p = turnOn ? { op: 'fly_prefs', guide: 'on', guideId: id && newest && id !== newest.id ? id : '' } : { op: 'fly_prefs', guide: 'off' };
+      b.disabled = true;
+      api(p).then(function (r) { if (r && r.ok) { INS.guide = { on: p.guide === 'on', id: p.guideId || '' }; } else toastAn((r && r.error) || 'Not saved. Paste Code-Blog.gs v29 first.'); drawInsights(); }).catch(function () { b.disabled = false; toastAn('Not saved. Try again.'); });
+    }
+  });
+  function anRangeParams() { var R = anRange(); return { from: R.from, to: R.to }; }
+  function anGem(params, btn) {
+    if (btn) { btn.disabled = true; btn.textContent = 'Analysing (about a minute)…'; }
+    loadInsights(true, params);
+  }
 
-  /* v22 ---------------------------------------------------------------- analyse with any AI chat
-     Same way as the Content Creator: the backend builds the prompt from your latest numbers, you paste it into ChatGPT,
-     Claude or Gemini, paste the answer back, and it is saved in the Insights tab for the dashboard and the Creator. */
+  /* v22 + v26 ---------------------------------------------------------------- analyse with any AI chat
+     The backend builds the prompt for the range (or for the days since your last analysis), you paste it into ChatGPT,
+     Claude or Gemini, paste the answer back, and it is saved with its range for the dashboard, the Creator and the Flywheel. */
   var CHATS = [['chatgpt', 'ChatGPT', 'https://chatgpt.com/'], ['claude', 'Claude', 'https://claude.ai/new'], ['gemini', 'Gemini', 'https://gemini.google.com/app']];
   function chatPick() { var c = 'chatgpt'; try { c = localStorage.getItem('nmx-ai-chat') || c; } catch (e) {} return CHATS.filter(function (x) { return x[0] === c; })[0] || CHATS[0]; }
   function copyText(t) {
@@ -2133,15 +2368,16 @@
     var t = last || text, a = t.indexOf('{'), b = t.lastIndexOf('}'); if (a < 0 || b < a) throw new Error('No JSON in that answer.');
     t = t.slice(a, b + 1);
     try { return JSON.parse(t); } catch (e) {}
-    return JSON.parse(t.replace(/[\u201c\u201d]/g, '"').replace(/,\s*([}\]])/g, '$1'));
+    return JSON.parse(t.replace(/[“”]/g, '"').replace(/,\s*([}\]])/g, '$1'));
   }
-  function aiDialog() {
+  function aiDialog(opts) {
+    opts = opts || anRangeParams();
     var d = $('aiDlg');
     if (!d) { d = document.createElement('dialog'); d.id = 'aiDlg'; d.className = 'ad-dlg'; document.body.appendChild(d); }
-    var c = chatPick();
-    d.innerHTML = '<form method="dialog" class="ad-dlg-x"><button class="ad-btn" aria-label="Close">✕</button></form><h2>Analyse with AI</h2>' +
-      '<ol class="ad-list"><li>Copy the prompt (your last 60 days, your own devices left out) and paste it into ChatGPT, Claude or Gemini.</li><li>When the answer is complete, copy all of it and paste it below. It’s saved in the Insights tab, and the Content Creator uses it.</li></ol>' +
-      '<p class="ad-sub" id="aiDst" role="status" style="margin-top:10px">Getting your latest numbers…</p>' +
+    var c = chatPick(), upd = opts.mode === 'update', ttl = upd ? 'Add the new days to your analysis' : 'Analyse ' + anSpan(opts.from, opts.to) + ' with AI';
+    d.innerHTML = '<form method="dialog" class="ad-dlg-x"><button class="ad-btn" aria-label="Close">✕</button></form><h2>' + esc(ttl) + '</h2>' +
+      '<ol class="ad-list"><li>Copy the prompt and paste it into ChatGPT, Claude or Gemini. ' + (upd ? 'It carries your earlier analysis and the numbers for the whole span, so the AI only has to work out what the new days changed.' : 'It holds this range and the same number of days before it, your own devices left out.') + '</li><li>When the answer is complete, copy all of it and paste it below. It is saved with its range: the dashboard shows it for any range inside it, and the Creator and the Flywheel use it.</li></ol>' +
+      '<p class="ad-sub" id="aiDst" role="status" style="margin-top:10px">Getting your numbers…</p>' +
       '<div class="ad-row" style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button class="ad-btn ad-btn--go" type="button" id="aiCopy" disabled>Copy the prompt</button>' +
       '<button class="ad-btn" type="button" id="aiOpen" disabled>Copy and open ' + esc(c[1]) + '</button>' +
       '<select id="aiChat" aria-label="AI chat to open">' + CHATS.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === c[0] ? ' selected' : '') + '>' + esc(x[1]) + '</option>'; }).join('') + '</select></div>' +
@@ -2149,11 +2385,13 @@
       '<label class="ad-sub" style="display:block;margin-top:12px">The AI’s answer<textarea id="aiAns" rows="8" style="width:100%;margin-top:6px" placeholder="Paste the whole answer here"></textarea></label>' +
       '<div style="display:flex;gap:8px;align-items:center;margin-top:10px"><button class="ad-btn ad-btn--go" type="button" id="aiSave">Save this analysis</button><span class="ad-sub" id="aiSst" role="status"></span></div>';
     d.showModal();
-    var P = '', st = $('aiDst');
-    api({ op: 'insights_data' }).then(function (r) {
-      if (!r || !r.ok) { st.textContent = r && /Unknown request/.test(r.error || '') ? 'Paste Code-Blog.gs v22 into Apps Script and deploy a new version first.' : (r && r.error) || 'The backend didn’t answer.'; return; }
-      P = r.prompt; $('aiPrompt').value = P; $('aiCopy').disabled = $('aiOpen').disabled = false;
-      st.textContent = 'Ready: ' + num(r.visitors) + ' visitors and ' + num(r.posts) + ' posts from the last 60 days. Copy the prompt.';
+    var P = '', st = $('aiDst'), plan = {};
+    api(Object.assign({ op: 'insights_data' }, opts)).then(function (r) {
+      if (!r || !r.ok) { st.textContent = r && /Unknown request/.test(r.error || '') ? 'Paste Code-Blog.gs v29 into Apps Script and deploy a new version first.' : (r && r.error) || 'The backend didn’t answer.'; return; }
+      P = r.prompt; plan = { from: r.from || opts.from, to: r.to || opts.to, mode: r.mode || opts.mode || 'full', base: r.base || opts.base || '' };
+      $('aiPrompt').value = P; $('aiCopy').disabled = $('aiOpen').disabled = false;
+      st.textContent = r.from ? 'Ready: ' + num(r.visitors) + ' readers and ' + num(r.posts) + ' posts, ' + anSpan(r.from, r.to) + (r.mode === 'update' && r.fresh ? ' (new since your last analysis: ' + anSpan(r.fresh, r.to) + ')' : '') + '. Copy the prompt.'
+        : 'Ready: ' + num(r.visitors) + ' readers and ' + num(r.posts) + ' posts. This backend still reads a fixed 60 days: paste Code-Blog.gs v29 to analyse any range.';
     }).catch(function () { st.textContent = 'The backend didn’t answer. Try again.'; });
     $('aiCopy').onclick = function () { st.textContent = copyText(P) ? 'Prompt copied. Paste it into the chat.' : 'Open “See the prompt” and copy it from the box.'; };
     $('aiOpen').onclick = function () {
@@ -2167,7 +2405,7 @@
       try { a = jsonFrom(t); } catch (e) { s2.textContent = 'That answer isn’t JSON. Ask the chat: “resend that as one JSON object in a json code block”, then paste it again.'; return; }
       this.disabled = true; s2.textContent = 'Saving…';
       var btn = this;
-      api({ op: 'insights_save', analysis: JSON.stringify(a), chat: chatPick()[1] }).then(function (r) {
+      api(Object.assign({ op: 'insights_save', analysis: JSON.stringify(a), chat: chatPick()[1] }, plan)).then(function (r) {
         btn.disabled = false;
         if (!r || !r.ok) { s2.textContent = (r && r.error) || 'Not saved. Try again.'; return; }
         INS = r; drawInsights(); d.close();

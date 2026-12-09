@@ -140,3 +140,38 @@
 .nb-card .sx figcaption a{text-decoration:underline;text-underline-offset:2px}
 @media (max-width:1020px){.nb-card--post{grid-row:span 2}}
 @media (max-width:620px){.nb-card--post{grid-row:auto}}
+
+/* v59 (9 Dec 2026): news cards in soft gradients, like the dashboard's analysis cards. The colours are the site's own
+   (orange, yellow, pink, sage) and a cool blue, laid on as light: Marketing glows orange into yellow, Design yellow into
+   pink, AI blue into sage, and neighbouring cards face different ways so the grid never reads as one flat block.
+   Dark mode gets dark cards with the same glow (until now the cards stayed white there, under light text). */
+.nb-grid{--nb-o:255,90,43;--nb-y:255,197,48;--nb-p:255,143,177;--nb-s:127,148,113;--nb-b:138,167,214;--nb-a:.32;--nb-a2:.21;--nb-surface:#fff}
+:root[data-theme="dark"] .nb-grid{--nb-a:.22;--nb-a2:.14;--nb-surface:#1b1a18}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .nb-grid{--nb-a:.22;--nb-a2:.14;--nb-surface:#1b1a18}}
+.nb-card{--g1:var(--nb-o);--g2:var(--nb-y);--x1:100%;--y1:0%;--x2:0%;--y2:100%;color:var(--ink);
+  background:radial-gradient(125% 85% at var(--x1) var(--y1),rgba(var(--g1),var(--nb-a)),transparent 62%),radial-gradient(100% 80% at var(--x2) var(--y2),rgba(var(--g2),var(--nb-a2)),transparent 70%),var(--nb-surface);
+  transition:transform .35s var(--ease),box-shadow .35s var(--ease)}
+.nb-card--o{--g1:var(--nb-o);--g2:var(--nb-y)}
+.nb-card--y{--g1:var(--nb-y);--g2:var(--nb-p)}
+.nb-card--p{--g1:var(--nb-b);--g2:var(--nb-s)}
+.nb-card:nth-child(3n+2){--x1:0%;--y1:0%;--x2:100%;--y2:100%}
+.nb-card:nth-child(3n){--x1:100%;--y1:100%;--x2:0%;--y2:0%}
+.nb-card:hover{transform:translateY(-2px);box-shadow:0 16px 34px -20px rgba(17,17,16,.3)}
+.nb-take{background:rgba(255,255,255,.55);backdrop-filter:saturate(1.1)}
+:root[data-theme="dark"] .nb-chip{background:var(--surface);color:var(--ink)}
+:root[data-theme="dark"] .nb-chip.is-on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+:root[data-theme="dark"] .nb-tag{background:rgba(241,238,231,.12)}
+:root[data-theme="dark"] .nb-take{background:rgba(241,238,231,.07)}
+:root[data-theme="dark"] .nb-fig figcaption{color:var(--muted)}
+:root[data-theme="dark"] .nb-card .sx blockquote.sx-fallback{background:var(--surface)}
+:root[data-theme="dark"] .nb-card:hover{box-shadow:0 16px 34px -20px rgba(0,0,0,.7)}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) .nb-chip{background:var(--surface);color:var(--ink)}
+  :root:not([data-theme="light"]) .nb-chip.is-on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+  :root:not([data-theme="light"]) .nb-tag{background:rgba(241,238,231,.12)}
+  :root:not([data-theme="light"]) .nb-take{background:rgba(241,238,231,.07)}
+  :root:not([data-theme="light"]) .nb-fig figcaption{color:var(--muted)}
+  :root:not([data-theme="light"]) .nb-card .sx blockquote.sx-fallback{background:var(--surface)}
+  :root:not([data-theme="light"]) .nb-card:hover{box-shadow:0 16px 34px -20px rgba(0,0,0,.7)}
+}
+@media (prefers-reduced-motion:reduce){.nb-card{transition:none}.nb-card:hover{transform:none}}
