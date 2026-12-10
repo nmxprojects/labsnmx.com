@@ -14,7 +14,7 @@
   </url>
   <url>
     <loc>https://labsnmx.com/blog/</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2026-12-10</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
@@ -107,6 +107,13 @@
     <lastmod>2026-12-08</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://labsnmx.com/blog/one-indian-brand-two-ai-search-scores-and-a-44-point-gap/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image><image:loc>https://labsnmx.com/assets/blog/one-indian-brand-two-ai-search-scores-and-a-44-point-gap.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://labsnmx.com/blog/searching-for-nano-banana-3-several-top-results-arent/</loc>

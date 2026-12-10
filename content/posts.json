@@ -1,5 +1,45 @@
 [
  {
+  "slug": "one-indian-brand-two-ai-search-scores-and-a-44-point-gap",
+  "status": "published",
+  "date": "2026-12-10",
+  "modified": "2026-12-10",
+  "track": "growth",
+  "category": "growth",
+  "category_label": "Growth playbook",
+  "author": "neeraj",
+  "author_name": "Neeraj",
+  "read_min": 9,
+  "title": "One Indian brand, two AI search scores and a 44-point gap",
+  "dek": "Cited's November index gives American Tourister 88% visibility on ChatGPT and 44% on Gemini, then folds the two into a single 58. Climaty's new Pulse product also leads with one blended score across seven engines. Before paying for either kind of number, check how many answers sit behind it, in which language, and how often each prompt was repeated.",
+  "image": "one-indian-brand-two-ai-search-scores-and-a-44-point-gap",
+  "image_alt": "Cover Image",
+  "has_amp": false,
+  "popular": false,
+  "takeaways": [
+   "Cited's overall score is a plain average of four platform mention rates, so American Tourister's 88% and 44% sit inside a single 58.0 [1].",
+   "Each platform figure in a category rests on one run of about 25 prompts, which is roughly 25 answers per platform [1][2].",
+   "SparkToro found that repeated runs almost never return the same brand list, and calls visibility percentages across many repeated prompts the reasonable metric [5].",
+   "Neither Cited's methodology nor Climaty's product page states a language for its prompts [2][3]."
+  ],
+  "regions": [
+   "in",
+   "us",
+   "global"
+  ],
+  "hook": "A luggage brand scores 88% on ChatGPT and 44% on Gemini, but the one number marketers are shown reveals neither.",
+  "tags": [
+   "AI search visibility",
+   "GEO measurement",
+   "Cited Index",
+   "Climaty Pulse",
+   "brand marketing India",
+   "AI share of voice"
+  ],
+  "article_type": "BlogPosting",
+  "saved_at": "2026-12-10T08:14:29Z"
+ },
+ {
   "slug": "searching-for-nano-banana-3-several-top-results-arent",
   "status": "published",
   "date": "2026-12-08",

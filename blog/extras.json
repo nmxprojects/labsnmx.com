@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-08",
+ "updated": "2026-12-10",
  "posts": {
   "whatsapp-scheduled-messages-feature-latest-updates": {
    "hook": "WhatsApp messages can now arrive two weeks after you hit send, even with your phone off. What else quietly changed?"
@@ -165,6 +165,18 @@
    ],
    "saved_at": "2026-12-08T18:17:00Z",
    "hook": "Google shipped Nano Banana 3 on 8 December, yet one site says it's coming soon, another wants your annual subscription."
+  },
+  "one-indian-brand-two-ai-search-scores-and-a-44-point-gap": {
+   "tags": [
+    "AI search visibility",
+    "GEO measurement",
+    "Cited Index",
+    "Climaty Pulse",
+    "brand marketing India",
+    "AI share of voice"
+   ],
+   "saved_at": "2026-12-10T08:14:29Z",
+   "hook": "A luggage brand scores 88% on ChatGPT and 44% on Gemini, but the one number marketers are shown reveals neither."
   }
  }
 }
