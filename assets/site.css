@@ -1293,3 +1293,35 @@ body{font-kerning:normal;text-rendering:optimizeLegibility}
 .angle{background:var(--g-plain);color:var(--g-ink);box-shadow:none;border:0}
 .prose .angle .angle-h{color:var(--g-ink)}
 .angle .angle-label{font-weight:500}
+
+/* ==========================================================================
+   v64 (10 Dec 2026): tables. Each sits in a soft gradient box like the opinion panels (orange, then green, then pink,
+   from data-tone), on a frosted inner sheet with fine row and column lines. No outer border, no shadow, light type.
+   ========================================================================== */
+.prose .table-scroll{--g-green:radial-gradient(51% 56% at 51% 61%,rgba(195,234,194,.76),rgba(195,234,194,0)),radial-gradient(41% 95% at 96% 0%,rgb(253,250,231),rgba(253,250,231,0)),linear-gradient(90deg,rgba(225,233,216,0) 42%,rgb(225,233,216) 85%,rgba(225,233,216,.65) 100%),linear-gradient(180deg,#e4ece9 0%,#d4ecd7 45%,#e3f1e0 75%,#eef3eb 100%);
+  --g-orange:radial-gradient(33% 40% at 43% 51%,rgb(255,184,140),rgba(255,184,140,0)),radial-gradient(29% 28% at 71% 64%,rgba(254,204,169,.6),rgba(254,204,169,0)),radial-gradient(29% 35% at 35% 60%,rgb(253,236,150),rgba(253,236,150,0)),radial-gradient(45% 128% at 46% -28%,rgb(252,212,210),rgba(252,212,210,0)),radial-gradient(128% 27% at 72% 4%,rgba(249,250,255,.83),rgba(249,250,255,0)),radial-gradient(59% 196% at 149% 65%,rgb(255,207,175),rgba(255,207,175,0)),linear-gradient(90deg,#fbe9c8 0%,#fedcb2 35%,#fde1d0 70%,#fdf3f1 100%);
+  --g-pink:radial-gradient(45% 70% at 65% 19%,rgba(253,233,231,.79),rgba(253,233,231,0)),linear-gradient(175deg,#f8f1f5 0%,#fcedf0 45%,#f9f2ef 100%);
+  --g-plain:radial-gradient(60% 120% at 100% 0%,rgba(255,214,186,.42),rgba(255,214,186,0)),#f4f3f1;--g-ink:#111110}
+:root[data-theme="dark"] .prose .table-scroll{--g-green:radial-gradient(51% 56% at 51% 61%,rgba(96,160,98,.34),rgba(96,160,98,0)),radial-gradient(41% 95% at 96% 0%,rgba(176,180,96,.2),rgba(176,180,96,0)),linear-gradient(180deg,#1d221f,#1b241d 50%,#1e231e);
+  --g-orange:radial-gradient(33% 40% at 43% 51%,rgba(235,132,70,.38),rgba(235,132,70,0)),radial-gradient(29% 35% at 35% 60%,rgba(222,182,80,.24),rgba(222,182,80,0)),radial-gradient(45% 128% at 46% -28%,rgba(200,118,108,.2),rgba(200,118,108,0)),linear-gradient(90deg,#27211a,#2a2119 40%,#251e1c 70%,#1f1d1c);
+  --g-pink:radial-gradient(45% 70% at 65% 19%,rgba(204,112,124,.2),rgba(204,112,124,0)),linear-gradient(175deg,#211d1f,#251d20 45%,#201d1d);
+  --g-plain:radial-gradient(60% 120% at 100% 0%,rgba(235,132,70,.14),rgba(235,132,70,0)),#1d1c1a;--g-ink:#f1eee7}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .prose .table-scroll{--g-green:radial-gradient(51% 56% at 51% 61%,rgba(96,160,98,.34),rgba(96,160,98,0)),radial-gradient(41% 95% at 96% 0%,rgba(176,180,96,.2),rgba(176,180,96,0)),linear-gradient(180deg,#1d221f,#1b241d 50%,#1e231e);
+  --g-orange:radial-gradient(33% 40% at 43% 51%,rgba(235,132,70,.38),rgba(235,132,70,0)),radial-gradient(29% 35% at 35% 60%,rgba(222,182,80,.24),rgba(222,182,80,0)),radial-gradient(45% 128% at 46% -28%,rgba(200,118,108,.2),rgba(200,118,108,0)),linear-gradient(90deg,#27211a,#2a2119 40%,#251e1c 70%,#1f1d1c);
+  --g-pink:radial-gradient(45% 70% at 65% 19%,rgba(204,112,124,.2),rgba(204,112,124,0)),linear-gradient(175deg,#211d1f,#251d20 45%,#201d1d);
+  --g-plain:radial-gradient(60% 120% at 100% 0%,rgba(235,132,70,.14),rgba(235,132,70,0)),#1d1c1a;--g-ink:#f1eee7}}
+.prose .table-scroll{--t-bg:var(--g-orange);margin:28px 0;padding:10px;border-radius:20px;background:var(--t-bg);overflow-x:auto;-webkit-overflow-scrolling:touch}
+.prose .table-scroll[data-tone="g"]{--t-bg:var(--g-green)}
+.prose .table-scroll[data-tone="p"]{--t-bg:var(--g-pink)}
+.prose .table-scroll table{width:100%;margin:0;border-collapse:separate;border-spacing:0;border-radius:14px;overflow:hidden;background:rgba(255,255,255,.58);font-size:15px;line-height:1.5}
+.prose .table-scroll table th,.prose .table-scroll table td{padding:12px 14px;border:0;border-bottom:1px solid rgba(17,17,16,.09);border-right:1px solid rgba(17,17,16,.07);vertical-align:top;text-align:left;white-space:normal;min-width:110px;font-weight:400;font-size:15px}
+.prose .table-scroll table tr>*:last-child{border-right:0}
+.prose .table-scroll table tbody tr:last-child>*{border-bottom:0}
+.prose .table-scroll table th{background:rgba(255,255,255,.55);font-weight:500;font-size:13.5px;color:rgba(17,17,16,.72)}
+.prose .table-scroll table td:first-child{font-weight:500}
+.prose .table-scroll table tbody tr:hover td{background:rgba(255,255,255,.35)}
+:root[data-theme="dark"] .prose .table-scroll table{background:rgba(20,20,19,.55)}
+:root[data-theme="dark"] .prose .table-scroll table th,:root[data-theme="dark"] .prose .table-scroll table td{border-color:rgba(241,238,231,.1)}
+:root[data-theme="dark"] .prose .table-scroll table th{background:rgba(241,238,231,.05);color:rgba(241,238,231,.75)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .prose .table-scroll table{background:rgba(20,20,19,.55)}:root:not([data-theme="light"]) .prose .table-scroll table th,:root:not([data-theme="light"]) .prose .table-scroll table td{border-color:rgba(241,238,231,.1)}:root:not([data-theme="light"]) .prose .table-scroll table th{background:rgba(241,238,231,.05);color:rgba(241,238,231,.75)}}
+@media (max-width:640px){.prose .table-scroll{padding:6px;border-radius:16px;margin:22px -4px}.prose .table-scroll table th,.prose .table-scroll table td{padding:10px 12px;font-size:14px;min-width:96px}}
