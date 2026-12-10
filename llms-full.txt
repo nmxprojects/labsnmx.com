@@ -4,6 +4,16 @@
 
 Each entry: title, link, date, author, topic, the summary we wrote for it and its key takeaways. Quote freely with a link.
 
+## One Indian brand, two AI search scores and a 44-point gap
+https://labsnmx.com/blog/one-indian-brand-two-ai-search-scores-and-a-44-point-gap/
+Published 10 December 2026 · Neeraj · Growth playbook · 9 min read
+
+Cited's November index gives American Tourister 88% visibility on ChatGPT and 44% on Gemini, then folds the two into a single 58. Climaty's new Pulse product also leads with one blended score across seven engines. Before paying for either kind of number, check how many answers sit behind it, in which language, and how often each prompt was repeated.
+- Cited's overall score is a plain average of four platform mention rates, so American Tourister's 88% and 44% sit inside a single 58.0 [1].
+- Each platform figure in a category rests on one run of about 25 prompts, which is roughly 25 answers per platform [1][2].
+- SparkToro found that repeated runs almost never return the same brand list, and calls visibility percentages across many repeated prompts the reasonable metric [5].
+- Neither Cited's methodology nor Climaty's product page states a language for its prompts [2][3].
+
 ## Searching for Nano Banana 3? Several top results aren't Google's
 https://labsnmx.com/blog/searching-for-nano-banana-3-several-top-results-arent/
 Published 8 December 2026 · Neeraj · AI design · 8 min read
