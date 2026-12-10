@@ -1,6 +1,15 @@
 <!--
   NMX Labs - Content Creator v31 (3 December 2026)
 
+  What changed in v62 (10 December 2026, evening)
+  - Depth: Neeraj's depth playbook (reader, promise, angle, tone; how and why; examples and trade-offs; scannable
+    rhythm with bold lead-ins and comparison tables; title, opening, summary, meta, FAQ, ending; a quiet pre-publish
+    check) goes with every write-up, inside the house voice. Writers can now return tables.
+  - technoX tagging: the writers return "people" (official YouTube, Instagram, X, LinkedIn, site for every person and
+    brand the post names). They fill "Who's in this story" and Google's about/sameAs, and the social captions tag the
+    official @handles of the people central to the story.
+  - Flywheel: "Where to hunt" stays open while you pick territories and techniques (remembered).
+
   What changed in v61 (10 December 2026)
   - Your words are followed. "Anything specific" in News Research and Blog Research, and "Search the origins" in the
     Flywheel, are now a hard focus: the brief opens with them, every result has to say how it ties to them, and anything
@@ -888,6 +897,56 @@ window.nmxInsightsLine = function () {
   window.NMX_CHECK = check;
   // A fix list for the AI: each issue on its own line, with the field it belongs to.
   window.nmxFixLines = function (label, r) { return (r.limits || []).concat((r.tells || []).map(function (x) { return label + ': ' + x; })); };
+})();
+</script>
+<script>
+/* v62 (10 Dec 2026): Neeraj's depth playbook and the tagging rules (technoX), added to the house voice that goes with
+   every write-up. Sources: his own brief of 10 Dec, Tube Roadmap's "The art of writing compelling blog posts" (Medium),
+   UR Digital's "Essential elements of great blog posts", and Google's 2026 guidance for AI Overviews and AI Mode. */
+(function () {
+  var DEPTH = [
+    'THE DEPTH PLAYBOOK (Neeraj, 10 Dec 2026; blog posts and long write-ups. It sits on top of the second writing layer and wins where they differ):',
+    '1. Lock the foundation before you write (work it out, do not print it):',
+    '- The reader: picture one specific person, e.g. a mid-level designer trying to speed up a workflow, a brand manager judging an ad campaign, a D2C founder with a ₹2 lakh monthly ad budget. Write to their skill level and their daily frustrations.',
+    '- The promise: finish the sentence "After reading this, they can [do X] or understand [Y] without [the usual headache]." Every paragraph serves that promise; cut what does not.',
+    '- The angle: never a generic "What is X?". Pick one lens: a teardown, a contrarian take tested against evidence, a step-by-step workflow, a behind-the-scenes case study, a comparison with a verdict.',
+    '- The tone: a knowledgeable peer explaining it over coffee. Confident, clear, conversational, curious. No corporate jargon; punchy sentences.',
+    '2. Depth comes from specifics and friction:',
+    '- Show the how and the why, not only the what: the mechanism behind a practice, and what breaks when people ignore it.',
+    '- Ground every abstract point in a real example: a campaign, a workflow, a decision, broken down to the details most people miss (the exact line, frame, number, setting or price).',
+    '- Nuance and trade-offs: say when the approach does not work, what it costs and who should not do it. That is what experienced readers trust.',
+    '- A story where it earns its place: a real case or a sourced anecdote, never an invented one.',
+    '3. Visual depth (readers scan before they commit):',
+    '- Paragraphs of 2 to 4 lines (1 to 3 sentences). Bulleted points open with a bold lead-in ("**Lead-in:** the point") so a skimmer gets the message in seconds.',
+    '- Rhythm: alternate narrative, steps, a comparison table ({"t": "table", "rows": [["head", "head"], ["cell", "cell"]]}) wherever options, prices or numbers are compared, a quote, the angle box. Past 600 words, never more than three plain paragraphs in a row.',
+    '- H2s for the main sections, H3s for sub-points. Headings say what the section gives, so someone who reads only the headings, bold lead-ins and pictures still gets the main point.',
+    '- Pictures that explain, never stock: annotated screenshots, simple diagrams, before and after, a comparison chart. Suggest each one in "to_check" as "VISUAL: <what it shows> | <after which heading>".',
+    '4. The parts of a great post:',
+    '- Title about 50 to 60 characters: plain words, the main keyword said naturally, a clear benefit, a number only when it is real. Accurate and specific, never clickbait.',
+    '- Opening of 3 to 5 sentences: the first line names a specific problem, tension or surprising fact; then why it matters now and what the reader will get.',
+    '- The takeaways are the 2 to 4 sentence summary near the top: the core point, the problem and the answer.',
+    '- Meta description 150 to 160 characters: what the reader will learn, an action verb, the keyword once.',
+    '- FAQ from questions people really ask (People also ask, forums, comments), answered in plain words.',
+    '- The ending gives an actionable next step or a clear shift in perspective, never a summary of the summary. A call to action only where it is a helpful next step (a related post, a free tool, a consult), never a hard sell.',
+    '- Every fact checked against a reputable, preferably primary source and linked; current data; a plain "general information, not legal or financial advice" line where the topic needs it.',
+    '- Alt text that says what each picture shows.',
+    '5. The pre-publish check. Run it quietly before you answer; fix what fails, do not report it:',
+    '- Hook: does the first line name a specific problem, tension or surprise within three seconds?',
+    '- Angle: does it say something distinct, or only summarise the top search results?',
+    '- Skim test: do the headings, bold lead-ins and pictures alone carry the main point?',
+    '- Payoff: does the ending leave a next step or a changed view?',
+    '- Then read it as the reader would: trim words, check the flow, keep the tone consistent to the end.',
+    '',
+    'TAG THE PEOPLE AND BRANDS (technoX, every write-up):',
+    '- For every celebrity, creator, founder, brand and show the piece names, find their own accounts: YouTube channel, Instagram, X, LinkedIn and official site. Open each one and confirm it is official (verified, or linked from their official site). Never a fan page, a parody account or a guess.',
+    '- List them in "people" (name, Person or Organization, a role under 12 words, links). The page shows them under "Who’s in this story" and tells Google who the page is about.',
+    '- In the social captions, tag their official @handles where the post is genuinely about them: Instagram and Threads @handle in the caption, X @handle, LinkedIn @mention of the person or company page. At most 3 tags a caption, only the people and brands central to the story. Suggest an Instagram collaborator in "to_check" as "COLLAB: @handle" when they are the subject.',
+    '- Tag for relevance, never for reach alone: nobody mentioned only in passing. Never imply that a person or brand endorses NMX Labs or the post, and never use a celebrity’s photo, voice or likeness in our own visuals (Indian courts in 2025 and 2026 protected many celebrities’ personality rights: name, image, voice, likeness). Their pictures appear only through embeds of their own posts.'
+  ].join('\n');
+  if (typeof window.NMX_VOICE === 'string' && window.NMX_VOICE.indexOf('THE DEPTH PLAYBOOK') < 0) {
+    var v = window.NMX_VOICE, at = v.indexOf('\n\nWHAT GOOGLE REWARDS');
+    window.NMX_VOICE = at > -1 ? v.slice(0, at) + '\n\n' + DEPTH + v.slice(at) : v + '\n\n' + DEPTH;
+  }
 })();
 </script>
 <div class="app">
@@ -3616,7 +3675,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       'Inside JSON strings, format text with **bold**, *italic*, ==highlight==, [link text](https://url) and citations like [1] or [2][3]. No HTML. Never put citation numbers in the title, SEO title, meta description, summary (dek) or hook. Answer with one JSON object in a ```json code block and nothing after it.'
     ].join('\n');
   }
-  var SOCIAL_SPEC = '"social": { "instagram_caption": "INSTAGRAM playbook: hook line under 125 characters, then 2 to 5 short lines, then one specific prompt; 40 to 120 words; no links, say link in bio", "carousel": ["6 to 8 slide lines, each under 12 words: slide 1 names the payoff, the last gives the takeaway"], "facebook": "FACEBOOK playbook: hook under 125 characters, 40 to 120 words, one real question, {link} at the end", "linkedin": "LINKEDIN playbook: lines 1 and 2 are the hook (under 140 characters on phones), 4 to 8 short paragraphs, 150 to 300 words, I for Neeraj\u2019s view and we only for studio work, 1 to 3 hashtags, {link} for the post address", "x_post": "X playbook: one sharp idea with our take, under 260 characters with {link}, no hashtags", "threads": "THREADS playbook: 1 to 3 short sentences that start a conversation, under 300 characters, {link} at the end", "whatsapp": "WHATSAPP CHANNEL playbook: *bold first line* with the news, 1 to 3 short lines on why it matters, {link}; 25 to 80 words, under 500 characters, no hashtags", "pinterest": { "title": "under 100 characters", "description": "under 300 characters, keyword-rich" }, "shorts_hook": "spoken opening line for a 30-second YouTube Short, under 15 words", "hashtags": ["6 to 10, mixing broad, niche and India-specific"] }, "links": [ { "name": "exactly as written in the text", "url": "https://its official page you opened" } ], "embeds": [ { "url": "https://the official post on X, Instagram, Threads, LinkedIn or YouTube", "who": "the account, e.g. Prime Video India", "after": "first six words of the paragraph it follows" } ]';
+  var SOCIAL_SPEC = '"social": { "instagram_caption": "INSTAGRAM playbook: hook line under 125 characters, then 2 to 5 short lines, then one specific prompt; 40 to 120 words; no links, say link in bio; tag the official @handles (at most 3) of the people and brands the post is about", "carousel": ["6 to 8 slide lines, each under 12 words: slide 1 names the payoff, the last gives the takeaway"], "facebook": "FACEBOOK playbook: hook under 125 characters, 40 to 120 words, one real question, {link} at the end", "linkedin": "LINKEDIN playbook: lines 1 and 2 are the hook (under 140 characters on phones), 4 to 8 short paragraphs, 150 to 300 words, I for Neeraj\u2019s view and we only for studio work, 1 to 3 hashtags, {link} for the post address, @mention the person or company pages the post is about", "x_post": "X playbook: one sharp idea with our take, under 260 characters with {link}, no hashtags; @mention the official account of the person or brand it is about", "threads": "THREADS playbook: 1 to 3 short sentences that start a conversation, under 300 characters, {link} at the end", "whatsapp": "WHATSAPP CHANNEL playbook: *bold first line* with the news, 1 to 3 short lines on why it matters, {link}; 25 to 80 words, under 500 characters, no hashtags", "pinterest": { "title": "under 100 characters", "description": "under 300 characters, keyword-rich" }, "shorts_hook": "spoken opening line for a 30-second YouTube Short, under 15 words", "hashtags": ["6 to 10, mixing broad, niche and India-specific"] }, "links": [ { "name": "exactly as written in the text", "url": "https://its official page you opened" } ], "embeds": [ { "url": "https://the official post on X, Instagram, Threads, LinkedIn or YouTube", "who": "the account, e.g. Prime Video India", "after": "first six words of the paragraph it follows" } ], "people": [ { "name": "every person, creator, brand or show the post names, exactly as written", "type": "Person or Organization", "role": "who they are in this story, under 12 words", "links": ["https://www.youtube.com/@theirchannel", "https://www.instagram.com/theirhandle/", "https://x.com/theirhandle", "https://www.linkedin.com/in-or-company/...", "https://their official site"] } ]';   // v62: official accounts only, each one opened
   var POV_SPEC = '"pov": [ { "k": "What we noticed", "v": "" }, { "k": "What most coverage misses", "v": "" }, { "k": "What we’re watching", "v": "" } ]';
   function goalLines(g, kw, flagged) {
     var out = [];
@@ -3662,7 +3721,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       'Answer with this JSON (leave a field empty or null if its goal is off):',
       '{ "title": "", "seo_title": "", "meta_description": "", "dek": "", "hook": "", "focus_keyword": "", "tags": ["3 to 6"], "keywords": { "seo": [], "social": [], "hashtags": [] },',
       '  "takeaways": ["3 or 4 short sentences, plain text"],',
-      '  "blocks": [ {"keep": "id"}, {"t": "h2", "text": ""}, {"t": "p", "text": ""}, {"t": "ul", "items": [""]}, {"t": "quote", "text": "the exact words from a source, under 25 words", "cite": "Publisher, [Title](https://url), date"}, {"t": "angle_here"}, {"t": "pov_here"} ],',
+      '  "blocks": [ {"keep": "id"}, {"t": "h2", "text": ""}, {"t": "p", "text": ""}, {"t": "ul", "items": ["**Bold lead-in:** the point"]}, {"t": "table", "rows": [["column", "column"], ["cell", "cell"]]}, {"t": "quote", "text": "the exact words from a source, under 25 words", "cite": "Publisher, [Title](https://url), date"}, {"t": "angle_here"}, {"t": "pov_here"} ],',
       '  "angle": { "title": "", "paragraphs": [""] },',
       '  ' + POV_SPEC + ',',
       '  "faq": [ { "q": "", "a": "" } ], "new_sources": [ { "text": "Publisher, date: what it says", "url": "https://" } ],',
@@ -3674,6 +3733,10 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
   }
   function textBlock(x) {
     var t = String(x.t || '').toLowerCase();
+    if (t === 'table' && Array.isArray(x.rows) && x.rows.length > 1) {                                   // v62
+      var w = Math.min(6, Math.max.apply(null, x.rows.map(function (r) { return Array.isArray(r) ? r.length : 0; })));
+      return N.block('table', { rows: x.rows.filter(Array.isArray).slice(0, 16).map(function (r) { var c = r.slice(0, w).map(function (v) { return fromMd(String(v == null ? '' : v)).replace(/^<p>|<\/p>$/g, ''); }); while (c.length < w) c.push(''); return c; }) });
+    }
     if (t === 'ul' || t === 'ol') return N.block(t, { items: (x.items || []).map(fromMd).filter(function (h) { return N.text(h); }) });
     var html = fromMd(x.text || x.html || '');
     if (t === 'h2' || t === 'h3') return N.block(t, { html: html.replace(/<\/?(strong|em)>/g, '') });
@@ -3716,7 +3779,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       if (x.keep) { var k = byId[x.keep]; if (k && !used[k.id] && !TEXT[k.t]) { out.push(k); used[k.id] = 1; } return; }
       if (x.t === 'angle_here') return out.push({ __m: 'angle' });
       if (x.t === 'pov_here') return out.push({ __m: 'pov' });
-      if (x.t && (x.text || x.items)) { var tb = textBlock(x); if (N.text(tb.html || '') || (tb.items || []).length) out.push(tb); }
+      if (x.t && (x.text || x.items || x.rows)) { var tb = textBlock(x); if (N.text(tb.html || '') || (tb.items || []).length || tb.t === 'table') out.push(tb); }
     });
     // anything Claude forgot to keep goes back next to what came before it
     orig.forEach(function (b, i) {
@@ -3766,6 +3829,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
     if (j.social) P.social = j.social;
     if (j.keywords) P.aiKeywords = j.keywords;
     if (j.focus_keyword) P.focusKeyword = plain(j.focus_keyword);
+    if (j.people && j.people.length) { try { N.mergePeople(P, j.people, P.players || []); } catch (e) { } }   // v62
   }
 
   /* ------------------------------------------------------------------ the review box */
@@ -3812,7 +3876,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       '', 'Goals:', goalLines(g, '').map(function (x, i) { return (i + 1) + '. ' + x; }).join('\n'), '',
       'Answer with this JSON:',
       '{ "title": "", "seo_title": "", "meta_description": "", "dek": "", "hook": "", "focus_keyword": "", "category": "slug", "tags": ["3 to 6"], "keywords": { "seo": [], "social": [], "hashtags": [] },',
-      '  "takeaways": ["3 or 4 short sentences with citations"], "blocks": [ {"t": "p", "text": ""}, {"t": "h2", "text": ""}, {"t": "ul", "items": [""]}, {"t": "quote", "text": "the exact words from a source, under 25 words", "cite": "Publisher, [Title](https://url), date"}, {"t": "angle_here"}, {"t": "pov_here"} ],',
+      '  "takeaways": ["3 or 4 short sentences with citations"], "blocks": [ {"t": "p", "text": ""}, {"t": "h2", "text": ""}, {"t": "ul", "items": ["**Bold lead-in:** the point"]}, {"t": "table", "rows": [["column", "column"], ["cell", "cell"]]}, {"t": "quote", "text": "the exact words from a source, under 25 words", "cite": "Publisher, [Title](https://url), date"}, {"t": "angle_here"}, {"t": "pov_here"} ],',
       '  "angle": { "title": "", "paragraphs": [""] }, ' + POV_SPEC + ',',
       '  "faq": [ { "q": "", "a": "" } ], "sources": [ { "text": "Publisher, date: what it says", "url": "https://" } ],',
       '  ' + SOCIAL_SPEC + ', "to_check": ["anything to verify or personalise"] }'
@@ -3878,10 +3942,26 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
     });
     return n;
   };
-  N.enrichDraft = function (P, links, embeds) {
+  N.enrichDraft = function (P, links, embeds, people) {
     P.players = (links || []).filter(function (l) { return l && l.name && /^https:\/\//i.test(String(l.url || '')); }).map(function (l) { return { name: String(l.name).trim(), url: String(l.url).trim() }; });
     N.autoLink(P, P.players);
     N.addEmbeds(P, embeds);
+    N.mergePeople(P, people, P.players);
+  };
+  // v62 (technoX): the official accounts of everyone the post names. Merged, never overwriting what you typed.
+  N.mergePeople = function (P, people, players) {
+    var list = (P.people || []).filter(function (x) { return x && String(x.name || '').trim(); }), key = function (n) { return String(n || '').toLowerCase().replace(/[^a-z0-9]+/g, ''); };
+    var ok = function (u) { u = String(u || '').trim(); return /^https:\/\/[^\s]+$/i.test(u) && !/fan|parody|unofficial/i.test(u) ? u : ''; };
+    (people || []).forEach(function (p) {
+      if (!p || !String(p.name || '').trim()) return;
+      var name = String(p.name).trim(), ls = (Array.isArray(p.links) ? p.links : [p.links]).map(ok).filter(Boolean);
+      var pl = (players || []).filter(function (x) { return key(x.name) === key(name); })[0]; if (pl && ls.indexOf(pl.url) < 0) ls.push(pl.url);
+      var have = list.filter(function (x) { return key(x.name) === key(name); })[0];
+      if (have) { have.links = (have.links || []).concat(ls.filter(function (u) { return (have.links || []).indexOf(u) < 0; })); if (!String(have.desc || '').trim() && p.role) have.desc = String(p.role).trim(); return; }
+      if (!ls.length) return;
+      list.push({ name: name, type: /org|brand|company|show/i.test(p.type || '') ? 'Organization' : 'Person', desc: String(p.role || p.desc || '').trim().slice(0, 120), links: ls.slice(0, 6) });
+    });
+    P.people = list.slice(0, 12);
   };
   function postFromJSON(j) {
     var P = N.newPost();
@@ -3891,11 +3971,11 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
     P.takeaways = (j.takeaways || []).map(plain).filter(Boolean).slice(0, 4); while (P.takeaways.length < 3) P.takeaways.push('');
     P.sources = (j.sources || []).filter(function (s) { return s && (s.url || s.text); }).map(function (s) { return { text: plain(s.text || s.title || s.url), url: String(s.url || '').trim() }; });
     P.faq = (j.faq || []).filter(function (f) { return f && f.q; }).map(function (f) { return { q: plain(f.q), a: fromMd(f.a || '') }; });
-    var list = (j.blocks || j.sections || []).map(function (x) { return x && x.t === 'angle_here' ? { __m: 'angle' } : x && x.t === 'pov_here' ? { __m: 'pov' } : x && (x.text || x.items) ? textBlock(x) : null; }).filter(Boolean);
+    var list = (j.blocks || j.sections || []).map(function (x) { return x && x.t === 'angle_here' ? { __m: 'angle' } : x && x.t === 'pov_here' ? { __m: 'pov' } : x && (x.text || x.items || x.rows) ? textBlock(x) : null; }).filter(Boolean);
     P.blocks = place(list, angleBlock(j.angle), povBlock(j.pov));
     P.social = j.social || null; P.aiKeywords = j.keywords || null; P.focusKeyword = plain(j.focus_keyword || ''); P.aiToCheck = j.to_check || [];
     P.faqAt = -1;
-    try { N.enrichDraft(P, j.links, j.embeds); } catch (e) { }   // v43
+    try { N.enrichDraft(P, j.links, j.embeds, j.people); } catch (e) { }   // v43, v62: people
     return P;
   }
   function draftFrom(item) {
@@ -4706,7 +4786,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       '',
       'Answer with this JSON:',
       '{ "title": "", "seo_title": "", "meta_description": "", "dek": "", "hook": "", "focus_keyword": "", "category": "slug", "tags": ["3 to 6"], "keywords": { "seo": [], "social": [], "hashtags": [] },',
-      '  "takeaways": ["3 or 4 short sentences with citations"], "blocks": [ {"t": "h2", "text": ""}, {"t": "p", "text": ""}, {"t": "ul", "items": [""]}, {"t": "quote", "text": "the exact words from a source, under 25 words", "cite": "Publisher, [Title](https://url), date"}, {"t": "angle_here"}, {"t": "pov_here"} ],',
+      '  "takeaways": ["3 or 4 short sentences with citations"], "blocks": [ {"t": "h2", "text": ""}, {"t": "p", "text": ""}, {"t": "ul", "items": ["**Bold lead-in:** the point"]}, {"t": "table", "rows": [["column", "column"], ["cell", "cell"]]}, {"t": "quote", "text": "the exact words from a source, under 25 words", "cite": "Publisher, [Title](https://url), date"}, {"t": "angle_here"}, {"t": "pov_here"} ],',
       '  "angle": { "title": "", "paragraphs": [""] }, ' + POV_SPEC + ',',
       '  "faq": [ { "q": "", "a": "" } ], "sources": [ { "text": "Publisher, date: what it says", "url": "https://" } ],',
       '  ' + SOCIAL_SPEC + ', "to_check": ["anything to verify, and every gap where no number is published"] }'
@@ -12098,7 +12178,7 @@ window.Mp4Muxer = Mp4Muxer;
       'Our recent posts. Link to one with [text](/blog/slug/) only where it genuinely helps the reader, and do not cover the same ground again:\n' + recent,
       '', 'Answer with this JSON and nothing else:',
       '{ "title": "", "seo_title": "", "meta_description": "", "dek": "", "hook": "", "focus_keyword": "", "category": "slug", "tags": ["3 to 6"], "keywords": { "seo": [], "social": [], "hashtags": [] },',
-      '  "takeaways": ["3 or 4 short sentences, each with a citation"], "blocks": [ {"t": "p", "text": ""}, {"t": "h2", "text": ""}, {"t": "ul", "items": [""]}, {"t": "quote", "text": "the exact words from a source, under 25 words", "cite": "Publisher, [Title](https://url), date"}, {"t": "angle_here"}, {"t": "pov_here"} ],',
+      '  "takeaways": ["3 or 4 short sentences, each with a citation"], "blocks": [ {"t": "p", "text": ""}, {"t": "h2", "text": ""}, {"t": "ul", "items": ["**Bold lead-in:** the point"]}, {"t": "table", "rows": [["column", "column"], ["cell", "cell"]]}, {"t": "quote", "text": "the exact words from a source, under 25 words", "cite": "Publisher, [Title](https://url), date"}, {"t": "angle_here"}, {"t": "pov_here"} ],',
       '  "angle": { "title": "", "paragraphs": [""] }, ' + NR.POV_SPEC + ',',
       '  "faq": [ { "q": "", "a": "" } ], "sources": [ { "text": "Publisher, date: what it says", "url": "https://" } ],',
       '  ' + NR.SOCIAL_SPEC + ', "to_check": ["anything to verify, and every gap where no number is published"] }'
@@ -13058,6 +13138,7 @@ window.Mp4Muxer = Mp4Muxer;
   var TL = {}; TERR.forEach(function (t) { TL[t[0]] = t[1]; }); var HL = {}; TECH.forEach(function (t) { HL[t[0]] = t[1]; });
   function loadSel(k, list) { var o = {}; try { var v = JSON.parse(localStorage.getItem(k) || 'null'); if (v) { v.forEach(function (x) { o[x] = 1; }); return o; } } catch (e) {} list.forEach(function (t) { if (t[t.length - 1] === 1) o[t[0]] = 1; }); return o; }
   var ST = loadSel('nmx-fly-terr', TERR), SH = loadSel('nmx-fly-tech', TECH), PT = 0;
+  var HUNT_OPEN = (function () { try { return localStorage.getItem('nmx-fly-hunt') === '1'; } catch (e) { return false; } })();   // v62: stays open while you pick
   // v61: earlier results stay out of sight unless "Show earlier results" is on: stories you already sent on, picks from
   // an earlier day, and a story that repeats one of those under another link.
   var PREV = (function () { try { return localStorage.getItem('nmx-fly-prev') === '1'; } catch (e) { return false; } })();
@@ -13284,7 +13365,7 @@ window.Mp4Muxer = Mp4Muxer;
       '<div class="row" style="flex-wrap:wrap;gap:8px;margin-top:10px"><input id="fwQ" placeholder="Search the origins: a brand, a feature, a rule (e.g. WhatsApp ads, Zomato film, ASCI). Results must mention your words" style="flex:2;min-width:240px"><button class="btn" type="button" id="fwFind">Search the last ' + escT(winName(WIN)) + '</button></div>' +
       '<div class="row" style="flex-wrap:wrap;gap:8px;margin-top:8px"><input id="fwUrl" placeholder="Saw a leader’s post on X, LinkedIn or Instagram? Paste its link to put it through the stages" style="flex:2;min-width:240px"><button class="btn" type="button" id="fwPaste">Add link</button></div>' +
       guideHTML() +
-      '<details class="fw-hunt"><summary>Where to hunt <small>your territories and techniques lift a story’s rank at the next gather</small></summary><h3 class="fw-h3">Territory</h3><div class="row" style="flex-wrap:wrap;gap:6px">' + TERR.map(function (t) {
+      '<details class="fw-hunt"' + (HUNT_OPEN ? ' open' : '') + '><summary>Where to hunt <small>your territories and techniques lift a story’s rank at the next gather</small></summary><h3 class="fw-h3">Territory</h3><div class="row" style="flex-wrap:wrap;gap:6px">' + TERR.map(function (t) {
         return '<label class="fw-tc' + (ST[t[0]] ? ' on' : '') + '"><input type="checkbox" data-fwterr="' + t[0] + '"' + (ST[t[0]] ? ' checked' : '') + '> ' + escT(t[1]) + '</label>'; }).join('') + '</div>' +
       '<h3 class="fw-h3">How to hunt</h3><div class="fw-hgrid">' + TECH.map(function (t) {
         return '<button type="button" class="fw-hc' + (SH[t[0]] ? ' on' : '') + '" data-fwtech="' + t[0] + '"><b>' + escT(t[1]) + '</b><small>' + escT(t[2]) + '</small></button>'; }).join('') + '</div></details></div>';
@@ -13454,6 +13535,9 @@ window.Mp4Muxer = Mp4Muxer;
     };
     btn.addEventListener('click', open);
     nav.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b && b !== btn && sec) { sec.hidden = true; btn.setAttribute('aria-current', 'false'); } });
+    sec.addEventListener('toggle', function (e) {                                                   // v62
+      if (e.target && e.target.matches && e.target.matches('details.fw-hunt')) { HUNT_OPEN = e.target.open; try { localStorage.setItem('nmx-fly-hunt', HUNT_OPEN ? '1' : '0'); } catch (er) {} }
+    }, true);
     sec.addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b || b.disabled) return;
       if (b.id === 'fwRun') return run();
