@@ -135,6 +135,7 @@ def main():
     strip_ads()
     tidy_root()
     prune_sitemaps()
+    fix_fonts()
 
 
 # v62 (10 Dec 2026): old upload notes and update zips left in the repository were served publicly on labsnmx.com and
@@ -186,6 +187,51 @@ def strip_ads():
             if NOTE not in out: out = out.replace('</head>', NOTE + '\n</head>', 1)
             open(p, 'w', encoding='utf-8').write(out); n += 1
     if n: print('AdSense script removed from', n, 'non-content pages')
+
+
+
+
+# v63 (10 Dec 2026): the Liliana file on the site is a demo build. Its "4", "!", "&", "%", "@", quotes, brackets and
+# dashes draw a DEMO mark, and it has no accents or "₹". On every page and in site.css the demo file is limited to the
+# characters that are clean, and everything else comes from /assets/liliana-fill.woff2: xfont (NMX Labs' own
+# typeface) drawn at Liliana's weight and width. Old blog AMP pages, Web Stories and the clients page were still
+# showing DEMO marks; this fixes those and anything written later by an older copy of the Creator.
+LILIANA_SAFE = 'U+0020,U+002C,U+002E,U+0030-0033,U+0035-003B,U+003F,U+0041-005A,U+0061-007A'
+LILIANA_FILL = 'U+0021-002B,U+002D,U+002F,U+0034,U+003C-003E,U+0040,U+005B-0060,U+007B-007E,U+00A0-0148,U+014A-0165,U+0168-017F,U+018F,U+0192,U+01CD-01D4,U+01E6-01E9,U+01FA-01FF,U+0218-021B,U+0232-0233,U+0237,U+0259,U+02C6-02C7,U+02D8-02DD,U+0300-0304,U+0306-0308,U+030A-030C,U+0312,U+0323,U+0326-0328,U+1E02-1E03,U+1E0A-1E0B,U+1E1E-1E1F,U+1E24-1E25,U+1E36-1E37,U+1E40-1E43,U+1E46-1E47,U+1E56-1E57,U+1E5A-1E5B,U+1E60-1E63,U+1E6A-1E6D,U+1E80-1E85,U+1E92-1E93,U+1E9E,U+1EA0-1EA1,U+1EB8-1EB9,U+1EBC-1EBD,U+1ECA-1ECD,U+1EE4-1EE5,U+1EF2-1EF3,U+1EF8-1EF9,U+2013-2014,U+2018-201A,U+201C-201E,U+2020-2022,U+2026,U+2030,U+2039-203A,U+2044,U+20AC,U+20B9,U+2122,U+2212,U+2248,U+2260,U+2264-2265,U+E000,U+FB01-FB02'
+_FACE = re.compile(r"@font-face\s*\{[^{}]*?font-family\s*:\s*['\"]?Liliana['\"]?[^{}]*\}", re.S)
+
+def _fill_face(main, absolute):
+    w = re.search(r'font-weight\s*:\s*([^;}]+)', main)
+    return ("@font-face{font-family:'Liliana';src:url('%s/assets/liliana-fill.woff2?v=1') format('woff2');%sfont-style:normal;"
+            "font-display:swap;unicode-range:%s}" % ('https://labsnmx.com' if absolute else '',
+                                                    ('font-weight:%s;' % w.group(1).strip()) if w else '', LILIANA_FILL))
+
+def _fix_font_text(s, absolute):
+    def safe(m):
+        b = m.group(0)
+        if 'liliana-fill' in b: return b
+        if re.search(r'unicode-range\s*:', b): return re.sub(r'unicode-range\s*:\s*[^;}]*', 'unicode-range:' + LILIANA_SAFE, b)
+        return b[:-1].rstrip().rstrip(';') + ';unicode-range:' + LILIANA_SAFE + '}'
+    out = _FACE.sub(safe, s)
+    if 'liliana-fill.woff2' not in out:
+        m = _FACE.search(out)
+        if m:
+            absolute = absolute or 'https://labsnmx.com/assets/liliana' in m.group(0)
+            out = out[:m.end()] + _fill_face(m.group(0), absolute) + out[m.end():]
+    return out
+
+def fix_fonts():
+    n = 0
+    files = glob.glob(os.path.join(ROOT, '**', '*.html'), recursive=True) + [os.path.join(ROOT, 'assets', 'site.css')]
+    for f in files:
+        rel = os.path.relpath(f, ROOT).replace(os.sep, '/')
+        if rel.startswith('dashboard/') or not os.path.exists(f): continue
+        s = open(f, encoding='utf-8', errors='replace').read()
+        if 'Liliana' not in s or '@font-face' not in s: continue
+        out = _fix_font_text(s, '/amp/' in rel or rel.startswith('web-stories/'))
+        if out != s:
+            open(f, 'w', encoding='utf-8').write(out); n += 1
+    if n: print('Display font: DEMO characters replaced by xfont on', n, 'files')
 
 
 if __name__ == '__main__':

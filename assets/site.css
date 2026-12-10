@@ -8,6 +8,16 @@
      Those characters (and the decorative hyphen) now fall back to Inter. Buy the full licence and restore U+0020-007E. */
   unicode-range:U+0020,U+002C,U+002E,U+0030-0033,U+0035-003B,U+003F,U+0041-005A,U+0061-007A;
 }
+/* v63 (10 Dec 2026): every character the Liliana demo file lacks or marks DEMO (4, ! & % @ quotes, brackets, dashes,
+   accents, ₹ and more) now comes from xfont, NMX Labs' own typeface, drawn at Liliana's weight and width so it
+   sits in the same line. Same family name, so nothing else changes. Inter stays as the last fallback. */
+@font-face{
+  font-family:'Liliana';
+  src:url('/assets/liliana-fill.woff2?v=1') format('woff2');
+  font-weight:100 900; font-style:normal; font-display:swap;
+  unicode-range:U+0021-002B,U+002D,U+002F,U+0034,U+003C-003E,U+0040,U+005B-0060,U+007B-007E,U+00A0-0148,U+014A-0165,U+0168-017F,U+018F,U+0192,U+01CD-01D4,U+01E6-01E9,U+01FA-01FF,U+0218-021B,U+0232-0233,U+0237,U+0259,U+02C6-02C7,U+02D8-02DD,U+0300-0304,U+0306-0308,U+030A-030C,U+0312,U+0323,U+0326-0328,U+1E02-1E03,U+1E0A-1E0B,U+1E1E-1E1F,U+1E24-1E25,U+1E36-1E37,U+1E40-1E43,U+1E46-1E47,U+1E56-1E57,U+1E5A-1E5B,U+1E60-1E63,U+1E6A-1E6D,U+1E80-1E85,U+1E92-1E93,U+1E9E,U+1EA0-1EA1,U+1EB8-1EB9,U+1EBC-1EBD,U+1ECA-1ECD,U+1EE4-1EE5,U+1EF2-1EF3,U+1EF8-1EF9,U+2013-2014,U+2018-201A,U+201C-201E,U+2020-2022,U+2026,U+2030,U+2039-203A,U+2044,U+20AC,U+20B9,U+2122,U+2212,U+2248,U+2260,U+2264-2265,U+E000,U+FB01-FB02;
+}
+
 :root{
   --bg:#faf9f6;
   --ink:#111110;
@@ -1252,3 +1262,34 @@ body{font-kerning:normal;text-rendering:optimizeLegibility}
 .pov-v{letter-spacing:-.022em;word-spacing:-.06em;line-height:1.36}
 .pov-cell:nth-child(1) .pov-v{letter-spacing:-.025em;line-height:1.3}
 .prose .angle .angle-h,.prose .rb-card-title,.post-row h3,.feature-body h2,.sec-head h2,.rail-head h2,.comments h2,.subscribe h2{word-spacing:-.05em}
+
+/* ==========================================================================
+   v63 (10 Dec 2026): "From where we sit" and "The angle nobody's covering" in the same soft gradients as the news
+   and the dashboard (Neeraj's reference): each colour is a blurred mix of one family fading to white. Orange with
+   yellow and peach, pink, green with lemon; the angle box is the page's off-white with a faint peach corner.
+   No borders, no shadows, no grain, light labels. Existing posts pick this up as they are.
+   ========================================================================== */
+.pov,.angle{--g-green:radial-gradient(51% 56% at 51% 61%,rgba(195,234,194,.76),rgba(195,234,194,0)),radial-gradient(41% 95% at 96% 0%,rgb(253,250,231),rgba(253,250,231,0)),linear-gradient(90deg,rgba(225,233,216,0) 42%,rgb(225,233,216) 85%,rgba(225,233,216,.65) 100%),linear-gradient(180deg,#e4ece9 0%,#d4ecd7 45%,#e3f1e0 75%,#eef3eb 100%);
+  --g-orange:radial-gradient(33% 40% at 43% 51%,rgb(255,184,140),rgba(255,184,140,0)),radial-gradient(29% 28% at 71% 64%,rgba(254,204,169,.6),rgba(254,204,169,0)),radial-gradient(29% 35% at 35% 60%,rgb(253,236,150),rgba(253,236,150,0)),radial-gradient(45% 128% at 46% -28%,rgb(252,212,210),rgba(252,212,210,0)),radial-gradient(128% 27% at 72% 4%,rgba(249,250,255,.83),rgba(249,250,255,0)),radial-gradient(59% 196% at 149% 65%,rgb(255,207,175),rgba(255,207,175,0)),linear-gradient(90deg,#fbe9c8 0%,#fedcb2 35%,#fde1d0 70%,#fdf3f1 100%);
+  --g-pink:radial-gradient(45% 70% at 65% 19%,rgba(253,233,231,.79),rgba(253,233,231,0)),linear-gradient(175deg,#f8f1f5 0%,#fcedf0 45%,#f9f2ef 100%);
+  --g-plain:radial-gradient(60% 120% at 100% 0%,rgba(255,214,186,.42),rgba(255,214,186,0)),#f4f3f1;--g-ink:#111110}
+:root[data-theme="dark"] .pov,:root[data-theme="dark"] .angle{--g-green:radial-gradient(51% 56% at 51% 61%,rgba(96,160,98,.34),rgba(96,160,98,0)),radial-gradient(41% 95% at 96% 0%,rgba(176,180,96,.2),rgba(176,180,96,0)),linear-gradient(180deg,#1d221f,#1b241d 50%,#1e231e);
+  --g-orange:radial-gradient(33% 40% at 43% 51%,rgba(235,132,70,.38),rgba(235,132,70,0)),radial-gradient(29% 35% at 35% 60%,rgba(222,182,80,.24),rgba(222,182,80,0)),radial-gradient(45% 128% at 46% -28%,rgba(200,118,108,.2),rgba(200,118,108,0)),linear-gradient(90deg,#27211a,#2a2119 40%,#251e1c 70%,#1f1d1c);
+  --g-pink:radial-gradient(45% 70% at 65% 19%,rgba(204,112,124,.2),rgba(204,112,124,0)),linear-gradient(175deg,#211d1f,#251d20 45%,#201d1d);
+  --g-plain:radial-gradient(60% 120% at 100% 0%,rgba(235,132,70,.14),rgba(235,132,70,0)),#1d1c1a;--g-ink:#f1eee7}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .pov,:root:not([data-theme="light"]) .angle{--g-green:radial-gradient(51% 56% at 51% 61%,rgba(96,160,98,.34),rgba(96,160,98,0)),radial-gradient(41% 95% at 96% 0%,rgba(176,180,96,.2),rgba(176,180,96,0)),linear-gradient(180deg,#1d221f,#1b241d 50%,#1e231e);
+  --g-orange:radial-gradient(33% 40% at 43% 51%,rgba(235,132,70,.38),rgba(235,132,70,0)),radial-gradient(29% 35% at 35% 60%,rgba(222,182,80,.24),rgba(222,182,80,0)),radial-gradient(45% 128% at 46% -28%,rgba(200,118,108,.2),rgba(200,118,108,0)),linear-gradient(90deg,#27211a,#2a2119 40%,#251e1c 70%,#1f1d1c);
+  --g-pink:radial-gradient(45% 70% at 65% 19%,rgba(204,112,124,.2),rgba(204,112,124,0)),linear-gradient(175deg,#211d1f,#251d20 45%,#201d1d);
+  --g-plain:radial-gradient(60% 120% at 100% 0%,rgba(235,132,70,.14),rgba(235,132,70,0)),#1d1c1a;--g-ink:#f1eee7}}
+.pov-grid{gap:10px}
+.pov-cell,.pov-cell:nth-child(n){border:0;box-shadow:none;background:var(--g-plain);color:var(--g-ink)}
+.pov-cell:nth-child(1){background:var(--g-orange)}
+.pov-cell:nth-child(2){background:var(--g-pink)}
+.pov-cell:nth-child(3){background:var(--g-green)}
+.pov-n2 .pov-cell:nth-child(2){background:var(--g-green)}
+.pov-k{font-weight:500;opacity:.58}
+.pov-v{font-weight:400}
+.pov-cell a{color:inherit}
+.angle{background:var(--g-plain);color:var(--g-ink);box-shadow:none;border:0}
+.prose .angle .angle-h{color:var(--g-ink)}
+.angle .angle-label{font-weight:500}

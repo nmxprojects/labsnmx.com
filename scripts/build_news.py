@@ -2,6 +2,9 @@
 """
 NMX Labs v6: the news layer. Called by scripts/build.py on every run (nightly and whenever content changes).
 
+v63 (10 Dec 2026): no change to what this file does. It comes with the v63 upload so that the upload starts the
+publish run at once, which fills the display font's DEMO characters from xfont on every page (scripts/sync_chrome.py).
+
 Source (edit this, never the generated parts):  content/news.json
   {"items": [{"date": "2026-11-19", "topic": "Design|AI|Marketing", "tag": "Rebrand", "region": "UK|US|India|Global",
               "title": "...", "summary": "...", "take": "...", "source": "Publisher", "url": "https://...",
