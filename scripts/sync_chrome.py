@@ -133,14 +133,48 @@ def main():
         if sync_nav(f, rel, nav): k += 1
     print('header menu synced on', k, 'pages')
     strip_ads()
+    tidy_root()
+    prune_sitemaps()
+
+
+# v62 (10 Dec 2026): old upload notes and update zips left in the repository were served publicly on labsnmx.com and
+# made the site look unfinished to reviewers. They are deleted on the next build (the publish commit removes them).
+OLD_FILES = ['UPLOAD-ME-FIRST.txt', 'CHANGES-v23.md', 'labsnmx-site-update-v34.zip', 'nmx-site-update-v28.zip']
+
+def tidy_root():
+    import glob as g
+    gone = [f for f in OLD_FILES if os.path.exists(os.path.join(ROOT, f))]
+    gone += [os.path.basename(f) for f in g.glob(os.path.join(ROOT, 'README-UPLOAD-v*.txt'))]
+    for f in gone: os.remove(os.path.join(ROOT, f))
+    if gone: print('Old upload notes removed from the site:', ', '.join(sorted(gone)))
+
+
+# v62: a page set to noindex never stays in sitemap.xml or sitemap-pages.xml (Search Console flags that as an error).
+def prune_sitemaps():
+    for name in ('sitemap.xml', 'sitemap-pages.xml'):
+        p = os.path.join(ROOT, name)
+        if not os.path.exists(p): continue
+        s = open(p, encoding='utf-8').read()
+        def keep(m):
+            loc = re.sub(r'^https://labsnmx\.com', '', m.group(2))
+            f = loc.lstrip('/'); f = 'index.html' if not f else (f + 'index.html' if f.endswith('/') else f)
+            fp = os.path.join(ROOT, f)
+            if not os.path.exists(fp): return m.group(0)
+            head = open(fp, encoding='utf-8', errors='replace').read(20000)
+            return '' if re.search(r'<meta name="robots" content="[^"]*noindex', head, re.I) else m.group(0)
+        out = re.sub(r'([ \t]*<url>\s*<loc>)([^<]+)</loc>.*?</url>\n?', keep, s, flags=re.S)
+        if out != s:
+            open(p, 'w', encoding='utf-8').write(out); print('Noindex pages taken out of', name)
 
 
 # v38: Google does not allow its ads on error pages, navigation-only pages, game-play screens or pages that are mostly
 # other people's videos. The AdSense script stays everywhere else (it is also how AdSense checks the site).
 NO_ADS = ['404.html', 'sitemap/index.html', 'play/index.html', 'videos/index.html', 'saved/index.html',
-          'unsubscribe/index.html', 'offline/index.html']
+          'unsubscribe/index.html', 'offline/index.html',
+          # v62 (10 Dec 2026, for the AdSense review): no ads on the news summaries or on the pages that sell the studio
+          'news/index.html', 'services/index.html', 'about/index.html', 'contact/index.html', 'clients/index.html']
 AD_TAG = re.compile(r'[ \t]*<script async\s+src="https://pagead2\.googlesyndication\.com/pagead/js/adsbygoogle\.js\?client=ca-pub-\d+"\s+crossorigin="anonymous"></script>\n?')
-NOTE = '<!-- No AdSense on this page on purpose: Google does not allow ads on error, navigation-only, game-play or mostly-video screens. -->'
+NOTE = '<!-- No AdSense on this page on purpose: ads go only on our own articles and guides. -->'
 
 def strip_ads():
     n = 0

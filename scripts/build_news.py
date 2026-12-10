@@ -130,6 +130,40 @@ def push_jobs():
     for j in jobs: print(f'Instant notification queued ({j["audience"]}): {j["title"]}')
     return jobs
 
+# v62 (10 Dec 2026): a story taken off the site stays off. content/news.json keeps "removed" (story id -> UTC time), written
+# by the Content Creator's Remove, or listed in REMOVE below. On every build, a story whose id is in "removed" leaves
+# "items" unless it was saved again after that time (a story put back on purpose). So an old copy of news.json uploaded
+# later can no longer bring a removed story back, and a removal needs no zip of its own.
+REMOVE = {
+    'iamai-wants-trai-s-telecom-ai-rules-lighter-while-iff-wanted': '2026-12-10T02:20:00Z',   # Neeraj, 10 Dec 2026
+}
+
+def apply_removals():
+    p = os.path.join(ROOT, 'content', 'news.json')
+    if not os.path.exists(p): return []
+    raw = open(p, encoding='utf-8').read(); data = json.loads(raw)
+    rem = data.get('removed') if isinstance(data.get('removed'), dict) else {}
+    for k, t in REMOVE.items():
+        if k not in rem: rem[k] = t
+    keep, gone = [], []
+    for x in data.get('items', []):
+        xid = x.get('id') or re.sub(r'[^a-z0-9]+', '-', str(x.get('title', '')).lower()).strip('-')[:60]
+        t = rem.get(xid)
+        if t and (x.get('saved_at') or x.get('added_at') or '') <= t: gone.append(x); continue
+        keep.append(x)
+    data['items'] = keep
+    if rem: data['removed'] = rem
+    txt = json.dumps(data, ensure_ascii=False, indent=1) + '\n'
+    if txt != raw:
+        open(p, 'w', encoding='utf-8').write(txt); WRITTEN.append('content/news.json')
+    for x in gone:
+        img = str(x.get('image') or '')
+        if img.startswith('/assets/home/news-') and not any(y.get('image') == img for y in keep):
+            f = os.path.join(ROOT, img.lstrip('/'))
+            if os.path.exists(f): os.remove(f)
+        print('News removed from the site:', x.get('title', '')[:80])
+    return gone
+
 def load(today, live_slugs, now_hm='23:59'):
     p = os.path.join(ROOT, 'content', 'news.json')
     if not os.path.exists(p): return []
@@ -521,6 +555,11 @@ NB_JS = """<script>
 </script>"""
 
 
+# v62 (10 Dec 2026): the news front page summarises other outlets' reporting, so while AdSense reviews the site it is kept
+# out of Google's index (and out of the sitemaps; scripts/sync_chrome.py) and carries no ads. Readers see it as before.
+# Set to False after approval to put it back in search.
+NEWS_NOINDEX = True
+
 def news_page(items, posts, now=None):
     now = now or dt.datetime.now(dt.timezone.utc)   # utc_now() returns a string; this needs a datetime
     s = rd('news/index.html')
@@ -548,6 +587,8 @@ def news_page(items, posts, now=None):
              + ('<script src="/assets/social-embeds.js" defer></script>\n' if 'class="sx ' in cards else ''))
     s = between(s, '<!--NEWS-FRONT-->', '<!--/NEWS-FRONT-->', front)
     s = re.sub(r'href="/assets/news\.css(?:\?v=\d+)?"', 'href="/assets/news.css?v=61"', s)          # v61: a new look shows at once
+    if NEWS_NOINDEX:                                                   # v62: out of Google's index while AdSense reviews the site
+        s = re.sub(r'<meta name="robots" content="[^"]*">', '<meta name="robots" content="noindex, follow">', s, count=1)
     s = re.sub(r'<h1>News feed</h1>', '<h1>News</h1>', s)
     s = re.sub(r'(<header class="page-head">\s*<p class="crumbs">.*?</p>\s*<h1>News</h1>\s*<p>).*?(</p>)',
                lambda m: m.group(1) + 'Design, AI and marketing news from around the world, picked by the studio and explained in two minutes, with an honest take on what it means for your brand. Filter by what is latest or trending, and every story links to its original source.' + m.group(2),
@@ -655,6 +696,7 @@ def latest_json(items, posts):
 
 def build(today, posts, now_hm='23:59', live_run=False):
     """Returns (items, bar_html, home_news_html). Writes news/index.html and news/latest.json."""
+    apply_removals()                                                   # v62: removed stories stay removed
     if live_run:                                                       # v15: never stamp or notify while previewing a day
         stamp_live(today, now_hm); push_jobs()
     items = load(today, {p['slug'] for p in posts}, now_hm)
