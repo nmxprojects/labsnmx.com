@@ -3,6 +3,32 @@
  "site": "https://labsnmx.com",
  "posts": [
   {
+   "slug": "youtubes-new-creator-shows-in-india-what-the-creators-told",
+   "title": "Which of YouTube's new India creator shows can a brand plan around?",
+   "url": "https://labsnmx.com/blog/youtubes-new-creator-shows-in-india-what-the-creators-told/",
+   "date": "2026-12-11",
+   "dek": "Of the seven shows from five creators in Google India's 10 December post, only Suryakumar Yadav's names a launch window: the IPL season. Four creators also say how brands may step in, from showing a product in use to building long-term IP, but the post gives no rate or booking route.",
+   "takeaways": [
+    "Google India's 10 December post covers seven shows from five creators, and only Suryakumar Yadav's What's on the Menu? names a launch season: the IPL. [1]",
+    "Four creators told brands how to step in: show the product in use, join the conversation, arrive when viewers want to try, or back a long-term show. [1]",
+    "The post gives no rate or booking route, and YouTube's May 2026 pages on the global slate don't mention India. [1][2][3][5]",
+    "In May, YouTube gave premiere windows for many global shows. The India post gives one. [1][5]"
+   ],
+   "category": "Growth playbook",
+   "track": "growth",
+   "author": "Neeraj",
+   "read_min": 9,
+   "image": "https://labsnmx.com/assets/blog/youtubes-new-creator-shows-in-india-what-the-creators-told.jpg",
+   "thumb": "https://labsnmx.com/assets/blog/youtubes-new-creator-shows-in-india-what-the-creators-told.jpg",
+   "thumb_small": "https://labsnmx.com/assets/blog/youtubes-new-creator-shows-in-india-what-the-creators-told-640.webp",
+   "regions": [
+    "in",
+    "global"
+   ],
+   "most_read": 0,
+   "live_at": "2026-12-11T03:23:02Z"
+  },
+  {
    "slug": "youtubes-new-india-creator-shows-four-asks-of-brands",
    "title": "YouTube's new India creator shows: four asks of brands",
    "url": "https://labsnmx.com/blog/youtubes-new-india-creator-shows-four-asks-of-brands/",
@@ -1009,31 +1035,6 @@
    ],
    "most_read": 0,
    "live_at": "2026-09-10T03:30:00Z"
-  },
-  {
-   "slug": "brand-guidelines-what-to-include",
-   "title": "What goes in brand guidelines, and how to keep them short enough that people use them",
-   "url": "https://labsnmx.com/blog/brand-guidelines-what-to-include/",
-   "date": "2026-09-03",
-   "dek": "Most brand guidelines are long PDFs nobody opens after launch. Good ones answer the questions your team, freelancers and marketplace managers ask every week.",
-   "takeaways": [
-    "Write guidelines for the people who make things every week, not for the launch presentation.",
-    "Cover logo use, colour, type, imagery, voice, claims and templates, with real examples of right and wrong.",
-    "Ten focused pages with links to files beat a sixty-page PDF.",
-    "Written rules also make brand-aware AI and resizing tools far more useful."
-   ],
-   "category": "Branding",
-   "track": "studio",
-   "author": "Aanya",
-   "read_min": 3,
-   "image": "https://labsnmx.com/assets/blog/brand-guidelines-what-to-include.jpg",
-   "thumb": "https://labsnmx.com/assets/blog/brand-guidelines-what-to-include.jpg",
-   "thumb_small": "https://labsnmx.com/assets/blog/brand-guidelines-what-to-include-640.webp",
-   "regions": [
-    "global"
-   ],
-   "most_read": 0,
-   "live_at": "2026-09-03T03:30:00Z"
   }
  ]
 }
