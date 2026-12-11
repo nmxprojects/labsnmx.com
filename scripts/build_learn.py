@@ -8,6 +8,8 @@ NMX Labs: builds Learn (Creator school) and Play. Called by scripts/build.py on 
 Sources (edit these, never the generated pages):
   content/lessons.json        one entry per lesson: slug, status, date, author, title, short, dek, read_min, takeaways, quiz
   content/learn/<slug>.html   the lesson body (plain HTML: <p>, <h2>, <h3>, <ul>, <ol>)
+  content/learn/<slug>.json   v72: optional. A lesson's details in its own file, same fields as a lessons.json entry.
+                              Used only when the slug isn't already in lessons.json.
   content/quiz-extra.json     extra question banks for /play/ (branding, metaads)
   assets/learn/learn-<slug>.jpg, .webp and -640.webp   the lesson picture (1200 x 675), like blog images
 
@@ -113,8 +115,23 @@ def page(path, title, desc, body, jsonld, current, image=None, extra_css='', ext
 '''
 
 # ------------------------------------------------------------------ data
+def extra_lessons(known):
+    """v72: a lesson can also live in its own file, content/learn/<slug>.json, next to its <slug>.html.
+    Lets new lessons be added without touching content/lessons.json. lessons.json wins if a slug is in both."""
+    d, out = os.path.join(ROOT, 'content', 'learn'), []
+    for f in sorted(os.listdir(d)) if os.path.isdir(d) else []:
+        if not f.endswith('.json'): continue
+        try: x = json.load(open(os.path.join(d, f), encoding='utf-8'))
+        except Exception as e: print(f'content/learn/{f}: not valid JSON ({e}); skipped'); continue
+        if not isinstance(x, dict): continue
+        x.setdefault('slug', f[:-5])
+        if x['slug'] in known: continue
+        known.add(x['slug']); out.append(x)
+    return out
+
 def load(today):
     lessons = json.load(open(os.path.join(ROOT, 'content', 'lessons.json'), encoding='utf-8'))
+    lessons += extra_lessons({x.get('slug') for x in lessons})
     errors, per_day = [], {}
     for x in lessons:
         for k in ('slug', 'status', 'date', 'title', 'dek', 'author', 'read_min'):
@@ -139,9 +156,37 @@ def load(today):
 
 DEFAULT_COURSES = [{'slug': 'creator-school', 'title': 'Creator school', 'short': 'Make videos people finish', 'tone': 'y', 'quiz': 'quiz-youtube',
                     'desc': 'Free lessons on making YouTube and short videos.'}]
+# v72 (11 Dec 2026): the three short courses grew from three lessons to five. Their course text is updated here, at build
+# time, so content/courses.json never has to be uploaded. Each change applies only while the field still holds the old
+# wording, so anything edited in courses.json later wins.
+COURSE_TEXT_V72 = {
+ 'brand-identity-weekend': {
+  'desc': ('The one sentence your brand stands on, a logo that survives at 16 pixels, and a colour and type system people (and AI tools) can follow.',
+           'The one sentence your brand stands on, a logo that survives at 16 pixels, a colour and type system, a voice in five rules and guidelines on one page.'),
+  'seo_desc': ('A free short course on brand identity for small businesses and startups: write a positioning sentence, design a logo that works at 16 pixels, and build a colour and type system that people and AI tools can follow.',
+               'A free brand identity course for small businesses: positioning, a logo that works small, colour and type, brand voice and one-page guidelines.')},
+ 'meta-ads-small-budgets': {
+  'desc': ('How Meta decides who sees your ad, the five numbers worth watching, and a 30-minute weekly routine for small accounts.',
+           'How Meta decides who sees your ad, the five numbers worth watching, a 30-minute weekly routine, creative variety and your first campaign.'),
+  'seo_desc': ('A free Meta ads course for small businesses: how Facebook and Instagram decide who sees your ads, the five numbers worth watching, and a 30-minute weekly routine for accounts spending a little each day.',
+               'A free Meta ads course for small budgets: how ads get shown, the numbers to watch, a weekly routine, creative variety and your first campaign.'),
+  'faq': ('Yes. All three lessons and the quiz are free, with no sign-up.', 'Yes. Every lesson and the quiz are free, with no sign-up.')},
+ 'found-in-ai-answers': {
+  'desc': ('How ChatGPT, Perplexity and Google’s AI pick what to quote, how to write answer-first pages, and the proof that earns trust.',
+           'How ChatGPT, Perplexity and Google’s AI pick what to quote, answer-first pages, the proof that earns trust, a monthly AI check and useful structured data.'),
+  'seo_desc': ('A free course on generative engine optimisation (GEO) for small brands: how AI search tools pick sources, how to write answer-first pages, and the proof, structure and freshness that get you quoted in ChatGPT, Perplexity and Google AI answers.',
+               'A free GEO course: how AI search picks sources, answer-first pages, proof and freshness, a monthly AI visibility test and useful structured data.'),
+  'faq': ('Yes, free and without sign-up. Three short lessons and a quiz.', 'Yes, free and without sign-up. Short lessons and a quiz.')},
+}
+def _course_text(cs):
+    for c in cs:
+        for k, (old, new) in COURSE_TEXT_V72.get(c.get('slug'), {}).items():
+            if k == 'faq': c['faq'] = [[q, new if a == old else a] for q, a in (c.get('faq') or [])]
+            elif c.get(k) == old: c[k] = new
+    return cs
 def courses():
     p = os.path.join(ROOT, 'content', 'courses.json')
-    try: return json.load(open(p, encoding='utf-8')) if os.path.exists(p) else DEFAULT_COURSES
+    try: return _course_text(json.load(open(p, encoding='utf-8'))) if os.path.exists(p) else DEFAULT_COURSES
     except Exception: return DEFAULT_COURSES
 def course_of(slug): return next((c for c in courses() if c['slug'] == slug), DEFAULT_COURSES[0])
 

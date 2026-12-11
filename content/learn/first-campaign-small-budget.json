@@ -1,0 +1,56 @@
+{
+ "slug": "first-campaign-small-budget",
+ "status": "published",
+ "date": "2026-12-13",
+ "modified": "2026-12-13",
+ "author": "neeraj",
+ "author_name": "Neeraj",
+ "title": "Your first campaign on ₹500 a day",
+ "short": "Your first campaign on ₹500 a day",
+ "dek": "The setup that doesn’t waste your first week: one campaign, one ad set, a goal your budget can actually reach, and the patience not to touch it.",
+ "read_min": 5,
+ "image": "learn-first-campaign-small-budget",
+ "glyph": "clock",
+ "course": "meta-ads-small-budgets",
+ "takeaways": [
+  "Optimise for a result you can get about 50 times a week.",
+  "One campaign, one broad ad set, automatic placements, four to six distinct ads.",
+  "Check tracking before you spend, then leave it alone for seven days.",
+  "Scale winners gradually; big edits restart learning."
+ ],
+ "quiz": [
+  {
+   "q": "You expect three sales a week on ₹500 a day. What should you optimise for first?",
+   "o": [
+    "Purchases",
+    "A more frequent step, such as add to cart or leads",
+    "Page likes",
+    "Video views forever"
+   ],
+   "a": 1,
+   "why": "An ad set needs about 50 results a week to leave learning. A more frequent step gives the system enough signal; move to purchases when volume grows."
+  },
+  {
+   "q": "Why keep ₹500 a day in a single ad set?",
+   "o": [
+    "Meta charges per ad set",
+    "Splitting it creates several learners and no clear answer",
+    "It looks tidier",
+    "Ad sets expire"
+   ],
+   "a": 1,
+   "why": "Each ad set learns on its own. Three tiny ones each get a third of the data."
+  },
+  {
+   "q": "It’s day two and results look bad. What should you do?",
+   "o": [
+    "Change the audience",
+    "Check spend and tracking, then wait until day seven",
+    "Double the budget",
+    "Switch the goal to purchases"
+   ],
+   "a": 1,
+   "why": "Early numbers are noisy, and significant edits restart learning. Fix only what’s broken, like tracking, and judge after a week."
+  }
+ ]
+}

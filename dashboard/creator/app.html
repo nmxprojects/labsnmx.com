@@ -1,6 +1,11 @@
 <!--
   NMX Labs - Content Creator v31 (3 December 2026)
 
+  What changed in v69 (11 December 2026)
+  - Honest dates: editing a published post no longer marks it "Updated" by default. Tick "Real update" only for new facts,
+    a new section or a correction. The site build (v71) also ignores a newer date when the article's words didn't change,
+    so a re-save or re-export can't refresh a post's date in the byline, the sitemap or the structured data.
+
   What changed in v68 (11 December 2026)
   - LinkedIn: the bookmark is replaced by a tiny Chrome extension (right-click > Send to NMX Flywheel), because LinkedIn's
     page security stops bookmarks from running there. The paste box moves a link to the link box, reads who posted it
@@ -329,7 +334,7 @@
   - "Copy and open ChatGPT" works: the prompt is copied and confirmed first, then the tab is
     opened through window.open, and if the window cannot open it the address is offered as a
     link to open yourself.
-  - Author photos fill their circle instead of overflowing it, and Anisha is Aanya everywhere.
+  - Author photos fill their circle instead of overflowing it.
   - The Homepage carousel preview matches what the site now builds: a rolling 24-hour window
     of briefs capped at 30 words.
 -->
@@ -1790,7 +1795,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
     return { mode: 'new', slug: '', slugTouched: false, title: '', seoTitle: '', desc: '', dek: '', category: 'brand-stories', author: 'neeraj',
       when: 'now', date: N.todayIST(), time: '', kind: 'post', news: null, coverLink: '', modified: N.todayIST(), readMin: 0, takeaways: ['', '', ''],
       hero: { a: null, url: '', alt: '', credit: 'Illustration by NMX Labs', creditUrl: '', cap: '' }, blocks: [], faq: [], faqAt: -1, sources: [], related: [],
-      tail: '', orig: null, retireAmp: true, markUpdated: true, pdf: null, notify: true,   // v11: notify = email + browser notification when it goes live
+      tail: '', orig: null, retireAmp: true, markUpdated: false, pdf: null, notify: true,   // v11: notify = email + browser notification when it goes live
       regions: null, ytLink: '', ytVideo: '', ytTitle: '', ytQuery: '', relOrig: null, relOrigSlugs: [],    // v9
       hook: '', tags: [],                                                                                     // v11
       people: [], articleType: '', pubISO: '' };                                                               // v21
@@ -2942,7 +2947,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
     // credits back onto their pictures (the cover is *1 when it has one)
     var heroRef = fc && /\*(\d+)/.exec(fc.textContent); if (heroRef && credits[heroRef[1]]) { P.hero.credit = credits[heroRef[1]].text; P.hero.creditUrl = credits[heroRef[1]].url; }
     P.blocks.forEach(function (b) { if ((b.t === 'img' || b.t === 'video') && b.creditRef && credits[b.creditRef]) { b.credit = credits[b.creditRef].text; b.creditUrl = credits[b.creditRef].url; } });
-    P.markUpdated = true; P.retireAmp = !!P.hasAmp;
+    P.markUpdated = false; P.retireAmp = !!P.hasAmp;
     return P;
   }
   function replaceOnce(s, re, val) { var m = re.exec(s); if (!m) return s; return s.slice(0, m.index) + val + s.slice(m.index + m[0].length); }
@@ -5425,7 +5430,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
     function exportStep(P) {
       var h = '';
       if (mode === 'edit') {
-        h += '<label class="chip on" style="width:max-content"><input type="checkbox" data-opt="markUpdated"' + (P.markUpdated ? ' checked' : '') + '> Mark as updated today (Google sees the new date)</label>';
+        h += '<label class="chip on" style="width:max-content"><input type="checkbox" data-opt="markUpdated"' + (P.markUpdated ? ' checked' : '') + '> Real update: show \u201cUpdated\u201d with today\u2019s date (new facts, a new section or a correction; leave it off for typos and re-saves)</label>';
         if (P.hasAmp) h += '<label class="chip on" style="width:max-content"><input type="checkbox" data-opt="retireAmp"' + (P.retireAmp ? ' checked' : '') + '> Point the old AMP copy to this page (recommended: otherwise it keeps the old text)</label>';
       }
       h += '<ul class="checks" id="checks"></ul>';

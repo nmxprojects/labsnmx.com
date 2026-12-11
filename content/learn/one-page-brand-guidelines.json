@@ -1,0 +1,56 @@
+{
+ "slug": "one-page-brand-guidelines",
+ "status": "published",
+ "date": "2026-12-12",
+ "modified": "2026-12-12",
+ "author": "aanya",
+ "author_name": "Aanya",
+ "title": "Brand guidelines on one page",
+ "short": "Brand guidelines on one page",
+ "dek": "A 60-page brand book gets opened once. A single page gets used every day by your team, your printer, your agency and your AI tools. Here’s what goes on it.",
+ "read_min": 4,
+ "image": "learn-one-page-brand-guidelines",
+ "glyph": "frame",
+ "course": "brand-identity-weekend",
+ "takeaways": [
+  "One page that gets used beats a brand book that gets admired.",
+  "Include the sentence, logo set, colours with jobs, type, voice, pictures and a files link.",
+  "Show what isn’t you, not only what is.",
+  "Keep one live version with a “last updated” date, and paste it into AI prompts."
+ ],
+ "quiz": [
+  {
+   "q": "What’s the main problem with a 60-page brand book for a small team?",
+   "o": [
+    "It’s too expensive to print",
+    "People don’t open it when they need an answer",
+    "Google penalises it",
+    "It can’t include colours"
+   ],
+   "a": 1,
+   "why": "Guidelines only work if they’re used. A single page answers the everyday questions in seconds."
+  },
+  {
+   "q": "Why include a “not us” example?",
+   "o": [
+    "To criticise competitors",
+    "It explains a style faster than a description",
+    "It’s a legal requirement",
+    "To fill the page"
+   ],
+   "a": 1,
+   "why": "Showing what you avoid, like a banned stock-photo look, is quicker and clearer than describing what you want."
+  },
+  {
+   "q": "Where should the current guidelines live?",
+   "o": [
+    "A PDF attached to an old email",
+    "One shared link with a “last updated” date",
+    "The founder’s head",
+    "A printed poster only"
+   ],
+   "a": 1,
+   "why": "One live link means everyone works from the same version, and the date tells them how fresh it is."
+  }
+ ]
+}

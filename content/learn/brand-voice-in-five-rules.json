@@ -1,0 +1,56 @@
+{
+ "slug": "brand-voice-in-five-rules",
+ "status": "published",
+ "date": "2026-12-11",
+ "modified": "2026-12-11",
+ "author": "aanya",
+ "author_name": "Aanya",
+ "title": "Give your brand a voice in five rules",
+ "short": "A brand voice in five rules",
+ "dek": "Most voice guides are a list of adjectives nobody can use. Here’s how to write five rules, each with a do and a don’t, that a new hire, an agency and an AI tool can all follow.",
+ "read_min": 4,
+ "image": "learn-brand-voice-in-five-rules",
+ "glyph": "pen",
+ "course": "brand-identity-weekend",
+ "takeaways": [
+  "Adjectives describe a voice; rules let people use it.",
+  "Write five rules, each with a real do and don’t.",
+  "Test the rules on a caption, an apology and a client email.",
+  "Paste the voice page into every brief and AI prompt."
+ ],
+ "quiz": [
+  {
+   "q": "Why do voice guides built on adjectives fail?",
+   "o": [
+    "They’re too short",
+    "Nobody can turn “friendly” into a specific sentence",
+    "Adjectives are bad for SEO",
+    "They only work in English"
+   ],
+   "a": 1,
+   "why": "“Friendly” means something different to everyone. A rule with an example shows exactly what to write."
+  },
+  {
+   "q": "Which job usually exposes a weak brand voice?",
+   "o": [
+    "A launch announcement",
+    "Saying sorry or saying no",
+    "A product photo",
+    "A logo update"
+   ],
+   "a": 1,
+   "why": "Good news is easy to write in any voice. Apologies and refusals are where tone slips, so give them their own rule."
+  },
+  {
+   "q": "Your customers write in Hinglish on WhatsApp, but your invoices are in English. What’s the right move?",
+   "o": [
+    "Pick one language everywhere",
+    "Write a rule for where each is used, with examples",
+    "Let each writer decide",
+    "Stop using WhatsApp"
+   ],
+   "a": 1,
+   "why": "Mixing languages is fine when it’s deliberate. A rule with two examples stops people guessing."
+  }
+ ]
+}

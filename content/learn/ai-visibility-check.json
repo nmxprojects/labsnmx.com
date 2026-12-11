@@ -1,0 +1,56 @@
+{
+ "slug": "ai-visibility-check",
+ "status": "published",
+ "date": "2026-12-12",
+ "modified": "2026-12-12",
+ "author": "neeraj",
+ "author_name": "Neeraj",
+ "title": "Check if AI answers mention you: a 20-minute test",
+ "short": "Check if AI answers mention you",
+ "dek": "Before you optimise for AI answers, find out where you stand. A simple monthly test with ten real questions, four tools and one spreadsheet.",
+ "read_min": 5,
+ "image": "learn-ai-visibility-check",
+ "glyph": "spark",
+ "course": "found-in-ai-answers",
+ "takeaways": [
+  "Use ten real customer questions: category, problem and brand.",
+  "Ask Google, ChatGPT, Gemini and Perplexity in fresh, private sessions.",
+  "Log whether you’re mentioned, linked, and who is linked instead.",
+  "Repeat monthly; the trend matters more than any single answer."
+ ],
+ "quiz": [
+  {
+   "q": "Why ask in a private window and a fresh chat?",
+   "o": [
+    "It’s faster",
+    "So your own history doesn’t make the results look better than they are",
+    "AI tools require it",
+    "To see more ads"
+   ],
+   "a": 1,
+   "why": "Signed-in history and earlier chats can steer answers. A clean session is closer to what a new customer sees."
+  },
+  {
+   "q": "You’re mentioned but never linked as a source. What’s the likely fix?",
+   "o": [
+    "Buy more ads",
+    "Add proof to your pages: named authors, sources, first-hand evidence",
+    "Change your logo",
+    "Block AI crawlers"
+   ],
+   "a": 1,
+   "why": "Being known isn’t the same as being trusted enough to cite. Proof on the page makes it quotable."
+  },
+  {
+   "q": "Where does Google count clicks and impressions from AI Overviews and AI Mode?",
+   "o": [
+    "Nowhere",
+    "In Search Console’s Performance report, under Web search",
+    "Only in Google Ads",
+    "Only in Google Analytics"
+   ],
+   "a": 1,
+   "why": "Google includes them in Search Console’s overall Performance data, and has started adding dedicated generative AI reports on top."
+  }
+ ]
+}

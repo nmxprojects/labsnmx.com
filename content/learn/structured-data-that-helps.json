@@ -1,0 +1,56 @@
+{
+ "slug": "structured-data-that-helps",
+ "status": "published",
+ "date": "2026-12-13",
+ "modified": "2026-12-13",
+ "author": "neeraj",
+ "author_name": "Neeraj",
+ "title": "Structured data in 2026: what still earns its keep",
+ "short": "Structured data in 2026",
+ "dek": "Schema markup won’t get you into AI answers on its own, and some rich results are gone. Here’s which structured data is still worth adding, and the one rule that matters more than any type.",
+ "read_min": 5,
+ "image": "learn-structured-data-that-helps",
+ "glyph": "lines",
+ "course": "found-in-ai-answers",
+ "takeaways": [
+  "Google doesn’t require special markup for its AI features, but structured data still labels pages clearly.",
+  "Worth adding: Organization, Article, Product, Breadcrumb and other types that fit.",
+  "FAQ rich results stopped appearing on 7 May 2026; HowTo rich results went in 2023.",
+  "Markup must match what’s visible on the page."
+ ],
+ "quiz": [
+  {
+   "q": "Does Google require special structured data to appear in AI Overviews or AI Mode?",
+   "o": [
+    "Yes, a special AI schema",
+    "No, but standard markup still helps label pages",
+    "Only FAQPage",
+    "Only on news sites"
+   ],
+   "a": 1,
+   "why": "Google says there’s no special schema to add for its generative AI features. Normal markup still helps with rich results and clarity."
+  },
+  {
+   "q": "What happened to FAQ rich results?",
+   "o": [
+    "They became more common",
+    "They stopped appearing in Google Search in May 2026",
+    "They moved to Bing only",
+    "They need a paid account"
+   ],
+   "a": 1,
+   "why": "They were limited to government and health sites in 2023, then stopped appearing altogether on 7 May 2026."
+  },
+  {
+   "q": "Which of these is a structured data mistake?",
+   "o": [
+    "Adding an author to Article markup",
+    "A price in the markup that isn’t shown on the page",
+    "Using JSON-LD",
+    "Linking your official profiles in Organization"
+   ],
+   "a": 1,
+   "why": "Markup has to match the visible page. Hidden or invented details break trust."
+  }
+ ]
+}

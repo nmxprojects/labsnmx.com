@@ -1,0 +1,56 @@
+{
+ "slug": "one-idea-ten-ads",
+ "status": "published",
+ "date": "2026-12-11",
+ "modified": "2026-12-11",
+ "author": "neeraj",
+ "author_name": "Neeraj",
+ "title": "One idea, ten ads: creative variety on a small budget",
+ "short": "One idea, ten ads",
+ "dek": "Meta now rewards ads that are genuinely different, not five colours of the same one. Here’s a simple grid for turning one product truth into a set of distinct ads without a big shoot.",
+ "read_min": 5,
+ "image": "learn-one-idea-ten-ads",
+ "glyph": "target",
+ "course": "meta-ads-small-budgets",
+ "takeaways": [
+  "Different angles and formats count as variety; colour swaps don’t.",
+  "Cross three angles (problem, proof, person) with three formats, plus one wild card.",
+  "On a small budget, run four to six distinct ads and hold the rest back.",
+  "Judge results by angle, then make new formats of the winner."
+ ],
+ "quiz": [
+  {
+   "q": "Which set gives Meta the most genuine creative variety?",
+   "o": [
+    "Five copies of one video with different button colours",
+    "A problem video, a review carousel and a founder selfie video",
+    "The same image in five sizes",
+    "One ad with five headlines"
+   ],
+   "a": 1,
+   "why": "Different angles and formats reach different people. Colour, size and headline swaps of one idea mostly count as the same ad."
+  },
+  {
+   "q": "On ₹800 a day, how many ads should one ad set start with?",
+   "o": [
+    "One",
+    "Four to six distinct ads",
+    "Twenty",
+    "As many as Meta allows"
+   ],
+   "a": 1,
+   "why": "Every ad needs spend to show what it can do. A handful of genuinely different ads learns faster than a crowd on a small budget."
+  },
+  {
+   "q": "Your problem-angle ads beat your proof-angle ads in every format. What next?",
+   "o": [
+    "Stop advertising",
+    "Make new formats of the problem angle",
+    "Double the proof ads’ budget",
+    "Change only the colours"
+   ],
+   "a": 1,
+   "why": "The winning variable was the angle. New formats of that angle give you fresh ads that start from what already works."
+  }
+ ]
+}

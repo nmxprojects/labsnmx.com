@@ -57,6 +57,11 @@ instead of 09:00, and a post can set "article_type" (NewsArticle, BlogPosting or
 Blog Creator v21 writes it, and timely stories are marked NewsArticle for Google News and Top stories.
 v67: removal requests in _remove/ (scripts/removals.py) take a post or a news story off the site completely on the next
 build, and the limit is 4 posts a day.
+v71 (11 Dec 2026, scripts/seo_v71.py): a newer "modified" date counts only when the article's words changed, so a re-save
+or re-export can't refresh dates in the byline, sitemaps or structured data (content/post-history.json keeps the record);
+the 21-22 November re-save stamps go back to the publish dates; every post is checked for Article structured data; the
+homepage and blog describe the publication first.
+
 No third-party packages needed.
 """
 import math, argparse, collections, datetime as dt, html, json, os, re, shutil, sys
@@ -91,6 +96,11 @@ try:
 except Exception as _e:
     build_v13 = None
     print('Web Stories skipped: ' + str(_e))
+try:
+    import seo_v71     # v71: honest modified dates, article structured data on every post, publication-first homepage
+except Exception as _e:
+    seo_v71 = None
+    print('v71 layer skipped: ' + str(_e))
 try:
     import removals    # v67: _remove/blog-<slug>.json and _remove/news-<id>.json
 except Exception as _e:
@@ -416,6 +426,9 @@ def build_post(p, published):
                lambda m: m.group(1) + f'<time datetime="{pub}">{human_dt(pub, p["date"])}</time>', s, count=1, flags=re.S)
     if p.get('article_type') in ARTICLE_TYPES:                       # v20: NewsArticle for timely stories
         s = re.sub(r'("@type":\s*")(?:BlogPosting|NewsArticle|Article)("\s*,\s*"headline")', lambda m: m.group(1) + p['article_type'] + m.group(2), s, count=1)
+    if seo_v71:                                                       # v71: "Updated" only after a real update; Article data on every post
+        try: s = seo_v71.ensure_article_ld(seo_v71.fix_byline(s, pub, mod), p, pub, mod)
+        except Exception as e: print(f'v71 byline/structured data left as is on {p["slug"]}: {e}')
     s = replace_list(s, ''.join(tile(q) for q in rail_for(p, published)), r'<ul class="rail-track">')
     if V9_OK:
         try: s = build_v9.related(s, p, published)                     # v9: related reading as bento cards
@@ -439,6 +452,9 @@ def build_post(p, published):
         a = re.sub(r'("datePublished":\s*")[^"]+', lambda m: m.group(1) + pub, a)
         a = re.sub(r'("dateModified":\s*")[^"]+', lambda m: m.group(1) + mod, a)
         a = re.sub(r'(<div class="byline">.*?</span><span>)\d{1,2} \w+ 20\d\d(</span>)', lambda m: m.group(1) + human(p['date']) + m.group(2), a, count=1, flags=re.S)
+        if seo_v71:
+            try: a = seo_v71.fix_amp_byline(a, p['date'], p.get('modified') or p['date'])
+            except Exception as e: print(f'v71 AMP byline left as is on {p["slug"]}: {e}')
         wr(amp, a)
 
 TINTS = ['#ffe4d6', '#e2f0df', '#e9e3fb', '#fff0c2', '#dcebfa', '#fde0ea', '#e8efe1']
@@ -678,10 +694,10 @@ def build_html_sitemap(published, live_cats):
 
 def build_llms(published, lessons, news):
     """v6: llms.txt (a map for AI search engines) and llms-full.txt (every post's summary and key points)."""
-    head = ('# NMX Labs\n\n> NMX Labs is a design, AI and marketing studio and publication based in Gurugram, India, writing for brand teams in the '
-            'UK, the US, India and everywhere else. We publish 3–4 new articles every week on branding, AI design tools, advertising and '
+    head = ('# NMX Labs\n\n> NMX Labs is a publication about marketing, advertising, branding and AI, based in Gurugram, India, writing for brand '
+            'teams in India, the UK, the US and everywhere else. We publish 3–4 new articles every week on branding, AI design tools, advertising and '
             'platform growth, run a curated news page, and teach free short courses. Every article lists its sources, and posts where we '
-            'tested something include a "How we checked this" box.\n\n')
+            'tested something include a "How we checked this" box. NMX Labs also runs a design and performance marketing studio (below).\n\n')   # v71: publication first
     pub = ('## The publication\n'
            f'- [Blog]({SITE}/blog/): 3–4 new articles every week. Each has key takeaways at the top, numbered sources and a fact-check date.\n'
            f'- [News]({SITE}/news/): design, AI and marketing news from around the world, each story with a short NMX take and a link to the original source.\n'
@@ -914,6 +930,9 @@ def main():
     if build_v11:                                                      # v11: live_at, and newest upload first on the same date
         try: NEW_LIVE[:] = build_v11.stamp_live(posts, published, MANIFEST, today); build_v11.sort_published(published, order)
         except Exception as e: print('v11 live_at skipped: ' + str(e))
+    if seo_v71:                                                        # v71: a newer date counts only when the words changed
+        try: seo_v71.reconcile(posts, published, MANIFEST, today)
+        except Exception as e: print('v71 date check skipped: ' + str(e))
     now_dt = dt.datetime.fromisoformat(f'{today}T23:59:00+05:30') if a.today else now
     new_badges(published, now_dt)                                      # v20: one "New" rule for every page
     if build_v9: build_v9.NEW_SLUGS, build_v9.NEW_UNTIL, build_v9.PUBLISHED_ISO = NEW_SLUGS, NEW_UNTIL, published_iso
@@ -957,6 +976,9 @@ def main():
     if build_v10:                                                      # v10: Play arcade, Pinterest on the blog and home pages
         try: build_v10.pages()
         except Exception as e: print('v10 pages not rebuilt: ' + str(e))
+    if seo_v71:                                                        # v71: the homepage and blog describe the publication first
+        try: seo_v71.publication_first()
+        except Exception as e: print('v71 homepage copy skipped: ' + str(e))
     build_footers(published)
     if build_v12:                                                      # v12: icon files (SVG, PNG, sprite, classes), logo files
         try: build_v12.assets()
@@ -1002,6 +1024,8 @@ def main():
     if build_v13:
         CHANGED.extend(build_v13.WRITTEN)
         for note in build_v13.NOTES: print('v13: ' + note)
+    if seo_v71:
+        CHANGED.extend(seo_v71.WRITTEN); seo_v71.report()
     if removals:
         for note in removals.NOTES: print('removals: ' + note)
         if gone_now: print('Removed: ' + ', '.join(gone_now))

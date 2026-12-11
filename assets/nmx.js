@@ -35,6 +35,7 @@
   }
   if (!window.NMX_NO_ENGAGE && !/\/amp\/?$/.test(path)) {
     var ej = doc.createElement('script'); ej.src = '/assets/engage.js?v=5'; ej.defer = true; doc.head.appendChild(ej);
+    var sj = doc.createElement('script'); sj.src = '/assets/signup.js?v=1'; sj.defer = true; doc.head.appendChild(sj);   // v72: newsletter sign-up cards
   }
 
   /* ===== analytics ===== */
