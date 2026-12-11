@@ -6,6 +6,8 @@
 #  - Every 30 minutes as a safety net: first `python scripts/build.py --due` asks whether anything is due, so most runs
 #    stop after a few seconds and commit nothing.
 #  - Nightly at 00:05 IST (lessons, most read, Pinterest), on every upload of content or scripts, and by hand (Actions tab).
+#  - v67: on every upload to _remove/ (a removal request from the Content Creator): the post or story comes off the site,
+#    its pictures are deleted and every listing, feed and sitemap is rebuilt without it.
 # What "instant" means
 #  - A post or story with today's date and no time (Content Blog Creator: "Publish now") goes live with the upload's own run.
 #  - Right after it's live on labsnmx.com, the backend is told (action=announce), so the email and the browser
@@ -22,7 +24,7 @@ on:
     - cron: '20,50 * * * *'        # every 30 minutes: anything whose date and time have come
   push:
     branches: [main, master]
-    paths: ['content/posts.json', '_scheduled/**', 'content/lessons.json', 'content/learn/**', 'content/quiz-extra.json', 'content/courses.json', 'content/news.json', 'content/home-carousel.json', 'content/videos.json', 'content/youtube.json', 'scripts/build.py', 'scripts/build_v9.py', 'scripts/build_v10.py', 'scripts/build_learn.py', 'scripts/build_news.py', 'scripts/build_v13.py', 'web-stories/stories.json']
+    paths: ['content/posts.json', '_scheduled/**', 'content/lessons.json', 'content/learn/**', 'content/quiz-extra.json', 'content/courses.json', 'content/news.json', 'content/home-carousel.json', 'content/videos.json', 'content/youtube.json', 'scripts/build.py', 'scripts/removals.py', '_remove/**', 'scripts/build_v9.py', 'scripts/build_v10.py', 'scripts/build_learn.py', 'scripts/build_news.py', 'scripts/build_v13.py', 'web-stories/stories.json']
   workflow_dispatch:
 
 permissions:
@@ -55,7 +57,7 @@ jobs:
         if: github.event_name == 'schedule'
         run: python scripts/build.py --due
 
-      - name: Check the schedule (max 2 posts a day, files present)
+      - name: Check the schedule (max 4 posts a day, files present)
         if: steps.due.outputs.due != 'false'
         run: python scripts/build.py --check
 
