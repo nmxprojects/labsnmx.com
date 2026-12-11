@@ -1,6 +1,6 @@
 # NMX Labs
 
-> NMX Labs is a design, AI and marketing studio and publication based in Gurugram, India, writing for brand teams in the UK, the US, India and everywhere else. We publish 3–4 new articles every week on branding, AI design tools, advertising and platform growth, run a curated news page, and teach free short courses. Every article lists its sources, and posts where we tested something include a "How we checked this" box.
+> NMX Labs is a publication about marketing, advertising, branding and AI, based in Gurugram, India, writing for brand teams in India, the UK, the US and everywhere else. We publish 3–4 new articles every week on branding, AI design tools, advertising and platform growth, run a curated news page, and teach free short courses. Every article lists its sources, and posts where we tested something include a "How we checked this" box. NMX Labs also runs a design and performance marketing studio (below).
 
 ## The publication
 - [Blog](https://labsnmx.com/blog/): 3–4 new articles every week. Each has key takeaways at the top, numbered sources and a fact-check date.
