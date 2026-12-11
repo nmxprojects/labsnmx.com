@@ -1,6 +1,16 @@
 <!--
   NMX Labs - Content Creator v31 (3 December 2026)
 
+  What changed in v64 (11 December 2026)
+  - Editorial research principles: a new screen under Research desk shows the exact rules every research and writing
+    prompt now opens with (window.NMX_PRINCIPLES): write the story, not the research notes; reader, angle and value
+    first; real depth; visual depth; the parts of a great post; research with the writing in mind; the pre-publish
+    check. Bad and good examples from the 11 Dec post. technoX (SEO and traffic) has its own tab there.
+  - The old rules that produced research-notes writing give way: no "true as of / written for" lines, no "For brand
+    work:" label in every section, no narrating what a source does or doesn't say, headings as statements not questions.
+  - The AI desk goal is now "Pictures, tables and embeds", and the desk places official posts it finds.
+  - Picture briefs you don't use are left out quietly at export, and the log says so.
+
   What changed in v63 (10 December 2026, night)
   - Pictures planned by the research: every writer (Blog story, Blog Research, News to blog, the AI desk in Edit a post)
     returns "visuals": the cover and 2 to 5 pictures, each with where it goes, what it shows, the size and a ready-to-paste
@@ -910,50 +920,87 @@ window.nmxInsightsLine = function () {
 })();
 </script>
 <script>
-/* v62 (10 Dec 2026): Neeraj's depth playbook and the tagging rules (technoX), added to the house voice that goes with
-   every write-up. Sources: his own brief of 10 Dec, Tube Roadmap's "The art of writing compelling blog posts" (Medium),
-   UR Digital's "Essential elements of great blog posts", and Google's 2026 guidance for AI Overviews and AI Mode. */
+/* v64 (11 Dec 2026): Editorial research principles. Neeraj's framework (reader, angle and value first; real depth;
+   visual depth; the pre-publish check), the two references he gave (Tube Roadmap, "The art of writing compelling blog
+   posts", Medium; UR Digital, "18 essential elements of a great blog post") and the lesson of 11 Dec: our post read like
+   research notes, not a story. This text opens the house voice, so it goes with every research and writing prompt, and
+   the "Editorial research principles" screen shows exactly this text. It replaces v62's depth playbook. */
 (function () {
-  var DEPTH = [
-    'THE DEPTH PLAYBOOK (Neeraj, 10 Dec 2026; blog posts and long write-ups. It sits on top of the second writing layer and wins where they differ):',
-    '1. Lock the foundation before you write (work it out, do not print it):',
-    '- The reader: picture one specific person, e.g. a mid-level designer trying to speed up a workflow, a brand manager judging an ad campaign, a D2C founder with a ₹2 lakh monthly ad budget. Write to their skill level and their daily frustrations.',
-    '- The promise: finish the sentence "After reading this, they can [do X] or understand [Y] without [the usual headache]." Every paragraph serves that promise; cut what does not.',
-    '- The angle: never a generic "What is X?". Pick one lens: a teardown, a contrarian take tested against evidence, a step-by-step workflow, a behind-the-scenes case study, a comparison with a verdict.',
-    '- The tone: a knowledgeable peer explaining it over coffee. Confident, clear, conversational, curious. No corporate jargon; punchy sentences.',
-    '2. Depth comes from specifics and friction:',
-    '- Show the how and the why, not only the what: the mechanism behind a practice, and what breaks when people ignore it.',
-    '- Ground every abstract point in a real example: a campaign, a workflow, a decision, broken down to the details most people miss (the exact line, frame, number, setting or price).',
-    '- Nuance and trade-offs: say when the approach does not work, what it costs and who should not do it. That is what experienced readers trust.',
-    '- A story where it earns its place: a real case or a sourced anecdote, never an invented one.',
-    '3. Visual depth (readers scan before they commit):',
-    '- Paragraphs of 2 to 4 lines (1 to 3 sentences). Bulleted points open with a bold lead-in ("**Lead-in:** the point") so a skimmer gets the message in seconds.',
-    '- Rhythm: alternate narrative, steps, a comparison table ({"t": "table", "rows": [["head", "head"], ["cell", "cell"]]}) wherever options, prices or numbers are compared, a quote, the angle box. Past 600 words, never more than three plain paragraphs in a row.',
-    '- H2s for the main sections, H3s for sub-points. Headings say what the section gives, so someone who reads only the headings, bold lead-ins and pictures still gets the main point.',
-    '- Pictures that explain, never stock: annotated screenshots, simple diagrams, before and after, a comparison chart. Plan every one in "visuals" (see PICTURES AND TABLES).',
-    '4. The parts of a great post:',
-    '- Title about 50 to 60 characters: plain words, the main keyword said naturally, a clear benefit, a number only when it is real. Accurate and specific, never clickbait.',
-    '- Opening of 3 to 5 sentences: the first line names a specific problem, tension or surprising fact; then why it matters now and what the reader will get.',
-    '- The takeaways are the 2 to 4 sentence summary near the top: the core point, the problem and the answer.',
-    '- Meta description 150 to 160 characters: what the reader will learn, an action verb, the keyword once.',
-    '- FAQ from questions people really ask (People also ask, forums, comments), answered in plain words.',
-    '- The ending gives an actionable next step or a clear shift in perspective, never a summary of the summary. A call to action only where it is a helpful next step (a related post, a free tool, a consult), never a hard sell.',
-    '- Every fact checked against a reputable, preferably primary source and linked; current data; a plain "general information, not legal or financial advice" line where the topic needs it.',
-    '- Alt text that says what each picture shows.',
-    '5. The pre-publish check. Run it quietly before you answer; fix what fails, do not report it:',
-    '- Hook: does the first line name a specific problem, tension or surprise within three seconds?',
-    '- Angle: does it say something distinct, or only summarise the top search results?',
-    '- Skim test: do the headings, bold lead-ins and pictures alone carry the main point?',
-    '- Payoff: does the ending leave a next step or a changed view?',
-    '- Then read it as the reader would: trim words, check the flow, keep the tone consistent to the end.',
+  var P = [
+    'EDITORIAL RESEARCH PRINCIPLES (Neeraj’s rules for every research and writing job at NMX Labs. They come first and win over every rule after them.)',
     '',
+    '## 1. Write the story, not the research notes',
+    '- The reader came for the story and what it means for them, not for an audit of your sources. Never narrate where you looked or what a source does or does not say: no "the post gives no date", "going by Google’s post", "his About page doesn’t mention it", "the post lists no…", "according to the announcement" in paragraph after paragraph. Say what is true, link the source once where the claim is made, and move on.',
+    '- When something important is missing (a date, a price, a sponsor slot), say it once, as what it means for the reader ("No air date yet, so keep the budget loose"), never as an inventory of what a page lacks.',
+    '- No sentences about the piece itself: never "This piece is true as of…", "This post is written for…", "In this article we will…", "Here is what you need to know".',
+    '- No label repeated at the start of every section ("For brand work:" five times). Weave what it means for the reader into each section in our own voice; at most one section is openly the "what to do" part.',
+    '- Open every section with its most interesting thing: a scene, a person doing something, a number, a line someone said, a tension. Then the how and the why.',
+    '- Hedge once, not everywhere: one honest caveat where it matters, then commit to a view.',
+    '- Citations sit at the end of the sentence that makes the claim, one per claim. Never two in one short sentence, never on common context.',
+    '- Bad (published 11 Dec): "During the IPL season, and the post gives no date. What’s on the Menu? is a sports, food and travel series in which the cricketer visits restaurants with friends and fellow cricketers, and he calls it a passion project. The post lists no brand features for it, and his channel’s About page, which calls itself his official channel, doesn’t mention the show yet."',
+    '- Good: "Suryakumar Yadav is trading the crease for the corner table. In What’s on the Menu?, he eats his way through restaurants with friends and teammates, and he calls it a passion project [1]. It arrives during the IPL season, when cricket owns India’s evenings. No air date or sponsor slots have been announced yet, which is exactly why a snack brand should be asking now."',
+    '- Bad (published 11 Dec): "Four creators speak to brands directly, in a post Google wrote to attract advertisers. That cuts against reading their lines as terms. They are opening positions, not signed deals."',
+    '- Good: "Sonakshi Sinha doesn’t want you to sell. Aashish Solanki wants you in the conversation. Gursimran Khamba wants a partner for years, and Ishani Mitra wants you there the moment a viewer is ready to buy. Google published their lines to court advertisers, so read them as opening offers [1]. The gaps between them tell you which show fits your brief."',
+    '',
+    '## 2. Define the reader, the angle and the value first (before a single word)',
+    '- The end reader: picture one specific person, e.g. a mid-level designer trying to speed up a workflow, a brand manager judging an ad campaign, a D2C founder in Jaipur with a ₹2 lakh monthly ad budget. Know their skill level, their daily frustrations and what they want from us: a time-saving tip, an in-depth how-to, or a story. Write directly to them.',
+    '- The core takeaway: finish the sentence "After reading this, the reader will be able to [do X] or understand [Y] without [the common headache]." Every paragraph must serve this promise; cut what doesn’t.',
+    '- The angle: never a generic "What is X?". Pick one lens: a teardown, a contrarian take tested against evidence, a step-by-step workflow, a behind-the-scenes case study, a comparison with a verdict.',
+    '- The tone: confident, conversational clarity. A knowledgeable peer explaining it over coffee. No corporate jargon, punchy sentences, genuine curiosity. Match the tone to the reader and the topic, and keep it the same from the first line to the last.',
+    '',
+    '## 3. Build real depth',
+    '- Show the how and the why, not just the what: the mechanism behind why something works, and what breaks when people ignore it.',
+    '- Concrete examples and teardowns: real campaigns, workflows and decisions, broken down to the exact details most people miss (the line, the frame, the number, the price, the placement).',
+    '- Nuance and trade-offs: say when the approach doesn’t work, what it costs and who shouldn’t do it. Admitting limits is what makes experienced readers trust us.',
+    '- Storytelling: real case studies, the people involved and what they actually said or did, so the piece has emotion and readers see themselves in it. Never an invented anecdote, client or quote.',
+    '- Worth sharing: a practical fix, a number nobody else worked out, or a view a reader will want to forward or argue with. Pieces that make people feel something or start a conversation get shared.',
+    '- Language: plain words first; a fresh image or metaphor only when it makes the point clearer. Shorter sentences, clear transitions, a logical order.',
+    '',
+    '## 4. Create visual depth (readers scan before they commit)',
+    '- Paragraphs of 2 to 4 lines (1 to 3 sentences). Bullet points open with a bold lead-in ("**Lead-in:** the point") so a skimmer gets the message in seconds.',
+    '- Custom visuals, never stock: annotated screenshots, simple diagrams, comparison tables, before-and-after pictures that explain faster than text. A picture must carry something the reader would miss without it. If it would only decorate, use no picture.',
+    '- Structural rhythm: alternate narrative, bulleted steps, callout boxes (the angle box, the point-of-view panel, ==highlights==), quotes, tables, embedded posts and pictures, so the page moves as the reader scrolls. After about three paragraphs or 300 words without a break, add the element that genuinely fits there: a table when there are figures, the person’s own post when they said it best, a picture when a process or comparison is easier seen, a list when there are steps, a quote when the exact words matter.',
+    '- Embeds: when a person or brand said or showed it on their own account (a post, reel, tweet, video, LinkedIn post), put that exact post in "embeds" where the story mentions it, instead of describing it.',
+    '- Headings tell the story on their own: a sharp statement with a name, a number or a tension ("Four creators, four very different asks of brands"). Never vague ("More tips"), never a chain of questions. Questions belong in the FAQ.',
+    '- Posts with several sections or over 1,000 words get a table of contents from the H2s, so keep H2s short and consistent.',
+    '',
+    '## 5. The parts of a great post',
+    '- Title: 50 to 60 characters, simple words, the main keyword said naturally, a clear benefit, a number only when it is real, a strong verb. Look at what already ranks and be more specific. Never clickbait.',
+    '- Introduction: 3 to 5 sentences. A relatable problem, scene or surprising fact the reader sees themselves in; why it matters now; what they will get. A statistic only if it is real and sourced.',
+    '- Summary (takeaways): 2 to 4 sentences with the problem and the answer, in action-oriented words.',
+    '- Accuracy: every figure and claim checked against reputable sources (the company’s own page, official bodies, filings, industry reports), with dates checked and nothing out of date. Link them.',
+    '- Web address: short, the keyword, words joined by hyphens.',
+    '- Meta description: 150 to 160 characters, what the reader will learn, the keyword once, an action word.',
+    '- Internal links: at least 3 genuinely related posts, woven in with anchor text that says what the reader gets; recommended reading ordered by the reader’s next question.',
+    '- External links: to primary and reputable sources at the point of use; never to a competitor chasing the same keyword.',
+    '- Call to action: matched to the post, a helpful next step (read this next, try this, book a consult), at the end or mid-post where it fits. Never a hard sell.',
+    '- FAQ: questions people really ask, answered briefly and without jargon.',
+    '- Disclaimer when the topic is money, law or health: general information, not personal advice.',
+    '- Pictures: alt text that says what is in the picture; descriptive file names.',
+    '- The ending leaves an actionable next step or a clear shift in perspective. It can close on a question a practitioner can answer from experience, to start the conversation. Never a summary of the summary.',
+    '',
+    '## 6. Research with the writing in mind (Flywheel, News Research, Blog Research)',
+    '- Every idea arrives with its reader, its promise and its angle, plus what will carry the story: a person, a scene, a number, a conflict, an exact quote, the official post to embed, figures for a table, the picture that would explain it.',
+    '- Prefer friction (a contradiction, a trade-off, a surprise, a winner and a loser) over an announcement restated.',
+    '- Skip ideas that would only summarise the top search results; find what only we can say.',
+    '',
+    '## 7. The pre-publish check (run it quietly; fix what fails, never report it)',
+    '- Hook: does the opening line name a specific problem, tension or surprising insight within three seconds?',
+    '- Angle: is this saying something distinct, or just summarising the top search results?',
+    '- Visuals: if someone only looked at the headings, bold text and pictures, would they still understand the main point?',
+    '- Payoff: does the ending leave the reader with an actionable next step or a clear shift in perspective?',
+    '- Story: does any sentence narrate the research ("the post says", "the page doesn’t mention") or describe the piece itself? Rewrite it as the story.',
+    '- Read it aloud in your head: fix awkward phrasing, check the flow, trim words, keep the tone consistent, and picture it on a phone screen.'
+  ].join('\n');
+
+  var PICS = [
     'PICTURES AND TABLES (every blog post; Neeraj pastes your prompts into his image tool, so they must work as written):',
-    '- Plan the pictures in "visuals": always one with "where": "cover" (1200x675, 16:9; Google Discover needs at least 1200 px wide), plus 2 to 5 inside a long post or 1 to 2 in a short one. Put each where a picture explains faster than words: a process, a before and after, a comparison, a structure, the moment the story turns on. "where" is "cover" or the first six words of the paragraph it follows.',
+    '- Plan the pictures in "visuals": always one with "where": "cover" (1200x675, 16:9; Google Discover needs at least 1200 px wide), plus one inside the post wherever a picture explains something the words can’t do as well, usually 2 to 5 in a long post and 1 or 2 in a short one. Every picture must have a reason a reader would notice; never one just to fill space. "where" is "cover" or the first six words of the paragraph it follows.',
     '- "size" is one of 1200x675 (16:9, wide scenes and diagrams), 1200x900 (4:3, step-by-step and screens), 1200x1200 (1:1, a single object or chart).',
     '- "prompt" is one paragraph, ready to paste into any image model (Nano Banana, Midjourney, Firefly, Ideogram, ChatGPT): the subject and composition; the setting (Indian context where it fits); the style, light and colour; the illustration or camera technique; for a diagram or chart every label and number spelt out exactly; what to keep out; and it ends with "Size: <width>×<height> px, <ratio>."',
     '- The house look for generated pictures: clean and minimal on a white or grey-white background, soft blurred gradients in one colour family (orange with yellow and peach, green with lemon, or pale pink), lots of empty space, sentence-case labels in a light sans-serif. No stock clichés: handshakes, people pointing at screens, glowing brains, robots, floating holograms.',
     '- Charts and diagrams use only names and numbers from your research; name the source in "caption" with its citation [n].',
-    '- A real interface or web page cannot be generated honestly. For "kind": "screenshot", the prompt is "SCREENSHOT: take it from <URL> — <exactly what to capture and what to highlight>".',
+    '- A real interface or web page cannot be generated honestly. For "kind": "screenshot", the prompt is "SCREENSHOT: take it from <URL>: <exactly what to capture and what to highlight>".',
     '- Never ask for a real person’s face or likeness, a celebrity, a brand logo or a real product’s interface in a generated picture; describe an illustrative scene instead.',
     '- "alt" says plainly what is in the picture, under 125 characters, never starting with "image of". "shows" says in under 25 words what the reader learns from it.',
     '- TABLES: wherever the post compares options, prices, plans, specs, timelines or results, research the real figures and add a {"t": "table", "rows": [...]} block in the body: a header row, 2 to 6 columns, up to 12 rows, short cells, the citation [n] in the cell a number comes from, and "—" where a figure is not published. Never invent a figure. Do not also make a picture of the same data.',
@@ -964,9 +1011,25 @@ window.nmxInsightsLine = function () {
     '- In the social captions, tag their official @handles where the post is genuinely about them: Instagram and Threads @handle in the caption, X @handle, LinkedIn @mention of the person or company page. At most 3 tags a caption, only the people and brands central to the story. Suggest an Instagram collaborator in "to_check" as "COLLAB: @handle" when they are the subject.',
     '- Tag for relevance, never for reach alone: nobody mentioned only in passing. Never imply that a person or brand endorses NMX Labs or the post, and never use a celebrity’s photo, voice or likeness in our own visuals (Indian courts in 2025 and 2026 protected many celebrities’ personality rights: name, image, voice, likeness). Their pictures appear only through embeds of their own posts.'
   ].join('\n');
-  if (typeof window.NMX_VOICE === 'string' && window.NMX_VOICE.indexOf('THE DEPTH PLAYBOOK') < 0) {
-    var v = window.NMX_VOICE, at = v.indexOf('\n\nWHAT GOOGLE REWARDS');
-    window.NMX_VOICE = at > -1 ? v.slice(0, at) + '\n\n' + DEPTH + v.slice(at) : v + '\n\n' + DEPTH;
+
+  // Older rules that produced the research-notes style. They give way to the principles above.
+  var FIX = [
+    [' Then say once, plainly, the date the post is true as of and who it is written for.', ' If the story moves fast, give the date naturally in the first paragraph ("Google announced on 10 December…"). Never a sentence about the post itself.'],
+    ['State the finding plainly: "No spend figure has been published", "The filing shows", "The date was never gated by the fans".', 'State the finding plainly, as part of the story, never as a report on your sources.'],
+    ['otherwise say plainly what the post is built from.', 'otherwise make no first-person claim.']
+  ];
+
+  window.NMX_PRINCIPLES = P;
+  window.NMX_PRINCIPLES_RESEARCH = P.split('\n## 1.')[0] + '\n' + P.split('\n').filter(function (l, i, a) {
+    var at = a.indexOf('## 2. Define the reader, the angle and the value first (before a single word)'), s6 = a.indexOf('## 6. Research with the writing in mind (Flywheel, News Research, Blog Research)'), s7 = a.indexOf('## 7. The pre-publish check (run it quietly; fix what fails, never report it)');
+    return (i >= at && i < a.indexOf('## 3. Build real depth')) || (i >= s6 && i < s7);
+  }).join('\n');
+  if (typeof window.NMX_VOICE === 'string' && window.NMX_VOICE.indexOf('EDITORIAL RESEARCH PRINCIPLES') < 0) {
+    var v = window.NMX_VOICE;
+    FIX.forEach(function (f) { v = v.split(f[0]).join(f[1]); });
+    var at = v.indexOf('\n\nWHAT GOOGLE REWARDS');
+    v = at > -1 ? v.slice(0, at) + '\n\n' + PICS + v.slice(at) : v + '\n\n' + PICS;
+    window.NMX_VOICE = P + '\n\n' + v;
   }
 })();
 </script>
@@ -1991,13 +2054,15 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
   }
   // v22: a picture that didn't load is left out instead of staying as an empty box. The log keeps its link and where it was.
   function dropEmpty(P, log, sk) {
-    var keep = [], gone = [], head = '', fa = -1, clip = function (s) { return s.length > 60 ? s.slice(0, 57) + '…' : s; };
+    var keep = [], gone = [], briefs = 0, head = '', fa = -1, clip = function (s) { return s.length > 60 ? s.slice(0, 57) + '…' : s; };
     P.blocks.forEach(function (b, i) {
       if (i === P.faqAt) fa = keep.length;
       if (b.t === 'h2' || b.t === 'h3') head = N.text(b.html);
+      if (b.t === 'img' && !b.a && !b.url && b.gprompt) { briefs++; return; }                          // v64: an unused picture brief
       if (b.t === 'img' && !b.a && !b.url) { gone.push({ b: b, after: head }); return; }
       keep.push(b);
     });
+    if (briefs) log.push('Left out ' + briefs + ' picture brief' + (briefs === 1 ? '' : 's') + ' you didn’t use. Only pictures you upload are published; prompts never are.');
     if (P.faqAt > -1 && fa < 0) fa = keep.length;
     P.blocks = keep; P.faqAt = P.faqAt > -1 ? fa : -1;
     if (gone.length) {
@@ -2904,7 +2969,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
     if (P.mode === 'new' && !P.hero.a) errs.push('Add a cover image (step 2).');
     if ((P.hero.a || P.hero.url) && !P.hero.alt.trim()) errs.push('Describe the cover image for screen readers (cover alt text).');
     P.blocks.forEach(function (b, i) { if (b.t === 'img' && (b.a || b.url) && !b.alt.trim()) errs.push('Picture ' + (i + 1) + ' in the content needs alt text.'); });
-    P.blocks.forEach(function (b, i) { if (b.t === 'img' && !b.a && !b.url) warns.push('Picture ' + (i + 1) + ' is empty, so it’s left out of the post' + (b.linkErr ? ' (' + b.linkErr.replace(/\.$/, '') + ')' : '') + '. Add a picture or delete the block.'); });   // v22
+    P.blocks.forEach(function (b, i) { if (b.t === 'img' && !b.a && !b.url && !b.gprompt) warns.push('Picture ' + (i + 1) + ' is empty, so it’s left out of the post' + (b.linkErr ? ' (' + b.linkErr.replace(/\.$/, '') + ')' : '') + '. Add a picture or delete the block.'); });   // v22
     if (!P.blocks.some(function (b) { return (b.t === 'p' || b.t === 'ul' || b.t === 'ol') && N.text(b.html || (b.items || []).join(' ')); })) errs.push('The post has no text yet (step 3).');
     if (P.mode === 'new') {
       if (!/^\d{4}-\d{2}-\d{2}$/.test(P.date)) errs.push('Pick a publish date.');
@@ -3692,7 +3757,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       '4. If something can’t be verified, leave it out or present it clearly as opinion.',
       '5. First person (we, our) is the studio’s opinion, reasoning and recommendations. Never say the studio did, tested, saw or measured something unless the material says so. Where an example would make a line stronger, use a real one from the sources; if there is none, write the line without an example. Never make one up, and never leave a placeholder or a note in square brackets in the text.',
       window.NMX_VOICE || '',
-      "HOW OUR POSTS READ (the house format, like our Adobe MAX Sneaks post): a detailed analysis written by a person, not a summary. Break the subject into its real parts (each announcement, change, campaign or question gets its own H2 or H3). In each part: (a) say plainly what it is and how it works, with the specific detail a reader could not get from the headline; (b) where the exact words matter, quote the source as a quote block, {\"t\": \"quote\", \"text\": \"…\", \"cite\": \"Publisher, [Title](https://url), date\"}: copied word for word, under 25 words, at most one quote per source, and never a quote you did not find; (c) then a paragraph that starts with **For brand work:** (or **What it means for you:** when the reader is not a brand) giving our honest, practical read: who should care, what it changes, what to try, and what is still unclear. Prefer depth over breadth: fewer parts, each properly explained, beats a long list. HIGHLIGHTS: wrap the 2 to 4 lines a reader must not miss (the central claim, the number that matters, the practical verdict) in ==double equals==. They show with a highlighter, so use them sparingly, never on headings or quotes.",
+      "HOW OUR POSTS READ (the house format, like our Adobe MAX Sneaks post): a detailed analysis written by a person, not a summary. Break the subject into its real parts (each announcement, change, campaign or question gets its own H2 or H3). In each part: (a) say plainly what it is and how it works, with the specific detail a reader could not get from the headline; (b) where the exact words matter, quote the source as a quote block, {\"t\": \"quote\", \"text\": \"…\", \"cite\": \"Publisher, [Title](https://url), date\"}: copied word for word, under 25 words, at most one quote per source, and never a quote you did not find; (c) what it means for the reader, in our own voice and woven into the section (who should care, what it changes, what to try, what is still unclear), never as a label repeated at the start of every section. Tell it as a story, never as notes on what the sources do or do not say (see EDITORIAL RESEARCH PRINCIPLES). Prefer depth over breadth: fewer parts, each properly explained, beats a long list. HIGHLIGHTS: wrap the 2 to 4 lines a reader must not miss (the central claim, the number that matters, the practical verdict) in ==double equals==. They show with a highlighter, so use them sparingly, never on headings or quotes.",
       'Inside JSON strings, format text with **bold**, *italic*, ==highlight==, [link text](https://url) and citations like [1] or [2][3]. No HTML. Never put citation numbers in the title, SEO title, meta description, summary (dek) or hook. Answer with one JSON object in a ```json code block and nothing after it.'
     ].join('\n');
   }
@@ -3707,7 +3772,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
     if (g.answers) out.push('AI ANSWERS (ChatGPT, Gemini, Perplexity, Google AI Overviews): make the summary (dek) answer the main question directly in 2 or 3 sentences; define key terms in one plain sentence; spell names out in full the first time; keep numbers next to their source marker; write 3 to 5 quick answers (faq) of 2 or 3 sentences each.');
     if (g.angle) out.push('THE ANGLE NOBODY IS COVERING (deep dive): first think about what most coverage of this topic already says. Then find what it misses: second-order effects, who quietly wins or loses, what changes for an Indian brand specifically (prices in ₹, regional languages, WhatsApp-first customers, quick commerce, festive calendars, tier-2 and tier-3 cities), the counter-intuitive read, or the decision a marketer faces next week. Pick ONE angle and go deep in 3 to 5 paragraphs, backed by sources' + (g.search ? ' (search the web for fresh evidence)' : '') + '. Give it a sharp title. Show where it belongs with {"t":"angle_here"} in blocks.');
     if (g.pov) out.push('FIRST-PERSON VIEW ("From where we sit"): three short paragraphs in the studio’s own voice (we, our), each under 55 words, under the three labels in the schema. Never a to-do list or a promise of what we will do. Opinion, reasoning and recommendations only, following truth rule 5. Show where it belongs (usually just before the conclusion) with {"t":"pov_here"} in blocks.');
-    if (g.visuals) out.push('PICTURES AND TABLES (v63): follow PICTURES AND TABLES in the house rules. Fill "visuals" with the cover (if the post has none) and the pictures the body needs, each with a ready prompt and its size; keep every existing picture. Add table blocks where the post compares figures, with researched, cited numbers. Do not change other text for this goal.');
+    if (g.visuals) out.push('PICTURES, TABLES AND EMBEDS (v64): follow EDITORIAL RESEARCH PRINCIPLES section 4 and PICTURES AND TABLES in the house rules. Fill "visuals" with the cover (if the post has none) and a picture wherever one explains what the words cannot, each with a ready prompt and its size; break any run of more than three plain paragraphs with the element that fits (a table, the official post, a picture, a list or a quote). Put the official posts the story mentions in "embeds". Add table blocks where the post compares figures, with researched, cited numbers. Keep every existing picture and embed, and do not change other text for this goal.');
     return out;
   }
 
@@ -3853,6 +3918,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
     if (j.focus_keyword) P.focusKeyword = plain(j.focus_keyword);
     if (j.people && j.people.length) { try { N.mergePeople(P, j.people, P.players || []); } catch (e) { } }   // v62
     if (j.visuals && j.visuals.length) { try { N.addVisuals(P, j.visuals); } catch (e) { } }                  // v63
+    if (j.embeds && j.embeds.length) { try { N.addEmbeds(P, j.embeds); } catch (e) { } }                      // v64
   }
 
   /* ------------------------------------------------------------------ the review box */
@@ -3893,7 +3959,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       'Research this news story on the web and write a complete NMX Labs blog post about it.',
       '', 'The story: ' + JSON.stringify(item), '',
       'Research: search for the original announcement or primary source, at least two independent reports, and any numbers or context that matter to Indian brands. Use only what you found. Number every page you rely on in "sources" (1, 2, 3…) and cite them in the text.',
-      'Length 900 to 1,400 words. Structure: the summary (dek) answers “what happened and why should I care” in 2 or 3 sentences; then 4 to 6 sections with H2s (some as questions people search); short paragraphs; one bullet list where it genuinely helps; a practical closing section on what a brand should do.',
+      'Length 900 to 1,400 words. Structure: the summary (dek) answers “what happened and why should I care” in 2 or 3 sentences; then 4 to 6 sections with H2s that tell the story on their own (a sharp statement with a name, a number or a tension; questions only in the FAQ); short paragraphs; one bullet list where it genuinely helps; a practical closing section on what a brand should do.',
       'Written by ' + authorName(P) + '. Pick the best category slug from: ' + cats + '.',
       'Our recent posts (link to one with [text](/blog/slug/) only where it truly helps; don’t repeat them):\n' + recent,
       '', 'Goals:', goalLines(g, '').map(function (x, i) { return (i + 1) + '. ' + x; }).join('\n'), '',
@@ -4079,7 +4145,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
     ['social', 'Social keywords', 'phrases people search on Instagram, YouTube and LinkedIn, hashtags, a social pack'], ['answers', 'AI answers', 'answer-first summary, clear definitions, quick answers for ChatGPT, Gemini and Google'],
     ['angle', 'The angle nobody’s covering', 'a deep-dive section on what other coverage misses'], ['pov', 'Our first-person view', '“From where we sit”, in your font, as a bento'],
     ['search', 'Fact-check with web search', 'checks key facts and finds fresh data, with sources'], ['human', 'Sound human', 'a clear point of view, real detail and rhythm; rewrites every line that sounds like AI'],
-    ['visuals', 'Pictures and tables', 'a ready image prompt with its size for every picture the post needs, and tables built from researched figures']];   // v51, v63
+    ['visuals', 'Pictures, tables and embeds', 'a ready image prompt with its size wherever a picture earns its place, tables built from researched figures, and the official posts worth embedding']];   // v51, v63, v64
   function goals() { var g = null; try { g = JSON.parse(lsGet('nmx-ai-goals') || 'null'); } catch (e) {} var o = {}; GOALS.forEach(function (x) { o[x[0]] = g && x[0] in g ? !!g[x[0]] : true; }); return o; }
   function socialHTML(P) {
     var s = P.social; if (!s) return '';
@@ -4831,7 +4897,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       '6. What a brand team should take from it: 3 to 5 moves a reader can make this quarter, each tied to something in the story.',
       '7. Where this would not work: the kind of brand, budget or market this lesson does not transfer to.',
       '',
-      'Length 1,100 to 1,600 words. Use one "quick facts" bullet list (company, sector, market, what changed, when). H2s should read like the questions a reader would ask. Our view goes in the POV block, not scattered through the piece.',
+      'Length 1,100 to 1,600 words. Use one "quick facts" bullet list (company, sector, market, what changed, when). H2s should read like a sharp statement of what each section reveals; questions only in the FAQ. Our view goes in the POV block, not scattered through the piece.',
       'Written by ' + authorName(P) + '. Pick the best category slug from: ' + cats + '.',
       'Our recent posts (link to one with [text](/blog/slug/) only where it truly helps):\n' + recent,
       '',
@@ -12022,6 +12088,7 @@ window.Mp4Muxer = Mp4Muxer;
       : 'Founders and marketing teams at Indian D2C, consumer and B2B brands first, then advertising, design and agency people, then the wider world. Indian examples lead; global ones follow.';
     return [
       (o.q && window.NMX_FOCUS ? window.NMX_FOCUS.block(o.q, 'idea') + '\n' : '') +                      // v61: the focus comes first
+      (window.NMX_PRINCIPLES_RESEARCH ? window.NMX_PRINCIPLES_RESEARCH + '\n\n' : '') +                       // v64
       'You are the Editorial Intelligence Desk at NMX Labs, a creative and performance marketing studio in Gurugram. Today is ' + N.human(N.todayIST()) + ' (India).',
       '',
       'Your job right now is not to summarise the news. It is to come back with ' + o.want + ' story ideas we could publish on the NMX Labs blog that nobody has published yet. Ideas, not articles: each one is a brief a writer could be handed tomorrow.',
@@ -12196,7 +12263,7 @@ window.Mp4Muxer = Mp4Muxer;
     article: [
       'FORMAT: ARTICLE. A subject explained properly for people who have to act on it.',
       'Order: what changed and who it lands on; the detail that the coverage skipped; what it means in practice, with examples; what to do about it; and what is still unsettled.',
-      'Headings should read like the question a reader would type, not like chapter titles.'
+      'Headings should tell the story on their own: a sharp statement with a name, a number or a tension. Not chapter titles, and not a chain of questions (questions belong in the FAQ).'
     ].join('\n'),
     howto: [
       'FORMAT: PRACTICAL GUIDE. Someone follows this in the next week.',
@@ -12949,7 +13016,7 @@ window.Mp4Muxer = Mp4Muxer;
   });
   nav.appendChild(en);
   // v52: the research desk comes first
-  var GROUPS = [['Research desk', ['flywheel', 'trends']], ['News', ['newsresearch', 'news', 'editnews']], ['Blog', ['blogresearch', 'new', 'edit']],
+  var GROUPS = [['Research desk', ['flywheel', 'trends', 'principles']], ['News', ['newsresearch', 'news', 'editnews']], ['Blog', ['blogresearch', 'new', 'edit']],
     ['Web Stories', ['sx:stories', 'social']], ['Site', ['videos', 'home', 'files']]];
   function find(k) {
     var kids = nav.children;
@@ -13544,7 +13611,7 @@ window.Mp4Muxer = Mp4Muxer;
     st.textContent = 'Building the panel’s brief…';
     call('fly_panel_prompt', ids ? { ids: ids } : {}).then(function (pr) {
       st.textContent = 'The panel is reading ' + pr.n + ' origins…';
-      return NR.ask({ system: NR.SYSTEM(), prompt: pr.prompt, search: Math.min(24, 4 + pr.n), max: 16000, title: 'Convene the editors’ panel with any AI' });
+      return NR.ask({ system: NR.SYSTEM(), prompt: (window.NMX_PRINCIPLES_RESEARCH ? window.NMX_PRINCIPLES_RESEARCH + '\n\nUse these principles when you write the hooks, headlines and angles below.\n\n' : '') + pr.prompt, search: Math.min(24, 4 + pr.n), max: 16000, title: 'Convene the editors’ panel with any AI' });   // v64
     }).then(function (r) {
       var j = NR.parseJSON(r.text);
       return call('fly_mark', { picks: JSON.stringify(j) }).then(function (res) { SEL = {}; TAB = 'top'; return load().then(function () { var s2 = $('#fwSt', sec); if (s2) s2.textContent = 'The panel judged ' + res.marked + ' stories; ' + count('top') + ' run today. Each card shows the votes, the proof in the origin, who it is for and whom to suggest it to.'; }); });
@@ -14040,6 +14107,124 @@ window.Mp4Muxer = Mp4Muxer;
   }
   window.NMX_GUIDE = { apply: apply, G: G };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(start, 900); }); else setTimeout(start, 900);
+})();
+</script>
+<script>
+/* v64 (11 Dec 2026): the "Editorial research principles" screen. It shows the exact text every research and writing
+   prompt carries (window.NMX_PRINCIPLES), and technoX: the SEO and organic-traffic brief. Behind Neeraj's Google
+   sign-in like the rest of the Creator, so only he sees it. */
+(function () {
+  var TECHNOX = [
+    'technoX: technical SEO and organic traffic for labsnmx.com (started 10 Dec 2026; last reviewed 11 Dec 2026)',
+    '',
+    '## What technoX owns',
+    '- Indexing health: every post, Web Story and key page crawlable, canonical and indexed; Search Console reports explained and triaged.',
+    '- Content that ranks and gets cited: every write-up follows the principles on this page and Google’s people-first guidance, with something only we can say.',
+    '- Structured data and entities: Article and NewsArticle, FAQ, breadcrumbs, the author with sameAs, and "about" for every person and brand a post names, with their official profiles.',
+    '- Traffic beyond blue links: Google Discover, AI Overviews and AI Mode citations, Web Stories, Pinterest, YouTube Shorts, Instagram, LinkedIn, X, the WhatsApp channel, and tagging the people and brands a post is about.',
+    '- Speed and experience: Core Web Vitals, mobile layout, picture weight.',
+    '- AdSense readiness: rejected 9 Dec 2026; resubmit after 2 to 3 weeks of steady, substantial posts (one a day at most).',
+    '',
+    '## KPIs (checked monthly)',
+    '- Indexed pages against submitted (Search Console, Pages): every post indexed within 2 weeks.',
+    '- Organic clicks and impressions, Search, Discover and News separately: up month on month.',
+    '- Average position for our focus keywords: top 10 for the topics we own.',
+    '- Click-through rate of posts with impressions: above 3%.',
+    '- Appearances in AI Overviews and AI Mode (Search Console Insights query groups): growing.',
+    '- Readers from search, engaged time and read-through (dashboard Analysis card): up.',
+    '- Visits from reshares by the people and brands we tag: tracked per post.',
+    '- Core Web Vitals: every URL good.',
+    '',
+    '## What Google says now',
+    '- AI Overviews and AI Mode use the same index and ranking systems as normal results. No special tricks: unique, people-first content with a distinct point of view.',
+    '- Main content is judged on effort, originality, talent or skill, and accuracy. AI-drafted facts must be checked; invented names, credentials or experiences count as deception.',
+    '- Discover favours locally relevant, in-depth, original and timely pieces, and pushes clickbait down. Covers at least 1200 px wide, 16:9, with max-image-preview:large (we have it).',
+    '- Personality rights in India: tag and link celebrities’ official accounts; never their likeness in our own visuals, never implied endorsement.',
+    '',
+    '## Roadmap',
+    '- Request indexing once for each new post; check the not-indexed list after 2 to 3 weeks.',
+    '- Every post: "Who’s in this story" with official profiles, @handle tags in its social pack, reshares tracked.',
+    '- Topic clusters with hub pages (Meta ads, AI design workflows, Indian brand teardowns, quick-commerce marketing), each new post linking into its cluster.',
+    '- Comparison tables and original pictures in every long post; 1200 px 16:9 covers for Discover.',
+    '- Refresh the top posts monthly (new facts, updated date) instead of only adding new ones.',
+    '- After AdSense approval: let Google index /news/ again.',
+    '- Next audits: Core Web Vitals field data, picture weight, orphan pages, title and meta lengths, overlapping topics.',
+    '',
+    '## Log',
+    '- 10 Dec 2026: technoX started. Depth rules, people tagging, picture briefs and tables added to the Creator.',
+    '- 11 Dec 2026: Editorial research principles rewritten after a post read like research notes; they now open every prompt and live on this screen.'
+  ].join('\n');
+  window.NMX_TECHNOX = TECHNOX;
+
+  var $ = function (s, r) { return (r || document).querySelector(s); }, $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function inline(s) { return esc(s).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/==([^=]+)==/g, '<mark>$1</mark>'); }
+  function render(text, tone) {
+    var lines = String(text || '').split('\n'), out = [], list = false, title = lines.shift();
+    out.push('<p class="ep-lead">' + inline(title) + '</p>');
+    lines.forEach(function (l) {
+      if (/^- /.test(l)) {
+        if (!list) { out.push('<ul class="ep-list">'); list = true; }
+        var t = l.slice(2), m = /^(Bad|Good)( \([^)]*\))?: /.exec(t);
+        out.push(m ? '<li class="ep-ex ep-' + m[1].toLowerCase() + '"><span>' + esc(m[1] + (m[2] || '')) + '</span>' + inline(t.slice(m[0].length)) + '</li>' : '<li>' + inline(t) + '</li>');
+        return;
+      }
+      if (list) { out.push('</ul>'); list = false; }
+      if (/^## /.test(l)) out.push('<h3 class="ep-h">' + inline(l.slice(3)) + '</h3>');
+      else if (l.trim()) out.push('<p>' + inline(l) + '</p>');
+    });
+    if (list) out.push('</ul>');
+    return '<div class="ep-card ep-' + tone + '">' + out.join('') + '</div>';
+  }
+  var sec, btn;
+  function draw() {
+    if (!sec) return;
+    sec.innerHTML = '<div class="vh"><div><h1>Editorial research principles</h1><p>How every piece is researched and written. This is the exact text the AI gets first, with every research and writing prompt (Flywheel, News Research, Blog Research, Blog story, the AI desk in Edit a post, Web Stories and Social posts). Only you can see this screen.</p></div></div>' +
+      '<div class="row ep-tabs"><button class="chip on" type="button" data-ep="p">Writing and research</button><button class="chip" type="button" data-ep="t">technoX: SEO and traffic</button>' +
+      '<span class="ep-sp"></span><button class="btn btn--sm" type="button" id="epCopy">Copy this text</button></div>' +
+      '<div id="epBody">' + render(window.NMX_PRINCIPLES || 'The principles did not load.', 'p') + '</div>';
+  }
+  function show(which) {
+    $$('[data-ep]', sec).forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-ep') === which); });
+    $('#epBody', sec).innerHTML = which === 't' ? render(TECHNOX, 't') : render(window.NMX_PRINCIPLES, 'p');
+    sec.setAttribute('data-which', which);
+  }
+  function mount() {
+    var nav = $('.rail .nav'), main = $('main'); if (!nav || !main || $('[data-view="principles"]', nav)) return;
+    var css = document.createElement('style');
+    css.textContent = '#v-principles .ep-tabs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 16px}#v-principles .ep-sp{flex:1}' +
+      '#v-principles .ep-card{border-radius:20px;padding:26px 30px;background:var(--cv-card,#fafaf9);max-width:920px}' +
+      '#v-principles .ep-lead{margin:0 0 6px;font-size:15px;color:rgba(17,17,16,.62)}' +
+      '#v-principles .ep-h{margin:26px 0 10px;font-size:19px;font-weight:500;letter-spacing:-.01em}' +
+      '#v-principles .ep-list{margin:0;padding:0 0 0 20px;display:grid;gap:8px}#v-principles .ep-list li{font-size:15px;line-height:1.6;color:#2b2a27}' +
+      '#v-principles .ep-ex{list-style:none;margin-left:-20px;padding:12px 16px;border-radius:14px;font-size:14.5px}' +
+      '#v-principles .ep-ex span{display:block;margin-bottom:4px;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;font-weight:500;color:rgba(17,17,16,.55)}' +
+      '#v-principles .ep-bad{background:var(--cv-g-pink,#fbeef0)}#v-principles .ep-good{background:var(--cv-g-green,#e3f1e0)}' +
+      '#v-principles .ep-card>.ep-h:first-of-type{margin-top:14px}';
+    document.head.appendChild(css);
+    btn = document.createElement('button'); btn.type = 'button'; btn.setAttribute('data-view', 'principles');
+    btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M4 19.5V5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h7M8 11h5"/></svg>Editorial principles';
+    var after = $('[data-view="trends"]', nav) || $('[data-view="flywheel"]', nav);
+    if (after && after.nextSibling) nav.insertBefore(btn, after.nextSibling); else nav.appendChild(btn);
+    sec = document.createElement('section'); sec.className = 'view'; sec.id = 'v-principles'; sec.hidden = true; main.appendChild(sec);
+    function open() {
+      $$('main > .view').forEach(function (v) { if (v !== sec) v.hidden = true; });
+      $$('.nav button').forEach(function (b) { b.setAttribute('aria-current', b === btn ? 'page' : 'false'); });
+      sec.hidden = false; draw(); window.scrollTo(0, 0);
+    }
+    btn.addEventListener('click', open);
+    nav.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b && b !== btn && sec) { sec.hidden = true; btn.setAttribute('aria-current', 'false'); } });
+    sec.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      if (b.hasAttribute('data-ep')) return show(b.getAttribute('data-ep'));
+      if (b.id === 'epCopy') {
+        var t = sec.getAttribute('data-which') === 't' ? TECHNOX : window.NMX_PRINCIPLES;
+        var ok = function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy this text'; }, 1500); };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, function () {});
+      }
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
 })();
 </script>
 <style id="nmx-v61-look">
