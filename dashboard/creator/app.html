@@ -1,6 +1,12 @@
 <!--
   NMX Labs - Content Creator v31 (3 December 2026)
 
+  What changed in v67 (11 December 2026)
+  - Flywheel › LinkedIn: send a post you saw (one-click bookmark, or paste its text and link), quick links to today's
+    LinkedIn posts on your topics and leaders, and (backend v33 with BRAVE_API_KEY) public posts a search engine found
+    each morning. Nothing reads LinkedIn by itself (LinkedIn forbids bots and restricts accounts that automate). Leaders'
+    and companies' posts are origins; creators' posts are leads the panel traces to the origin, marked violet.
+
   What changed in v66 (11 December 2026)
   - Fonts: the Creator's own Liliana now has the same fix as the site: the demo build draws only the characters it has
     properly, and xfont fills "4", "!", "&", "%", "@", quotes, brackets, dashes, accents and ₹, on screen, in previews
@@ -13394,7 +13400,7 @@ window.Mp4Muxer = Mp4Muxer;
    Your territories and techniques lift a story's rank at the next gather. */
 (function () {
   var N = window.NMX; if (!N) return;
-  var $ = N.$, $$ = N.$$, esc = N.esc, escT = N.escT, sec = null, btn = null, D = null, TAB = 'top', SR = null, BUSY = '', SEL = {};
+  var $ = N.$, $$ = N.$$, esc = N.esc, escT = N.escT, sec = null, btn = null, D = null, TAB = 'top', SR = null, BUSY = '', SEL = {}, LI_PRE = null;   // v67: LI_PRE, a post sent from LinkedIn
   var TYPES = { official: 'The origin', leader: 'Leader’s own post', campaign: 'Brand’s own channel', leader: 'Leader', trade: 'Trade press', upcoming: 'Coming up', news: 'News', press: 'Press radar', community: 'People talking', manual: 'Added by you' };
   var FIVE = [['bbc', 'BBC News', 'BBC'], ['abc', 'ABC News', 'ABC'], ['et', 'The Economic Times', 'ET'], ['toi', 'The Times of India', 'TOI'], ['bs', 'Business Standard', 'BS']];
   var STAGES = [['source', 'Source', 'Straight from the origin'], ['fit', 'Fit', 'Right for our readers'], ['news', 'News', 'New, first, never repeated'], ['panel', 'Panel', 'Five editors vote'], ['package', 'Package', 'Ready to publish']];
@@ -13476,6 +13482,7 @@ window.Mp4Muxer = Mp4Muxer;
   function inTab0(x, t) {
     if (t === 'top') return !!x.top && x.status !== 'skip';
     if (t === 'short') return isToday(x) && x.status !== 'skip';
+    if (t === 'li') return /linkedin\.com/.test(String(x.url || '')) && x.status !== 'skip' && (isToday(x) || x.status === 'new');   // v67
     if (t === 'said') return x.type === 'leader' && fromOrigin(x) && x.status !== 'skip' && (isToday(x) || x.status === 'new');
     if (t === 'earlier') return !isToday(x) && (x.status === 'new' || x.status === 'short') && fromOrigin(x);
     if (t === 'news') return sentNews(x);
@@ -13558,13 +13565,13 @@ window.Mp4Muxer = Mp4Muxer;
     var pw = PREV && from !== 'search' ? prevWhy(x) : '';
     return '<li class="fw-item' + (x.top ? ' fw-top' + (x.top <= 3 ? ' fw-top' + x.top : '') : '') + '" data-id="' + esc(x.id) + '"><div class="fw-v ' + c + '" title="' + (x.top ? 'Final score: half the panel’s virality, half its average vote' : h && h.vscore ? 'Virality, judged by the panel' : 'Virality signals, counted by the backend') + '"><b>' + v + '</b><small>' + (x.top ? 'No. ' + x.top : h && h.vscore ? 'virality' : 'signals') + '</small></div><div class="fw-body">' +
       (pw ? '<div class="fw-kick fw-old">' + escT(PREVL[pw === 'sent' ? x.status : pw] || '') + '</div>' : '') + (from === 'search' && x._focus && x._focus.length ? x._focus.slice(0, 4).map(function (w) { return '<span class="fw-focus">' + escT(w) + '</span>'; }).join('') : '') +
-      (x.type === 'leader' ? '<div class="fw-kick">Leader’s own post</div>' : x.type === 'campaign' ? '<div class="fw-kick">New ad film</div>' : x.type === 'manual' ? '<div class="fw-kick">Added by you</div>' : '') +
+      (x.type === 'leader' ? '<div class="fw-kick">Leader’s own post</div>' : x.type === 'campaign' ? '<div class="fw-kick">New ad film</div>' : x.type === 'manual' ? '<div class="fw-kick">Added by you</div>' : x.type === 'li-lead' ? '<div class="fw-kick fw-lead" data-needs="A lead, not a source: the story runs only on what the origin says.">Creator’s LinkedIn post: a lead. The panel traces it to the origin; never its wording</div>' : '') +
       '<h3 class="fw-head">' + escT(h && h.headline ? h.headline : x.title) + '</h3>' +
       (h && h.hook ? '<p class="fw-hook">' + escT(h.hook) + '</p>' : '') + whenHTML(x) +
       (from === 'search' ? '' : trail) + votes + (from === 'search' ? '' : who) +
       (h ? '<dl class="fw-pack">' + row('pull', 'Why they’ll read') + row('detail', 'The detail others miss') + row('angle', 'Virality angle') + row('cover', 'Cover idea') + row('alt', 'Second headline') + row('vwhy', 'The score') + '</dl>' : '') +
       '<div class="fw-sigs">' + sig + '<span class="fw-fives" title="Which of the five newsrooms already have it">' + five + '</span></div>' +
-      '<small class="fw-orig">From the origin: <a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + escT(h && h.headline ? x.title : (x.source || '').replace(/ \(watched for new posts\)$/, '')) + '</a>' + (h && h.headline ? ' · ' + escT(x.source || '') : '') + '</small>' +
+      '<small class="fw-orig">' + (x.type === 'li-lead' && !(h && h.primary) ? 'The lead (not the origin): ' : 'From the origin: ') + '<a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + escT(h && h.headline ? x.title : (x.source || '').replace(/ \(watched for new posts\)$/, '')) + '</a>' + (h && h.headline ? ' · ' + escT(x.source || '') : '') + '</small>' +
       (em ? '<div class="fw-embed" data-src="' + esc(em.src) + '" data-h="' + em.h + '"><button class="btn btn--sm" type="button" data-fw="post">Show the ' + em.name + ' post</button><small> It goes on your page too, when you send it to News or Blog.</small></div>' : '') +
       (x.summary ? '<small class="fw-sum">' + escT(x.summary) + '</small>' : '') +
       (more ? '<details class="fw-more"><summary>Press radar: ' + more + ' publication' + (more === 1 ? ' has' : 's have') + ' it</summary><ul>' + x.more.map(function (m) { return '<li><a href="' + esc(m.url) + '" target="_blank" rel="noopener">' + escT(m.source) + '</a></li>'; }).join('') + '</ul></details>' : '') +
@@ -13647,13 +13654,14 @@ window.Mp4Muxer = Mp4Muxer;
       '<h3 class="fw-h3">How to hunt</h3><div class="fw-hgrid">' + TECH.map(function (t) {
         return '<button type="button" class="fw-hc' + (SH[t[0]] ? ' on' : '') + '" data-fwtech="' + t[0] + '"><b>' + escT(t[1]) + '</b><small>' + escT(t[2]) + '</small></button>'; }).join('') + '</div></details></div>';
     if (SR) h += searchHTML();
-    var tabs = [['top', 'Today’s top 10'], ['short', 'Shortlist'], ['said', 'Leaders said'], ['earlier', 'Earlier days'], ['news', 'News'], ['blog', 'Blog'], ['written', 'Written'], ['published', 'Published'], ['skip', 'Skipped'], ['sources', 'Sources'], ['leaders', 'Leaders']];
+    var tabs = [['top', 'Today’s top 10'], ['short', 'Shortlist'], ['said', 'Leaders said'], ['li', 'LinkedIn'], ['earlier', 'Earlier days'], ['news', 'News'], ['blog', 'Blog'], ['written', 'Written'], ['published', 'Published'], ['skip', 'Skipped'], ['sources', 'Sources'], ['leaders', 'Leaders']];
     if (!PREV) tabs = tabs.filter(function (t) { return t[0] !== 'earlier'; });               // v61
     h += '<div class="card" style="margin-top:16px"><div class="row fw-tabs" style="flex-wrap:wrap;gap:6px">' + tabs.map(function (t) {
       return '<button class="chip' + (TAB === t[0] ? ' on' : '') + '" type="button" data-fwtab="' + t[0] + '">' + t[1] + (/^(sources|leaders)$/.test(t[0]) ? '' : ' (' + count(t[0]) + ')') + '</button>'; }).join('') +
       '<label class="fw-prev"><button type="button" class="fw-sw" role="switch" id="fwPrev" aria-checked="' + PREV + '" aria-label="Show earlier results"><i></i></button><span>Show earlier results</span></label></div>';
     if (TAB === 'sources') h += sourcesHTML();
     else if (TAB === 'leaders') h += leadersHTML();
+    else if (TAB === 'li') h += liHTML();                                    // v67
     else {
       var list = items().filter(function (x) { return inTab(x, TAB); }).sort(byV);
       var hid = PREV || !/^(top|short|said)$/.test(TAB) ? 0 : items().filter(function (x) { return inTab0(x, TAB) && prevWhy(x); }).length;   // v61
@@ -13704,11 +13712,65 @@ window.Mp4Muxer = Mp4Muxer;
   function mark(id, status, note) { var x = find(id); if (x) x.status = status; return call('fly_mark', { id: id, status: status, note: note }).catch(function (e) { N.toast(fix(e), true); }); }
   function note(x, k) { var m = new RegExp(k + ': (.*)').exec(x.note || ''); return m ? m[1].trim() : ''; }
   function prim(x) { return (note(x, 'Primary source').split(/\s/)[0]) || x.primary || ''; }
+  // v67 (11 Dec 2026): LinkedIn. LinkedIn's User Agreement forbids bots and scraping, and accounts that automate get
+  // restricted, so the Creator never reads LinkedIn by itself. You read it; one click sends a post here. A leader's or a
+  // company's own post is an origin; a creator's or analyst's post is a lead the panel must trace to the origin.
+  var LI_Q = ['India brand campaign', 'ad film India', 'Meta ads update', 'Google Ads update', 'AI marketing India', 'D2C founder', 'rebrand India', 'creator economy India'];
+  function liSearch(q) { return 'https://www.linkedin.com/search/results/content/?keywords=' + encodeURIComponent(q) + '&datePosted=%22past-24h%22&sortBy=%22date_posted%22'; }
+  function liBookmarklet() {
+    return "javascript:(function(){try{var S=getSelection(),s=String(S||'').trim(),n=S&&S.anchorNode,e=n&&(n.nodeType===1?n:n.parentElement),"
+      + "p=e&&e.closest('[data-urn*=\"activity\"],[data-id*=\"activity\"],[data-urn],article,[role=\"article\"]'),h=p?p.outerHTML:'',"
+      + "m=/activity[:-](\\d{15,22})/.exec((p&&(p.getAttribute('data-urn')||p.getAttribute('data-id'))||'')+' '+h.slice(0,4000)+' '+location.href),"
+      + "a=p&&p.querySelector('a[href*=\"/in/\"],a[href*=\"/company/\"]'),nm=p&&p.querySelector('[class*=\"actor__title\"],[class*=\"actor__name\"]'),"
+      + "r=p&&p.querySelector('[class*=\"actor__description\"]'),t=s||(p&&((p.querySelector('[class*=\"commentary\"],[class*=\"update-components-text\"]')||p).innerText))||'',"
+      + "d={u:m?'https://www.linkedin.com/feed/update/urn:li:activity:'+m[1]+'/':location.href.split('?')[0],a:((nm||a||{}).innerText||'').split('\\n')[0].replace(/\\s*[\u2022\u00b7].*$/,'').trim(),"
+      + "r:((r||{}).innerText||'').split('\\n')[0].trim(),k:a&&/\\/company\\//.test(a.href)?'company':'',t:t.trim().slice(0,3000)};"
+      + "if(!d.t){alert('NMX: select the post text on LinkedIn first, then click this again.');return}"
+      + "window.open('https://labsnmx.com/dashboard/creator/#fly-li='+encodeURIComponent(JSON.stringify(d)),'_blank')}catch(x){alert('NMX: select the post text first, then click again.')}})();";
+  }
+  function liHTML() {
+    var P = LI_PRE || {}, q = (($('#fwQ', sec) || {}).value || '').trim(), qs = (q ? [q] : []).concat(LI_Q);
+    var big = ((D && D.leaders) || []).filter(function (L) { return L.on && L.tier <= 2; }).slice(0, 18);
+    var found = (D && D.li && D.li.leads) || [], mine = items().filter(function (x) { return inTab(x, 'li'); }).sort(byV);
+    if (!document.getElementById('nmx-li-css')) { var st = document.createElement('style'); st.id = 'nmx-li-css';
+      st.textContent = '.fw-li{display:grid;gap:14px;margin-top:12px}.fw-li .li-card{border-radius:18px;padding:16px 18px;background:var(--cv-card,#fafaf9)}.fw-li h3{margin:0 0 6px;font-size:15px;font-weight:500}' +
+        '.fw-li p{margin:0 0 8px}.fw-li .li-chips{display:flex;flex-wrap:wrap;gap:6px}.fw-li .li-chips a{display:inline-block;padding:6px 11px;border-radius:999px;background:var(--cv-in,#efeeeb);color:inherit;text-decoration:none;font-size:13px}' +
+        '.fw-li .li-bm{display:inline-block;padding:8px 14px;border-radius:999px;background:#0a66c2;color:#fff;text-decoration:none;font-weight:500;cursor:grab}.fw-li textarea{min-height:120px;width:100%}' +
+        '.fw-li .li-found{list-style:none;margin:0;padding:0;display:grid;gap:8px}.fw-li .li-found li{padding:10px 12px;border-radius:14px;background:var(--cv-in,#efeeeb)}.fw-li .li-found b{font-weight:500}.fw-lead{color:#5b3fd6}';
+      document.head.appendChild(st); }
+    return '<div class="fw-li">' +
+      '<div class="li-card"><h3>LinkedIn, without breaking LinkedIn’s rules</h3><p class="hint">LinkedIn forbids bots and scraping, and it restricts accounts that automate, yours included. So nothing here reads LinkedIn by itself: you read it, and one click sends a post here. A leader’s or a company’s own post is an origin, like their X posts. A creator’s or analyst’s post is a lead: the panel traces its claims to the origin (filings, the regulator’s data, the company’s release) and the story is written from that, never from the creator’s words.</p></div>' +
+      '<div class="li-card"' + (LI_PRE ? ' data-needs="Check who posted it, then add it."' : '') + '><h3>' + (LI_PRE ? 'The post you sent from LinkedIn' : 'Send a post you saw') + '</h3>' +
+        '<label class="f"><span>The post’s text</span><textarea class="in" id="fwLiText" placeholder="On LinkedIn: select the post’s text, copy, paste here">' + escT(P.t || '') + '</textarea></label>' +
+        '<div class="row" style="flex-wrap:wrap;gap:8px"><input id="fwLiUrl" placeholder="Its link (… > Copy link to post)" value="' + esc(P.u || '') + '" style="flex:2;min-width:220px"><input id="fwLiWho" placeholder="Who posted it" value="' + esc(P.a || '') + '" style="flex:1;min-width:160px">' +
+        '<select id="fwLiKind"><option value=""' + (!P.k ? ' selected' : '') + '>Work it out</option><option value="leader">A leader (CEO, CXO, founder)</option><option value="company"' + (P.k === 'company' ? ' selected' : '') + '>The company’s own page</option><option value="creator">A creator or analyst</option></select>' +
+        '<button class="btn btn--ink" type="button" id="fwLiAdd">Add to Flywheel</button></div>' +
+        (P.r ? '<p class="hint" style="margin-top:6px">Their headline on LinkedIn: ' + escT(P.r) + '</p>' : '') + '</div>' +
+      '<div class="li-card"><h3>One click from LinkedIn</h3><p class="hint">Drag this button to your browser’s bookmarks bar once. On LinkedIn, select a post’s text and click the bookmark: the post opens here, ready to add. It reads only the post you selected, when you click; it never runs by itself.</p>' +
+        '<a class="li-bm" id="fwBm" href="' + esc(liBookmarklet()) + '">Send to NMX Flywheel</a><p class="hint" style="margin-top:8px">On your phone: in the LinkedIn app, copy the post’s text and its link (Share > Copy link), then paste them above.</p></div>' +
+      '<div class="li-card"><h3>Open LinkedIn for today</h3><p class="hint">Posts from the last 24 hours, newest first. They open in your own LinkedIn.</p><div class="li-chips">' +
+        qs.map(function (t) { return '<a href="' + esc(liSearch(t)) + '" target="_blank" rel="noopener">' + escT(t) + '</a>'; }).join('') + '</div>' +
+        (big.length ? '<p class="hint" style="margin:10px 0 6px">Leaders you follow (posts that name them):</p><div class="li-chips">' + big.map(function (L) { return '<a href="' + esc(liSearch('"' + L.name + '"')) + '" target="_blank" rel="noopener">' + escT(L.name) + '</a>'; }).join('') + '</div>' : '') + '</div>' +
+      '<div class="li-card"><h3>Found this morning</h3>' + (found.length
+        ? '<p class="hint">Public LinkedIn posts a search engine had indexed by the morning run' + (D.li.at ? ' (' + escT(new Date(D.li.at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })) + ')' : '') + '. Leaders’ and companies’ posts are already in your shortlist; these are leads.</p><ul class="li-found">' +
+          found.map(function (f, i) { return '<li><b>' + escT(f.author || 'Someone') + '</b> <small>' + escT(new Date(f.at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })) + '</small><br>' + escT(String(f.text || f.title).slice(0, 260)) + '<div class="row" style="gap:8px;margin-top:6px"><a class="btn btn--sm" href="' + esc(f.url) + '" target="_blank" rel="noopener">Open on LinkedIn</a><button class="btn btn--sm" type="button" data-fwlil="' + i + '">Add as a lead</button></div></li>'; }).join('') + '</ul>'
+        : (D && D.lilive ? '<p class="hint">Nothing new was indexed for your topics this morning. ' + escT((D.li && D.li.note) || '') + '</p>' : '<p class="hint">Optional: put a Brave Search API key in Script properties as BRAVE_API_KEY (backend v33). Each morning a search engine is asked for public LinkedIn posts by your leaders and on your topics; about 15 searches a day fit inside Brave’s $5 monthly credit. Without it, everything above still works.</p>')) + '</div>' +
+      (mine.length ? '<h3 class="fw-h3">On LinkedIn today (' + mine.length + ')</h3><ul class="fw-list">' + mine.map(function (x) { return card(x); }).join('') + '</ul>' : '') +
+      '</div>';
+  }
+  function liAdd(o) {
+    var st = $('#fwSt', sec); if (st) st.textContent = 'Adding the post…';
+    return call('fly_add', { url: o.url || '', text: o.text, author: o.author || '', role: o.role || '', li_kind: o.kind || '', kind: 'li', status: 'new', run: (D && D.meta && D.meta.run) || '' }).then(function (j) {
+      LI_PRE = null; N.toast(j.lead ? 'Added as a lead. The panel traces it to the origin before it can run.' : 'Added: it’s an origin post, so it goes through the stages like any other.'); TAB = 'li'; return load();
+    }).catch(function (er) { if (st) st.textContent = fix(er); N.toast(fix(er), true); });
+  }
   function research(x) {
     if (!window.NMX_BR_PUSH) { N.toast('Blog Research isn’t loaded.', true); return; }
     var h = x.hook || {}, p = h.primary || prim(x), angle = h.angle || note(x, 'Angle'), tech = h.technique || note(x, 'Technique');
     if (x.status === 'blog') mark(x.id, 'research');
-    window.NMX_BR_PUSH({ title: h.headline || note(x, 'Headline') || x.title, where: 'the origin ' + (p || x.url) + ' (' + x.source + '). Build only from the origin and our own analysis; never from another outlet\'s article.',
+    var LEAD = x.type === 'li-lead' && !h.primary;                     // v67: a creator's LinkedIn post is a lead, never the source
+    window.NMX_BR_PUSH({ title: h.headline || note(x, 'Headline') || x.title, where: LEAD ? 'a creator\'s LinkedIn post, used only as a lead: ' + x.url + ' (' + x.source + '). Find the origin of every figure in it (filings, the regulator\'s or ministry\'s data, the company\'s own release, the leader\'s own post) and build only from those origins and our own analysis. Never reuse the creator\'s wording, structure, order or framing. What the post claims: ' + String(x.note || x.summary || '').replace(/\s+/g, ' ').slice(0, 600)
+        : 'the origin ' + (p || x.url) + ' (' + x.source + '). Build only from the origin and our own analysis; never from another outlet\'s article.',
       angle: [h.hook ? 'Open with: ' + h.hook : '', h.who ? 'Written for: ' + h.who + (h.need ? ' (after reading: ' + h.need + ')' : '') + '.' : '', (h.embed || x.embed) ? 'Embed the original post in the article: ' + (h.embed || x.embed) + '.' : '', h.pull ? 'The reader: ' + h.pull : '', h.detail ? 'The detail others miss: ' + h.detail : '', angle ? 'Virality angle: ' + angle : '', h.alt ? 'Second headline to test: ' + h.alt : '',
         tech ? 'Technique: ' + tech + '.' : (x.tech || []).filter(function (t) { return SH[t]; }).map(function (t) { return 'Technique: ' + HL[t] + '.'; })[0] || ''].filter(Boolean).join(' ') });
   }
@@ -13722,7 +13784,7 @@ window.Mp4Muxer = Mp4Muxer;
     Promise.all(Object.keys(groups).map(function (k) { var xs = groups[k]; xs.forEach(function (x) { x.status = k; }); return call('fly_mark', { ids: xs.map(function (x) { return x.id; }).join(','), status: k }); })).then(function () {
       draw();
       if (desk === 'news') {
-        if (window.NMX_NR && window.NMX_NR.fromFlywheel) window.NMX_NR.fromFlywheel(list.map(function (x) { var h = x.hook || {}; return { title: x.title, headline: h.headline || note(x, 'Headline'), hook: h.hook || '', detail: h.detail || '', url: x.url, source: x.source, primary: h.primary || prim(x), who: h.who || '', angle: h.angle || note(x, 'Angle'), at: x.at, embed: h.embed || x.embed || '' }; }));
+        if (window.NMX_NR && window.NMX_NR.fromFlywheel) window.NMX_NR.fromFlywheel(list.map(function (x) { var h = x.hook || {}; return { title: x.title, headline: h.headline || note(x, 'Headline'), hook: h.hook || '', detail: h.detail || '', url: x.url, source: x.source, primary: h.primary || (x.type === 'li-lead' ? '' : prim(x)), who: h.who || '', angle: (x.type === 'li-lead' && !h.primary ? 'A LEAD ONLY (a creator’s LinkedIn post): find the origin of every figure and write only from the origins; never reuse its wording or structure. ' : '') + (h.angle || note(x, 'Angle')), at: x.at, embed: x.type === 'li-lead' ? (h.embed || '') : (h.embed || x.embed || '') }; }));
         else N.toast('News Research isn’t loaded.', true);
       } else {
         research(list[0]);
@@ -13841,6 +13903,12 @@ window.Mp4Muxer = Mp4Muxer;
       }
       if (b.hasAttribute('data-fwldel')) return call('fly_leaders_save', { remove: b.getAttribute('data-fwldel') }).then(function (j) { D.leaders = j.leaders; draw(); });
       if (b.id === 'fwClose') { SR = null; return draw(); }
+      if (b.id === 'fwLiAdd') {                                          // v67
+        var lt = ($('#fwLiText', sec).value || '').trim(); if (!lt) { N.toast('Paste the post’s text first.', true); return; }
+        return liAdd({ url: ($('#fwLiUrl', sec).value || '').trim(), text: lt, author: ($('#fwLiWho', sec).value || '').trim(), role: (LI_PRE && LI_PRE.r) || '', kind: $('#fwLiKind', sec).value });
+      }
+      if (b.hasAttribute('data-fwlil')) { var f0 = ((D && D.li && D.li.leads) || [])[Number(b.getAttribute('data-fwlil'))]; if (f0) { b.disabled = true; return liAdd({ url: f0.url, text: f0.text || f0.title, author: f0.author, kind: '' }); } return; }
+      if (b.id === 'fwPaste' && /linkedin\.com|lnkd\.in/i.test(($('#fwUrl', sec).value || ''))) { LI_PRE = { u: ($('#fwUrl', sec).value || '').trim() }; TAB = 'li'; draw(); N.toast('LinkedIn doesn’t let us read posts. Paste the post’s text here too.'); return; }   // v67
       if (b.id === 'fwPaste') {
         var u = ($('#fwUrl', sec).value || '').trim(); if (!u) return;
         $('#fwSt', sec).textContent = 'Reading the link…';
@@ -13879,8 +13947,11 @@ window.Mp4Muxer = Mp4Muxer;
         call('fly_sources', { off: off.join(',') }).then(function (j) { D.sources = j.sources; }).catch(function (er) { N.toast(fix(er), true); });
       }
     });
+    sec.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('#fwBm'); if (a) { e.preventDefault(); e.stopPropagation(); N.toast('Drag this button to your bookmarks bar, then click it on LinkedIn with a post’s text selected.'); } }, true);   // v67
     sec.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.id === 'fwQ') search(); if (e.key === 'Enter' && e.target.id === 'fwUrl') $('#fwPaste', sec).click(); });
     if (/#flywheel/.test(location.hash)) setTimeout(open, 600);                  // the link in the 8 am email
+    var mLi = /#fly-li=([^&]+)/.exec(location.hash);                              // v67: a post sent from LinkedIn with the bookmark
+    if (mLi) { try { LI_PRE = JSON.parse(decodeURIComponent(mLi[1])); TAB = 'li'; history.replaceState(null, '', location.pathname + location.search); } catch (e) {} setTimeout(open, 600); }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(mount, 450); }); else setTimeout(mount, 450);
 })();
