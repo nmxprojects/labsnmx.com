@@ -1,6 +1,12 @@
 <!--
   NMX Labs - Content Creator v31 (3 December 2026)
 
+  What changed in v68 (11 December 2026)
+  - LinkedIn: the bookmark is replaced by a tiny Chrome extension (right-click > Send to NMX Flywheel), because LinkedIn's
+    page security stops bookmarks from running there. The paste box moves a link to the link box, reads who posted it
+    from a pasted header, and adds a post with just its link (backend v34 turns lnkd.in short links into the full address;
+    the panel opens the link and reads the post).
+
   What changed in v67 (11 December 2026)
   - Flywheel › LinkedIn: send a post you saw (one-click bookmark, or paste its text and link), quick links to today's
     LinkedIn posts on your topics and leaders, and (backend v33 with BRAVE_API_KEY) public posts a search engine found
@@ -13717,17 +13723,31 @@ window.Mp4Muxer = Mp4Muxer;
   // company's own post is an origin; a creator's or analyst's post is a lead the panel must trace to the origin.
   var LI_Q = ['India brand campaign', 'ad film India', 'Meta ads update', 'Google Ads update', 'AI marketing India', 'D2C founder', 'rebrand India', 'creator economy India'];
   function liSearch(q) { return 'https://www.linkedin.com/search/results/content/?keywords=' + encodeURIComponent(q) + '&datePosted=%22past-24h%22&sortBy=%22date_posted%22'; }
-  function liBookmarklet() {
-    return "javascript:(function(){try{var S=getSelection(),s=String(S||'').trim(),n=S&&S.anchorNode,e=n&&(n.nodeType===1?n:n.parentElement),"
-      + "p=e&&e.closest('[data-urn*=\"activity\"],[data-id*=\"activity\"],[data-urn],article,[role=\"article\"]'),h=p?p.outerHTML:'',"
-      + "m=/activity[:-](\\d{15,22})/.exec((p&&(p.getAttribute('data-urn')||p.getAttribute('data-id'))||'')+' '+h.slice(0,4000)+' '+location.href),"
-      + "a=p&&p.querySelector('a[href*=\"/in/\"],a[href*=\"/company/\"]'),nm=p&&p.querySelector('[class*=\"actor__title\"],[class*=\"actor__name\"]'),"
-      + "r=p&&p.querySelector('[class*=\"actor__description\"]'),t=s||(p&&((p.querySelector('[class*=\"commentary\"],[class*=\"update-components-text\"]')||p).innerText))||'',"
-      + "d={u:m?'https://www.linkedin.com/feed/update/urn:li:activity:'+m[1]+'/':location.href.split('?')[0],a:((nm||a||{}).innerText||'').split('\\n')[0].replace(/\\s*[\u2022\u00b7].*$/,'').trim(),"
-      + "r:((r||{}).innerText||'').split('\\n')[0].trim(),k:a&&/\\/company\\//.test(a.href)?'company':'',t:t.trim().slice(0,3000)};"
-      + "if(!d.t){alert('NMX: select the post text on LinkedIn first, then click this again.');return}"
-      + "window.open('https://labsnmx.com/dashboard/creator/#fly-li='+encodeURIComponent(JSON.stringify(d)),'_blank')}catch(x){alert('NMX: select the post text first, then click again.')}})();";
+  // v68: a pasted LinkedIn post usually starts with its header: the author's name, "• 2nd", their headline, "23h •".
+  // Those lines become "who" and "headline"; the post's words stay as the text.
+  function liParse(t) {
+    var L = String(t || '').replace(/\r/g, '').split('\n').map(function (l) { return l.trim(); }), out = { t: String(t || '').trim(), a: '', r: '' };
+    var one = /^(.{2,60}?)\s+[•·]\s+(?:1st|2nd|3rd\+?|Following|Author|You)\b\s*(.{0,220}?)\s+\d+\s?(?:s|m|h|d|w|mo|yr)s?\s+[•·]\s*(?:Edited\s*[•·]\s*)?([\s\S]+)$/.exec(String(t || '').trim());   // one line (Chrome's right-click gives it that way)
+    if (one && /^[A-Z][\w.'’-]*(\s+[A-Za-z][\w.'’-]*){0,5}$/.test(one[1].trim())) return { a: one[1].trim(), r: one[2].trim(), t: one[3].trim().replace(/\s*…\s*(see )?more$/i, '') };
+    var nz = L.filter(Boolean); if (nz.length < 3) return out;
+    var MARK = /^(•\s*)?(\d(st|nd|rd)\+?|following|follow|\+\s*follow|connect|edited|promoted|verified|premium|author|you|view my (newsletter|services|portfolio)|visit my website|book an appointment|\d+\s?(s|m|h|d|w|mo|yr)s?(\s*•.*)?|•.*)$/i;
+    var name = nz[0].replace(/\s*[•·].*$/, '').replace(/\s+(verified|premium)$/i, '').trim();
+    if (!(name.length <= 60 && /^[A-Z][\w.'’-]*(\s+[A-Za-z][\w.'’-]*){0,5}$/.test(name) && !/[.!?:]$/.test(name))) return out;
+    var i = 1, last = 0, role = '';
+    for (; i < Math.min(nz.length, 10); i++) {
+      var l = nz[i];
+      if (l.replace(/\s*[•·].*$/, '').trim() === name || MARK.test(l)) { last = i; continue; }
+      if (!role && i <= 4 && l.length > 8 && l.length <= 220 && (/[|]|\bat\b|,|@/.test(l) || i <= 2)) { role = l; last = i; continue; }
+      break;
+    }
+    if (!last || last >= nz.length - 1) return out;
+    var hasMark = nz.slice(1, last + 1).some(function (l) { return MARK.test(l) || l.replace(/\s*[•·].*$/, '').trim() === name; });
+    if (!hasMark) return out;
+    var k = -1, seen = -1; for (var j = 0; j < L.length; j++) { if (L[j]) seen++; if (seen === last) { k = j; break; } }
+    out.a = name; out.r = role.replace(/\s*…$/, ''); out.t = L.slice(k + 1).join('\n').replace(/\n{3,}/g, '\n\n').replace(/\n?…\s*(see )?more$/i, '').trim();
+    return out;
   }
+  function liOnly(v) { return /^\s*https?:\/\/\S+\s*$/.test(String(v || '')); }
   function liHTML() {
     var P = LI_PRE || {}, q = (($('#fwQ', sec) || {}).value || '').trim(), qs = (q ? [q] : []).concat(LI_Q);
     var big = ((D && D.leaders) || []).filter(function (L) { return L.on && L.tier <= 2; }).slice(0, 18);
@@ -13735,7 +13755,7 @@ window.Mp4Muxer = Mp4Muxer;
     if (!document.getElementById('nmx-li-css')) { var st = document.createElement('style'); st.id = 'nmx-li-css';
       st.textContent = '.fw-li{display:grid;gap:14px;margin-top:12px}.fw-li .li-card{border-radius:18px;padding:16px 18px;background:var(--cv-card,#fafaf9)}.fw-li h3{margin:0 0 6px;font-size:15px;font-weight:500}' +
         '.fw-li p{margin:0 0 8px}.fw-li .li-chips{display:flex;flex-wrap:wrap;gap:6px}.fw-li .li-chips a{display:inline-block;padding:6px 11px;border-radius:999px;background:var(--cv-in,#efeeeb);color:inherit;text-decoration:none;font-size:13px}' +
-        '.fw-li .li-bm{display:inline-block;padding:8px 14px;border-radius:999px;background:#0a66c2;color:#fff;text-decoration:none;font-weight:500;cursor:grab}.fw-li textarea{min-height:120px;width:100%}' +
+        '.fw-li textarea{min-height:120px;width:100%}' +
         '.fw-li .li-found{list-style:none;margin:0;padding:0;display:grid;gap:8px}.fw-li .li-found li{padding:10px 12px;border-radius:14px;background:var(--cv-in,#efeeeb)}.fw-li .li-found b{font-weight:500}.fw-lead{color:#5b3fd6}';
       document.head.appendChild(st); }
     return '<div class="fw-li">' +
@@ -13746,8 +13766,9 @@ window.Mp4Muxer = Mp4Muxer;
         '<select id="fwLiKind"><option value=""' + (!P.k ? ' selected' : '') + '>Work it out</option><option value="leader">A leader (CEO, CXO, founder)</option><option value="company"' + (P.k === 'company' ? ' selected' : '') + '>The company’s own page</option><option value="creator">A creator or analyst</option></select>' +
         '<button class="btn btn--ink" type="button" id="fwLiAdd">Add to Flywheel</button></div>' +
         (P.r ? '<p class="hint" style="margin-top:6px">Their headline on LinkedIn: ' + escT(P.r) + '</p>' : '') + '</div>' +
-      '<div class="li-card"><h3>One click from LinkedIn</h3><p class="hint">Drag this button to your browser’s bookmarks bar once. On LinkedIn, select a post’s text and click the bookmark: the post opens here, ready to add. It reads only the post you selected, when you click; it never runs by itself.</p>' +
-        '<a class="li-bm" id="fwBm" href="' + esc(liBookmarklet()) + '">Send to NMX Flywheel</a><p class="hint" style="margin-top:8px">On your phone: in the LinkedIn app, copy the post’s text and its link (Share > Copy link), then paste them above.</p></div>' +
+      '<div class="li-card"><h3>One click from LinkedIn: the NMX Flywheel extension for Chrome</h3><p class="hint">LinkedIn’s page security stops bookmarks from running on its pages, so the one-click route is a tiny Chrome extension of your own. It adds “Send to NMX Flywheel” to the right-click menu on LinkedIn and gets only the words you selected, at the moment you click; it can’t see or touch LinkedIn’s pages, and it never runs by itself.</p>' +
+        '<ol class="hint" style="margin:0 0 10px;padding-left:18px"><li><a href="/dashboard/creator/nmx-flywheel-chrome.zip" download>Download the extension</a> and unzip it somewhere it can stay.</li><li>In Chrome, type <b>chrome://extensions</b> in the address bar and switch on <b>Developer mode</b> (top right).</li><li>Press <b>Load unpacked</b> and choose the <b>nmx-flywheel-chrome</b> folder.</li><li>On LinkedIn, select a post’s words (from the author’s name to the end), right-click, <b>Send to NMX Flywheel</b>.</li></ol>' +
+        '<p class="hint">Or without it: copy the post’s words (from the author’s name) and paste them in “The post’s text” above; who posted it is filled in for you. A link on its own works too: the panel opens it and reads the post. On your phone: Share > Copy link, and paste it in either box.</p></div>' +
       '<div class="li-card"><h3>Open LinkedIn for today</h3><p class="hint">Posts from the last 24 hours, newest first. They open in your own LinkedIn.</p><div class="li-chips">' +
         qs.map(function (t) { return '<a href="' + esc(liSearch(t)) + '" target="_blank" rel="noopener">' + escT(t) + '</a>'; }).join('') + '</div>' +
         (big.length ? '<p class="hint" style="margin:10px 0 6px">Leaders you follow (posts that name them):</p><div class="li-chips">' + big.map(function (L) { return '<a href="' + esc(liSearch('"' + L.name + '"')) + '" target="_blank" rel="noopener">' + escT(L.name) + '</a>'; }).join('') + '</div>' : '') + '</div>' +
@@ -13762,7 +13783,7 @@ window.Mp4Muxer = Mp4Muxer;
     var st = $('#fwSt', sec); if (st) st.textContent = 'Adding the post…';
     return call('fly_add', { url: o.url || '', text: o.text, author: o.author || '', role: o.role || '', li_kind: o.kind || '', kind: 'li', status: 'new', run: (D && D.meta && D.meta.run) || '' }).then(function (j) {
       LI_PRE = null; N.toast(j.lead ? 'Added as a lead. The panel traces it to the origin before it can run.' : 'Added: it’s an origin post, so it goes through the stages like any other.'); TAB = 'li'; return load();
-    }).catch(function (er) { if (st) st.textContent = fix(er); N.toast(fix(er), true); });
+    }).catch(function (er) { var m = fix(er); if (/Paste the full link, starting with https|doesn’t let us read the post/.test(m)) m = 'Your Apps Script backend is older than v34. Paste Code-Blog-v34.gs into Apps Script and deploy it as a new version (Deploy > Manage deployments > pencil > New version), then try again.'; if (st) st.textContent = m; N.toast(m, true); });   // v68
   }
   function research(x) {
     if (!window.NMX_BR_PUSH) { N.toast('Blog Research isn’t loaded.', true); return; }
@@ -13904,11 +13925,14 @@ window.Mp4Muxer = Mp4Muxer;
       if (b.hasAttribute('data-fwldel')) return call('fly_leaders_save', { remove: b.getAttribute('data-fwldel') }).then(function (j) { D.leaders = j.leaders; draw(); });
       if (b.id === 'fwClose') { SR = null; return draw(); }
       if (b.id === 'fwLiAdd') {                                          // v67
-        var lt = ($('#fwLiText', sec).value || '').trim(); if (!lt) { N.toast('Paste the post’s text first.', true); return; }
-        return liAdd({ url: ($('#fwLiUrl', sec).value || '').trim(), text: lt, author: ($('#fwLiWho', sec).value || '').trim(), role: (LI_PRE && LI_PRE.r) || '', kind: $('#fwLiKind', sec).value });
+        var lt = ($('#fwLiText', sec).value || '').trim(), lu = ($('#fwLiUrl', sec).value || '').trim();
+        if (liOnly(lt) && !lu) { lu = lt; lt = ''; }                                // v68: a link pasted in the text box
+        if (!lt && !lu) { N.toast('Paste the post’s link or its words first.', true); return; }
+        var pr0 = liParse(lt); if (pr0.a) { lt = pr0.t; if (!($('#fwLiWho', sec).value || '').trim()) $('#fwLiWho', sec).value = pr0.a; LI_PRE = Object.assign(LI_PRE || {}, { r: pr0.r }); }
+        return liAdd({ url: lu, text: lt, author: ($('#fwLiWho', sec).value || '').trim(), role: (LI_PRE && LI_PRE.r) || '', kind: $('#fwLiKind', sec).value });
       }
       if (b.hasAttribute('data-fwlil')) { var f0 = ((D && D.li && D.li.leads) || [])[Number(b.getAttribute('data-fwlil'))]; if (f0) { b.disabled = true; return liAdd({ url: f0.url, text: f0.text || f0.title, author: f0.author, kind: '' }); } return; }
-      if (b.id === 'fwPaste' && /linkedin\.com|lnkd\.in/i.test(($('#fwUrl', sec).value || ''))) { LI_PRE = { u: ($('#fwUrl', sec).value || '').trim() }; TAB = 'li'; draw(); N.toast('LinkedIn doesn’t let us read posts. Paste the post’s text here too.'); return; }   // v67
+      if (b.id === 'fwPaste' && /linkedin\.com|lnkd\.in/i.test(($('#fwUrl', sec).value || ''))) { LI_PRE = { u: ($('#fwUrl', sec).value || '').trim() }; TAB = 'li'; draw(); N.toast('It’s a LinkedIn post: add it here. Paste its words too if you have them; a link alone also works.'); return; }   // v67, v68
       if (b.id === 'fwPaste') {
         var u = ($('#fwUrl', sec).value || '').trim(); if (!u) return;
         $('#fwSt', sec).textContent = 'Reading the link…';
@@ -13947,11 +13971,16 @@ window.Mp4Muxer = Mp4Muxer;
         call('fly_sources', { off: off.join(',') }).then(function (j) { D.sources = j.sources; }).catch(function (er) { N.toast(fix(er), true); });
       }
     });
-    sec.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('#fwBm'); if (a) { e.preventDefault(); e.stopPropagation(); N.toast('Drag this button to your bookmarks bar, then click it on LinkedIn with a post’s text selected.'); } }, true);   // v67
+    sec.addEventListener('input', function (e) {                       // v68: the LinkedIn paste box tidies itself
+      var t = e.target; if (!t || (t.id !== 'fwLiText' && t.id !== 'fwLiUrl')) return;
+      var tx = $('#fwLiText', sec), ur = $('#fwLiUrl', sec), who = $('#fwLiWho', sec);
+      if (t.id === 'fwLiText' && liOnly(tx.value)) { if (!ur.value.trim()) ur.value = tx.value.trim(); tx.value = ''; N.toast('That’s the post’s link: it’s in the link box now. Paste the post’s words too if you have them, or just press Add to Flywheel.'); return; }
+      if (t.id === 'fwLiText') { var pr = liParse(tx.value); if (pr.a) { if (!who.value.trim()) who.value = pr.a; tx.value = pr.t; if (pr.r) { LI_PRE = Object.assign(LI_PRE || {}, { r: pr.r }); } N.toast('Who posted it: ' + pr.a + (pr.r ? ' (' + pr.r.slice(0, 60) + ')' : '') + '.'); } }
+    });
     sec.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.id === 'fwQ') search(); if (e.key === 'Enter' && e.target.id === 'fwUrl') $('#fwPaste', sec).click(); });
     if (/#flywheel/.test(location.hash)) setTimeout(open, 600);                  // the link in the 8 am email
     var mLi = /#fly-li=([^&]+)/.exec(location.hash);                              // v67: a post sent from LinkedIn with the bookmark
-    if (mLi) { try { LI_PRE = JSON.parse(decodeURIComponent(mLi[1])); TAB = 'li'; history.replaceState(null, '', location.pathname + location.search); } catch (e) {} setTimeout(open, 600); }
+    if (mLi) { try { LI_PRE = JSON.parse(decodeURIComponent(mLi[1])); if (!LI_PRE.a) { var pr1 = liParse(LI_PRE.t); if (pr1.a) { LI_PRE.a = pr1.a; LI_PRE.r = LI_PRE.r || pr1.r; LI_PRE.t = pr1.t; } } TAB = 'li'; history.replaceState(null, '', location.pathname + location.search); } catch (e) {} setTimeout(open, 600); }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(mount, 450); }); else setTimeout(mount, 450);
 })();
