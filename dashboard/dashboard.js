@@ -1,4 +1,7 @@
-/* v28 (9 Dec 2026): the Analysis card matched to Neeraj's reference: no borders or shadows; a grey-white panel with
+/* v30 (11 Dec 2026): hover anything for a plain-English explanation (tap on a phone); pages by name ("Homepage" for /);
+   phone names instead of model codes (from Google Play's device list, refreshed weekly by the build); likely iPhone and Mac
+   models from the screen size; a Country column in the readers table.
+   v28 (9 Dec 2026): the Analysis card matched to Neeraj's reference: no borders or shadows; a grey-white panel with
    cards a shade lighter; colour on three cards only, each a blurred mix of one family fading to white; the verdict sits
    on the panel like the reference's greeting.
    v27 (9 Dec 2026): the Analysis card in a calm, glassy look: white cards and a few washed in one soft colour, light type
@@ -396,6 +399,11 @@
   }
 
   /* ---------------- drawing ---------------- */
+  var KPI_X = { 'Visitors': 'Different readers (one browser on one device each) who opened at least one page in this view.',
+    'Page views': 'Every page opened, repeats included. A visit is one sitting; a new one starts after 30 minutes away.',
+    'New notification subscribers': 'People who turned on browser notifications in this view.', 'Notification subscribers': 'Everyone who gets your browser notifications now.',
+    'Active subscribers': 'Everyone who still gets your browser notifications.', 'Notification taps': 'Taps on your browser notifications in this view, and the share of delivered ones that were tapped.',
+    'Opt-in rate': 'Of the people who saw an offer to subscribe, the share who said yes.', 'New email sign-ups': 'People who joined the email list in this view.', 'Email subscribers': 'Everyone on the email list now.' };
   function kpis(m) {
     m.kpi = m.kpi.filter(Boolean);                                                   // v20: some cards only show for a period
     var box = $('kpis');
@@ -403,7 +411,7 @@
     m.kpi.forEach(function (k, i) {
       var c = box.children[i], d = '';
       if (k.metric) c.setAttribute('data-metric', k.metric); else c.removeAttribute('data-metric');
-      c.title = k.metric === 'optin' ? 'Open the subscribe funnel' : k.metric ? 'Show this on the chart' : '';
+      c.title = (KPI_X[k.label] ? KPI_X[k.label] + ' ' : '') + (k.metric === 'optin' ? 'Click to open the subscribe funnel.' : k.metric ? 'Click to show it on the chart.' : '');   // v30: what it means
       var sp = c.querySelector('.dx-sp'); if (sp) sp.innerHTML = m.trend && m.trend.m[k.metric] && m.trend.labels.length > 2 ? spark(m.trend.m[k.metric], METRICS[k.metric][1]) : '';
       if (k.d && !m.compat && F.period !== 'all') {
         var a = k.d[0], b = k.d[1];
@@ -482,10 +490,23 @@
     var max = total || Math.max.apply(null, rows.map(function (r) { return r[1]; })), fk = MODEL.compat ? '' : FILTER_OF[id] || '';
     el.innerHTML = rows.map(function (r) {
       var val = fk === 'topic' ? (/YouTube/.test(r[0]) ? 'youtube' : 'blog') : fk === 'sec' ? section(r[0]) : fk === 'ts' ? r[0].split(' · ')[0] : r[0], sel = fk && F[fk] === val;
+      var named = id === 'vPages' || id === 'lessons', label = named ? pageName(r[0]) : r[0];             // v30: page names, and what each row means
       return '<li class="' + (fk ? 'click' : '') + (sel ? ' sel' : '') + '"' + (fk ? ' data-fk="' + fk + '" data-fv="' + esc(val) + '" title="' + (sel ? 'Clear this filter' : 'Show only ' + esc(fk === 'sec' ? val + ' pages' : val)) + '"' : '') +
-        '><span title="' + esc(r[0]) + '">' + (fk === 'ts' ? '<i class="ad-tsdot" style="background:' + (TS_COLOR[val] || '#c9c4b8') + '"></i>' : '') + esc(r[0]) + '</span><em>' + num(r[1]) + '</em><i><b data-w="' + Math.max(2, Math.round(r[1] / max * 100)) + '"></b></i></li>';
+        '><span data-x="' + esc(barTip(id, r[0]) + (fk ? (sel ? ' Click to clear this filter.' : ' Click to show only this.') : '')) + '">' + (fk === 'ts' ? '<i class="ad-tsdot" style="background:' + (TS_COLOR[val] || '#c9c4b8') + '"></i>' : '') + esc(label) + '</span><em>' + num(r[1]) + '</em><i><b data-w="' + Math.max(2, Math.round(r[1] / max * 100)) + '"></b></i></li>';
     }).join('');
     nextFrame(function () { el.querySelectorAll('b[data-w]').forEach(function (b) { b.style.width = b.getAttribute('data-w') + '%'; }); });
+  }
+  function barTip(id, l) {
+    l = String(l || '');
+    if (id === 'vPages' || id === 'lessons') return pageTip(l);
+    if (id === 'tsDetail') return srcExplain(l);
+    if (/^ts(Visits|Subs|Email)$/.test(id)) return srcExplain(l.split(' · ')[0]);
+    if (id === 'vCountry' || id === 'pCountry') return countryTip(l);
+    if (id === 'vRefs') return /^Direct/.test(l) ? srcExplain('Direct') : 'Sent by ' + l + ': the website, app or tagged source the visit came from.';
+    if (id === 'vUtm') return 'Tags on the link they clicked (source / medium / campaign). You add these to links you share or advertise.';
+    if (id === 'vDevice' || id === 'pDevice') return l + ': device type and operating system.';
+    if (id === 'pBrowser') return l + ': the browser they subscribed in.';
+    return l;
   }
   function funnel(m) {
     var max = Math.max(1, Math.max.apply(null, m.funnel.map(function (f) { return Math.max(f[1], f[2], f[3]); })));
@@ -516,7 +537,7 @@
     $('schoolSub').textContent = num(s.learnViews) + ' lesson page views and ' + num(s.playViews) + ' Play page views in this view.';
     $('schoolChips').innerHTML = [[num(s.done), 'lessons finished'], [num(s.quiz), 'quizzes completed'], [s.quizMax ? Math.round(s.quizScore / s.quizMax * 100) + '%' : '–', 'average quiz score']]
       .map(function (x) { return '<span class="ad-chip"><b>' + x[0] + '</b>' + x[1] + '</span>'; }).join('');
-    bars('lessons', Object.keys(s.lessons).map(function (k) { return [k.replace(/^\/learn\/|\/$/g, '').replace(/-/g, ' '), s.lessons[k]]; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 6));
+    bars('lessons', Object.keys(s.lessons).map(function (k) { return [k, s.lessons[k]]; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 6));   // v30: shown by name
     bars('games', Object.keys(s.games).map(function (k) { return [k, s.games[k]]; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 6));
   }
   function camps(m) {
@@ -693,6 +714,200 @@
     return g < 1 ? 'more than once a day' : g < 1.5 ? 'about daily' : 'about every ' + Math.round(g) + ' days';
   }
 
+  /* ---- v30 (11 Dec 2026): plain English on hover, page names, phone names, and a Country column for readers ----
+     Hover anything that has an explanation and a tooltip shows at once (on a phone, tap a label that isn't a button).
+     Pages show their names ("Homepage" for /) from /dashboard/pages.json, which the site build writes. Android model codes
+     become phone names (CPH2825 is the OPPO Reno15 5G) from /dashboard/devices/, Google Play's own list of certified
+     devices, which the build refreshes weekly. iPhones and Macs never share their model, so those are worked out from the
+     screen size and always say "probably". */
+  var PAGES = {};
+  var PAGE_FIXED = { '/': 'Homepage', '/blog/': 'Blog', '/news/': 'News', '/learn/': 'Learn', '/play/': 'Play', '/services/': 'Services', '/clients/': 'Clients',
+    '/about/': 'About', '/contact/': 'Contact', '/saved/': 'Saved posts', '/web-stories/': 'Web Stories', '/videos/': 'Videos', '/editorial-standards/': 'Editorial standards',
+    '/privacy-policy.html': 'Privacy policy', '/privacy-policy/': 'Privacy policy', '/terms/': 'Terms', '/unsubscribe/': 'Unsubscribe page', '/sitemap/': 'Sitemap page',
+    '/tools/': 'Tools', '/offline/': 'Offline page' };
+  function normPath(p) { p = String(p || '').split(/[?#]/)[0] || '/'; if (p.charAt(0) !== '/') p = '/' + p; if (!/\.[a-z0-9]{2,5}$/i.test(p) && p.slice(-1) !== '/') p += '/'; return p; }
+  function words(s) { s = decodeURIComponent(String(s || '')).replace(/[-_]+/g, ' ').trim(); return s.charAt(0).toUpperCase() + s.slice(1); }
+  function pageName(p) {
+    var n = normPath(p), amp = /^\/blog\/[^/]+\/amp\/$/.test(n), m, name;
+    if (amp) n = n.replace(/amp\/$/, '');
+    name = PAGES[n] || PAGE_FIXED[n];
+    if (!name) {
+      try {
+        if ((m = /^\/blog\/category\/([^/]+)\/$/.exec(n))) name = 'Blog category: ' + words(m[1]);
+        else if ((m = /^\/blog\/author\/([^/]+)\/$/.exec(n))) name = 'Author page: ' + words(m[1]);
+        else if ((m = /^\/(blog|learn|web-stories|play|services|tools|videos)\/([^/]+)\/$/.exec(n))) name = words(m[2]);
+      } catch (e) {}
+    }
+    name = name || n;
+    return amp ? name + ' (AMP version)' : name;
+  }
+  function pageKind(n) {
+    if (n === '/') return 'your homepage';
+    if (/^\/blog\/category\//.test(n)) return 'a blog category page';
+    if (/^\/blog\/author\//.test(n)) return 'an author page';
+    if (/^\/blog\/[^/]+\/amp\/$/.test(n)) return 'the fast AMP copy of a post';
+    if (/^\/blog\/[^/]+\/$/.test(n)) return 'a blog post';
+    if (/^\/learn\/[^/]+\/$/.test(n)) return 'a lesson or course page';
+    if (/^\/web-stories\/[^/]+\/$/.test(n)) return 'a Web Story';
+    if (/^\/play\/[^/]+\/$/.test(n)) return 'a quiz or game';
+    return 'a page';
+  }
+  function durLong(sec) {
+    sec = Math.round(sec || 0); var h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60, pl = function (n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); };
+    return h ? pl(h, 'hour') + (m ? ' ' + pl(m, 'minute') : '') : m ? pl(m, 'minute') + (s ? ' ' + pl(s, 'second') : '') : pl(s, 'second');
+  }
+  function timeOf(t) { return new Date(t * 1000).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }); }
+  function agoLong(t) {
+    var s = Math.max(0, Date.now() / 1000 - t), m = Math.round(s / 60), h = Math.round(s / 3600), d = Math.round(s / 86400);
+    return s < 90 ? 'just now' : m < 60 ? m + ' minutes ago' : h < 36 ? h + ' hour' + (h === 1 ? '' : 's') + ' ago' : d + ' days ago';
+  }
+  function fullWhen(t) { var d = new Date(t * 1000); return isNaN(d) ? '' : d.toLocaleString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' (' + agoLong(t) + ')'; }
+  function pageTip(p, it) {
+    var n = normPath(p), name = pageName(p).replace(/ \(AMP version\)$/, '').replace(/^(Blog category|Author page): /, ''), fixed = PAGE_FIXED[n];
+    var s = 'labsnmx.com' + n + ' is ' + (fixed && n !== '/' ? 'the ' + (/page$/.test(fixed) ? fixed : fixed + ' page') : pageKind(n) + (n === '/' || name === n ? '' : ': “' + name + '”')) + '.';
+    if (it) {
+      var parts = ['Opened at ' + timeOf(it.t)];
+      if (it.secs) parts.push(durLong(it.secs) + ' of active reading');
+      if (it.depth) parts.push('scrolled ' + it.depth + '% of the way down');
+      else if (it.secs) parts.push('stayed at the top of the page');
+      s += '\n' + parts.join(', ') + '.';
+      if (!it.secs) s += ' No reading time came back for this page: they left within a second, or the browser closed before it could report.';
+    }
+    return s;
+  }
+  var SOCIALS = /^(Facebook|Instagram|LinkedIn|X \(Twitter\)|YouTube|Pinterest|Reddit|Quora|Threads|WhatsApp|Telegram|Messenger|Snapchat|TikTok|Medium|Behance|Dribbble|ShareChat|Discord)$/;
+  var SEARCHES = /^(Google Search|Google|Bing|DuckDuckGo|Yahoo|Yandex|Baidu|Ecosia|Brave|Search)$/;
+  function srcExplain(label) {
+    var s = String(label || '').replace(/ · \d+%$/, '').trim(), p = s.split(' · ');
+    if (p.length > 1 && TS.indexOf(p[0]) > -1 && p[0] !== 'Direct') p.shift();                   // "Social · Instagram · Meta ads" lists the class first
+    var a = p[0], b = p[1] || '', c = p[2] || '';
+    var CLS = { 'Organic Search': 'Found you in a search engine’s normal, unpaid results.', 'Paid Search': 'Clicked a search ad (Google Ads or Microsoft Ads).',
+      'Social': 'Came from a social app or site: a post, a profile link, a message or an ad.', 'Referral': 'Clicked a link somewhere else: another website, an email, a notification or an AI answer.',
+      'Unknown': 'The visit didn’t carry enough information to tell where it came from.' };
+    if (!s || a === 'Direct') return 'Direct: they typed labsnmx.com, used a bookmark, or opened a link from an app that hides where it came from (WhatsApp, Telegram, PDFs and some email apps do this).';
+    if (!b && CLS[a]) return a + ': ' + CLS[a];
+    if (b === 'organic post or profile link') return 'They clicked a link on ' + a + ' that wasn’t an ad: a post or pin, a comment, or the website link on your profile.';
+    if (b === 'organic post') return 'They clicked a tagged link you shared in an unpaid ' + a + ' post.';
+    if (b === 'Meta ads') return 'They clicked your paid ad on ' + a + ' (Meta ads)' + (c ? ', shown in ' + c : '') + '.';
+    if (a === 'Meta ads') return 'They clicked one of your Meta ads; the link didn’t say whether it was Facebook or Instagram.';
+    if (b === 'paid ad') return 'They clicked a paid ad on ' + a + '.';
+    if (/Google Ads|Microsoft Ads|paid search/.test(b)) return 'They clicked your search ad on ' + a + ' (' + b + ').';
+    if (b === 'organic' || (!b && SEARCHES.test(a))) return 'They found you in ' + (a === 'Search' ? 'a search engine' : a.replace(/ Search$/, '')) + '’s normal, unpaid results.';
+    if (/^Google app/.test(a)) return 'They came from the Google app on a phone: a search there, or a card in its Discover feed. Google doesn’t say which.';
+    if (a === 'AI answer') return 'They clicked a link in an answer from ' + (b ? NMX_SRC[b.toLowerCase()] || b : 'an AI assistant') + '.';
+    if (a === 'Email newsletter') return 'They clicked a link in your newsletter email.';
+    if (a === 'Email') return 'They clicked a link in an email' + (b ? ', read in ' + b : '') + '.';
+    if (b === 'email') return 'They clicked a link in an email from ' + a + '.';
+    if (a === 'Browser notification') return 'They tapped one of your browser notifications.';
+    if (/^Installed app/.test(a)) return 'They opened the site from its icon on their home screen (the installed app).';
+    if (/ app( \(|$)/.test(a)) return 'They came from inside the ' + a.replace(/ \(.*$/, '') + (/\((.*)\)/.test(a) ? ': ' + /\((.*)\)/.exec(a)[1] : '') + '.';
+    if (/click ID/.test(b)) return 'They clicked a link from ' + a + ' that carried the platform’s click ID, which usually means an ad or a boosted post.';
+    if (/^Inside the site/.test(a)) return 'They were already on the site, left the tab for more than 30 minutes, then carried on, so a new visit started.';
+    if (a === 'Tagged link') return 'They used a link with tags (utm) that don’t match a known source' + (b ? ': ' + b : '') + '.';
+    if (b === 'link') return 'They clicked a tagged link from ' + a + '.';
+    if (SOCIALS.test(a)) return 'They clicked a link on ' + a + '.';
+    return 'They clicked a link to your site on ' + a + (b ? ' (' + b + ')' : '') + '.';
+  }
+  function countryTip(co) {
+    return !co || co === 'Unknown' ? 'Unknown: their device didn’t share a time zone we could match to a country.'
+      : co + '. Worked out from the time zone and language set on their device. We don’t look up IP addresses, so a VPN doesn’t change it, but a phone set to another country’s time would.';
+  }
+  // Android model codes -> names, loaded a slice at a time (by the code's first character).
+  var DEVN = { map: {}, shard: {} };
+  function devCode(md) { return String(md || '').trim().replace(/\s+/g, ' ').toUpperCase(); }
+  function devShard(k) { var c = k.charAt(0).toLowerCase(); return /[0-9a-z]/.test(c) ? c : '_'; }
+  function devNeed(list) {
+    var need = {}; list.forEach(function (md) { var k = devCode(md); if (k && !(devShard(k) in DEVN.shard)) need[devShard(k)] = 1; });
+    var ks = Object.keys(need); if (!ks.length) return;
+    ks.forEach(function (c) { DEVN.shard[c] = 0; });
+    Promise.all(ks.map(function (c) {
+      return fetch('/dashboard/devices/' + c + '.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })
+        .then(function (j) { DEVN.shard[c] = 1; if (j && typeof j === 'object') Object.keys(j).forEach(function (k) { DEVN.map[k] = String(j[k]); }); });
+    })).then(namesChanged);
+  }
+  var CODE_BRAND = [[/^SM-/, 'Samsung'], [/^CPH\d/, 'OPPO or OnePlus'], [/^RMX\d/, 'realme'], [/^V\d{4}/, 'vivo'], [/^I\d{4}/, 'iQOO'], [/^PIXEL/, 'Google'], [/^MOTO/, 'Motorola'],
+    [/^TA-\d/, 'Nokia'], [/^(KB|NE|LE|IN|PJ|PH)\d{4}/, 'OnePlus'], [/^(INFINIX|X6\d{3})/, 'Infinix'], [/^TECNO/, 'Tecno'], [/^LAVA/, 'Lava'], [/^(\d{4,5}[A-Z0-9]{4,}|M\d{4}[A-Z]\d+[A-Z]*)$/, 'Xiaomi, Redmi or POCO']];
+  var IPHONE = { '393x852@3': ['iPhone 15 / 16', 'iPhone 14 Pro, 15, 15 Pro or 16'], '402x874@3': ['iPhone 16 Pro / 17', 'iPhone 16 Pro, 17 or 17 Pro, or a newer model with the same screen'],
+    '440x956@3': ['iPhone 16 / 17 Pro Max', 'iPhone 16 Pro Max or 17 Pro Max, or a newer model with the same screen'], '430x932@3': ['iPhone 15 Plus / Pro Max', 'iPhone 14 Pro Max, 15 Plus, 15 Pro Max or 16 Plus'],
+    '420x912@3': ['iPhone Air', 'iPhone Air'], '390x844@3': ['iPhone 12 to 14', 'iPhone 12, 12 Pro, 13, 13 Pro, 14 or 16e'], '428x926@3': ['iPhone 13 Pro Max / 14 Plus', 'iPhone 12 Pro Max, 13 Pro Max or 14 Plus'],
+    '375x812@3': ['iPhone X to 13 mini', 'iPhone X, XS, 11 Pro, 12 mini or 13 mini'], '414x896@2': ['iPhone 11 / XR', 'iPhone XR or 11'], '414x896@3': ['iPhone 11 Pro Max / XS Max', 'iPhone XS Max or 11 Pro Max'],
+    '375x667@2': ['iPhone SE / 8', 'iPhone SE (2nd or 3rd generation), 6, 6s, 7 or 8'], '414x736@3': ['iPhone 8 Plus', 'iPhone 6 Plus, 6s Plus, 7 Plus or 8 Plus'], '320x568@2': ['iPhone SE (1st gen)', 'iPhone SE (1st generation), 5 or 5s'] };
+  var IPAD = { '744x1133@2': ['iPad mini', 'iPad mini (6th generation or later)'], '768x1024@2': ['iPad 9.7-inch', 'an older 9.7-inch iPad, iPad Air 2 or iPad mini'], '810x1080@2': ['iPad 10.2-inch', 'iPad (7th, 8th or 9th generation)'],
+    '820x1180@2': ['iPad / iPad Air 11-inch', 'iPad (10th generation or later) or iPad Air 10.9 or 11-inch'], '834x1112@2': ['iPad Air 10.5-inch', 'iPad Air (3rd generation) or iPad Pro 10.5-inch'],
+    '834x1194@2': ['iPad Pro 11-inch', 'iPad Pro 11-inch (1st to 4th generation)'], '834x1210@2': ['iPad Pro 11-inch (M4)', 'iPad Pro 11-inch (M4 or later)'],
+    '1024x1366@2': ['iPad Pro 12.9 / Air 13-inch', 'iPad Pro 12.9-inch or iPad Air 13-inch'], '1032x1376@2': ['iPad Pro 13-inch (M4)', 'iPad Pro 13-inch (M4 or later)'] };
+  var MAC = { '1512x982@2': 'MacBook Pro 14-inch', '1728x1117@2': 'MacBook Pro 16-inch', '1470x956@2': 'MacBook Air 13-inch (M2 or later)', '1710x1112@2': 'MacBook Air 15-inch',
+    '1440x900@2': 'MacBook Air or MacBook Pro 13-inch', '1536x960@2': 'MacBook Pro 16-inch (Intel)', '1280x800@2': 'MacBook Air or MacBook Pro 13-inch', '2240x1260@2': 'iMac 24-inch',
+    '2560x1440@2': 'Mac with a Studio Display or 5K screen' };
+  function scr(sc) { var m = /^(\d+)x(\d+)@([\d.]+)$/.exec(String(sc || '')); if (!m) return null; var a = Math.min(+m[1], +m[2]), b = Math.max(+m[1], +m[2]); return { a: a, b: b, d: m[3], txt: m[1] + '×' + m[2] + ' at ' + m[3] + '×' }; }
+  function phoneName(x) {
+    var md = x.md, k = devCode(md), s = scr(x.sc), sh, nm, g = '', hit;
+    if (md && x.os !== 'iOS') {
+      nm = DEVN.map[k]; sh = devShard(k);
+      if (nm) return { short: nm, long: nm + '. Model code ' + md + ', named from Google Play’s list of certified Android devices.' };
+      if (!DEVN.shard[sh]) return { short: md, long: 'Model code ' + md + '. Looking up the phone’s name…' };
+      CODE_BRAND.some(function (c) { if (c[0].test(k)) { g = c[1]; return true; } });
+      return { short: (g && g.indexOf(' ') < 0 ? g + ' ' : '') + md, long: 'Model code ' + md + (g ? ', made by ' + g : '') + '. It isn’t in Google Play’s device list yet, so its retail name is unknown.' };
+    }
+    if (x.os === 'iOS') {
+      var tab = x.dev === 'Tablet' ? IPAD : IPHONE, kind = x.dev === 'Tablet' ? 'iPad' : 'iPhone';
+      hit = s && tab[s.a + 'x' + s.b + '@' + s.d];
+      if (hit) return { short: hit[0], long: 'Probably ' + (/^an? /.test(hit[1]) ? '' : 'an ') + hit[1] + '. ' + kind + 's don’t share their model, so this comes from the screen size (' + s.txt + '). Display Zoom can change it.' };
+      return { short: kind, long: kind + 's don’t share their model' + (s ? ', and this screen size (' + s.txt + ') doesn’t match one we know.' : '.') };
+    }
+    if (x.os === 'Android') return { short: 'Android', long: 'An Android ' + (x.dev === 'Tablet' ? 'tablet' : 'phone') + ' whose browser didn’t share the model (Firefox and some others don’t).' };
+    if (x.os === 'macOS') {
+      var mac = s && MAC[s.b + 'x' + s.a + '@' + s.d];
+      return { short: 'Mac', mac: mac || '', long: mac ? 'A Mac, probably a ' + mac + ': ' + s.txt + ' is that screen’s standard size. Macs don’t share their model, so this is a guess.' : 'A Mac. Macs don’t share their model' + (s ? '; the screen is ' + s.txt : '') + '.' };
+    }
+    if (x.os === 'Windows') return { short: 'Windows', long: 'A Windows computer. Windows doesn’t share the model.' };
+    return { short: x.os && x.os !== 'Other' ? x.os : '', long: x.os && x.os !== 'Other' ? x.os + '.' : '' };
+  }
+  function devTypeTip(dev) { return dev === 'Mobile' ? 'A phone.' : dev === 'Tablet' ? 'A tablet.' : dev === 'Desktop' ? 'A laptop or desktop computer.' : dev || ''; }
+  function deviceTip(x, nm) {
+    var s = scr(x.sc), b = String(x.br || '');
+    return [nm.long || devTypeTip(x.dev), b ? (/in-app browser/.test(b) ? 'Read inside the ' + b.replace(/ in-app browser$/, '') + ' app’s own browser' : b) + (x.os && x.os !== 'Other' ? ' on ' + x.os + (x.ov ? ' ' + x.ov : '') : '') + '.' : '',
+      s ? 'Screen ' + s.txt + ' pixel density.' : ''].filter(Boolean).join('\n');
+  }
+  var JV = null;                                                                     // the reader whose journey is open
+  function namesChanged() {
+    if (MODEL && !MODEL.compat) { try { drawReaders(MODEL); if (MODEL.bars && MODEL.bars.vPages) bars('vPages', MODEL.bars.vPages, 0); school(MODEL); } catch (e) {} }
+    if (JV != null && $('drawer') && !$('drawer').hidden) openJourney(JV, true);
+  }
+  fetch('/dashboard/pages.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (j) { if (j && j.pages && typeof j.pages === 'object') { PAGES = j.pages; namesChanged(); } }).catch(function () {});
+
+  // One tooltip for the whole dashboard. Anything with data-x, or a title, explains itself on hover; charts keep their own.
+  (function () {
+    var tip = document.createElement('div'); tip.className = 'ad-xt'; tip.setAttribute('role', 'tooltip'); document.body.appendChild(tip);
+    var cur = null, timer = 0, lastTouch = 0;
+    function text(el) {
+      if (el.hasAttribute('title')) { var t = el.getAttribute('title'); el.removeAttribute('title'); if (t) el.setAttribute('data-x', t); else el.removeAttribute('data-x'); }
+      return el.getAttribute('data-x') || '';
+    }
+    function at(x, y) {
+      var w = tip.offsetWidth, h = tip.offsetHeight, L = Math.max(8, Math.min(innerWidth - w - 8, x - w / 2)), T = y - h - 14;
+      if (T < 8) T = y + 22; if (T + h > innerHeight - 8) T = Math.max(8, innerHeight - h - 8);
+      tip.style.left = Math.round(L) + 'px'; tip.style.top = Math.round(T) + 'px';
+    }
+    function show(el, x, y) { var t = text(el); if (!t) { hide(); return; } cur = el; tip.textContent = t; tip.classList.add('on'); at(x, y); }
+    function hide() { cur = null; clearTimeout(timer); tip.classList.remove('on'); }
+    function target(e) { var t = e.target; if (!t || !t.closest || t.closest('[data-tip]')) return null; return t.closest('[data-x],[title]'); }
+    addEventListener('touchstart', function () { lastTouch = Date.now(); }, { passive: true, capture: true });
+    document.addEventListener('mouseover', function (e) { if (Date.now() - lastTouch < 900) return; var el = target(e); if (!el) { if (cur) hide(); return; } if (el !== cur) show(el, e.clientX, e.clientY); });
+    document.addEventListener('mousemove', function (e) { if (cur && Date.now() - lastTouch > 900) at(e.clientX, e.clientY); }, { passive: true });
+    document.documentElement.addEventListener('mouseleave', hide);
+    addEventListener('scroll', function () { if (cur) hide(); }, { passive: true, capture: true });
+    document.addEventListener('pointerup', function (e) {
+      if (e.pointerType !== 'touch') return;
+      var el = target(e); if (!el || e.target.closest('a,button,input,select,textarea,label,summary,tr.ad-rd,[role=button],li.click,.ad-kpi')) return;
+      var r = el.getBoundingClientRect(); show(el, r.left + r.width / 2, r.top); timer = setTimeout(hide, 4500);
+    });
+    document.addEventListener('focusin', function (e) { var el = e.target; if (el && el.matches && el.matches(':focus-visible') && (el.hasAttribute('data-x') || el.hasAttribute('title'))) { var r = el.getBoundingClientRect(); show(el, r.left + r.width / 2, r.top); } });
+    document.addEventListener('focusout', function () { if (cur) hide(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && cur) hide(); });
+  })();
+
   function drawChannels(m) {
     var box = $('chs'); if (!box) return;
     if (!m.ch) { box.innerHTML = '<p class="ad-empty">Shows up with Code-Blog.gs v5 or later.</p>'; return; }
@@ -743,27 +958,36 @@
   function whoOf(id) { var p = RAW && RAW.people && RAW.people[id]; return p ? { name: p[0] || '', email: p[1] || '', phone: p[2] || '', from: p[3] || '' } : null; }
   function drawReaders(m) {
     var body = $('readers'); if (!body) return;
-    if (!m.readers) { body.innerHTML = '<tr><td colspan="8" class="ad-empty">Shows up with Code-Blog.gs v5 or later.</td></tr>'; return; }
+    if (!m.readers) { body.innerHTML = '<tr><td colspan="9" class="ad-empty">Shows up with Code-Blog.gs v5 or later.</td></tr>'; return; }
     var q = RD.q.toLowerCase(), list = m.readers.filter(function (r) {
       var w = whoOf(r.id);
       if (RD.mode === 'returning' && r.visits < 2) return false;
       if (RD.mode === 'subs' && !r.sub) return false;
       if (RD.mode === 'known' && !w) return false;
-      return !q || (r.id + ' ' + r.co + ' ' + r.dev + ' ' + r.br + ' ' + r.src + (w ? ' ' + w.name + ' ' + w.email + ' ' + w.phone : '')).toLowerCase().indexOf(q) > -1;
+      return !q || (r.id + ' ' + r.co + ' ' + r.dev + ' ' + r.br + ' ' + r.src + ' ' + r.md + ' ' + phoneName(r).short + (w ? ' ' + w.name + ' ' + w.email + ' ' + w.phone : '')).toLowerCase().indexOf(q) > -1;
     });
+    devNeed(list.slice(0, 300).map(function (r) { return r.os === 'iOS' ? '' : r.md; }));   // v30: phone names for the rows shown
     var ret = m.readers.filter(function (r) { return r.visits >= 2; }), subRet = ret.filter(function (r) { return r.sub; }).length, avgV = 0, avgT = 0;
     ret.forEach(function (r) { avgV += r.visits; avgT += r.secs / r.visits; });
-    $('rdChips').innerHTML = [[num(ret.length), 'returning readers (2+ visits)'], [m.readers.length ? Math.round(ret.length / m.readers.length * 100) + '%' : '–', 'of readers came back'],
-      [ret.length ? (Math.round(avgV / ret.length * 10) / 10) : '–', 'visits each, on average'], [ret.length ? dur(avgT / ret.length) : '–', 'per visit, returning readers'],
-      [num(subRet), 'of them subscribed']].map(function (x) { return '<span class="ad-chip"><b>' + x[0] + '</b>' + x[1] + '</span>'; }).join('');
-    $('rdSub').textContent = num(list.length) + ' readers in this view' + ((RAW.owners || []).length && !SHOW_MINE ? ' (your own ' + ((RAW.owners || []).length === 1 ? 'device is' : (RAW.owners || []).length + ' devices are') + ' left out)' : '') + (list.length > 300 ? ', the 300 most frequent shown' : '') + '. Tap a reader to see their whole journey.';
+    $('rdChips').innerHTML = [[num(ret.length), 'returning readers (2+ visits)', 'Readers who came to the site on two or more separate visits in this view. A new visit starts after 30 minutes away.'],
+      [m.readers.length ? Math.round(ret.length / m.readers.length * 100) + '%' : '–', 'of readers came back', num(ret.length) + ' of the ' + num(m.readers.length) + ' readers in this view visited more than once.'],
+      [ret.length ? (Math.round(avgV / ret.length * 10) / 10) : '–', 'visits each, on average', 'The average number of visits for a returning reader.'],
+      [ret.length ? dur(avgT / ret.length) : '–', 'per visit, returning readers', 'Average active time in one visit, for returning readers. Time counts only while the tab is open and they’re scrolling, tapping or typing.'],
+      [num(subRet), 'of them subscribed', 'Returning readers who also joined the email list or turned on browser notifications.']].map(function (x) { return '<span class="ad-chip" data-x="' + esc(x[2]) + '"><b>' + x[0] + '</b>' + x[1] + '</span>'; }).join('');
+    $('rdSub').textContent = num(list.length) + ' readers in this view' + ((RAW.owners || []).length && !SHOW_MINE ? ' (your own ' + ((RAW.owners || []).length === 1 ? 'device is' : (RAW.owners || []).length + ' devices are') + ' left out)' : '') + (list.length > 300 ? ', the 300 most frequent shown' : '') + '. Tap a reader to see their whole journey. Hover over anything to see what it means.';
     body.innerHTML = list.length ? list.slice(0, 300).map(function (r) {
       var w = whoOf(r.id), idCell = w && (w.name || w.email || w.phone) ? '<span class="ad-who">' + esc(w.name || w.email || w.phone) + (w.name && (w.email || w.phone) ? '<small>' + esc(w.email || w.phone) + '</small>' : '') + '</span>'
         : '<b class="ad-rid">' + esc(shortId(r.id)) + '</b><br>';
-      return '<tr class="ad-rd" data-vid="' + r.vid + '" tabindex="0"><td>' + idCell + '<small>' + esc([r.dev, r.md || (r.os === 'iOS' ? (r.dev === 'Tablet' ? 'iPad' : 'iPhone') : '')].filter(Boolean).join(' · ')) + '</small></td>' +
-        '<td class="n"><b>' + num(r.visits) + '</b>' + (r.every ? '<br><small>' + esc(r.every) + '</small>' : '') + '</td><td class="n">' + num(r.days) + '</td><td class="n">' + dur(r.secs) + '</td><td class="n">' + num(r.pv) + '</td>' +
-        '<td>' + esc(r.src) + '</td><td>' + when(r.last) + '</td><td>' + (r.sub ? '<span class="ad-pill ok">' + esc(r.sub) + '</span>' : '<span class="ad-pill">Not yet</span>') + '</td></tr>';
-    }).join('') : '<tr><td colspan="8" class="ad-empty">' + (RD.mode === 'returning' ? 'Nobody has come back more than once in this view yet.' : RD.mode === 'known' ? 'Nobody in this view has typed their name or email into one of your forms yet. They show here once they sign up, comment or send an enquiry (needs Code-Blog.gs v13).' : 'No readers match this view.') + '</td></tr>';
+      var nm = phoneName(r), dl = [r.dev, nm.short].filter(Boolean).join(' · ');
+      return '<tr class="ad-rd" data-vid="' + r.vid + '" tabindex="0"><td>' + idCell + '<small data-x="' + esc(deviceTip(r, nm)) + '">' + esc(dl) + '</small></td>' +
+        '<td data-x="' + esc(countryTip(r.co)) + '">' + esc(r.co || 'Unknown') + '</td>' +
+        '<td class="n" data-x="' + esc(num(r.visits) + ' visit' + (r.visits === 1 ? '' : 's') + ' in this view. A visit is one sitting; a new one starts after 30 minutes away.' + (r.every ? ' On average they come back ' + r.every + '.' : '')) + '"><b>' + num(r.visits) + '</b>' + (r.every ? '<br><small>' + esc(r.every) + '</small>' : '') + '</td>' +
+        '<td class="n" data-x="' + esc(r.days === 1 ? 'All their visits in this view were on one day.' : 'They visited on ' + num(r.days) + ' different days in this view.') + '">' + num(r.days) + '</td>' +
+        '<td class="n" data-x="' + esc(durLong(r.secs) + ' of active time across their visits in this view' + (r.visits > 1 ? ', about ' + durLong(r.secs / r.visits) + ' a visit' : '') + '. Time counts only while the tab is open and they’re scrolling, tapping or typing.') + '">' + dur(r.secs) + '</td>' +
+        '<td class="n" data-x="' + esc(num(r.pv) + ' page' + (r.pv === 1 ? '' : 's') + ' opened, repeats included. Tap the reader to see which.') + '">' + num(r.pv) + '</td>' +
+        '<td data-x="' + esc(srcExplain(r.src)) + '">' + esc(r.src) + '</td><td data-x="' + esc('Last page view: ' + fullWhen(r.last)) + '">' + when(r.last) + '</td>' +
+        '<td data-x="' + esc(r.sub ? 'Subscribed to ' + r.sub.toLowerCase().replace('notifications', 'browser notifications') + '.' : 'Not on the email list and no browser notifications yet.') + '">' + (r.sub ? '<span class="ad-pill ok">' + esc(r.sub) + '</span>' : '<span class="ad-pill">Not yet</span>') + '</td></tr>';
+    }).join('') : '<tr><td colspan="9" class="ad-empty">' + (RD.mode === 'returning' ? 'Nobody has come back more than once in this view yet.' : RD.mode === 'known' ? 'Nobody in this view has typed their name or email into one of your forms yet. They show here once they sign up, comment or send an enquiry (needs Code-Blog.gs v13).' : 'No readers match this view.') + '</td></tr>';
   }
 
   // The journey of one reader, across everything the Sheet still holds (up to 120 days), whatever the period.
@@ -785,9 +1009,19 @@
     if (t === 'quiz_complete' || t === 'game_end') return (JLABEL[t]) + (p[0] ? ': ' + p[0] : '');
     return JLABEL[t] || t.replace(/_/g, ' ');
   }
-  function openJourney(v) {
+  // v30: the line under a reader's name, each part explained on hover.
+  function jhead(who, D) {
+    var x = { dev: D(who[9]), br: D(who[10]), os: D(who[11]), co: D(who[12]), md: cleanMd(D(who[16])), ov: cleanOv(D(who[17])), sc: cleanSc(D(who[18])) }, nm = phoneName(x), s = scr(x.sc);
+    var model = nm.mac ? 'probably a ' + nm.mac : nm.short && nm.short !== x.os && nm.short !== 'Android' ? nm.short : '';
+    return [[x.dev, devTypeTip(x.dev)], [model, nm.long], [x.br, /in-app browser/.test(x.br) ? 'They read it inside the ' + x.br.replace(/ in-app browser$/, '') + ' app’s own browser, not in Chrome or Safari.' : 'The browser they used.'],
+      [x.os ? x.os + (x.ov ? ' ' + x.ov : '') : '', 'Operating system' + (x.ov ? ' and its version' : '') + '.'], [x.co, countryTip(x.co)],
+      [s ? 'screen ' + s.txt : '', s ? 'Screen size ' + s.a + '×' + s.b + ' in points, at ' + s.d + '× pixel density. Handy for checking how your pages look on this device.' : '']]
+      .filter(function (p) { return p[0]; }).map(function (p) { return '<span data-x="' + esc(p[1]) + '">' + esc(p[0]) + '</span>'; }).join(' · ');
+  }
+  function openJourney(v, keep) {
     indexRaw();
     var d = RAW.dict, D = function (i) { return d[i] || ''; }, j = RAW._j[v], S = RAW._s; if (!j) return;
+    var keepTop = keep ? $('drBody').scrollTop : 0; JV = v;
     var visits = j.ses.map(function (sid, n) { return { n: n + 1, sid: sid, s: S[sid] || {}, items: [] }; }), by = {}, lastPv = {}, latest = null;
     visits.forEach(function (x) { by[x.sid] = x; });
     j.rows.forEach(function (i) {
@@ -801,13 +1035,16 @@
     var span = visits.length ? Math.max(1, Math.round((visits[visits.length - 1].s.a - visits[0].s.a) / 86400) + 1) : 1;
     var wk = whoOf(D(v)), nm = wk && (wk.name || wk.email || wk.phone);
     var h = '<div class="ad-jhead"><span class="ad-avatar" aria-hidden="true">' + esc((nm ? wk.name || wk.email || '?' : shortId(D(v))).slice(0, 2).toUpperCase()) + '</span><div><h2 id="drH">' + (nm ? esc(nm) : 'Reader ' + esc(shortId(D(v)))) + '</h2>' +
-      '<p>' + esc([D(who[9]), cleanMd(D(who[16])), D(who[10]), D(who[11]) + (cleanOv(D(who[17])) ? ' ' + cleanOv(D(who[17])) : ''), D(who[12]), cleanSc(D(who[18])) ? 'screen ' + cleanSc(D(who[18])) : ''].filter(Boolean).join(' · ')) + '</p></div></div>' +
+      '<p>' + jhead(who, D) + '</p></div></div>' +
       '<form class="ad-nameit" data-vid="' + esc(D(v)) + '" style="display:flex;gap:8px;margin:10px 0"><input name="n" maxlength="60" placeholder="Name this reader (only you see it)" value="' + esc(wk && wk.name || '') + '" style="flex:1;min-width:0"><button class="ad-btn" type="submit">Save name</button><button class="ad-btn ad-me" type="button" data-vid="' + esc(D(v)) + '">This is me</button></form>' +
       (wk ? '<div>' + [wk.email ? '<a class="ad-whochip" href="mailto:' + esc(wk.email) + '">' + esc(wk.email) + '</a>' : '', wk.phone ? '<a class="ad-whochip" href="https://wa.me/' + esc(wk.phone.replace(/\D/g, '')) + '" target="_blank" rel="noopener">' + esc(wk.phone) + '</a>' : '',
         wk.from ? '<span class="ad-whochip">From: ' + esc(wk.from) + '</span>' : ''].join('') + '</div>' : '');
-    h += '<div class="ad-chips">' + [[num(visits.length), visits.length === 1 ? 'visit' : 'visits'], [num(span), span === 1 ? 'day' : 'days, first to last'], [dur(secs), 'on the site'],
-      [num(pages), 'pages read'], [visits.length ? dur(secs / visits.length) : '–', 'a visit']].map(function (x) { return '<span class="ad-chip"><b>' + x[0] + '</b>' + x[1] + '</span>'; }).join('') +
-      (every(j) ? '<span class="ad-chip"><b>↻</b>comes back ' + esc(every(j)) + '</span>' : '') + '</div>';
+    h += '<div class="ad-chips">' + [[num(visits.length), visits.length === 1 ? 'visit' : 'visits', 'Visits in everything the Sheet keeps (up to 120 days), whatever period you picked above. A visit is one sitting; a new one starts after 30 minutes away.'],
+      [num(span), span === 1 ? 'day' : 'days, first to last', span === 1 ? 'All their visits were on one day.' : 'Days from their first visit to their latest, counting both.'],
+      [dur(secs), 'on the site', durLong(secs) + ' of active time across all their visits. It counts only while the tab is open and they’re scrolling, tapping or typing, so a tab left open in the background adds nothing.'],
+      [num(pages), pages === 1 ? 'page read' : 'pages read', num(pages) + ' page' + (pages === 1 ? '' : 's') + ' opened across all their visits, repeats included.'],
+      [visits.length ? dur(secs / visits.length) : '–', 'a visit', 'Average active time in one visit.']].map(function (x) { return '<span class="ad-chip" data-x="' + esc(x[2]) + '"><b>' + x[0] + '</b>' + x[1] + '</span>'; }).join('') +
+      (every(j) ? '<span class="ad-chip" data-x="On average, the time between their visits."><b>↻</b>comes back ' + esc(every(j)) + '</span>' : '') + '</div>';
     if (j.sub != null) {
       var sr = RAW.visits[j.sub], st = sr[0], sx = by[sr[3]], k = sx ? sx.n : visits.length, how = D(sr[1]) === 'push_subscribe' ? 'browser notifications' : 'email';
       var pb = 0, tb = 0, seen = 0, later = 0, srcs = {};
@@ -817,27 +1054,31 @@
       });
       var det = D(sr[13]).split('|'), via = how === 'email' ? 'the email form' : (VIA[det[1]] || det[1] || 'the Follow button');
       h += '<div class="ad-why"><h3>What led to subscribing</h3><ul>' +
-        '<li>Subscribed to <b>' + how + '</b> on ' + when(st) + ', from ' + esc(via) + ', on <u>' + esc(D(sr[4])) + '</u>.</li>' +
+        '<li>Subscribed to <b>' + how + '</b> on ' + when(st) + ', from ' + esc(via) + ', on <u data-x="' + esc(pageTip(D(sr[4]))) + '">' + esc(pageName(D(sr[4]))) + '</u>.</li>' +
         '<li>It was visit <b>' + k + '</b>' + (visits.length > k ? ' of ' + visits.length : '') + '. Before that they read <b>' + num(pb) + '</b> page' + (pb === 1 ? '' : 's') + (tb ? ' for <b>' + dur(tb) + '</b>' : '') + '.</li>' +
-        '<li>First came from <b>' + esc(visits[0].s.td || visits[0].s.tc || 'Direct') + '</b>' + (visits[0].s.page ? ', landing on <u>' + esc(visits[0].s.page) + '</u>' : '') + '.</li>' +
+        '<li>First came from <b data-x="' + esc(srcExplain(visits[0].s.td || visits[0].s.tc || 'Direct')) + '">' + esc(visits[0].s.td || visits[0].s.tc || 'Direct') + '</b>' + (visits[0].s.page ? ', landing on <u data-x="' + esc(pageTip(visits[0].s.page)) + '">' + esc(pageName(visits[0].s.page)) + '</u>' : '') + '.</li>' +
         (Object.keys(srcs).length > 1 ? '<li>Visits up to then came from: ' + esc(Object.keys(srcs).join(', ')) + '.</li>' : '') +
         (seen ? '<li>Saw the pop-up ' + seen + ' time' + (seen === 1 ? '' : 's') + (later ? ', said “Maybe later” ' + later + ' time' + (later === 1 ? '' : 's') : '') + ' before saying yes.</li>' : '') +
         (j.subs.length > 1 ? '<li>Also subscribed to ' + (how === 'email' ? 'browser notifications' : 'email') + ' later.</li>' : '') + '</ul></div>';
     }
     h += '<ol class="ad-visits">' + visits.map(function (x) {
       var s = x.s, rows = x.items.map(function (it) {
-        if (it.page) return '<li><time>' + new Date(it.t * 1000).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }) + '</time><a href="' + esc(it.page) + '" target="_blank" rel="noopener">' + esc(it.page) + '</a>' +
-          '<em>' + (it.secs ? dur(it.secs) : '–') + (it.depth ? ' · ' + it.depth + '%' : '') + '</em></li>';
+        if (it.page) { var pn = pageName(it.page), np = normPath(it.page);
+          return '<li data-x="' + esc(pageTip(it.page, it)) + '"><time>' + timeOf(it.t) + '</time><a href="' + esc(it.page) + '" target="_blank" rel="noopener"><span class="ad-pn">' + esc(pn) + '</span>' + (pn !== np ? '<small class="ad-pp">' + esc(np) + '</small>' : '') + '</a>' +
+            '<em>' + (it.secs ? dur(it.secs) : '–') + (it.depth ? ' · ' + it.depth + '%' : '') + '</em></li>'; }
         var strong = /subscribe$/.test(it.ev) && it.ev !== 'push_unsubscribe';
         return '<li class="ev' + (strong ? ' sub' : '') + '"><time>' + new Date(it.t * 1000).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }) + '</time><span>' + esc(evText(it.ev, it.det)) + '</span></li>';
       }).join('');
-      return '<li class="ad-visit"><div class="ad-vh"><b>Visit ' + x.n + '</b><span>' + when(s.a) + '</span><span><i class="ad-tsdot" style="background:' + (TS_COLOR[s.tc] || '#c9c4b8') + '"></i>' +
-        esc(s.td || s.tc || 'Direct') + '</span><span>' + dur(sesTime(s)) + '</span></div><ul class="ad-steps">' + (rows || '<li class="ev"><span>No page views recorded in this visit.</span></li>') + '</ul></li>';
-    }).join('') + '</ol><p class="ad-note">Times are India time. Time on a page counts only while the tab was open and the reader was active; visits before this update show the time between their first and last action instead.</p>';
+      return '<li class="ad-visit"><div class="ad-vh"><b data-x="' + esc('Visit ' + x.n + ' of ' + visits.length + '. A visit is one sitting: it ends after 30 minutes without activity.') + '">Visit ' + x.n + '</b><span data-x="' + esc(fullWhen(s.a)) + '">' + when(s.a) + '</span>' +
+        '<span data-x="' + esc(srcExplain(s.td || s.tc || 'Direct')) + '"><i class="ad-tsdot" style="background:' + (TS_COLOR[s.tc] || '#c9c4b8') + '"></i>' +
+        esc(s.td || s.tc || 'Direct') + '</span><span data-x="' + esc(durLong(sesTime(s)) + ' of active time in this visit.') + '">' + dur(sesTime(s)) + '</span></div><ul class="ad-steps">' + (rows || '<li class="ev"><span>No page views recorded in this visit.</span></li>') + '</ul></li>';
+    }).join('') + '</ol><p class="ad-note">Times are India time. Each page shows its name, its address, the active time on it and how far down they scrolled; hover over a row for the details. Time on a page counts only while the tab was open and the reader was active; visits before this update show the time between their first and last action instead.</p>';
     $('drBody').innerHTML = h; $('drawer').hidden = false; document.documentElement.classList.add('ad-noscroll');
+    if (keep) { $('drBody').scrollTop = keepTop; return; }
     $('drBody').scrollTop = 0; setTimeout(function () { $('drClose').focus(); }, 30);
+    var jmd = cleanMd(D(who[16])); if (jmd && D(who[11]) !== 'iOS') devNeed([jmd]);
   }
-  function closeJourney() { $('drawer').hidden = true; document.documentElement.classList.remove('ad-noscroll'); }
+  function closeJourney() { JV = null; $('drawer').hidden = true; document.documentElement.classList.remove('ad-noscroll'); }
   document.addEventListener('click', function (e) {
     var c = e.target.closest && e.target.closest('.ad-chc[data-ch]');
     if (c) { var v = c.getAttribute('data-ch'); F.ch = F.ch === v ? '' : v; render(); return; }

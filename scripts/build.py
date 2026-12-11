@@ -61,6 +61,8 @@ v71 (11 Dec 2026, scripts/seo_v71.py): a newer "modified" date counts only when 
 or re-export can't refresh dates in the byline, sitemaps or structured data (content/post-history.json keeps the record);
 the 21-22 November re-save stamps go back to the publish dates; every post is checked for Article structured data; the
 homepage and blog describe the publication first.
+v73 (11 Dec 2026, scripts/dash_v73.py): dashboard/pages.json (each live page's name, so the dashboard says "Homepage"
+instead of "/") and, once a week on GitHub, dashboard/devices/ (phone names from Google Play's device list).
 
 No third-party packages needed.
 """
@@ -101,6 +103,11 @@ try:
 except Exception as _e:
     seo_v71 = None
     print('v71 layer skipped: ' + str(_e))
+try:
+    import dash_v73    # v73: page names and phone names for the owner dashboard
+except Exception as _e:
+    dash_v73 = None
+    print('v73 layer skipped: ' + str(_e))
 try:
     import removals    # v67: _remove/blog-<slug>.json and _remove/news-<id>.json
 except Exception as _e:
@@ -1003,6 +1010,10 @@ def main():
         except Exception as e: print('404 page not refreshed: ' + str(e))
     build_public_json(published)
     build_llms(published, lessons, news)
+    if dash_v73:                                                       # v73: names the dashboard uses for pages and phones
+        try: print('dashboard/pages.json: %d pages' % dash_v73.build(today, fetch=bool(os.environ.get('GITHUB_ACTIONS')) and not a.today)); CHANGED.extend(dash_v73.WRITTEN)
+        except Exception as e: print('Dashboard name files skipped: ' + str(e))
+        for note in dash_v73.NOTES: print('v73: ' + note)
     if V9_OK:
         CHANGED.extend(build_v9.WRITTEN)
         fresh = [f'{SITE}/blog/{p["slug"]}/' for p in published if p['modified'] >= today or p['date'] >= today or p['slug'] in NEW_LIVE]

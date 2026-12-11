@@ -206,7 +206,7 @@
   .ad-feed{overscroll-behavior:contain}
   #camps td:first-child,#mails td:first-child,#recent td:first-child,#leads td:first-child,#asks td:first-child{white-space:nowrap}
   #camps td:nth-child(2){min-width:180px}
-  #readers td:nth-child(7){white-space:nowrap}
+  #readers td:nth-child(8){white-space:nowrap}
   /* v10: custom date range */
   .ad-range{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--muted)}
   .ad-range input{font:600 12.5px/1 var(--font-body);color:var(--ink);background:var(--surface);border:1px solid var(--ink);border-radius:999px;padding:7px 10px;color-scheme:light dark}
@@ -240,6 +240,11 @@
   tr.ad-rd:focus{outline:none}
   tr.ad-rd small{color:var(--muted)}
   .ad-rid{font-variant-numeric:tabular-nums;letter-spacing:.02em}
+  /* v30: one tooltip that explains whatever you hover */
+  .ad-xt{position:fixed;left:0;top:0;z-index:1000;max-width:min(330px,calc(100vw - 16px));background:var(--ink);color:var(--bg);font-size:12.5px;font-weight:500;line-height:1.5;padding:9px 12px;border-radius:12px;pointer-events:none;opacity:0;transition:opacity .12s;white-space:pre-line;overflow-wrap:anywhere}
+  .ad-xt.on{opacity:1}
+  .ad-steps a .ad-pn{display:block;font-weight:500}
+  .ad-steps a .ad-pp{display:block;font-size:11.5px;color:var(--muted);word-break:break-all}
   html.ad-noscroll{overflow:hidden}
   .ad-drawer{position:fixed;inset:0;z-index:90;background:rgba(17,17,16,.32);display:flex;justify-content:flex-end;animation:adFade .2s ease}
   .ad-drawer-in{width:min(640px,100%);height:100%;background:var(--surface);box-shadow:-24px 0 60px rgba(17,17,16,.2);display:flex;flex-direction:column;animation:adSlide .32s var(--ease)}
@@ -1109,7 +1114,7 @@
       <label class="ad-sub" style="display:inline-flex;gap:8px;align-items:center;margin:0 0 8px"><input type="checkbox" id="rdMine"> Include my own devices (shows them as “Neeraj (you)”, and counts them everywhere)</label>
       <div class="ad-rdtools"><div class="ad-seg" id="rdMode" role="group" aria-label="Which readers"><button type="button" data-m="returning" aria-pressed="true">Came back</button><button type="button" data-m="all" aria-pressed="false">Everyone</button><button type="button" data-m="subs" aria-pressed="false">Subscribed</button><button type="button" data-m="known" aria-pressed="false">Known</button></div>
         <input type="search" id="rdQ" placeholder="Find by name, email, ID, country or source" aria-label="Find a reader"></div>
-      <div class="ad-scroll"><table class="ad-table"><thead><tr><th>Reader</th><th class="n">Visits</th><th class="n">Days</th><th class="n">Time on site</th><th class="n">Pages</th><th>First came from</th><th>Last seen</th><th>Subscribed</th></tr></thead><tbody id="readers"></tbody></table></div>
+      <div class="ad-scroll"><table class="ad-table"><thead><tr><th title="One browser on one device. Tap a row to see everything they read.">Reader</th><th title="Worked out from the time zone and language set on their device.">Country</th><th class="n" title="Visits in this view. A visit is one sitting; a new one starts after 30 minutes away.">Visits</th><th class="n" title="Different days they visited in this view.">Days</th><th class="n" title="Active time: counted only while the tab was open and they were scrolling, tapping or typing.">Time on site</th><th class="n" title="Pages opened, repeats included.">Pages</th><th title="Where their first visit came from.">First came from</th><th title="Their latest page view.">Last seen</th><th title="Email list or browser notifications.">Subscribed</th></tr></thead><tbody id="readers"></tbody></table></div>
     </div>
     <p class="ad-note c-12" style="margin:0 4px">Tap a browser, country, device, traffic source, referrer or page to filter the whole dashboard by it; tap it again to clear. Visitor numbers come from your own site script and skip people with Do Not Track on, so Google Analytics will show somewhat more.</p>
   </div>
@@ -1298,6 +1303,6 @@ m.addEventListener('click',function(e){if(e.target.closest('a'))set(false);});
 document.addEventListener('keydown',function(e){if(e.key==='Escape')set(false);});})();
 </script>
 <script src="/dashboard/gate.js?v=1" defer></script>
-<script src="/dashboard/dashboard.js?v=29" defer></script>
+<script src="/dashboard/dashboard.js?v=30" defer></script>
 </body>
 </html>
