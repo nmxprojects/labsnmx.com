@@ -1,6 +1,6 @@
 {
  "_how": "Readers per post over the last 30 days, refreshed by the daily build. Counts only: no personal data.",
- "updated": "2026-12-10",
+ "updated": "2026-12-11",
  "window_days": 30,
  "items": [
   {
@@ -24,14 +24,14 @@
    "views": 22
   },
   {
+   "slug": "searching-for-nano-banana-3-several-top-results-arent",
+   "readers": 10,
+   "views": 15
+  },
+  {
    "slug": "ten-minute-food-zepto-cafe-swiggy-bolt-blinkit-bistro",
    "readers": 10,
    "views": 12
-  },
-  {
-   "slug": "searching-for-nano-banana-3-several-top-results-arent",
-   "readers": 9,
-   "views": 14
   },
   {
    "slug": "instagram-for-tv-india-reels-living-room-brands",
@@ -76,7 +76,7 @@
   {
    "slug": "apollo-tyres-runs-ai-in-its-plants-and-cricket-in-its-ads",
    "readers": 4,
-   "views": 7
+   "views": 8
   },
   {
    "slug": "amul-topical-ads-moment-marketing",
@@ -99,9 +99,9 @@
    "views": 9
   },
   {
-   "slug": "blogging-is-dead-why-are-you-reading-this",
+   "slug": "ultraviolette-sells-ev-design-its-779-crore-plant-now-has-to",
    "readers": 3,
-   "views": 3
+   "views": 6
   }
  ],
  "youtube": "https://www.youtube.com/channel/UC-Y-8OmJ7tm285GW8VNRBwQ"
