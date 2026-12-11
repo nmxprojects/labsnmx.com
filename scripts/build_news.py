@@ -148,6 +148,13 @@ def apply_removals():
     rem = data.get('removed') if isinstance(data.get('removed'), dict) else {}
     for k, t in REMOVE.items():
         if k not in rem: rem[k] = t
+    try:                                                              # v67: requests from the Creator (_remove/news-<id>.json)
+        import removals
+        for k, t in removals.news_removals().items():
+            if k not in rem or rem[k] < t: rem[k] = t
+        req_pics = removals.news_pictures()
+    except Exception as e:
+        print('News removal requests skipped: ' + str(e)); req_pics = []
     keep, gone = [], []
     for x in data.get('items', []):
         xid = x.get('id') or re.sub(r'[^a-z0-9]+', '-', str(x.get('title', '')).lower()).strip('-')[:60]
@@ -163,8 +170,12 @@ def apply_removals():
         img = str(x.get('image') or '')
         if img.startswith('/assets/home/news-') and not any(y.get('image') == img for y in keep):
             f = os.path.join(ROOT, img.lstrip('/'))
-            if os.path.exists(f): os.remove(f)
+            if os.path.exists(f): os.remove(f); WRITTEN.append(img.lstrip('/') + ' (deleted)')
         print('News removed from the site:', x.get('title', '')[:80])
+    for img in req_pics:                                              # v67: the story may already be out of news.json
+        f = os.path.join(ROOT, img.lstrip('/'))
+        if os.path.exists(f) and not any(y.get('image') == img for y in keep):
+            os.remove(f); WRITTEN.append(img.lstrip('/') + ' (deleted)'); print('News picture removed:', img)
     return gone
 
 def load(today, live_slugs, now_hm='23:59'):

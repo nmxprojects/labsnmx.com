@@ -936,10 +936,25 @@
         $('upSub').textContent = r && /Unknown request/.test(r.error || '') ? 'Paste Code-Blog.gs v17 into Apps Script and deploy a new version to see what’s coming up.' : (r && r.error) || 'The backend didn’t answer.';
         return;
       }
-      UP = r; drawUp();
+      UP = r; drawUp(); checkLive();                                                               // v29
       clearTimeout(UPT); if (r.items.some(function (x) { return x.saving || x.due; })) UPT = setTimeout(loadUp, 45000);
+      else UPT = setTimeout(loadUp, 5 * 60000);                                                    // v29: never more than 5 minutes old
     }).catch(function () { $('upSub').textContent = 'The backend didn’t answer. Tap Refresh to try again.'; });
   }
+  // v29: a post that is due is checked on labsnmx.com itself; once its page answers, it shows as live straight away.
+  function checkLive() {
+    if (!UP) return;
+    UP.items.forEach(function (x) {
+      if (x.kind !== 'post' || !x.due || x.live) return;
+      fetch('/blog/' + encodeURIComponent(x.id) + '/?t=' + Date.now(), { method: 'HEAD', cache: 'no-store' }).then(function (r) {
+        if (!r.ok) return; x.live = true; x.saving = null;
+        var li = document.querySelector('.ad-up[data-up="post:' + x.id + '"]'); if (!li) return;
+        var tag = li.querySelector('.ad-kind--due, .ad-kind--saving'); if (tag) { tag.className = 'ad-kind ad-kind--live'; tag.textContent = 'Live'; }
+        var acts = li.querySelector('.ad-up-acts'); if (acts) acts.innerHTML = '<a class="ad-btn" href="/blog/' + encodeURIComponent(x.id) + '/" target="_blank" rel="noopener">Open</a>';
+      }).catch(function () {});
+    });
+  }
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && UP) loadUp(); });
   function drawUp() {
     var lost = UP.items.filter(function (x) { return x.kind === 'orphan'; });                       // v17: waiting but not scheduled
     var all = UP.items.filter(function (x) { return x.kind !== 'orphan'; }).concat(UP.sends.map(function (j) { var p = istParts(j.at); j.date = p.d; j.time = p.t; return j; }));
@@ -980,7 +995,8 @@
   function perDayNote(x, d) {
     if (x.kind !== 'post' || !UP.perDay) return '';
     var n = (UP.perDay[d] || 0) - (x.date === d ? 1 : 0);
-    return n >= (UP.maxPerDay || 2) ? 'Two posts already go out that day; the site publishes at most 2 a day. Pick another day.' : n ? 'One other post goes out that day.' : '';
+    var max = UP.maxPerDay || 4;                                                                  // v29: 4 a day (backend v32, site v67)
+    return n >= max ? max + ' posts already go out that day; the site publishes at most ' + max + ' a day. Pick another day.' : n ? n + ' other ' + (n === 1 ? 'post goes' : 'posts go') + ' out that day (up to ' + max + ').' : '';
   }
   $('upList').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b || !UP || b.closest('.ad-up-edit')) return;
@@ -1009,7 +1025,9 @@
       if (!confirm('Remove “' + y.title + '”?\n\n' + (y.kind === 'news' ? 'The story is taken out of the schedule and won’t go live.' : 'Its page and pictures are deleted from the site, so it won’t go live. This can’t be undone from the dashboard.'))) return;
       b.disabled = true; st.textContent = 'Removing…';
       api({ op: 'post_remove', kind: y.kind === 'news' ? 'news' : 'post', id: y.id }).then(function (r) {
-        st.textContent = r && r.ok ? r.label || 'Removed.' : r && /Unknown request/.test(r.error || '') ? 'Paste Code-Blog.gs v17 into Apps Script first.' : (r && r.error) || 'That didn’t work.';
+        st.textContent = r && r.ok ? (r.label || 'Removed.') + ' The site rebuilds itself within about 2 minutes.' : r && /Unknown request/.test(r.error || '') ? 'Paste Code-Blog.gs v17 into Apps Script first.' : (r && r.error) || 'That didn’t work.';
+        st.classList.toggle('ad-needs', !(r && r.ok));                                                // v29: needs you
+        if (!(r && r.ok)) st.insertAdjacentHTML('beforeend', ' <a class="ad-btn" href="/dashboard/creator/#remove=' + encodeURIComponent((y.kind === 'news' ? 'news:' : 'blog:') + y.id) + '">Remove it with a zip instead</a>');
         b.disabled = false; loadUp();
       }).catch(function () { b.disabled = false; st.textContent = 'The backend didn’t answer. Check the list before trying again.'; });
       return;

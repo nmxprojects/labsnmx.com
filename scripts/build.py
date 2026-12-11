@@ -10,7 +10,7 @@ One source of truth: content/posts.json. Each post has a date and a status:
   "published"  -> lives in blog/<slug>/
   "scheduled"  -> lives in _scheduled/<slug>/ until its date, then this script moves it into blog/<slug>/
 
-Rules enforced: never more than 2 posts on one date (MAX_PER_DAY). A scheduled post's page is never linked
+Rules enforced: never more than 4 posts on one date (MAX_PER_DAY; news has no limit). A scheduled post's page is never linked
 from anywhere on the site, the feed or the sitemap until it is published.
 
 Regenerated on every run: blog index (feature, list, JSON-LD), category pages (a category page is created the
@@ -55,6 +55,8 @@ itself between builds. Post pages carry the real publish time (datePublished, ar
 <time> use live_at in India time, or the post's own time) instead of a bare date, the Google News sitemap uses that time
 instead of 09:00, and a post can set "article_type" (NewsArticle, BlogPosting or Article) in content/posts.json: Content
 Blog Creator v21 writes it, and timely stories are marked NewsArticle for Google News and Top stories.
+v67: removal requests in _remove/ (scripts/removals.py) take a post or a news story off the site completely on the next
+build, and the limit is 4 posts a day.
 No third-party packages needed.
 """
 import math, argparse, collections, datetime as dt, html, json, os, re, shutil, sys
@@ -90,6 +92,11 @@ except Exception as _e:
     build_v13 = None
     print('Web Stories skipped: ' + str(_e))
 try:
+    import removals    # v67: _remove/blog-<slug>.json and _remove/news-<id>.json
+except Exception as _e:
+    removals = None
+    print('Removal requests skipped: ' + str(_e))
+try:
     import build_news  # v6: news front page, homepage wire, "Latest in" bar. If it breaks, blog publishing still runs.
 except Exception as _e:
     build_news = None
@@ -99,7 +106,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = 'https://labsnmx.com'
 MANIFEST = os.path.join(ROOT, 'content', 'posts.json')
 SCHEDULED_DIR = os.path.join(ROOT, '_scheduled')
-MAX_PER_DAY = 2
+MAX_PER_DAY = 4                 # v67: was 2. News stories have no limit.
 IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
 NOW_HM = '23:59'      # v15: India time of this run (HH:MM); '23:59' when previewing a day with --today
 TIME_RE = re.compile(r'^([01]\d|2[0-3]):[0-5]\d$')
@@ -215,8 +222,8 @@ def between(s, start, end, inner):
     return s[:a] + inner + s[b:]
 
 # ------------------------------------------------------------------ manifest
-def load(check_only=False):
-    posts = json.load(open(MANIFEST, encoding='utf-8'))
+def load(check_only=False, skip=()):
+    posts = [p for p in json.load(open(MANIFEST, encoding='utf-8')) if p.get('slug') not in skip]   # v67: posts being removed don't count
     errors = []
     per_day = collections.Counter(p['date'] for p in posts)
     for d, n in per_day.items():
@@ -862,12 +869,23 @@ def main():
     now = dt.datetime.now(IST)
     today = a.today or now.date().isoformat()
     NOW_HM = '23:59' if a.today else now.strftime('%H:%M')
-    posts = load()
+    gone_now = []
+    if removals and not (a.due or a.check):                            # v67: removals first, so nothing below lists them
+        try: gone_now = removals.apply_blog(); CHANGED.extend(removals.WRITTEN)
+        except Exception as e: print('Removal requests not applied: ' + str(e))
+    skip = set()
+    if removals and (a.due or a.check):
+        try: skip = removals.pending_slugs()
+        except Exception: skip = set()
+    posts = load(skip=skip)
     if a.due:                                                          # v15: the 30-minute check
         reasons = []
         if not a.today and now.strftime('%H:%M') < '01:00': reasons.append('nightly rebuild (lessons, most read, Pinterest)')
         reasons += [f"post {p['slug']} ({p['date']} {p.get('time') or '00:00'})" for p in posts
                     if p['status'] == 'scheduled' and is_due(p, today)]
+        if removals:                                                   # v67: a removal waiting
+            try: reasons += removals.pending()
+            except Exception as e: reasons.append('removal check failed (' + str(e) + '), building to be safe')
         if build_news:
             try: reasons += [f'news: {t}' for t in build_news.pending(today, NOW_HM)]
             except Exception as e: reasons.append('news check failed (' + str(e) + '), building to be safe')
@@ -958,11 +976,15 @@ def main():
         try: build_v13.sitemaps(today)
         except Exception as e: print('Web Stories sitemap not written: ' + str(e))
     build_html_sitemap(published, live_cats)
+    if gone_now and V9_OK:                                             # v67: the 404 page copies /sitemap/, so it is made again now
+        try: build_v9.page_404()
+        except Exception as e: print('404 page not refreshed: ' + str(e))
     build_public_json(published)
     build_llms(published, lessons, news)
     if V9_OK:
         CHANGED.extend(build_v9.WRITTEN)
         fresh = [f'{SITE}/blog/{p["slug"]}/' for p in published if p['modified'] >= today or p['date'] >= today or p['slug'] in NEW_LIVE]
+        if removals: fresh += removals.GONE_URLS                           # v67: tell Bing a removed address is gone
         if fresh:
             n = build_v9.indexnow(fresh + [f'{SITE}/blog/', f'{SITE}/', f'{SITE}/sitemap.xml'])
             if n: print(f'IndexNow: told Bing and others about {n} addresses')
@@ -980,6 +1002,9 @@ def main():
     if build_v13:
         CHANGED.extend(build_v13.WRITTEN)
         for note in build_v13.NOTES: print('v13: ' + note)
+    if removals:
+        for note in removals.NOTES: print('removals: ' + note)
+        if gone_now: print('Removed: ' + ', '.join(gone_now))
     try:                                                                # v36: one footer on every page, always
         import sync_chrome; sync_chrome.main()
     except Exception as e: print('footer sync skipped:', e)

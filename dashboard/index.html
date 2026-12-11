@@ -643,6 +643,9 @@
   .ad-kind{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.02em;padding:3px 8px;border-radius:999px;margin-right:4px;vertical-align:1px}
   .ad-kind--post{background:var(--ink);color:var(--bg)}.ad-kind--news{background:var(--orange);color:#fff}.ad-kind--send{background:var(--yellow);color:#111110}
   .ad-kind--due{background:#e3eedb;color:#2f5a1e}.ad-kind--saving{background:var(--cream);color:var(--ink)}
+  .ad-kind--live{background:#e3eedb;color:#2f5a1e}
+  /* v29: anything that needs Neeraj's input or review: a violet outline and an eye */
+  .ad-needs{outline:2px solid #7c5cff;outline-offset:4px;border-radius:12px;padding-left:28px!important;position:relative;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237c5cff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E") 6px 50%/16px no-repeat}
   .ad-up-acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
   .ad-up-acts .ad-btn,.ad-up-edit .ad-btn{padding:8px 12px;font-size:12.5px}
   .ad-up-edit{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 2px 2px;border-top:1px dashed var(--line);margin-top:4px}
@@ -1295,6 +1298,6 @@ m.addEventListener('click',function(e){if(e.target.closest('a'))set(false);});
 document.addEventListener('keydown',function(e){if(e.key==='Escape')set(false);});})();
 </script>
 <script src="/dashboard/gate.js?v=1" defer></script>
-<script src="/dashboard/dashboard.js?v=28" defer></script>
+<script src="/dashboard/dashboard.js?v=29" defer></script>
 </body>
 </html>

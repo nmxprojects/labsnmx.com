@@ -1,6 +1,21 @@
 <!--
   NMX Labs - Content Creator v31 (3 December 2026)
 
+  What changed in v65 (11 December 2026, morning)
+  - Remove (Site > Remove, and "Remove this post" in Edit a post): a post or a news story comes off the site completely:
+    page, AMP page, pictures, every list, feed and sitemap. On the dashboard it is saved to GitHub; if GitHub can't be
+    changed, you get a small zip (just a _remove folder) to upload. Needs site update v67; backend v32 to save directly.
+  - 4 blog posts a day (was 2). News has no limit.
+  - The site loads itself: the box at the bottom left says "Up to date" once your site is read, a saved copy reads
+    labsnmx.com on its own, and it reads again when you come back to the tab after 10 minutes.
+  - Alt text is written from the picture itself (backend v32 with GEMINI_API_KEY), or from the page the picture came
+    from; otherwise from the brief, marked for your review. "Write it from the picture" is under any alt text to check.
+  - The cover is a thumbnail: as soon as a post has a title, the cover brief is built around the person and the brand
+    the story is about (official photo and logo, used unaltered), with where to get each file. "Thumbnail version"
+    rewrites a generic cover prompt.
+  - Needs you: whatever needs your input or review has a violet outline and an eye; the violet button at the bottom
+    right counts them and jumps to the next.
+
   What changed in v64 (11 December 2026)
   - Editorial research principles: a new screen under Research desk shows the exact rules every research and writing
     prompt now opens with (window.NMX_PRINCIPLES): write the story, not the research notes; reader, angle and value
@@ -998,10 +1013,16 @@ window.nmxInsightsLine = function () {
     '- Plan the pictures in "visuals": always one with "where": "cover" (1200x675, 16:9; Google Discover needs at least 1200 px wide), plus one inside the post wherever a picture explains something the words can’t do as well, usually 2 to 5 in a long post and 1 or 2 in a short one. Every picture must have a reason a reader would notice; never one just to fill space. "where" is "cover" or the first six words of the paragraph it follows.',
     '- "size" is one of 1200x675 (16:9, wide scenes and diagrams), 1200x900 (4:3, step-by-step and screens), 1200x1200 (1:1, a single object or chart).',
     '- "prompt" is one paragraph, ready to paste into any image model (Nano Banana, Midjourney, Firefly, Ideogram, ChatGPT): the subject and composition; the setting (Indian context where it fits); the style, light and colour; the illustration or camera technique; for a diagram or chart every label and number spelt out exactly; what to keep out; and it ends with "Size: <width>×<height> px, <ratio>."',
-    '- The house look for generated pictures: clean and minimal on a white or grey-white background, soft blurred gradients in one colour family (orange with yellow and peach, green with lemon, or pale pink), lots of empty space, sentence-case labels in a light sans-serif. No stock clichés: handshakes, people pointing at screens, glowing brains, robots, floating holograms.',
+    '- THE COVER IS A THUMBNAIL ("kind": "thumbnail", 1200x675). It decides whether anyone clicks in Google Discover, on social and in our own lists, so build it like a strong YouTube thumbnail, specific to this story and never generic: if the post is about Suryakumar Yadav’s new YouTube show, the cover shows Suryakumar Yadav with the YouTube logo, not "a cricketer holding a phone".',
+    '  - One focal subject, big and close (head and shoulders filling about 40 to 50% of the height), turned towards the space for the logo or words; one clear, honest emotion that fits the story; strong contrast with the background; readable at 320 px wide.',
+    '  - The subject is the person, brand or product the story is about. Real people and real logos are never generated or redrawn: the prompt builds the layout and background, says "Use the supplied photo of <name> exactly as it is (same face, expression and clothes); cut out cleanly" and "Place the supplied <brand> logo unaltered, with clear space around it", and "refs" lists where to get each official file: the person’s photo from the official announcement or their verified account, the logo from the brand’s own brand or press page.',
+    '  - Colour from the story’s brand (YouTube red and black, WhatsApp green, Meta blue) or one NMX gradient; a clean background with one soft light and a faint hint of the setting; no clutter, arrows, red circles, fake shock faces, emojis or fake interface.',
+    '  - Words on the cover are optional: at most 3 or 4 big words that add to the headline without repeating it (Google advises against text-heavy share images); keep words and logo out of the outer 8% so crops never cut them.',
+    '  - Honest, never clickbait: nothing the post does not deliver (Google Discover demotes misleading preview images), and nothing that suggests the person or brand endorses NMX Labs or the post.',
+    '- INSIDE THE POST every picture belongs to its paragraph: re-read the paragraph it follows and show that paragraph’s own subject (the named show, product, number or step), never a generic stand-in. Real people, logos and interfaces come from official files or screenshots, listed in "refs", never generated.',
+    '- The house look for generated pictures inside the post: clean and minimal on a white or grey-white background, soft blurred gradients in one colour family (orange with yellow and peach, green with lemon, or pale pink), lots of empty space, sentence-case labels in a light sans-serif. No stock clichés: handshakes, people pointing at screens, glowing brains, robots, floating holograms.',
     '- Charts and diagrams use only names and numbers from your research; name the source in "caption" with its citation [n].',
     '- A real interface or web page cannot be generated honestly. For "kind": "screenshot", the prompt is "SCREENSHOT: take it from <URL>: <exactly what to capture and what to highlight>".',
-    '- Never ask for a real person’s face or likeness, a celebrity, a brand logo or a real product’s interface in a generated picture; describe an illustrative scene instead.',
     '- "alt" says plainly what is in the picture, under 125 characters, never starting with "image of". "shows" says in under 25 words what the reader learns from it.',
     '- TABLES: wherever the post compares options, prices, plans, specs, timelines or results, research the real figures and add a {"t": "table", "rows": [...]} block in the body: a header row, 2 to 6 columns, up to 12 rows, short cells, the citation [n] in the cell a number comes from, and "—" where a figure is not published. Never invent a figure. Do not also make a picture of the same data.',
     '',
@@ -1009,7 +1030,7 @@ window.nmxInsightsLine = function () {
     '- For every celebrity, creator, founder, brand and show the piece names, find their own accounts: YouTube channel, Instagram, X, LinkedIn and official site. Open each one and confirm it is official (verified, or linked from their official site). Never a fan page, a parody account or a guess.',
     '- List them in "people" (name, Person or Organization, a role under 12 words, links). The page shows them under "Who’s in this story" and tells Google who the page is about.',
     '- In the social captions, tag their official @handles where the post is genuinely about them: Instagram and Threads @handle in the caption, X @handle, LinkedIn @mention of the person or company page. At most 3 tags a caption, only the people and brands central to the story. Suggest an Instagram collaborator in "to_check" as "COLLAB: @handle" when they are the subject.',
-    '- Tag for relevance, never for reach alone: nobody mentioned only in passing. Never imply that a person or brand endorses NMX Labs or the post, and never use a celebrity’s photo, voice or likeness in our own visuals (Indian courts in 2025 and 2026 protected many celebrities’ personality rights: name, image, voice, likeness). Their pictures appear only through embeds of their own posts.'
+    '- Tag for relevance, never for reach alone: nobody mentioned only in passing. Never imply that a person or brand endorses NMX Labs or the post. Never generate or alter a real person’s face, voice or likeness with AI (the Delhi High Court has ordered AI-generated likenesses taken down again and again in 2026, cricketers included); use their official photo unaltered and credited, only where the story is about them, or embed their own post.'
   ].join('\n');
 
   // Older rules that produced the research-notes style. They give way to the principles above.
@@ -1045,7 +1066,7 @@ window.nmxInsightsLine = function () {
       <button type="button" data-view="files"><svg class="nx-f" data-i="folder" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M4.8 4.2h4.3c.6 0 1.2.2 1.6.7l1.5 1.7h6.9a2.8 2.8 0 0 1 2.8 2.8v8.6a2.8 2.8 0 0 1-2.8 2.8H4.8A2.8 2.8 0 0 1 2 18V7a2.8 2.8 0 0 1 2.8-2.8z"/></svg>Files and uploading</button>
     </nav>
     <div class="rail-foot">
-      <div class="state" id="state"><b><i></i><span id="stateT">Built-in copy of your site</span></b><p id="stateP">From 24 November. Load today’s files before you export.</p></div>
+      <div class="state" id="state"><b><i></i><span id="stateT">Reading your site…</span></b><p id="stateP">It loads by itself; nothing to press.</p></div>
       <button class="btn btn--ghost" type="button" id="loadBtn">Load site data</button>
       <p>Runs on your computer. Your keys and tokens (assets/nmx.js, assets/feeds.js) are never written or zipped. Every export re-reads your live site first.</p>
     </div>
@@ -1611,7 +1632,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
     var canon = doc.querySelector('link[rel="canonical"]'), img = g('meta[property="og:image"]') || g('meta[name="twitter:image"]');
     var abs = function (x) { try { return x ? new URL(x, base).href : ''; } catch (e) { return x; } };
     return { url: canon ? abs(canon.getAttribute('href')) : base, title: g('meta[property="og:title"]') || g('meta[name="twitter:title"]') || ((doc.querySelector('title') || {}).textContent || '').trim(),
-      description: g('meta[property="og:description"]') || g('meta[name="description"]'), image: abs(img), site: g('meta[property="og:site_name"]'),
+      description: g('meta[property="og:description"]') || g('meta[name="description"]'), image: abs(img), image_alt: g('meta[property="og:image:alt"]') || g('meta[name="twitter:image:alt"]'), site: g('meta[property="og:site_name"]'),
       published: g('meta[property="article:published_time"]') || g('meta[itemprop="datePublished"]') };
   }
   // Tries the page directly (works for sites that allow it), then through your Apps Script (works for almost any public page).
@@ -2980,7 +3001,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       }
       if (P.when !== 'schedule' && P.date > t) errs.push('“Publish today” and “Back-date” need today’s date or an earlier one.');
       var same = posts.filter(function (p) { return p.date === P.date; });
-      if (same.length >= 2) errs.push('Your site already has 2 posts on ' + N.human(P.date) + ' (' + same.map(function (p) { return p.slug; }).join(', ') + '). The limit is 2 a day: pick another date.');
+      if (same.length >= 4) errs.push('Your site already has 4 posts on ' + N.human(P.date) + ' (' + same.map(function (p) { return p.slug; }).join(', ') + '). The limit is 4 a day: pick another date.');   // v65: was 2
     }
     P.blocks.forEach(function (b, i) {
       if (b.t === 'video') {
@@ -3112,7 +3133,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
     }).then(function () {
       if (!Array.isArray(L.posts)) throw new Error('Couldn’t read content/posts.json from ' + N.freshFrom() + ' just now (' + (L.postsErr || 'no answer') + '). Nothing was exported: check your connection and press Download again. The tool never exports from an old copy.');
       if (P.mode === 'new' && L.posts.some(function (p) { return p.slug === P.slug; })) throw new Error('Your live site already has a post at /blog/' + P.slug + '/. Change the web address, or use Edit a post.');
-      if (P.mode === 'new') { var sameDay = L.posts.filter(function (p) { return p.date === P.date; }); if (sameDay.length >= 2) throw new Error('Your live site already has 2 posts on ' + N.human(P.date) + ' (' + sameDay.map(function (p) { return p.slug; }).join(', ') + '). Pick another date.'); }
+      if (P.mode === 'new') { var sameDay = L.posts.filter(function (p) { return p.date === P.date; }); if (sameDay.length >= 4) throw new Error('Your live site already has 4 posts on ' + N.human(P.date) + ' (' + sameDay.map(function (p) { return p.slug; }).join(', ') + '). Pick another date.'); }
       N.SITE_DATA.posts = L.posts;
       var pg = files.filter(function (f) { return f.path === folder + '/index.html'; })[0];          // v45: the page carries its own record
       if (pg && typeof pg.data === 'string' && pg.data.lastIndexOf('</body>') > -1) {
@@ -3761,7 +3782,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       'Inside JSON strings, format text with **bold**, *italic*, ==highlight==, [link text](https://url) and citations like [1] or [2][3]. No HTML. Never put citation numbers in the title, SEO title, meta description, summary (dek) or hook. Answer with one JSON object in a ```json code block and nothing after it.'
     ].join('\n');
   }
-  var SOCIAL_SPEC = '"social": { "instagram_caption": "INSTAGRAM playbook: hook line under 125 characters, then 2 to 5 short lines, then one specific prompt; 40 to 120 words; no links, say link in bio; tag the official @handles (at most 3) of the people and brands the post is about", "carousel": ["6 to 8 slide lines, each under 12 words: slide 1 names the payoff, the last gives the takeaway"], "facebook": "FACEBOOK playbook: hook under 125 characters, 40 to 120 words, one real question, {link} at the end", "linkedin": "LINKEDIN playbook: lines 1 and 2 are the hook (under 140 characters on phones), 4 to 8 short paragraphs, 150 to 300 words, I for Neeraj\u2019s view and we only for studio work, 1 to 3 hashtags, {link} for the post address, @mention the person or company pages the post is about", "x_post": "X playbook: one sharp idea with our take, under 260 characters with {link}, no hashtags; @mention the official account of the person or brand it is about", "threads": "THREADS playbook: 1 to 3 short sentences that start a conversation, under 300 characters, {link} at the end", "whatsapp": "WHATSAPP CHANNEL playbook: *bold first line* with the news, 1 to 3 short lines on why it matters, {link}; 25 to 80 words, under 500 characters, no hashtags", "pinterest": { "title": "under 100 characters", "description": "under 300 characters, keyword-rich" }, "shorts_hook": "spoken opening line for a 30-second YouTube Short, under 15 words", "hashtags": ["6 to 10, mixing broad, niche and India-specific"] }, "links": [ { "name": "exactly as written in the text", "url": "https://its official page you opened" } ], "embeds": [ { "url": "https://the official post on X, Instagram, Threads, LinkedIn or YouTube", "who": "the account, e.g. Prime Video India", "after": "first six words of the paragraph it follows" } ], "visuals": [ { "where": "cover, or the first six words of the paragraph it follows", "kind": "illustration, diagram, chart, photo or screenshot", "shows": "what the reader learns from it, under 25 words", "size": "1200x675, 1200x900 or 1200x1200", "prompt": "one paragraph, ready to paste into an image model, ending with Size: <w>×<h> px, <ratio>.", "alt": "what is in the picture, under 125 characters", "caption": "one line with the source [n] for charts, or empty" } ], "people": [ { "name": "every person, creator, brand or show the post names, exactly as written", "type": "Person or Organization", "role": "who they are in this story, under 12 words", "links": ["https://www.youtube.com/@theirchannel", "https://www.instagram.com/theirhandle/", "https://x.com/theirhandle", "https://www.linkedin.com/in-or-company/...", "https://their official site"] } ]';   // v62: official accounts only, each one opened
+  var SOCIAL_SPEC = '"social": { "instagram_caption": "INSTAGRAM playbook: hook line under 125 characters, then 2 to 5 short lines, then one specific prompt; 40 to 120 words; no links, say link in bio; tag the official @handles (at most 3) of the people and brands the post is about", "carousel": ["6 to 8 slide lines, each under 12 words: slide 1 names the payoff, the last gives the takeaway"], "facebook": "FACEBOOK playbook: hook under 125 characters, 40 to 120 words, one real question, {link} at the end", "linkedin": "LINKEDIN playbook: lines 1 and 2 are the hook (under 140 characters on phones), 4 to 8 short paragraphs, 150 to 300 words, I for Neeraj\u2019s view and we only for studio work, 1 to 3 hashtags, {link} for the post address, @mention the person or company pages the post is about", "x_post": "X playbook: one sharp idea with our take, under 260 characters with {link}, no hashtags; @mention the official account of the person or brand it is about", "threads": "THREADS playbook: 1 to 3 short sentences that start a conversation, under 300 characters, {link} at the end", "whatsapp": "WHATSAPP CHANNEL playbook: *bold first line* with the news, 1 to 3 short lines on why it matters, {link}; 25 to 80 words, under 500 characters, no hashtags", "pinterest": { "title": "under 100 characters", "description": "under 300 characters, keyword-rich" }, "shorts_hook": "spoken opening line for a 30-second YouTube Short, under 15 words", "hashtags": ["6 to 10, mixing broad, niche and India-specific"] }, "links": [ { "name": "exactly as written in the text", "url": "https://its official page you opened" } ], "embeds": [ { "url": "https://the official post on X, Instagram, Threads, LinkedIn or YouTube", "who": "the account, e.g. Prime Video India", "after": "first six words of the paragraph it follows" } ], "visuals": [ { "where": "cover, or the first six words of the paragraph it follows", "kind": "thumbnail (the cover), illustration, diagram, chart, photo or screenshot", "shows": "what the reader learns from it, under 25 words", "size": "1200x675, 1200x900 or 1200x1200", "prompt": "one paragraph, ready to paste into an image model, ending with Size: <w>×<h> px, <ratio>.", "alt": "what is in the picture, under 125 characters", "caption": "one line with the source [n] for charts, or empty", "refs": [ { "what": "official photo of <name>, or the <brand> logo", "from": "https://the official page to get it from" } ] } ], "people": [ { "name": "every person, creator, brand or show the post names, exactly as written", "type": "Person or Organization", "role": "who they are in this story, under 12 words", "links": ["https://www.youtube.com/@theirchannel", "https://www.instagram.com/theirhandle/", "https://x.com/theirhandle", "https://www.linkedin.com/in-or-company/...", "https://their official site"] } ]';   // v62: official accounts only, each one opened
   var POV_SPEC = '"pov": [ { "k": "What we noticed", "v": "" }, { "k": "What most coverage misses", "v": "" }, { "k": "What we’re watching", "v": "" } ]';
   function goalLines(g, kw, flagged) {
     var out = [];
@@ -4039,9 +4060,9 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
     (list || []).forEach(function (v, vi) {
       if (!v || !str(v.prompt)) return;
       var size = String(v.size || '').toLowerCase().replace(/[×\s]/g, 'x').replace(/px/g, '').replace(/x+/g, 'x'); if (!SIZES.test(size)) size = '1200x675';
-      var g = { gkind: str(v.kind) || 'illustration', gshows: str(v.shows), gsize: size, gprompt: String(v.prompt).trim(), gref: '', galt: str(v.alt).slice(0, 125) };
+      var g = { gkind: str(v.kind) || 'illustration', gshows: str(v.shows), gsize: size, gprompt: String(v.prompt).trim(), gref: '', galt: str(v.alt).slice(0, 125), grefs: N.cleanRefs ? N.cleanRefs(v.refs) : [] };   // v65: refs
       if (/^cover$/i.test(String(v.where || '').trim())) {
-        P.heroGen = Object.assign(g, { gsize: '1200x675' });
+        P.heroGen = Object.assign(g, { gsize: '1200x675', gkind: 'thumbnail' });
         if (!String(P.hero.alt || '').trim()) P.hero.alt = str(v.alt).slice(0, 125);
         n++; return;
       }
@@ -4179,7 +4200,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
         (P.blocks.some(function (b) { return b.t === 'pov'; }) ? '' : '<button class="btn" type="button" data-ai="povonly">Add only our first-person view</button>') +
         (P.blocks.some(function (b) { return b.t === 'angle'; }) ? '' : '<button class="btn" type="button" data-ai="angleonly">Add only the untold angle</button>') +
         (undo ? '<button class="btn" type="button" data-ai="undo">Undo the AI changes</button>' : '') + '</div>' +
-        ((P.aiToCheck || []).length ? '<div class="warn-note"><b>Check before you publish:</b><ul class="got" style="margin-top:4px">' + P.aiToCheck.map(function (x) { return '<li>' + escT(plain(x)) + '</li>'; }).join('') + '</ul></div>' : '');
+        ((P.aiToCheck || []).length ? '<div class="warn-note" data-needs="Check these before you publish."><b>Check before you publish:</b><ul class="got" style="margin-top:4px">' + P.aiToCheck.map(function (x) { return '<li>' + escT(plain(x)) + '</li>'; }).join('') + '</ul></div>' : '');
     }
     h += kwHTML(P) + socialHTML(P);
     el.innerHTML = h;
@@ -4698,7 +4719,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       (x.buzz ? '<p class="nr-buzz"><b>The buzz:</b> ' + escT(plain(x.buzz)) + '</p>' : '') +
       nrOriginRow(x) + nrReportedRow(x) +
       (emb ? '<p class="nr-emb"><b>Can be embedded:</b> ' + escT(nrPlatform(emb) || 'link') + '. The full post and the case study put the original post in the page.</p>' : '') +
-      (x.to_check ? '<p class="ng-check"><b>Check first:</b> ' + escT(plain(x.to_check)) + '</p>' : '') +
+      (x.to_check ? '<p class="ng-check" data-needs="Check this before it goes out."><b>Check first:</b> ' + escT(plain(x.to_check)) + '</p>' : '') +
       (flags ? '<p class="ng-flags">' + flags + '</p>' : '') +
       '<div class="nr-when"><label class="f"><span>Date</span><input class="in" type="date" data-nrdate="' + i + '" value="' + esc(x._date || N.todayIST()) + '"></label>' +
       '<label class="f"><span>Time <small>India; empty means straight away</small></span><input class="in" type="time" data-nrtime="' + i + '" value="' + esc(x._time || '') + '"></label>' +
@@ -5062,8 +5083,8 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
   function drawState() {
     var sd = N.SITE_DATA, ok = !!sd.posts;
     $('#state').classList.toggle('ok', ok);
-    $('#stateT').textContent = ok ? 'Site data loaded' : 'Built-in copy of your site';
-    $('#stateP').textContent = ok ? 'From ' + sd.postsFrom + ' at ' + sd.loadedAt + '. ' + N.postsList().length + ' posts, ' + (N.newsData().items || []).length + ' news stories.' : 'From ' + D.snapshotDate + '. Load today’s files before you export.';
+    $('#stateT').textContent = ok ? 'Up to date' : sd.loading ? 'Reading your site…' : 'Built-in copy of your site';   // v65
+    $('#stateP').textContent = ok ? 'From ' + sd.postsFrom + ' at ' + sd.loadedAt + '. ' + N.postsList().length + ' posts, ' + (N.newsData().items || []).length + ' news stories. It reads again by itself when you come back to this tab.' : sd.loading ? 'It loads by itself; nothing to press.' : 'From ' + D.snapshotDate + '. Your site couldn’t be read just now: press Load site data.';
   }
   function loadDialog() {
     var hasDir = !!window.showDirectoryPicker, sd = N.SITE_DATA;
@@ -5213,7 +5234,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
     function whenHint(P) {
       var tell = P.notify === false ? ' Subscribers won’t be emailed or notified (the box below is unticked).' : '';
       if (P.when === 'now') return 'Goes live as soon as you upload and shows as the newest post.' + (tell || ' Subscribers get the email and browser notification within minutes (between 9:00 and 21:00 India time; a later upload goes out at 9:00).');
-      if (P.when === 'schedule') return 'Waits hidden in _scheduled/ and goes live by itself at about ' + (N.timeLabel(P.time) || 'the time you pick') + ' India time on ' + N.human(P.date) + ' (the site checks every 5 minutes). No more than 2 posts a day.' +
+      if (P.when === 'schedule') return 'Waits hidden in _scheduled/ and goes live by itself at about ' + (N.timeLabel(P.time) || 'the time you pick') + ' India time on ' + N.human(P.date) + ' (the site checks every 5 minutes). No more than 4 posts a day.' +
         (tell || ' Email and notification follow soon after it goes live, between 9:00 and 21:00 India time (after 21:00, at 9:00 the next morning).');
       return 'Published with an earlier date, so it sits at that date in the lists (use “Publish today” to make it the newest post).' + (tell || ' It still counts as new: subscribers get the email and notification when it goes live.');
     }
@@ -5225,15 +5246,20 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       var wh = String(g.gsize || '1200x675').split('x'), r = Number(wh[0]) / Number(wh[1]);
       var ratio = Math.abs(r - 16 / 9) < .02 ? '16:9' : Math.abs(r - 4 / 3) < .02 ? '4:3' : Math.abs(r - 1) < .02 ? '1:1' : Math.abs(r - .8) < .02 ? '4:5' : '';
       var shot = /^SCREENSHOT:/i.test(String(g.gprompt || '').trim());
-      return '<div class="visbrief"><p class="vb-k">' + (shot ? 'Screenshot to take' : 'Picture brief') + ' · ' + escT(g.gkind || 'illustration') + ' · ' + escT(wh[0] + ' × ' + wh[1] + ' px') + (ratio ? ' (' + ratio + ')' : '') + '</p>' +
+      var gen = pre === 'hero' && N.thumbGeneric ? N.thumbGeneric(getP()) : '';                    // v65
+      var needs = pre === 'hero' ? 'Make the cover from this prompt and upload it. It decides whether people click.' : shot ? 'Take this screenshot and upload it, or leave it: an empty picture never publishes.' : 'Make this picture from the prompt and upload it, or leave it: an empty picture never publishes.';
+      return '<div class="visbrief" data-needs="' + esc(needs) + '"><p class="vb-k">' + (shot ? 'Screenshot to take' : g.gkind === 'thumbnail' ? 'Cover thumbnail' : 'Picture brief') + (g.gkind === 'thumbnail' ? '' : ' · ' + escT(g.gkind || 'illustration')) + ' · ' + escT(wh[0] + ' × ' + wh[1] + ' px') + (ratio ? ' (' + ratio + ')' : '') + '</p>' +
         (g.gshows ? '<p class="vb-what">' + escT(g.gshows) + '</p>' : '') +
+        (gen ? '<p class="vb-gen">This prompt doesn’t show who the story is about (' + escT(gen) + '). Press Thumbnail version for one that does.</p>' : '') +
+        (N.refsHTML ? N.refsHTML(g) : '') +
         '<label class="f"><span>' + (shot ? 'What to capture' : 'Prompt <small>edit it if you like, then copy it into your image tool</small>') + '</span><textarea class="in" rows="5" data-k="' + pre + 'gprompt">' + escT(g.gprompt || '') + '</textarea></label>' +
         (shot ? '' : '<label class="f"><span>Design reference <small>optional: a style, a mood or a link; it is added to the prompt</small></span><input class="in" type="text" data-k="' + pre + 'gref" value="' + esc(g.gref || '') + '" placeholder="e.g. soft orange gradient like the NMX cards, or https://…"></label>') +
-        '<div class="row"><button class="btn btn--sm btn--ink" type="button" data-act="' + pre + 'gencopy">' + (shot ? 'Copy the note' : 'Copy prompt') + '</button><span class="hint">Then upload the picture' + (pre ? ' as the cover' : ' below') + '; its alt text is already written.</span></div></div>';
+        '<div class="row"><button class="btn btn--sm btn--ink" type="button" data-act="' + pre + 'gencopy">' + (shot ? 'Copy the note' : 'Copy prompt') + '</button>' + (pre === 'hero' ? '<button class="btn btn--sm" type="button" data-act="herothumb">Thumbnail version</button>' : '') + '<span class="hint">Then upload the picture' + (pre ? ' as the cover' : ' below') + '; its alt text is already written.</span></div></div>';
     }
     function genText(g) {
       var t = String(g.gprompt || '').trim(), ref = String(g.gref || '').trim(), wh = String(g.gsize || '1200x675').split('x');
       if (ref) t += '\n\nDesign reference: ' + ref + '. Match its style, colours, light and composition, not its content.';
+      if ((g.grefs || []).length) t += '\n\nReference images attached: ' + g.grefs.map(function (r, i) { return (i + 1) + ') ' + r.what; }).join('; ') + '. Use them exactly as supplied.';   // v65
       if (!/size\s*:/i.test(t) && !/^SCREENSHOT:/i.test(t)) t += '\n\nSize: ' + wh[0] + '×' + wh[1] + ' px.';
       return t;
     }
@@ -5247,7 +5273,8 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       var docImgs = P.blocks.filter(function (b) { return b.t === 'img' && b.a; });
       var btns = '<div class="row" style="margin-top:8px"><button class="btn btn--sm" type="button" data-act="cover">' + (src ? 'Upload a new cover' : 'Upload a cover image') + '</button><button class="btn btn--sm" type="button" data-act="coverlink">From a link / Drive</button>' +
         (docImgs.length ? '<select class="in" style="width:auto;font-size:12.5px;padding:7px 10px" data-act="coverfrom"><option value="">Use a picture from the post…</option>' + docImgs.map(function (b, i) { return '<option value="' + b.id + '">Picture ' + (i + 1) + (b.alt ? ': ' + escT(b.alt.slice(0, 40)) : '') + '</option>'; }).join('') + '</select>' : '') + '</div>';
-      if (!src) return (P.heroGen && P.heroGen.gprompt ? visBrief(P.heroGen, 'hero') : '<div class="empty-img">No cover yet. Pick one, or use a picture from your document.</div>') + btns;
+      if (!src && N.ensureThumb) N.ensureThumb(P);                                                       // v65: a cover brief as soon as there is a title
+      if (!src) return (P.heroGen && P.heroGen.gprompt ? visBrief(P.heroGen, 'hero') : '<div class="empty-img" data-needs="Add a cover: 1200 × 675, for Google Discover and every share.">No cover yet. Give the post a title for a ready cover prompt, pick a picture, or use one from your document.</div>') + btns;
       if (!a) return '<div class="cover"><div class="focus"><img src="' + esc(src) + '" alt=""></div><div class="hint">This is the current cover on your site. Replace it to upload a new one: it keeps the same file names, so every list, email and share card updates.</div></div>' + btns;
       return '<div class="cover"><div class="focus" data-act="focus"><img src="' + esc(a.thumb) + '" alt=""><i style="left:' + (a.fx * 100) + '%;top:' + (a.fy * 100) + '%"></i></div>' +
         '<div class="crops"><figure><img id="crop1" alt="">Page and share card (1200 × 675)</figure><figure><img id="crop2" alt="" style="width:62%">List thumbnail (640 × 360)</figure></div></div>' + btns;
@@ -5506,7 +5533,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
     // ---- events
     root.addEventListener('input', function (e) {
       var P = getP(), t = e.target, f = t.getAttribute && t.getAttribute('data-f');
-      if (P.heroGen && e.target && e.target.getAttribute) { var hk = e.target.getAttribute('data-k'); if (hk === 'herogprompt') P.heroGen.gprompt = e.target.value; if (hk === 'herogref') P.heroGen.gref = e.target.value; }   // v63
+      if (P.heroGen && e.target && e.target.getAttribute) { var hk = e.target.getAttribute('data-k'); if (hk === 'herogprompt') { P.heroGen.gprompt = e.target.value; P.heroGen.edited = true; } if (hk === 'herogref') P.heroGen.gref = e.target.value; }   // v63
       if (f) {
         var v = t.value;
         if (f === 'hero.alt') P.hero.alt = v; else if (f === 'hero.credit') P.hero.credit = v; else if (f === 'hero.creditUrl') P.hero.creditUrl = v.trim();
@@ -5611,6 +5638,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
         if (!open) { ins.classList.add('open'); var menu = document.createElement('div'); menu.className = 'addmenu'; menu.innerHTML = ADD.map(function (a) { return '<button type="button" data-add="' + a[0] + '" data-at="' + ins.getAttribute('data-at') + '">' + a[1] + '</button>'; }).join(''); ins.after(menu); }
         return;
       }
+      if (act === 'herothumb' && N.thumbBrief) { var tb0 = N.thumbBrief(P); tb0.edited = true; P.heroGen = tb0; redrawCover(); N.toast('Thumbnail prompt written. Get the official files listed, then copy the prompt.'); return; }   // v65
       if (act === 'herogencopy' && P.heroGen) {                                                            // v63
         var hp = $('[data-k="herogprompt"]', root), hr = $('[data-k="herogref"]', root);
         if (hp) P.heroGen.gprompt = hp.value; if (hr) P.heroGen.gref = hr.value;
@@ -5761,7 +5789,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
     var list = N.postsList().slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; });
     $('#editPick').innerHTML = '<div class="picker"><label class="f"><span>Choose a post <small>' + (N.SITE_DATA.posts ? list.length + ' posts from ' + N.SITE_DATA.postsFrom : 'built-in list from ' + D.snapshotDate + ': load site data for the latest') + '</small></span><select class="in" id="editSel">' +
       list.map(function (p) { return '<option value="' + p.slug + '">' + N.human(p.date) + ' · ' + escT(p.title.length > 90 ? p.title.slice(0, 88) + '…' : p.title) + (p.status === 'scheduled' ? ' (scheduled)' : '') + '</option>'; }).join('') +
-      '</select></label><div class="row"><button class="btn btn--ink" type="button" id="editOpen">Open</button><button class="btn" type="button" id="editFile">Choose its index.html</button></div></div>' +
+      '</select></label><div class="row"><button class="btn btn--ink" type="button" id="editOpen">Open</button><button class="btn" type="button" id="editFile">Choose its index.html</button><button class="btn" type="button" id="editRemove">Remove this post</button></div></div>' +
       '<p class="hint" style="margin-top:8px">Open reads <code>blog/&lt;post&gt;/index.html</code> from wherever you loaded your site data. Scheduled posts live in <code>_scheduled/</code>, which the live site doesn’t serve: load from GitHub or your folder, or choose the file.</p>';
     $('#editOpen').onclick = function () {
       var slug = $('#editSel').value, p = list.filter(function (x) { return x.slug === slug; })[0], path = (p.status === 'scheduled' ? '_scheduled/' : 'blog/') + slug + '/index.html';
@@ -5769,6 +5797,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       busy(true, 'Opening ' + path + '…');
       N.getSiteFile(path, 'text').then(function (html) { openExisting(html, p); }).catch(function (e) { busy(false); N.toast(e.message + '. Choose the file instead.', true); });
     };
+    $('#editRemove').onclick = function () { if (N.askRemove) N.askRemove('blog', $('#editSel').value); };   // v65
     $('#editFile').onclick = function () {
       var i = document.createElement('input'); i.type = 'file'; i.accept = '.html,.htm';
       i.onchange = function () { var f = i.files[0]; if (!f) return; f.text().then(function (html) { var m = /<link rel="canonical" href="https:\/\/labsnmx\.com\/blog\/([a-z0-9-]+)\/"/.exec(html); var slug = m && m[1]; openExisting(html, N.postsList().filter(function (x) { return x.slug === slug; })[0] || null); }); };
@@ -6030,7 +6059,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
   $$('.nav button').forEach(function (b) { b.addEventListener('click', function () { show(b.getAttribute('data-view')); }); });
   $('#logo').src = D.logo;
   drawState(); edNew.render(); offerRestore();
-  window.NMX_APP = { S: S, edNew: edNew, edEdit: edEdit, show: show };
+  window.NMX_APP = { S: S, edNew: edNew, edEdit: edEdit, show: show, drawState: drawState, refreshAll: refreshAll };   // v65
 })();
 
 
@@ -6385,7 +6414,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
     if (d.url && /^https?:/.test(d.url) && !/news\.google\.com/.test(d.url)) s.url = d.url;
     var pd = istDate(d.published); if (pd && pd <= N.todayIST()) s.date = pd;
     if (!s.topic || fromWire === 'auto') s.topic = topicFor(s.title + ' ' + s.summary);
-    NS.metaImage = d.image || ''; NS.metaSite = s.source;
+    NS.metaImage = d.image || ''; NS.metaSite = s.source; NS.metaImageAlt = String(d.image_alt || '').slice(0, 125);   // v65
   }
   function readLink(url, quiet, fromWire) {
     if (!/^https?:\/\//.test(url || '')) { N.toast('Paste a full https:// link.', true); return Promise.resolve(); }
@@ -6399,7 +6428,8 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
     });
   }
   function setPicture(a, credit, url) {
-    var s = NS.s; s.a = a; if (!s.image_alt) s.image_alt = s.title;
+    var s = NS.s; s.a = a; if (!s.image_alt || s.image_alt === s.title) s.image_alt = NS.altFrom || s.title;   // v65: the source page's own alt text
+    var was = s.image_alt; if (N.describeAsset) N.describeAsset(a, 'News story: ' + (s.title || '')).then(function (alt) { if (alt && NS.s === s && s.image_alt === was) { s.image_alt = alt; redrawForm(); } });
     if (credit && (!s.image_credit || s.image_credit === s.autoCredit)) { s.image_credit = credit; s.image_credit_url = url || ''; }
     s.autoCredit = credit || ''; redrawForm();
   }
@@ -6461,6 +6491,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       }
       if (act === 'pic') { N.pickImage().then(function (f) { if (!f) return; busy(true, 'Reading the picture…'); N.makeAsset(f, f.name).then(function (a) { busy(false); setPicture(a, '', ''); }).catch(fail); }); return; }
       if (act === 'piclink' || act === 'picarticle') {
+        NS.altFrom = act === 'picarticle' ? (NS.metaImageAlt || '') : '';                    // v65
         var go = act === 'picarticle' ? Promise.resolve({ m: Object.assign(N.parseLink(NS.metaImage), { site: NS.metaSite, article: NS.s.url }) })
           : N.askLink({ title: 'Picture from a link', accept: 'image', hint: 'Any picture on the web, or a Google Drive file shared as “Anyone with the link”. It’s copied into your site and the credit fills itself in.' });
         go.then(function (r) {
@@ -6651,6 +6682,10 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
           busy(false); N.SITE_DATA.news = live; NS.queue = []; NS.remove = {}; drawNews();
           var st2 = $('#nSt'); if (st2) st2.textContent = 'Saved to your site. Stories without a time go live within about 2 minutes; timed ones show under “Coming up” on the dashboard.';
           N.toast('Saved to your site.');
+        });
+        Object.keys(kill).forEach(function (k) {                                     // v65: a zip also carries a removal record, so the build deletes the picture too
+          var rid = String(k).toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+/, '').slice(0, 100); if (!rid) return;
+          files.push({ path: '_remove/news-' + rid + '.json', data: JSON.stringify({ kind: 'news', id: rid, image: newsGone.filter(function (g) { return g.indexOf('news-' + rid.slice(0, 50)) > -1; }).map(function (g) { return '/' + g; })[0] || '', at: new Date().toISOString().replace(/\.\d+Z$/, 'Z'), by: 'Content Creator v65' }, null, 1) + '\n', why: 'removes the story and its picture on the next build' });
         });
         return N.exportZip('nmx-news-' + N.stamp() + '.zip', items.length === 1 ? 'News: ' + items[0].title : items.length + ' news stories', files, notes).then(function () {
           busy(false); N.SITE_DATA.news = live; NS.queue = []; NS.remove = {}; drawNews(); $('#nSt').textContent = 'Downloaded ' + files.length + ' files. Unzip and follow README-UPLOAD.txt.' + (items.some(function (x) { return x.push; }) ? ' The notification goes out by itself once the story is live.' : '');
@@ -12477,7 +12512,7 @@ window.Mp4Muxer = Mp4Muxer;
       (plain(x.audience) ? '<p><b>Who it is for:</b> ' + escT(plain(x.audience)) + (audPct(x) !== null ? ' — about ' + audPct(x) + '% of our readers' : '') +
         (plain(x.audience_why) ? '. ' + escT(plain(x.audience_why)) : '') + '</p>' : '') +
       (bits.length ? '<div class="br-sc">' + bits.map(function (r) { return '<span>' + escT(r[0]) + ' ' + escT(String(r[1])) + '/' + r[2] + '</span>'; }).join('') + '</div>' : '') +
-      (plain(x.to_check) ? '<p class="ng-check"><b>Check first:</b> ' + escT(plain(x.to_check)) + '</p>' : '') +
+      (plain(x.to_check) ? '<p class="ng-check" data-needs="Check this before it goes out."><b>Check first:</b> ' + escT(plain(x.to_check)) + '</p>' : '') +
       (flags ? '<p class="ng-flags">' + flags + '</p>' : '') +
       '<div class="row">' +
       '<button class="btn btn--go btn--sm" type="button" data-brwrite="' + i + '" data-brfmt="' + esc(fmt) + '"' + (chk.e.length ? ' disabled title="' + esc(chk.e.join('. ')) + '"' : '') + '>See it all and choose</button>' +
@@ -13017,7 +13052,7 @@ window.Mp4Muxer = Mp4Muxer;
   nav.appendChild(en);
   // v52: the research desk comes first
   var GROUPS = [['Research desk', ['flywheel', 'trends', 'principles']], ['News', ['newsresearch', 'news', 'editnews']], ['Blog', ['blogresearch', 'new', 'edit']],
-    ['Web Stories', ['sx:stories', 'social']], ['Site', ['videos', 'home', 'files']]];
+    ['Web Stories', ['sx:stories', 'social']], ['Site', ['videos', 'home', 'files', 'remove']]];   // v65: Remove
   function find(k) {
     var kids = nav.children;
     for (var i = 0; i < kids.length; i++) {
@@ -13140,7 +13175,7 @@ window.Mp4Muxer = Mp4Muxer;
           else N.toast('That post isn’t in the post list on GitHub.', true);
         }, 200);
       }
-    }).catch(function (e) { N.toast('Couldn’t read your site from GitHub: ' + e.message, true); });
+    }).catch(function (e) { N.toast('Couldn’t read your site from GitHub (' + e.message + '). Trying again…', true); if (N.autoLoadFailed) N.autoLoadFailed(); });   // v65
   }
   if (N && N.loadAll) setTimeout(start, 300);
 })();
@@ -14123,7 +14158,7 @@ window.Mp4Muxer = Mp4Muxer;
     '- Structured data and entities: Article and NewsArticle, FAQ, breadcrumbs, the author with sameAs, and "about" for every person and brand a post names, with their official profiles.',
     '- Traffic beyond blue links: Google Discover, AI Overviews and AI Mode citations, Web Stories, Pinterest, YouTube Shorts, Instagram, LinkedIn, X, the WhatsApp channel, and tagging the people and brands a post is about.',
     '- Speed and experience: Core Web Vitals, mobile layout, picture weight.',
-    '- AdSense readiness: rejected 9 Dec 2026; resubmit after 2 to 3 weeks of steady, substantial posts (one a day at most).',
+    '- AdSense readiness: rejected 9 Dec 2026; resubmit after 2 to 3 weeks of steady, substantial posts. The site now allows 4 posts a day; technoX still advises one substantial post a day until AdSense approves, because thin or rushed posts are what it rejects.',
     '',
     '## KPIs (checked monthly)',
     '- Indexed pages against submitted (Search Console, Pages): every post indexed within 2 weeks.',
@@ -14139,7 +14174,9 @@ window.Mp4Muxer = Mp4Muxer;
     '- AI Overviews and AI Mode use the same index and ranking systems as normal results. No special tricks: unique, people-first content with a distinct point of view.',
     '- Main content is judged on effort, originality, talent or skill, and accuracy. AI-drafted facts must be checked; invented names, credentials or experiences count as deception.',
     '- Discover favours locally relevant, in-depth, original and timely pieces, and pushes clickbait down. Covers at least 1200 px wide, 16:9, with max-image-preview:large (we have it).',
-    '- Personality rights in India: tag and link celebrities’ official accounts; never their likeness in our own visuals, never implied endorsement.',
+    '- Personality rights in India: tag and link celebrities’ official accounts. Covers may show the person a story is about, but only from their official photo, unaltered and credited; never an AI-generated or altered likeness (the Delhi High Court keeps ordering those taken down), never implied endorsement.',
+    '- Brand logos (YouTube and others): the official file, unaltered, with clear space; YouTube’s brand page asks that uses be approved through its brand request form.',
+    '- Removed pages: they answer 404 and leave the sitemaps; IndexNow is told at once. Use Search Console’s Removals tool only for something urgent.',
     '',
     '## Roadmap',
     '- Request indexing once for each new post; check the not-indexed list after 2 to 3 weeks.',
@@ -14152,7 +14189,8 @@ window.Mp4Muxer = Mp4Muxer;
     '',
     '## Log',
     '- 10 Dec 2026: technoX started. Depth rules, people tagging, picture briefs and tables added to the Creator.',
-    '- 11 Dec 2026: Editorial research principles rewritten after a post read like research notes; they now open every prompt and live on this screen.'
+    '- 11 Dec 2026: Editorial research principles rewritten after a post read like research notes; they now open every prompt and live on this screen.',
+    '- 11 Dec 2026 (v65): covers are thumbnails built around the person and brand the story is about, from official files; alt text is written from the picture itself; removals take a page out of every list and tell IndexNow; the limit is 4 posts a day.'
   ].join('\n');
   window.NMX_TECHNOX = TECHNOX;
 
@@ -14377,5 +14415,400 @@ html body,body .app,main{background:var(--cv-page)}
 .visbrief textarea{font-size:13px;line-height:1.5;background:rgba(255,255,255,.7)}
 .visbrief input{background:rgba(255,255,255,.7)}
 </style>
+<script>
+/* v65 (11 Dec 2026)
+   1. NEEDS YOU: anything that needs Neeraj's input or review has a violet outline and an eye. A small counter at the
+      bottom right says how many there are on the screen and jumps to the next one.
+   2. ALT TEXT FROM THE PICTURE: every picture you upload or copy from a link is described from the picture itself
+      (backend v32 with GEMINI_API_KEY). Without it the alt text comes from the picture brief, or from the page the
+      picture came from (og:image:alt), and is marked for your review.
+   3. THE COVER IS A THUMBNAIL: a cover brief always exists once the post has a title, built around the person and the
+      brand the story is about, with the official files to fetch ("Get these first").
+   4. THE SITE LOADS ITSELF: on the dashboard the Creator says so once GitHub has been read, falls back to labsnmx.com if
+      GitHub can't be read, and reads again when you come back to the tab. A saved copy reads labsnmx.com on its own.
+   5. REMOVE: a post or a news story comes off the site completely (Site › Remove). */
+(function () {
+  'use strict';
+  var N = window.NMX; if (!N) return;
+  var $ = N.$, $$ = N.$$, esc = N.esc, escT = N.escT;
+  var EYE = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+
+  /* ------------------------------------------------------------------ styles */
+  var css = document.createElement('style');
+  css.textContent =
+    '.needs-you{outline:2px solid #7c5cff!important;outline-offset:3px;border-radius:14px;position:relative}' +
+    '.ny-eye{position:absolute;top:-11px;right:-11px;z-index:3;width:24px;height:24px;border-radius:50%;background:#7c5cff;color:#fff;display:grid;place-items:center;cursor:help}' +
+    '.ny-eye svg{width:14px;height:14px}' +
+    '.ny-pill{position:fixed;right:18px;bottom:18px;z-index:60;display:flex;align-items:center;gap:8px;padding:9px 14px 9px 10px;border:0;border-radius:999px;background:#7c5cff;color:#fff;font:500 13px/1 Inter,system-ui,sans-serif;cursor:pointer}' +
+    '.ny-pill svg{width:16px;height:16px}.ny-pill[hidden]{display:none}' +
+    '.ny-flash{animation:nyf 1.2s ease 2}@keyframes nyf{50%{outline-color:#c4b5fd}}' +
+    '.ny-ai{margin-top:6px;justify-self:start;background:none;border:0;padding:0;color:#5b3fd6;font:500 12.5px/1.4 Inter,system-ui,sans-serif;cursor:pointer;text-decoration:underline;text-underline-offset:3px}' +
+    '.vb-refs{margin:4px 0 2px;padding:10px 12px;border-radius:12px;background:rgba(124,92,255,.07);font-size:13px;line-height:1.5}' +
+    '.vb-refs b{font-weight:500}.vb-refs ol{margin:4px 0 0;padding-left:18px}.vb-refs a{color:#5b3fd6}' +
+    '.vb-gen{margin:2px 0;font-size:13px;color:#5b3fd6}' +
+    '#v-remove .rm-card{border-radius:20px;padding:22px 26px;background:var(--cv-card,#fafaf9);max-width:980px;margin-bottom:16px}' +
+    '#v-remove .rm-h{margin:0 0 6px;font-size:19px;font-weight:500}#v-remove .rm-lead{margin:0 0 14px;color:rgba(17,17,16,.62);font-size:14.5px;max-width:760px}' +
+    '#v-remove .rm-list{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}' +
+    '#v-remove .rm-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 14px;border-radius:14px;background:var(--cv-in,#efeeeb)}' +
+    '#v-remove .rm-row b{font-weight:500;display:block;font-size:14.5px}#v-remove .rm-row small{color:rgba(17,17,16,.55);font-size:12.5px}' +
+    '#v-remove .rm-row.rm-wait{background:rgba(124,92,255,.08)}#v-remove .rm-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}' +
+    '#v-remove .rm-more{margin-top:10px}';
+  document.head.appendChild(css);
+
+  /* ================================================================== 1. NEEDS YOU */
+  function P0() { var A = window.NMX_APP; return A && A.S ? [[$('#ed-new'), A.S.P], [$('#ed-edit'), A.S.E]] : []; }
+  function blockOf(root, P, el) { var d = el.closest('.blk'); if (!d || !P) return null; var id = d.getAttribute('data-id'); return (P.blocks || []).filter(function (b) { return b.id === id; })[0] || null; }
+  var NEED_ALT_BRIEF = 'Check this alt text against the picture: it was written from the brief, before the picture existed.';
+  var NEED_ALT_EMPTY = 'Say what this picture shows (screen readers and Google read it).';
+  var NEED_ALT_PAGE = 'Check this alt text: it comes from the page the picture was copied from.';
+  // State that lives in the post (not the page) is copied onto the page here, then everything with data-needs is marked.
+  function setNeeds(el, why) { if (!el) return; if (why) { if (el.getAttribute('data-needs') !== why) el.setAttribute('data-needs', why); } else if (el.hasAttribute('data-needs')) el.removeAttribute('data-needs'); }
+  function probe() {
+    P0().forEach(function (pair) {
+      var root = pair[0], P = pair[1]; if (!root || !P || !P.blocks) return;
+      $$('.blk', root).forEach(function (d) {
+        var b = (P.blocks || []).filter(function (x) { return x.id === d.getAttribute('data-id'); })[0], i = $('[data-k="alt"]', d);
+        if (!b || !i || b.t !== 'img') return;
+        var has = !!(b.a || b.url), why = !has ? '' : !String(i.value || '').trim() ? NEED_ALT_EMPTY : b.altAuto === 'brief' ? NEED_ALT_BRIEF : b.altAuto === 'page' ? NEED_ALT_PAGE : '';
+        setNeeds(i, why);
+      });
+      var h = $('[data-f="hero.alt"]', root);
+      if (h && P.hero) {
+        var hh = !!(P.hero.a || P.hero.url), w2 = !hh ? '' : !String(h.value || '').trim() ? NEED_ALT_EMPTY : P.hero.altAuto === 'brief' ? NEED_ALT_BRIEF : P.hero.altAuto === 'page' ? NEED_ALT_PAGE : '';
+        setNeeds(h, w2);
+      }
+    });
+    var ans = $('#dlg [data-pp="answer"]'); if (ans) setNeeds(ans, String(ans.value || '').trim() ? '' : 'Paste the AI’s whole answer here.');
+    var sd = N.SITE_DATA; setNeeds($('#state'), !sd.posts && !sd.loading && !sd.dir && !sd.files ? 'Your site couldn’t be read: press Load site data.' : '');
+  }
+  function host(el) {
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return el.closest('label.f, .f') || el.parentElement;
+    return el;
+  }
+  var busy = false, raf = 0;
+  function pass() {
+    raf = 0; if (busy) return; busy = true;
+    try {
+      probe();
+      var want = [];
+      $$('[data-needs]').forEach(function (el) { if (el.offsetParent === null && el.tagName !== 'DIALOG') return; var h = host(el); if (h) want.push([h, el.getAttribute('data-needs')]); });
+      $$('.needs-you').forEach(function (h) { if (!want.some(function (w) { return w[0] === h; })) { h.classList.remove('needs-you'); var e = h.querySelector(':scope > .ny-eye'); if (e) e.remove(); var a = h.querySelector(':scope > .ny-ai'); if (a) a.remove(); } });
+      want.forEach(function (w) {
+        var h = w[0]; h.classList.add('needs-you');
+        var e = h.querySelector(':scope > .ny-eye');
+        if (!e) { e = document.createElement('span'); e.className = 'ny-eye'; e.innerHTML = EYE; h.appendChild(e); }
+        if (e.title !== w[1]) { e.title = w[1]; e.setAttribute('aria-label', 'Needs you: ' + w[1]); }
+        var alt = h.querySelector('[data-k="alt"], [data-f="hero.alt"]');
+        if (alt && !h.querySelector(':scope > .ny-ai')) { var bt = document.createElement('button'); bt.type = 'button'; bt.className = 'ny-ai'; bt.textContent = 'Write it from the picture'; h.appendChild(bt); }
+      });
+      var n = want.filter(function (w) { return !w[0].closest('dialog'); }).length;
+      pill.hidden = !n; pill.querySelector('span').textContent = n + (n === 1 ? ' thing needs you' : ' things need you');
+    } finally { busy = false; }
+  }
+  function soon() { if (!raf) raf = requestAnimationFrame(pass); }
+  var pill = document.createElement('button'); pill.type = 'button'; pill.className = 'ny-pill'; pill.hidden = true; pill.innerHTML = EYE + '<span></span>';
+  pill.title = 'Show me the next one';
+  var at = -1;
+  pill.addEventListener('click', function () {
+    var list = $$('.needs-you').filter(function (h) { return !h.closest('dialog') && h.offsetParent !== null; }); if (!list.length) return;
+    at = (at + 1) % list.length; var h = list[at];
+    var step = h.closest('.step.closed'); if (step) step.classList.remove('closed');
+    h.scrollIntoView({ behavior: 'smooth', block: 'center' }); h.classList.remove('ny-flash'); void h.offsetWidth; h.classList.add('ny-flash');
+  });
+  function mountNeeds() {
+    document.body.appendChild(pill);
+    if (window.MutationObserver) new MutationObserver(function (m) { if (busy) return; if (m.every(function (x) { return x.target.closest && x.target.closest('.ny-pill, .ny-eye'); })) return; soon(); })
+      .observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-needs', 'hidden', 'open'] });
+    document.addEventListener('input', function (e) {
+      var t = e.target; if (!t || !t.getAttribute) return;
+      if (t.getAttribute('data-k') === 'alt' || t.getAttribute('data-f') === 'hero.alt') {
+        P0().forEach(function (pair) {
+          if (!pair[0] || !pair[1] || !pair[0].contains(t)) return;
+          if (t.getAttribute('data-f') === 'hero.alt') pair[1].hero.altAuto = ''; else { var b = blockOf(pair[0], pair[1], t); if (b) { b.altAuto = ''; b.alt = t.value; } }
+        });
+      }
+      soon();
+    }, true);
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('.ny-ai'); if (!b) return;
+      e.preventDefault(); var h = b.parentElement, i = h.querySelector('[data-k="alt"], [data-f="hero.alt"]'); if (i) describeField(i, true);
+    }, true);
+    soon();
+  }
+
+  /* ================================================================== 2. ALT TEXT FROM THE PICTURE */
+  var AI = { off: false, busy: {} };
+  function call(op, p) {
+    if (window.NMX_DASH && window.NMX_DASH.call) return window.NMX_DASH.call(op, p);
+    return N.admin(op, p).catch(function (e) { return { ok: false, error: e.message }; });
+  }
+  function ctxFor(P, b) {
+    var who = (P.people || []).map(function (x) { return x && x.name; }).filter(Boolean).slice(0, 6).join(', ');
+    var here = b ? (b.gshows || N.text(b.cap || '') || '') : (P.heroGen && P.heroGen.gshows) || 'the cover';
+    return ('Post: ' + (P.title || '') + '. ' + (who ? 'People and brands in it: ' + who + '. ' : '') + 'This picture: ' + here).slice(0, 600);
+  }
+  function describe(a, ctx) {
+    if (AI.off || !a || !a.thumb) return Promise.resolve('');
+    if (!window.NMX_DASH && !(N.CFG && N.CFG.key)) return Promise.resolve('');
+    return call('img_alt', { img: String(a.thumb).split(',')[1] || '', mime: 'image/jpeg', ctx: ctx }).then(function (j) {
+      if (j && j.ok && j.alt) return j.alt;
+      if (j && (j.error === 'ai_off' || /Unknown request|v17/.test(j.error || ''))) AI.off = true;
+      return '';
+    }).catch(function (e) { if (/v17|Unknown request/.test((e && e.message) || '')) AI.off = true; return ''; });
+  }
+  N.describeAsset = describe;
+  function promptFor(ctx) {
+    return 'Write the alt text for the picture I am attaching, for a blog post. One plain sentence, 8 to 20 words, under 125 characters. Say what is actually in the picture and what matters about it for the post. Name a person only if the context says who is pictured; never identify anyone from their face alone. Do not start with "Image of". Reply with the alt text only.\n\nContext: ' + ctx;
+  }
+  // The field's own button: from the picture through the backend, or a prompt to paste into any AI chat with the picture.
+  function describeField(input, byHand) {
+    var found = null;
+    P0().forEach(function (pair) {
+      if (found || !pair[0] || !pair[1] || !pair[0].contains(input)) return;
+      var P = pair[1];
+      if (input.getAttribute('data-f') === 'hero.alt') found = { P: P, a: P.hero.a, set: function (v) { P.hero.alt = v; P.hero.altAuto = 'ai'; }, ctx: ctxFor(P, null) };
+      else { var b = blockOf(pair[0], P, input); if (b) found = { P: P, a: b.a, set: function (v) { b.alt = v; b.altAuto = 'ai'; }, ctx: ctxFor(P, b) }; }
+    });
+    if (!found) return;
+    var copyIt = function () {
+      var t = promptFor(found.ctx), ok = function () { N.toast('Prompt copied. In your AI chat, attach the picture, paste the prompt, then paste its answer into the alt text box.'); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, function () { N.toast('Couldn’t copy. Write what the picture shows in a sentence.', true); });
+    };
+    if (!found.a || AI.off || (!window.NMX_DASH && !(N.CFG && N.CFG.key))) { if (byHand) copyIt(); return; }
+    var was = input.value; input.disabled = true; N.toast('Looking at the picture…');
+    describe(found.a, found.ctx).then(function (alt) {
+      input.disabled = false;
+      if (!alt) { if (byHand) copyIt(); return; }
+      if (input.value === was) { input.value = alt; found.set(alt); input.dispatchEvent(new Event('change', { bubbles: true })); soon(); N.toast('Alt text written from the picture. Change it if you like.'); }
+    });
+  }
+  // Every new picture: described once, from the picture, as soon as it arrives. Anything typed by hand is never replaced.
+  function sweep() {
+    P0().forEach(function (pair) {
+      var root = pair[0], P = pair[1]; if (!root || !P || !P.blocks) return;
+      var jobs = [];
+      P.blocks.forEach(function (b) {
+        if (b.t !== 'img' || !b.a || b.a.altSeen) return; b.a.altSeen = true;
+        var brief = String(b.galt || b.gshows || '').slice(0, 125), cur = String(b.alt || '').trim();
+        if (cur && cur !== brief && b.altAuto !== 'page') return;                                 // typed by hand: keep
+        if (cur && cur === brief) b.altAuto = 'brief';
+        jobs.push({ a: b.a, ctx: ctxFor(P, b), get: function () { return String(b.alt || '').trim(); }, was: cur, set: function (v) { b.alt = v; b.altAuto = 'ai'; var i = $('.blk[data-id="' + b.id + '"] [data-k="alt"]', root); if (i) i.value = v; } });
+      });
+      var h = P.hero;
+      if (h && h.a && !h.a.altSeen) {
+        h.a.altSeen = true;
+        var hb = String((P.heroGen && (P.heroGen.galt || P.heroGen.gshows)) || '').slice(0, 125), hc = String(h.alt || '').trim();
+        if (!hc || hc === hb || h.altAuto === 'page') {
+          if (hc && hc === hb) h.altAuto = 'brief';
+          jobs.push({ a: h.a, ctx: ctxFor(P, null), get: function () { return String(h.alt || '').trim(); }, was: hc, set: function (v) { h.alt = v; h.altAuto = 'ai'; var i = $('[data-f="hero.alt"]', root); if (i) i.value = v; } });
+        }
+      }
+      jobs.forEach(function (j) { describe(j.a, j.ctx).then(function (alt) { if (alt && j.get() === j.was) { j.set(alt); soon(); } }); });
+      if (jobs.length) soon();
+    });
+  }
+  setInterval(sweep, 1500);
+
+  /* ================================================================== 3. THE COVER IS A THUMBNAIL */
+  var BRANDS = [
+    ['YouTube', /\byoutube\b|\bshorts\b/i, 'YouTube red (#FF0033) and near-black', 'https://www.youtube.com/howyoutubeworks/resources/brand-resources/'],
+    ['Instagram', /\binstagram\b|\breels?\b/i, 'the Instagram gradient: orange, magenta and purple', ''], ['WhatsApp', /\bwhatsapp\b/i, 'WhatsApp green', ''],
+    ['Meta', /\bmeta\b/i, 'Meta blue', ''], ['Facebook', /\bfacebook\b/i, 'Facebook blue', ''], ['Threads', /\bthreads\b/i, 'black and white', ''],
+    ['LinkedIn', /\blinkedin\b/i, 'LinkedIn blue', ''], ['X', /\bX\b(?![-\d.])|\b[Tt]witter\b/, 'black and white', ''], ['Google', /\bgoogle\b(?! ?(?:trends|news))/i, 'Google blue, red, yellow and green on white', ''],
+    ['Gemini', /\bgemini\b/i, 'Gemini blue and violet', ''], ['ChatGPT', /\bchatgpt\b|\bopenai\b/i, 'black and white', ''], ['Netflix', /\bnetflix\b/i, 'Netflix red on black', ''],
+    ['Spotify', /\bspotify\b/i, 'Spotify green on black', ''], ['Amazon', /\bamazon\b|\bprime video\b/i, 'Amazon orange and navy', ''], ['Flipkart', /\bflipkart\b/i, 'Flipkart blue and yellow', ''],
+    ['Zomato', /\bzomato\b|\beternal\b/i, 'Zomato red', ''], ['Swiggy', /\bswiggy\b/i, 'Swiggy orange', ''], ['Adobe', /\badobe\b|\bfirefly\b/i, 'Adobe red', ''],
+    ['Canva', /\bcanva\b/i, 'Canva teal and violet', ''], ['Figma', /\bfigma\b/i, 'Figma’s five colours on black', ''], ['Pinterest', /\bpinterest\b/i, 'Pinterest red', ''], ['Snapchat', /\bsnapchat\b/i, 'Snapchat yellow', '']
+  ];
+  function search(q) { return 'https://www.google.com/search?q=' + encodeURIComponent(q); }
+  function subjects(P) {
+    var txt = [P.title, P.dek].join(' '), lo = txt.toLowerCase(), people = (P.people || []).filter(function (x) { return x && String(x.name || '').trim(); });
+    var inTxt = function (n) { return lo.indexOf(String(n).toLowerCase()) > -1; };
+    var persons = people.filter(function (x) { return /person/i.test(x.type || ''); }), orgs = people.filter(function (x) { return !/person/i.test(x.type || ''); });
+    var who = persons.filter(function (x) { return inTxt(x.name); })[0] || null;
+    if (!who) { var m = /\b([A-Z][a-z]+(?: [A-Z][a-z]+){1,2})(?:['’]s)?\b/.exec(P.title || ''); if (m && !BRANDS.some(function (b) { return b[1].test(m[1]); })) who = persons.filter(function (x) { return x.name.indexOf(m[1]) > -1; })[0] || null; }
+    if (!who && persons.length === 1) who = persons[0];
+    if (!who && !persons.length) {                                     // nobody tagged yet: the first full name in the headline or summary
+      var re = /\b([A-Z][a-z]+(?: [A-Z][a-z]+){1,2})\b/g, mm;
+      while ((mm = re.exec(txt))) { var nm = mm[1]; if (/^(The|Of|In|On|For|And|With|What|Why|How|New|India|Indian)\b/.test(nm) || BRANDS.some(function (b) { return b[1].test(nm); })) continue; who = { name: nm, links: [], guess: true }; break; }
+    }
+    var brands = [], add = function (b) { if (brands.length < 2 && !brands.some(function (x) { return x.name === b[0]; })) brands.push({ name: b[0], colour: b[2], kit: b[3] }); };
+    BRANDS.forEach(function (b) { if (b[1].test(P.title || '')) add(b); });                       // the headline's brands first
+    if (!brands.length) BRANDS.forEach(function (b) { if (!brands.length && b[1].test(P.dek || '')) add(b); });
+    orgs.forEach(function (o) { if (brands.length < 2 && inTxt(o.name) && !brands.some(function (b) { return b.name.toLowerCase() === o.name.toLowerCase(); })) brands.push({ name: o.name, colour: '', kit: '', links: o.links || [] }); });
+    return { who: who, brands: brands };
+  }
+  function words(P) {
+    var t = String(P.title || ''), part = t.indexOf(':') > -1 ? t.split(':').slice(1).join(':') : t;
+    var w = part.replace(/[“”"'‘’?!.,]/g, '').trim().split(/\s+/).filter(Boolean);
+    if (w.length > 4) w = w.slice(-3);
+    return w.join(' ').toUpperCase();
+  }
+  N.thumbBrief = function (P) {
+    var s = subjects(P), who = s.who, b = s.brands, refs = [], angle = N.text(P.dek || '').replace(/\s+/g, ' ').trim(); if (angle.length > 200) angle = angle.slice(0, 200).replace(/\s+\S*$/, '') + '…';
+    if (who) refs.push({ what: 'Official photo of ' + who.name, from: ((who.links || []).filter(function (u) { return /instagram|youtube|x\.com|twitter|linkedin/.test(u); })[0]) || search(who.name + ' official photo') });
+    b.forEach(function (x) { refs.push({ what: x.name + ' logo (official file, unaltered)', from: x.kit || search(x.name + ' brand resources logo download') }); });
+    var col = (b[0] && b[0].colour) || 'one NMX gradient (warm orange fading to peach and white)';
+    var lines = [
+      'Editorial thumbnail cover for a blog post titled “' + (P.title || '') + '”, 16:9. Someone scrolling must understand the story in one glance' + (angle ? ': ' + angle : '.'),
+      who ? 'Subject: ' + who.name + '. Use the supplied official photo of ' + who.name + ' exactly as it is (same face, expression and clothes; never redraw or change the face); cut out cleanly and place large on the right third, head and shoulders filling about 45% of the height, looking towards the left.'
+        : 'Subject: ' + (b[0] ? 'the ' + b[0].name + ' product or feature the story is about' : 'the one thing the headline is about') + ', shown large, sharp and close on the right third.',
+      b.length ? 'Logo' + (b.length > 1 ? 's' : '') + ': leave clean space top-left for the supplied ' + b.map(function (x) { return x.name; }).join(' and ') + ' logo' + (b.length > 1 ? 's' : '') + ', placed unaltered (no recolouring, stretching or effects) at about 12% of the width, with clear space around ' + (b.length > 1 ? 'each' : 'it') + '.' : '',
+      'Background: ' + col + ' fading to near-white, one soft light behind the subject, a faint out-of-focus hint of the setting; nothing else.',
+      'Words (optional): at most 3 or 4 big words in a clean, heavy sans-serif on the left that add to the headline without repeating it, for example “' + words(P) + '”. Keep all words and the logo out of the outer 8% so crops never cut them.',
+      'Look: high contrast, crisp, a real editorial photo composite, readable at 320 px wide. No arrows, circles, emojis, fake interface or shocked faces; nothing the post doesn’t deliver.',
+      'Size: 1200×675 px, 16:9.'
+    ].filter(Boolean);
+    return { gkind: 'thumbnail', gshows: 'The cover: ' + (who ? who.name : b[0] ? b[0].name : 'the story') + (who && b[0] ? ' with the ' + b[0].name + ' logo' : '') + ', thumbnail style, so the story reads at a glance.',
+      gsize: '1200x675', gprompt: lines.join('\n'), gref: '', galt: (who ? who.name : '') + (who && b[0] ? ' beside the ' + b[0].name + ' logo' : b[0] ? b[0].name + ' logo' : ''), grefs: refs, auto: true };
+  };
+  N.ensureThumb = function (P) {
+    if (!P || !String(P.title || '').trim() || (P.hero && (P.hero.a || P.hero.url))) return;
+    if (!P.heroGen || (P.heroGen.auto && !P.heroGen.edited)) { var g = N.thumbBrief(P); if (!P.heroGen || P.heroGen.gprompt !== g.gprompt) P.heroGen = g; }
+  };
+  // A cover prompt that names nobody the story is about.
+  N.thumbGeneric = function (P) {
+    var g = P && P.heroGen; if (!g || g.auto || !g.gprompt) return '';
+    var s = subjects(P), names = [s.who && s.who.name].concat(s.brands.map(function (b) { return b.name; })).filter(Boolean); if (!names.length) return '';
+    var lo = g.gprompt.toLowerCase(); return names.some(function (n) { return lo.indexOf(n.toLowerCase()) > -1; }) ? '' : names.join(' and ');
+  };
+  N.cleanRefs = function (r) {
+    return (Array.isArray(r) ? r : []).map(function (x) { return typeof x === 'string' ? { what: x, from: '' } : { what: String((x && x.what) || '').trim(), from: /^https:\/\//.test(String((x && x.from) || '')) ? String(x.from).trim() : '' }; })
+      .filter(function (x) { return x.what; }).slice(0, 4);
+  };
+  N.refsHTML = function (g) {
+    var r = (g && g.grefs) || []; if (!r.length) return '';
+    return '<div class="vb-refs"><b>Get these first</b> and attach them to your image tool as references; they go in unaltered and are credited in the caption:<ol>' +
+      r.map(function (x) { return '<li>' + escT(x.what) + (x.from ? ' · <a href="' + esc(x.from) + '" target="_blank" rel="noopener">where to get it</a>' : '') + '</li>'; }).join('') + '</ol></div>';
+  };
+
+  /* ================================================================== 4. THE SITE LOADS ITSELF */
+  var A = function () { return window.NMX_APP || {}; };
+  function redraw() { try { A().drawState && A().drawState(); A().refreshAll && A().refreshAll(); } catch (e) {} soon(); }
+  document.addEventListener('nmx-data', function () { N.SITE_DATA.loading = false; N.SITE_DATA.readAt = Date.now(); redraw(); });
+  function fromLive(why) {
+    var sd = N.SITE_DATA; if (sd.posts && !why) return Promise.resolve();
+    sd.loading = true; try { A().drawState && A().drawState(); } catch (e) {}
+    var keepRepo = sd.repo; sd.repo = false; sd.dir = null; sd.files = null; sd.base = N.SITE;
+    return N.loadAll('labsnmx.com').then(function () { sd.loading = false; sd.readAt = Date.now(); try { document.dispatchEvent(new Event('nmx-data')); } catch (e) { redraw(); } if (why) N.toast(why); })
+      .catch(function (e) { sd.loading = false; sd.repo = keepRepo; try { A().drawState(); } catch (er) {} N.toast('Couldn’t read your site just now (' + e.message + '). It tries again when you come back to this tab.', true); });
+  }
+  N.autoLoadFailed = function () {                                    // the dashboard couldn't read GitHub: try once more, then labsnmx.com
+    setTimeout(function () {
+      N.loadAll('GitHub').then(function () { try { document.dispatchEvent(new Event('nmx-data')); } catch (e) {} })
+        .catch(function () { fromLive('Read your site from labsnmx.com instead, because GitHub didn’t answer. Until it does, exports come as zips; reload the page to try GitHub again.'); });
+    }, 4000);
+  };
+  function startLoad() {
+    var sd = N.SITE_DATA;
+    if (window.NMX_DASH) { sd.loading = !sd.posts; try { A().drawState(); } catch (e) {} return; }   // the dashboard reads GitHub itself
+    if (!sd.posts && !sd.dir && !sd.files) fromLive();
+  }
+  document.addEventListener('visibilitychange', function () {         // back after 10 minutes or more: read again, quietly
+    var sd = N.SITE_DATA; if (document.visibilityState !== 'visible' || !sd.posts || sd.loading || sd.dir || sd.files) return;
+    if (Date.now() - (sd.readAt || 0) < 10 * 60000) return;
+    sd.loading = true; var label = sd.postsFrom || 'labsnmx.com';
+    N.loadAll(label).then(function () { sd.loading = false; sd.readAt = Date.now(); try { A().drawState(); } catch (e) {} }, function () { sd.loading = false; });
+  });
+
+  /* ================================================================== 5. REMOVE */
+  var LSK = 'nmx-removals';
+  function waiting() { try { return JSON.parse(localStorage.getItem(LSK) || '[]') || []; } catch (e) { return []; } }
+  function setWaiting(l) { try { localStorage.setItem(LSK, JSON.stringify(l.slice(-40))); } catch (e) {} }
+  function nid(x) { return String(x.id || String(x.title || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60)); }
+  function clean(id) { return String(id || '').toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+/, '').slice(0, 100); }
+  function stillThere(w) {
+    if (w.kind === 'blog') return N.postsList().some(function (p) { return p.slug === w.id; });
+    return ((N.newsData() || {}).items || []).some(function (x) { return clean(nid(x)) === w.id; });
+  }
+  function request(kind, id, title, extra) {
+    var r = Object.assign({ kind: kind }, kind === 'blog' ? { slug: id } : { id: id }, { title: title || id, at: new Date().toISOString().replace(/\.\d+Z$/, 'Z'), by: 'Content Creator v65' }, extra || {});
+    return { path: '_remove/' + kind + '-' + id + '.json', data: JSON.stringify(r, null, 1) + '\n', why: 'tells the site to remove ' + (kind === 'blog' ? 'this post' : 'this news story') + ' completely' };
+  }
+  N.removeItems = function (list) {                                    // list: [{kind: 'blog'|'news', id, title, image}]
+    list = list.map(function (x) { return { kind: x.kind, id: clean(x.id), title: x.title, image: x.image }; }).filter(function (x) { return x.id; });
+    if (!list.length) return Promise.resolve();
+    var files = list.map(function (x) { return request(x.kind, x.id, x.title, x.kind === 'news' && x.image ? { image: x.image } : null); });
+    var note = function (via) { var w = waiting().filter(function (y) { return !list.some(function (x) { return x.kind === y.kind && x.id === y.id; }); }); list.forEach(function (x) { w.push({ kind: x.kind, id: x.id, title: x.title, at: Date.now(), via: via }); }); setWaiting(w); draw(); };
+    var zip = function (why) {
+      var name = 'nmx-remove-' + (list.length === 1 ? list[0].id.slice(0, 40) : list.length + '-items') + '-' + N.stamp() + '.zip';
+      var notes = ['Upload the _remove folder to the top of your repository on GitHub (Add file > Upload files, and drag the folder in). That one upload is all: GitHub’s “Publish scheduled posts” Action starts by itself and removes ' + (list.length === 1 ? 'it' : 'them') + ' completely within about 2 minutes: the page' + (list.some(function (x) { return x.kind === 'blog'; }) ? ' (and its AMP page)' : '') + ', the pictures, and every list, feed and sitemap entry.',
+        'The request file stays in _remove/ as a record, so an older copy of your post or news list can never bring it back. Write the same post again later and it is kept (it is newer than the request).',
+        'Needs the v67 site update (scripts/removals.py and the updated workflow) uploaded once.'];
+      if (why) notes.unshift('Saving straight to GitHub didn’t work (' + why + '), so this zip does the same job.');
+      return N.exportZip(name, list.length === 1 ? 'Remove: ' + list[0].title : 'Remove ' + list.length + ' items', files, notes).then(function () { note('zip'); N.toast('Downloaded ' + name + '. Upload the _remove folder to GitHub and the site removes it by itself.'); });
+    };
+    if (window.NMX_DASH && N.SITE_DATA.repo) {
+      return window.NMX_DASH.save(files, { kind: 'remove' }).then(function () { note('github'); N.toast('Saved to GitHub. The site removes ' + (list.length === 1 ? 'it' : 'them') + ' completely within about 2 minutes.'); })
+        .catch(function (e) { var m = String(e.message || '').replace(/\.$/, ''); return zip(/slug|shouldn’t touch|Unknown request|v17/.test(m) ? 'the backend needs Code-Blog v32 for this' : m); });
+    }
+    return zip('');
+  };
+  function ask(kind, id) {
+    var item = kind === 'blog' ? N.postsList().filter(function (p) { return p.slug === id; })[0] : ((N.newsData() || {}).items || []).filter(function (x) { return clean(nid(x)) === id; })[0];
+    var title = item ? item.title : id;
+    if (!confirm('Remove “' + title + '” from your site?\n\n' + (kind === 'blog' ? 'Its page, its AMP page and its pictures are deleted, and it leaves the blog, the homepage, the feed and the sitemaps.' : 'It leaves the news page, the feed and the “Latest in” bar, and its picture is deleted.') + ' Its address stops working. This can’t be undone from here.')) return;
+    N.removeItems([{ kind: kind, id: id, title: title, image: kind === 'news' && item ? item.image : '' }]).catch(function (e) { N.toast(e.message, true); });
+  }
+  N.askRemove = ask;
+  var sec = null, btn = null, tab = 'blog', q = '';
+  function rows() {
+    var t = N.todayIST(), ql = q.toLowerCase();
+    var list = tab === 'blog'
+      ? N.postsList().slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; }).map(function (p) { return { id: p.slug, title: p.title, sub: N.human(p.date) + (p.time ? ' · ' + p.time : '') + ' · ' + (p.status === 'scheduled' || p.date > t ? 'scheduled' : 'live') + ' · /blog/' + p.slug + '/' }; })
+      : (((N.newsData() || {}).items) || []).slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; }).map(function (x) { return { id: clean(nid(x)), title: x.title, sub: N.human(x.date) + (x.time ? ' · ' + x.time : '') + (x.source ? ' · ' + x.source : '') }; });
+    var norm = function (v) { return String(v).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); }, qn = norm(ql);
+    return list.filter(function (x) { return !qn || norm(x.title + ' ' + x.id).indexOf(qn) > -1; });
+  }
+  function draw() {
+    if (!sec || sec.hidden) return;
+    var w = waiting().filter(stillThere), all = rows(), shown = all.slice(0, q ? 60 : 25);
+    setWaiting(waiting().filter(function (x) { return stillThere(x) || Date.now() - x.at < 36e5; }));
+    sec.innerHTML = '<div class="rm-card"><h2 class="rm-h">Remove a post or a news story</h2>' +
+      '<p class="rm-lead">It comes off the site completely: the page' + ' and its pictures are deleted, and it leaves every list, the feeds and the sitemaps. ' +
+      (window.NMX_DASH ? 'It is saved to GitHub for you; if GitHub can’t be changed, you get a small zip to upload instead.' : 'You get a small zip: upload its _remove folder to GitHub and the site does the rest.') +
+      ' ' + (N.SITE_DATA.posts ? 'Lists read from ' + escT(N.SITE_DATA.postsFrom || 'your site') + (N.SITE_DATA.loadedAt ? ' at ' + escT(N.SITE_DATA.loadedAt) : '') + '.' : 'Reading your site…') + '</p>' +
+      (w.length ? '<h3 class="rm-h" style="font-size:16px">Waiting to come off</h3><ul class="rm-list">' + w.map(function (x) {
+        return '<li class="rm-row rm-wait"><div><b>' + escT(x.title) + '</b><small>' + (x.via === 'zip' ? 'Zip downloaded: upload its _remove folder to GitHub if you haven’t yet.' : 'Saved to GitHub: the site removes it within about 2 minutes.') + '</small></div><span></span></li>';
+      }).join('') + '</ul>' : '') + '</div>' +
+      '<div class="rm-card"><div class="rm-tabs"><button class="btn btn--sm' + (tab === 'blog' ? ' btn--ink' : '') + '" type="button" data-rm-tab="blog">Blog posts</button><button class="btn btn--sm' + (tab === 'news' ? ' btn--ink' : '') + '" type="button" data-rm-tab="news">News stories</button></div>' +
+      '<label class="f"><span>Find</span><input class="in" type="search" data-rm-q placeholder="A word from the title or the address" value="' + esc(q) + '"></label>' +
+      '<ul class="rm-list">' + (shown.length ? shown.map(function (x) {
+        var wait = w.some(function (y) { return y.kind === tab && y.id === x.id; });
+        return '<li class="rm-row"><div><b>' + escT(x.title) + '</b><small>' + escT(x.sub) + '</small></div>' + (wait ? '<small>Waiting to come off</small>' : '<button class="btn btn--sm" type="button" data-rm="' + esc(x.id) + '">Remove</button>') + '</li>';
+      }).join('') : '<li class="rm-row"><div><small>Nothing matches.</small></div></li>') + '</ul>' +
+      (all.length > shown.length ? '<p class="hint rm-more">' + (all.length - shown.length) + ' more: type a word from the title to find one.</p>' : '') + '</div>';
+    var i = $('[data-rm-q]', sec); if (i && document.activeElement !== i && q) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
+  }
+  function mountRemove() {
+    var nav = $('.rail .nav'), main = $('main'); if (!nav || !main || $('[data-view="remove"]', nav)) return;
+    btn = document.createElement('button'); btn.type = 'button'; btn.setAttribute('data-view', 'remove');
+    btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>Remove';
+    var after = $('[data-view="files"]', nav); if (after && after.nextSibling) nav.insertBefore(btn, after.nextSibling); else nav.appendChild(btn);
+    sec = document.createElement('section'); sec.className = 'view'; sec.id = 'v-remove'; sec.hidden = true; main.appendChild(sec);
+    function open() {
+      $$('main > .view').forEach(function (v) { if (v !== sec) v.hidden = true; });
+      $$('.nav button').forEach(function (b) { b.setAttribute('aria-current', b === btn ? 'page' : 'false'); });
+      sec.hidden = false; draw(); window.scrollTo(0, 0);
+    }
+    N.openRemove = function (kind, id) { tab = kind === 'news' ? 'news' : 'blog'; q = ''; open(); if (id) setTimeout(function () { ask(tab, id); }, 300); };
+    btn.addEventListener('click', open);
+    nav.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b && b !== btn && sec) { sec.hidden = true; btn.setAttribute('aria-current', 'false'); } });
+    sec.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      if (b.hasAttribute('data-rm-tab')) { tab = b.getAttribute('data-rm-tab'); q = ''; draw(); return; }
+      if (b.hasAttribute('data-rm')) ask(tab, b.getAttribute('data-rm'));
+    });
+    sec.addEventListener('input', function (e) { if (e.target.hasAttribute('data-rm-q')) { q = e.target.value; draw(); } });
+    document.addEventListener('nmx-data', draw);
+    var m = /#remove=(blog|news):([a-z0-9-]+)/.exec(location.hash);   // from the dashboard's Coming up
+    if (m) { var go = function () { N.openRemove(m[1], m[2]); }; if (N.SITE_DATA.posts) go(); else document.addEventListener('nmx-data', function once() { document.removeEventListener('nmx-data', once); go(); }); }
+  }
+
+  function boot() { mountNeeds(); mountRemove(); startLoad(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(boot, 50); }); else setTimeout(boot, 50);
+})();
+</script>
+
 </body>
 </html>

@@ -25,7 +25,7 @@ from pathlib import Path
 
 IST = timezone(timedelta(hours=5, minutes=30))
 MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
-MAX_PER_DAY = 2
+MAX_PER_DAY = 4                 # v67: was 2
 POSTS, NEWS = Path('content/posts.json'), Path('content/news.json')
 
 
