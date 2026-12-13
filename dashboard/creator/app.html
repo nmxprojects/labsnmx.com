@@ -1,6 +1,10 @@
 <!--
   NMX Labs - Content Creator v31 (3 December 2026)
 
+  What changed in v71 (13 December 2026)
+  - Picture style for the image desk: choose "Finshots / Inshorts explainer" (or another style folder) next to
+    "Make pictures in Claude Desktop". Claude then uses that folder of your style references for every picture.
+
   What changed in v70 (13 December 2026)
   - Pictures with the NMX image desk: a "Make pictures in Claude Desktop" button on every post (above the cover) and in
     the Web Story Pictures card. It opens Claude Desktop with the post's picture briefs ready, so Claude can plan the
@@ -5302,7 +5306,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       var b = deskBrief(P), n = b.slots.length, sent = NMXDesk.sentAt(b.slug);
       return '<div class="deskbar' + (n ? ' todo' : '') + '"><div><b>' + (n ? n + ' picture' + (n === 1 ? '' : 's') + ' to make' : 'Every picture is in') + '</b>' +
         '<span>' + (n ? (sent ? 'Sent to Claude Desktop ' + N.human(new Date(sent).toISOString().slice(0, 10)) + '. ' : '') + 'Claude plans them with your style references, opens ChatGPT with each prompt and checks every result.' : 'Pictures made with the image desk can still be swapped in from your Final output folder.') + '</span></div>' +
-        '<div class="row">' + (n ? '<button class="btn btn--sm btn--ink" type="button" data-act="desksend">Make pictures in Claude Desktop</button>' : '') +
+        '<div class="row">' + (n ? NMXDesk.stylePicker(b.slug) + '<button class="btn btn--sm btn--ink" type="button" data-act="desksend">Make pictures in Claude Desktop</button>' : '') +
         '<button class="btn btn--sm" type="button" data-act="deskget">Add finished pictures</button><button class="link" type="button" data-act="deskfolder">Choose folder</button></div></div>';
     }
     function redrawDesk() { var d = $('#deskBar', root); if (d) d.innerHTML = deskBar(getP()); }
@@ -11810,7 +11814,7 @@ window.Mp4Muxer = Mp4Muxer;
         '<div class="row"><button class="btn btn--ink" type="button" data-ipa="buildall">' + (made ? 'Remake the prompts' : 'Make the prompts') + '</button><button class="btn" type="button" data-ipa="copyall">Copy all</button><button class="btn" type="button" data-ipa="dlall">Download</button></div></div></div>' +
       (window.NMXDesk ? '<div class="deskbar' + (missing ? ' todo' : '') + '" style="margin:12px 0 0"><div><b>' + (missing ? 'Make the ' + missing + ' missing picture' + (missing === 1 ? '' : 's') + ' with the image desk' : 'Every page has a picture') + '</b><span>' +
         (missing ? 'Claude Desktop opens with every page’s prompt; it plans the pictures with your style references, opens ChatGPT for each and checks the results.' : 'Pictures made with the image desk can still be swapped in from your Final output folder.') + '</span></div>' +
-        '<div class="row">' + (missing ? '<button class="btn btn--sm btn--ink" type="button" data-ipa="desksend">Make pictures in Claude Desktop</button>' : '') + '<button class="btn btn--sm" type="button" data-ipa="deskget">Add finished pictures</button><button class="link" type="button" data-ipa="deskfolder">Choose folder</button></div></div>' : '') +
+        '<div class="row">' + (missing ? NMXDesk.stylePicker(S.slug || NMXDesk.slug(S.title || 'story')) + '<button class="btn btn--sm btn--ink" type="button" data-ipa="desksend">Make pictures in Claude Desktop</button>' : '') + '<button class="btn btn--sm" type="button" data-ipa="deskget">Add finished pictures</button><button class="link" type="button" data-ipa="deskfolder">Choose folder</button></div></div>' : '') +
       '<details style="margin-top:12px"><summary class="hint" style="cursor:pointer">Settings: look, image AI, shape, brands</summary>' +
       '<div class="three" style="margin-top:8px"><label class="f"><span>Look</span><select data-ipg="look">' + opts(LOOKS.map(function (x) { return x[0] === 'auto' ? ['auto', 'Decide from the content (' + (LOOKS.filter(function (y) { return y[0] === lk; })[0] || ['', ''])[1].toLowerCase() + ')'] : x; }), S.imgLook || 'auto') + '</select></label>' +
       '<label class="f"><span>Image AI</span><select data-ipg="gen">' + opts(GENS, gen()) + '</select></label>' +
@@ -14700,7 +14704,9 @@ html body,body .app,main{background:var(--cv-page)}
 .deskbar b{display:block;font-weight:500;font-size:14px}
 .deskbar span{display:block;font-size:12.5px;color:var(--muted,#6b675f);margin-top:2px;max-width:560px}
 .deskbar.todo{outline:1.5px solid #7c5cff;outline-offset:-1.5px;background:#f7f5ff}
-.deskbar .row{margin:0;gap:8px;align-items:center}
+.deskbar .row{margin:0;gap:8px;align-items:center;flex-wrap:wrap}
+.deskstyle{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted,#6b675f)}
+.deskstyle select{font:inherit;font-size:13px;padding:6px 28px 6px 10px;border-radius:999px;border:0;background:#fff;color:var(--ink,#1a1916)}
 .visbrief .vb-k{margin:0;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:rgba(17,17,16,.55);font-weight:500}
 .visbrief .vb-what{margin:0;font-size:14px;color:var(--ink)}
 .visbrief textarea{font-size:13px;line-height:1.5;background:rgba(255,255,255,.7)}
@@ -15122,7 +15128,7 @@ html body,body .app,main{background:var(--cv-page)}
   function text(b) {
     var f = fit(b), n = (f.slots || []).length;
     return 'Images for this ' + (f.kind || 'post') + ': ' + (f.title || f.slug) + ' (' + n + ' picture' + (n === 1 ? '' : 's') + ' to make). ' +
-      'Use the nmx image desk: read the brief, check my style references, propose the plan and ask me before opening ChatGPT. ' +
+      'Use the nmx image desk: read the brief, check my style references' + (f.style ? ' (use the “' + f.style + '” style folder for every picture)' : '') + ', propose the plan and ask me before opening ChatGPT. ' +
       'Keep the slot ids exactly as they are in the brief, so the Creator can bring the finished pictures back.\n\nNMX-BRIEF v1\n' + JSON.stringify(f);
   }
   function copy(t) {
@@ -15132,7 +15138,7 @@ html body,body .app,main{background:var(--cv-page)}
   function send(b, tf) {
     if (tf) TF = tf;
     if (!b || !(b.slots || []).length) { toast('No pictures left to make here: every picture slot is filled.'); return false; }
-    var t = text(b); copy(t);
+    b.style = getStyle(b.slug); var t = text(b); copy(t);
     var a = document.createElement('a'); a.href = 'claude://claude.ai/new?q=' + encodeURIComponent(t); a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove();
     try { localStorage.setItem('nmx-desk-sent:' + b.slug, String(Date.now())); } catch (e) {}
     toast('Opening Claude Desktop with the brief: press Enter there. If it didn’t open, open Claude Desktop and paste (it’s copied).');
@@ -15172,7 +15178,17 @@ html body,body .app,main{background:var(--cv-page)}
       return step();
     });
   }
-  window.NMXDesk = { send: send, sentAt: sentAt, finals: finals, chooseFolder: function (tf) { if (tf) TF = tf; return folder(true); }, slug: slug };
+  var STYLES = [['', 'Let Claude choose'], ['finshots', 'Finshots / Inshorts explainer'], ['Editorial photo', 'Editorial photo'], ['Illustration', 'Illustration'],
+    ['Product and object', 'Product and object'], ['Covers', 'Covers'], ['Web Story slides', 'Web Story slides']];
+  function getStyle(s) { try { return localStorage.getItem('nmx-desk-style:' + s) || ''; } catch (e) { return ''; } }
+  function setStyle(s, v) { try { if (v) localStorage.setItem('nmx-desk-style:' + s, v); else localStorage.removeItem('nmx-desk-style:' + s); } catch (e) {} }
+  function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function stylePicker(s) {                               // a small select; the choice is kept per post or story in this browser
+    var cur = getStyle(s);
+    return '<label class="deskstyle"><span>Picture style</span><select onchange="NMXDesk.setStyle(this.getAttribute(\'data-slug\'), this.value)" data-slug="' + esc(s) + '">' +
+      STYLES.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (o[0] === cur ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select></label>';
+  }
+  window.NMXDesk = { send: send, getStyle: getStyle, setStyle: setStyle, stylePicker: stylePicker, sentAt: sentAt, finals: finals, chooseFolder: function (tf) { if (tf) TF = tf; return folder(true); }, slug: slug };
 })();
 </script>
 
