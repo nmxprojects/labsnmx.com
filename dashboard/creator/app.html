@@ -1,6 +1,14 @@
 <!--
   NMX Labs - Content Creator v31 (3 December 2026)
 
+  What changed in v73 (13 December 2026)
+  - Revise with AI can now update pictures and tables ("Update pictures and tables"): better alt text and captions, a new
+    ready prompt where a picture is weak or no longer fits (shown on the picture as "Suggested new picture", with Copy and
+    "Keep the current one"), and corrected table figures with sources.
+  - "Create with AI" in every "+ Add here" menu: the AI reads the section, the paragraphs around that spot and the
+    sources, then offers what fits there (or what you asked for: a picture, table, list, quote or key fact, a chart or
+    graphic in HTML, an official social post or video). Pick one and it drops in at that spot.
+
   What changed in v72 (13 December 2026)
   - Picture prompts stay in the Creator. The Claude Desktop and ChatGPT buttons are gone; instead posts and Web Stories
     each have a "Picture style" choice, remembered until you change it (Finshots / Inshorts explainer, Editorial photo, Illustration, Product and object, Covers,
@@ -3847,8 +3855,10 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
   }
 
   /* ------------------------------------------------------------------ revise a post */
-  function serialize(P) {
+  function serialize(P, rich) {
     return P.blocks.filter(function (b) { return b.t !== 'angle' && b.t !== 'pov'; }).map(function (b) {
+      if (rich && b.t === 'img') return { id: b.id, t: 'img', keep: true, has_picture: !!(b.a || b.url), alt: b.alt || '', caption: toMd(b.cap || ''), prompt: b.gprompt || '', shows: b.gshows || '' };   // v73
+      if (rich && b.t === 'table') return { id: b.id, t: 'table', keep: true, rows: (b.rows || []).map(function (r) { return r.map(toMd); }) };
       if (b.t === 'ul' || b.t === 'ol') return { id: b.id, t: b.t, items: (b.items || []).map(toMd).filter(Boolean) };
       if (b.t === 'quote' && N.text(b.cite || '')) return { id: b.id, t: 'quote', text: toMd(b.html), cite: toMd(b.cite) };   // v32
       if (TEXT[b.t]) return { id: b.id, t: b.t, text: toMd(b.html) };
@@ -3860,7 +3870,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
     var goals = goalLines(g, kw, humanFlags(P)), bodyOn = g.interesting || g.seo || g.answers || g.human || g.visuals;
     var oldAngle = P.blocks.filter(function (b) { return b.t === 'angle'; })[0], oldPov = P.blocks.filter(function (b) { return b.t === 'pov'; })[0];
     var post = { title: P.title, seo_title: P.seoTitle, meta_description: P.desc, dek: P.dek, hook: P.hook, tags: P.tags, category: N.CAT[P.category], author: authorName(P),
-      takeaways: P.takeaways.filter(function (x) { return x && x.trim(); }), blocks: serialize(P),
+      takeaways: P.takeaways.filter(function (x) { return x && x.trim(); }), blocks: serialize(P, g.media),
       faq: P.faq.map(function (f) { return { q: f.q, a: toMd(f.a) }; }),
       sources: P.sources.map(function (s, i) { return (i + 1) + '. ' + (s.text || '') + (s.url ? ' (' + s.url + ')' : ''); }) };
     if (oldAngle) post.current_angle = { title: oldAngle.title, paragraphs: String(oldAngle.html || '').split('\n').map(toMd) };
@@ -3875,6 +3885,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       'The post has ' + n + ' numbered sources. If you use web search to add facts, list each new page in new_sources and number it from ' + (n + 1) + ' upwards in the order listed. Never cite a number that doesn’t exist.',
       g.search ? 'Use web search (a few searches) to check the key facts, add fresh data where it makes the post more useful, and support the deep dive.' : 'Do not search the web: work only from the post and its sources.',
       '',
+      g.media ? 'PICTURES AND TABLES ALREADY IN THE POST (v73): blocks with t "img" or "table" carry their current alt text, caption, prompt or rows. For each one, decide whether it still earns its place next to the text and fill "media". Use "replace" when a picture is generic, doesn’t match its section, has no picture yet, or another visual would explain more: give a ready prompt written like a photographer’s brief (subject, camera, light, texture; never “hyperrealistic” or “8K”) and its size. Never ask for a generated real person or brand logo: name the official photo or logo to use instead. For tables, return corrected rows only where a figure is wrong, stale or missing, citing every new figure [n].' : '',
       'Answer with this JSON (leave a field empty or null if its goal is off):',
       '{ "title": "", "seo_title": "", "meta_description": "", "dek": "", "hook": "", "focus_keyword": "", "tags": ["3 to 6"], "keywords": { "seo": [], "social": [], "hashtags": [] },',
       '  "takeaways": ["3 or 4 short sentences, plain text"],',
@@ -3882,6 +3893,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       '  "angle": { "title": "", "paragraphs": [""] },',
       '  ' + POV_SPEC + ',',
       '  "faq": [ { "q": "", "a": "" } ], "new_sources": [ { "text": "Publisher, date: what it says", "url": "https://" } ],',
+      g.media ? '  "media": [ { "id": "", "action": "keep | update | replace", "why": "one line", "alt": "", "caption": "", "prompt": "", "size": "1200x675 | 1200x900 | 1200x1200 | 1080x1350", "kind": "photo | illustration | infographic | diagram", "shows": "", "rows": [["only for tables"]] } ],' : '',
       '  ' + SOCIAL_SPEC + ',',
       '  "changes": ["short notes on what you changed and why"], "to_check": ["anything the writer should verify or personalise before publishing"] }',
       '',
@@ -3947,6 +3959,34 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
     });
     return out;
   }
+  // v73: pictures and tables from Revise with AI
+  var VSIZES = /^(1200x675|1200x900|1200x1200|1080x1350)$/;
+  function normSize(v) { return String(v || '').toLowerCase().replace(/[×\s]/g, 'x').replace(/px/g, '').replace(/x+/g, 'x'); }
+  function picKey(b) { return b.a ? String(b.a.path || b.a.name || b.a.src || 'a') : String(b.url || ''); }
+  function mediaSummary(list) {
+    var r = 0, u = 0, t = 0; (list || []).forEach(function (m) { if (!m || !m.action || m.action === 'keep') return; if (Array.isArray(m.rows) && m.rows.length > 1) t++; else if (m.action === 'replace') r++; else u++; });
+    return [r ? r + ' new picture prompt' + (r === 1 ? '' : 's') : '', u ? u + ' alt text or caption fix' + (u === 1 ? '' : 'es') : '', t ? t + ' table' + (t === 1 ? '' : 's') + ' updated' : ''].filter(Boolean).join(', ') || 'no changes';
+  }
+  function applyMedia(P, list) {
+    var byId = {}, n = 0; P.blocks.forEach(function (b) { byId[b.id] = b; });
+    (list || []).forEach(function (m) {
+      var b = m && byId[m.id]; if (!b || !m.action || m.action === 'keep') return;
+      if (b.t === 'img') {
+        if (plain(m.alt || '')) b.alt = plain(m.alt).slice(0, 125);
+        if (plain(m.caption || '')) b.cap = fromMd(String(m.caption)).replace(/^<p>|<\/p>$/g, '');
+        if (m.action === 'replace' && String(m.prompt || '').trim()) {
+          var sz = normSize(m.size);
+          b.gprompt = String(m.prompt).trim(); b.gkind = plain(m.kind || '') || b.gkind || 'illustration'; b.gshows = plain(m.shows || '') || b.gshows || '';
+          b.gsize = VSIZES.test(sz) ? sz : (b.gsize || '1200x675'); b.galt = plain(m.alt || '').slice(0, 125) || b.galt || '';
+          if (b.a || b.url) { b.gnew = plain(m.why || '') || 'A better picture would help here.'; b.gnewOf = picKey(b); }
+        }
+        n++;
+      } else if (b.t === 'table' && Array.isArray(m.rows) && m.rows.length > 1) { b.rows = textBlock({ t: 'table', rows: m.rows }).rows; n++; }
+    });
+    return n;
+  }
+  N.picKey = picKey;
+
   var UNDO = new WeakMap();
   function snap(P) {
     return { title: P.title, seoTitle: P.seoTitle, desc: P.desc, dek: P.dek, hook: P.hook, tags: (P.tags || []).slice(), takeaways: P.takeaways.slice(), blocks: P.blocks.slice(),
@@ -3980,6 +4020,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       P.blocks = arr;
     }
     if (on.faq && j.faq && j.faq.length) { P.faq = j.faq.filter(function (f) { return f && f.q; }).map(function (f) { return { q: plain(f.q), a: fromMd(f.a || '') }; }); P.faqAt = -1; }
+    if (on.media && Array.isArray(j.media)) applyMedia(P, j.media);                                      // v73
     var ns = (j.new_sources || []).filter(function (s) { return s && (s.url || s.text); }).map(function (s) { return { text: plain(s.text || s.title || s.url), url: String(s.url || '').trim() }; });
     var cited = maxCite(JSON.stringify(P.blocks) + JSON.stringify(P.faq));
     if (ns.length && cited > base) P.sources = P.sources.concat(ns.slice(0, Math.max(0, cited - base)));
@@ -4000,7 +4041,8 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       ['takeaways', 'Key takeaways', !!(j.takeaways && j.takeaways.length)],
       ['angle', 'The angle nobody’s covering' + (j.angle && j.angle.title ? ': “' + plain(j.angle.title) + '”' : ''), !!(j.angle && (j.angle.paragraphs || []).length)],
       ['pov', 'From where we sit (your first-person view)', !!(j.pov && j.pov.some(function (c) { return c && plain(c.v || ''); }))],
-      ['faq', 'Quick answers (' + ((j.faq || []).length) + ')', !!(j.faq && j.faq.length)]
+      ['faq', 'Quick answers (' + ((j.faq || []).length) + ')', !!(j.faq && j.faq.length)],
+      ['media', 'Pictures and tables: ' + mediaSummary(j.media), (j.media || []).some(function (m) { return m && m.action && m.action !== 'keep'; })]   // v73
     ].filter(function (o) { return o[2]; });
     var li = function (a) { return (a || []).filter(Boolean).map(function (x) { return '<li>' + escT(plain(x)) + '</li>'; }).join(''); };
     box.innerHTML = '<h2>Review the changes</h2><p class="hint">Nothing changes until you press Apply, and you can undo it afterwards from the AI desk.</p>' +
@@ -4127,6 +4169,100 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
     });
     return n;
   };
+  /* ---------------------------------------------------------------- v73: Create with AI at one spot in a post */
+  var INS_WHAT = { suggest: 'whatever fits best at this spot (offer 3 different kinds)', img: 'a picture (offer 2 different ideas)', table: 'a table (offer 2 different tables)',
+    list: 'a bullet or numbered list (offer 2)', quote: 'an exact quote from a source, or a one-line key fact (offer 2)', html: 'a small chart, timeline, comparison or stat card in HTML (offer 2)',
+    embed: 'an official social post or YouTube video to embed (offer up to 2)' };
+  function insText(b) {
+    if (b.t === 'img') return '[picture: ' + (b.alt || b.gshows || N.text(b.cap || '') || 'no description') + ']';
+    if (b.t === 'table') return '[table: ' + (b.rows || []).slice(0, 4).map(function (r) { return r.map(N.text).join(' | '); }).join(' / ') + ']';
+    if (b.t === 'social') return '[embedded ' + (N.SX_NAME && N.SX_NAME[b.splat] || 'social') + ' post ' + (b.surl || '') + ']';
+    if (b.t === 'video') return '[video: ' + (b.vtitle || '') + ']';
+    if (b.t === 'html') return '[HTML block]';
+    if (b.t === 'angle') return '[the untold angle: ' + (b.title || '') + ']';
+    if (b.t === 'pov') return '[our first-person view]';
+    return N.text(b.html || (b.items || []).join(' • '));
+  }
+  function cleanHTML(h) {
+    return String(h || '').replace(/<script[\s\S]*?<\/script>/gi, '').replace(/<(iframe|object|embed|link|meta|style|form|input|button)[\s\S]*?(>|$)/gi, '').replace(/<\/(iframe|object|embed|style|form|button)>/gi, '')
+      .replace(/\son\w+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '').replace(/(href|src)\s*=\s*("|')\s*javascript:[^"']*\2/gi, '').trim();
+  }
+  N.aiInsert = function (P, at, kind) {
+    at = at === 'end' || at == null ? P.blocks.length : Number(at); kind = INS_WHAT[kind] ? kind : 'suggest';
+    var section = '', n = P.sources.length;
+    for (var k = 0; k < at; k++) if (P.blocks[k].t === 'h2') section = N.text(P.blocks[k].html || '');
+    var ctx = function (list) { return list.map(function (b) { return { type: b.t, text: insText(b).slice(0, 900) }; }).filter(function (x) { return x.text; }); };
+    var spot = { post_title: P.title || '', summary: P.dek || '', category: N.CAT ? N.CAT[P.category] || '' : '', section: section,
+      before: ctx(P.blocks.slice(Math.max(0, at - 4), at)), after: ctx(P.blocks.slice(at, at + 2)),
+      already_in_post: P.blocks.filter(function (b) { return /^(img|table|social|video|html)$/.test(b.t); }).map(insText).slice(0, 12),
+      sources: P.sources.map(function (s2, i) { return (i + 1) + '. ' + (s2.text || '') + (s2.url ? ' (' + s2.url + ')' : ''); }) };
+    var search = /^(suggest|table|quote|html|embed)$/.test(kind);
+    var prompt = [
+      'The writer is adding something at one spot in this blog post for labsnmx.com and wants ' + INS_WHAT[kind] + '.',
+      'Read the section and the text before and after the spot. Every option must add something those paragraphs don’t already say or show, fit this exact spot, and match the post’s facts and tone. Don’t repeat a visual the post already has. If nothing worthwhile fits, return no options and say why in "note".',
+      'Rules: never invent facts, figures, quotes, accounts or links. Every figure needs a source: cite the post’s numbered sources as [n], or ' + (search ? 'search the web and add new ones in that option’s "new_sources", numbered from ' + (n + 1) + ' upwards.' : 'leave it out.') +
+        ' Quotes must be exact words from a source. Embeds only for official posts or videos you have opened and checked. Pictures: never a generated real person or brand logo; if one is needed, say which official photo or logo to use. Image prompts read like a photographer’s or illustrator’s brief (subject, framing, light, texture, palette), never “hyperrealistic”, “8K” or “cinematic”.',
+      'HTML: self-contained, inline styles and inline SVG only, no scripts, no external files, width 100%, font: inherit, text #111, colours from #ff5a2c #7f9571 #fe8fb0 #fec530 #7c5cff on white or #f4f3f1, no shadows or borders, readable on a phone. Label figures with their source [n].',
+      '',
+      'Answer with this JSON:',
+      '{ "options": [ { "type": "picture | table | ul | ol | quote | p | html | embed", "label": "short name", "why": "one line: what it adds here",',
+      '   "shows": "", "prompt": "", "size": "1200x675 | 1200x900 | 1200x1200 | 1080x1350", "kind": "photo | illustration | infographic | diagram", "alt": "", "caption": "",   (picture)',
+      '   "rows": [["heading", "heading"], ["cell", "cell"]],   (table: 2 to 6 columns, up to 10 rows)',
+      '   "items": [""],   (ul or ol: 3 to 6 items, "**Bold lead-in:** the point" allowed)',
+      '   "text": "", "cite": "",   (quote: exact words and who said it, with [n]; p: one short key fact with [n])',
+      '   "html": "",   (html)',
+      '   "url": "", "who": "",   (embed: the post or video link and the account)',
+      '   "new_sources": [ { "text": "Publisher, date: what it says", "url": "https://" } ] } ], "note": "" }',
+      '',
+      'The spot:', '```json', JSON.stringify(spot, null, 1), '```'
+    ].join('\n');
+    return askAI({ system: SYSTEM(), prompt: prompt, search: search ? 4 : 0, max: 8000, title: 'Create with any AI' }).then(function (r) {
+      var j = parseJSON(r.text), out = [];
+      (j.options || []).forEach(function (o) {
+        if (!o || !o.type) return;
+        var t = String(o.type).toLowerCase(), bl = null, pv = '';
+        if (t === 'picture' || t === 'img' || t === 'image') {
+          if (!String(o.prompt || '').trim()) return;
+          var sz = normSize(o.size);
+          bl = N.block('img', { gkind: plain(o.kind || '') || 'illustration', gshows: plain(o.shows || ''), gsize: VSIZES.test(sz) ? sz : '1200x675', gprompt: String(o.prompt).trim(), gref: '', galt: plain(o.alt || '').slice(0, 125), grefs: [],
+            alt: plain(o.alt || '').slice(0, 125), cap: o.caption ? fromMd(String(o.caption)).replace(/^<p>|<\/p>$/g, '') : '' });
+          pv = '<p><b>Shows:</b> ' + esc(plain(o.shows || '')) + '</p><p class="hint">' + esc(String(o.prompt).slice(0, 400)) + '</p><p class="hint">Size ' + esc(bl.gsize.replace('x', ' × ')) + '. The block gets the ready prompt, alt text and caption; you add the picture.</p>';
+        } else if (t === 'table') {
+          if (!Array.isArray(o.rows) || o.rows.length < 2) return;
+          bl = textBlock({ t: 'table', rows: o.rows });
+          pv = '<div class="aisug-t"><table>' + bl.rows.map(function (r, i) { return '<tr>' + r.map(function (c) { return (i ? '<td>' : '<th>') + c + (i ? '</td>' : '</th>'); }).join('') + '</tr>'; }).join('') + '</table></div>';
+        } else if (t === 'ul' || t === 'ol') {
+          if (!(o.items || []).length) return; bl = textBlock({ t: t, items: o.items });
+          pv = '<' + t + '>' + bl.items.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</' + t + '>';
+        } else if (t === 'quote') {
+          if (!plain(o.text || '')) return; bl = textBlock({ t: 'quote', text: o.text, cite: o.cite || '' });
+          pv = '<blockquote>' + bl.html + (bl.cite ? '<footer>' + bl.cite + '</footer>' : '') + '</blockquote>';
+        } else if (t === 'p') {
+          if (!plain(o.text || '')) return; bl = textBlock({ t: 'p', text: o.text }); pv = bl.html;
+        } else if (t === 'html') {
+          var hh = cleanHTML(o.html); if (!hh) return; bl = N.block('html', { html: hh });
+          pv = '<iframe class="aisug-f" sandbox title="Preview" srcdoc="' + esc('<!doctype html><meta name="viewport" content="width=device-width"><link rel="stylesheet" href="/assets/site.css"><body style="margin:0;padding:12px;background:#fff">' + hh) + '"></iframe>';
+        } else if (t === 'embed' || t === 'social') {
+          var u = String(o.url || '').trim(); if (!u) return;
+          bl = N.block('social'); var ok = N.applySocial(bl, u); if (!ok || ok.err) return;
+          if (o.who && !bl.shandle) bl.shandle = plain(o.who);
+          pv = '<p>' + esc((N.SX_NAME && N.SX_NAME[bl.splat]) || 'Post') + (bl.shandle ? ' by ' + esc(bl.shandle) : '') + '</p><p class="hint"><a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(u) + '</a></p>';
+        }
+        if (!bl) return;
+        out.push({ label: plain(o.label || t), why: plain(o.why || ''), type: t, blocks: [bl], preview: pv,
+          sources: (o.new_sources || []).filter(function (x) { return x && (x.url || x.text); }).map(function (x) { return { text: plain(x.text || x.title || x.url), url: String(x.url || '').trim() }; }) });
+      });
+      return { options: out.slice(0, 3), note: plain(j.note || ''), at: at };
+    });
+  };
+  N.aiInsertApply = function (P, opt, at) {
+    var base = P.sources.length, blocks = opt.blocks;
+    if (P.faqAt >= at && P.faqAt > -1) P.faqAt += blocks.length;
+    P.blocks.splice.apply(P.blocks, [at, 0].concat(blocks));
+    var cited = maxCite(JSON.stringify(blocks));
+    if (opt.sources.length && cited > base) P.sources = P.sources.concat(opt.sources.slice(0, cited - base));
+  };
+
   N.enrichDraft = function (P, links, embeds, people, visuals) {
     try { N.addVisuals(P, visuals); } catch (e) { }
     P.players = (links || []).filter(function (l) { return l && l.name && /^https:\/\//i.test(String(l.url || '')); }).map(function (l) { return { name: String(l.name).trim(), url: String(l.url).trim() }; });
@@ -4215,7 +4351,8 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
     ['social', 'Social keywords', 'phrases people search on Instagram, YouTube and LinkedIn, hashtags, a social pack'], ['answers', 'AI answers', 'answer-first summary, clear definitions, quick answers for ChatGPT, Gemini and Google'],
     ['angle', 'The angle nobody’s covering', 'a deep-dive section on what other coverage misses'], ['pov', 'Our first-person view', '“From where we sit”, in your font, as a bento'],
     ['search', 'Fact-check with web search', 'checks key facts and finds fresh data, with sources'], ['human', 'Sound human', 'a clear point of view, real detail and rhythm; rewrites every line that sounds like AI'],
-    ['visuals', 'Pictures, tables and embeds', 'a ready image prompt with its size wherever a picture earns its place, tables built from researched figures, and the official posts worth embedding']];   // v51, v63, v64
+    ['visuals', 'Pictures, tables and embeds', 'a ready image prompt with its size wherever a picture earns its place, tables built from researched figures, and the official posts worth embedding'],
+    ['media', 'Update pictures and tables', 'checks each picture and table already in the post: better alt text and captions, a new image prompt where a picture is weak or no longer fits, corrected table figures with sources']];   // v51, v63, v64, v73
   function goals() { var g = null; try { g = JSON.parse(lsGet('nmx-ai-goals') || 'null'); } catch (e) {} var o = {}; GOALS.forEach(function (x) { o[x[0]] = g && x[0] in g ? !!g[x[0]] : true; }); return o; }
   function socialHTML(P) {
     var s = P.social; if (!s) return '';
@@ -5124,6 +5261,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
     del: '<svg class="nx-f" data-i="trash" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M4.9 4.8h14.2a1.3 1.3 0 0 1 1.3 1.3v0a1.3 1.3 0 0 1 -1.3 1.3h-14.2a1.3 1.3 0 0 1 -1.3 -1.3v-0a1.3 1.3 0 0 1 1.3 -1.3z"/><path fill="currentColor" stroke="none" d="M9.6 2.4h4.8a1.2 1.2 0 0 1 1.2 1.2v.6H8.4v-.6a1.2 1.2 0 0 1 1.2-1.2z"/><path fill="currentColor" stroke="none" fill-rule="evenodd" d="M5.4 8.8h13.2l-1 10.7a2.2 2.2 0 0 1-2.2 2H8.6a2.2 2.2 0 0 1-2.2-2zM10.05 11.4h0a0.85 0.85 0 0 1 0.85 0.85v5.3a0.85 0.85 0 0 1 -0.85 0.85h-0a0.85 0.85 0 0 1 -0.85 -0.85v-5.3a0.85 0.85 0 0 1 0.85 -0.85zM13.95 11.4h0a0.85 0.85 0 0 1 0.85 0.85v5.3a0.85 0.85 0 0 1 -0.85 0.85h-0a0.85 0.85 0 0 1 -0.85 -0.85v-5.3a0.85 0.85 0 0 1 0.85 -0.85z"/></svg>', chev: '<svg class="chev nx-f" data-i="chevDown" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 9l7 7 7-7"/></svg>'
   };
   var TYPES = [['h2', 'Heading'], ['h3', 'Subheading'], ['p', 'Paragraph'], ['ul', 'Bullet list'], ['ol', 'Numbered list'], ['quote', 'Quote'], ['tried', 'How we checked this']];
+  var AIADD = [['suggest', 'Suggest what fits here'], ['img', 'Picture'], ['table', 'Table'], ['list', 'List'], ['quote', 'Quote or key fact'], ['html', 'Chart or graphic'], ['embed', 'Social post or video']];   // v73
   var ADD = [['h2', 'Heading'], ['h3', 'Subheading'], ['p', 'Paragraph'], ['ul', 'Bullet list'], ['ol', 'Numbered list'], ['quote', 'Quote'], ['img', 'Picture (upload)'], ['imglink', 'Picture from a link or Drive'], ['video', 'Video: YouTube, Drive or link'], ['social', 'Social post: Instagram, X, LinkedIn, YouTube'], ['vupload', 'Video (upload)'], ['table', 'Table'], ['tried', 'How we checked this'], ['angle', 'The angle nobody’s covering'], ['pov', 'From where we sit (first person)'], ['html', 'HTML (advanced)']];
   function busy(on, t) { $('#busy').hidden = !on; if (t) $('#busyT').textContent = t; }
   function fail(e) { busy(false); console.error(e); N.toast((e && e.message) || String(e), true); }
@@ -5336,6 +5474,17 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
         });
       }).catch(fail);
     }
+    // v73: the options from "Create with AI", shown where the menu was
+    function showAiSug(res, anchor) {
+      $$('.aisug', root).forEach(function (x) { x.remove(); });
+      $$('.ins.open', root).forEach(function (o) { o.classList.remove('open'); });
+      var box = document.createElement('div'); box.className = 'aisug'; box.__res = res;
+      box.innerHTML = '<div class="aisug-h"><b>' + (res.options.length ? 'What could go here' : 'Nothing that adds enough here') + '</b><button class="link" type="button" data-aisugclose>Close</button></div>' +
+        (res.note ? '<p class="hint">' + escT(res.note) + '</p>' : '') +
+        res.options.map(function (o, i) { return '<div class="aisug-o"><div class="aisug-top"><span class="aisug-k">' + escT(o.label) + '</span><button class="btn btn--sm btn--ink" type="button" data-aipick="' + i + '">Add this</button></div>' + (o.why ? '<p class="hint">' + escT(o.why) + '</p>' : '') + '<div class="aisug-p">' + o.preview + '</div>' + (o.sources.length ? '<p class="hint">Adds ' + o.sources.length + ' source' + (o.sources.length === 1 ? '' : 's') + ' to your list.</p>' : '') + '</div>'; }).join('');
+      if (anchor && anchor.parentNode) { anchor.parentNode.insertBefore(box, anchor); anchor.remove(); } else $('#blocks', root).appendChild(box);
+      box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
     // v63: a picture brief from the research. Copy the prompt (with your design reference), make the picture, upload it.
     function visBrief(g, pre) {
       var wh = String(g.gsize || '1200x675').split('x'), r = Number(wh[0]) / Number(wh[1]);
@@ -5399,7 +5548,9 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
         (b.cells || []).map(function (c, ci) { return '<div class="povc"><input type="text" data-k="pk" data-ci="' + ci + '" value="' + esc(c.k || '') + '" placeholder="Label"><div class="ce" contenteditable="true" data-k="pv" data-ci="' + ci + '" data-ph="One or two sentences in your voice">' + (c.v || '') + '</div></div>'; }).join('') + '</div>';
       else if (b.t === 'img') {
         var src = b.a ? b.a.thumb : (b.url ? (/^https?:/.test(b.url) ? b.url : N.SITE + b.url) : '');
-        body = (b.gprompt && !src ? visBrief(b, '') : '') + '<div class="imgrow"><div>' + (src ? '<img src="' + esc(src) + '" alt="">' : '<div class="empty-img">' + (b.linkErr ? 'No picture yet. ' + escT(b.linkErr) + (b.linkSrc ? '<br><small>' + escT(b.linkSrc) + '</small>' : '') : 'No picture') + '</div>') +
+        var gnewOn = !!(b.gnew && src && b.gnewOf === N.picKey(b));                                         // v73: a suggested replacement
+        body = (gnewOn ? '<div class="gnew"><span><b>Suggested new picture.</b> ' + escT(b.gnew) + '</span><button class="link" type="button" data-act="gnewoff">Keep the current one</button></div>' : '') +
+          (b.gprompt && (!src || gnewOn) ? visBrief(b, '') : '') + '<div class="imgrow"><div>' + (src ? '<img src="' + esc(src) + '" alt="">' : '<div class="empty-img">' + (b.linkErr ? 'No picture yet. ' + escT(b.linkErr) + (b.linkSrc ? '<br><small>' + escT(b.linkSrc) + '</small>' : '') : 'No picture') + '</div>') +
           '<div class="row" style="margin-top:6px"><button class="btn btn--sm" type="button" data-act="replace">' + (src ? 'Upload new' : 'Upload') + '</button><button class="btn btn--sm" type="button" data-act="imglink">From a link / Drive</button>' + (b.a && mode === 'new' ? '<button class="link" type="button" data-act="ascover">Use as cover</button>' : '') + '</div></div>' +
           '<div style="display:grid;gap:8px"><label class="f"><span>Alt text <small>what it shows</small></span><input type="text" data-k="alt" value="' + esc(b.alt) + '"></label>' +
           '<div class="f"><span>Caption <small>optional, shown under the picture</small></span><div class="ce in" contenteditable="true" data-k="cap" data-ph="Caption">' + (b.cap || '') + '</div></div>' +
@@ -5435,7 +5586,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       var h = '';
       P.blocks.forEach(function (b, i) { h += insHTML(i) + blockHTML(b, i, P); });
       h += insHTML(P.blocks.length);
-      return h + '<div class="addmenu" id="addEnd"><span class="hint" style="align-self:center">Add at the end:</span>' + ADD.map(function (a) { return '<button type="button" data-add="' + a[0] + '" data-at="end">' + a[1] + '</button>'; }).join('') + '</div>';
+      return h + '<div class="addmenu" id="addEnd"><span class="hint" style="align-self:center">Add at the end:</span>' + ADD.map(function (a) { return '<button type="button" data-add="' + a[0] + '" data-at="end">' + a[1] + '</button>'; }).join('') + '<div class="aiadd"><span>Create with AI</span>' + AIADD.map(function (a) { return '<button type="button" data-aiadd="' + a[0] + '" data-at="' + 'end' + '">' + a[1] + '</button>'; }).join('') + '</div>' + '</div>';
     }
     function extrasStep(P) {
       var h = '<div class="f"><span>Quick answers <small>short questions people search for; shown near the end and marked up for Google</small></span><div id="faqs" style="display:grid;gap:8px">' +
@@ -5697,7 +5848,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       document.execCommand('insertHTML', false, clean);
     });
     root.addEventListener('click', function (e) {
-      var P = getP(), t = e.target.closest('[data-act],[data-cmd],[data-add],[data-when]'); if (!t) return;
+      var P = getP(), t = e.target.closest('[data-act],[data-cmd],[data-add],[data-when],[data-aiadd],[data-aipick],[data-aisugclose]'); if (!t) return;
       var act = t.getAttribute('data-act');
       if (act === 'regauto') { P.regions = null; me.render(); return; }                // v9
       if (act === 'ppadd' || act === 'ppdel') {                                           // v21: who's in this story
@@ -5728,10 +5879,26 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       }
       if (t.hasAttribute('data-add')) { var at = t.getAttribute('data-at'); $$('.ins.open', root).forEach(function (o) { o.classList.remove('open'); var m = o.nextElementSibling; if (m && m.classList.contains('addmenu')) m.remove(); }); addBlock(t.getAttribute('data-add'), at === 'end' ? 'end' : Number(at)); return; }
       if (act === 'toggle') { t.closest('.step').classList.toggle('closed'); return; }
+      if (t.hasAttribute('data-aiadd')) {                                                                  // v73: Create with AI at this spot
+        var aat = t.getAttribute('data-at'), akind = t.getAttribute('data-aiadd'), anchor = t.closest('.addmenu');
+        readAllBlocks();
+        busy(true, akind === 'suggest' ? 'The AI is reading this part of the post…' : 'The AI is working out what fits here…');
+        N.aiInsert(getP(), aat, akind).then(function (res) { busy(false); showAiSug(res, anchor); }).catch(function (e2) { busy(false); if (!e2 || !e2.stopped) fail(e2); });
+        return;
+      }
+      if (t.hasAttribute('data-aipick')) {
+        var box = t.closest('.aisug'), res0 = box && box.__res, opt = res0 && res0.options[Number(t.getAttribute('data-aipick'))];
+        if (!opt) return;
+        N.aiInsertApply(getP(), opt, res0.at); redrawBlocks();
+        N.toast('Added: ' + opt.label + '. Check it reads right' + (opt.type === 'picture' || opt.type === 'img' || opt.type === 'image' ? ', then make the picture from its prompt.' : '.'));
+        return;
+      }
+      if (t.hasAttribute('data-aisugclose')) { var bx = t.closest('.aisug'); if (bx) bx.remove(); return; }
+      if (act === 'gnewoff') { var gx = blk(t); if (gx) { gx.b.gnew = ''; redrawBlocks(); } return; }
       if (act === 'insmenu') {
         var ins = t.closest('.ins'), open = ins.classList.contains('open');
         $$('.ins.open', root).forEach(function (o) { o.classList.remove('open'); var m = o.nextElementSibling; if (m && m.classList.contains('addmenu')) m.remove(); });
-        if (!open) { ins.classList.add('open'); var menu = document.createElement('div'); menu.className = 'addmenu'; menu.innerHTML = ADD.map(function (a) { return '<button type="button" data-add="' + a[0] + '" data-at="' + ins.getAttribute('data-at') + '">' + a[1] + '</button>'; }).join(''); ins.after(menu); }
+        if (!open) { ins.classList.add('open'); var menu = document.createElement('div'); menu.className = 'addmenu'; menu.innerHTML = '<div class="aiadd"><span>Create with AI</span>' + AIADD.map(function (a) { return '<button type="button" data-aiadd="' + a[0] + '" data-at="' + ins.getAttribute('data-at') + '">' + a[1] + '</button>'; }).join('') + '</div>' + ADD.map(function (a) { return '<button type="button" data-add="' + a[0] + '" data-at="' + ins.getAttribute('data-at') + '">' + a[1] + '</button>'; }).join(''); ins.after(menu); }
         return;
       }
       if (act === 'deskcopyall') { readAllBlocks(); var dbr = deskBrief(P), parts = [];                       // v72
@@ -14715,6 +14882,19 @@ html body,body .app,main{background:var(--cv-page)}
 .deskbar span{display:block;font-size:12.5px;color:var(--muted,#6b675f);margin-top:2px;max-width:560px}
 .deskbar.todo{outline:1.5px solid #7c5cff;outline-offset:-1.5px;background:#f7f5ff}
 .deskbar .row{margin:0;gap:8px;align-items:center;flex-wrap:wrap}
+.aiadd{display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:100%;padding:8px 10px;margin:0 0 6px;border-radius:12px;background:#f7f5ff}
+.aiadd span{font-size:12.5px;color:#7c5cff;margin-right:4px}
+.aiadd button{background:#fff}
+.aisug{display:grid;gap:10px;margin:8px 0 12px;padding:14px 16px;border-radius:16px;background:#f7f5ff;outline:1.5px solid #7c5cff;outline-offset:-1.5px}
+.aisug-h{display:flex;justify-content:space-between;align-items:center}
+.aisug-h b,.aisug-k{font-weight:500}
+.aisug-o{background:#fff;border-radius:12px;padding:12px 14px}
+.aisug-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.aisug-p{margin-top:6px;font-size:14px;overflow:auto}
+.aisug-p table{border-collapse:collapse;font-size:13px}.aisug-p th,.aisug-p td{padding:4px 8px;border-bottom:1px solid #eee;text-align:left}
+.aisug-f{width:100%;height:260px;border:0;border-radius:8px;background:#fff}
+.gnew{display:flex;justify-content:space-between;gap:10px;align-items:center;margin:0 0 8px;padding:10px 14px;border-radius:12px;background:#f7f5ff;outline:1.5px solid #7c5cff;outline-offset:-1.5px;font-size:13.5px}
+.gnew b{font-weight:500}
 .deskstyle{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted,#6b675f)}
 .deskstyle select{font:inherit;font-size:13px;padding:6px 28px 6px 10px;border-radius:999px;border:0;background:#fff;color:var(--ink,#1a1916)}
 .visbrief .vb-k{margin:0;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:rgba(17,17,16,.55);font-weight:500}
