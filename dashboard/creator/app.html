@@ -1,6 +1,11 @@
 <!--
   NMX Labs - Content Creator v31 (3 December 2026)
 
+  What changed in v74 (13 December 2026)
+  - "Improve with AI" on every picture and on the cover: the AI checks it against the text around it (or the whole post,
+    for the cover) and offers better alt text and caption, and a new picture prompt if another picture would work better.
+    Your current picture stays until you upload the new one.
+
   What changed in v73 (13 December 2026)
   - Revise with AI can now update pictures and tables ("Update pictures and tables"): better alt text and captions, a new
     ready prompt where a picture is weak or no longer fits (shown on the picture as "Suggested new picture", with Copy and
@@ -4263,6 +4268,58 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
     if (opt.sources.length && cited > base) P.sources = P.sources.concat(opt.sources.slice(0, cited - base));
   };
 
+  // v74: "Improve with AI" on one picture or the cover
+  function coverKey(P) { return P.hero.a ? picKey({ a: P.hero.a }) : String(P.hero.url || ''); }
+  N.coverKey = coverKey;
+  N.aiPicture = function (P, idx) {
+    var cover = idx === 'cover', b = cover ? null : P.blocks[idx];
+    var ctx = function (list) { return list.map(function (x) { return { type: x.t, text: insText(x).slice(0, 700) }; }).filter(function (x) { return x.text; }); };
+    var section = ''; if (!cover) for (var k = 0; k < idx; k++) if (P.blocks[k].t === 'h2') section = N.text(P.blocks[k].html || '');
+    var spot = { post_title: P.title || '', summary: P.dek || '', category: N.CAT ? N.CAT[P.category] || '' : '' };
+    if (cover) { spot.takeaways = (P.takeaways || []).filter(Boolean); spot.sections = P.blocks.filter(function (x) { return x.t === 'h2'; }).map(function (x) { return N.text(x.html || ''); }).slice(0, 10); }
+    else { spot.section = section; spot.before = ctx(P.blocks.slice(Math.max(0, idx - 3), idx)); spot.after = ctx(P.blocks.slice(idx + 1, idx + 3)); }
+    spot.sources = P.sources.map(function (s2, i) { return (i + 1) + '. ' + (s2.text || '') + (s2.url ? ' (' + s2.url + ')' : ''); });
+    var cur = cover ? { has_picture: !!(P.hero.a || P.hero.url), alt: P.hero.alt || '', credit: P.hero.credit || '', prompt: (P.heroGen && P.heroGen.gprompt) || '', size: '1200x675' }
+      : { has_picture: !!(b.a || b.url), alt: b.alt || '', caption: N.text(b.cap || ''), credit: b.credit || '', shows: b.gshows || '', prompt: b.gprompt || '', size: b.gsize || '' };
+    var prompt = [
+      'Check ' + (cover ? 'the cover picture (1200 × 675; it is the share card, the Google Discover image and the list thumbnail)' : 'one picture in this blog post') + ' for labsnmx.com and improve it.',
+      'If the writer attached the picture to this chat, look at it. If not, judge it from its alt text, caption and prompt, and say so in "why".',
+      'Decide: "keep" (it works; you may still tighten the alt text' + (cover ? '' : ' or caption') + '), "improve" (the picture is fine but the words around it need fixing) or "replace" (a different picture would serve ' + (cover ? 'the post' : 'this spot') + ' clearly better; write its prompt).',
+      cover ? 'A good cover shows who or what the story is about, reads at 320 × 180, has one clear subject and at most three words of text.' : 'The picture must add something the paragraphs around it don’t already say, and match their facts.',
+      'Rules: alt text says what is in the picture, under 125 characters, no “image of”. ' + (cover ? '' : 'Caption: one or two plain sentences, a figure only with its source [n]. ') + 'Never invent facts. Never a generated real person or brand logo: if one is needed, name the official photo or logo file to get in "official". Prompts read like a photographer’s or illustrator’s brief (subject, framing, light, texture, palette), never “hyperrealistic”, “8K” or “cinematic”.',
+      '',
+      'Answer with this JSON:',
+      '{ "verdict": "keep | improve | replace", "why": "one or two lines", "alt": ""' + (cover ? '' : ', "caption": ""') + ',',
+      '  "shows": "", "prompt": "", "kind": "photo | illustration | infographic | diagram' + (cover ? ' | thumbnail' : '') + '", "size": "' + (cover ? '1200x675' : '1200x675 | 1200x900 | 1200x1200 | 1080x1350') + '", "official": "" }',
+      'Leave "prompt" empty unless the verdict is "replace" or there is no picture yet.',
+      '',
+      'The post:', '```json', JSON.stringify(spot, null, 1), '```',
+      'The ' + (cover ? 'cover' : 'picture') + ' now:', '```json', JSON.stringify(cur, null, 1), '```'
+    ].join('\n');
+    return askAI({ system: SYSTEM(), prompt: prompt, search: 0, max: 3000, title: 'Improve this picture with any AI' }).then(function (r) {
+      var j = parseJSON(r.text), v = String(j.verdict || '').toLowerCase();
+      var out = { cover: cover, id: cover ? 'cover' : b.id, verdict: /replace/.test(v) ? 'replace' : /improve/.test(v) ? 'improve' : 'keep', why: plain(j.why || ''), official: plain(j.official || ''),
+        alt: plain(j.alt || '').slice(0, 125), caption: cover ? '' : String(j.caption || '').trim(), shows: plain(j.shows || ''), prompt: String(j.prompt || '').trim(), kind: plain(j.kind || ''), size: normSize(j.size) };
+      if (out.alt === String(cur.alt).trim()) out.alt = '';
+      if (out.caption && plain(out.caption) === plain(cur.caption || '')) out.caption = '';
+      if (out.prompt && out.prompt === String(cur.prompt).trim()) out.prompt = '';
+      return out;
+    });
+  };
+  N.aiPictureApply = function (P, r, what) {
+    if (r.cover) {
+      if (what === 'text') { if (r.alt) P.hero.alt = r.alt; return; }
+      P.heroGen = { gprompt: r.prompt, gkind: 'thumbnail', gshows: r.shows, gsize: '1200x675', galt: r.alt || P.hero.alt || '', gref: '', grefs: [], edited: true,
+        gnew: (P.hero.a || P.hero.url) ? (r.why || 'A clearer cover for this post.') : '', gnewOf: coverKey(P) };
+      return;
+    }
+    var b = P.blocks.filter(function (x) { return x.id === r.id; })[0]; if (!b) return;
+    if (what === 'text') { if (r.alt) b.alt = r.alt; if (r.caption) b.cap = fromMd(r.caption).replace(/^<p>|<\/p>$/g, ''); return; }
+    b.gprompt = r.prompt; b.gshows = r.shows || b.gshows || ''; b.gkind = r.kind && r.kind !== 'thumbnail' ? r.kind : (b.gkind || 'illustration');
+    b.gsize = VSIZES.test(r.size) ? r.size : (b.gsize || '1200x675'); b.galt = r.alt || b.alt || ''; b.gref = b.gref || ''; b.grefs = b.grefs || [];
+    if (b.a || b.url) { b.gnew = r.why || 'A picture that fits this spot better.'; b.gnewOf = picKey(b); }
+  };
+
   N.enrichDraft = function (P, links, embeds, people, visuals) {
     try { N.addVisuals(P, visuals); } catch (e) { }
     P.players = (links || []).filter(function (l) { return l && l.name && /^https:\/\//i.test(String(l.url || '')); }).map(function (l) { return { name: String(l.name).trim(), url: String(l.url).trim() }; });
@@ -5485,6 +5542,23 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       if (anchor && anchor.parentNode) { anchor.parentNode.insertBefore(box, anchor); anchor.remove(); } else $('#blocks', root).appendChild(box);
       box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     }
+    // v74: what the AI thinks of one picture, shown under it
+    function showPicSug(r, after) {
+      $$('.aisug', root).forEach(function (x) { x.remove(); });
+      var box = document.createElement('div'); box.className = 'aisug'; box.__res = r;
+      var head = { keep: 'This ' + (r.cover ? 'cover' : 'picture') + ' works', improve: 'Better words for this ' + (r.cover ? 'cover' : 'picture'), replace: 'A better ' + (r.cover ? 'cover' : 'picture') + ' would help' }[r.verdict];
+      var txt = r.alt || r.caption, h = '<div class="aisug-h"><b>' + head + '</b><button class="link" type="button" data-aisugclose>Close</button></div>' + (r.why ? '<p class="hint">' + escT(r.why) + '</p>' : '');
+      if (txt) h += '<div class="aisug-o"><div class="aisug-top"><span class="aisug-k">Alt text' + (r.cover ? '' : ' and caption') + '</span><button class="btn btn--sm btn--ink" type="button" data-picuse="text">Use these words</button></div>' +
+        (r.alt ? '<p><b>Alt text:</b> ' + escT(r.alt) + '</p>' : '') + (r.caption ? '<p><b>Caption:</b> ' + escT(r.caption) + '</p>' : '') + '</div>';
+      if (r.prompt) h += '<div class="aisug-o"><div class="aisug-top"><span class="aisug-k">New picture prompt</span><button class="btn btn--sm btn--ink" type="button" data-picuse="prompt">Use this prompt</button></div>' +
+        (r.shows ? '<p><b>Shows:</b> ' + escT(r.shows) + '</p>' : '') + '<p class="hint">' + escT(r.prompt.slice(0, 420)) + (r.prompt.length > 420 ? '…' : '') + '</p>' +
+        '<p class="hint">' + (r.cover ? 'Your current cover stays until you upload the new one.' : 'Your current picture stays until you upload the new one.') + '</p></div>';
+      if (r.official) h += '<p class="hint"><b>Get the official file:</b> ' + escT(r.official) + '</p>';
+      if (!txt && !r.prompt) h += '<p class="hint">Nothing to change.</p>';
+      box.innerHTML = h;
+      after.parentNode.insertBefore(box, after.nextSibling);
+      box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
     // v63: a picture brief from the research. Copy the prompt (with your design reference), make the picture, upload it.
     function visBrief(g, pre) {
       var wh = String(g.gsize || '1200x675').split('x'), r = Number(wh[0]) / Number(wh[1]);
@@ -5516,10 +5590,12 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
     function coverBox(P) {
       var a = P.hero.a, src = a ? (a.preview || a.thumb) : (P.hero.url ? N.SITE + P.hero.url : '');
       var docImgs = P.blocks.filter(function (b) { return b.t === 'img' && b.a; });
-      var btns = '<div class="row" style="margin-top:8px"><button class="btn btn--sm" type="button" data-act="cover">' + (src ? 'Upload a new cover' : 'Upload a cover image') + '</button><button class="btn btn--sm" type="button" data-act="coverlink">From a link / Drive</button>' +
+      var btns = '<div class="row" style="margin-top:8px"><button class="btn btn--sm" type="button" data-act="cover">' + (src ? 'Upload a new cover' : 'Upload a cover image') + '</button><button class="btn btn--sm" type="button" data-act="coverlink">From a link / Drive</button><button class="btn btn--sm" type="button" data-act="coverai">Improve with AI</button>' +
         (docImgs.length ? '<select class="in" style="width:auto;font-size:12.5px;padding:7px 10px" data-act="coverfrom"><option value="">Use a picture from the post…</option>' + docImgs.map(function (b, i) { return '<option value="' + b.id + '">Picture ' + (i + 1) + (b.alt ? ': ' + escT(b.alt.slice(0, 40)) : '') + '</option>'; }).join('') + '</select>' : '') + '</div>';
       if (!src && N.ensureThumb) N.ensureThumb(P);                                                       // v65: a cover brief as soon as there is a title
       if (!src) return (P.heroGen && P.heroGen.gprompt ? visBrief(P.heroGen, 'hero') : '<div class="empty-img" data-needs="Add a cover: 1200 × 675, for Google Discover and every share.">No cover yet. Give the post a title for a ready cover prompt, pick a picture, or use one from your document.</div>') + btns;
+      var cnew = P.heroGen && P.heroGen.gnew && P.heroGen.gprompt && P.heroGen.gnewOf === N.coverKey(P) ? '<div class="gnew"><span><b>Suggested new cover.</b> ' + escT(P.heroGen.gnew) + '</span><button class="link" type="button" data-act="covergnewoff">Keep the current one</button></div>' + visBrief(P.heroGen, 'hero') : '';   // v74
+      btns = cnew + btns;
       if (!a) return '<div class="cover"><div class="focus"><img src="' + esc(src) + '" alt=""></div><div class="hint">This is the current cover on your site. Replace it to upload a new one: it keeps the same file names, so every list, email and share card updates.</div></div>' + btns;
       return '<div class="cover"><div class="focus" data-act="focus"><img src="' + esc(a.thumb) + '" alt=""><i style="left:' + (a.fx * 100) + '%;top:' + (a.fy * 100) + '%"></i></div>' +
         '<div class="crops"><figure><img id="crop1" alt="">Page and share card (1200 × 675)</figure><figure><img id="crop2" alt="" style="width:62%">List thumbnail (640 × 360)</figure></div></div>' + btns;
@@ -5551,7 +5627,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
         var gnewOn = !!(b.gnew && src && b.gnewOf === N.picKey(b));                                         // v73: a suggested replacement
         body = (gnewOn ? '<div class="gnew"><span><b>Suggested new picture.</b> ' + escT(b.gnew) + '</span><button class="link" type="button" data-act="gnewoff">Keep the current one</button></div>' : '') +
           (b.gprompt && (!src || gnewOn) ? visBrief(b, '') : '') + '<div class="imgrow"><div>' + (src ? '<img src="' + esc(src) + '" alt="">' : '<div class="empty-img">' + (b.linkErr ? 'No picture yet. ' + escT(b.linkErr) + (b.linkSrc ? '<br><small>' + escT(b.linkSrc) + '</small>' : '') : 'No picture') + '</div>') +
-          '<div class="row" style="margin-top:6px"><button class="btn btn--sm" type="button" data-act="replace">' + (src ? 'Upload new' : 'Upload') + '</button><button class="btn btn--sm" type="button" data-act="imglink">From a link / Drive</button>' + (b.a && mode === 'new' ? '<button class="link" type="button" data-act="ascover">Use as cover</button>' : '') + '</div></div>' +
+          '<div class="row" style="margin-top:6px"><button class="btn btn--sm" type="button" data-act="replace">' + (src ? 'Upload new' : 'Upload') + '</button><button class="btn btn--sm" type="button" data-act="imglink">From a link / Drive</button><button class="btn btn--sm" type="button" data-act="picai">Improve with AI</button>' + (b.a && mode === 'new' ? '<button class="link" type="button" data-act="ascover">Use as cover</button>' : '') + '</div></div>' +
           '<div style="display:grid;gap:8px"><label class="f"><span>Alt text <small>what it shows</small></span><input type="text" data-k="alt" value="' + esc(b.alt) + '"></label>' +
           '<div class="f"><span>Caption <small>optional, shown under the picture</small></span><div class="ce in" contenteditable="true" data-k="cap" data-ph="Caption">' + (b.cap || '') + '</div></div>' +
           '<div class="two"><label class="f"><span>Credit <small>listed under Image credits</small></span><input type="text" data-k="credit" value="' + esc(b.credit) + '"></label><label class="f"><span>Credit link <small>optional</small></span><input type="url" data-k="creditUrl" value="' + esc(b.creditUrl || '') + '" placeholder="https://…"></label></div>' +
@@ -5848,7 +5924,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       document.execCommand('insertHTML', false, clean);
     });
     root.addEventListener('click', function (e) {
-      var P = getP(), t = e.target.closest('[data-act],[data-cmd],[data-add],[data-when],[data-aiadd],[data-aipick],[data-aisugclose]'); if (!t) return;
+      var P = getP(), t = e.target.closest('[data-act],[data-cmd],[data-add],[data-when],[data-aiadd],[data-aipick],[data-aisugclose],[data-picuse]'); if (!t) return;
       var act = t.getAttribute('data-act');
       if (act === 'regauto') { P.regions = null; me.render(); return; }                // v9
       if (act === 'ppadd' || act === 'ppdel') {                                           // v21: who's in this story
@@ -5894,6 +5970,23 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
         return;
       }
       if (t.hasAttribute('data-aisugclose')) { var bx = t.closest('.aisug'); if (bx) bx.remove(); return; }
+      if (act === 'picai' || act === 'coverai') {                                                          // v74
+        readAllBlocks(); var px = act === 'picai' ? blk(t) : null; if (act === 'picai' && !px) return;
+        var ha0 = $('[data-f="hero.alt"]', root); if (ha0 && act === 'coverai') getP().hero.alt = ha0.value;
+        var after0 = px ? px.el : $('#coverBox', root);
+        busy(true, 'The AI is checking this ' + (px ? 'picture' : 'cover') + '…');
+        N.aiPicture(getP(), px ? px.i : 'cover').then(function (r) { busy(false); showPicSug(r, act === 'picai' ? ($('.blk[data-id="' + r.id + '"]', root) || after0) : $('#coverBox', root)); }).catch(function (e2) { busy(false); if (!e2 || !e2.stopped) fail(e2); });
+        return;
+      }
+      if (t.hasAttribute('data-picuse')) {
+        var pb = t.closest('.aisug'), pr = pb && pb.__res, what = t.getAttribute('data-picuse'); if (!pr) return;
+        readAllBlocks(); N.aiPictureApply(getP(), pr, what);
+        if (pr.cover) { redrawCover(); var ha = $('[data-f="hero.alt"]', root); if (ha && what === 'text') ha.value = getP().hero.alt; } else { redrawBlocks(); var nb = $('.blk[data-id="' + pr.id + '"]', root); if (nb) nb.parentNode.insertBefore(pb, nb.nextSibling); }
+        t.disabled = true; t.textContent = 'Done';
+        N.toast(what === 'text' ? 'Alt text' + (pr.cover ? '' : ' and caption') + ' updated.' : 'New prompt added. Copy it, make the picture, then upload it.');
+        return;
+      }
+      if (act === 'covergnewoff') { var hg = getP().heroGen; if (hg) hg.gnew = ''; redrawCover(); return; }
       if (act === 'gnewoff') { var gx = blk(t); if (gx) { gx.b.gnew = ''; redrawBlocks(); } return; }
       if (act === 'insmenu') {
         var ins = t.closest('.ins'), open = ins.classList.contains('open');
