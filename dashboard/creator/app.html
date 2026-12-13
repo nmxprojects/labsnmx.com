@@ -2,8 +2,9 @@
   NMX Labs - Content Creator v31 (3 December 2026)
 
   What changed in v74 (14 December 2026)
-  - Improve with AI on published pictures: the prompt carries the picture's live link so the AI looks at it, and the AI
-    can suggest "Fix this picture" with an edit prompt (use it with the current picture attached) and a download button.
+  - Improve with AI on published pictures: the AI now gets the picture itself (attached for Claude in this page; a
+    download link to attach in any AI chat) and always gives both a fix prompt for the current picture and a prompt for
+    a new one, editable, with "Want something specific?" to ask again with your own direction.
   - "Improve with AI" on every picture and on the cover: the AI checks it against the text around it (or the whole post,
     for the cover) and offers better alt text and caption, and a new picture prompt if another picture would work better.
     Your current picture stays until you upload the new one.
@@ -3591,7 +3592,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
   // Claude that comes with the page (inside claude.ai or the Claude app): no key. The page's host sets the real
   // answer length, so a long answer that stops part-way is continued automatically.
   function viaClaude(o) {
-    var messages = [{ role: 'user', content: o.prompt }], text = '', used = 0, rounds = 0, more = 0;
+    var messages = [{ role: 'user', content: o.image ? [{ type: 'image', source: { type: 'base64', media_type: o.image.type, data: o.image.data } }, { type: 'text', text: o.prompt }] : o.prompt }], text = '', used = 0, rounds = 0, more = 0;
     var tools = o.search ? [{ type: 'web_search_20250305', name: 'web_search', max_uses: o.search }] : null;
     ctrl = window.AbortController ? new AbortController() : null;
     function once() {
@@ -3678,6 +3679,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       function onClose() { var s = new Error('Stopped.'); s.stopped = true; finish(null, s); }
       box.innerHTML = '<h2>' + escT(o.title || 'Ask any AI') + '</h2>' + (note ? '<div class="warn-note">' + escT(note) + '</div>' : '') +
         '<ol class="steps"><li>Copy the prompt and paste it into an AI chat' + (o.search ? ' that can search the web' : '') + ': ChatGPT, Claude, Gemini or another. If this page is open inside an AI chat, paste it into that chat.</li>' +
+        (o.attach ? '<li><b>Attach the picture to that chat</b> so the AI sees it: <a href="' + esc(o.attach) + '" download="' + esc(o.attachName || 'picture.jpg') + '" target="_blank" rel="noopener">download it</a>, then drag it into the chat with the prompt.</li>' : '') +
         '<li>When the answer is complete, copy all of it (the chat’s copy button under the answer) and paste it below.</li></ol>' +
         '<div class="row"><button class="btn btn--go" type="button" data-pp="copy">Copy the prompt</button>' +
         '<button class="btn" type="button" data-pp="open">Copy and open ' + escT(c[1]) + '</button>' +
@@ -4273,7 +4275,16 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
   // v74: "Improve with AI" on one picture or the cover
   function coverKey(P) { return P.hero.a ? picKey({ a: P.hero.a }) : String(P.hero.url || ''); }
   N.coverKey = coverKey;
-  N.aiPicture = function (P, idx) {
+  // v74: the picture itself as a small JPEG (for Claude in this page) and as a link to download (for any AI chat)
+  function picData(src) {
+    return new Promise(function (res) {
+      if (!src) return res(null);
+      var im = new Image(); im.crossOrigin = 'anonymous';
+      im.onload = function () { try { var k = Math.min(1, 1400 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k); var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height); var u = c.toDataURL('image/jpeg', 0.88); res({ url: u, data: u.split(',')[1], type: 'image/jpeg', w: im.naturalWidth, h: im.naturalHeight }); } catch (e) { res(null); } };
+      im.onerror = function () { res(null); }; im.src = src;
+    });
+  }
+  N.aiPicture = function (P, idx, wish) {
     var cover = idx === 'cover', b = cover ? null : P.blocks[idx];
     var ctx = function (list) { return list.map(function (x) { return { type: x.t, text: insText(x).slice(0, 700) }; }).filter(function (x) { return x.text; }); };
     var section = ''; if (!cover) for (var k = 0; k < idx; k++) if (P.blocks[k].t === 'h2') section = N.text(P.blocks[k].html || '');
@@ -4282,32 +4293,39 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
     else { spot.section = section; spot.before = ctx(P.blocks.slice(Math.max(0, idx - 3), idx)); spot.after = ctx(P.blocks.slice(idx + 1, idx + 3)); }
     spot.sources = P.sources.map(function (s2, i) { return (i + 1) + '. ' + (s2.text || '') + (s2.url ? ' (' + s2.url + ')' : ''); });
     var live = function (u) { u = String(u || ''); return !u ? '' : /^https?:/i.test(u) ? u : N.SITE + u; };
+    var same = function (u) { u = String(u || ''); return !u ? '' : /^https?:/i.test(u) ? u : (location.hostname === 'labsnmx.com' || location.hostname === 'www.labsnmx.com' ? u : N.SITE + u); };
+    var srcNow = cover ? (P.hero.a ? (P.hero.a.preview || P.hero.a.thumb) : same(P.hero.url)) : (b.a ? (b.a.preview || b.a.thumb) : same(b.url));
     var cur = cover ? { has_picture: !!(P.hero.a || P.hero.url), picture_link: P.hero.a ? '' : live(P.hero.url), alt: P.hero.alt || '', credit: P.hero.credit || '', prompt: (P.heroGen && P.heroGen.gprompt) || '', size: '1200x675' }
       : { has_picture: !!(b.a || b.url), picture_link: b.a ? '' : live(b.url), alt: b.alt || '', caption: N.text(b.cap || ''), credit: b.credit || '', shows: b.gshows || '', prompt: b.gprompt || '', size: b.gsize || '' };
     var prompt = [
       'Check ' + (cover ? 'the cover picture (1200 × 675; it is the share card, the Google Discover image and the list thumbnail)' : 'one picture in this blog post') + ' for labsnmx.com and improve it.',
-      'Look at the picture itself: it is attached to this chat, or open "picture_link" below. Only if you can’t see it, judge it from its alt text, caption and prompt, and say so in "why".',
-      'Decide: "keep" (it works; you may still tighten the alt text' + (cover ? '' : ' or caption') + '), "improve" (the picture is fine but the words around it need fixing), "edit" (keep this picture but change parts of it: wrong or hard-to-read text, a figure that no longer matches the post, colours, crop, clutter; write "edit_prompt" for an image tool that gets the current picture attached) or "replace" (a different picture would serve ' + (cover ? 'the post' : 'this spot') + ' clearly better; write its prompt).',
-      'An edit prompt lists each change precisely (exact new wording for any text, what to keep untouched) and says to keep everything else the same: layout, style, colours and size.',
+      'The picture is attached. Look at it closely: what it shows, any text in it (spelling, size, whether it is readable on a phone), the figures against the post and its sources, colours, crop and clutter.',
+      wish ? 'THE WRITER WANTS: “' + wish + '”. Make the edit prompt and the new picture do this first.' : '',
+      'Recommend one: "keep" (it works as it is), "edit" (keep this picture and fix parts of it) or "replace" (a different picture would serve ' + (cover ? 'the post' : 'this spot') + ' clearly better).',
+      'Whatever you recommend, ALWAYS write both prompts, so the writer can choose:',
+      '- "edit_prompt": for an image tool that gets this picture attached. List every change that would make it better, however small (exact new wording for any text, sizes, colours, crop, what to remove), and say to keep everything else the same: layout, style and size.',
+      '- "prompt": a fresh alternative picture for ' + (cover ? 'the cover' : 'this spot') + ', with "shows".',
+      'Also give the best alt text' + (cover ? '' : ' and caption') + ' for the picture as it is now.',
       cover ? 'A good cover shows who or what the story is about, reads at 320 × 180, has one clear subject and at most three words of text.' : 'The picture must add something the paragraphs around it don’t already say, and match their facts.',
       'Rules: alt text says what is in the picture, under 125 characters, no “image of”. ' + (cover ? '' : 'Caption: one or two plain sentences, a figure only with its source [n]. ') + 'Never invent facts. Never a generated real person or brand logo: if one is needed, name the official photo or logo file to get in "official". Prompts read like a photographer’s or illustrator’s brief (subject, framing, light, texture, palette), never “hyperrealistic”, “8K” or “cinematic”.',
       '',
       'Answer with this JSON:',
       '{ "verdict": "keep | improve | edit | replace", "why": "one or two lines", "edit_prompt": "", "alt": ""' + (cover ? '' : ', "caption": ""') + ',',
       '  "shows": "", "prompt": "", "kind": "photo | illustration | infographic | diagram' + (cover ? ' | thumbnail' : '') + '", "size": "' + (cover ? '1200x675' : '1200x675 | 1200x900 | 1200x1200 | 1080x1350') + '", "official": "" }',
-      'Leave "prompt" empty unless the verdict is "replace" or there is no picture yet.',
       '',
       'The post:', '```json', JSON.stringify(spot, null, 1), '```',
       'The ' + (cover ? 'cover' : 'picture') + ' now:', '```json', JSON.stringify(cur, null, 1), '```'
     ].join('\n');
-    return askAI({ system: SYSTEM(), prompt: prompt, search: 0, max: 3000, title: 'Improve this picture with any AI' }).then(function (r) {
+    return picData(srcNow).then(function (img) {
+     return askAI({ system: SYSTEM(), prompt: prompt.replace('The picture is attached. ', img ? 'The picture is attached. ' : 'The picture should be attached; if it isn’t, open "picture_link". '), search: 0, max: 4000, title: 'Improve this picture with any AI',
+       image: img ? { data: img.data, type: img.type } : null, attach: img ? img.url : cur.picture_link, attachName: ((cover ? 'cover' : 'picture') + '-' + (P.slug || 'post')).replace(/[^a-z0-9-]+/gi, '-') + '.jpg' }).then(function (r) {
       var j = parseJSON(r.text), v = String(j.verdict || '').toLowerCase();
-      var out = { cover: cover, id: cover ? 'cover' : b.id, link: cur.picture_link, editPrompt: String(j.edit_prompt || '').trim(), verdict: /replace/.test(v) ? 'replace' : /edit/.test(v) ? 'edit' : /improve/.test(v) ? 'improve' : 'keep', why: plain(j.why || ''), official: plain(j.official || ''),
+      var out = { cover: cover, id: cover ? 'cover' : b.id, link: img ? img.url : cur.picture_link, wish: wish || '', editPrompt: String(j.edit_prompt || '').trim(), verdict: /replace/.test(v) ? 'replace' : /edit|improve/.test(v) ? 'edit' : 'keep', why: plain(j.why || ''), official: plain(j.official || ''),
         alt: plain(j.alt || '').slice(0, 125), caption: cover ? '' : String(j.caption || '').trim(), shows: plain(j.shows || ''), prompt: String(j.prompt || '').trim(), kind: plain(j.kind || ''), size: normSize(j.size) };
-      if (out.alt === String(cur.alt).trim()) out.alt = '';
+      if (out.alt === String(cur.alt).trim()) out.alt = '';   // same words: nothing to offer
       if (out.caption && plain(out.caption) === plain(cur.caption || '')) out.caption = '';
-      if (out.prompt && out.prompt === String(cur.prompt).trim()) out.prompt = '';
       return out;
+    });
     });
   };
   N.aiPictureApply = function (P, r, what) {
@@ -5550,18 +5568,20 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
     function showPicSug(r, after) {
       $$('.aisug', root).forEach(function (x) { x.remove(); });
       var box = document.createElement('div'); box.className = 'aisug'; box.__res = r;
-      var head = { keep: 'This ' + (r.cover ? 'cover' : 'picture') + ' works', improve: 'Better words for this ' + (r.cover ? 'cover' : 'picture'), edit: 'Fix this ' + (r.cover ? 'cover' : 'picture'), replace: 'A better ' + (r.cover ? 'cover' : 'picture') + ' would help' }[r.verdict];
-      var txt = r.alt || r.caption, h = '<div class="aisug-h"><b>' + head + '</b><button class="link" type="button" data-aisugclose>Close</button></div>' + (r.why ? '<p class="hint">' + escT(r.why) + '</p>' : '');
-      if (txt) h += '<div class="aisug-o"><div class="aisug-top"><span class="aisug-k">Alt text' + (r.cover ? '' : ' and caption') + '</span><button class="btn btn--sm btn--ink" type="button" data-picuse="text">Use these words</button></div>' +
+      var what = r.cover ? 'cover' : 'picture', up = r.cover ? 'Upload a new cover' : 'Upload new';
+      var rec = { keep: 'The AI would keep this ' + what, edit: 'The AI would fix this ' + what, replace: 'The AI would replace this ' + what }[r.verdict];
+      var h = '<div class="aisug-h"><b>' + rec + '</b><button class="link" type="button" data-aisugclose>Close</button></div>' + (r.why ? '<p class="hint">' + escT(r.why) + '</p>' : '');
+      h += '<div class="aisug-o"><div class="aisug-top"><span class="aisug-k">1. Fix this ' + what + '</span><button class="btn btn--sm btn--ink" type="button" data-picuse="editcopy">Copy fix prompt</button></div>' +
+        '<textarea class="in" rows="5" data-picp="edit">' + escT(r.editPrompt || '') + '</textarea>' +
+        '<p class="hint">In ChatGPT (or any image tool): attach the current ' + what + ', paste this prompt, then bring the result back with “' + up + '”. It keeps the same address, so the post updates everywhere.</p>' +
+        (r.link ? '<div class="row"><a class="btn btn--sm" href="' + esc(r.link) + '" download="' + what + '-to-fix.jpg" target="_blank" rel="noopener">Download the current ' + what + '</a></div>' : '') + '</div>';
+      h += '<div class="aisug-o"><div class="aisug-top"><span class="aisug-k">2. Or a new ' + what + ' instead</span><span class="row" style="gap:6px"><button class="btn btn--sm" type="button" data-picuse="newcopy">Copy prompt</button><button class="btn btn--sm btn--ink" type="button" data-picuse="prompt">Keep it on the ' + what + '</button></span></div>' +
+        (r.shows ? '<p><b>Shows:</b> ' + escT(r.shows) + '</p>' : '') + '<textarea class="in" rows="5" data-picp="new">' + escT(r.prompt || '') + '</textarea>' +
+        '<p class="hint">Your current ' + what + ' stays until you upload a new one.</p></div>';
+      if (r.alt || r.caption) h += '<div class="aisug-o"><div class="aisug-top"><span class="aisug-k">3. Alt text' + (r.cover ? '' : ' and caption') + '</span><button class="btn btn--sm btn--ink" type="button" data-picuse="text">Use these words</button></div>' +
         (r.alt ? '<p><b>Alt text:</b> ' + escT(r.alt) + '</p>' : '') + (r.caption ? '<p><b>Caption:</b> ' + escT(r.caption) + '</p>' : '') + '</div>';
-      if (r.editPrompt) h += '<div class="aisug-o"><div class="aisug-top"><span class="aisug-k">Edit this picture</span><button class="btn btn--sm btn--ink" type="button" data-picuse="editcopy">Copy edit prompt</button></div>' +
-        '<p class="hint">' + escT(r.editPrompt) + '</p><p class="hint">Attach your current picture in ChatGPT (or any image tool), paste this, then upload the result here with “' + (r.cover ? 'Upload a new cover' : 'Upload new') + '”. It keeps the same address, so the post updates everywhere.</p>' +
-        (r.link ? '<div class="row"><a class="btn btn--sm" href="' + esc(r.link) + '" download target="_blank" rel="noopener">Download the current picture</a></div>' : '') + '</div>';
-      if (r.prompt) h += '<div class="aisug-o"><div class="aisug-top"><span class="aisug-k">New picture prompt</span><button class="btn btn--sm btn--ink" type="button" data-picuse="prompt">Use this prompt</button></div>' +
-        (r.shows ? '<p><b>Shows:</b> ' + escT(r.shows) + '</p>' : '') + '<p class="hint">' + escT(r.prompt.slice(0, 420)) + (r.prompt.length > 420 ? '…' : '') + '</p>' +
-        '<p class="hint">' + (r.cover ? 'Your current cover stays until you upload the new one.' : 'Your current picture stays until you upload the new one.') + '</p></div>';
       if (r.official) h += '<p class="hint"><b>Get the official file:</b> ' + escT(r.official) + '</p>';
-      if (!txt && !r.prompt && !r.editPrompt) h += '<p class="hint">Nothing to change.</p>';
+      h += '<div class="aisug-o"><span class="aisug-k">Want something specific?</span><div class="row" style="gap:8px;flex-wrap:nowrap"><input class="in" type="text" data-picwish value="' + esc(r.wish || '') + '" placeholder="e.g. bigger text in the table, use our orange, add Swiggy vs Zomato in the title"><button class="btn btn--sm" type="button" data-picuse="redo">Ask again</button></div></div>';
       box.innerHTML = h;
       after.parentNode.insertBefore(box, after.nextSibling);
       box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
@@ -5987,7 +6007,17 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       }
       if (t.hasAttribute('data-picuse')) {
         var pb = t.closest('.aisug'), pr = pb && pb.__res, what = t.getAttribute('data-picuse'); if (!pr) return;
-        if (what === 'editcopy') { copyText(pr.editPrompt); return; }
+        var pv = function (k) { var e = pb.querySelector('[data-picp="' + k + '"]'); return e ? e.value.trim() : ''; };
+        if (what === 'editcopy') { if (!pv('edit')) { N.toast('Write what to change first, or press Ask again.'); return; } copyText(pv('edit')); return; }
+        if (what === 'newcopy') { if (pv('new')) copyText(pv('new')); return; }
+        if (what === 'redo') {
+          var wish = (pb.querySelector('[data-picwish]') || {}).value || '', pidx = pr.cover ? 'cover' : getP().blocks.map(function (x) { return x.id; }).indexOf(pr.id);
+          if (pidx === -1) return; readAllBlocks();
+          busy(true, 'The AI is looking at the ' + (pr.cover ? 'cover' : 'picture') + ' again…');
+          N.aiPicture(getP(), pidx, String(wish).trim()).then(function (r2) { busy(false); var anc = pr.cover ? $('#coverBox', root) : $('.blk[data-id="' + pr.id + '"]', root); if (anc) showPicSug(r2, anc); }).catch(function (e2) { busy(false); if (!e2 || !e2.stopped) fail(e2); });
+          return;
+        }
+        if (what === 'prompt') { pr.prompt = pv('new') || pr.prompt; if (!pr.prompt) return; }
         readAllBlocks(); N.aiPictureApply(getP(), pr, what);
         if (pr.cover) { redrawCover(); var ha = $('[data-f="hero.alt"]', root); if (ha && what === 'text') ha.value = getP().hero.alt; } else { redrawBlocks(); var nb = $('.blk[data-id="' + pr.id + '"]', root); if (nb) nb.parentNode.insertBefore(pb, nb.nextSibling); }
         t.disabled = true; t.textContent = 'Done';
