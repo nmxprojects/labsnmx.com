@@ -1,0 +1,25 @@
+{
+ "note": "Made by scripts/editorial_v88.py from the pictures in /editorial/. Add pictures there; this list updates itself.",
+ "looks": {
+  "photo": [],
+  "documentary": [
+   {
+    "file": "C-black-and-white-street-portrait.jpg",
+    "url": "https://labsnmx.com/editorial/C-black-and-white-street-portrait.jpg"
+   }
+  ],
+  "stilllife": [],
+  "poster": [
+   {
+    "file": "B-torn-paper-photo-poster.jpg",
+    "url": "https://labsnmx.com/editorial/B-torn-paper-photo-poster.jpg"
+   }
+  ],
+  "card": [
+   {
+    "file": "A-news-cards-dark-maroon-red-orange.jpg",
+    "url": "https://labsnmx.com/editorial/A-news-cards-dark-maroon-red-orange.jpg"
+   }
+  ]
+ }
+}
