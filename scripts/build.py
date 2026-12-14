@@ -19,6 +19,7 @@ footer "Popular reads", blog/feed.xml, sitemap.xml, the HTML sitemap at /sitemap
 (the Apps Script email automation reads blog/posts.json to send new-post emails).
 v5: also builds Learn (Creator school) and Play through scripts/build_learn.py (content/lessons.json), adds them to
 both sitemaps, and makes sure every page's menu and footer link to /learn/ and /play/.
+v88 (14 Dec 2026, scripts/editorial_v88.py): /editorial/ reference pictures become editorial/index.json for the Creator.
 v82 (14 Dec 2026, scripts/season_v82.py): Christmas icons 14 Dec to 5 Jan, then the everyday ones; news notifications
 get their own red-orange icon; the newsletter cast list.
 v81 (14 Dec 2026): each news story opens to a full story; older news rewritten once from scripts/news_rewrite.json.
@@ -116,6 +117,10 @@ try:
 except Exception:
     season_v82 = None
     print('v73 layer skipped: ' + str(_e))
+try:
+    import editorial_v88  # v88: the editorial picture references in /editorial/ become a list for the Creator
+except Exception:
+    editorial_v88 = None
 try:
     import removals    # v67: _remove/blog-<slug>.json and _remove/news-<id>.json
 except Exception as _e:
@@ -1026,6 +1031,10 @@ def main():
         try: season_v82.build(today); CHANGED.extend(season_v82.WRITTEN)
         except Exception as e: print('v82 season step skipped: ' + str(e))
         for note in season_v82.NOTES: print('v82: ' + note)
+    if editorial_v88:                                                 # v88: references for the Creator's picture prompts
+        try: editorial_v88.build(today); CHANGED.extend(editorial_v88.WRITTEN)
+        except Exception as e: print('v88 editorial step skipped: ' + str(e))
+        for note in editorial_v88.NOTES: print('v88: ' + note)
     if V9_OK:
         CHANGED.extend(build_v9.WRITTEN)
         fresh = [f'{SITE}/blog/{p["slug"]}/' for p in published if p['modified'] >= today or p['date'] >= today or p['slug'] in NEW_LIVE]
