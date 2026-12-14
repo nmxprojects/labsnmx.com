@@ -432,16 +432,21 @@ def post_figure(u, who):
             '<figcaption><a class="sx-src" href="' + esc(href) + '" target="_blank" rel="noopener">' + esc((who + ' on ' if who else 'View on ') + name) + '</a></figcaption></figure>')
 
 
+# v80 (14 Dec 2026): news in 60 words, Inshorts-style but fuller. Every story is a headline, the whole story in 60 words
+# or fewer, its picture, the NMX take in one line and the original post when there is one. Nothing is clipped on the card.
+FEED = True
+
+
 def bento_card(x, i, now):
     fresh = is_fresh(x, now)
     trend = bool(x.get('trending'))
-    size = tile_size(i, x, fresh)
+    size = tile_size(i, x, fresh) if not FEED else ''             # v80: the 60-word feed - every card the same, nothing cut
     reg = {'India': 'in', 'UK': 'uk', 'US': 'us', 'Middle East': 'me', 'Gulf': 'me', 'UAE': 'me'}.get(str(x.get('region') or ''), 'global')
     cls = ['nb-card', 'nb-card--' + TONE[x['topic']]]
     post = post_url(x)                                            # v57: the original post, shown in the card
-    if post and size in ('', 'tall', 'wide'):
+    if post and size in ('', 'tall', 'wide') and not FEED:
         size = 'post'
-    if x.get('image') and size in ('', 'tall'):                   # v60: a picture sits beside its story, never in a tall, narrow card
+    if x.get('image') and size in ('', 'tall') and not FEED:      # v60: a picture sits beside its story, never in a tall, narrow card
         size = 'wide'
     if size:
         cls.append('nb-card--' + size)
@@ -474,11 +479,11 @@ def bento_card(x, i, now):
     # A big tile carries the whole summary. A small one prefers the desk's own brief, written
     # to 30 words in the Content Creator, and only falls back to clipping the summary when
     # no brief was written. A hand-written line always reads better than a machine cut.
-    if size in ('lead', 'wide', 'tall', 'post'):
+    if FEED or size in ('lead', 'wide', 'tall', 'post'):
         summary = esc(x['summary'])
     else:
         summary = esc(x['brief']) if str(x.get('brief') or '').strip() else esc(clip(x['summary'], 180))
-    take = ('<p class="nb-take"><strong>NMX take:</strong> ' + esc(x['take']) + '</p>') if size in ('lead', 'tall') else ''
+    take = ('<p class="nb-take"><strong>NMX take:</strong> ' + esc(x['take']) + '</p>') if x.get('take') and (FEED or size in ('lead', 'tall')) else ''
 
     # v60 (9 Dec 2026): no card is taller than two rows of the grid, so long text is trimmed on the card, and a click
     # opens the whole story beside the news (/assets/news-cards.js). The full text rides along, hidden.
@@ -593,14 +598,14 @@ def news_page(items, posts, now=None):
     front = ('\n<p class="nw-updated">Updated ' + human(items[0]['date']) + ' · ' + str(len(items))
              + ' stories · <a href="/news/feed.xml">RSS</a></p>\n'
              + chip_row(items, now) + '\n'
-             + '<div class="nb-grid" id="nbGrid">' + cards + '</div>\n'
+             + '<div class="nb-grid' + (' nb-feed' if FEED else '') + '" id="nbGrid">' + cards + '</div>\n'
              + '<p class="nb-empty" id="nbEmpty" hidden>Nothing under that filter right now. Try <b>All</b>.</p>\n'
              + ('<aside class="nw-blog nb-blog"><h3>From our blog</h3><ul>' + ''.join(blog) + '</ul></aside>\n' if blog else '')
              + NB_JS + '\n'
              + '<script src="/assets/news-cards.js?v=2" defer></script>\n'                       # v60: cards that move; a story opens beside the news
              + ('<script src="/assets/social-embeds.js" defer></script>\n' if 'class="sx ' in cards else ''))
     s = between(s, '<!--NEWS-FRONT-->', '<!--/NEWS-FRONT-->', front)
-    s = re.sub(r'href="/assets/news\.css(?:\?v=\d+)?"', 'href="/assets/news.css?v=61"', s)          # v61: a new look shows at once
+    s = re.sub(r'href="/assets/news\.css(?:\?v=\d+)?"', 'href="/assets/news.css?v=80"', s)          # v61: a new look shows at once
     if NEWS_NOINDEX:                                                   # v62: out of Google's index while AdSense reviews the site
         s = re.sub(r'<meta name="robots" content="[^"]*">', '<meta name="robots" content="noindex, follow">', s, count=1)
     s = re.sub(r'<h1>News feed</h1>', '<h1>News</h1>', s)

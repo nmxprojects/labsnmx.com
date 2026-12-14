@@ -19,6 +19,7 @@ footer "Popular reads", blog/feed.xml, sitemap.xml, the HTML sitemap at /sitemap
 (the Apps Script email automation reads blog/posts.json to send new-post emails).
 v5: also builds Learn (Creator school) and Play through scripts/build_learn.py (content/lessons.json), adds them to
 both sitemaps, and makes sure every page's menu and footer link to /learn/ and /play/.
+v80 (14 Dec 2026): news in 60 words - every news card is the whole story, its picture, the take and the post (scripts/build_news.py).
 v6: the news layer (scripts/build_news.py, content/news.json): the news front page, the homepage "wire" bento carousel,
 the "Latest in" bar under the menu on blog, news and learn pages, and news/latest.json. The homepage blog section is a
 pastel bento. Also writes llms.txt and llms-full.txt for AI search, and adds the Global category.

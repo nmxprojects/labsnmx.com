@@ -1,6 +1,17 @@
 <!--
   NMX Labs - Content Creator v31 (3 December 2026)
 
+  What changed in v75 (14 December 2026)
+  - Flywheel: "Research this pick" on every card, and "Research N picks" for the whole tab. A dossier from the origin
+    outwards: the proof line, what is proven with links, the numbers, what is new, context, India, what the press missed,
+    official posts to embed, and a ready 60-word story. It travels with the story to News Research and Blog Research.
+  - "Heard something?" in News Research and Blog Research: type a tip as you heard it. The AI checks it thoroughly
+    (origin, what is true, what is not, timeline), says whether there is a story in it (news, blog, both, not yet) with
+    angles people would want to read, and turns it into a news story or a blog brief in one click. If it can't be
+    confirmed, it says so and offers the solid story nearby.
+  - News in 60 words: every story is the whole story in 60 words or fewer, with a one-line NMX take, its picture
+    (the official one, or a ready prompt) and the original post. "Rewrite in 60 words with AI" in the News story form.
+
   What changed in v74 (14 December 2026)
   - Improve with AI on published pictures: the AI now gets the picture itself (attached for Claude in this page; a
     download link to attach in any AI chat) and always gives both a fix prompt for the current picture and a prompt for
@@ -4704,7 +4715,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       '',
       'BEATS: ' + o.beats.join('; ') + '.' + (o.q ? '\nTHE FOCUS (from the top of this brief, and it wins): ' + o.q : ''),
       (o.leads && o.leads.length ? '\nTHE EDITOR’S PICKS (from the Flywheel; write exactly these, one item each, in this order, and nothing else). Every one comes straight from the origin: the platform’s, company’s, regulator’s or brand’s own page or video, usually before any publication has it. Read the origin itself and build only from it and our own analysis; never from, or citing, another outlet’s article. Where the line gives our headline and first line, use them (tighten if a fact on the origin page demands it). If one cannot be verified on the origin page, leave it out and say why in "no_results".\n' +
-        o.leads.map(function (l, i) { return (i + 1) + '. ' + l.title + ' | origin: ' + (l.primary || l.url) + (l.source ? ' (' + l.source + ')' : '') + (l.headline ? ' | our headline: ' + l.headline : '') + (l.hook ? ' | first line: ' + l.hook : '') + (l.detail ? ' | the detail others miss: ' + l.detail : '') + (l.who ? ' | written for: ' + l.who : '') + (l.angle ? ' | virality angle: ' + l.angle : '') + (l.embed ? ' | the original post to embed (put it in origin.embed_url): ' + l.embed : ''); }).join('\n') : ''),
+        o.leads.map(function (l, i) { return (i + 1) + '. ' + l.title + ' | origin: ' + (l.primary || l.url) + (l.source ? ' (' + l.source + ')' : '') + (l.headline ? ' | our headline: ' + l.headline : '') + (l.hook ? ' | first line: ' + l.hook : '') + (l.detail ? ' | the detail others miss: ' + l.detail : '') + (l.who ? ' | written for: ' + l.who : '') + (l.angle ? ' | virality angle: ' + l.angle : '') + (l.embed ? ' | the original post to embed (put it in origin.embed_url): ' + l.embed : '') + (l.research ? ' | ' + l.research : ''); }).join('\n') : ''),
       '',
       'READERS: ' + (o.reg === 'global' ? 'marketers and brand teams worldwide, India as one market among many' : 'founders and marketers at Indian brands first, then global') + '.',
       '',
@@ -4738,7 +4749,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       '1. Write OUR OWN headline. Never reuse the publisher’s headline or a lightly reworded version. The tool compares ours with theirs and refuses anything too close.',
       '2. Write the summary from the facts, in your own sentences. Do not paraphrase the source sentence by sentence, and do not copy any sentence from it.',
       '3. At most one quoted phrase per story, under 15 words, only if it is an official statement, in quote marks with the speaker named.',
-      '4. Never suggest, link or describe a picture from the source. We use no image here at all.',
+      '4. Pictures: never take one from a news site. Suggest the origin’s own official picture (the company’s newsroom or press-kit image, the product page, the leader’s own photo), credited, in "picture"; or, when none fits, a prompt for our own picture. Never a generated real person or brand logo.',
       '5. Every story carries a take: our opinion, in the studio’s voice. That is the thing the source does not have.',
       '',
       '== 7. HOUSE VOICE ==',
@@ -4755,8 +4766,8 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       '    "headline": "our own headline, sentence case, under 100 characters: one concrete specific (a number, a name, a date), a curiosity gap the first paragraph closes, never clickbait",',
       '    "source_headline": "the origin’s own headline or first line, word for word. Used only to check ours is not a copy, never published.",',
       (o.q ? '    "focus_match": "the words in this story that tie it to the editor’s focus, under 15 words",' : ''),
-      '    "summary": "40 to 70 words, our own sentences: what happened, with the number or date that matters",',
-      '    "take": "25 to 45 words, first person plural: what it means for a brand team, or what we would do about it",',
+      '    "summary": "THE STORY IN 60 WORDS: 50 to 60 words, never more. Complete on its own, like the best Inshorts card but written by a person: the news in the first sentence, then the number, name or date that matters, then why it matters to a marketer, designer or founder. Plain, warm, specific. No hedging, no narrating sources (never “according to the post”), no hype.",',
+      '    "take": "ONE LINE, 12 to 20 words, first person plural: what it means for a brand team, or what we would do about it",',
       '    "why_now": "under 25 words: what makes this fresher or sharper than the coverage already out there",',
       '    "buzz": "30 to 60 words: what the market is saying, and who is saying it. “No reaction yet” if there is none.",',
       '    "company": "the company or body the story is about",',
@@ -4771,6 +4782,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       '      "embed_url": "if the origin is an X post, LinkedIn post, YouTube video, Instagram post or Threads post, its public URL so we can embed it; otherwise empty"',
       '    },',
       '    "reported_by": [ { "source": "publisher", "url": "https://", "published": "date" } ],',
+      '    "picture": { "url": "https://the official image file itself (newsroom, press kit, product page, the leader’s own photo) or empty", "credit": "whose picture it is, e.g. Google", "page": "https://the page it is on", "prompt": "if there is no official picture: a photographer’s or illustrator’s brief for our own 1200×750 picture (subject, framing, light, palette), no real people or logos; otherwise empty" },',
       '    "already_published": true if the trade press has already covered this, false if we would be early,',
       '    "topic": "' + NR_TOPIC_NAMES.join(' | ') + '",',
       '    "region": "' + NR_REGION_NAMES.join(' | ') + '",',
@@ -4884,9 +4896,9 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
     if (c && c.bad) e.push('Headline too close to the source’s');
     else if (!x.source_headline) w.push('Couldn’t compare with the source’s headline');
     var sw = ngWords(x.summary).length;
-    if (sw && (sw < 30 || sw > 90)) w.push('Summary is ' + sw + ' words');
+    if (sw && (sw < 35 || sw > 60)) w.push('The story is ' + sw + ' words (60 at most)');
     var tw = ngWords(x.take).length;
-    if (tw && tw > 60) w.push('Take is ' + tw + ' words');
+    if (tw && tw > 25) w.push('Take is ' + tw + ' words (one line, about 15)');
     if (ngQuoteWords(x.summary) > 15) w.push('A quote runs over 15 words');
     if (String(x.headline || '').length > 110) w.push('Headline over 110 characters');
     if (ngAlreadyOurs(x.headline)) w.push('We already have a very similar headline');
@@ -5034,6 +5046,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       '<label class="f"><span>Readers</span><select class="in" id="nrReg"><option value="india">India first</option><option value="global">Global</option></select></label>' +
       '<label class="f"><span>How many stories</span><select class="in" id="nrN">' + [1,2,3,4,5,6,7,8,9,10].map(function (n) { return '<option value="' + n + '"' + (n === 6 ? ' selected' : '') + '>' + n + (n === 1 ? ' story' : ' stories') + '</option>'; }).join('') + '</select></label></div>' +
       '<label class="f" style="margin-top:10px"><span>Anything specific? <small>every story will be about this</small></span><input class="in" type="text" id="nrQ" placeholder="Instagram Edits, Nvidia keynote, Google core update, Figma Config…" value="' + esc(NR.q || '') + '"></label>' +
+      tipHTML('news') +
       '<p class="hint" style="margin-top:8px">Meta, Google, LinkedIn, Nvidia, OpenAI, Adobe, Canva, Figma, the agency groups, the award shows and the Indian platforms are searched every time — and so are the accounts that announce before any newsroom does.</p>' +
       '<div class="row" style="margin-top:14px"><button class="btn btn--go" type="button" id="nrGo">Find the news</button><button class="btn" type="button" id="nrWire">Show the live wire (no AI)</button><span class="status" id="nrSt">' + (NR.at ? escT(NR.note || ('Last checked ' + NR.at + '.')) : '') + '</span>' +
         (NR.off && NR.off.length ? '<button class="btn btn--sm br-off" type="button" id="nrOff">Show the ' + NR.off.length + ' off your focus</button>' : '') + '</div></div>' +
@@ -5120,6 +5133,8 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       embed: emb, origin_platform: o.platform || nrPlatform(url) || '',
       origin_handle: plain(o.handle || ''), origin_name: plain(o.name || ''),
       origin_published: plain(o.published || ''), buzz: plain(x.buzz || ''),
+      pic_url: /^https?:\/\//i.test(String((x.picture || {}).url || '')) ? String(x.picture.url).trim() : '', pic_credit: plain((x.picture || {}).credit || ''),   // v80
+      pic_page: String((x.picture || {}).page || '').trim(), pic_prompt: String((x.picture || {}).prompt || '').trim(),
       reported_by: (x.reported_by || []).filter(function (y) { return y && y.url; }).slice(0, 4)
         .map(function (y) { return { source: plain(y.source || nrHost(y.url)), url: String(y.url).trim() }; })
     };
@@ -5302,6 +5317,101 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
 
   window.NMX_HIDE_NR = hideNewsResearch;   // v28: so the Stories view can close it too
   // v54: the Flywheel sends its News picks here; the desk writes exactly those, and they land in the list below
+  // v80: "Heard something?" A thorough check of a tip, then whether we can build a story on it, and how people would want to read it.
+  var TIP = {}; try { TIP = JSON.parse(ssGet('nmx-tips') || '{}') || {}; } catch (e) { TIP = {}; }
+  function tipSave() { try { ssSet('nmx-tips', JSON.stringify(TIP)); } catch (e) {} }
+  function tipPrompt(q, link, where) {
+    var have = (N.SITE_DATA && N.SITE_DATA.news || []).slice(0, 30).map(function (x) { return '- ' + x.title; }).join('\n');
+    var posts = N.postsList ? N.postsList().slice(0, 30).map(function (p) { return '- ' + p.title; }).join('\n') : '';
+    return [
+      (window.NMX_PRINCIPLES_RESEARCH ? window.NMX_PRINCIPLES_RESEARCH + '\n\n' : ''),
+      'THE EDITOR HEARD SOMETHING and wants to know if it is true and whether NMX Labs (labsnmx.com: marketing, advertising, branding, design and AI, for Indian and global readers) can build a story on it.',
+      'What they heard: “' + q + '”' + (link ? '\nWhere they saw it: ' + link : ''),
+      '',
+      'RESEARCH IT PROPERLY, like a newsroom fact-checker:',
+      '1. Pin down the exact claim: who, what, when, how much.',
+      '2. Find the ORIGIN: the company’s, platform’s, regulator’s or brand’s own page, filing or announcement, or the named person’s own post. Search widely: official newsrooms, product blogs, changelogs, filings (MCA, SEBI, SEC), regulators, the people’s own X and LinkedIn posts, credible trade press, and what practitioners are saying. Use at least 6 different searches.',
+      '3. Separate what is proven (by the origin or two independent credible sources) from what is only reported, and from what is wrong.',
+      '4. Find what makes it worth reading: the number, the before and after, who is affected in India, what nobody has joined to it yet.',
+      '5. Never invent or estimate a figure, a quote or a link. A source you did not open does not count.',
+      '6. If it is NOT confirmed, say so plainly, then find the solid story nearby (what is officially known, the context, the trend it belongs to) and offer that.',
+      '',
+      'THEN JUDGE IT AS AN EDITOR: can we build an article people would want to read? As news (a 60-word story), as a blog post (a deeper read), both, or not yet. Write angles that pull people in: a specific headline with a curiosity gap the first line closes, never clickbait; a first line that hooks; why our readers would care.',
+      '',
+      'Already on our news page (skip what we have unless there is something new):\n' + (have || '- (none)'),
+      'Already on our blog:\n' + (posts || '- (none)'),
+      '',
+      'Answer with this JSON:',
+      '{ "claim": "the exact claim, in one line",',
+      '  "verdict": "confirmed | partly | unconfirmed | wrong",',
+      '  "verdict_line": "one plain sentence a busy editor reads first",',
+      '  "true": [ { "fact": "what is proven", "src": [1] } ],',
+      '  "not_proven": [ "what is only reported, or wrong, and why" ],',
+      '  "origin": { "name": "", "url": "https://", "published": "date and time if shown" },',
+      '  "timeline": [ "date: what happened" ],',
+      '  "why_it_matters": "two sentences: who it affects and how, India first",',
+      '  "build": { "as": "news | blog | both | not yet", "why": "one or two lines" },',
+      '  "angles": [ { "format": "news | blog", "headline": "", "first_line": "", "why_read": "why our readers would click and finish it", "reader": "who it is for" } ],',
+      '  "news": { (only if it can be news) "headline": "", "source_headline": "the origin’s own headline, word for word", "summary": "THE STORY IN 60 WORDS: 50 to 60 words, complete on its own, written by a person", "take": "one line, 12 to 20 words, first person plural", "company": "", "origin": { "type": "primary | secondary", "platform": "", "name": "", "handle": "", "url": "https://", "published": "", "embed_url": "" }, "reported_by": [ { "source": "", "url": "https://", "published": "" } ], "picture": { "url": "", "credit": "", "page": "", "prompt": "" }, "topic": "' + NR_TOPIC_NAMES.join(' | ') + '", "region": "' + NR_REGION_NAMES.join(' | ') + '", "tag": "", "heat": "breaking | rising | steady", "already_published": false, "to_check": "" },',
+      '  "sources": [ { "n": 1, "title": "Publisher or account: what it is", "url": "https://", "published": "" } ],',
+      '  "to_check": "anything a human must verify before publishing, or empty" }'
+    ].join('\n');
+  }
+  var TIPV = { confirmed: ['Confirmed', '#1f7a3a'], partly: ['Partly true', '#b26a00'], unconfirmed: ['Not confirmed', '#7c5cff'], wrong: ['Not true', '#c0392b'] };
+  function tipHTML(where) {
+    var t = TIP[where] || {}, j = t.j;
+    var h = '<div class="tipbox" data-tip="' + where + '"><div class="f"><span>Heard something? <small>type it as you heard it; the AI checks it thoroughly and tells you if there is a story in it</small></span>' +
+      '<textarea class="in" rows="2" data-tipq placeholder="e.g. I heard Zomato is shutting its 10-minute food app, or Meta is dropping detailed targeting in India">' + escT(t.q || '') + '</textarea></div>' +
+      '<div class="row" style="margin-top:8px"><input class="in" type="url" data-tiplink placeholder="Where you saw it (optional link)" value="' + esc(t.link || '') + '" style="flex:1;min-width:200px"><button class="btn btn--go" type="button" data-tipgo>Check it</button>' + (j ? '<button class="link" type="button" data-tipclear>Clear</button>' : '') + '</div>';
+    if (j) {
+      var v = TIPV[String(j.verdict || '').toLowerCase()] || ['Checked', '#555'], src = j.sources || [];
+      var cite = function (a) { return (a || []).map(function (n) { var x = src.filter(function (y) { return Number(y.n) === Number(n); })[0]; return x && x.url ? ' <a href="' + esc(x.url) + '" target="_blank" rel="noopener">[' + n + ']</a>' : ''; }).join(''); };
+      h += '<div class="tipres"><p class="tip-v"><b style="color:' + v[1] + '">' + v[0] + '.</b> ' + escT(plain(j.verdict_line || j.claim || '')) + '</p>' +
+        ((j.true || []).length ? '<h5>What’s true</h5><ul>' + j.true.map(function (f) { return '<li>' + escT(plain(f.fact || f)) + cite(f.src) + '</li>'; }).join('') + '</ul>' : '') +
+        ((j.not_proven || []).length ? '<h5>Not proven</h5><ul>' + j.not_proven.map(function (f) { return '<li>' + escT(plain(f)) + '</li>'; }).join('') + '</ul>' : '') +
+        (j.origin && j.origin.url ? '<p class="hint">Where it started: <a href="' + esc(j.origin.url) + '" target="_blank" rel="noopener">' + escT(plain(j.origin.name || j.origin.url)) + '</a>' + (j.origin.published ? ' · ' + escT(plain(j.origin.published)) : '') + '</p>' : '') +
+        ((j.timeline || []).length ? '<details><summary>Timeline</summary><ul>' + j.timeline.map(function (x) { return '<li>' + escT(plain(x)) + '</li>'; }).join('') + '</ul></details>' : '') +
+        (j.why_it_matters ? '<h5>Why it matters</h5><p>' + escT(plain(j.why_it_matters)) + '</p>' : '') +
+        '<h5>Can we build on it?</h5><p><b>' + escT(({ news: 'Yes, as news', blog: 'Yes, as a blog post', both: 'Yes, as news and as a blog post', 'not yet': 'Not yet' })[String((j.build || {}).as || '').toLowerCase()] || plain((j.build || {}).as || '')) + '.</b> ' + escT(plain((j.build || {}).why || '')) + '</p>' +
+        (j.angles || []).map(function (a, i) { return '<div class="tip-a"><span class="tip-f">' + escT(/blog/i.test(a.format) ? 'Blog' : 'News') + '</span><b>' + escT(plain(a.headline || '')) + '</b>' + (a.first_line ? '<p>' + escT(plain(a.first_line)) + '</p>' : '') + '<p class="hint">' + escT(plain(a.why_read || '')) + (a.reader ? ' For: ' + escT(plain(a.reader)) + '.' : '') + '</p>' +
+          '<div class="row">' + (/blog/i.test(a.format) ? '<button class="btn btn--sm btn--ink" type="button" data-tipblog="' + i + '">Write it as a blog</button>' : (j.news && j.news.headline ? '<button class="btn btn--sm btn--ink" type="button" data-tipnews="' + i + '">Write it as news</button>' : '') + '<button class="btn btn--sm" type="button" data-tipblog="' + i + '">Make it a blog</button>') + '</div></div>'; }).join('') +
+        (j.to_check ? '<p class="hint"><b>Check before publishing:</b> ' + escT(plain(j.to_check)) + '</p>' : '') +
+        (src.length ? '<details><summary>' + src.length + ' sources</summary><ol>' + src.map(function (x) { return '<li><a href="' + esc(x.url || '') + '" target="_blank" rel="noopener">' + escT(plain(x.title || x.url || '')) + '</a>' + (x.published ? ' · ' + escT(plain(x.published)) : '') + '</li>'; }).join('') + '</ol></details>' : '') + '</div>';
+    }
+    return h + '</div>';
+  }
+  function tipRedraw(where) { $$('[data-tip="' + where + '"]').forEach(function (b) { b.outerHTML = tipHTML(where); }); }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-tipgo],[data-tipnews],[data-tipblog],[data-tipclear]'); if (!b) return;
+    var box = b.closest('[data-tip]'), where = box.getAttribute('data-tip'), t = TIP[where] || {};
+    if (b.hasAttribute('data-tipclear')) { delete TIP[where]; tipSave(); return tipRedraw(where); }
+    if (b.hasAttribute('data-tipgo')) {
+      var q = ($('[data-tipq]', box).value || '').trim(), link = ($('[data-tiplink]', box).value || '').trim();
+      if (!q && !link) return N.toast('Type what you heard first.', true);
+      busy(true, 'Checking what you heard: finding the origin, the facts and the story…');
+      askAI({ system: SYSTEM(), prompt: tipPrompt(q, link, where), search: 12, max: 14000, title: 'Check what you heard with any AI' }).then(function (r) {
+        busy(false); TIP[where] = { q: q, link: link, j: parseJSON(r.text), at: Date.now() }; tipSave(); tipRedraw(where);
+      }).catch(function (er) { busy(false); if (!er || !er.stopped) N.toast(er.message, true); });
+      return;
+    }
+    var j = t.j; if (!j) return;
+    var a = (j.angles || [])[Number(b.getAttribute('data-tipnews') || b.getAttribute('data-tipblog')) || 0] || {};
+    if (b.hasAttribute('data-tipnews')) {
+      var x = Object.assign({}, j.news, a.headline ? { headline: a.headline } : {}); x._on = true; x._tip = true;
+      if (nrBtn) nrBtn.click();
+      NR.items = [x].concat(NR.items || []); NR.note = 'Your tip is the first story below, written up from the origin. Check it, set its time, then send it on.';
+      try { ssSet('nmx-newsresearch', JSON.stringify(NR)); } catch (er) {}
+      drawNR(); N.toast('Your tip is now a news story at the top of News Research.');
+      return;
+    }
+    if (b.hasAttribute('data-tipblog') && window.NMX_BR_PUSH) {
+      var src = (j.sources || []).map(function (y) { return '[' + y.n + '] ' + (y.title || '') + ' ' + (y.url || ''); }).join('; ');
+      window.NMX_BR_PUSH({ title: plain(a.headline || j.claim || t.q), where: '', angle: ['Started as a tip the editor heard: “' + t.q + '”. Checked: ' + plain(j.verdict_line || '') + '.',
+        (j.true || []).length ? 'What is proven: ' + j.true.map(function (f) { return plain(f.fact || f); }).join(' ') : '', (j.not_proven || []).length ? 'Not proven (never state these as fact): ' + j.not_proven.map(plain).join(' ') : '',
+        a.first_line ? 'Open with: ' + plain(a.first_line) : '', a.why_read ? 'Why they’ll read: ' + plain(a.why_read) : '', a.reader ? 'Written for: ' + plain(a.reader) + '.' : '',
+        j.origin && j.origin.url ? 'The origin: ' + j.origin.url + '.' : '', src ? 'Sources found: ' + src : ''].filter(Boolean).join(' ') });
+    }
+  });
   function nrFromFlywheel(leads) {
     if (!leads || !leads.length) return;
     if (nrBtn) nrBtn.click();
@@ -5323,7 +5433,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
     // that are already proven here rather than growing a parallel copy of them.
     ask: askAI, parseJSON: parseJSON, postFromJSON: postFromJSON, SYSTEM: SYSTEM, busy: busy,
     words: words, plain: plain, authorName: authorName, goalLines: goalLines,
-    POV_SPEC: POV_SPEC, SOCIAL_SPEC: SOCIAL_SPEC, fromFlywheel: nrFromFlywheel };
+    POV_SPEC: POV_SPEC, SOCIAL_SPEC: SOCIAL_SPEC, fromFlywheel: nrFromFlywheel, tipHTML: tipHTML };
 
   addNewsResearch();
 })();
@@ -6623,7 +6733,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
   /* v28 ------------------------------------------------------------------ how long a news story may be.
      The blog can run as long as it needs to; news cannot. These are the caps the News story screen
      enforces, and the short brief is the shortest of them because it has to fit on a card. */
-  var LIMITS = { title: 120, summary: 60, take: 50, brief: 30 };
+  var LIMITS = { title: 120, summary: 60, take: 25, brief: 30 };   // v80: the story in 60 words, the take in one line
   function wordsOf(t) { return (String(t || '').trim().match(/\S+/g) || []).length; }
   function trimWords(t, n) {
     var w = String(t || '').trim().split(/\s+/).filter(Boolean);
@@ -6667,8 +6777,8 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       '<div class="f"><span>Time <small>optional, India time; leave empty to show it from its date as before</small></span><div class="row"><input class="in" style="width:auto" type="time" data-nf="time" aria-label="Time, India" value="' + esc(s.time || '') + '">' +
       (s.time ? '<button class="link" type="button" data-n="notime">Clear the time</button>' : '') + '</div><span class="hint" id="nWhenHint">' + whenHintN(s) + '</span></div>' +   // v10
       nfield('Headline', 'title', s.title, { area: true, rows: 2, max: 110, small: 'plain and specific' }) +
-      nfield('Summary', 'summary', s.summary, { area: true, rows: 3, words: LIMITS.summary, small: '2 or 3 sentences: what happened' }) +
-      nfield('NMX take', 'take', s.take, { area: true, rows: 2, words: LIMITS.take, small: 'your view: what it means for brands. This is what makes the story yours.' }) +
+      nfield('The story, in 60 words', 'summary', s.summary, { area: true, rows: 4, words: LIMITS.summary, small: 'the whole story, complete on its own: what happened, the number or date that matters, why it matters' }) +
+      nfield('NMX take', 'take', s.take, { area: true, rows: 2, words: LIMITS.take, small: 'one line, about 15 words: what it means for brands. This is what makes the story yours.' }) +
       nfield('Short brief', 'brief', s.brief, { area: true, rows: 2, words: LIMITS.brief,
         small: 'what a small card on the news page shows. Left empty, it is taken from the first sentences of the summary.',
         ph: autoBrief(s) }) +
@@ -6690,9 +6800,12 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       nfield('Caption', 'image_caption', s.image_caption, { small: 'optional; shown under the picture on the news page' }) +   // v10
       '<div class="two">' + nfield('Picture credit', 'image_credit', s.image_credit, { small: 'shown on the card' }) + nfield('Credit link', 'image_credit_url', s.image_credit_url, { type: 'url', small: 'optional' }) + '</div>' +
       '<span class="hint">Only use a publisher’s picture where you’re allowed to (press images, or where they permit it with credit). Your own graphic is always safest.</span></div></div></div>' +
+      (s.pic_url && !s.a ? '<p class="hint" style="margin:6px 0 0">The research found the official picture' + (s.pic_credit ? ' (' + escT(s.pic_credit) + ')' : '') + ': press <b>Use the article’s picture</b> above to copy it in with its credit.' + (s.pic_page ? ' <a href="' + esc(s.pic_page) + '" target="_blank" rel="noopener">See it</a>' : '') + '</p>' : '') +
+      (s.pic_prompt && !s.a ? '<div class="visbrief" style="margin-top:10px"><p class="vb-k">Picture brief · 1200 × 750</p><label class="f"><span>Prompt <small>copy it into your image tool, then upload the picture above</small></span><textarea class="in" rows="4" data-nf="pic_prompt">' + escT(s.pic_prompt) + '</textarea></label><div class="row"><button class="btn btn--sm btn--ink" type="button" data-n="piccopy">Copy prompt</button></div></div>' : '') +   // v80
       '<ul class="checks" id="nChecks"></ul><div class="row" style="margin-top:10px">' +
       '<button class="btn btn--ink" type="button" data-n="queue">Add this story to the download</button>' +
       '<button class="btn btn--sm" type="button" data-n="trim">Trim to fit</button>' +
+      '<button class="btn btn--sm" type="button" data-n="ai60">Rewrite in 60 words with AI</button>' +   // v80
       '<button class="link" type="button" data-n="clear">Clear the form</button></div>' +
       '<p class="hint" style="margin:8px 0 0">“Add to the download” puts this story in the list in step 3. It is not published yet: ' +
       'nothing leaves this computer until you press <b>Download upload zip</b>, and nothing is live until you upload that zip to GitHub. ' +
@@ -6902,6 +7015,28 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
         }); return;
       }
       if (act === 'picdel') { s.a = null; s.image_credit = ''; s.image_credit_url = ''; redrawForm(); return; }
+      if (act === 'piccopy') { var pt = String(s.pic_prompt || '').trim(); if (!pt) return; pt += /size\s*:/i.test(pt) ? '' : '\n\nSize: 1200×750 px.'; if (window.NMXDesk) pt = NMXDesk.styled(pt, 'post');
+        if (navigator.clipboard) navigator.clipboard.writeText(pt).then(function () { N.toast('Prompt copied. Make the picture, then upload it here.'); }); return; }
+      if (act === 'ai60') {                                                                     // v80: the story in 60 words
+        var R = window.NMX_NR; if (!R) return N.toast('The AI isn’t loaded yet.', true);
+        if (!String(s.title || s.summary || '').trim()) return N.toast('Add the headline or the story first.', true);
+        busy(true, 'Rewriting it in 60 words…');
+        R.ask({ system: R.SYSTEM(), search: s.url ? 2 : 0, max: 3000, title: 'Rewrite the story in 60 words with any AI', prompt: [
+          'Rewrite this news story for labsnmx.com in our 60-word format. Open the source link first and keep every fact true to it; add nothing it doesn’t say.',
+          (window.NMX_PRINCIPLES ? 'Follow the NMX principles and voice you were given.' : ''),
+          'Rules:',
+          '- "headline": our own, sentence case, under 100 characters, one concrete specific (a number, a name, a date), a curiosity gap the story closes. Never clickbait, never the source’s headline.',
+          '- "summary": the whole story in 50 to 60 words, never more. Complete on its own: the news in the first sentence, then the number, name or date that matters, then why it matters to a marketer, designer or founder. Write it like a person telling a smart friend: plain, warm, specific. No hedging, no narrating sources (never “according to the post”), no hype words.',
+          '- "take": one line, 12 to 20 words, first person plural: what it means for a brand team, or what we would do.',
+          'Answer with this JSON: { "headline": "", "summary": "", "take": "" }',
+          '', 'The story now:', '```json', JSON.stringify({ headline: s.title, story: s.summary, take: s.take, source: s.source, link: s.url }, null, 1), '```'].join('\n') })
+          .then(function (r) {
+            busy(false); var j = R.parseJSON(r.text);
+            if (j.headline) s.title = R.plain(j.headline).slice(0, 110); if (j.summary) s.summary = R.plain(j.summary); if (j.take) s.take = R.plain(j.take);
+            redrawForm(); N.toast('Rewritten: the story is ' + wordsOf(s.summary) + ' words, the take ' + wordsOf(s.take) + '. Read it once before you add it.');
+          }).catch(function (e) { busy(false); if (!e || !e.stopped) fail(e); });
+        return;
+      }
       if (act === 'clear') { if (s.title && !confirm('Clear the form?')) return; NS.s = blank(); NS.metaImage = ''; redrawForm(); return; }
       if (act === 'trim') {                                                        // v28
         s.summary = trimWords(s.summary, LIMITS.summary); s.take = trimWords(s.take, LIMITS.take);
@@ -7225,9 +7360,10 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
   function fillFromResearch(o) {
     var s = blank(); NS.s = s; NS.metaImage = '';
     ['title', 'summary', 'take', 'source', 'url', 'tag', 'date', 'time', 'embed', 'buzz',
-     'origin_platform', 'origin_handle', 'origin_name', 'origin_published'].forEach(function (k) {
+     'origin_platform', 'origin_handle', 'origin_name', 'origin_published', 'pic_url', 'pic_credit', 'pic_page', 'pic_prompt'].forEach(function (k) {
       if (o[k] != null) s[k] = String(o[k]);
     });
+    if (s.pic_url) { NS.metaImage = s.pic_url; NS.metaSite = s.pic_credit || ''; NS.metaImageAlt = ''; }   // v80: the official picture, one click away
     s.topic = TOPICS.indexOf(o.topic) > -1 ? o.topic : 'Marketing';
     s.region = REGIONS.indexOf(o.region) > -1 ? o.region : 'Global';
     s.trending = !!o.trending;
@@ -12927,6 +13063,7 @@ window.Mp4Muxer = Mp4Muxer;
         '<option value="in"' + (BR.readers === 'in' ? ' selected' : '') + '>India first</option>' +
         '<option value="global"' + (BR.readers === 'global' ? ' selected' : '') + '>Worldwide</option></select></label>' +
       '<label class="f"><span>Anything specific? <small>every idea will be about this</small></span><input class="in" type="text" id="brQ" placeholder="CII Industrial Innovation Awards, quick commerce packaging, Meta ad library, trademark filings…" value="' + esc(BI.q || '') + '"></label></div>' +
+      (window.NMX_NR && window.NMX_NR.tipHTML ? window.NMX_NR.tipHTML('blog') : '') +   // v80
       '<div class="row" style="margin-top:14px"><button class="btn btn--go" type="button" id="brFind">Find the ideas</button>' +
       '<button class="btn" type="button" id="brBrief">See the brief</button>' +
       (BI.items.length ? '<button class="btn btn--ghost" type="button" id="brClear">Clear the table</button>' : '') +
@@ -13942,6 +14079,59 @@ window.Mp4Muxer = Mp4Muxer;
     return SEL[x.id];
   }
   function badge(s) { var c = s >= 70 ? '#1f7a3a' : s >= 50 ? '#b26a00' : '#777'; return '<span class="fw-score" style="border-color:' + c + ';color:' + c + '" title="Rank score out of 100">' + s + '</span>'; }
+  // v80: a pick is only as good as its research. "Research this pick" (or all of them at once) builds a dossier from the
+  // origin outwards: what is proven, the numbers, what is new, the context, India, what the press missed, and the story to write.
+  var DOS = {}; try { DOS = JSON.parse(localStorage.getItem('nmx-fly-dossier') || '{}') || {}; } catch (e) { DOS = {}; }
+  function dosSave() { try { var k = Object.keys(DOS); if (k.length > 60) k.sort(function (a, b) { return (DOS[a].at || 0) - (DOS[b].at || 0); }).slice(0, k.length - 60).forEach(function (x) { delete DOS[x]; }); localStorage.setItem('nmx-fly-dossier', JSON.stringify(DOS)); } catch (e) {} }
+  function dosText(d) {
+    if (!d) return '';
+    return ['RESEARCH ALREADY DONE (verified from the origin; use it, re-check any figure you rely on): ' + (d.verdict_line || ''),
+      d.what_happened ? 'What happened: ' + d.what_happened : '', (d.facts || []).length ? 'Proven facts: ' + d.facts.map(function (f) { return f.fact + (f.url ? ' (' + f.url + ')' : ''); }).join('; ') : '',
+      (d.numbers || []).length ? 'The numbers: ' + d.numbers.join('; ') : '', d.whats_new ? 'What is new: ' + d.whats_new : '', d.context ? 'Context: ' + d.context : '', d.india ? 'India: ' + d.india : '',
+      d.missed ? 'What the press missed: ' + d.missed : '', d.to_check ? 'Still to check: ' + d.to_check : ''].filter(Boolean).join(' ');
+  }
+  function deep(list) {
+    var NR = window.NMX_NR; if (!NR || !list.length) return;
+    var st = $('#fwSt', sec); if (st) st.textContent = 'Researching ' + list.length + (list.length === 1 ? ' pick' : ' picks') + ' from the origin outwards…';
+    var picks = list.map(function (x) { var h = x.hook || {}; return { id: x.id, title: x.title, our_headline: h.headline || '', origin: h.primary || prim(x) || x.url, source: x.source, type: x.type, what_we_have: String(x.summary || x.note || '').slice(0, 600), proof_line: (h.verify || {}).line || '', embed: h.embed || x.embed || '' }; });
+    var prompt = [(window.NMX_PRINCIPLES_RESEARCH ? window.NMX_PRINCIPLES_RESEARCH + '\n\n' : ''),
+      'RESEARCH THESE FLYWHEEL PICKS PROPERLY before NMX Labs (labsnmx.com: marketing, advertising, branding, design and AI) writes them. For each one, work like a newsroom research desk:',
+      '1. Open the origin itself and read it in full. Note the exact line that proves the main claim, with the date and time it was published.',
+      '2. Go wider: the company’s own newsroom, product or help pages, filings and results, the leader’s own posts, regulators, and the best independent reporting and practitioner reaction. At least 4 searches per pick.',
+      '3. Pull out what is proven, the numbers that matter (with their source), what is actually new against what existed before, the context and trend it belongs to, what it means in India, and what the coverage so far has missed.',
+      '4. Find official posts worth embedding (the leader’s or company’s own X, LinkedIn, Instagram or YouTube post) and the official picture if there is one.',
+      '5. Never invent or estimate a figure, quote or link. If the main claim can’t be proven from the origin, say so: verdict "unproven".',
+      '6. Then write the best version of the story: a 60-word news story (50 to 60 words, complete on its own, written by a person, no source narration) with a one-line take, and a blog angle if there is a deeper read in it.',
+      '', 'The picks:', '```json', JSON.stringify(picks, null, 1), '```', '',
+      'Answer with this JSON:',
+      '{ "dossiers": [ { "id": "the pick’s id, exactly", "verdict": "solid | thin | unproven", "verdict_line": "one sentence for a busy editor",',
+      '  "origin": { "url": "https://", "name": "", "published": "", "line": "the exact line that proves it" },',
+      '  "what_happened": "two or three plain sentences", "facts": [ { "fact": "", "url": "https://" } ], "numbers": [ "the number, what it means (source)" ],',
+      '  "whats_new": "", "context": "", "india": "", "missed": "what the coverage so far missed, or empty",',
+      '  "embeds": [ "https://official post links" ], "picture": { "url": "", "credit": "", "page": "" },',
+      '  "news": { "headline": "", "summary": "50 to 60 words", "take": "12 to 20 words, one line" }, "blog": { "headline": "", "angle": "the deeper read, in two lines" },',
+      '  "to_check": "" } ] }'].join('\n');
+    return NR.ask({ system: NR.SYSTEM(), prompt: prompt, search: Math.min(24, 4 + list.length * 5), max: Math.min(30000, 6000 + list.length * 3500), title: 'Research the Flywheel picks with any AI' }).then(function (r) {
+      var j = NR.parseJSON(r.text), n = 0;
+      (j.dossiers || []).forEach(function (d) { if (d && d.id && find(d.id)) { d.at = Date.now(); DOS[d.id] = d; n++; } });
+      dosSave(); draw(); var s2 = $('#fwSt', sec); if (s2) s2.textContent = n ? n + ' researched. Each card now has The research: open it, then send the ones that hold up.' : 'The answer had no research for these picks. Try again.';
+    }).catch(function (e) { var s3 = $('#fwSt', sec); if (s3) s3.textContent = fix(e); });
+  }
+  function dosHTML(x) {
+    var d = DOS[x.id]; if (!d) return '';
+    var v = { solid: ['Holds up', 'ok'], thin: ['Thin', 'mid'], unproven: ['Not proven', 'no'] }[String(d.verdict || '').toLowerCase()] || ['Researched', 'mid'];
+    var li = function (a, f) { return (a || []).length ? '<ul>' + a.map(f).join('') + '</ul>' : ''; };
+    var row = function (k, t) { return d[k] ? '<dt>' + t + '</dt><dd>' + escT(d[k]) + '</dd>' : ''; };
+    return '<details class="fw-dos" open><summary><span class="fw-dv ' + v[1] + '">' + v[0] + '</span> The research <small>' + escT(d.verdict_line || '') + '</small></summary>' +
+      (d.origin && d.origin.line ? '<p class="fw-proof">Proof in the origin: “' + escT(d.origin.line) + '”' + (d.origin.published ? ' · ' + escT(d.origin.published) : '') + '</p>' : '') +
+      '<dl>' + row('what_happened', 'What happened') +
+      ((d.facts || []).length ? '<dt>Proven</dt><dd>' + li(d.facts, function (f) { return '<li>' + escT(f.fact || f) + (f.url ? ' <a href="' + esc(f.url) + '" target="_blank" rel="noopener">source</a>' : '') + '</li>'; }) + '</dd>' : '') +
+      ((d.numbers || []).length ? '<dt>The numbers</dt><dd>' + li(d.numbers, function (f) { return '<li>' + escT(f) + '</li>'; }) + '</dd>' : '') +
+      row('whats_new', 'What’s new') + row('context', 'Context') + row('india', 'India') + row('missed', 'What the press missed') + row('to_check', 'Still to check') + '</dl>' +
+      (d.news && d.news.summary ? '<div class="fw-60"><b>' + escT(d.news.headline || '') + '</b><p>' + escT(d.news.summary) + '</p>' + (d.news.take ? '<p class="hint">NMX take: ' + escT(d.news.take) + '</p>' : '') + '</div>' : '') +
+      (d.blog && d.blog.headline ? '<p class="hint"><b>Blog angle:</b> ' + escT(d.blog.headline) + (d.blog.angle ? ': ' + escT(d.blog.angle) : '') + '</p>' : '') +
+      ((d.embeds || []).length ? '<p class="hint">Official posts to embed: ' + d.embeds.map(function (u) { return '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + escT(u.replace(/^https?:\/\/(www\.)?/, '').slice(0, 48)) + '</a>'; }).join(', ') + '</p>' : '') + '</details>';
+  }
   function card(x, from) {
     var more = (x.more || []).length, s = from === 'search' ? null : sel(x), h = x.hook || null, pv = x.panel || null, v = vs(x);
     var tick = function (k, label, done) { return '<label class="fw-desk' + (s[k] ? ' on' : '') + (done ? ' done' : '') + '"><input type="checkbox" data-fwdesk="' + k + '"' + (s[k] ? ' checked' : '') + (done ? ' disabled' : '') + '> ' + label + (done ? ' ✓ sent' : '') + '</label>'; };
@@ -13981,6 +14171,7 @@ window.Mp4Muxer = Mp4Muxer;
       (h && h.hook ? '<p class="fw-hook">' + escT(h.hook) + '</p>' : '') + whenHTML(x) +
       (from === 'search' ? '' : trail) + votes + (from === 'search' ? '' : who) +
       (h ? '<dl class="fw-pack">' + row('pull', 'Why they’ll read') + row('detail', 'The detail others miss') + row('angle', 'Virality angle') + row('cover', 'Cover idea') + row('alt', 'Second headline') + row('vwhy', 'The score') + '</dl>' : '') +
+      (from === 'search' ? '' : dosHTML(x)) +   // v80
       '<div class="fw-sigs">' + sig + '<span class="fw-fives" title="Which of the five newsrooms already have it">' + five + '</span></div>' +
       '<small class="fw-orig">' + (x.type === 'li-lead' && !(h && h.primary) ? 'The lead (not the origin): ' : 'From the origin: ') + '<a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + escT(h && h.headline ? x.title : (x.source || '').replace(/ \(watched for new posts\)$/, '')) + '</a>' + (h && h.headline ? ' · ' + escT(x.source || '') : '') + '</small>' +
       (em ? '<div class="fw-embed" data-src="' + esc(em.src) + '" data-h="' + em.h + '"><button class="btn btn--sm" type="button" data-fw="post">Show the ' + em.name + ' post</button><small> It goes on your page too, when you send it to News or Blog.</small></div>' : '') +
@@ -13991,6 +14182,7 @@ window.Mp4Muxer = Mp4Muxer;
       (from === 'search' ? '<button class="btn btn--sm btn--go" type="button" data-fw="add">Add to today’s list</button>'
         : (h && x.desk && !SENT[x.status] ? '<small class="fw-sug">The panel suggests: <b>' + ({ news: 'News', blog: 'Blog', both: 'News and Blog', skip: 'Skip' }[x.desk] || x.desk) + '</b></small>' : '') +
           tick('news', 'News', sentNews(x)) + tick('blog', 'Blog', sentBlog(x)) +
+          '<button class="btn btn--sm' + (DOS[x.id] ? '' : ' btn--ink') + '" type="button" data-fw="deep">' + (DOS[x.id] ? 'Research again' : 'Research this pick') + '</button>' +   // v80
           (sentBlog(x) ? '<button class="btn btn--sm" type="button" data-fw="research">' + (x.status === 'research' ? 'Open in Blog Research' : 'Start the blog') + '</button>' : '') +
           (x.status === 'skip' ? '<button class="btn btn--sm" type="button" data-fw="unskip">Bring back</button>' : SENT[x.status] ? '' : '<button class="btn btn--sm fw-skip" type="button" data-fw="skip">Skip</button>') +
           (SENT[x.status] || x.status === 'written' || x.status === 'published' ? '<select class="fw-status" aria-label="Where it is">' + [['news', 'Sent to News'], ['blog', 'Sent to Blog'], ['both', 'News and Blog'], ['research', 'In Blog Research'], ['written', 'Written'], ['published', 'Published']].map(function (o) { return '<option value="' + o[0] + '"' + (x.status === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>' : '')) +
@@ -14081,7 +14273,7 @@ window.Mp4Muxer = Mp4Muxer;
       if (TAB === 'top' && !list.length) list = items().filter(function (x) { return inTab(x, 'short'); }).sort(byV);
       h += list.length ? '<ol class="fw-list">' + list.map(function (x) { return card(x); }).join('') + '</ol>'
         : '<p class="hint" style="margin-top:12px">' + ({ top: D && D.meta && D.meta.run ? 'Nothing passed stages 1 to 3 in the last gather.' : 'Press Gather now.', short: 'Nothing on today’s shortlist yet.', said: 'No leader’s post passed the stages yet. They’re found free when the press embeds one, and live with X’s API (see the Leaders tab).', earlier: 'No unused picks from the last 3 days.', news: 'Nothing sent to News yet. Tick News on a story, then press Send to News.', blog: 'Nothing sent to Blog yet. Tick Blog on a story, then press Send to Blog.', written: 'Nothing marked written yet.', published: 'Nothing marked published yet.', skip: 'Nothing skipped.' }[TAB] || '') + '</p>';
-      if (/^(top|short|said|earlier|news|blog)$/.test(TAB) && list.length) h += '<div class="fw-send"><button class="btn btn--go" type="button" id="fwSendN"' + (tN ? '' : ' disabled') + '>Send ' + tN + ' to News</button><button class="btn btn--go" type="button" id="fwSendB"' + (tB ? '' : ' disabled') + '>Send ' + tB + ' to Blog</button>' +
+      if (/^(top|short|said|earlier|news|blog)$/.test(TAB) && list.length) h += '<div class="fw-send"><button class="btn btn--ink" type="button" id="fwDeepAll" title="Researches every pick on this tab that hasn’t been researched yet, in one go">Research ' + (function (n) { return n + (n === 1 ? ' pick' : ' picks'); })(Math.min(8, list.filter(function (x) { return !DOS[x.id]; }).length || list.length)) + '</button><button class="btn btn--go" type="button" id="fwSendN"' + (tN ? '' : ' disabled') + '>Send ' + tN + ' to News</button><button class="btn btn--go" type="button" id="fwSendB"' + (tB ? '' : ' disabled') + '>Send ' + tB + ' to Blog</button>' +
         '<span class="hint">News: News Research writes them in our words from the origin, with the leader’s post embedded on the page. Blog: each goes to Blog Research with its hook, audience and post, one at a time.</span></div>';
     }
     sec.innerHTML = h + '</div>';
@@ -14197,7 +14389,7 @@ window.Mp4Muxer = Mp4Muxer;
     var LEAD = x.type === 'li-lead' && !h.primary;                     // v67: a creator's LinkedIn post is a lead, never the source
     window.NMX_BR_PUSH({ title: h.headline || note(x, 'Headline') || x.title, where: LEAD ? 'a creator\'s LinkedIn post, used only as a lead: ' + x.url + ' (' + x.source + '). Find the origin of every figure in it (filings, the regulator\'s or ministry\'s data, the company\'s own release, the leader\'s own post) and build only from those origins and our own analysis. Never reuse the creator\'s wording, structure, order or framing. What the post claims: ' + String(x.note || x.summary || '').replace(/\s+/g, ' ').slice(0, 600)
         : 'the origin ' + (p || x.url) + ' (' + x.source + '). Build only from the origin and our own analysis; never from another outlet\'s article.',
-      angle: [h.hook ? 'Open with: ' + h.hook : '', h.who ? 'Written for: ' + h.who + (h.need ? ' (after reading: ' + h.need + ')' : '') + '.' : '', (h.embed || x.embed) ? 'Embed the original post in the article: ' + (h.embed || x.embed) + '.' : '', h.pull ? 'The reader: ' + h.pull : '', h.detail ? 'The detail others miss: ' + h.detail : '', angle ? 'Virality angle: ' + angle : '', h.alt ? 'Second headline to test: ' + h.alt : '',
+      angle: [dosText(DOS[x.id]), h.hook ? 'Open with: ' + h.hook : '', h.who ? 'Written for: ' + h.who + (h.need ? ' (after reading: ' + h.need + ')' : '') + '.' : '', (h.embed || x.embed) ? 'Embed the original post in the article: ' + (h.embed || x.embed) + '.' : '', h.pull ? 'The reader: ' + h.pull : '', h.detail ? 'The detail others miss: ' + h.detail : '', angle ? 'Virality angle: ' + angle : '', h.alt ? 'Second headline to test: ' + h.alt : '',
         tech ? 'Technique: ' + tech + '.' : (x.tech || []).filter(function (t) { return SH[t]; }).map(function (t) { return 'Technique: ' + HL[t] + '.'; })[0] || ''].filter(Boolean).join(' ') });
   }
   function sentTo(x, desk) { return desk === 'news' ? sentNews(x) : sentBlog(x); }
@@ -14210,7 +14402,7 @@ window.Mp4Muxer = Mp4Muxer;
     Promise.all(Object.keys(groups).map(function (k) { var xs = groups[k]; xs.forEach(function (x) { x.status = k; }); return call('fly_mark', { ids: xs.map(function (x) { return x.id; }).join(','), status: k }); })).then(function () {
       draw();
       if (desk === 'news') {
-        if (window.NMX_NR && window.NMX_NR.fromFlywheel) window.NMX_NR.fromFlywheel(list.map(function (x) { var h = x.hook || {}; return { title: x.title, headline: h.headline || note(x, 'Headline'), hook: h.hook || '', detail: h.detail || '', url: x.url, source: x.source, primary: h.primary || (x.type === 'li-lead' ? '' : prim(x)), who: h.who || '', angle: (x.type === 'li-lead' && !h.primary ? 'A LEAD ONLY (a creator’s LinkedIn post): find the origin of every figure and write only from the origins; never reuse its wording or structure. ' : '') + (h.angle || note(x, 'Angle')), at: x.at, embed: x.type === 'li-lead' ? (h.embed || '') : (h.embed || x.embed || '') }; }));
+        if (window.NMX_NR && window.NMX_NR.fromFlywheel) window.NMX_NR.fromFlywheel(list.map(function (x) { var h = x.hook || {}; return { title: x.title, headline: h.headline || note(x, 'Headline'), hook: h.hook || '', detail: h.detail || '', url: x.url, source: x.source, primary: h.primary || (x.type === 'li-lead' ? '' : prim(x)), who: h.who || '', research: dosText(DOS[x.id]), angle: (x.type === 'li-lead' && !h.primary ? 'A LEAD ONLY (a creator’s LinkedIn post): find the origin of every figure and write only from the origins; never reuse its wording or structure. ' : '') + (h.angle || note(x, 'Angle')), at: x.at, embed: x.type === 'li-lead' ? (h.embed || '') : (h.embed || x.embed || '') }; }));
         else N.toast('News Research isn’t loaded.', true);
       } else {
         research(list[0]);
@@ -14319,6 +14511,10 @@ window.Mp4Muxer = Mp4Muxer;
       if (b.id === 'fwOff') { if (SR) { SR.items = SR.items.concat(SR.off.filter(function (x) { return SR.items.indexOf(x) < 0; })); SR.off = []; } return draw(); }
       if (b.id === 'fwFind') return search();
       if (b.id === 'fwSendN') return send('news');
+      if (b.id === 'fwDeepAll') {                                                           // v80
+        var vis0 = items().filter(function (x) { return inTab(x, TAB === 'top' && !count('top') ? 'short' : TAB) && x.status !== 'skip'; }), todo = vis0.filter(function (x) { return !DOS[x.id]; });
+        return deep((todo.length ? todo : vis0).slice(0, 8));
+      }
       if (b.id === 'fwSendB') return send('blog');
       if (b.hasAttribute('data-fwstage')) { var k0 = b.getAttribute('data-fwstage'); OPEN = OPEN === k0 ? '' : k0; return draw(); }   // v56: open a milestone
       if (b.id === 'fwLAdd') {
@@ -14356,6 +14552,7 @@ window.Mp4Muxer = Mp4Muxer;
       var id = li.getAttribute('data-id'), x = find(id), act = b.getAttribute('data-fw');
       if (act === 'post') { var box = b.closest('.fw-embed'); box.innerHTML = '<iframe src="' + esc(box.getAttribute('data-src')) + '" height="' + (Number(box.getAttribute('data-h')) || 560) + '" loading="lazy" title="The original post" allowfullscreen></iframe>'; return; }
       if (act === 'research') return research(x);
+      if (act === 'deep') return deep([x]);                                                  // v80
       if (act === 'skip') { delete SEL[id]; return mark(id, 'skip').then(draw); }
       if (act === 'unskip') return mark(id, 'new').then(draw);
       if (act === 'add') { b.disabled = true; return call('fly_add', { url: x.url, title: x.title, status: 'new', run: (D && D.meta && D.meta.run) || '' }).then(function () { b.textContent = 'Added to today’s list'; load(); }).catch(function (er) { b.disabled = false; N.toast(fix(er), true); }); }
@@ -15024,6 +15221,13 @@ html body,body .app,main{background:var(--cv-page)}
 .aisug-p{margin-top:6px;font-size:14px;overflow:auto}
 .aisug-p table{border-collapse:collapse;font-size:13px}.aisug-p th,.aisug-p td{padding:4px 8px;border-bottom:1px solid #eee;text-align:left}
 .aisug-f{width:100%;height:260px;border:0;border-radius:8px;background:#fff}
+.tipbox{margin-top:12px;padding:14px 16px;border-radius:16px;background:#f4f3f1}
+.tipres{margin-top:12px;display:grid;gap:6px;font-size:13.5px}.tipres h5{margin:8px 0 0;font-size:12.5px;font-weight:500;color:#555}.tipres ul,.tipres ol{margin:0;padding-left:18px}.tipres p{margin:0}
+.tip-v{font-size:14.5px}.tip-a{display:grid;gap:4px;padding:12px 14px;border-radius:12px;background:#fff}.tip-f{font-size:11.5px;color:#7c5cff}
+.fw-dos{margin:10px 0;padding:12px 14px;border-radius:14px;background:#f4f3f1;font-size:13px}.fw-dos summary{cursor:pointer;font-weight:500}.fw-dos summary small{font-weight:400;color:#555}
+.fw-dos dl{display:grid;grid-template-columns:130px 1fr;gap:6px 12px;margin:10px 0 0}.fw-dos dt{color:#666}.fw-dos dd{margin:0}.fw-dos ul{margin:0;padding-left:16px}
+.fw-dv{display:inline-block;margin-right:6px;padding:2px 9px;border-radius:999px;font-size:11.5px;background:#fff}.fw-dv.ok{color:#1f7a3a}.fw-dv.mid{color:#b26a00}.fw-dv.no{color:#c0392b}
+.fw-60{margin-top:10px;padding:10px 12px;border-radius:12px;background:#fff}.fw-60 p{margin:4px 0 0}
 .gnew{display:flex;justify-content:space-between;gap:10px;align-items:center;margin:0 0 8px;padding:10px 14px;border-radius:12px;background:#f7f5ff;outline:1.5px solid #7c5cff;outline-offset:-1.5px;font-size:13.5px}
 .gnew b{font-weight:500}
 .deskstyle{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted,#6b675f)}

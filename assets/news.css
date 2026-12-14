@@ -289,3 +289,18 @@
   .nb-d-head{padding:18px 18px 14px}.nb-d-body{padding:4px 18px 20px}.nb-detail .nb-fig{margin:4px 18px 6px}
 }
 @media (prefers-reduced-motion:reduce){.nb-js .nb-card{opacity:1;transform:none}.nb-card,.nb-card::before,.nb-card .nb-fig img,.nb-chip .nb-bar b{transition:none}.nb-detail.is-anim{animation:none}}
+/* v80 (14 Dec 2026): the 60-word feed. Every card is a whole story: picture, headline, 60 words, the NMX take in one line,
+   the original post. Cards grow to fit; nothing is clipped. */
+.nb-grid.nb-feed{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:auto;align-items:start;gap:16px}
+.nb-feed .nb-card{grid-column:auto;grid-row:auto;display:flex;flex-direction:column;height:auto}
+.nb-feed .nb-body{overflow:visible;gap:10px;padding:18px 18px 16px}
+.nb-feed .nb-card h3{font-size:18px;line-height:1.3;-webkit-line-clamp:unset;display:block;overflow:visible}
+.nb-feed .nb-sum{--lines:99;display:block;overflow:visible;font-size:15px;line-height:1.62;color:var(--ink);opacity:.86}
+.nb-feed .nb-card--wash .nb-sum{color:var(--ink)}
+.nb-feed .nb-take{display:block;overflow:visible;font-size:13.4px;line-height:1.5;padding:10px 12px;border-radius:12px}
+.nb-feed .nb-fig{margin:0}.nb-feed .nb-fig img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.nb-feed .sx{margin:2px 0 0}.nb-feed .sx iframe{max-height:480px}
+.nb-feed .nb-links{margin-top:auto;padding-top:2px}
+.nb-wrap.is-split .nb-grid.nb-feed{grid-template-columns:1fr}
+@media (max-width:1100px){.nb-grid.nb-feed{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:680px){.nb-grid.nb-feed{grid-template-columns:1fr;gap:12px}.nb-feed .nb-sum{font-size:15.5px}}
