@@ -8,7 +8,7 @@
 2. The cast. assets/mascots/cast.json lists every picture in assets/mascots/ (webp, png), so the newsletter cards
    use a character as soon as its picture is uploaded. No list to keep by hand.
 """
-import os, json, shutil, filecmp
+import os, json, shutil, filecmp, re
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SEASONS = [('xmas', '2026-12-14', '2027-01-05')]
 WRITTEN, NOTES = [], []
@@ -27,6 +27,14 @@ def icons(today):
         if os.path.exists(dst) and filecmp.cmp(src, dst, shallow=False): continue
         os.makedirs(os.path.dirname(dst), exist_ok=True); shutil.copyfile(src, dst); WRITTEN.append(rel)
     if WRITTEN: NOTES.append('icons set to "%s" (%d files)' % (pick, len(WRITTEN)))
+    # v83: a new address for the app icons whenever the season changes, so installed apps on Android notice and update
+    tag = 'base3' if pick == 'base' else pick + today[:4]
+    for mf in ('manifest.webmanifest', 'assets/pwa/site.webmanifest'):
+        p = os.path.join(ROOT, mf)
+        if not os.path.exists(p): continue
+        txt = open(p, encoding='utf-8').read()
+        new = re.sub(r'(\.png)(\?v=[^"]*)?"', r'\1?v=' + tag + '"', txt)
+        if new != txt: open(p, 'w', encoding='utf-8').write(new); WRITTEN.append(mf)
 
 
 def cast():

@@ -312,3 +312,48 @@
 .nb-d-body .nb-lede{font-size:18px;line-height:1.55;font-weight:500;color:var(--ink)}
 .nb-d-body p{font-size:16px;line-height:1.7}
 .nb-deeplink a{display:inline-block;margin-top:4px;padding:10px 16px;border-radius:999px;background:#111110;color:#fff!important;text-decoration:none!important;font-weight:500}
+
+/* v83 (14 Dec 2026): News under 60, the Inshorts way. One column of cards; the picture (or the brand's logo, or a tile with
+   the source's name) at a fixed size on the left, the story on the right; on a phone the picture sits on top. Cards grow to
+   fit their words: nothing is clamped, nothing overlaps. */
+.nb-grid.nb-feed{display:grid;grid-template-columns:minmax(0,1fr)!important;grid-auto-rows:auto;gap:16px;max-width:1060px}
+.nb-feed .nb-card,.nb-feed .nb-card--wash{display:grid!important;grid-template-columns:minmax(0,34%) minmax(0,1fr);align-items:start;max-height:none!important;height:auto;overflow:hidden;border-radius:20px;background:var(--nb-card)}
+.nb-feed .nb-media{position:relative;margin:16px 0 16px 16px;aspect-ratio:16/10;border-radius:14px;overflow:hidden;background:var(--nb-chip);isolation:isolate}
+.nb-feed .nb-media .nb-fig{position:absolute;inset:0;margin:0}
+.nb-feed .nb-media .nb-fig img{display:block;width:100%;height:100%;aspect-ratio:auto;object-fit:cover}
+.nb-feed .nb-media .nb-fig figcaption{display:none}
+.nb-tile{position:absolute;inset:0;display:grid;place-items:center;padding:0}
+.nb-tile--flat{background:#f4f3f0}
+.nb-tile--flat img{position:absolute;left:14%;top:14%;width:72%;height:72%;object-fit:contain;mix-blend-mode:multiply}
+.nb-tile--chip{background:#f4f3f0}
+.nb-tile--chip img{position:absolute;left:50%;top:50%;height:46%;width:auto;aspect-ratio:1/1;object-fit:cover;border-radius:24%;transform:translate(-50%,-50%)}
+.nb-tile--src{padding:18px;text-align:center;color:#161616}
+.nb-card--o .nb-tile--src{background:var(--nb-g-orange)}.nb-card--y .nb-tile--src{background:var(--nb-g-pink)}.nb-card--p .nb-tile--src{background:var(--nb-g-green)}
+.nb-tile--src span{font:500 clamp(20px,2.1vw,26px)/1.15 var(--font-body);letter-spacing:-.02em;max-width:11ch}
+:root[data-theme="dark"] .nb-tile--src{color:var(--ink)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .nb-tile--src{color:var(--ink)}}
+.nb-feed .nb-body{display:flex;flex-direction:column;gap:9px;padding:20px 24px 18px;overflow:visible;min-height:0}
+.nb-feed .nb-meta{padding-right:28px}
+.nb-feed .nb-card h3,.nb-feed .nb-sum,.nb-feed .nb-take{display:block!important;-webkit-line-clamp:none!important;line-clamp:none;max-height:none!important;overflow:visible!important}
+.nb-feed .nb-card h3{font-size:20px;line-height:1.28;letter-spacing:-.016em}
+.nb-by{margin:-2px 0 0;font-size:12.5px;color:var(--nb-mute)}.nb-by b{font-weight:500;color:var(--ink)}
+.nb-feed .nb-sum{font-size:15.5px;line-height:1.62;color:var(--ink);opacity:.88}
+.nb-feed .nb-take{font-size:13.6px;line-height:1.5;padding:10px 13px;border-radius:12px;background:var(--nb-soft)}
+.nb-feed .nb-links{margin-top:2px;padding-top:2px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-size:13px}
+.nb-feed .nb-links a{text-decoration:none}.nb-feed .nb-links b{font-weight:500}
+.nb-feed .nb-links a:not(.nb-readmore):hover{text-decoration:underline}
+.nb-feed .nb-card:hover .nb-fig img{transform:scale(1.03)}
+/* a story open: it sits on the left and the feed carries on beside it, picture on top */
+.nb-wrap.is-split .nb-grid.nb-feed{max-width:none;margin:0}
+.nb-wrap.is-split .nb-feed .nb-card{grid-template-columns:minmax(0,1fr)}
+.nb-wrap.is-split .nb-feed .nb-media{margin:14px 14px 0;aspect-ratio:16/7}
+@media (max-width:1180px){.nb-wrap.is-split .nb-grid.nb-feed{grid-template-columns:minmax(0,1fr)!important}}
+@media (max-width:720px){
+  .nb-feed .nb-card,.nb-feed .nb-card--wash{grid-template-columns:minmax(0,1fr)}
+  .nb-feed .nb-media{margin:12px 12px 0;aspect-ratio:16/9}
+  .nb-feed .nb-media:has(.nb-tile){aspect-ratio:2/1}
+  .nb-tile--chip img{height:58%}
+  .nb-feed .nb-body{padding:14px 16px 16px;gap:8px}
+  .nb-feed .nb-card h3{font-size:18.5px}
+  .nb-tile--src span{font-size:22px;max-width:16ch}
+}

@@ -17,7 +17,7 @@
   wrap.className = 'nb-wrap'; wrap.id = 'nbWrap'; det.className = 'nb-detail'; det.id = 'nbDetail'; det.setAttribute('aria-label', 'The story'); det.hidden = true;
   grid.parentNode.insertBefore(wrap, grid); wrap.appendChild(det); wrap.appendChild(grid);
   // the original post's markup, kept before the platform's own script turns it into a live post
-  cards.forEach(function (c) { var f = c.querySelector('figure.sx'); if (f) c._sx = f.outerHTML; });
+  cards.forEach(function (c) { var t = c.querySelector('template.nb-sxt'), f = c.querySelector('figure.sx'); if (t) c._sx = t.innerHTML; else if (f) c._sx = f.outerHTML; });   // v83: in the feed the post waits in a template
 
   /* 1. into view */
   var io = !reduce && 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {
@@ -47,7 +47,9 @@
   document.addEventListener('pointerup', function () { cards.forEach(function (c) { c.classList.remove('is-press'); }); });
 
   /* 3. text fits its card */
+  var feed = grid.classList.contains('nb-feed');                       // v83: feed cards grow to fit their text, so nothing to trim
   function fit() {
+    if (feed) { cards.forEach(function (c) { var s = c.querySelector('.nb-sum'); if (s) { s.style.removeProperty('--lines'); s.style.display = ''; } }); return; }
     cards.forEach(function (c) {
       if (c.hidden) return;
       var b = c.querySelector('.nb-body'), s = c.querySelector('.nb-sum'); if (!b || !s) return;

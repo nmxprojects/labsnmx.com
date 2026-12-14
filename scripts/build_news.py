@@ -436,6 +436,36 @@ def post_figure(u, who):
 # or fewer, its picture, the NMX take in one line and the original post when there is one. Nothing is clipped on the card.
 FEED = True
 
+# v83 (14 Dec 2026): the feed reads like Inshorts - one column, the picture on the left and the story on the right (picture on
+# top on a phone), a "short by" line, 60 words, our take, and "Read more at" the source. A story with no picture of its own
+# shows the official logo of the brand it is about (only files in /assets/brands), or else a plain tile with the source's name.
+BRAND_TILES = [   # (file, words that name it, 'flat' = logo on white, 'chip' = a square app icon)
+    ('google', ('google', 'gemini', 'search console'), 'flat'), ('adobe', ('adobe', 'photoshop'), 'flat'),
+    ('figma', ('figma',), 'flat'), ('canva', ('canva', 'affinity'), 'chip'), ('apple', ('apple', 'iphone'), 'flat'),
+    ('blinkit', ('blinkit',), 'chip'), ('eternal', ('eternal',), 'chip'), ('zomato', ('zomato',), 'chip'),
+    ('swiggy', ('swiggy',), 'chip'), ('district', ('district app', 'district by zomato'), 'flat'), ('hyperpure', ('hyperpure',), 'chip')]
+
+def brand_tile(x):
+    hay = (str(x.get('title') or '') + ' | ' + str(x.get('source') or '')).lower()
+    best = None
+    for f, words, kind in BRAND_TILES:
+        for w in words:
+            m = re.search(r'(?<![a-z])' + re.escape(w) + r'(?![a-z])', hay)
+            if m and os.path.exists(os.path.join(ROOT, 'assets', 'brands', f + '.webp')) and (best is None or m.start() < best[0]):
+                best = (m.start(), f, kind)
+    return best[1:] if best else None
+
+def source_name(x):
+    n = re.sub(r'\s*\(.*?\)\s*', ' ', str(x.get('source') or '')).strip()
+    return re.split(r',\s*citing\b|:\s', n)[0].strip() or n
+
+def media_tile(x):
+    b = brand_tile(x)
+    if b:
+        return ('<div class="nb-tile nb-tile--' + b[1] + '" aria-hidden="true"><img src="/assets/brands/' + b[0]
+                + '.webp" alt="" loading="lazy" decoding="async"></div>')
+    return '<div class="nb-tile nb-tile--src" aria-hidden="true"><span>' + esc(source_name(x)) + '</span></div>'
+
 
 def bento_card(x, i, now):
     fresh = is_fresh(x, now)
@@ -450,7 +480,7 @@ def bento_card(x, i, now):
         size = 'wide'
     if size:
         cls.append('nb-card--' + size)
-    if (fresh or trend) and not x.get('image') and size != 'post':  # v60: colour only on what matters now (trending or just in)
+    if (fresh or trend) and not x.get('image') and size != 'post' and not FEED:  # v60: colour only on what matters now (trending or just in)
         cls.append('nb-card--wash')
 
     badges = []
@@ -470,7 +500,7 @@ def bento_card(x, i, now):
                + '" width="640" height="400" loading="lazy" decoding="async">'
                + ('<figcaption>' + cap + '</figcaption>' if cap else '') + '</figure>')
 
-    links = ['<a href="' + esc(x['url']) + '" target="_blank" rel="noopener">Source: ' + esc(x['source']) + '</a>']
+    links = ['<a href="' + esc(x['url']) + '" target="_blank" rel="noopener">' + ('Read more at <b>' + esc(source_name(x)) + '</b>' if FEED else 'Source: ' + esc(x['source'])) + '</a>']
     if FEED:                                                       # v81: every card says it opens
         links.insert(0, '<a class="nb-readmore" href="?story=' + esc(x['id']) + '">' + ('Read the full story' if x.get('full') else 'Open the story') + ' \u203a</a>')
     if x.get('deep'):
@@ -502,6 +532,20 @@ def bento_card(x, i, now):
         more = ('<div class="nb-more" hidden><p>' + full + '</p>'
                 + ('<p class="nb-take"><strong>NMX take:</strong> ' + esc(x['take']) + '</p>' if x.get('take') else '') + '</div>')
     sx = post_figure(post, str((x.get('origin') or {}).get('name') or (x.get('origin') or {}).get('handle') or x.get('source') or '').strip()) if post else ''
+    if FEED:
+        tpl = ('<template class="nb-sxt">' + sx + '</template>') if sx else ''
+        body = ('<div class="nb-body">'
+                + '<p class="nb-meta"><span class="nb-tag">' + esc(x['topic']) + '</span>' + ''.join(badges) + '</p>'
+                + '<h3>' + esc(x['title']) + '</h3>'
+                + '<p class="nb-by">short by <b>NMX Labs</b> · <time datetime="' + x['date'] + '">' + esc(label(x)) + '</time></p>'
+                + '<p class="nb-sum">' + summary + '</p>'
+                + take + more + tpl
+                + '<p class="nb-links">' + ' '.join(links) + '</p>'
+                + '</div>')
+        return ('<article class="' + ' '.join(cls) + '" id="' + esc(x['id']) + '" data-topic="' + esc(x['topic'].lower())
+                + '" data-fresh="' + ('1' if fresh else '0') + '" data-trending="' + ('1' if trend else '0')
+                + '" data-region="' + reg + '" data-title="' + esc(x['title']) + '">'
+                + '<div class="nb-media">' + (fig or media_tile(x)) + '</div>' + body + '</article>')
     body = ('<div class="nb-body">'
             + '<p class="nb-meta"><span class="nb-tag">' + esc(x['topic']) + '</span>'
             + ''.join(badges)
@@ -611,15 +655,15 @@ def news_page(items, posts, now=None):
              + '<p class="nb-empty" id="nbEmpty" hidden>Nothing under that filter right now. Try <b>All</b>.</p>\n'
              + ('<aside class="nw-blog nb-blog"><h3>From our blog</h3><ul>' + ''.join(blog) + '</ul></aside>\n' if blog else '')
              + NB_JS + '\n'
-             + '<script src="/assets/news-cards.js?v=3" defer></script>\n'                       # v60: cards that move; a story opens beside the news
+             + '<script src="/assets/news-cards.js?v=4" defer></script>\n'                       # v60: cards that move; a story opens beside the news
              + ('<script src="/assets/social-embeds.js" defer></script>\n' if 'class="sx ' in cards else ''))
     s = between(s, '<!--NEWS-FRONT-->', '<!--/NEWS-FRONT-->', front)
-    s = re.sub(r'href="/assets/news\.css(?:\?v=\d+)?"', 'href="/assets/news.css?v=81"', s)          # v61: a new look shows at once
+    s = re.sub(r'href="/assets/news\.css(?:\?v=\d+)?"', 'href="/assets/news.css?v=83"', s)          # v61: a new look shows at once
     if NEWS_NOINDEX:                                                   # v62: out of Google's index while AdSense reviews the site
         s = re.sub(r'<meta name="robots" content="[^"]*">', '<meta name="robots" content="noindex, follow">', s, count=1)
-    s = re.sub(r'<h1>News feed</h1>', '<h1>News</h1>', s)
-    s = re.sub(r'(<header class="page-head">\s*<p class="crumbs">.*?</p>\s*<h1>News</h1>\s*<p>).*?(</p>)',
-               lambda m: m.group(1) + 'Design, AI and marketing news from around the world, picked by the studio and explained in two minutes, with an honest take on what it means for your brand. Filter by what is latest or trending, and every story links to its original source.' + m.group(2),
+    s = re.sub(r'<h1>News(?: feed| under 60)?</h1>', '<h1>News under 60</h1>', s)                 # v83: the page is still called News
+    s = re.sub(r'(<header class="page-head">\s*<p class="crumbs">.*?</p>\s*<h1>News under 60</h1>\s*<p>).*?(</p>)',
+               lambda m: m.group(1) + 'Design, AI and marketing news in 60 words or fewer, with our take on what it means for your brand. Tap a story for the full piece and the original post.' + m.group(2),
                s, count=1, flags=re.S)
     s = news_ld(s, items)
     return s
