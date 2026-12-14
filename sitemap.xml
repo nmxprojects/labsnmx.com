@@ -404,13 +404,13 @@
   </url>
   <url>
     <loc>https://labsnmx.com/learn/</loc>
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://labsnmx.com/play/</loc>
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-14</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -422,19 +422,19 @@
   </url>
   <url>
     <loc>https://labsnmx.com/learn/brand-identity-weekend/</loc>
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://labsnmx.com/learn/meta-ads-small-budgets/</loc>
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://labsnmx.com/learn/found-in-ai-answers/</loc>
-    <lastmod>2026-11-24</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -523,6 +523,12 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://labsnmx.com/learn/one-page-brand-guidelines/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://labsnmx.com/learn/creative-is-the-targeting/</loc>
     <lastmod>2026-11-21</lastmod>
     <changefreq>monthly</changefreq>
@@ -547,6 +553,12 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://labsnmx.com/learn/first-campaign-small-budget/</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://labsnmx.com/learn/how-ai-search-picks-sources/</loc>
     <lastmod>2026-11-23</lastmod>
     <changefreq>monthly</changefreq>
@@ -561,6 +573,18 @@
   <url>
     <loc>https://labsnmx.com/learn/proof-structure-freshness/</loc>
     <lastmod>2026-11-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://labsnmx.com/learn/ai-visibility-check/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://labsnmx.com/learn/structured-data-that-helps/</loc>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>

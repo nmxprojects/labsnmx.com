@@ -1,6 +1,6 @@
 {
  "_how": "Readers per post over the last 30 days, refreshed by the daily build. Counts only: no personal data.",
- "updated": "2026-12-11",
+ "updated": "2026-12-14",
  "window_days": 30,
  "items": [
   {
@@ -10,8 +10,8 @@
   },
   {
    "slug": "desi-batman-viral-sujal-jaiswar-ai-content",
-   "readers": 24,
-   "views": 27
+   "readers": 27,
+   "views": 31
   },
   {
    "slug": "cadbury-not-just-a-cadbury-ad-ai-personalisation",
@@ -20,18 +20,18 @@
   },
   {
    "slug": "ten-minute-food-zepto-cafe-swiggy-bolt-blinkit-bistro",
-   "readers": 11,
-   "views": 14
+   "readers": 13,
+   "views": 18
+  },
+  {
+   "slug": "searching-for-nano-banana-3-several-top-results-arent",
+   "readers": 12,
+   "views": 17
   },
   {
    "slug": "latest-adobe-ai-updates-november-2026",
    "readers": 10,
    "views": 22
-  },
-  {
-   "slug": "searching-for-nano-banana-3-several-top-results-arent",
-   "readers": 10,
-   "views": 15
   },
   {
    "slug": "instagram-for-tv-india-reels-living-room-brands",
@@ -59,9 +59,19 @@
    "views": 7
   },
   {
+   "slug": "swiggy-zomato-push-notification-copy-war",
+   "readers": 6,
+   "views": 6
+  },
+  {
    "slug": "whatsapp-scheduled-messages-feature-latest-updates",
    "readers": 5,
    "views": 12
+  },
+  {
+   "slug": "apollo-tyres-runs-ai-in-its-plants-and-cricket-in-its-ads",
+   "readers": 5,
+   "views": 9
   },
   {
    "slug": "zomato-to-eternal-house-of-brands",
@@ -69,14 +79,14 @@
    "views": 5
   },
   {
-   "slug": "swiggy-zomato-push-notification-copy-war",
-   "readers": 5,
-   "views": 5
+   "slug": "ultraviolette-sells-ev-design-its-779-crore-plant-now-has-to",
+   "readers": 4,
+   "views": 7
   },
   {
-   "slug": "apollo-tyres-runs-ai-in-its-plants-and-cricket-in-its-ads",
+   "slug": "quick-commerce-brand-war-blinkit-zepto-instamart",
    "readers": 4,
-   "views": 8
+   "views": 4
   },
   {
    "slug": "amul-topical-ads-moment-marketing",
@@ -89,19 +99,9 @@
    "views": 4
   },
   {
-   "slug": "one-indian-brand-two-ai-search-scores-and-a-44-point-gap",
+   "slug": "fmcg-brands-shifting-tv-to-digital-advertising-india",
    "readers": 4,
    "views": 4
-  },
-  {
-   "slug": "campa-cola-comeback-price-war",
-   "readers": 3,
-   "views": 9
-  },
-  {
-   "slug": "ultraviolette-sells-ev-design-its-779-crore-plant-now-has-to",
-   "readers": 3,
-   "views": 6
   }
  ],
  "youtube": "https://www.youtube.com/channel/UC-Y-8OmJ7tm285GW8VNRBwQ"
