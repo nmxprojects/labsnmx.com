@@ -1,5 +1,5 @@
 {
- "note": "What each reference picture in /editorial/ is, so the Content Creator can pick the right one for a story. Pictures dropped in without an entry here are described by the AI the first time the Creator uses them. Copy the style only: never the people, brands, mastheads or words in a reference.",
+ "note": "What each reference picture in /editorial/ is, so the Content Creator can pick the right one for a story. Pictures dropped in without an entry here are described by the AI the first time the Creator uses them. Copy the style only: never the people, brands, mastheads or words in a reference. Many references set their type in capitals; ours is sentence case unless the story itself demands capitals.",
  "refs": {
   "A-news-cards-dark-maroon-red-orange.jpg": {
    "kind": "social news card",
@@ -7,7 +7,21 @@
    "shows": "A set of Instagram news cards: real news photos (earthquake rubble, a courtroom, a refinery fire, a stock chart) framed in rounded panels.",
    "copy": "a real news photograph in a rounded frame on a deep maroon-black ground with a red-orange gradient; a bold white sans-serif headline in sentence case; a small source line and a small pill button",
    "avoid": "the brand name News Pulse, the example stories and their photos",
-   "best_for": ["breaking", "disaster", "markets", "stock", "crash", "court", "ruling", "announcement", "launch", "social post", "alert", "outage", "ban"],
+   "best_for": [
+    "breaking",
+    "disaster",
+    "markets",
+    "stock",
+    "crash",
+    "court",
+    "ruling",
+    "announcement",
+    "launch",
+    "social post",
+    "alert",
+    "outage",
+    "ban"
+   ],
    "text": true
   },
   "B-torn-paper-photo-poster.jpg": {
@@ -16,7 +30,22 @@
    "shows": "The engraved eyes of a banknote portrait revealed through torn red paper, real banknotes blurred in the foreground, a heavy headline at the bottom.",
    "copy": "one real printed or engraved object revealed through a ragged tear in coloured paper, real paper fibre and print texture, real objects soft and out of focus in the foreground, one bold colour, a heavy condensed headline",
    "avoid": "the banknote portrait, the college logos, the event text",
-   "best_for": ["money", "currency", "rupee", "dollar", "economy", "inflation", "tax", "power", "history", "explainer", "opinion", "hidden", "secret", "behind"],
+   "best_for": [
+    "money",
+    "currency",
+    "rupee",
+    "dollar",
+    "economy",
+    "inflation",
+    "tax",
+    "power",
+    "history",
+    "explainer",
+    "opinion",
+    "hidden",
+    "secret",
+    "behind"
+   ],
    "text": true
   },
   "C-black-and-white-street-portrait.jpg": {
@@ -25,7 +54,23 @@
    "shows": "A black-and-white portrait of a young person standing still in a city crowd that moves past in motion blur.",
    "copy": "black and white, one sharp still subject at the centre, everyone around them in motion blur, film grain, 50 mm, shallow depth, natural overcast light; at most a small light sans-serif caption",
    "avoid": "the person, the jacket brand, the A24 mark and the word PROMPT",
-   "best_for": ["people", "creator", "culture", "city", "crowd", "consumer", "gen z", "youth", "fashion", "influencer", "identity", "workplace", "loneliness", "attention", "trend"],
+   "best_for": [
+    "people",
+    "creator",
+    "culture",
+    "city",
+    "crowd",
+    "consumer",
+    "gen z",
+    "youth",
+    "fashion",
+    "influencer",
+    "identity",
+    "workplace",
+    "loneliness",
+    "attention",
+    "trend"
+   ],
    "text": false
   },
   "glamour.jpg": {
@@ -34,7 +79,21 @@
    "shows": "A fitness model in front of the giant word DISCIPLINE, with darker ghosted repeats of her at the edges and two small label tags.",
    "copy": "one real person (an anonymous model) cut out in front of one giant condensed word that fills the frame, darker ghosted repeats of the subject at both edges, a dark warm cinematic grade with soft top light, two small dark label tags, a small tracked caption line along the bottom",
    "avoid": "the model's likeness, the words DISCIPLINE, FOCUS, MOTIVATION",
-   "best_for": ["fitness", "sport", "athlete", "lifestyle", "motivation", "brand campaign", "fashion", "beauty", "d2c", "wellness", "creator economy", "ambassador", "campaign"],
+   "best_for": [
+    "fitness",
+    "sport",
+    "athlete",
+    "lifestyle",
+    "motivation",
+    "brand campaign",
+    "fashion",
+    "beauty",
+    "d2c",
+    "wellness",
+    "creator economy",
+    "ambassador",
+    "campaign"
+   ],
    "text": true
   },
   "magazine-editorial.jpg": {
@@ -43,7 +102,21 @@
    "shows": "An open printed business magazine: a corporate portrait on the left page, the same executive at a city-view window and a serif headline with body columns on the right.",
    "copy": "an open printed magazine lying on a soft grey surface in daylight; a realistic portrait photograph on one page, a second real photo plus a serif headline and columns of small text on the other; real paper, gentle page curve and shadow at the spine",
    "avoid": "the executive, the name Tom Flyn and the article text",
-   "best_for": ["founder", "ceo", "leadership", "profile", "interview", "appointment", "hiring", "career", "strategy", "b2b", "success", "playbook", "case study"],
+   "best_for": [
+    "founder",
+    "ceo",
+    "leadership",
+    "profile",
+    "interview",
+    "appointment",
+    "hiring",
+    "career",
+    "strategy",
+    "b2b",
+    "success",
+    "playbook",
+    "case study"
+   ],
    "text": true
   },
   "news.jpg": {
@@ -52,7 +125,22 @@
    "shows": "A black-and-white portrait with one red garment, a heavy red and black headline on a grid-paper card, a black-and-white crowd collage behind and small sketch marks.",
    "copy": "a black-and-white photograph of the subject with one selective colour accent in red, a heavy condensed headline in red and black on a white grid-paper card, a faded black-and-white collage of real people behind, halftone dots, small hand-drawn arrows and squiggles, a short subtitle in light grey",
    "avoid": "Dr Muhammad Yunus, the words THE POWER OF MICROCREDIT",
-   "best_for": ["explainer", "profile", "impact", "india", "social", "how it works", "history", "story of", "rise", "youtube", "finance", "fintech", "rural", "bharat"],
+   "best_for": [
+    "explainer",
+    "profile",
+    "impact",
+    "india",
+    "social",
+    "how it works",
+    "history",
+    "story of",
+    "rise",
+    "youtube",
+    "finance",
+    "fintech",
+    "rural",
+    "bharat"
+   ],
    "text": true
   },
   "realistic-editorial.jpg": {
@@ -61,7 +149,20 @@
    "shows": "A news site's homepage full of wire-agency photographs: a leader speaking at a podium, press events, sport and portraits.",
    "copy": "the photography only: real wire-agency news photos of a real moment (a speaker at a podium, a launch stage, a press event) shot with a long lens in available light, true colour, slight noise, people caught mid-gesture",
    "avoid": "the USA Today masthead, the layout, every person and headline in it",
-   "best_for": ["event", "conference", "keynote", "launch event", "press conference", "summit", "government", "regulation", "policy", "speech", "award", "stage"],
+   "best_for": [
+    "event",
+    "conference",
+    "keynote",
+    "launch event",
+    "press conference",
+    "summit",
+    "government",
+    "regulation",
+    "policy",
+    "speech",
+    "award",
+    "stage"
+   ],
    "text": false
   },
   "realistic-highlight-editorial.jpg": {
@@ -70,7 +171,20 @@
    "shows": "A dark newspaper page: one executive cut out at the centre, a white serif headline on the left, an italic serif pull quote on the right, a row of small thumbnails below.",
    "copy": "a near-black page, one real person photographed from the waist up and cut out at the centre in soft stage light, a white serif headline on the left, an italic serif pull quote on the right, thin rules and a small row of thumbnails along the bottom",
    "avoid": "The New York Times masthead and its typeface, Mary Barra, the headline and quote",
-   "best_for": ["leader", "ceo", "statement", "quote", "said", "appointment", "partnership", "deal", "executive", "interview", "says", "warns"],
+   "best_for": [
+    "leader",
+    "ceo",
+    "statement",
+    "quote",
+    "said",
+    "appointment",
+    "partnership",
+    "deal",
+    "executive",
+    "interview",
+    "says",
+    "warns"
+   ],
    "text": true
   },
   "realistic-human-cover.jpg": {
@@ -79,7 +193,24 @@
    "shows": "A Bloomberg Businessweek cover: a flat yellow ground, a huge headline, five men in suits cut out in black and white with small quote labels.",
    "copy": "a flat bright yellow ground, a huge black-and-white condensed headline that the people overlap, a row of real people in black and white cut out and standing, small quote labels with hairline pointers to each person, dense small cover lines at the top",
    "avoid": "the Bloomberg Businessweek masthead, the five men, the words How to Fix the Economy",
-   "best_for": ["economy", "industry", "experts", "panel", "debate", "survey", "report", "companies", "layoffs", "funding", "startup", "ecosystem", "who wins", "rivals", "competition", "versus"],
+   "best_for": [
+    "economy",
+    "industry",
+    "experts",
+    "panel",
+    "debate",
+    "survey",
+    "report",
+    "companies",
+    "layoffs",
+    "funding",
+    "startup",
+    "ecosystem",
+    "who wins",
+    "rivals",
+    "competition",
+    "versus"
+   ],
    "text": true
   },
   "victory-cover.jpg": {
@@ -88,7 +219,160 @@
    "shows": "A deep red-to-orange glowing poster: a giant numeral behind a stone monument shot from a low angle, a serif title with a year range at the top, a small caption block at the bottom.",
    "copy": "a deep red-to-orange gradient glow, one giant glowing numeral behind a real object or building photographed from a low angle, a serif title with a year range at the top, a small centred caption block at the bottom",
    "avoid": "the monument, the political subject and every word in it",
-   "best_for": ["anniversary", "milestone", "years", "record", "number", "celebration", "festival", "diwali", "award", "ranking", "crore", "million", "billion", "100", "10 years"],
+   "best_for": [
+    "anniversary",
+    "milestone",
+    "years",
+    "record",
+    "number",
+    "celebration",
+    "festival",
+    "diwali",
+    "award",
+    "ranking",
+    "crore",
+    "million",
+    "billion",
+    "100",
+    "10 years"
+   ],
+   "text": true
+  },
+  "finshots-ceo-profile-timeline.jpg": {
+   "kind": "profile explainer poster with a timeline",
+   "mode": "cover",
+   "shows": "A Finshots poster on a new Apple CEO: his cut-out portrait in front of a huge glowing name, real products on velvet plinths below, side notes with arrows, a dated timeline grid at the bottom.",
+   "copy": "a near-black ground with a faint circuit-board texture, one real person cut out at the centre overlapping a huge bright headline, real products photographed on dark velvet plinths with cool rim light, a small pill label above the headline, two short side notes with thin hand-drawn arrows, a tidy timeline grid with small icons along the bottom",
+   "avoid": "John Ternus, Apple's products and logo, the Penn crest, the Finshots logo and every word in it; its all-caps name (ours is sentence case)",
+   "best_for": [
+    "ceo",
+    "appointment",
+    "successor",
+    "profile",
+    "career",
+    "rise",
+    "timeline",
+    "leadership",
+    "who is",
+    "founder",
+    "journey",
+    "history of",
+    "years at"
+   ],
+   "text": true
+  },
+  "finshots-strategy-question-cast.jpg": {
+   "kind": "question cover with a lined-up group",
+   "mode": "cover",
+   "shows": "A Finshots cover asking about Netflix's Stranger Things release strategy: the cast standing in a row, a dark red smoky sky with lightning, a highlight box behind two words of the headline.",
+   "copy": "a dark red, smoky, atmospheric background, real people standing in a row facing the camera in matching cinematic light, a heavy condensed headline with a solid red highlight box behind its key words, a short question as the subline in a clean sans, the brand mark small at the bottom",
+   "avoid": "the Stranger Things cast, the creature, Netflix and Finshots marks and the words; its all-caps headline (ours is sentence case)",
+   "best_for": [
+    "strategy",
+    "why",
+    "business model",
+    "streaming",
+    "ott",
+    "release",
+    "season",
+    "content",
+    "entertainment",
+    "show",
+    "film",
+    "explainer",
+    "question",
+    "behind"
+   ],
+   "text": true
+  },
+  "inshorts-cinematic-dark-poster.jpg": {
+   "kind": "cinematic dark announcement poster",
+   "mode": "poster",
+   "shows": "An Inshorts insights cover: a night sky with drifting embers, a dark silhouette, one huge textured word, a letter-spaced line and a bold second word, a swipe cue and a subline.",
+   "copy": "a dark night scene with drifting embers and a soft teal-to-red glow, one huge textured headline word with a grainy print-noise fill, a widely letter-spaced small line, a second bold word in a cool white bevel-free face, a small swipe cue and a centred subline near the bottom",
+   "avoid": "the military subject, the aircraft and missile, the Operation Sindoor words, the insights and Inshorts marks; its all-caps words (ours are sentence case)",
+   "best_for": [
+    "big announcement",
+    "launch",
+    "reveal",
+    "fights back",
+    "comeback",
+    "crisis",
+    "breaking",
+    "first look",
+    "unveils",
+    "campaign launch",
+    "war",
+    "battle"
+   ],
+   "text": true
+  },
+  "inshorts-year-ender-space.jpg": {
+   "kind": "year-ender cover with a giant year",
+   "mode": "poster",
+   "shows": "An Inshorts year-ender: a deep blue night with drifting snow, a giant white year, an italic subline, a child in a spacesuit looking up at the bottom.",
+   "copy": "a deep blue night sky with soft drifting particles, a giant bold white numeral as the hero, a short line above it and a light italic subline below, one real person photographed at the bottom edge looking up in cool rim light, a small label in a top corner",
+   "avoid": "the child, the spacesuit flag, the year-ender and Inshorts marks and the words; its all-caps line (ours is sentence case)",
+   "best_for": [
+    "year ender",
+    "year in review",
+    "recap",
+    "2026",
+    "2027",
+    "predictions",
+    "trends",
+    "discoveries",
+    "list of",
+    "biggest",
+    "best of",
+    "looking ahead",
+    "space"
+   ],
+   "text": true
+  },
+  "inshorts-year-ender-fire.jpg": {
+   "kind": "year-ender photo with giant numerals behind the subject",
+   "mode": "poster",
+   "shows": "An Inshorts year-ender: a firefighter silhouette walking through orange flames in front of huge dark red year numerals, a white subline at the bottom.",
+   "copy": "a real documentary photograph in a hot orange grade, one figure in silhouette walking in front of huge translucent dark red numerals so the figure overlaps them, a condensed line above the numerals, a white subline and a small swipe cue at the bottom",
+   "avoid": "the firefighter, the wildfire, the year-ender and Inshorts marks and the words; its all-caps line (ours is sentence case)",
+   "best_for": [
+    "year in review",
+    "crisis",
+    "recap",
+    "events",
+    "biggest stories",
+    "what happened",
+    "the year",
+    "turbulent",
+    "disruption",
+    "shake-up"
+   ],
+   "text": true
+  },
+  "finshots-product-question.jpg": {
+   "kind": "black question poster with a product in hand",
+   "mode": "cover",
+   "shows": "A Finshots cover asking who robbed India of Diet Coke: a huge stacked red and white headline on black, a black-and-white hand holding a full-colour can.",
+   "copy": "a black textured ground, a huge stacked condensed headline down the left in red and off-white with a worn print texture, one black-and-white hand on the right holding the one full-colour product (selective colour), water droplets and crisp studio light on the product, a small swipe cue at the bottom",
+   "avoid": "Diet Coke and its can, the Finshots logo and the words; its all-caps headline (ours is sentence case)",
+   "best_for": [
+    "shortage",
+    "missing",
+    "product",
+    "brand",
+    "consumer",
+    "fmcg",
+    "price hike",
+    "pricing",
+    "who",
+    "why did",
+    "vanished",
+    "out of stock",
+    "launch",
+    "d2c",
+    "packaging"
+   ],
    "text": true
   }
  }

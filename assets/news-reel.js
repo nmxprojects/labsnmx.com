@@ -17,7 +17,11 @@
   try { sessionStorage.removeItem('nmx-news-view'); } catch (e) {}   // v86: the old list choice is gone for good
   var SP = function () { return window.NMXSpeak || null; }, listening = false, spoke = -1;
 
+  /* v90 (14 Dec 2026): swipe left or right for the next or previous story, swipe up for the full story (down closes it);
+     like and share on every story; and, between stories, a full-page card to turn on news alerts or get email, with a close
+     button. Every card view, close, like and share goes to the visit log (window.nmxEvent) for the dashboard. */
   var root = null, track = null, sheet = null, chips = [], list = [], cur = -1, sheetOpen = false;
+  var slides = [], pos = 0;                                      // what the track holds, in order: { k: 'story', i } or { k: 'card', n }
   var cards = function () { return (window.NMXNews && NMXNews.cards) || [].slice.call(grid.querySelectorAll('.nb-card')); };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function q(c, s) { return c.querySelector(s); }
@@ -32,13 +36,13 @@
     var img = q(c, '.nb-media .nb-fig img'), tile = q(c, '.nb-media .nb-tile'), take = q(c, '.nb-take');
     var pic = img ? '<img src="' + esc(img.getAttribute('src')) + '" alt="' + esc(img.getAttribute('alt') || '') + '" decoding="async">' : (tile ? tile.outerHTML : '');
     return '<section class="nr-card nb-card--' + tone(c) + '" data-id="' + esc(c.id) + '">' +
-      '<div class="nr-pic">' + pic + '<span class="nr-pill" aria-hidden="true"><b>news60</b> by nmx labs</span></div>' +
+      '<div class="nr-pic">' + pic + '<span class="nr-pill" aria-hidden="true"><b>news60</b> by nmx labs</span>' + acts(c) + '</div>' +
       '<div class="nr-txt"><h2>' + esc(text(q(c, 'h3'))) + '</h2>' +
       '<p class="nr-sum">' + esc(text(q(c, '.nb-sum'))) + '</p>' +
       (take ? '<p class="nr-take">' + take.innerHTML + '</p>' : '') +
-      '<p class="nr-meta">swipe left for more at <b>' + esc(c.getAttribute('data-src') || '') + '</b> / ' + esc(whenText(c)) + '</p></div>' +
+      '<p class="nr-meta">' + esc(c.getAttribute('data-src') || '') + ' / ' + esc(whenText(c)) + '</p></div>' +
       '<button type="button" class="nr-more"' + (img ? ' style="--nr-bg:url(&quot;' + esc(img.getAttribute('src')) + '&quot;)"' : '') + '>' +
-      '<b>Tap to know more</b><span>Tap to read the full story</span></button></section>';
+      '<b>Swipe up for the full story</b><span>or tap here · left and right for more stories</span></button></section>';
   }
   function fitAll() {                                            // text that doesn't fit gets smaller, then the take steps aside
     [].forEach.call(track.querySelectorAll('.nr-card'), function (s) {
@@ -51,19 +55,35 @@
   }
   function fill(keepId) {
     list = cards().filter(function (c) { return !c.hidden; });
-    track.innerHTML = list.length ? list.map(slide).join('') : '<p class="nr-empty">Nothing under that filter right now. Try <b>All</b>.</p>';
-    fitAll();
+    slides = []; var at = cardSpots(list.length);
+    list.forEach(function (c, i) { slides.push({ k: 'story', i: i }); if (at.indexOf(i + 1) > -1) slides.push({ k: 'card', n: at.indexOf(i + 1) + 1 }); });
+    track.innerHTML = list.length ? slides.map(function (x) { return x.k === 'story' ? slide(list[x.i]) : cardHTML(x.n); }).join('') : '<p class="nr-empty">Nothing under that filter right now. Try <b>All</b>.</p>';
+    fitAll(); castIn();
     var i = keepId ? list.findIndex(function (c) { return c.id === keepId; }) : 0;
-    go(Math.max(0, i), true);
+    goStory(Math.max(0, i), true); lastPos = pos;
+    list.forEach(function (c) { paintLike(c, track); }); likeCount(list[cur]);
   }
-  function go(i, instant) {
-    var s = track.children[i]; if (!s) return;
-    cur = i; track.scrollTo({ top: s.offsetTop, behavior: instant ? 'auto' : 'smooth' });
+  function posOf(i) { for (var k = 0; k < slides.length; k++) if (slides[k].k === 'story' && slides[k].i === i) return k; return 0; }
+  function goStory(i, instant) { go(posOf(i), instant); }
+  function go(p, instant) {
+    var s = track.children[p]; if (!s) return;
+    pos = p; cur = slides[p] && slides[p].k === 'story' ? slides[p].i : cur;
+    track.scrollTo({ left: s.offsetLeft, behavior: instant ? 'auto' : 'smooth' });
   }
-  var st = 0;
+  var st = 0, lastPos = 0;
   function onScroll() {
-    var h = track.clientHeight || 1; cur = Math.round(track.scrollTop / h);
-    clearTimeout(st); st = setTimeout(function () { if (listening && cur !== spoke) readCard(cur); }, 220);   // swiped while listening: read the new one
+    var w = track.clientWidth || 1; pos = Math.round(track.scrollLeft / w);
+    var x = slides[pos]; if (x && x.k === 'story') cur = x.i;
+    clearTimeout(st); st = setTimeout(settled, 180);
+  }
+  function settled() {                                           // a swipe has come to rest on a slide
+    var x = slides[pos], was = slides[lastPos];
+    if (was && was.k === 'card' && lastPos !== pos) cardLeft(track.children[lastPos]);
+    lastPos = pos;
+    if (!x) return;
+    if (x.k === 'card') { cardSeen(track.children[pos]); if (listening) { var nx = slides[pos + 1]; if (nx) go(pos + 1); } return; }
+    likeCount(list[x.i], track.children[pos]);
+    if (listening && cur !== spoke) readCard(cur);                 // swiped while listening: read the new one
   }
   /* v86: listen. One story after another, in Indian English, moving on by itself */
   function cardText(c) { var t = q(c, '.nb-take'); return text(q(c, 'h3')) + '. ' + text(q(c, '.nb-sum')) + (t ? ' Our take: ' + t.textContent.replace(/^NMX take:\s*/, '') : ''); }
@@ -72,11 +92,11 @@
     spoke = i; markReading();
     SP().say(cardText(c), function () {
       if (!listening) return;
-      if (i + 1 < list.length) { spoke = i + 1; go(i + 1); setTimeout(function () { if (listening) readCard(i + 1); }, 450); }
+      if (i + 1 < list.length) { spoke = i + 1; goStory(i + 1); setTimeout(function () { if (listening) readCard(i + 1); }, 450); }
       else stopListen();
     });
   }
-  function markReading() { [].forEach.call(track.querySelectorAll('.nr-card'), function (x, k) { x.classList.toggle('is-reading', listening && k === spoke); }); }
+  function markReading() { [].forEach.call(track.querySelectorAll('.nr-card'), function (x) { x.classList.toggle('is-reading', listening && list[spoke] && x.getAttribute('data-id') === list[spoke].id); }); }
   function startListen() { if (!SP()) return; listening = true; var b = q(root, '.nr-listen'); if (b) { b.classList.add('is-on'); b.setAttribute('aria-pressed', 'true'); } readCard(cur < 0 ? 0 : cur); }
   function stopListen() { listening = false; spoke = -1; if (SP()) SP().stop(); var b = root && q(root, '.nr-listen'); if (b) { b.classList.remove('is-on'); b.setAttribute('aria-pressed', 'false'); } if (track) markReading(); }
   /* v86: ☰ opens the site's own menu; the reader steps aside until it closes */
@@ -95,13 +115,14 @@
     try { var p = new URLSearchParams(location.search); if (id) p.set('story', id); else p.delete('story'); var s = p.toString(); history.replaceState(history.state, '', location.pathname + (s ? '?' + s : '')); } catch (e) {}
   }
 
-  /* the full story slides in from the right */
+  /* the full story slides up from the bottom (v90) */
   function openSheet(i) {
     var c = list[i]; if (!c || !window.NMXNews) return;
     sheet.setAttribute('data-tone', tone(c));
     stopListen();
     sheet.innerHTML = '<div class="nr-sbar"><button type="button" class="nr-back" aria-label="Back to the news">‹ Back</button><span>' + esc(c.getAttribute('data-src') || '') + '</span>' +
-      (SP() ? '<button type="button" class="nr-slisten" aria-label="Listen to this story">Listen</button>' : '') + '</div>' + NMXNews.story(c);
+      '<span class="nr-sacts">' + acts(c, true) + (SP() ? '<button type="button" class="nr-slisten" aria-label="Listen to this story">Listen</button>' : '') + '</span></div>' + NMXNews.story(c);
+    paintLike(c, sheet);
     sheet.hidden = false; sheet.scrollTop = 0; void sheet.offsetWidth; sheet.classList.add('is-on');
     if (!sheetOpen) { try { history.pushState({ nr: 1 }, ''); } catch (e) {} }
     sheetOpen = true; setUrl(c.id);
@@ -113,13 +134,165 @@
     if (!fromPop) { try { if (history.state && history.state.nr) history.back(); } catch (e) {} }
   }
 
-  function swipe(el, fn) {                                       // a sideways swipe; up and down stay scrolling
-    var x0 = 0, y0 = 0, t0 = 0, on = false;
-    el.addEventListener('touchstart', function (e) { var t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; t0 = Date.now(); on = e.touches.length === 1; }, { passive: true });
+  function swipe(el, fn) {                                       // which way a quick swipe went: left, right, up or down
+    var x0 = 0, y0 = 0, t0 = 0, on = false, top0 = 0;
+    el.addEventListener('touchstart', function (e) { var t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; t0 = Date.now(); on = e.touches.length === 1; top0 = el.scrollTop; }, { passive: true });
     el.addEventListener('touchend', function (e) {
       if (!on) return; on = false; var t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
-      if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.6 && Date.now() - t0 < 800) fn(dx < 0 ? 'left' : 'right');
+      if (e.target.closest && e.target.closest('input, textarea, select')) return;
+      if (Date.now() - t0 > 900) return;
+      if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.6) fn(dx < 0 ? 'left' : 'right', top0);
+      else if (Math.abs(dy) > 60 && Math.abs(dy) > Math.abs(dx) * 1.4) fn(dy < 0 ? 'up' : 'down', top0);
     }, { passive: true });
+  }
+
+  /* ---------------------------------------------------------------- v90: like and share */
+  var HEART = 'M12 20.6s-7.6-4.6-9.4-9.3C1.4 8.1 3.4 4.6 6.9 4.6c2.1 0 3.6 1.2 5.1 3 1.5-1.8 3-3 5.1-3 3.5 0 5.5 3.5 4.3 6.7-1.8 4.7-9.4 9.3-9.4 9.3z';
+  function ev(t, d) { try { if (typeof window.nmxEvent === 'function') window.nmxEvent(t, d); } catch (e) {} }
+  function rd(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function wr(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, String(v)); } catch (e) {} }
+  function likeSlug(c) { return ('news-' + String(c.id || '')).toLowerCase().replace(/[^a-z0-9-]+/g, '-').slice(0, 120); }   // the likes backend takes [a-z0-9-]
+  function anon() { var a = rd('nmx_anon_id'); if (!a) { a = 'a' + Math.random().toString(36).slice(2) + Date.now().toString(36); wr('nmx_anon_id', a); } return a; }
+  function backend() { var cfg = window.NMX_CFG || {}, u = String(cfg.BACKEND_URL || ''); return u && (typeof window.NMX_backendReady !== 'function' || window.NMX_backendReady()) ? u : ''; }
+  function acts(c, small) {
+    return '<span class="nr-acts' + (small ? ' nr-acts--s' : '') + '"><button type="button" class="nr-like" data-like="' + esc(c.id) + '" aria-pressed="false" aria-label="Like this story">' +
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + HEART + '"/></svg><span class="nr-likes"></span></button>' +
+      '<button type="button" class="nr-share" data-share="' + esc(c.id) + '" aria-label="Share this story"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button></span>';
+  }
+  function paintLike(c, scope) {
+    var k = likeSlug(c), on = rd('nmx_liked_' + k) === '1', n = rd('nmx_like_count_' + k);
+    [].forEach.call((scope || root).querySelectorAll('[data-like="' + (window.CSS && CSS.escape ? CSS.escape(c.id) : c.id) + '"]'), function (b) {
+      b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', on ? 'You liked this story' : 'Like this story');
+      var el = b.querySelector('.nr-likes'); if (el) el.textContent = n && +n > 0 ? (+n > 999 ? (Math.round(+n / 100) / 10) + 'k' : n) : '';
+    });
+  }
+  var asked = {};
+  function likeCount(c, scope) {                                  // the count, once per story per visit; the cached one paints first
+    if (!c) return; paintLike(c, scope); var k = likeSlug(c), b = backend(); if (!b || asked[k]) return; asked[k] = 1;
+    fetch(b + '?action=likes&slug=' + encodeURIComponent(k), { cache: 'no-store' }).then(function (r) { return r.json(); })
+      .then(function (d) { if (d && d.ok && d.likes != null) { wr('nmx_like_count_' + k, d.likes); paintLike(c); } }).catch(function () {});
+  }
+  function toggleLike(c, btn) {
+    var k = likeSlug(c), on = rd('nmx_liked_' + k) !== '1', n = Math.max(0, (+rd('nmx_like_count_' + k) || 0) + (on ? 1 : -1));
+    wr('nmx_liked_' + k, on ? '1' : null); wr('nmx_like_count_' + k, n); paintLike(c);
+    if (on && btn) { btn.classList.remove('is-pop'); void btn.offsetWidth; btn.classList.add('is-pop'); if (navigator.vibrate) { try { navigator.vibrate(12); } catch (e) {} } }
+    if (on) ev('n60_like', c.id);
+    var b = backend(); if (!b) return;
+    fetch(b, { method: 'POST', body: new URLSearchParams({ action: on ? 'like' : 'unlike', slug: k, id: anon(), v: (window.NMX_CFG || {}).BACKEND_VERSION || '' }) })
+      .then(function (r) { return r.json(); }).then(function (d) { if (d && d.ok && d.likes != null) { wr('nmx_like_count_' + k, d.likes); paintLike(c); } }).catch(function () {});
+  }
+  function toast(msg) {
+    var t = q(root, '.nr-toast'); if (!t) { t = document.createElement('div'); t.className = 'nr-toast'; t.setAttribute('role', 'status'); root.appendChild(t); }
+    t.textContent = msg; t.classList.add('is-on'); clearTimeout(t._h); t._h = setTimeout(function () { t.classList.remove('is-on'); }, 2200);
+  }
+  function share(c) {
+    var url = location.origin + '/news/?story=' + encodeURIComponent(c.id), title = text(q(c, 'h3'));
+    var data = { title: title + ' | news60 by nmx labs', text: title, url: url };
+    if (navigator.share) { navigator.share(data).then(function () { ev('n60_share', c.id + '|device'); }).catch(function () {}); return; }
+    var done = function () { toast('Link copied. Paste it anywhere.'); ev('n60_share', c.id + '|copy'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, function () { prompt('Copy this link:', url); });
+    else prompt('Copy this link:', url);
+  }
+  function byId(id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return null; }
+  function actClick(e) {
+    var lb = e.target.closest('[data-like]'), sb = e.target.closest('[data-share]');
+    if (lb) { var c = byId(lb.getAttribute('data-like')); if (c) toggleLike(c, lb); e.stopPropagation(); return true; }
+    if (sb) { var c2 = byId(sb.getAttribute('data-share')); if (c2) share(c2); e.stopPropagation(); return true; }
+    return false;
+  }
+
+  /* ---------------------------------------------------------------- v90: the full-page card between stories */
+  // After the 5th story, and after the 15th if they did nothing the first time. Not when they already get both email and
+  // news alerts; not for 3 days after they close it; at most twice a day. Swiping past it is fine: it just moves on.
+  var DAY = 864e5;
+  function pushAvail() {
+    var E = window.NMX_ENGAGE, st = E && E.pushState && E.pushState();
+    return !!(E && E.pushOn && E.follow && 'Notification' in window && 'serviceWorker' in navigator && 'PushManager' in window && Notification.permission === 'default' && !(st && st.endpoint));
+  }
+  function mailAvail() { return !(window.NMX_SIGNUP && NMX_SIGNUP.subscribed()); }
+  function cardSpots(n) {
+    if (!pushAvail() && !mailAvail()) return [];
+    if (Date.now() - (+rd('nmx-n60-closed') || 0) < 3 * DAY) return [];
+    var seen = []; try { seen = JSON.parse(rd('nmx-n60-seen') || '[]') || []; } catch (e) {}
+    var today = seen.filter(function (t) { return Date.now() - t < DAY; }).length;
+    var at = [];
+    if (today < 2 && n > 6) at.push(5);
+    if (today < 1 && n > 16) at.push(15);
+    return at;
+  }
+  function cardHTML(n) {
+    var L = window.NMX_SIGNUP && NMX_SIGNUP.line ? NMX_SIGNUP.line('news') : { h: 'The next big story, before your feed has it.', s: 'One email when there’s news worth your time. Unsubscribe in one tap.', b: 'Count me in', fb: 1 };
+    var push = pushAvail(), mail = mailAvail();   // both are checked again when the card comes on screen (the scripts may still be loading)
+    return '<section class="nr-card nr-ad" data-card="' + n + '"' + (L.fb ? ' data-fb="1"' : '') + ' aria-label="Get news60 by nmx labs">' +
+      '<div class="nr-ad-art"><span class="nr-pill" aria-hidden="true"><b>news60</b> by nmx labs</span><img class="nr-ad-cast" alt="" aria-hidden="true" hidden></div>' +
+      '<button type="button" class="nr-ad-x" data-adx aria-label="Close">✕</button>' +
+      '<div class="nr-ad-txt"><p class="nr-ad-kick">You’ve read ' + (n === 1 ? 'five' : 'fifteen') + ' stories. Nice.</p><h2>' + esc(L.h) + '</h2>' +
+      '<p class="nr-ad-sub">' + esc(push && mail ? 'Pick one, or both. Switch off whenever you like.' : L.s) + '</p>' +
+      ('<button type="button" class="nr-ad-go" data-adpush' + (push ? '' : ' hidden') + '><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>Turn on news alerts</button>') +
+      ('<form class="nr-ad-f" novalidate' + (mail ? '' : ' hidden') + '><label class="nr-ad-sr" for="nrAdE' + n + '">Email address</label><input id="nrAdE' + n + '" type="email" name="email" autocomplete="email" inputmode="email" placeholder="Your email" required>' +
+        '<button type="submit">' + esc(L.b || 'Count me in') + '</button></form>') +
+      '<p class="nr-ad-note" role="status" aria-live="polite"></p>' +
+      '<button type="button" class="nr-ad-later" data-adx>Not now, keep reading</button></div></section>';
+  }
+  function castIn() {                                              // the newsletter cast, peeking over the card
+    if (!window.NMX_SIGNUP || !NMX_SIGNUP.cast || !track.querySelector('.nr-ad')) return;
+    NMX_SIGNUP.cast().then(function (c) {
+      if (!c || !c.length) return;
+      [].forEach.call(track.querySelectorAll('.nr-ad-cast:not([src])'), function (img, k) { img.src = c[(Math.floor(Math.random() * c.length) + k) % c.length]; img.onload = function () { img.hidden = false; }; });
+    }).catch(function () {});
+  }
+  function syncCard(el) {                                         // what this reader can still turn on, now that everything has loaded
+    var pb = q(el, '[data-adpush]'), f = q(el, '.nr-ad-f'), push = pushAvail(), mail = mailAvail();
+    if (pb && !el._acted) pb.hidden = !push; if (f && !el._acted) f.hidden = !mail;
+    if (el.getAttribute('data-fb') && window.NMX_SIGNUP && NMX_SIGNUP.line) {
+      var L = NMX_SIGNUP.line('news'); el.removeAttribute('data-fb');
+      q(el, 'h2').textContent = L.h; if (f) q(f, 'button').textContent = L.b; if (!(push && mail)) q(el, '.nr-ad-sub').textContent = L.s;
+    }
+    if (push && mail) q(el, '.nr-ad-sub').textContent = 'Pick one, or both. Switch off whenever you like.';
+    return push || mail;
+  }
+  function cardSeen(el) {
+    if (!el || el._seen) return;
+    var ci = q(el, '.nr-ad-cast'); if (ci && !ci.getAttribute('src')) castIn();   // the characters, if they weren't loaded yet
+    if (!syncCard(el)) { var p = [].indexOf.call(track.children, el); slides.splice(p, 1); el.remove(); go(Math.min(p, slides.length - 1), true); lastPos = pos; return; }   // nothing left to offer
+    el._seen = 1; el._t0 = Date.now();
+    var seen = []; try { seen = JSON.parse(rd('nmx-n60-seen') || '[]') || []; } catch (e) {}
+    seen.push(Date.now()); wr('nmx-n60-seen', JSON.stringify(seen.slice(-10)));
+    ev('n60_card_shown', 'news60|after ' + (el.getAttribute('data-card') === '1' ? 5 : 15) + (pushAvail() ? '|push' : '') + (mailAvail() ? '|email' : ''));
+  }
+  function cardLeft(el) { if (el && el._seen && !el._acted && !el._left) { el._left = 1; ev('n60_card_skip', 'news60|' + Math.round((Date.now() - (el._t0 || Date.now())) / 1000) + 's'); } }
+  function closeCard(el) {
+    if (!el) return; el._acted = 1; wr('nmx-n60-closed', Date.now()); ev('n60_card_close', 'news60');
+    var p = [].indexOf.call(track.children, el); slides.splice(p, 1); el.remove();
+    [].slice.call(track.querySelectorAll('.nr-ad')).forEach(function (x) { var k = [].indexOf.call(track.children, x); slides.splice(k, 1); x.remove(); });   // closed means closed
+    go(Math.min(p, slides.length - 1), true); lastPos = pos;
+  }
+  function cardClick(e) {
+    var el = e.target.closest('.nr-ad'); if (!el) return false;
+    if (e.target.closest('[data-adx]')) { closeCard(el); return true; }
+    var pb = e.target.closest('[data-adpush]');
+    if (pb) {
+      el._acted = 1; var note = q(el, '.nr-ad-note');
+      NMX_ENGAGE.follow('blog,youtube', 'news60');                 // logs prompt_yes, then push_subscribe or push_denied, with "news60"
+      note.textContent = 'Tap Allow in your browser’s pop-up.'; pb.disabled = true;
+      var n = 0, h = setInterval(function () {
+        var st = NMX_ENGAGE.pushState && NMX_ENGAGE.pushState(), perm = window.Notification && Notification.permission;
+        if (st && st.endpoint) { clearInterval(h); note.textContent = 'News alerts are on. The next big story comes to you.'; pb.remove(); }
+        else if (perm === 'denied' || ++n > 30) { clearInterval(h); pb.disabled = false; note.textContent = perm === 'denied' ? 'Your browser blocked it. You can allow notifications in the site settings later.' : ''; }
+      }, 700);
+      return true;
+    }
+    return e.target.closest('form, input, button') ? true : false;
+  }
+  function cardSubmit(e) {
+    var f = e.target; if (!f.classList || !f.classList.contains('nr-ad-f')) return;
+    e.preventDefault();
+    var el = f.closest('.nr-ad'), note = q(el, '.nr-ad-note'), btn = q(f, 'button'), email = String(f.email.value || '').trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { note.textContent = 'That email doesn’t look right. Try again?'; return; }
+    el._acted = 1; btn.disabled = true; note.textContent = 'Signing you up…';
+    (window.NMX_SIGNUP && NMX_SIGNUP.signup ? NMX_SIGNUP.signup(email, 'news60') : Promise.reject(new Error('signup'))).then(function (d) {
+      f.remove(); note.textContent = d && d.already ? 'You’re already on the list. Nice.' : 'You’re in. Watch your inbox for a welcome note.';
+    }).catch(function () { btn.disabled = false; note.textContent = 'That didn’t go through. Try again in a minute.'; });
   }
 
   function build() {
@@ -145,14 +318,28 @@
     q(root, '.nr-menu').addEventListener('click', openMenu);
     var lb = q(root, '.nr-listen'); if (lb) lb.addEventListener('click', function () { if (listening) stopListen(); else startListen(); });
     track.addEventListener('scroll', onScroll, { passive: true });
+    track.addEventListener('submit', cardSubmit);
     track.addEventListener('click', function (e) {
       if (e.target.closest('a')) return;
+      if (actClick(e)) return;
+      if (cardClick(e)) return;
       var s = e.target.closest('.nr-card'); if (!s) return;
-      if (e.target.closest('.nr-more, .nr-txt')) openSheet([].indexOf.call(track.children, s));
+      var x = slides[[].indexOf.call(track.children, s)];
+      if (x && e.target.closest('.nr-more, .nr-txt')) openSheet(x.i);
     });
-    swipe(track, function (d) { if (d === 'left') openSheet(cur); });
-    swipe(sheet, function (d) { if (d === 'right') closeSheet(); });
+    swipe(track, function (d) {                                  // v90: up opens the full story; left and right scroll by themselves
+      var x = slides[pos]; if (d === 'up' && x && x.k === 'story') openSheet(x.i);
+    });
+    swipe(sheet, function (d, top0) { if (d === 'down' && top0 <= 0) closeSheet(); });
+    document.addEventListener('keydown', function (e) {         // keyboards: arrows move, up opens, Escape closes
+      if (!root || (e.target.closest && e.target.closest('input, textarea'))) return;
+      if (sheetOpen) { if (e.key === 'Escape') closeSheet(); return; }
+      if (e.key === 'ArrowRight') { e.preventDefault(); go(Math.min(slides.length - 1, pos + 1)); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); go(Math.max(0, pos - 1)); }
+      else if (e.key === 'ArrowUp' || e.key === 'Enter') { var x = slides[pos]; if (x && x.k === 'story') { e.preventDefault(); openSheet(x.i); } }
+    });
     sheet.addEventListener('click', function (e) {
+      if (actClick(e)) return;
       if (e.target.closest('.nr-back')) return closeSheet();
       var lb = e.target.closest('.nr-slisten'); if (!lb || !SP()) return;
       if (lb.classList.contains('is-on')) { SP().stop(); lb.classList.remove('is-on'); lb.textContent = 'Listen'; return; }
@@ -162,7 +349,7 @@
     window.addEventListener('popstate', onPop);
     window.addEventListener('hashchange', function () {                // a link to a story on this same page
       var id = decodeURIComponent(location.hash.slice(1)), i = list.findIndex(function (c) { return c.id === id; });
-      if (i > -1) { go(i, true); cur = i; openSheet(i); }
+      if (i > -1) { goStory(i, true); cur = i; openSheet(i); }
     });
     window.addEventListener('resize', onResize);
     syncChips();
@@ -171,7 +358,7 @@
     if (want && list[cur] && list[cur].id === want) openSheet(cur);
   }
   function onPop() { if (sheetOpen) closeSheet(true); }
-  var rt = 0; function onResize() { clearTimeout(rt); rt = setTimeout(function () { if (!root) return; var id = list[cur] && list[cur].id; fitAll(); go(Math.max(0, list.findIndex(function (c) { return c.id === id; })), true); }, 120); }
+  var rt = 0; function onResize() { clearTimeout(rt); rt = setTimeout(function () { if (!root) return; var p = pos; fitAll(); go(p, true); }, 120); }
   function start() { if (mq.matches) build(); }
   function change() {
     if (mq.matches) { if (!root) build(); }

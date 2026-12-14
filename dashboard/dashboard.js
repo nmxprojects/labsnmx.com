@@ -580,7 +580,7 @@
     Object.keys(MODEL.bars).forEach(function (k) { bars(k, MODEL.bars[k], k === 'pTopics' ? Math.max(1, MODEL.scoped != null ? MODEL.scoped : MODEL.active) : 0); });
     document.querySelectorAll('.dx-scope').forEach(function (e) { e.textContent = MODEL.scopeNote || ''; });
     if (RAW) { drawLeads(); drawGlance(); drawProposals(); }
-    trafficHead(MODEL); drawChannels(MODEL); drawReaders(MODEL); filterCount();
+    trafficHead(MODEL); drawChannels(MODEL); drawReaders(MODEL); filterCount(); try { drawPrompts(); } catch (e) { console.warn('[dash] prompts', e); }   // v31
     $('recentSub').textContent = MODEL.recentSub;
     $('recent').innerHTML = MODEL.recent.length ? MODEL.recent.map(function (r) {
       return '<tr><td>' + when(r.at) + '</td><td>' + esc(r.status) + '</td><td>' + esc(r.topics) + '</td><td>' + esc(r.browser) + '</td><td>' + esc(r.device) + ' · ' + esc(r.os) + '</td><td>' + esc(r.country) + '</td><td>' + esc(r.page) + '</td><td>' + esc(r.source) + '</td><td>' + esc(r.email) + '</td><td class="n">' + num(r.received) + '</td>' +
@@ -617,6 +617,76 @@
   }
 
 
+
+  /* ---------------- v31 (14 Dec 2026): sign-up prompts, visitor by visitor ----------------
+     For each new visitor in the period: every prompt they saw (the email card, the notification pop-up, the news60 full-page
+     card, the end-of-post follow card), when, after how long and how many pages, where, and what they did next. */
+  var PJ_SHOWN = { signup_shown: 'Email card', prompt_shown: 'Notification pop-up', n60_card_shown: 'news60 full-page card', endcard_seen: 'End-of-post follow card', follow_open: 'Follow panel (they opened it)' };
+  var PJ_WHERE = { 'post-middle': 'middle of a post', 'lesson-end': 'end of a lesson', 'learn-hub': 'Learn page', 'news-top': 'top of News', 'home-blog': 'home page', news60: 'news60 reader' };
+  function pjAction(t, det) {
+    var p = String(det || '').split('|');
+    if (t === 'email_subscribe') return /^already/.test(p[0]) ? ['Gave an email already on the list', ''] : ['Subscribed by email', 'ok'];
+    if (t === 'push_subscribe') return ['Turned on notifications', 'ok'];
+    if (t === 'prompt_yes') return ['Tapped to turn on notifications', ''];
+    if (t === 'push_denied') return ['Blocked notifications', 'no'];
+    if (t === 'prompt_dismissed') return ['Closed the browser’s Allow prompt', 'no'];
+    if (t === 'prompt_later') return ['Said “Maybe later”', 'no'];
+    if (t === 'signup_dismiss') return ['Said “Not now”', 'no'];
+    if (t === 'n60_card_close') return ['Closed it', 'no'];
+    if (t === 'n60_card_skip') return ['Swiped past it', 'no'];
+    return null;
+  }
+  function pjGap(sec) { sec = Math.max(0, Math.round(sec)); return sec < 60 ? sec + ' s' : sec < 3600 ? Math.round(sec / 60) + ' min' : sec < 86400 ? (Math.round(sec / 360) / 10) + ' h' : Math.round(sec / 86400) + ' d'; }
+  function drawPrompts() {
+    var body = $('pjRows'); if (!body || !RAW) return;
+    indexRaw();
+    var d = RAW.dict, D = function (i) { return d[i] || ''; }, RG = range(Date.now()), rows = [], all = 0, saw = 0, acted = 0, subs = 0, firstSecs = [], firstPages = [], gaps = [];
+    Object.keys(RAW._j).forEach(function (v) {
+      var j = RAW._j[v], first = RAW.visits[j.rows[0]]; if (!first) return;
+      var t0 = first[0] * 1000; if (t0 < RG.start || t0 > RG.end) return;        // new in this period
+      all++;
+      var steps = [], pages = 0, last = null;
+      j.rows.forEach(function (i) {
+        var r = RAW.visits[i], t = D(r[1]);
+        if (t === 'pageview') { pages++; return; }
+        if (PJ_SHOWN[t]) {
+          if (t === 'prompt_shown' && /social_card/.test(D(r[13]))) { last = { t: r[0], kind: 'Follow pop-up', page: D(r[4]), det: D(r[13]), pages: pages, acts: [] }; steps.push(last); return; }
+          last = { t: r[0], kind: PJ_SHOWN[t], page: D(r[4]), det: D(r[13]), pages: pages, acts: [] }; steps.push(last); return;
+        }
+        var a = pjAction(t, D(r[13])); if (a && last) last.acts.push(a.concat([r[0]]));
+      });
+      if (!steps.length) return;
+      saw++;
+      if (steps.some(function (s) { return s.acts.length; })) acted++;
+      if (steps.some(function (s) { return s.acts.some(function (a) { return a[1] === 'ok'; }); })) subs++;
+      firstSecs.push(steps[0].t - first[0]); firstPages.push(steps[0].pages);
+      for (var k = 1; k < steps.length; k++) gaps.push(steps[k].t - steps[k - 1].t);
+      rows.push({ v: v, first: first, steps: steps });
+    });
+    var med = function (a) { if (!a.length) return null; a = a.slice().sort(function (x, y) { return x - y; }); return a[Math.floor(a.length / 2)]; };
+    $('pjChips').innerHTML = [[num(all), 'new visitors', 'Browsers whose first visit falls in this period.'],
+      [num(saw), 'saw a prompt', 'New visitors who were shown at least one sign-up prompt.'],
+      [saw ? Math.round(acted / saw * 100) + '%' : '–', 'did something', 'Of those who saw a prompt: subscribed, tapped, closed it or said not now. The rest ignored it.'],
+      [num(subs), 'subscribed after a prompt', 'Turned on notifications or joined the email list after seeing a prompt.'],
+      [med(firstSecs) != null ? pjGap(med(firstSecs)) : '–', 'to the first prompt', 'Median time from their first page view to the first prompt they saw.'],
+      [med(firstPages) != null ? num(med(firstPages)) : '–', med(firstPages) === 1 ? 'page before it' : 'pages before it', 'Median pages they had opened when the first prompt showed.'],
+      [med(gaps) != null ? pjGap(med(gaps)) : '–', 'between prompts', 'Median time between one prompt and the next for the same visitor.']]
+      .map(function (x) { return '<span class="ad-chip" data-x="' + esc(x[2]) + '"><b>' + x[0] + '</b>' + x[1] + '</span>'; }).join('');
+    rows.sort(function (a, b) { return b.first[0] - a.first[0]; });
+    var S = RAW._s;
+    body.innerHTML = rows.length ? rows.slice(0, 200).map(function (x) {
+      var w = whoOf(D(x.v)), s = S[x.first[3]] || {}, src = s.td || s.tc || 'Direct';
+      var li = x.steps.map(function (st, n) {
+        var gap = n ? pjGap(st.t - x.steps[n - 1].t) + ' later' : pjGap(st.t - x.first[0]) + ' after arriving';
+        var det = st.det.split('|'), where = PJ_WHERE[det[0]] || pageName(st.page);
+        var acts = st.acts.length ? st.acts.map(function (a) { return '<span class="pj-act ' + a[1] + '" data-x="' + esc(fullWhen(a[2])) + '">' + esc(a[0]) + '</span>'; }).join(' ') : '<span class="pj-act" data-x="They kept reading or left without answering it.">No action</span>';
+        return '<li><time data-x="' + esc(fullWhen(st.t)) + '">' + timeOf(st.t) + '</time><b>' + esc(st.kind) + '</b><span class="pj-gap">' + esc(gap) + ' · ' + num(st.pages) + ' page' + (st.pages === 1 ? '' : 's') + ' in · ' + esc(where) + '</span>' + acts + '</li>';
+      }).join('');
+      return '<tr class="ad-rd" data-vid="' + x.v + '" tabindex="0"><td>' + (w && (w.name || w.email) ? '<span class="ad-who">' + esc(w.name || w.email) + '</span>' : '<b class="ad-rid">' + esc(shortId(D(x.v))) + '</b>') + '<br><small>' + esc([D(x.first[9]), D(x.first[12])].filter(Boolean).join(' · ')) + '</small></td>' +
+        '<td data-x="' + esc(fullWhen(x.first[0])) + '">' + when(x.first[0]) + '<br><small>' + esc(src) + '</small></td><td><ol>' + li + '</ol></td></tr>';
+    }).join('') : '<tr><td colspan="3" class="ad-empty">No new visitor saw a prompt in this period yet. Email-card views are logged from site update v90 on.</td></tr>';
+    $('pjSub').textContent = num(rows.length) + ' new visitor' + (rows.length === 1 ? '' : 's') + ' saw a prompt in this period' + (rows.length > 200 ? ' (the newest 200 shown)' : '') + '. Times are India time; tap a visitor for their whole journey.';
+  }
   /* ---------------- v10: date range, channels and reader journeys ---------------- */
   // The period: Today / 7 / 30 / 90 days / All, or a custom From–To range (India dates, within the 120 days the Sheet keeps).
   function range(now) {
@@ -996,7 +1066,8 @@
     follow_open: 'Opened Follow', follow_click: 'Tapped a follow link', share: 'Shared the page', save: 'Saved the post', unsave: 'Removed a saved post', quiz_complete: 'Finished a quiz',
     game_end: 'Finished a game', lesson_done: 'Finished the lesson', ask: 'Asked the assistant', assistant_open: 'Opened the assistant', lead: 'Sent an enquiry',
     endcard_seen: 'Reached the end of the post', push_click: 'Tapped a notification', app_installed: 'Installed the app', app_open: 'Opened the installed app',
-    push_check_yes: 'Confirmed notifications arrive', push_check_no: 'Said a test notification didn’t show', push_guide: 'Opened the fix-it steps' };
+    push_check_yes: 'Confirmed notifications arrive', push_check_no: 'Said a test notification didn’t show', push_guide: 'Opened the fix-it steps',
+    signup_shown: 'Saw the email sign-up card', signup_dismiss: 'Said “Not now” to the email card', n60_card_shown: 'Saw the news60 full-page card', n60_card_close: 'Closed the news60 card', n60_card_skip: 'Swiped past the news60 card', n60_like: 'Liked a news60 story', n60_share: 'Shared a news60 story' };   // v31
   var VIA = { read_prompt: 'the coffee pop-up while reading', end_card: 'the “Get the next post” card at the end of a post', follow: 'the Follow button', bell: 'the Follow button',
     custom: 'a Follow link on the page', api: 'a Follow link on the page', social_card: 'the follow pop-up' };
   function evText(t, det) {

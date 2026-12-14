@@ -1,4 +1,6 @@
-/* NMX Labs: newsletter sign-up units (site update v72, 11 Dec 2026). Loaded by nmx.js on every page except AMP.
+/* v3 (14 Dec 2026): every view, sign-up and "Not now" also goes to the site's own visit log (window.nmxEvent), so the
+   dashboard can show when each new visitor saw which prompt and what they did; NMX_SIGNUP.line/cast/signup serve news60.
+   NMX Labs: newsletter sign-up units (site update v72, 11 Dec 2026). Loaded by nmx.js on every page except AMP.
    - Small NMX-branded cards that ask for an email in a few different, slightly cheeky ways, matched to what the reader
      is reading (Meta ads and growth, AI, branding and design, brand stories, lessons, news).
    - Where: inside a blog post (between sections, about half-way), after a lesson, on the Learn hub, under the news
@@ -27,6 +29,10 @@
   function sread(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
   function sstore(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function ev(t, d) {                                        // v3: your own visit log too (the dashboard's prompt timeline)
+    var go = function () { try { if (typeof window.nmxEvent === 'function') { window.nmxEvent(t, d); return true; } } catch (e) {} return false; };
+    if (!go()) setTimeout(go, 2500);
+  }
   function track(name, params, standard) {
     try { if (typeof fbq === 'function') { standard ? fbq('track', name, params) : fbq('trackCustom', name, params); } } catch (e) {}
     try { if (typeof gtag === 'function') gtag('event', name.replace(/([a-z])([A-Z])/g, '$1_$2').toLowerCase(), params); } catch (e) {}
@@ -206,9 +212,10 @@
   function seen(el) {                                          // count a view once, when half of it is on screen
     if (!('IntersectionObserver' in window)) return;
     var io = new IntersectionObserver(function (es) {
-      es.forEach(function (e) { if (e.isIntersecting) { io.disconnect();
+      es.forEach(function (e) { if (e.isIntersecting && !doc.documentElement.classList.contains('nr-on')) { io.disconnect();   // v3: not while the news60 reader covers it
         VIEWS.push(Date.now()); VIEWS = VIEWS.slice(-10); store('nmx-sub-views', JSON.stringify(VIEWS)); store('nmx-sub-last-pv', String(PV));   // v2: for the limits
-        track('SignupCardView', { where: el.getAttribute('data-nxs'), line: el.getAttribute('data-nxs-line'), page_path: path }); } });
+        track('SignupCardView', { where: el.getAttribute('data-nxs'), line: el.getAttribute('data-nxs-line'), page_path: path });
+        ev('signup_shown', el.getAttribute('data-nxs') + '|' + el.getAttribute('data-nxs-line') + '|pv' + PV); } });   // v3
     }, { threshold: 0.5 });
     io.observe(el);
   }
@@ -250,6 +257,7 @@
         var p = { source: path, where: unit.getAttribute('data-nxs'), line: unit.getAttribute('data-nxs-line'), returning: !!(d && d.already) };
         track('Lead', { content_name: 'Blog newsletter', content_category: 'subscribe' }, true);
         track('BlogSubscribe', p); track('SignupCardSubscribe', p);
+        ev('email_subscribe', (d && d.already ? 'already' : 'card') + '|' + p.where);   // v3
       })
       .catch(function () { note.textContent = 'That didn’t go through. Try again in a minute.'; })
       .then(function () { btn.disabled = false; });
@@ -258,6 +266,7 @@
     var x = e.target.closest && e.target.closest('[data-nxs-x]'); if (!x) return;
     store('nmx-sub-snooze', String(Date.now())); store('nmx-sub-snooze-days', '14');
     var u = x.closest('.nxs'); track('SignupCardDismiss', { where: u.getAttribute('data-nxs'), line: u.getAttribute('data-nxs-line') });
+    ev('signup_dismiss', u.getAttribute('data-nxs'));   // v3
     $$('.nxs-wrap').forEach(function (k) { if (k.parentNode) k.parentNode.removeChild(k); });
     $$('.nxs').forEach(function (k) { if (k.parentNode) k.parentNode.removeChild(k); });
   });
@@ -319,5 +328,15 @@
     }
   }
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', place); else place();
-  window.NMX_SIGNUP = { lines: LINES, place: place };
+  window.NMX_SIGNUP = { lines: LINES, place: place,
+    // v3: for the news60 reader's full-page card: a line that fits the page, the cast, and the same sign-up and logging
+    line: function (pool) { return lineFor(pool || 'news'); }, cast: function () { return loadCast().then(inSeason); },
+    subscribed: function () { return read('nmx-subscribed') === '1'; }, ev: ev, track: track,
+    signup: function (email, where) {
+      var run = backendReady() ? viaBackend(email).catch(function () { return viaInbox(email); }) : viaInbox(email);
+      return run.then(function (d) { store('nmx-subscribed', '1'); store('nmx-sub-email', email); SUBSCRIBED = true;
+        var p = { source: path, where: where, line: '', returning: !!(d && d.already) };
+        track('Lead', { content_name: 'Blog newsletter', content_category: 'subscribe' }, true); track('BlogSubscribe', p); track('SignupCardSubscribe', p);
+        ev('email_subscribe', (d && d.already ? 'already' : 'card') + '|' + where); return d; });
+    } };
 })();

@@ -570,6 +570,8 @@
   .bx>.ad-h{grid-column:1/-1;margin:30px 4px 0;font-size:clamp(26px,3vw,34px)}
   .bx .ad-grid{margin-top:0}
   .ad-card{border:0;border-radius:var(--rc);background:var(--surface);padding:clamp(16px,2.1vw,24px)}
+  .ad-pj td{vertical-align:top}.ad-pj ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}.ad-pj li{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;font-size:13px}.ad-pj time{font-variant-numeric:tabular-nums;color:var(--muted);min-width:64px}.ad-pj .pj-gap{color:var(--muted);font-size:12px}.ad-pj .pj-act{padding:1px 8px;border-radius:99px;background:rgba(17,17,16,.06);font-size:12px}.ad-pj .pj-act.ok{background:#dff3df}.ad-pj .pj-act.no{background:#fbe3e3}
+
   :root[data-theme="dark"] .ad-card,:root[data-theme="dark"] .ad-kpi{box-shadow:inset 0 0 0 1px var(--line)}
   @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ad-card,:root:not([data-theme="light"]) .ad-kpi{box-shadow:inset 0 0 0 1px var(--line)}}
   .ad-card h2{font-size:16.5px}
@@ -1129,6 +1131,11 @@
       <div class="ad-legend"><span><i style="background:rgba(17,17,16,.16)"></i>Saw it</span><span><i style="background:var(--yellow)"></i>Tapped</span><span><i style="background:var(--ink)"></i>Subscribed</span></div>
       <h3>After subscribing</h3><div class="ad-chips" id="checksOut"></div>
     </div>
+    <div class="ad-card c-12" id="pjCard"><h2>Sign-up prompts, visitor by visitor</h2>
+      <p class="ad-sub" id="pjSub">New visitors in this period, each prompt they saw (the email card, the notification pop-up, the news60 full-page card), when it showed, and what they did. Newest first; tap a visitor for their whole journey.</p>
+      <div class="ad-chips" id="pjChips"></div>
+      <div class="ad-scroll"><table class="ad-table ad-pj"><thead><tr><th title="One browser on one device. Tap a row to see everything they read.">Visitor</th><th title="Their first page view, India time, and where it came from.">First visit</th><th title="Every prompt in order: when it showed, after how long and how many pages, where, and what they did.">Prompts and what they did</th></tr></thead><tbody id="pjRows"></tbody></table></div>
+    </div>
     <div class="dx-h c-12"><h2>Who subscribed</h2><p class="dx-scope"></p></div>
     <div class="ad-card c-4"><h2>Browsers</h2><ul class="ad-bars" id="pBrowser"></ul></div>
     <div class="ad-card c-4"><h2>Devices</h2><ul class="ad-bars" id="pDevice"></ul><h3>Topics</h3><ul class="ad-bars" id="pTopics"></ul></div>
@@ -1303,6 +1310,6 @@ m.addEventListener('click',function(e){if(e.target.closest('a'))set(false);});
 document.addEventListener('keydown',function(e){if(e.key==='Escape')set(false);});})();
 </script>
 <script src="/dashboard/gate.js?v=1" defer></script>
-<script src="/dashboard/dashboard.js?v=30" defer></script>
+<script src="/dashboard/dashboard.js?v=31" defer></script>
 </body>
 </html>
