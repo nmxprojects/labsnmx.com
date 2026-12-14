@@ -304,3 +304,11 @@
 .nb-wrap.is-split .nb-grid.nb-feed{grid-template-columns:1fr}
 @media (max-width:1100px){.nb-grid.nb-feed{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:680px){.nb-grid.nb-feed{grid-template-columns:1fr;gap:12px}.nb-feed .nb-sum{font-size:15.5px}}
+/* v81 (14 Dec 2026): every card opens the full story; the opened story reads like an article */
+.nb-feed .nb-links{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.nb-readmore{font-weight:500;color:var(--ink)!important;text-decoration:none!important;padding:7px 13px;border-radius:999px;background:rgba(17,17,16,.06)}
+.nb-readmore:hover{background:rgba(17,17,16,.11)}
+.nb-detail .nb-readmore{display:none}
+.nb-d-body .nb-lede{font-size:18px;line-height:1.55;font-weight:500;color:var(--ink)}
+.nb-d-body p{font-size:16px;line-height:1.7}
+.nb-deeplink a{display:inline-block;margin-top:4px;padding:10px 16px;border-radius:999px;background:#111110;color:#fff!important;text-decoration:none!important;font-weight:500}

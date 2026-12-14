@@ -471,6 +471,8 @@ def bento_card(x, i, now):
                + ('<figcaption>' + cap + '</figcaption>' if cap else '') + '</figure>')
 
     links = ['<a href="' + esc(x['url']) + '" target="_blank" rel="noopener">Source: ' + esc(x['source']) + '</a>']
+    if FEED:                                                       # v81: every card says it opens
+        links.insert(0, '<a class="nb-readmore" href="?story=' + esc(x['id']) + '">' + ('Read the full story' if x.get('full') else 'Open the story') + ' \u203a</a>')
     if x.get('deep'):
         links.append('<a href="' + esc(x['deep']) + '">Our deep dive</a>')
     if x.get('youtube'):
@@ -489,7 +491,14 @@ def bento_card(x, i, now):
     # opens the whole story beside the news (/assets/news-cards.js). The full text rides along, hidden.
     full = esc(x['summary'])
     more = ''
-    if summary != full or (x.get('take') and not take):
+    long = [t.strip() for t in re.split(r'\n\s*\n', str(x.get('full') or '')) if t.strip()]   # v81: the full story
+    if long:
+        more = ('<div class="nb-more" hidden><p class="nb-lede">' + full + '</p>'
+                + ''.join('<p>' + esc(t) + '</p>' for t in long)
+                + ('<p class="nb-take"><strong>NMX take:</strong> ' + esc(x['take']) + '</p>' if x.get('take') else '')
+                + ('<p class="nb-deeplink"><a href="' + esc(x['deep']) + '">Read our full article on this \u2192</a></p>' if x.get('deep') else '')
+                + '</div>')
+    elif summary != full or (x.get('take') and not take):
         more = ('<div class="nb-more" hidden><p>' + full + '</p>'
                 + ('<p class="nb-take"><strong>NMX take:</strong> ' + esc(x['take']) + '</p>' if x.get('take') else '') + '</div>')
     sx = post_figure(post, str((x.get('origin') or {}).get('name') or (x.get('origin') or {}).get('handle') or x.get('source') or '').strip()) if post else ''
@@ -501,7 +510,7 @@ def bento_card(x, i, now):
             + '<p class="nb-sum">' + summary + '</p>'
             + take + more
             + (sx if size != 'post' else '')
-            + '<p class="nb-links">' + ' · '.join(links) + '</p>'
+            + '<p class="nb-links">' + (' ' if FEED else ' · ').join(links) + '</p>'
             + '</div>')
     inner = ('<div class="nb-pmain">' + fig + body + '</div><div class="nb-pside">' + sx + '</div>') if size == 'post' else (fig + body)
     return ('<article class="' + ' '.join(cls) + '" id="' + esc(x['id']) + '" data-topic="' + esc(x['topic'].lower())
@@ -602,10 +611,10 @@ def news_page(items, posts, now=None):
              + '<p class="nb-empty" id="nbEmpty" hidden>Nothing under that filter right now. Try <b>All</b>.</p>\n'
              + ('<aside class="nw-blog nb-blog"><h3>From our blog</h3><ul>' + ''.join(blog) + '</ul></aside>\n' if blog else '')
              + NB_JS + '\n'
-             + '<script src="/assets/news-cards.js?v=2" defer></script>\n'                       # v60: cards that move; a story opens beside the news
+             + '<script src="/assets/news-cards.js?v=3" defer></script>\n'                       # v60: cards that move; a story opens beside the news
              + ('<script src="/assets/social-embeds.js" defer></script>\n' if 'class="sx ' in cards else ''))
     s = between(s, '<!--NEWS-FRONT-->', '<!--/NEWS-FRONT-->', front)
-    s = re.sub(r'href="/assets/news\.css(?:\?v=\d+)?"', 'href="/assets/news.css?v=80"', s)          # v61: a new look shows at once
+    s = re.sub(r'href="/assets/news\.css(?:\?v=\d+)?"', 'href="/assets/news.css?v=81"', s)          # v61: a new look shows at once
     if NEWS_NOINDEX:                                                   # v62: out of Google's index while AdSense reviews the site
         s = re.sub(r'<meta name="robots" content="[^"]*">', '<meta name="robots" content="noindex, follow">', s, count=1)
     s = re.sub(r'<h1>News feed</h1>', '<h1>News</h1>', s)
@@ -713,9 +722,34 @@ def latest_json(items, posts):
                        'posts': [{'title': p['title'], 'url': f'{SITE}/blog/{p["slug"]}/', 'date': p['date'], 'category': p['category_label']} for p in posts[:12]]},
                       ensure_ascii=False, indent=1) + '\n'
 
+def apply_rewrites():
+    """v81 (14 Dec 2026): older stories rewritten to the 60-word format with a full story behind them.
+    scripts/news_rewrite.json holds them by id, each with "was": the start of the summary it replaces. A rewrite is
+    applied only while the live story still starts with that text, so a story edited since in the Creator is left alone,
+    and it is applied once (the story then carries "rewrite": the batch name)."""
+    p, rp = os.path.join(ROOT, 'content', 'news.json'), os.path.join(ROOT, 'scripts', 'news_rewrite.json')
+    if not (os.path.exists(p) and os.path.exists(rp)): return
+    try: rw = json.load(open(rp, encoding='utf-8'))
+    except Exception as e: print('news_rewrite.json not read: ' + str(e)); return
+    batch, todo = rw.get('batch') or 'rewrite', rw.get('stories') or {}
+    data = json.load(open(p, encoding='utf-8')); n = 0
+    for x in data.get('items', []):
+        r = todo.get(x.get('id') or '')
+        if not r or x.get('rewrite') == batch: continue
+        if not str(x.get('summary') or '').startswith(str(r.get('was') or '\0')): continue   # edited since: leave it
+        for k in ('title', 'summary', 'take', 'full', 'brief'):
+            if r.get(k): x[k] = r[k]
+        x['rewrite'] = batch; n += 1
+    if n:
+        txt = json.dumps(data, ensure_ascii=False, indent=1) + '\n'
+        open(p, 'w', encoding='utf-8').write(txt); WRITTEN.append('content/news.json')
+        print(f'news: {n} older stories rewritten ({batch})')
+
+
 def build(today, posts, now_hm='23:59', live_run=False):
     """Returns (items, bar_html, home_news_html). Writes news/index.html and news/latest.json."""
     apply_removals()                                                   # v62: removed stories stay removed
+    apply_rewrites()                                                   # v81: older stories in the 60-word format
     if live_run:                                                       # v15: never stamp or notify while previewing a day
         stamp_live(today, now_hm); push_jobs()
     items = load(today, {p['slug'] for p in posts}, now_hm)

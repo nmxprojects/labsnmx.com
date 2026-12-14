@@ -167,6 +167,7 @@
   grid.addEventListener('click', function (e) {
     var c = e.target.closest && e.target.closest('.nb-card'); if (!c) return;
     if (e.target.closest('.nb-open')) { open(c); return; }
+    if (e.target.closest('.nb-readmore')) { e.preventDefault(); open(c); return; }   // v81: Read the full story
     if (e.target.closest('a,button,iframe,.sx,.nb-pside,figcaption')) return;
     if (String(window.getSelection && getSelection()).length) return;      // selecting text, not opening
     open(c);

@@ -1,6 +1,13 @@
 <!--
   NMX Labs - Content Creator v31 (3 December 2026)
 
+  What changed in v76 (14 December 2026)
+  - News: every story now has a full story behind its 60 words, shown when a reader taps the card (150 to 300 words,
+    with "Read our full article" when we have a blog post on it). The writer, the tip check, the Flywheel research and
+    "Rewrite in 60 words + full story with AI" all write it. The 60 words are now written to inform and pull the reader
+    in: the most consequential fact first, two concrete specifics, why it matters.
+  - The preview shows the real news card (it grows with its text) and the story it opens, instead of the old homepage card.
+
   What changed in v75 (14 December 2026)
   - Flywheel: "Research this pick" on every card, and "Research N picks" for the whole tab. A dossier from the origin
     outwards: the proof line, what is proven with links, the numbers, what is new, context, India, what the press missed,
@@ -4766,7 +4773,8 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       '    "headline": "our own headline, sentence case, under 100 characters: one concrete specific (a number, a name, a date), a curiosity gap the first paragraph closes, never clickbait",',
       '    "source_headline": "the origin’s own headline or first line, word for word. Used only to check ours is not a copy, never published.",',
       (o.q ? '    "focus_match": "the words in this story that tie it to the editor’s focus, under 15 words",' : ''),
-      '    "summary": "THE STORY IN 60 WORDS: 50 to 60 words, never more. Complete on its own, like the best Inshorts card but written by a person: the news in the first sentence, then the number, name or date that matters, then why it matters to a marketer, designer or founder. Plain, warm, specific. No hedging, no narrating sources (never “according to the post”), no hype.",',
+      '    "summary": "THE STORY IN 60 WORDS: 50 to 60 words, never more. The card readers judge us by, so make it informative and compelling: open with the most consequential fact (not background), carry at least two concrete specifics (a number, a name, a date, a price), and end with why it matters to a marketer, designer or founder, so they want the full story. Plain, warm, specific, written by a person. No hedging, no narrating sources (never “according to the post”), no hype words.",',
+      '    "full": "THE FULL STORY, shown when a reader taps the card: 150 to 300 words in 3 to 5 short paragraphs separated by a blank line. Paragraph 1 adds the detail the 60 words had no room for; then the numbers and names, with dates; then the context (what came before, who else, what it changes, India first); end with what to watch or do next. Every fact from the origin or a source you opened; no invented figures, no source narration, no repeating the 60 words.",',
       '    "take": "ONE LINE, 12 to 20 words, first person plural: what it means for a brand team, or what we would do about it",',
       '    "why_now": "under 25 words: what makes this fresher or sharper than the coverage already out there",',
       '    "buzz": "30 to 60 words: what the market is saying, and who is saying it. “No reaction yet” if there is none.",',
@@ -4899,6 +4907,8 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
     if (sw && (sw < 35 || sw > 60)) w.push('The story is ' + sw + ' words (60 at most)');
     var tw = ngWords(x.take).length;
     if (tw && tw > 25) w.push('Take is ' + tw + ' words (one line, about 15)');
+    var fw = String(x.full || '').trim() ? String(x.full).trim().split(/\s+/).length : 0;   // v81
+    if (!fw) w.push('No full story: readers who tap the card see only the 60 words.'); else if (fw < 100 || fw > 360) w.push('The full story is ' + fw + ' words (150 to 300 reads best)');
     if (ngQuoteWords(x.summary) > 15) w.push('A quote runs over 15 words');
     if (String(x.headline || '').length > 110) w.push('Headline over 110 characters');
     if (ngAlreadyOurs(x.headline)) w.push('We already have a very similar headline');
@@ -5135,6 +5145,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       origin_published: plain(o.published || ''), buzz: plain(x.buzz || ''),
       pic_url: /^https?:\/\//i.test(String((x.picture || {}).url || '')) ? String(x.picture.url).trim() : '', pic_credit: plain((x.picture || {}).credit || ''),   // v80
       pic_page: String((x.picture || {}).page || '').trim(), pic_prompt: String((x.picture || {}).prompt || '').trim(),
+      full: String(x.full || '').replace(/\r/g, '').replace(/\n{3,}/g, '\n\n').trim(),   // v81: the full story
       reported_by: (x.reported_by || []).filter(function (y) { return y && y.url; }).slice(0, 4)
         .map(function (y) { return { source: plain(y.source || nrHost(y.url)), url: String(y.url).trim() }; })
     };
@@ -5352,7 +5363,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       '  "why_it_matters": "two sentences: who it affects and how, India first",',
       '  "build": { "as": "news | blog | both | not yet", "why": "one or two lines" },',
       '  "angles": [ { "format": "news | blog", "headline": "", "first_line": "", "why_read": "why our readers would click and finish it", "reader": "who it is for" } ],',
-      '  "news": { (only if it can be news) "headline": "", "source_headline": "the origin’s own headline, word for word", "summary": "THE STORY IN 60 WORDS: 50 to 60 words, complete on its own, written by a person", "take": "one line, 12 to 20 words, first person plural", "company": "", "origin": { "type": "primary | secondary", "platform": "", "name": "", "handle": "", "url": "https://", "published": "", "embed_url": "" }, "reported_by": [ { "source": "", "url": "https://", "published": "" } ], "picture": { "url": "", "credit": "", "page": "", "prompt": "" }, "topic": "' + NR_TOPIC_NAMES.join(' | ') + '", "region": "' + NR_REGION_NAMES.join(' | ') + '", "tag": "", "heat": "breaking | rising | steady", "already_published": false, "to_check": "" },',
+      '  "news": { (only if it can be news) "headline": "", "source_headline": "the origin’s own headline, word for word", "summary": "THE STORY IN 60 WORDS: 50 to 60 words, informative and compelling, most consequential fact first, two concrete specifics, why it matters", "full": "the full story for readers who tap: 150 to 300 words, 3 to 5 paragraphs separated by a blank line", "take": "one line, 12 to 20 words, first person plural", "company": "", "origin": { "type": "primary | secondary", "platform": "", "name": "", "handle": "", "url": "https://", "published": "", "embed_url": "" }, "reported_by": [ { "source": "", "url": "https://", "published": "" } ], "picture": { "url": "", "credit": "", "page": "", "prompt": "" }, "topic": "' + NR_TOPIC_NAMES.join(' | ') + '", "region": "' + NR_REGION_NAMES.join(' | ') + '", "tag": "", "heat": "breaking | rising | steady", "already_published": false, "to_check": "" },',
       '  "sources": [ { "n": 1, "title": "Publisher or account: what it is", "url": "https://", "published": "" } ],',
       '  "to_check": "anything a human must verify before publishing, or empty" }'
     ].join('\n');
@@ -6779,6 +6790,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       nfield('Headline', 'title', s.title, { area: true, rows: 2, max: 110, small: 'plain and specific' }) +
       nfield('The story, in 60 words', 'summary', s.summary, { area: true, rows: 4, words: LIMITS.summary, small: 'the whole story, complete on its own: what happened, the number or date that matters, why it matters' }) +
       nfield('NMX take', 'take', s.take, { area: true, rows: 2, words: LIMITS.take, small: 'one line, about 15 words: what it means for brands. This is what makes the story yours.' }) +
+      nfield('The full story', 'full', s.full || '', { area: true, rows: 9, words: 320, small: 'opens when a reader taps the card: 150 to 300 words, short paragraphs with a blank line between them' }) +   // v81
       nfield('Short brief', 'brief', s.brief, { area: true, rows: 2, words: LIMITS.brief,
         small: 'what a small card on the news page shows. Left empty, it is taken from the first sentences of the summary.',
         ph: autoBrief(s) }) +
@@ -6805,7 +6817,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       '<ul class="checks" id="nChecks"></ul><div class="row" style="margin-top:10px">' +
       '<button class="btn btn--ink" type="button" data-n="queue">Add this story to the download</button>' +
       '<button class="btn btn--sm" type="button" data-n="trim">Trim to fit</button>' +
-      '<button class="btn btn--sm" type="button" data-n="ai60">Rewrite in 60 words with AI</button>' +   // v80
+      '<button class="btn btn--sm" type="button" data-n="ai60">Rewrite in 60 words + full story with AI</button>' +   // v80
       '<button class="link" type="button" data-n="clear">Clear the form</button></div>' +
       '<p class="hint" style="margin:8px 0 0">“Add to the download” puts this story in the list in step 3. It is not published yet: ' +
       'nothing leaves this computer until you press <b>Download upload zip</b>, and nothing is live until you upload that zip to GitHub. ' +
@@ -6857,10 +6869,27 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       '<span class="hn-meta"><b>' + escT(x.topic) + '</b>' + escT(x.region || '') + ' · <time>' + shortD(x.date) + '</time></span><span class="hn-title">' + escT(x.title || 'Your headline') + '</span>' +
       '<span class="hn-take"><em>NMX take</em>' + escT(x.take || 'Your take') + '</span><span class="hn-src">via ' + escT(x.source || 'Source') + (img && x.image_credit ? ' · Image: ' + escT(x.image_credit) : '') + '</span></a>';
   }
+  function feedPreview(x, img) {                                                          // v81
+    var paras = String(x.full || '').split(/\n\s*\n/).map(function (t) { return t.trim(); }).filter(Boolean);
+    var tone = { y: '#fff3c9', p: '#ffe1eb', o: '#ffe5da' }[TONE[sectionOf(x.topic)] || 'o'];
+    var card = '<article style="background:#fff;border-radius:22px;overflow:hidden;max-width:380px;font-family:Inter,system-ui,sans-serif;color:#111110">' +
+      (img ? '<img src="' + esc(img) + '" alt="" style="display:block;width:100%;aspect-ratio:16/9;object-fit:cover">' : '<div style="height:10px;background:' + tone + '"></div>') +
+      '<div style="padding:18px 18px 16px;display:grid;gap:10px"><p style="margin:0;font-size:12px;color:rgba(17,17,16,.55)"><b style="font-weight:500;color:#111110">' + escT(x.topic) + '</b> · ' + escT(x.region || '') + ' · ' + shortD(x.date) + '</p>' +
+      '<h3 style="margin:0;font-size:18px;line-height:1.3;font-weight:500">' + escT(x.title || 'Your headline') + '</h3>' +
+      '<p style="margin:0;font-size:15px;line-height:1.62;color:rgba(17,17,16,.86)">' + escT(x.summary || 'The story, in 60 words') + '</p>' +
+      (x.take ? '<p style="margin:0;font-size:13.4px;line-height:1.5;padding:10px 12px;border-radius:12px;background:' + tone + '"><b style="font-weight:500">NMX take:</b> ' + escT(x.take) + '</p>' : '') +
+      '<p style="margin:0;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:12.5px"><span style="padding:7px 13px;border-radius:999px;background:rgba(17,17,16,.06);font-weight:500">' + (paras.length ? 'Read the full story' : 'Open the story') + ' \u203a</span><span style="color:rgba(17,17,16,.55)">Source: ' + escT(x.source || 'Source') + '</span></p></div></article>';
+    var open = '<div style="max-width:620px;font-family:Inter,system-ui,sans-serif;color:#111110;background:#fff;border-radius:22px;padding:22px 24px">' +
+      '<p style="margin:0 0 6px;font-size:12px;color:rgba(17,17,16,.55)">When a reader taps it</p><h2 style="margin:0 0 12px;font-size:24px;line-height:1.2;font-weight:500">' + escT(x.title || 'Your headline') + '</h2>' +
+      '<p style="font-size:17px;line-height:1.55;font-weight:500;margin:0 0 12px">' + escT(x.summary || '') + '</p>' +
+      (paras.length ? paras.map(function (t) { return '<p style="font-size:15.5px;line-height:1.7;margin:0 0 12px">' + escT(t) + '</p>'; }).join('') : '<p style="font-size:14px;color:#7c5cff;margin:0 0 12px">No full story yet: readers who tap see only the 60 words. Write it above, or press “Rewrite in 60 words + full story with AI”.</p>') +
+      (x.take ? '<p style="font-size:14px;line-height:1.5;padding:10px 12px;border-radius:12px;background:' + tone + ';margin:0 0 12px"><b style="font-weight:500">NMX take:</b> ' + escT(x.take) + '</p>' : '') +
+      (x.deep ? '<p style="margin:0"><span style="display:inline-block;padding:10px 16px;border-radius:999px;background:#111110;color:#fff;font-size:14px">Read our full article on this \u2192</span></p>' : '') + '</div>';
+    return '<div style="padding:18px;background:#f4f3f1;display:grid;gap:18px;justify-items:start">' + card + open + '</div>';
+  }
   function preview() {
     var s = NS.s, fr = $('#nFrame'); if (!fr) return;
-    fr.srcdoc = previewDoc('<section class="hn" style="padding:22px 0"><div class="hn-in"><div class="hn-track" style="grid-auto-columns:minmax(260px,320px)">' + cardHTML(s, s.a ? s.a.thumb : '') + '</div>' +
-      '<p style="max-width:60ch;margin-top:14px;color:#555;font-size:15px"><b>On the news page:</b> ' + escT(s.summary || 'Your summary') + '</p></div></section>');
+    fr.srcdoc = previewDoc(feedPreview(s, s.a ? s.a.thumb : ''));   // v81: the card as the news page shows it, and the story it opens
     var pp = $('#nPush'); if (pp) pp.innerHTML = pushPreview(s); var wh = $('#nWhenHint'); if (wh) wh.textContent = whenHintN(s);   // v10
     var pl = $('#nPlace'); if (pl) pl.textContent = placeLine(s);   // v26
     var c = checkStory(s), box = $('#nChecks');
@@ -7026,13 +7055,15 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
           (window.NMX_PRINCIPLES ? 'Follow the NMX principles and voice you were given.' : ''),
           'Rules:',
           '- "headline": our own, sentence case, under 100 characters, one concrete specific (a number, a name, a date), a curiosity gap the story closes. Never clickbait, never the source’s headline.',
-          '- "summary": the whole story in 50 to 60 words, never more. Complete on its own: the news in the first sentence, then the number, name or date that matters, then why it matters to a marketer, designer or founder. Write it like a person telling a smart friend: plain, warm, specific. No hedging, no narrating sources (never “according to the post”), no hype words.',
+          '- "summary": THE STORY IN 60 WORDS: 50 to 60 words, never more. The card readers judge us by, so make it informative and compelling: open with the most consequential fact (not background), carry at least two concrete specifics (a number, a name, a date, a price), and end with why it matters to a marketer, designer or founder, so they want the full story. Plain, warm, specific, written by a person. No hedging, no narrating sources (never “according to the post”), no hype words.',
+          '- "full": THE FULL STORY, shown when a reader taps the card: 150 to 300 words in 3 to 5 short paragraphs separated by a blank line. Paragraph 1 adds the detail the 60 words had no room for; then the numbers and names, with dates; then the context (what came before, who else, what it changes, India first); end with what to watch or do next. Every fact from the origin or a source you opened; no invented figures, no source narration, no repeating the 60 words.',
           '- "take": one line, 12 to 20 words, first person plural: what it means for a brand team, or what we would do.',
-          'Answer with this JSON: { "headline": "", "summary": "", "take": "" }',
-          '', 'The story now:', '```json', JSON.stringify({ headline: s.title, story: s.summary, take: s.take, source: s.source, link: s.url }, null, 1), '```'].join('\n') })
+          'Answer with this JSON: { "headline": "", "summary": "", "take": "", "full": "" }',
+          '', 'The story now:', '```json', JSON.stringify({ headline: s.title, story: s.summary, take: s.take, full_story: s.full || '', source: s.source, link: s.url }, null, 1), '```'].join('\n') })
           .then(function (r) {
             busy(false); var j = R.parseJSON(r.text);
             if (j.headline) s.title = R.plain(j.headline).slice(0, 110); if (j.summary) s.summary = R.plain(j.summary); if (j.take) s.take = R.plain(j.take);
+            if (j.full) s.full = String(j.full).replace(/\r/g, '').replace(/\n{3,}/g, '\n\n').trim();
             redrawForm(); N.toast('Rewritten: the story is ' + wordsOf(s.summary) + ' words, the take ' + wordsOf(s.take) + '. Read it once before you add it.');
           }).catch(function (e) { busy(false); if (!e || !e.stopped) fail(e); });
         return;
@@ -7076,7 +7107,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
     var x = existing().filter(function (y) { return (y.id || idFor(y.title)) === id; })[0]; if (!x) return N.toast('That story isn’t in your loaded news any more. Press Load site data.', true);
     if (NS.s.title && NS.s._editOf !== id && !confirm('Replace what’s in the form with “' + x.title + '”?')) return;
     var s = blank();
-    ['date', 'tag', 'title', 'summary', 'take', 'brief', 'source', 'url', 'deep', 'embed', 'image_alt', 'image_caption', 'image_credit', 'image_credit_url', 'time'].forEach(function (k) { if (x[k] != null) s[k] = String(x[k]); });
+    ['date', 'tag', 'title', 'summary', 'take', 'full', 'brief', 'source', 'url', 'deep', 'embed', 'image_alt', 'image_caption', 'image_credit', 'image_credit_url', 'time'].forEach(function (k) { if (x[k] != null) s[k] = String(x[k]); });
     s.topic = x.topic_label || x.topic || s.topic; s.region = x.region_label || x.region || s.region; s.trending = !!x.trending;
     if (x.youtube) s.youtube = 'https://www.youtube.com/watch?v=' + x.youtube;
     if (x.origin) { s.origin_platform = x.origin.platform || ''; s.origin_name = x.origin.name || ''; s.origin_handle = x.origin.handle || ''; s.origin_published = x.origin.published || ''; }
@@ -7167,6 +7198,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
           var lbl = String(x.tag || '').trim() || (x.topic && x.topic !== sec ? x.topic : '');
           var item = { date: x.date, topic: sec, tag: lbl, region: reg, title: x.title.trim(), summary: x.summary.trim(), take: x.take.trim(), source: x.source.trim(), url: x.url.trim(), id: x.id };
           var br = briefOf(x); if (br) item.brief = br;                                   // v28: the homepage card, 30 words
+          if (String(x.full || '').trim()) item.full = String(x.full).replace(/\r/g, '').replace(/\n{3,}/g, '\n\n').trim();   // v81: what opens on a tap
           if (x.topic && x.topic !== sec) item.topic_label = x.topic;                    // v26
           if (x.region && x.region !== reg) item.region_label = x.region;                // v26
           if (String(x.embed || '').trim()) item.embed = String(x.embed).trim();         // v26
@@ -7360,7 +7392,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
   function fillFromResearch(o) {
     var s = blank(); NS.s = s; NS.metaImage = '';
     ['title', 'summary', 'take', 'source', 'url', 'tag', 'date', 'time', 'embed', 'buzz',
-     'origin_platform', 'origin_handle', 'origin_name', 'origin_published', 'pic_url', 'pic_credit', 'pic_page', 'pic_prompt'].forEach(function (k) {
+     'origin_platform', 'origin_handle', 'origin_name', 'origin_published', 'pic_url', 'pic_credit', 'pic_page', 'pic_prompt', 'full'].forEach(function (k) {
       if (o[k] != null) s[k] = String(o[k]);
     });
     if (s.pic_url) { NS.metaImage = s.pic_url; NS.metaSite = s.pic_credit || ''; NS.metaImageAlt = ''; }   // v80: the official picture, one click away
@@ -14109,7 +14141,7 @@ window.Mp4Muxer = Mp4Muxer;
       '  "what_happened": "two or three plain sentences", "facts": [ { "fact": "", "url": "https://" } ], "numbers": [ "the number, what it means (source)" ],',
       '  "whats_new": "", "context": "", "india": "", "missed": "what the coverage so far missed, or empty",',
       '  "embeds": [ "https://official post links" ], "picture": { "url": "", "credit": "", "page": "" },',
-      '  "news": { "headline": "", "summary": "50 to 60 words", "take": "12 to 20 words, one line" }, "blog": { "headline": "", "angle": "the deeper read, in two lines" },',
+      '  "news": { "headline": "", "summary": "50 to 60 words, most consequential fact first, two concrete specifics, why it matters", "full": "150 to 300 words, 3 to 5 paragraphs separated by a blank line", "take": "12 to 20 words, one line" }, "blog": { "headline": "", "angle": "the deeper read, in two lines" },',
       '  "to_check": "" } ] }'].join('\n');
     return NR.ask({ system: NR.SYSTEM(), prompt: prompt, search: Math.min(24, 4 + list.length * 5), max: Math.min(30000, 6000 + list.length * 3500), title: 'Research the Flywheel picks with any AI' }).then(function (r) {
       var j = NR.parseJSON(r.text), n = 0;
