@@ -28,7 +28,11 @@ def icons(today):
         os.makedirs(os.path.dirname(dst), exist_ok=True); shutil.copyfile(src, dst); WRITTEN.append(rel)
     if WRITTEN: NOTES.append('icons set to "%s" (%d files)' % (pick, len(WRITTEN)))
     # v83: a new address for the app icons whenever the season changes, so installed apps on Android notice and update
-    tag = 'base3' if pick == 'base' else pick + today[:4]
+    try:                                              # v84: the address follows the icon itself, so any new drawing is picked up too
+        import hashlib
+        tag = pick + '-' + hashlib.md5(open(os.path.join(ROOT, 'assets', 'pwa', 'icon-512.png'), 'rb').read()).hexdigest()[:6]
+    except OSError:
+        tag = 'base3' if pick == 'base' else pick + today[:4]
     for mf in ('manifest.webmanifest', 'assets/pwa/site.webmanifest'):
         p = os.path.join(ROOT, mf)
         if not os.path.exists(p): continue

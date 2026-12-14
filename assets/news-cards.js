@@ -87,7 +87,7 @@
   }
   function storyHTML(c) {
     var q = function (s) { return c.querySelector(s); }, more = q('.nb-more'), h = '<div class="nb-d-bar">' + barHTML() + '</div>';
-    h += '<div class="nb-d-head">' + (q('.nb-meta') ? '<p class="nb-meta">' + q('.nb-meta').innerHTML + '</p>' : '') + '<h2 tabindex="-1">' + (q('h3') ? q('h3').innerHTML : '') + '</h2></div>';
+    h += '<div class="nb-d-head">' + (q('.nb-meta') ? '<p class="nb-meta">' + q('.nb-meta').innerHTML + '</p>' : '') + '<h2 tabindex="-1">' + (q('h3') ? q('h3').innerHTML : '') + '</h2>' + (q('.nb-by') ? '<p class="nb-by">' + q('.nb-by').innerHTML + '</p>' : '') + '</div>';
     if (q('.nb-fig')) h += q('.nb-fig').outerHTML;
     h += '<div class="nb-d-body">';
     if (more) h += more.innerHTML;
@@ -96,6 +96,7 @@
     if (q('.nb-links')) h += '<p class="nb-links">' + q('.nb-links').innerHTML + '</p>';
     return h + '</div>';
   }
+  window.NMXNews = { story: function (c) { var h = storyHTML(c); return h.replace(/^<div class="nb-d-bar">[\s\S]*?<\/div>/, ''); }, cards: cards, embeds: function (el) { var keep = det; det = el; try { embeds(); } finally { det = keep; } } };   // v84: for /assets/news-reel.js
   function addScript(src) { if (document.querySelector('script[src="' + src + '"]')) return; var s = document.createElement('script'); s.async = true; s.src = src; document.body.appendChild(s); }
   function embeds() {                                                    // the original post, live in the story
     var f = det.querySelector('figure.sx'); if (!f) return;

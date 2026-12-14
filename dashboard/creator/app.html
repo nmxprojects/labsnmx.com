@@ -4306,6 +4306,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       im.onerror = function () { res(null); }; im.src = src;
     });
   }
+  N.picData = picData;   // v85: the news form sends its picture to the AI the same way
   N.aiPicture = function (P, idx, wish) {
     var cover = idx === 'cover', b = cover ? null : P.blocks[idx];
     var ctx = function (list) { return list.map(function (x) { return { type: x.t, text: insText(x).slice(0, 700) }; }).filter(function (x) { return x.text; }); };
@@ -5013,7 +5014,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       (x.to_check ? '<p class="ng-check" data-needs="Check this before it goes out."><b>Check first:</b> ' + escT(plain(x.to_check)) + '</p>' : '') +
       (flags ? '<p class="ng-flags">' + flags + '</p>' : '') +
       '<div class="nr-when"><label class="f"><span>Date</span><input class="in" type="date" data-nrdate="' + i + '" value="' + esc(x._date || N.todayIST()) + '"></label>' +
-      '<label class="f"><span>Time <small>India; empty means straight away</small></span><input class="in" type="time" data-nrtime="' + i + '" value="' + esc(x._time || '') + '"></label>' +
+      '<label class="f"><span>Time <small>India; empty means now, and the story shows the time it goes live</small></span><input class="in" type="time" data-nrtime="' + i + '" value="' + esc(x._time || '') + '"></label>' +
       '<span class="hint">' + escT(nrWhenLine(x)) + '</span></div>' +
       '<div class="row"><button class="btn btn--go btn--sm" type="button" data-nrsend="' + i + '"' + (chk.e.length ? ' disabled title="' + esc(chk.e.join('. ')) + '"' : '') + '>Open in News story</button>' +
       (x.blog_worthy ? '<button class="btn btn--sm" type="button" data-nrpost="' + i + '">Write the full post</button>' : '') +
@@ -5143,7 +5144,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       source: plain(o.name || o.handle || x.source || nrHost(url) || ''),
       url: url, topic: topic, region: region, tag: plain(x.tag || ''),
       trending: /break/i.test(x.heat || ''),
-      date: x._date || N.todayIST(), time: x._time || '',
+      date: x._date || N.todayIST(), time: x._time || N.nowIST(),   // v84: every story has a time
       embed: emb, origin_platform: o.platform || nrPlatform(url) || '',
       origin_handle: plain(o.handle || ''), origin_name: plain(o.name || ''),
       origin_published: plain(o.published || ''), buzz: plain(x.buzz || ''),
@@ -6640,7 +6641,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       (s.region !== reg ? ' \u201c' + s.region + '\u201d is filed under ' + reg + ', which is what the page filters on.' : '');
   }
   function topicFor(t) { t = String(t || ''); return /\bai\b|artificial intelligence|firefly|gemini|chatgpt|openai/i.test(t) ? 'AI' : /design|rebrand|logo|typeface|font|identity|packaging/i.test(t) ? 'Design' : 'Marketing'; }
-  function blank() { return { youtube: '', date: N.todayIST(), topic: 'Marketing', tag: '', region: 'Global', title: '', summary: '', take: '', brief: '', source: '', url: '', deep: '', trending: false, notify: false, time: '', push: false, push_audience: 'blog', push_title: '', push_text: '', a: null, image_alt: '', image_caption: '', image_credit: '', image_credit_url: '', autoCredit: '', embed: '', buzz: '', origin_platform: '', origin_handle: '', origin_name: '', origin_published: '', reported_by: [] }; }
+  function blank() { return { youtube: '', date: N.todayIST(), topic: 'Marketing', tag: '', region: 'Global', title: '', summary: '', take: '', brief: '', source: '', url: '', deep: '', trending: false, notify: false, time: N.nowIST(), push: false, push_audience: 'blog', push_title: '', push_text: '', a: null, image_alt: '', image_caption: '', image_credit: '', image_credit_url: '', autoCredit: '', embed: '', buzz: '', origin_platform: '', origin_handle: '', origin_name: '', origin_published: '', reported_by: [] }; }
   var NS = { s: blank(), queue: [], remove: {}, wire: null, wireMsg: '', metaImage: '', metaSite: '', send: { pick: '', title: '', text: '', url: 'https://labsnmx.com/news/', image: '', audience: 'blog' } };
   /* ---------------- v10: when it goes live, and the notification */
   var AUD = [['blog', 'Blog followers'], ['all', 'All subscribers']];
@@ -6671,7 +6672,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
     s.region = pick(REGIONS, nw.region) || regionFor(s.title + ' ' + s.summary + ' ' + s.source);
     s.tag = nw.tag || ''; s.trending = !!nw.trending; s.youtube = P.ytLink || '';
     if (nw.deep && N.livePosts().some(function (p) { return p.slug === nw.deep; })) s.deep = '/blog/' + nw.deep + '/';
-    s.date = P.date || N.todayIST(); s.time = P.when === 'schedule' ? (P.time || '') : '';
+    s.date = P.date || N.todayIST(); s.time = P.when === 'schedule' ? (P.time || N.nowIST()) : N.nowIST();   // v84: every story has a time
     s.push = !!nw.push; s.push_audience = nw.pushAudience || 'blog'; s.push_title = nw.pushTitle || ''; s.push_text = nw.pushText || '';
     var b0 = P.blocks.filter(function (b) { return b.t === 'img'; })[0];
     if (P.hero.a) { s.a = P.hero.a; s.image_alt = P.hero.alt || s.title; s.image_caption = P.hero.cap || ''; if (P.hero.linkSrc || P.hero.credit !== 'Illustration by NMX Labs') { s.image_credit = P.hero.credit || ''; s.image_credit_url = P.hero.creditUrl || ''; } }
@@ -6782,6 +6783,154 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
     return '<label class="f"><span>' + label + (o.small ? ' <small>' + o.small + '</small>' : '') + cnt + '</span>' + input + '</label>';
   }
   function sel(key, list, val) { return '<select data-nf="' + key + '">' + list.map(function (x) { var v = Array.isArray(x) ? x[0] : x, l = Array.isArray(x) ? x[1] : x; return '<option value="' + esc(v) + '"' + (v === val ? ' selected' : '') + '>' + escT(l) + '</option>'; }).join('') + '</select>'; }
+  /* v85 (14 Dec 2026): the news story gets the same AI as a blog post. Improve with AI on the picture (the picture itself
+     goes to the AI; a fix prompt, a new-picture prompt, alt text and caption, and "Ask again"), Revise with AI on the words
+     (each part suggested on its own, use one or all), and a phone preview of news60 by nmx labs as readers see it. */
+  var N60 = 'linear-gradient(135deg,#ff8c28 0%,#f0592d 52%,#e42030 100%)';
+  function picSrcN(s) { return s.a ? (s.a.preview || s.a.thumb || '') : ''; }
+  function copyN(t, msg) {
+    t = String(t || '').trim(); if (!t) return;
+    var done = function () { N.toast(msg || 'Copied.'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, function () { fallback(); }); else fallback();
+    function fallback() { var a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); done(); } catch (e) {} a.remove(); }
+  }
+  function storyForAI(s) { return { headline: s.title, story_60_words: s.summary, take: s.take, full_story: s.full || '', topic: s.topic, place: s.region, date: s.date, source: s.source, link: s.url }; }
+  function newsPicAI(wish) {
+    var R = window.NMX_NR, s = NS.s; if (!R) return N.toast('The AI isn’t loaded yet.', true);
+    if (!String(s.title || s.summary || '').trim()) return N.toast('Add the headline or the story first.', true);
+    var has = !!s.a, L = [];
+    L.push(has ? 'Check the picture on this news story for labsnmx.com (news60 by nmx labs) and improve it. The picture is attached. Look at it closely: what it shows, any text in it (spelling, size, whether it reads on a phone), the facts against the story, colours, crop and clutter.'
+               : 'This news story for labsnmx.com (news60 by nmx labs) has no picture yet. Write the prompt for one.');
+    L.push('Where it shows: on a phone it fills the top 40% of the screen, cropped to about 16:9 with the middle kept; on the website it sits beside the story at 16:10. So: one clear subject, nothing important at the edges, at most four words of text, big enough to read on a phone. Keep the top-left corner (18% wide, 10% tall) clear: the NMX Labs logo goes there.');
+    if (wish) L.push('THE WRITER WANTS: “' + wish + '”. Make the prompts do this first.');
+    if (has) {
+      L.push('Recommend one: "keep" (it works), "edit" (keep this picture and fix parts of it) or "replace" (a different picture would serve the story clearly better). Whatever you recommend, ALWAYS write both prompts, so the writer can choose:');
+      L.push('- "edit_prompt": for an image tool that gets this picture attached. List every change that would make it better, however small (exact new wording for any text, sizes, colours, crop, what to remove), and say to keep everything else the same.');
+    }
+    L.push('- "prompt": ' + (has ? 'a fresh alternative picture' : 'the picture') + ' for this story, 1200 × 750, and "shows": one line on what is in it.');
+    L.push('Also give the best alt text and a one-line caption for the picture ' + (has ? 'as it is now' : 'the prompt makes') + '.');
+    L.push('Rules: alt text says what is in the picture, under 125 characters, no “image of”. Never invent facts. Never a generated real person or a brand logo: if the story needs one, say where to get the official photo or logo in "official" (the company’s press page or newsroom) and keep the prompt to the scene around it.');
+    L.push('', 'Answer with this JSON:', '{ "verdict": "keep | edit | replace", "why": "one or two lines", "edit_prompt": "", "prompt": "", "shows": "", "alt": "", "caption": "", "official": "" }',
+      '', 'The story:', '```json', JSON.stringify(storyForAI(s), null, 1), '```', 'The picture now:', '```json', JSON.stringify({ has_picture: has, alt: s.image_alt || '', caption: s.image_caption || '', credit: s.image_credit || '', prompt: s.pic_prompt || '' }, null, 1), '```');
+    busy(true, has ? 'The AI is checking the picture…' : 'Writing the picture prompt…');
+    return (has && N.picData ? N.picData(picSrcN(s)) : Promise.resolve(null)).then(function (img) {
+      return R.ask({ system: R.SYSTEM(), prompt: L.join('\n'), search: 0, max: 3000, title: has ? 'Improve this news picture with any AI' : 'A picture prompt for this news story',
+        image: img ? { data: img.data, type: img.type } : null, attach: img ? img.url : '', attachName: ('news-' + (s.title || 'story')).toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 50) + '.jpg' });
+    }).then(function (r) {
+      busy(false); var j = R.parseJSON(r.text), v = String(j.verdict || '').toLowerCase();
+      NS.picSug = { of: s, has: has, wish: wish || '', verdict: !has ? 'new' : /replace/.test(v) ? 'replace' : /edit|improve/.test(v) ? 'edit' : 'keep', why: R.plain(j.why || ''),
+        editPrompt: String(j.edit_prompt || '').trim(), prompt: String(j.prompt || '').trim(), shows: R.plain(j.shows || ''), alt: R.plain(j.alt || '').slice(0, 125), caption: R.plain(j.caption || ''), official: R.plain(j.official || '') };
+      if (NS.picSug.alt === String(s.image_alt || '').trim()) NS.picSug.alt = '';
+      if (NS.picSug.caption === String(s.image_caption || '').trim()) NS.picSug.caption = '';
+      redrawForm(); var bx = $('#nPicSug'); if (bx) bx.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }).catch(function (e) { busy(false); if (!e || !e.stopped) fail(e); });
+  }
+  function picSugHTML() {
+    var r = NS.picSug; if (!r || r.of !== NS.s) return '';   // a suggestion belongs to the story it was made for
+    var head = { keep: 'The AI would keep this picture', edit: 'The AI would fix this picture', replace: 'The AI would replace this picture', 'new': 'A picture for this story' }[r.verdict], k = 1, src = picSrcN(NS.s);
+    var h = '<div class="aisug" id="nPicSug"><div class="aisug-h"><b>' + head + '</b><button class="link" type="button" data-n="picsugclose">Close</button></div>' + (r.why ? '<p class="hint">' + escT(r.why) + '</p>' : '');
+    if (r.has) h += '<div class="aisug-o"><div class="aisug-top"><span class="aisug-k">' + (k++) + '. Fix this picture</span><button class="btn btn--sm btn--ink" type="button" data-n="picfixcopy">Copy fix prompt</button></div>' +
+      '<textarea class="in" rows="5" data-nps="editPrompt">' + escT(r.editPrompt) + '</textarea>' +
+      '<p class="hint">In ChatGPT (or any image tool): attach the current picture, paste this prompt, then bring the result back with Upload.</p>' +
+      (src ? '<div class="row"><a class="btn btn--sm" href="' + esc(src) + '" download="news-picture-to-fix.jpg" target="_blank" rel="noopener">Download the current picture</a></div>' : '') + '</div>';
+    h += '<div class="aisug-o"><div class="aisug-top"><span class="aisug-k">' + (k++) + '. ' + (r.has ? 'Or a new picture instead' : 'The picture prompt') + '</span><span class="row" style="gap:6px"><button class="btn btn--sm" type="button" data-n="picnewcopy">Copy prompt</button><button class="btn btn--sm btn--ink" type="button" data-n="picnewkeep">Keep it on the story</button></span></div>' +
+      (r.shows ? '<p><b>Shows:</b> ' + escT(r.shows) + '</p>' : '') + '<textarea class="in" rows="5" data-nps="prompt">' + escT(r.prompt) + '</textarea>' +
+      '<p class="hint">1200 × 750. ' + (r.has ? 'Your current picture stays until you upload a new one.' : 'Make it in your image tool, then press Upload above.') + '</p></div>';
+    if (r.alt || r.caption) h += '<div class="aisug-o"><div class="aisug-top"><span class="aisug-k">' + (k++) + '. Alt text and caption</span><button class="btn btn--sm btn--ink" type="button" data-n="pictext">Use these words</button></div>' +
+      (r.alt ? '<p><b>Alt text:</b> ' + escT(r.alt) + '</p>' : '') + (r.caption ? '<p><b>Caption:</b> ' + escT(r.caption) + '</p>' : '') + '</div>';
+    if (r.official) h += '<p class="hint"><b>Get the official file:</b> ' + escT(r.official) + '</p>';
+    h += '<div class="aisug-o"><span class="aisug-k">Want something specific?</span><div class="row" style="gap:8px;flex-wrap:nowrap"><input class="in" type="text" data-nps="wish" value="' + esc(r.wish || '') + '" placeholder="e.g. show the product on a phone, use our orange, no text in the picture"><button class="btn btn--sm" type="button" data-n="picredo">Ask again</button></div></div>';
+    return h + '</div>';
+  }
+  function newsRevise(wish) {
+    var R = window.NMX_NR, s = NS.s; if (!R) return N.toast('The AI isn’t loaded yet.', true);
+    if (!String(s.title || s.summary || '').trim()) return N.toast('Add the headline or the story first.', true);
+    var L = ['Revise this news story for labsnmx.com (news60 by nmx labs). Open the source link first and keep every fact true to it; add nothing it doesn’t say.'];
+    if (window.NMX_PRINCIPLES) L.push('Follow the NMX principles and voice you were given: plain, warm, specific, written by a person.');
+    if (wish) L.push('THE WRITER WANTS: “' + wish + '”. Do this first.');
+    L.push('Make each part better where it can be, and send it back unchanged where it already works. Readers see it on a phone, one story per screen.',
+      '- "headline": sentence case, under 100 characters, one concrete specific (a number, a name, a date), a curiosity gap the story closes. Never clickbait.',
+      '- "summary": THE 60 WORDS. 50 to 60 words, never more: the most consequential fact first, at least two concrete specifics, and it ends with why it matters to a marketer, designer or founder.',
+      '- "take": one line, 12 to 20 words, first person plural: what it means for a brand team, or what we would do.',
+      '- "full": the full story readers open: 150 to 300 words, 3 to 5 short paragraphs separated by a blank line. Every fact from the source.',
+      '- "notes": up to three short lines on what you changed and why.',
+      'Answer with this JSON: { "headline": "", "summary": "", "take": "", "full": "", "notes": [] }', '', 'The story now:', '```json', JSON.stringify(storyForAI(s), null, 1), '```');
+    busy(true, 'The AI is revising the story…');
+    return R.ask({ system: R.SYSTEM(), prompt: L.join('\n'), search: s.url ? 2 : 0, max: 3500, title: 'Revise this news story with any AI' }).then(function (r) {
+      busy(false); var j = R.parseJSON(r.text), same = function (a, b) { return String(a || '').replace(/\s+/g, ' ').trim() === String(b || '').replace(/\s+/g, ' ').trim(); };
+      var o = { of: s, wish: wish || '', notes: (Array.isArray(j.notes) ? j.notes : [j.notes]).map(R.plain).filter(Boolean).slice(0, 3), parts: {} };
+      if (j.headline && !same(j.headline, s.title)) o.parts.title = R.plain(j.headline).slice(0, 110);
+      if (j.summary && !same(j.summary, s.summary)) o.parts.summary = R.plain(j.summary);
+      if (j.take && !same(j.take, s.take)) o.parts.take = R.plain(j.take);
+      if (j.full && !same(j.full, s.full)) o.parts.full = String(j.full).replace(/\r/g, '').replace(/\n{3,}/g, '\n\n').trim();
+      NS.revSug = o; redrawForm(); var bx = $('#nRevSug'); if (bx) bx.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }).catch(function (e) { busy(false); if (!e || !e.stopped) fail(e); });
+  }
+  var REV = [['title', 'Headline'], ['summary', 'The story, in 60 words'], ['take', 'NMX take'], ['full', 'The full story']];
+  function revSugHTML() {
+    var r = NS.revSug; if (!r || r.of !== NS.s) return '';
+    var keys = REV.filter(function (x) { return r.parts[x[0]] != null; });
+    var h = '<div class="aisug" id="nRevSug"><div class="aisug-h"><b>' + (keys.length ? 'Revise with AI: ' + keys.length + ' part' + (keys.length > 1 ? 's' : '') + ' to look at' : 'The AI would keep the story as it is') + '</b><span class="row" style="gap:8px">' +
+      (keys.length > 1 ? '<button class="btn btn--sm btn--ink" type="button" data-n="revall">Use all</button>' : '') + '<button class="link" type="button" data-n="revclose">Close</button></span></div>';
+    if (r.notes.length) h += '<ul class="hint" style="margin:0 0 8px;padding-left:18px">' + r.notes.map(function (x) { return '<li>' + escT(x) + '</li>'; }).join('') + '</ul>';
+    keys.forEach(function (x) {
+      var v = r.parts[x[0]], cnt = x[0] === 'summary' || x[0] === 'take' || x[0] === 'full' ? ' <small>' + wordsOf(v) + ' words</small>' : '';
+      h += '<div class="aisug-o"><div class="aisug-top"><span class="aisug-k">' + x[1] + cnt + '</span><button class="btn btn--sm btn--ink" type="button" data-n="revuse" data-k="' + x[0] + '">Use this</button></div>' +
+        '<textarea class="in" rows="' + (x[0] === 'full' ? 8 : x[0] === 'summary' ? 4 : 2) + '" data-nrv="' + x[0] + '">' + escT(v) + '</textarea>' +
+        (NS.s[x[0]] ? '<p class="hint" style="margin:4px 0 0">Now: ' + escT(String(NS.s[x[0]]).length > 220 ? String(NS.s[x[0]]).slice(0, 218) + '…' : NS.s[x[0]]) + '</p>' : '') + '</div>';
+    });
+    h += '<div class="aisug-o"><span class="aisug-k">Want something specific?</span><div class="row" style="gap:8px;flex-wrap:nowrap"><input class="in" type="text" data-nrv="wish" value="' + esc(r.wish || '') + '" placeholder="e.g. lead with the India angle, a sharper take, shorter full story"><button class="btn btn--sm" type="button" data-n="revredo">Ask again</button></div></div>';
+    return h + '</div>';
+  }
+  // the phone preview: news60 by nmx labs, the card and the full story it opens
+  var BRANDS_N = [['google', /\b(google|gemini|search console)\b/i, 'flat'], ['adobe', /\b(adobe|photoshop)\b/i, 'flat'], ['figma', /\bfigma\b/i, 'flat'], ['canva', /\b(canva|affinity)\b/i, 'chip'], ['apple', /\b(apple|iphone)\b/i, 'flat'],
+    ['blinkit', /\bblinkit\b/i, 'chip'], ['eternal', /\beternal\b/i, 'chip'], ['zomato', /\bzomato\b/i, 'chip'], ['swiggy', /\bswiggy\b/i, 'chip'], ['hyperpure', /\bhyperpure\b/i, 'chip']];
+  function srcName(s) { return String(s.source || 'the source').replace(/\s*\(.*?\)\s*/g, ' ').split(/,\s*citing\b|:\s/)[0].trim(); }
+  function phonePic(s, tn) {
+    var src = picSrcN(s); if (src) return '<img class="p-img" src="' + esc(src) + '" alt="">';
+    var hay = (s.title || '') + ' | ' + (s.source || ''), best = null;
+    BRANDS_N.forEach(function (b) { var m = b[1].exec(hay); if (m && (!best || m.index < best[0])) best = [m.index, b[0], b[2]]; });
+    if (best) return '<div class="p-tile p-' + best[2] + '"><img src="/assets/brands/' + best[1] + '.webp" alt=""></div>';
+    return '<div class="p-tile p-src p-' + tn + '"><span>' + escT(srcName(s)) + '</span></div>';
+  }
+  function phoneDoc(s) {
+    var tn = TONE[sectionOf(s.topic)] || 'o', paras = String(s.full || '').split(/\n\s*\n/).map(function (t) { return t.trim(); }).filter(Boolean);
+    var when = (/^\d{4}-\d{2}-\d{2}$/.test(s.date || '') ? shortD(s.date) + ' ' + s.date.slice(0, 4) : '') + (s.time ? ', ' + N.timeLabel(s.time) : '');
+    var whenLong = (/^\d{4}-\d{2}-\d{2}$/.test(s.date || '') ? N.human(s.date) : '') + (s.time ? ', ' + N.timeLabel(s.time) + ' IST' : '');
+    var img = picSrcN(s), over = wordsOf(s.summary) > LIMITS.summary;
+    var css = '*{box-sizing:border-box}body{margin:0;background:#e9e6df;font-family:Inter,system-ui,sans-serif;color:#111110}' +
+      '.wrap{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;align-items:flex-start;padding:16px 8px 20px}.col{display:grid;gap:8px;justify-items:center}.cap{font-size:12px;color:rgba(17,17,16,.6)}' +
+      '.ph{width:227px;height:478px;border-radius:30px;background:#111;padding:6px}.scr{position:relative;width:390px;height:844px;transform:scale(.5513);transform-origin:0 0;border-radius:44px;overflow:hidden;background:#fff}' +
+      '.card{position:absolute;inset:0;display:flex;flex-direction:column}.top{flex:none;display:flex;align-items:center;gap:8px;padding:46px 12px 8px 14px}' +
+      '.brand{display:flex;flex-direction:column;justify-content:center;gap:1px;height:34px;padding:0 11px;border-radius:12px;background:' + N60 + ';color:#fff;line-height:1}.brand b{font-weight:500;font-size:15px;letter-spacing:-.02em}.brand span{font-size:9.5px;opacity:.9}' +
+      '.chip{border-radius:999px;padding:7px 12px;background:#efeeea;font-size:13px;font-weight:500;white-space:nowrap}.chip.on{background:#161616;color:#fafaf8}' +
+      '.pic{position:relative;flex:none;height:39%;background:#efeeea}.p-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}' +
+      '.p-tile{position:absolute;inset:0;background:#f4f3f0}.p-flat img{position:absolute;left:14%;top:14%;width:72%;height:72%;object-fit:contain;mix-blend-mode:multiply}.p-chip img{position:absolute;left:50%;top:50%;height:46%;aspect-ratio:1/1;object-fit:cover;border-radius:24%;transform:translate(-50%,-50%)}' +
+      '.p-src{display:grid;place-items:center;text-align:center;padding:18px}.p-src span{font-weight:500;font-size:26px;line-height:1.15;letter-spacing:-.02em;max-width:12ch}' +
+      '.p-o{background:radial-gradient(60% 80% at 50% 60%,#ffd2a8,#fff1e6)}.p-y{background:radial-gradient(60% 80% at 50% 60%,#ffd3de,#fff1f4)}.p-p{background:radial-gradient(60% 80% at 50% 60%,#cdeccf,#f0f9f0)}' +
+      '.pill{position:absolute;left:16px;bottom:-12px;display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 11px;border-radius:999px;background:' + N60 + ';color:#fff;font-size:11.5px;white-space:nowrap}.pill b{font-weight:500;font-size:12.5px}' +
+      '.txt{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:9px;padding:24px 18px 10px}.txt h2{margin:0;font-weight:500;font-size:20px;line-height:1.3;letter-spacing:-.014em}' +
+      '.sum{margin:0;font-size:15.5px;line-height:1.6;opacity:.72}.sum.over{color:#c2410c;opacity:1}.take{margin:0;font-size:13.5px;line-height:1.5;padding:9px 12px;border-radius:12px;background:rgba(17,17,16,.05)}.take b{font-weight:500}' +
+      '.meta{margin:0;font-size:11.5px;line-height:1.45;color:rgba(17,17,16,.5)}.meta b{font-weight:500}' +
+      '.more{position:relative;isolation:isolate;flex:none;display:flex;flex-direction:column;justify-content:center;gap:3px;min-height:72px;padding:12px 18px 26px;overflow:hidden;color:#fff;background:' + (img ? '#161616' : N60) + '}' +
+      '.more:before{content:"";position:absolute;inset:-30px;z-index:-1;' + (img ? 'background:url("' + esc(img) + '") center/cover;filter:blur(18px) brightness(.5) saturate(1.2)' : '') + '}.more b{font-weight:500;font-size:15px}.more span{font-size:12.5px;opacity:.75}' +
+      '.sheet{position:absolute;inset:0;overflow:hidden;padding:46px 0 0}.bar{display:flex;align-items:center;gap:10px;padding:10px 12px}.back{border-radius:999px;padding:8px 14px;background:#efeeea;font-size:13.5px;font-weight:500}.bar span{font-size:12.5px;color:rgba(17,17,16,.5)}' +
+      '.hd{padding:12px 18px 6px}.tag{display:inline-block;padding:3px 9px;border-radius:999px;background:#efeeea;font-size:11.5px;font-weight:500}.hd h2{margin:10px 0 0;font-weight:500;font-size:24px;line-height:1.2;letter-spacing:-.02em}.by{margin:8px 0 0;font-size:12.5px;color:rgba(17,17,16,.5)}.by b{font-weight:500;color:#111110}' +
+      '.fig{margin:8px 18px 4px;border-radius:16px;overflow:hidden;aspect-ratio:16/9;position:relative;background:#efeeea}.bd{padding:4px 18px 24px}.bd p{margin:12px 0 0;font-size:16px;line-height:1.7}.bd .lede{font-size:18px;line-height:1.55;font-weight:500}' +
+      '.bd .take{margin-top:16px;font-size:14.5px}.bd .src{font-size:13.5px}.bd .src b{font-weight:500}.none{color:#7c5cff;font-size:14px}';
+    var card = '<div class="card"><div class="top"><div class="brand"><b>news60</b><span>by nmx labs</span></div><span class="chip on">All</span><span class="chip">Trending</span><span class="chip">Design</span></div>' +
+      '<div class="pic">' + phonePic(s, tn) + '<span class="pill"><b>news60</b> by nmx labs</span></div>' +
+      '<div class="txt"><h2>' + escT(s.title || 'Your headline') + '</h2><p class="sum' + (over ? ' over' : '') + '">' + escT(s.summary || 'The story, in 60 words') + '</p>' +
+      (s.take ? '<p class="take"><b>NMX take:</b> ' + escT(s.take) + '</p>' : '') +
+      '<p class="meta">swipe left for more at <b>' + escT(srcName(s)) + '</b> / ' + escT(when) + '</p></div>' +
+      '<div class="more"><b>Tap to know more</b><span>Tap to read the full story</span></div></div>';
+    var sheet = '<div class="sheet"><div class="bar"><span class="back">‹ Back</span><span>' + escT(srcName(s)) + '</span></div><div class="hd"><span class="tag">' + escT(s.topic || '') + '</span><h2>' + escT(s.title || 'Your headline') + '</h2>' +
+      '<p class="by">short by <b>NMX Labs</b> · ' + escT(whenLong) + '</p></div>' + (img ? '<div class="fig"><img class="p-img" src="' + esc(img) + '" alt=""></div>' : '') +
+      '<div class="bd"><p class="lede">' + escT(s.summary || '') + '</p>' + (paras.length ? paras.map(function (t) { return '<p>' + escT(t) + '</p>'; }).join('') : '<p class="none">No full story yet: readers who tap see only the 60 words.</p>') +
+      (s.take ? '<p class="take"><b>NMX take:</b> ' + escT(s.take) + '</p>' : '') + '<p class="src">Read more at <b>' + escT(srcName(s)) + '</b></p></div></div>';
+    var phone = function (inner, cap) { return '<div class="col"><div class="ph"><div class="scr">' + inner + '</div></div><span class="cap">' + cap + '</span></div>'; };
+    return '<!DOCTYPE html><html><head><base href="' + N.SITE + '/" target="_blank"><style>' + css + '</style></head><body><div class="wrap">' + phone(card, 'The card') + phone(sheet, 'After a swipe left or a tap') + '</div></body></html>';
+  }
   function formHTML(s) {
     var posts = N.livePosts().slice(0, 40).map(function (p) { return ['/blog/' + p.slug + '/', p.title.length > 70 ? p.title.slice(0, 68) + '…' : p.title]; });
     var img = s.a ? '<img src="' + esc(s.a.thumb) + '" alt="" style="width:100%;border-radius:10px">' : '<div class="empty-img">No picture (optional)</div>';
@@ -6789,8 +6938,8 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       '<label class="f"><span>Topic</span>' + selG('topic', topicGroups(), s.topic, 'In the %s section') + '</label>' +
       '<label class="f"><span>Place</span>' + selG('region', regionGroups(), s.region, 'Filed under %s') + '</label></div>' +
       '<p class="hint" id="nPlace" style="margin:-4px 0 10px">' + escT(placeLine(s)) + '</p>' +
-      '<div class="f"><span>Time <small>optional, India time; leave empty to show it from its date as before</small></span><div class="row"><input class="in" style="width:auto" type="time" data-nf="time" aria-label="Time, India" value="' + esc(s.time || '') + '">' +
-      (s.time ? '<button class="link" type="button" data-n="notime">Clear the time</button>' : '') + '</div><span class="hint" id="nWhenHint">' + whenHintN(s) + '</span></div>' +   // v10
+      '<div class="f"><span>Time <small>India time, required: the story shows its date and time</small></span><div class="row"><input class="in" style="width:auto" type="time" data-nf="time" aria-label="Time, India" value="' + esc(s.time || '') + '">' +
+      '<button class="link" type="button" data-n="nowtime">Now</button></div><span class="hint" id="nWhenHint">' + whenHintN(s) + '</span></div>' +   // v10
       nfield('Headline', 'title', s.title, { area: true, rows: 2, max: 110, small: 'plain and specific' }) +
       nfield('The story, in 60 words', 'summary', s.summary, { area: true, rows: 4, words: LIMITS.summary, small: 'the whole story, complete on its own: what happened, the number or date that matters, why it matters' }) +
       nfield('NMX take', 'take', s.take, { area: true, rows: 2, words: LIMITS.take, small: 'one line, about 15 words: what it means for brands. This is what makes the story yours.' }) +
@@ -6811,18 +6960,20 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
         nfield('Notification text', 'push_text', s.push_text, { area: true, rows: 2, max: 200, small: 'optional; your NMX take if empty' }) + '<div id="nPush">' + pushPreview(s) + '</div>' : '') + '</div>' +
       '<div class="f" style="margin-top:12px"><span>Picture <small>optional; cropped to 640 × 400 for the card</small></span><div class="imgrow"><div>' + img + '</div><div style="display:grid;gap:8px">' +
       '<div class="row"><button class="btn btn--sm" type="button" data-n="pic">Upload</button><button class="btn btn--sm" type="button" data-n="piclink">From a link / Drive</button>' +
-      (NS.metaImage ? '<button class="btn btn--sm" type="button" data-n="picarticle">Use the article’s picture</button>' : '') + (s.a ? '<button class="link" type="button" data-n="picdel">Remove</button>' : '') + '</div>' +
+      (NS.metaImage ? '<button class="btn btn--sm" type="button" data-n="picarticle">Use the article’s picture</button>' : '') + '<button class="btn btn--sm btn--go" type="button" data-n="picai">' + (s.a ? 'Improve with AI' : 'Picture prompt with AI') + '</button>' + (s.a ? '<button class="link" type="button" data-n="picdel">Remove</button>' : '') + '</div>' +   // v85
       nfield('Alt text', 'image_alt', s.image_alt, { small: 'what the picture shows' }) +
       nfield('Caption', 'image_caption', s.image_caption, { small: 'optional; shown under the picture on the news page' }) +   // v10
       '<div class="two">' + nfield('Picture credit', 'image_credit', s.image_credit, { small: 'shown on the card' }) + nfield('Credit link', 'image_credit_url', s.image_credit_url, { type: 'url', small: 'optional' }) + '</div>' +
       '<span class="hint">Only use a publisher’s picture where you’re allowed to (press images, or where they permit it with credit). Your own graphic is always safest.</span></div></div></div>' +
       (s.pic_url && !s.a ? '<p class="hint" style="margin:6px 0 0">The research found the official picture' + (s.pic_credit ? ' (' + escT(s.pic_credit) + ')' : '') + ': press <b>Use the article’s picture</b> above to copy it in with its credit.' + (s.pic_page ? ' <a href="' + esc(s.pic_page) + '" target="_blank" rel="noopener">See it</a>' : '') + '</p>' : '') +
-      (s.pic_prompt && !s.a ? '<div class="visbrief" style="margin-top:10px"><p class="vb-k">Picture brief · 1200 × 750</p><label class="f"><span>Prompt <small>copy it into your image tool, then upload the picture above</small></span><textarea class="in" rows="4" data-nf="pic_prompt">' + escT(s.pic_prompt) + '</textarea></label><div class="row"><button class="btn btn--sm btn--ink" type="button" data-n="piccopy">Copy prompt</button></div></div>' : '') +   // v80
+      picSugHTML() +   // v85
+      (s.pic_prompt ? '<div class="visbrief" style="margin-top:10px"><p class="vb-k">Picture brief · 1200 × 750</p><label class="f"><span>Prompt <small>copy it into your image tool, then upload the picture above</small></span><textarea class="in" rows="4" data-nf="pic_prompt">' + escT(s.pic_prompt) + '</textarea></label><div class="row"><button class="btn btn--sm btn--ink" type="button" data-n="piccopy">Copy prompt</button></div></div>' : '') +   // v80
       '<ul class="checks" id="nChecks"></ul><div class="row" style="margin-top:10px">' +
       '<button class="btn btn--ink" type="button" data-n="queue">Add this story to the download</button>' +
       '<button class="btn btn--sm" type="button" data-n="trim">Trim to fit</button>' +
+      '<button class="btn btn--sm btn--go" type="button" data-n="revise">Revise with AI</button>' +   // v85
       '<button class="btn btn--sm" type="button" data-n="ai60">Rewrite in 60 words + full story with AI</button>' +   // v80
-      '<button class="link" type="button" data-n="clear">Clear the form</button></div>' +
+      '<button class="link" type="button" data-n="clear">Clear the form</button></div>' + revSugHTML() +
       '<p class="hint" style="margin:8px 0 0">“Add to the download” puts this story in the list in step 3. It is not published yet: ' +
       'nothing leaves this computer until you press <b>Download upload zip</b>, and nothing is live until you upload that zip to GitHub. ' +
       'Add as many stories as you like first \u2014 they all travel in one zip.</p>';
@@ -6851,7 +7002,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
     if (!s.source.trim()) e.push('Name the source.');
     if (!/^https?:\/\/\S+$/.test(s.url.trim())) e.push('Add the source link (https://…).');
     if (!/^\d{4}-\d{2}-\d{2}$/.test(s.date)) e.push('Pick a date.');
-    if (s.time && !/^\d{2}:\d{2}$/.test(s.time)) e.push('The time needs hours and minutes, like 18:30 (India time).');   // v10
+    if (!/^\d{2}:\d{2}$/.test(s.time || '')) e.push('Add the time (India), like 18:30. Every story shows its date and time.');   // v84: required
     if (s.notify && s.push) e.push('Tick one notification option, not both: readers would get it twice.');
     if (s.push && pushTitleOf(s).length < 3) e.push('The notification needs a title (or a headline).');
     if (s.a && !s.image_alt.trim()) e.push('Describe the picture (alt text).');
@@ -6893,7 +7044,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
   }
   function preview() {
     var s = NS.s, fr = $('#nFrame'); if (!fr) return;
-    fr.srcdoc = previewDoc(feedPreview(s, s.a ? s.a.thumb : ''));   // v81: the card as the news page shows it, and the story it opens
+    fr.srcdoc = NS.pv === 'site' ? previewDoc(feedPreview(s, s.a ? s.a.thumb : '')) : phoneDoc(s);   // v85: news60 on a phone first; the website on a tap   // v81: the card as the news page shows it, and the story it opens
     var pp = $('#nPush'); if (pp) pp.innerHTML = pushPreview(s); var wh = $('#nWhenHint'); if (wh) wh.textContent = whenHintN(s);   // v10
     var pl = $('#nPlace'); if (pl) pl.textContent = placeLine(s);   // v26
     var c = checkStory(s), box = $('#nChecks');
@@ -6943,7 +7094,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       '<div class="row" style="margin-bottom:10px"><button class="btn btn--ink" type="button" data-n="wire">Load the live wire</button><button class="btn" type="button" data-n="doc">From Word or PDF</button></div>' +
       '<div class="linkrow"><label class="f" style="flex:1"><span>Or paste the article link</span><input type="url" id="nLink" placeholder="https://…"></label><button class="btn" type="button" data-n="read">Read the link</button></div>' +
       '<p class="hint" id="nHint">' + hint() + '</p><div id="nWire">' + wireHTML() + '</div><ul class="log" id="nLog" style="margin-top:8px"></ul></div>' +
-      '<div class="split"><div class="card"><h2 class="nh">2. Check the story</h2><div id="nForm">' + formHTML(NS.s) + '</div></div><div class="pv"><div class="pv-bar"><strong>Preview</strong><span class="hint">News card and news-page summary</span></div><div class="pv-stage"><iframe id="nFrame" title="Preview of the news card"></iframe></div></div></div>' +
+      '<div class="split"><div class="card"><h2 class="nh">2. Check the story</h2><div id="nForm">' + formHTML(NS.s) + '</div></div><div class="pv"><div class="pv-bar"><strong>Preview</strong><span class="row" style="gap:6px;margin-left:auto"><button class="btn btn--sm' + (NS.pv === 'site' ? '' : ' btn--ink') + '" type="button" data-n="pvphone">Phone</button><button class="btn btn--sm' + (NS.pv === 'site' ? ' btn--ink' : '') + '" type="button" data-n="pvsite">Website</button></span></div><div class="pv-stage"><iframe id="nFrame" title="Preview of the news story"></iframe></div></div></div>' +
       '<div class="card" style="margin-top:16px"><div class="vh" style="margin:0 0 12px"><div><h2 class="nh" style="margin:0">3. On your news page now (' + existing().length + ')</h2>' +
         '<p class="hint" style="margin:4px 0 0">Everything live on labsnmx.com/news right now, newest first. Removing one here takes it off the site with your next upload; it does not touch the story you are writing.</p></div></div>' +
         '<div id="nLive">' + liveListHTML() + '</div></div>' +
@@ -6986,6 +7137,8 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
     newsBox = $('#newsBox');
     newsBox.addEventListener('input', function (e) {
       var t = e.target, ks = t.getAttribute('data-ns'); if (ks) { if (ks === 'pick') fillSend(t.value); else NS.send[ks] = t.value; return; }   // v10: Send now
+      var kp = t.getAttribute('data-nps'); if (kp) { if (NS.picSug) NS.picSug[kp] = t.value; return; }   // v85: the picture suggestion
+      var kr = t.getAttribute('data-nrv'); if (kr) { if (NS.revSug) { if (kr === 'wish') NS.revSug.wish = t.value; else NS.revSug.parts[kr] = t.value; } return; }   // v85: the revision
       var k = t.getAttribute('data-nf'); if (!k) return;
       NS.s[k] = t.type === 'checkbox' ? t.checked : t.value;
       if (t.type === 'checkbox') t.closest('.chip').classList.toggle('on', t.checked);
@@ -7005,7 +7158,24 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
     newsBox.addEventListener('click', function (e) {
       var t = e.target.closest('[data-n]'); if (!t) return;
       var act = t.getAttribute('data-n'), s = NS.s;
-      if (act === 'notime') { s.time = ''; redrawForm(); return; }                   // v10
+      if (act === 'picai') { newsPicAI(''); return; }                                  // v85
+      if (act === 'picredo') { newsPicAI(String((NS.picSug && NS.picSug.wish) || '').trim()); return; }
+      if (act === 'picsugclose') { NS.picSug = null; redrawForm(); return; }
+      if (act === 'picfixcopy') { if (NS.picSug) copyN(NS.picSug.editPrompt, 'Fix prompt copied. Attach the current picture in your image tool and paste it.'); return; }
+      if (act === 'picnewcopy' && NS.picSug) { var np = String(NS.picSug.prompt || '').trim(); if (!np) return; np += /size\s*:/i.test(np) ? '' : '\n\nSize: 1200×750 px.'; if (window.NMXDesk) np = NMXDesk.styled(np, 'post'); copyN(np, 'Prompt copied. Make the picture, then upload it here.'); return; }
+      if (act === 'picnewkeep' && NS.picSug) { s.pic_prompt = String(NS.picSug.prompt || '').trim(); redrawForm(); N.toast('The prompt is on the story, under the picture.'); return; }
+      if (act === 'pictext' && NS.picSug) { if (NS.picSug.alt) s.image_alt = NS.picSug.alt; if (NS.picSug.caption) s.image_caption = NS.picSug.caption; NS.picSug.alt = NS.picSug.caption = ''; redrawForm(); N.toast('Alt text and caption updated.'); return; }
+      if (act === 'revise') { newsRevise(''); return; }
+      if (act === 'revredo') { newsRevise(String((NS.revSug && NS.revSug.wish) || '').trim()); return; }
+      if (act === 'revclose') { NS.revSug = null; redrawForm(); return; }
+      if ((act === 'revuse' || act === 'revall') && NS.revSug) {
+        var rk = act === 'revall' ? Object.keys(NS.revSug.parts) : [t.getAttribute('data-k')];
+        rk.forEach(function (x) { if (NS.revSug.parts[x] != null) { s[x] = NS.revSug.parts[x]; delete NS.revSug.parts[x]; } });
+        if (!Object.keys(NS.revSug.parts).length) NS.revSug = null;
+        redrawForm(); N.toast(act === 'revall' ? 'All the suggestions are in. Read it once before you add it.' : 'Updated. The preview shows it.'); return;
+      }
+      if (act === 'pvphone' || act === 'pvsite') { NS.pv = act === 'pvsite' ? 'site' : 'phone'; $$('[data-n="pvphone"],[data-n="pvsite"]').forEach(function (b) { b.classList.toggle('btn--ink', b.getAttribute('data-n') === act); }); preview(); return; }
+      if (act === 'notime' || act === 'nowtime') { s.time = N.nowIST(); redrawForm(); return; }   // v84: a time is required; “Now” sets it
       if (act === 'export') { exportNews(); return; }                                 // v26
       if (act === 'tosite') { exportNews(true); return; }                             // v46
       if (act === 'sendnow') { sendNow(); return; }
@@ -7072,7 +7242,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
           }).catch(function (e) { busy(false); if (!e || !e.stopped) fail(e); });
         return;
       }
-      if (act === 'clear') { if (s.title && !confirm('Clear the form?')) return; NS.s = blank(); NS.metaImage = ''; redrawForm(); return; }
+      if (act === 'clear') { if (s.title && !confirm('Clear the form?')) return; NS.s = blank(); NS.metaImage = ''; NS.picSug = NS.revSug = null; redrawForm(); return; }
       if (act === 'trim') {                                                        // v28
         s.summary = trimWords(s.summary, LIMITS.summary); s.take = trimWords(s.take, LIMITS.take);
         if (String(s.brief || '').trim()) s.brief = trimWords(s.brief, LIMITS.brief);
@@ -7116,6 +7286,10 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
     if (x.youtube) s.youtube = 'https://www.youtube.com/watch?v=' + x.youtube;
     if (x.origin) { s.origin_platform = x.origin.platform || ''; s.origin_name = x.origin.name || ''; s.origin_handle = x.origin.handle || ''; s.origin_published = x.origin.published || ''; }
     if (Array.isArray(x.reported_by)) s.reported_by = x.reported_by.slice();
+    if (!/^\d{2}:\d{2}$/.test(x.time || '')) {                              // v84: an older story keeps the time it went live (India), as the site shows it
+      s.time = '09:00';
+      ['live_at', 'added_at', 'saved_at'].some(function (k) { var d = x[k] ? new Date(x[k]) : null; if (!d || isNaN(d)) return false; var t = new Date(d.getTime() + 19800000).toISOString(); if (t.slice(0, 10) !== s.date) return false; s.time = t.slice(11, 16); return true; });
+    }
     s._editOf = id;
     NS.s = s; NS.metaImage = ''; drawNews();
     var f = $('#nForm'); if (f) f.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -7399,6 +7573,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
      'origin_platform', 'origin_handle', 'origin_name', 'origin_published', 'pic_url', 'pic_credit', 'pic_page', 'pic_prompt', 'full'].forEach(function (k) {
       if (o[k] != null) s[k] = String(o[k]);
     });
+    if (!/^\d{2}:\d{2}$/.test(s.time || '')) s.time = N.nowIST();   // v84: every story has a time
     if (s.pic_url) { NS.metaImage = s.pic_url; NS.metaSite = s.pic_credit || ''; NS.metaImageAlt = ''; }   // v80: the official picture, one click away
     s.topic = TOPICS.indexOf(o.topic) > -1 ? o.topic : 'Marketing';
     s.region = REGIONS.indexOf(o.region) > -1 ? o.region : 'Global';

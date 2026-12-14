@@ -455,6 +455,22 @@ def brand_tile(x):
                 best = (m.start(), f, kind)
     return best[1:] if best else None
 
+def news_time(x):
+    """v84: every story shows its date and time (India). Its own time if set, else when it went live on the site that day."""
+    t = str(x.get('time') or '')
+    if re.match(r'^\d{2}:\d{2}$', t): return t
+    for k in ('live_at', 'added_at', 'saved_at'):
+        try: d = dt.datetime.fromisoformat(str(x.get(k) or '').replace('Z', '+00:00')).astimezone(IST)
+        except ValueError: continue
+        if d.strftime('%Y-%m-%d') == x['date']: return d.strftime('%H:%M')
+    return '09:00'
+
+def when_label(x):
+    t = news_time(x); h = int(t[:2])
+    return label(x) + ', ' + str(h % 12 or 12) + ':' + t[3:] + (' am' if h < 12 else ' pm') + ' IST'
+
+def when_iso(x): return x['date'] + 'T' + news_time(x) + '+05:30'
+
 def source_name(x):
     n = re.sub(r'\s*\(.*?\)\s*', ' ', str(x.get('source') or '')).strip()
     return re.split(r',\s*citing\b|:\s', n)[0].strip() or n
@@ -537,14 +553,14 @@ def bento_card(x, i, now):
         body = ('<div class="nb-body">'
                 + '<p class="nb-meta"><span class="nb-tag">' + esc(x['topic']) + '</span>' + ''.join(badges) + '</p>'
                 + '<h3>' + esc(x['title']) + '</h3>'
-                + '<p class="nb-by">short by <b>NMX Labs</b> · <time datetime="' + x['date'] + '">' + esc(label(x)) + '</time></p>'
+                + '<p class="nb-by">short by <b>NMX Labs</b> · <time datetime="' + when_iso(x) + '">' + esc(when_label(x)) + '</time></p>'
                 + '<p class="nb-sum">' + summary + '</p>'
                 + take + more + tpl
                 + '<p class="nb-links">' + ' '.join(links) + '</p>'
                 + '</div>')
         return ('<article class="' + ' '.join(cls) + '" id="' + esc(x['id']) + '" data-topic="' + esc(x['topic'].lower())
                 + '" data-fresh="' + ('1' if fresh else '0') + '" data-trending="' + ('1' if trend else '0')
-                + '" data-region="' + reg + '" data-title="' + esc(x['title']) + '">'
+                + '" data-region="' + reg + '" data-title="' + esc(x['title']) + '" data-src="' + esc(source_name(x)) + '" data-url="' + esc(x['url']) + '">'
                 + '<div class="nb-media">' + (fig or media_tile(x)) + '</div>' + body + '</article>')
     body = ('<div class="nb-body">'
             + '<p class="nb-meta"><span class="nb-tag">' + esc(x['topic']) + '</span>'
@@ -655,10 +671,10 @@ def news_page(items, posts, now=None):
              + '<p class="nb-empty" id="nbEmpty" hidden>Nothing under that filter right now. Try <b>All</b>.</p>\n'
              + ('<aside class="nw-blog nb-blog"><h3>From our blog</h3><ul>' + ''.join(blog) + '</ul></aside>\n' if blog else '')
              + NB_JS + '\n'
-             + '<script src="/assets/news-cards.js?v=4" defer></script>\n'                       # v60: cards that move; a story opens beside the news
+             + '<script src="/assets/news-cards.js?v=5" defer></script>\n<script src="/assets/news-reel.js?v=2" defer></script>\n'                       # v60: cards that move; a story opens beside the news
              + ('<script src="/assets/social-embeds.js" defer></script>\n' if 'class="sx ' in cards else ''))
     s = between(s, '<!--NEWS-FRONT-->', '<!--/NEWS-FRONT-->', front)
-    s = re.sub(r'href="/assets/news\.css(?:\?v=\d+)?"', 'href="/assets/news.css?v=83"', s)          # v61: a new look shows at once
+    s = re.sub(r'href="/assets/news\.css(?:\?v=\d+)?"', 'href="/assets/news.css?v=85"', s)          # v61: a new look shows at once
     if NEWS_NOINDEX:                                                   # v62: out of Google's index while AdSense reviews the site
         s = re.sub(r'<meta name="robots" content="[^"]*">', '<meta name="robots" content="noindex, follow">', s, count=1)
     s = re.sub(r'<h1>News(?: feed| under 60)?</h1>', '<h1>News under 60</h1>', s)                 # v83: the page is still called News
