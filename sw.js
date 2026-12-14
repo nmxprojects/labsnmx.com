@@ -7,10 +7,10 @@
    - Keeps recently read pages and saved posts readable offline; shows /offline/ when there's no connection
    Registered by /assets/engage.js as /sw.js?b=<your Apps Script /exec URL>. Must stay at the site root. */
 'use strict';
-var VERSION = 'nmx-v6.0';
+var VERSION = 'nmx-v6.1';
 var CORE = 'nmx-core-' + VERSION, PAGES = 'nmx-pages', ASSETS = 'nmx-assets', SAVED = 'nmx-saved';
 var BACKEND = new URL(self.location.href).searchParams.get('b') || '';
-var CORE_FILES = ['/offline/', '/assets/site.css', '/assets/logo.png', '/assets/pwa/icon-192.png', '/assets/pwa/badge-96.png'];
+var CORE_FILES = ['/offline/', '/assets/site.css', '/assets/logo.png', '/assets/pwa/icon-192.png', '/assets/pwa/news-192.png', '/assets/pwa/badge-96.png'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CORE).then(function (c) { return c.addAll(CORE_FILES); }).catch(function () {}).then(function () { return self.skipWaiting(); }));
@@ -91,7 +91,7 @@ self.addEventListener('push', function (e) {
   var title = String(d.title || 'New from NMX Labs').slice(0, 120);
   var opts = {
     body: String(d.body || '').slice(0, 240),
-    icon: d.icon || '/assets/pwa/icon-192.png',
+    icon: d.icon || (/\/news(\/|\?|#|$)/.test(String(d.url || '')) ? '/assets/pwa/news-192.png' : '/assets/pwa/icon-192.png'),   // v82: news has its own red-orange icon
     badge: '/assets/pwa/badge-96.png',
     tag: d.tag || undefined,
     timestamp: Date.now(),

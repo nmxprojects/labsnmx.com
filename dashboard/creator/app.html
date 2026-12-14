@@ -1,6 +1,10 @@
 <!--
   NMX Labs - Content Creator v31 (3 December 2026)
 
+  What changed in v77 (14 December 2026)
+  - Picture prompts for posts now ask for a clear top-left corner: pictures credited to NMX Labs get the NMX Labs logo
+    there on the site (15% of the width).
+
   What changed in v76 (14 December 2026)
   - News: every story now has a full story behind its 60 words, shown when a reader taps the card (150 to 300 words,
     with "Read our full article" when we have a blog post on it). The writer, the tip check, the Flywheel research and
@@ -15746,10 +15750,13 @@ html body,body .app,main{background:var(--cv-page)}
     'Web Story slides': 'Style: a tall 9:16 full-screen picture for a phone. Subject in the middle third, a calm area at the top or bottom for the slide text, natural light and colour.'
   };
   var REF_LINE = 'If I attach reference images, match their style closely (layout, palette, treatment, light) but not their content, people, logos, watermarks or text.';
+  var CORNER_LINE = 'Keep the top-left corner clear (about 18% of the width, 10% of the height): no text, faces or key detail there. The NMX Labs logo is placed in that corner on our site.';   // v82
   function styled(prompt, s) {                             // the prompt plus the chosen style's wording
     var st = getStyle(s), t = String(prompt || '').trim();
-    if (!st || !STYLE_TEXT[st] || /^SCREENSHOT:/i.test(t) || t.indexOf(STYLE_TEXT[st]) > -1) return t;
-    return t + '\n\n' + STYLE_TEXT[st].replace(/^Style: /, 'Style (this replaces any look described above): ') + '\n' + REF_LINE;
+    if (/^SCREENSHOT:/i.test(t)) return t;
+    var corner = s === 'post' && t.indexOf(CORNER_LINE) < 0 ? '\n' + CORNER_LINE : '';   // v82: our own pictures carry the logo there
+    if (!st || !STYLE_TEXT[st] || t.indexOf(STYLE_TEXT[st]) > -1) return t + corner;
+    return t + '\n\n' + STYLE_TEXT[st].replace(/^Style: /, 'Style (this replaces any look described above): ') + '\n' + REF_LINE + corner;
   }
   function getStyle(s) { try { return localStorage.getItem('nmx-desk-style:' + s) || ''; } catch (e) { return ''; } }
   function setStyle(s, v) { try { if (v) localStorage.setItem('nmx-desk-style:' + s, v); else localStorage.removeItem('nmx-desk-style:' + s); } catch (e) {} }
