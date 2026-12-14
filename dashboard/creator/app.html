@@ -1102,7 +1102,7 @@ window.nmxInsightsLine = function () {
     '  - Words on the cover are optional: at most 3 or 4 big words that add to the headline without repeating it (Google advises against text-heavy share images); keep words and logo out of the outer 8% so crops never cut them.',
     '  - Honest, never clickbait: nothing the post does not deliver (Google Discover demotes misleading preview images), and nothing that suggests the person or brand endorses NMX Labs or the post.',
     '- INSIDE THE POST every picture belongs to its paragraph: re-read the paragraph it follows and show that paragraph’s own subject (the named show, product, number or step), never a generic stand-in. Real people, logos and interfaces come from official files or screenshots, listed in "refs", never generated.',
-    '- The look of every generated picture (cover and inside the post): editorial, never an AI look. It must look like a picture made for a serious publication (the FT, The Economist, Bloomberg Businessweek, The Ken, Mint), never like an AI image. Either a real documentary photograph (a real place in real light, people only as anonymous roles caught in a candid moment, 35mm or 50mm, true slightly muted colour, fine grain, small imperfections) or a hand-made editorial illustration (a print look: risograph, gouache, linocut or cut-paper collage; 2 to 4 flat colours; visible texture; one clever idea). Show one specific idea from this story, not the topic in general. Never: floating 3D icons, tiles or app icons; glowing lines, cables, wires, particles, networks or holograms; a glossy 3D render or a CGI, clay, glass or plastic look; neon blue and purple tech light; a laptop or phone on a tidy desk with a plant, mug or notebook; perfect symmetry; lens flare, bloom or HDR; plastic skin. Never draw or redraw a logo, app icon, brand symbol or product name, and no words on screens or devices: a real logo only as the supplied official file, placed unaltered. No other text unless the brief gives the exact words. The picture is a real photo or a print-look illustration; our gradients belong to the website, not to the pictures.',   // v86
+    '- The look of every picture (cover and inside the post): EDITORIAL STANDARD (strict): a picture an art director at a serious publication would run, built from what this story is about, and nothing in it may look AI-generated. Pick the look the content needs: (A) news card: a real news photograph framed in a rounded panel on a deep maroon-black ground with a red-orange gradient, a bold white sans-serif headline in sentence case; for breaking and hard news. (B) photo-collage poster: one real object, document, banknote engraving or photograph revealed through torn paper, with real paper fibre and print texture, real objects soft in the foreground, one bold colour, a heavy condensed headline; for money, policy, numbers and ideas. (C) documentary photograph: cinematic, often black and white, a sharp still subject against a moving blurred crowd or a real place, natural light, film grain, 35 or 50 mm, shallow depth; for people, places, culture and work. Never: floating 3D icons, tiles or app icons; glowing lines, cables, particles, networks or holograms; a glossy 3D render or a CGI, clay, glass or plastic look; neon blue and purple tech light; a laptop or phone on a tidy desk with a plant, mug or notebook; perfect symmetry; lens flare, bloom or HDR; plastic skin; stock smiles. Never draw or redraw a logo, app icon, brand symbol or product name, and no words on screens or devices: a real logo only as the supplied official file, placed unaltered. Text only where the brief gives the exact words, spelled exactly. Our gradients belong to the website, not to the pictures. When the story’s own picture exists online (a newsroom photo, a press image), the prompt makes a second version of it and "refs" gives its link.',   // v86-v87
     '- Charts and diagrams use only names and numbers from your research; name the source in "caption" with its citation [n].',
     '- A real interface or web page cannot be generated honestly. For "kind": "screenshot", the prompt is "SCREENSHOT: take it from <URL>: <exactly what to capture and what to highlight>".',
     '- "alt" says plainly what is in the picture, under 125 characters, never starting with "image of". "shows" says in under 25 words what the reader learns from it.',
@@ -4796,7 +4796,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       '      "embed_url": "if the origin is an X post, LinkedIn post, YouTube video, Instagram post or Threads post, its public URL so we can embed it; otherwise empty"',
       '    },',
       '    "reported_by": [ { "source": "publisher", "url": "https://", "published": "date" } ],',
-      '    "picture": { "url": "https://the official image file itself (newsroom, press kit, product page, the leader’s own photo) or empty", "credit": "whose picture it is, e.g. Google", "page": "https://the page it is on", "prompt": "if there is no official picture: a photographer’s or illustrator’s brief for our own 1200×750 picture (subject, framing, light, palette), no real people or logos; otherwise empty" },',
+      '    "picture": { "url": "https://the official image file itself (newsroom, press kit, product page, the leader’s own photo) or empty", "credit": "whose picture it is, e.g. Google", "page": "https://the page it is on", "prompt": "ALWAYS a brief for our own 1200×750 picture in the editorial look the content needs (A news card, B torn-paper photo poster, C documentary photo), never an AI look: if there is an official picture, a SECOND VERSION of it (the same subject and facts, recomposed; a real person kept exactly as in the photo, never redrawn); if not, a new picture of the story’s own subject. No drawn logos." },',
       '    "already_published": true if the trade press has already covered this, false if we would be early,',
       '    "topic": "' + NR_TOPIC_NAMES.join(' | ') + '",',
       '    "region": "' + NR_REGION_NAMES.join(' | ') + '",',
@@ -6789,6 +6789,21 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
      (each part suggested on its own, use one or all), and a phone preview of news60 by nmx labs as readers see it. */
   var N60 = 'linear-gradient(135deg,#ff8c28 0%,#f0592d 52%,#e42030 100%)';
   function picSrcN(s) { return s.a ? (s.a.preview || s.a.thumb || '') : ''; }
+  function originalN(s) {                                        // v87: the story's own picture online: the research's official one, else the article's
+    if (s.pic_url) return { url: s.pic_url, page: s.pic_page || s.url || '', credit: s.pic_credit || s.source || '' };
+    if (NS.metaImage && /^https?:/i.test(NS.metaImage)) return { url: NS.metaImage, page: s.url || '', credit: NS.metaSite || s.source || '' };
+    return null;
+  }
+  function originalHTML(o) {
+    return o ? '<p class="hint" style="margin:6px 0 0"><b>Original picture online</b> (attach it with the prompt): <a href="' + esc(o.url) + '" target="_blank" rel="noopener">View</a> \u00b7 <a href="' + esc(o.url) + '" download target="_blank" rel="noopener">Download</a>' +
+      (o.page && o.page !== o.url ? ' \u00b7 <a href="' + esc(o.page) + '" target="_blank" rel="noopener">The page it\u2019s on</a>' : '') + (o.credit ? ' \u00b7 credit: ' + escT(o.credit) : '') + '</p>' : '';
+  }
+  function copyPicPrompt(pt) {                                   // the prompt as it goes to the image tool: second version if there is an original, then the standard
+    pt = String(pt || '').trim(); if (!pt) return '';
+    pt += /size\s*:/i.test(pt) ? '' : '\n\nSize: 1200\u00d7750 px.';
+    if (window.NMXDesk) { pt = NMXDesk.original(pt, originalN(NS.s)); pt = NMXDesk.styled(pt, 'post'); }
+    return pt;
+  }
   function copyN(t, msg) {
     t = String(t || '').trim(); if (!t) return;
     var done = function () { N.toast(msg || 'Copied.'); };
@@ -6804,7 +6819,10 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
                : 'This news story for labsnmx.com (news60 by nmx labs) has no picture yet. Write the prompt for one.');
     L.push('Every prompt you write follows our ' + (window.NMXDesk && NMXDesk.EDITORIAL || 'editorial standard: a real documentary photo or a print-look editorial illustration, never an AI look, no drawn logos.') + (has ? ' Judge the attached picture against it and list anything that makes it look AI-generated (floating 3D icons or tiles, glowing lines, a glossy render, a laptop-and-plant desk, drawn logos or brand names, fake screen text); if anything is on that list, recommend "replace".' : ''));   // v86
     L.push('Where it shows: on a phone it fills the top 40% of the screen, cropped to about 16:9 with the middle kept; on the website it sits beside the story at 16:10. So: one clear subject, nothing important at the edges, at most four words of text, big enough to read on a phone. Keep the top-left corner (18% wide, 10% tall) clear: the NMX Labs logo goes there.');
-    if (wish) L.push('THE WRITER WANTS: “' + wish + '”. Make the prompts do this first.');
+    var orig = originalN(s);
+    if (orig) L.push('THE STORY\u2019S OWN PICTURE EXISTS ONLINE: ' + orig.url + (orig.page ? ' (on ' + orig.page + ')' : '') + '. Open it. "prompt" must be a SECOND VERSION of that picture: the same subject and facts (people, product, place, moment) recomposed in our editorial look, never a copy, never a different subject. A real, identifiable person stays exactly as in the original photo, cut out and never redrawn.');   // v87
+    else L.push('No picture of this story exists online, so "prompt" creates one in the editorial look that fits the content (A, B or C), at 1200 \u00d7 750.');
+    if (wish) L.push('THE WRITER WANTS: \u201c' + wish + '\u201d. Make the prompts do this first.');
     if (has) {
       L.push('Recommend one: "keep" (it works), "edit" (keep this picture and fix parts of it) or "replace" (a different picture would serve the story clearly better). Whatever you recommend, ALWAYS write both prompts, so the writer can choose:');
       L.push('- "edit_prompt": for an image tool that gets this picture attached. List every change that would make it better, however small (exact new wording for any text, sizes, colours, crop, what to remove), and say to keep everything else the same.');
@@ -6836,7 +6854,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       '<p class="hint">In ChatGPT (or any image tool): attach the current picture, paste this prompt, then bring the result back with Upload.</p>' +
       (src ? '<div class="row"><a class="btn btn--sm" href="' + esc(src) + '" download="news-picture-to-fix.jpg" target="_blank" rel="noopener">Download the current picture</a></div>' : '') + '</div>';
     h += '<div class="aisug-o"><div class="aisug-top"><span class="aisug-k">' + (k++) + '. ' + (r.has ? 'Or a new picture instead' : 'The picture prompt') + '</span><span class="row" style="gap:6px"><button class="btn btn--sm" type="button" data-n="picnewcopy">Copy prompt</button><button class="btn btn--sm btn--ink" type="button" data-n="picnewkeep">Keep it on the story</button></span></div>' +
-      (r.shows ? '<p><b>Shows:</b> ' + escT(r.shows) + '</p>' : '') + '<textarea class="in" rows="5" data-nps="prompt">' + escT(r.prompt) + '</textarea>' +
+      (r.shows ? '<p><b>Shows:</b> ' + escT(r.shows) + '</p>' : '') + '<textarea class="in" rows="5" data-nps="prompt">' + escT(r.prompt) + '</textarea>' + originalHTML(originalN(NS.s)) +
       '<p class="hint">1200 × 750. ' + (r.has ? 'Your current picture stays until you upload a new one.' : 'Make it in your image tool, then press Upload above.') + '</p></div>';
     if (r.alt || r.caption) h += '<div class="aisug-o"><div class="aisug-top"><span class="aisug-k">' + (k++) + '. Alt text and caption</span><button class="btn btn--sm btn--ink" type="button" data-n="pictext">Use these words</button></div>' +
       (r.alt ? '<p><b>Alt text:</b> ' + escT(r.alt) + '</p>' : '') + (r.caption ? '<p><b>Caption:</b> ' + escT(r.caption) + '</p>' : '') + '</div>';
@@ -6969,7 +6987,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       '<span class="hint">Only use a publisher’s picture where you’re allowed to (press images, or where they permit it with credit). Your own graphic is always safest.</span></div></div></div>' +
       (s.pic_url && !s.a ? '<p class="hint" style="margin:6px 0 0">The research found the official picture' + (s.pic_credit ? ' (' + escT(s.pic_credit) + ')' : '') + ': press <b>Use the article’s picture</b> above to copy it in with its credit.' + (s.pic_page ? ' <a href="' + esc(s.pic_page) + '" target="_blank" rel="noopener">See it</a>' : '') + '</p>' : '') +
       picSugHTML() +   // v85
-      (s.pic_prompt ? '<div class="visbrief" style="margin-top:10px"><p class="vb-k">Picture brief · 1200 × 750</p><label class="f"><span>Prompt <small>copy it into your image tool, then upload the picture above</small></span><textarea class="in" rows="4" data-nf="pic_prompt">' + escT(s.pic_prompt) + '</textarea></label><div class="row"><button class="btn btn--sm btn--ink" type="button" data-n="piccopy">Copy prompt</button></div></div>' : '') +   // v80
+      (s.pic_prompt ? '<div class="visbrief" style="margin-top:10px"><p class="vb-k">Picture brief · 1200 × 750</p><label class="f"><span>Prompt <small>copy it into your image tool, then upload the picture above</small></span><textarea class="in" rows="4" data-nf="pic_prompt">' + escT(s.pic_prompt) + '</textarea></label><div class="row"><button class="btn btn--sm btn--ink" type="button" data-n="piccopy">Copy prompt</button></div>' + originalHTML(originalN(s)) + '<p class="hint" style="margin:6px 0 0">Copying adds our editorial standard and asks you to attach your editorial references' + (originalN(s) ? ' and the original picture' : '') + '.</p></div>' : '') +   // v80, v87
       '<ul class="checks" id="nChecks"></ul><div class="row" style="margin-top:10px">' +
       '<button class="btn btn--ink" type="button" data-n="queue">Add this story to the download</button>' +
       '<button class="btn btn--sm" type="button" data-n="trim">Trim to fit</button>' +
@@ -7164,7 +7182,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       if (act === 'picredo') { newsPicAI(String((NS.picSug && NS.picSug.wish) || '').trim()); return; }
       if (act === 'picsugclose') { NS.picSug = null; redrawForm(); return; }
       if (act === 'picfixcopy') { if (NS.picSug) copyN(NS.picSug.editPrompt, 'Fix prompt copied. Attach the current picture in your image tool and paste it.'); return; }
-      if (act === 'picnewcopy' && NS.picSug) { var np = String(NS.picSug.prompt || '').trim(); if (!np) return; np += /size\s*:/i.test(np) ? '' : '\n\nSize: 1200×750 px.'; if (window.NMXDesk) np = NMXDesk.styled(np, 'post'); copyN(np, 'Prompt copied. Make the picture, then upload it here.'); return; }
+      if (act === 'picnewcopy' && NS.picSug) { var np = copyPicPrompt(NS.picSug.prompt); if (!np) return; copyN(np, originalN(s) ? 'Prompt copied. Attach the original picture and your editorial references, then upload the result here.' : 'Prompt copied. Attach your editorial references, make the picture, then upload it here.'); return; }   // v87
       if (act === 'picnewkeep' && NS.picSug) { s.pic_prompt = String(NS.picSug.prompt || '').trim(); redrawForm(); N.toast('The prompt is on the story, under the picture.'); return; }
       if (act === 'pictext' && NS.picSug) { if (NS.picSug.alt) s.image_alt = NS.picSug.alt; if (NS.picSug.caption) s.image_caption = NS.picSug.caption; NS.picSug.alt = NS.picSug.caption = ''; redrawForm(); N.toast('Alt text and caption updated.'); return; }
       if (act === 'revise') { newsRevise(''); return; }
@@ -7220,8 +7238,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
         }); return;
       }
       if (act === 'picdel') { s.a = null; s.image_credit = ''; s.image_credit_url = ''; redrawForm(); return; }
-      if (act === 'piccopy') { var pt = String(s.pic_prompt || '').trim(); if (!pt) return; pt += /size\s*:/i.test(pt) ? '' : '\n\nSize: 1200×750 px.'; if (window.NMXDesk) pt = NMXDesk.styled(pt, 'post');
-        if (navigator.clipboard) navigator.clipboard.writeText(pt).then(function () { N.toast('Prompt copied. Make the picture, then upload it here.'); }); return; }
+      if (act === 'piccopy') { var pt = copyPicPrompt(s.pic_prompt); if (!pt) return; copyN(pt, originalN(s) ? 'Prompt copied. Attach the original picture and your editorial references, then upload the result here.' : 'Prompt copied. Attach your editorial references, make the picture, then upload it here.'); return; }   // v87
       if (act === 'ai60') {                                                                     // v80: the story in 60 words
         var R = window.NMX_NR; if (!R) return N.toast('The AI isn’t loaded yet.', true);
         if (!String(s.title || s.summary || '').trim()) return N.toast('Add the headline or the story first.', true);
@@ -15916,7 +15933,7 @@ html body,body .app,main{background:var(--cv-page)}
       return step();
     });
   }
-  var STYLES = [['', 'Editorial (default)'], ['finshots', 'Finshots / Inshorts explainer'], ['Editorial photo', 'Editorial photo'], ['Illustration', 'Illustration'],
+  var STYLES = [['', 'Editorial: let the content pick A, B or C'], ['finshots', 'Finshots / Inshorts explainer'], ['Editorial photo', 'Editorial photo'], ['Illustration', 'Illustration'],
     ['Product and object', 'Product and object'], ['Covers', 'Covers'], ['Web Story slides', 'Web Story slides']];
   var STYLE_TEXT = {
     'finshots': 'Style: an editorial explainer card, like the illustrated cards that news-explainer apps use. Flat 2D vector illustration built around one bold, simple visual metaphor; 3 to 4 flat colours on a plain light background; clean geometric shapes, a subtle paper grain and generous empty space. No gradients, no 3D, no photographic detail. Text only if asked for, as one short headline in a clean bold sans-serif, sentence case, spelled exactly. No watermarks.',
@@ -15926,16 +15943,24 @@ html body,body .app,main{background:var(--cv-page)}
     'Covers': 'Style: a thumbnail-style cover. One clear subject large in the frame, strong contrast against a simple background, room on one side for a headline, at most 3 or 4 words of text in the picture. No watermarks.',
     'Web Story slides': 'Style: a tall 9:16 full-screen picture for a phone. Subject in the middle third, a calm area at the top or bottom for the slide text, natural light and colour.'
   };
-  var EDITORIAL = 'EDITORIAL STANDARD (always): it must look like a picture made for a serious publication (the FT, The Economist, Bloomberg Businessweek, The Ken, Mint), never like an AI image. Either a real documentary photograph (a real place in real light, people only as anonymous roles caught in a candid moment, 35mm or 50mm, true slightly muted colour, fine grain, small imperfections) or a hand-made editorial illustration (a print look: risograph, gouache, linocut or cut-paper collage; 2 to 4 flat colours; visible texture; one clever idea). Show one specific idea from this story, not the topic in general. Never: floating 3D icons, tiles or app icons; glowing lines, cables, wires, particles, networks or holograms; a glossy 3D render or a CGI, clay, glass or plastic look; neon blue and purple tech light; a laptop or phone on a tidy desk with a plant, mug or notebook; perfect symmetry; lens flare, bloom or HDR; plastic skin. Never draw or redraw a logo, app icon, brand symbol or product name, and no words on screens or devices: a real logo only as the supplied official file, placed unaltered. No other text unless the brief gives the exact words.';   // v86: Neeraj, 14 Dec 2026: editorial standard, never an AI look
+  var EDITORIAL = 'EDITORIAL STANDARD (strict): a picture an art director at a serious publication would run, built from what this story is about, and nothing in it may look AI-generated. Pick the look the content needs: (A) news card: a real news photograph framed in a rounded panel on a deep maroon-black ground with a red-orange gradient, a bold white sans-serif headline in sentence case; for breaking and hard news. (B) photo-collage poster: one real object, document, banknote engraving or photograph revealed through torn paper, with real paper fibre and print texture, real objects soft in the foreground, one bold colour, a heavy condensed headline; for money, policy, numbers and ideas. (C) documentary photograph: cinematic, often black and white, a sharp still subject against a moving blurred crowd or a real place, natural light, film grain, 35 or 50 mm, shallow depth; for people, places, culture and work. Never: floating 3D icons, tiles or app icons; glowing lines, cables, particles, networks or holograms; a glossy 3D render or a CGI, clay, glass or plastic look; neon blue and purple tech light; a laptop or phone on a tidy desk with a plant, mug or notebook; perfect symmetry; lens flare, bloom or HDR; plastic skin; stock smiles. Never draw or redraw a logo, app icon, brand symbol or product name, and no words on screens or devices: a real logo only as the supplied official file, placed unaltered. Text only where the brief gives the exact words, spelled exactly.';   // v86-v87: Neeraj, 14 Dec 2026: editorial, from his three references, never an AI look
+  var EDREFS = 'STYLE REFERENCES: attach the three pictures from your editorial references folder (A dark news cards, B torn-paper poster, C black-and-white street portrait) and match the chosen look closely: layout, palette, texture, light and type. Never copy their content, people, logos or text.';
   var REF_LINE = 'If I attach reference images, match their style closely (layout, palette, treatment, light) but not their content, people, logos, watermarks or text.';
   var CORNER_LINE = 'Keep the top-left corner clear (about 18% of the width, 10% of the height): no text, faces or key detail there. The NMX Labs logo is placed in that corner on our site.';   // v82
   function styled(prompt, s) {                             // the prompt plus the chosen style's wording
     var st = getStyle(s), t = String(prompt || '').trim();
     if (/^SCREENSHOT:/i.test(t)) return t;
     var corner = s === 'post' && t.indexOf(CORNER_LINE) < 0 ? '\n' + CORNER_LINE : '';   // v82: our own pictures carry the logo there
-    var ed = t.indexOf('EDITORIAL STANDARD') < 0 ? '\n\n' + EDITORIAL : '';                  // v86: always, whatever the style
+    var ed = t.indexOf('EDITORIAL STANDARD') < 0 ? '\n\n' + EDITORIAL + '\n' + EDREFS : '';   // v86-v87: always, whatever the style
     if (!st || !STYLE_TEXT[st] || t.indexOf(STYLE_TEXT[st]) > -1) return t + ed + corner;
     return t + '\n\n' + STYLE_TEXT[st].replace(/^Style: /, 'Style (this replaces any look described above): ') + ed + '\n' + REF_LINE + corner;
+  }
+  // v87: a story whose picture already exists online gets a second version of it: the prompt says so and carries the link
+  function originalPrompt(prompt, o) {
+    var t = String(prompt || '').trim(); if (!o || !o.url || t.indexOf('SECOND VERSION') > -1 || /^SCREENSHOT:/i.test(t)) return t;
+    return 'SECOND VERSION OF AN ORIGINAL PICTURE. Attach the original first: view or download it at ' + o.url + (o.page && o.page !== o.url ? ' (it appears on ' + o.page + ')' : '') + (o.credit ? '; credit: ' + o.credit : '') + '. ' +
+      'Make a new picture of the same subject and facts (the same people, product, place and moment), in our editorial look, recomposed and re-lit, not a copy. ' +
+      'A real, identifiable person stays exactly as in the original photo: cut out, never redrawn, never changed. Keep the original’s credit with our picture.\n\n' + t;
   }
   function getStyle(s) { try { return localStorage.getItem('nmx-desk-style:' + s) || ''; } catch (e) { return ''; } }
   function setStyle(s, v) { try { if (v) localStorage.setItem('nmx-desk-style:' + s, v); else localStorage.removeItem('nmx-desk-style:' + s); } catch (e) {} }
@@ -15945,7 +15970,7 @@ html body,body .app,main{background:var(--cv-page)}
     return '<label class="deskstyle"><span>Picture style</span><select onchange="NMXDesk.setStyle(this.getAttribute(\'data-slug\'), this.value)" data-slug="' + esc(s) + '">' +
       STYLES.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (o[0] === cur ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select></label>';
   }
-  window.NMXDesk = { EDITORIAL: EDITORIAL, send: send, getStyle: getStyle, setStyle: setStyle, stylePicker: stylePicker, styled: styled, sentAt: sentAt, finals: finals, chooseFolder: function (tf) { if (tf) TF = tf; return folder(true); }, slug: slug };
+  window.NMXDesk = { EDITORIAL: EDITORIAL, EDREFS: EDREFS, original: originalPrompt, send: send, getStyle: getStyle, setStyle: setStyle, stylePicker: stylePicker, styled: styled, sentAt: sentAt, finals: finals, chooseFolder: function (tf) { if (tf) TF = tf; return folder(true); }, slug: slug };
 })();
 </script>
 

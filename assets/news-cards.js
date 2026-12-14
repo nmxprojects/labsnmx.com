@@ -83,6 +83,7 @@
     return '<button type="button" class="nb-d-back" data-d="close">← All news</button><span class="nb-d-pos">' + (i > -1 ? (i + 1) + ' of ' + list.length : list.length + ' in this filter') + '</span>' +
       '<button type="button" data-d="prev" aria-label="Previous story"' + (near(-1) ? '' : ' disabled') + '>‹</button>' +
       '<button type="button" data-d="next" aria-label="Next story"' + (near(1) ? '' : ' disabled') + '>›</button>' +
+      (window.NMXSpeak ? '<button type="button" data-d="listen" class="nb-d-listen" aria-label="Listen to this story">Listen</button>' : '') +   // v86
       '<button type="button" data-d="close" aria-label="Close the story">✕</button>';
   }
   function storyHTML(c) {
@@ -97,6 +98,12 @@
     return h + '</div>';
   }
   window.NMXNews = { story: function (c) { var h = storyHTML(c); return h.replace(/^<div class="nb-d-bar">[\s\S]*?<\/div>/, ''); }, cards: cards, embeds: function (el) { var keep = det; det = el; try { embeds(); } finally { det = keep; } } };   // v84: for /assets/news-reel.js
+  function storyText(el) {                                              // v86: what the voice reads: headline, the story, our take
+    var q = function (x) { return [].slice.call(el.querySelectorAll(x)); }, h = el.querySelector('h2');
+    var body = q('.nb-d-body > p:not(.nb-links):not(.nb-deeplink)').map(function (p) { return p.textContent.replace(/^NMX take:\s*/, 'Our take: '); });
+    return [(h ? h.textContent : '')].concat(body).join('. ').replace(/\.\s*\./g, '.');
+  }
+  window.NMXStoryText = storyText;
   function addScript(src) { if (document.querySelector('script[src="' + src + '"]')) return; var s = document.createElement('script'); s.async = true; s.src = src; document.body.appendChild(s); }
   function embeds() {                                                    // the original post, live in the story
     var f = det.querySelector('figure.sx'); if (!f) return;
@@ -115,7 +122,7 @@
     function clean() { named.forEach(function (c) { c.style.viewTransitionName = ''; }); refit(); }
   }
   function open(c, o) {
-    if (!c) return; o = o || {};
+    if (!c) return; o = o || {}; if (window.NMXSpeak && cur !== c) NMXSpeak.stop();   // v86: a new story stops the voice
     if (cur === c && !o.force) return;
     var first = !wrap.classList.contains('is-split');
     var go = function () {
@@ -150,7 +157,15 @@
   function step(d) { var n = near(d); if (n) open(n, { nav: true }); }
   det.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-d]'); if (!b || b.disabled) return;
-    var k = b.getAttribute('data-d'); if (k === 'close') close(); else step(k === 'prev' ? -1 : 1);
+    var k = b.getAttribute('data-d');
+    if (k === 'listen') {                                                  // v86: hear the story in Indian English
+      if (b.classList.contains('is-on')) { NMXSpeak.stop(); b.classList.remove('is-on'); b.textContent = 'Listen'; return; }
+      b.classList.add('is-on'); b.textContent = 'Stop';
+      NMXSpeak.say(storyText(det), function () { b.classList.remove('is-on'); b.textContent = 'Listen'; });
+      return;
+    }
+    if (window.NMXSpeak) NMXSpeak.stop();
+    if (k === 'close') close(); else step(k === 'prev' ? -1 : 1);
   });
   document.addEventListener('keydown', function (e) {
     if (!cur) return;
@@ -192,4 +207,38 @@
     bar.className = 'nb-bar'; bar.setAttribute('aria-hidden', 'true'); bar.innerHTML = '<b></b>'; b.appendChild(bar);
     setTimeout(function () { bar.firstChild.style.width = Math.max(4, Math.round(n / total * 100)) + '%'; }, reduce ? 0 : 250 + i * 90);
   });
+})();
+
+/* v86: hear the news. A woman's voice in Indian English (en-IN) from the reader's own phone or computer: Veena on iPhone and Mac,
+   Heera or Neerja on Windows and Edge, the en-IN Google voice on Android. Nothing is sent anywhere. window.NMXSpeak.say(text, onend). */
+(function () {
+  'use strict';
+  var sy = window.speechSynthesis; if (!sy || !window.SpeechSynthesisUtterance) return;
+  var voice = null, run = 0;
+  var FEMALE = /(neerja|heera|veena|kalpana|swara|isha|aditi|raveena|priya|ananya|female|woman|en-in-x-(ena|ahp|cxx))/i, MALE = /(rishi|ravi|prabhat|hemant|kumar|male|en-in-x-(end|ene))/i;
+  function pick() {
+    var vs = sy.getVoices() || [], ind = vs.filter(function (v) { return /^en[-_]IN$/i.test(v.lang) || /english.*india|india.*english/i.test(v.name); });
+    voice = ind.filter(function (v) { return FEMALE.test(v.name + ' ' + v.voiceURI); })[0] || ind.filter(function (v) { return !MALE.test(v.name + ' ' + v.voiceURI); })[0] || ind[0] || null;
+  }
+  pick(); if (sy.addEventListener) sy.addEventListener('voiceschanged', pick); else sy.onvoiceschanged = pick;
+  function parts(t) {                                             // short pieces: some browsers stop a long one after about 15 seconds
+    t = String(t || '').replace(/\s+/g, ' ').replace(/₹\s?/g, 'rupees ').trim();
+    var out = [], m = t.match(/[^.!?]+[.!?]+["”’)]*\s*|[^.!?]+$/g) || [t];
+    m.forEach(function (x) { x = x.trim(); while (x.length > 220) { var k = x.lastIndexOf(',', 220); if (k < 80) k = x.lastIndexOf(' ', 220); out.push(x.slice(0, k + 1)); x = x.slice(k + 1).trim(); } if (x) out.push(x); });
+    return out;
+  }
+  function say(text, onend) {
+    stop(); var my = ++run, list = parts(text), i = 0;
+    var next = function () {
+      if (my !== run) return;
+      if (i >= list.length) { if (onend) onend(); return; }
+      var u = new SpeechSynthesisUtterance(list[i++]); u.lang = 'en-IN'; if (voice) u.voice = voice; u.rate = 1; u.pitch = 1.05;
+      u.onend = next; u.onerror = function (e) { if (my === run && e && e.error !== 'interrupted' && e.error !== 'canceled') next(); };
+      sy.speak(u);
+    };
+    if (sy.paused) sy.resume();
+    next();
+  }
+  function stop() { run++; try { sy.cancel(); } catch (e) {} }
+  window.NMXSpeak = { say: say, stop: stop, speaking: function () { return sy.speaking; }, voiceName: function () { return voice ? voice.name : ''; } };
 })();
