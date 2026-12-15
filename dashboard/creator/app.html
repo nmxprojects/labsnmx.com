@@ -1,6 +1,15 @@
 <!--
   NMX Labs - Content Creator v31 (3 December 2026)
 
+  What changed in v96 (15 December 2026)
+  - Zip cart: every zip for GitHub (posts, news, homepage carousel, videos, removals, Web Stories) offers "Add to zip cart" or
+    "Download this zip now" (or always the cart). Zip cart, bottom right, lists the batches and downloads one zip with one
+    README; later exports read the cart's copies of shared files first, so nothing earlier is overwritten. It survives a
+    reload, and past 100 files it splits into numbered folders, one GitHub upload each. Clear it once the zip is on GitHub.
+  - News pictures must carry the story: the prompt names the story's anchors (the brand, the product, the action) and says a
+    generic hand, chart or laptop is a failed picture. When we hold the brand's official logo (/assets/brands/), it shows
+    under the prompt with Copy image, and the prompt says to place it unaltered as a real printed or physical part of the scene.
+
   What changed in v94 (15 December 2026)
   - The phone preview shows Listen and the menu in the top bar, a little more room under the headline, and the full
     story's picture cropped to its subject (the top of a 4:5 picture at 3:2), as news60 now does.
@@ -1588,10 +1597,14 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
   }
   function exportZip(name, title, files, notes) {
-    var z = new JSZip();
-    files.forEach(function (f) { z.file('upload-to-github/' + f.path, f.data); });   // v9: this note never ends up on the site
-    z.file('README-UPLOAD.txt', readme(title, files, notes));
-    return z.generateAsync({ type: 'blob', compression: 'DEFLATE', compressionOptions: { level: 6 } }).then(function (b) { downloadBlob(b, name); return b; });
+    var now = function () {
+      window.NMX.lastCarted = false;
+      var z = new JSZip();
+      files.forEach(function (f) { z.file('upload-to-github/' + f.path, f.data); });   // v9: this note never ends up on the site
+      z.file('README-UPLOAD.txt', readme(title, files, notes));
+      return z.generateAsync({ type: 'blob', compression: 'DEFLATE', compressionOptions: { level: 6 } }).then(function (b) { downloadBlob(b, name); return b; });
+    };
+    return window.NMX_ZIPCART ? window.NMX_ZIPCART.offer({ name: name, title: title, files: files, notes: notes || [] }, now) : now();   // v96: or into the zip cart
   }
   function writeToFolder(files) {
     var dir = SITE_DATA.dir; if (!dir) return Promise.reject(new Error('Open your site folder first.'));
@@ -1819,6 +1832,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
   // Always re-reads from where your site data came from (labsnmx.com, GitHub or your folder). With only the built-in
   // copy loaded, it reads labsnmx.com. This is what stops an old copy overwriting newer files.
   function fresh(path) {
+    var zc = window.NMX_ZIPCART && window.NMX_ZIPCART.text(path); if (zc) return zc;   // v96: a later batch builds on the cart
     var sd = N.SITE_DATA;
     if (sd.dir || sd.files || sd.repo) return N.getSiteFile(path, 'text');
     var base = sd.base || N.SITE;
@@ -6286,7 +6300,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
         }
         if (act === 'write') return N.writeToFolder(r.files).then(function () { busy(false); st.textContent = 'Saved ' + r.files.length + ' files into your site folder.'; N.toast('Saved into your site folder. Commit and push (or upload) as usual.'); });
         var name = 'nmx-' + (P.mode === 'new' ? 'new' : 'edit') + '-' + P.slug.slice(0, 40) + '-' + N.stamp() + '.zip';
-        return N.exportZip(name, P.title, r.files, r.notes).then(function () { busy(false); st.textContent = 'Downloaded ' + name + '. Unzip it and follow README-UPLOAD.txt.'; });
+        return N.exportZip(name, P.title, r.files, r.notes).then(function () { busy(false); st.textContent = N.dl('Downloaded ' + name + '. Unzip it and follow README-UPLOAD.txt.'); });
       }).catch(fail);
     }
     return me;
@@ -6557,7 +6571,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       var notes = ['GitHub’s “Publish scheduled posts” Action rebuilds the homepage carousel from these files within about a minute of the upload.',
         'First time using graphic slides? Upload the v7 site update first: it teaches the build (scripts/build_news.py) and the homepage styles (assets/home.css) about slides and card pictures.'];
       return N.exportZip('nmx-homepage-carousel-' + N.stamp() + '.zip', 'Homepage carousel update', files, notes).then(function () {
-        busy(false); $('#homeSt').textContent = 'Downloaded ' + files.length + ' files. Unzip and follow README-UPLOAD.txt.'; h.carChanged = h.newsChanged = false;
+        busy(false); $('#homeSt').textContent = N.dl('Downloaded ' + files.length + ' files. Unzip and follow README-UPLOAD.txt.'); h.carChanged = h.newsChanged = false;
       });
     }).catch(fail);
   });
@@ -6846,11 +6860,31 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
     return '<p class="hint" style="margin:4px 0 0"><b>Look: ' + escT(NMXDesk.LOOK[k].name) + '</b> · ' + (''+
       'no style reference for this look yet (add pictures to /editorial/' + (k === 'stilllife' ? 'still-life' : k === 'photo' ? 'news-photo' : k === 'card' ? 'news-card' : k) + '/ on GitHub)') + '</p>';
   }
-  function refCard(r, n, what, picker) {                           // v93: the reference as a picture you copy and paste into ChatGPT
+  var BRAND_NAME = { google: 'Google', adobe: 'Adobe', figma: 'Figma', canva: 'Canva', apple: 'Apple', blinkit: 'Blinkit', eternal: 'Eternal', zomato: 'Zomato', swiggy: 'Swiggy', hyperpure: 'Hyperpure' };
+  function brandOf(s) {                                            // v96: the brand a story is about, if we hold its official logo
+    var hay = [s.title, s.summary, s.source].join(' | '), best = null;
+    BRANDS_N.forEach(function (b) { var m = b[1].exec(hay); if (m && (!best || m.index < best[0])) best = [m.index, b[0]]; });
+    return best && BRAND_NAME[best[1]] ? { key: best[1], name: BRAND_NAME[best[1]], url: '/assets/brands/' + best[1] + '.webp' } : null;
+  }
+  function picNums(s, pt, pick) {                                  // v96: Image 1 the original (if any), then the style reference, then the logo
+    var orig = originalN(s) ? 1 : 0, ref = window.NMXDesk && chosenRef(pt, pick) ? 1 : 0;
+    return { orig: orig, ref: orig + ref, logo: orig + ref + 1 };
+  }
+  function anchorsOf(s, sug) {
+    var a = sug && sug.of === s && sug.anchors && sug.anchors.length ? sug.anchors.slice() : [], b = brandOf(s);
+    if (b && !a.some(function (x) { return new RegExp(b.name, 'i').test(x); })) a.unshift('the ' + b.name + ' brand, shown by its official logo');
+    if (!a.length) a.push('what the headline says: \u201c' + String(s.title || '').trim() + '\u201d');
+    return a.slice(0, 4);
+  }
+  function logoCard(s, pt, pick) {                                 // v96: the official logo, to copy and paste into ChatGPT with the prompt
+    var b = brandOf(s); if (!b) return '';
+    return refCard({ url: b.url }, picNums(s, pt, pick).logo, 'the official ' + escT(b.name) + ' logo, to show unaltered in the scene', '', 'logo');
+  }
+  function refCard(r, n, what, picker, kind) {                           // v93: the reference as a picture you copy and paste into ChatGPT
     var u = String(r.url || '').replace(/^https:\/\/labsnmx\.com/, '');
     return '<div class="refcard" style="display:flex;gap:12px;align-items:center;margin:8px 0 0;padding:10px;border-radius:14px;background:#f4f3f0">' +
-      '<img src="' + esc(u) + '" alt="" loading="lazy" style="flex:none;width:76px;height:95px;object-fit:cover;border-radius:10px;background:#e9e6df">' +
-      '<div style="display:grid;gap:6px;min-width:0"><p class="hint" style="margin:0"><b>Image ' + n + ', style reference:</b> ' + what + '</p>' +
+      '<img src="' + esc(u) + '" alt="" loading="lazy" style="flex:none;width:76px;height:' + (kind === 'logo' ? '76px;object-fit:contain;padding:10px;background:#fff' : '95px;object-fit:cover;background:#e9e6df') + ';border-radius:10px">' +
+      '<div style="display:grid;gap:6px;min-width:0"><p class="hint" style="margin:0"><b>Image ' + n + (kind === 'logo' ? ':' : ', style reference:') + '</b> ' + what + '</p>' +
       '<div class="row" style="gap:6px;flex-wrap:wrap;align-items:center"><button class="btn btn--sm" type="button" data-n="refcopy" data-u="' + esc(u) + '">Copy image</button>' + (picker || '') + '</div></div></div>';
   }
   function copyImage(u) {                                          // v93: as a PNG on the clipboard, so Ctrl+V pastes it into ChatGPT
@@ -6871,13 +6905,16 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
   }
   function copyMsg(nr) {
     var o = originalN(NS.s);
-    if (nr === -1) return 'Prompt copied. In ChatGPT paste ' + (o ? 'the original picture (Image 1: open its link under the prompt and copy it), then ' : '') + 'the style reference (Copy image under the prompt), then this prompt.';   // v93
+    if (nr === -1) return 'Prompt copied. In ChatGPT paste ' + (o ? 'the original picture (Image 1: open its link under the prompt and copy it), then ' : '') + 'the style reference' + (brandOf(NS.s) ? ' and the ' + brandOf(NS.s).name + ' logo' : '') + ' (Copy image under the prompt, one at a time), then this prompt.';   // v93, v96
     return 'Prompt copied' + (nr ? ' and ' + nr + ' style reference' + (nr > 1 ? 's' : '') + ' downloading' : '') + '. In ChatGPT attach ' + (o ? 'Image 1, the original (link under the prompt)' + (nr ? ', then the reference' + (nr > 1 ? 's' : '') : '') : (nr ? 'the reference' + (nr > 1 ? 's' : '') : 'nothing')) + ', paste the prompt, then upload the result here.';
   }
   function copyPicPrompt(pt, o) {                                 // the prompt as it goes to the image tool: second version if there is an original, then the style
     pt = String(pt || '').trim(); if (!pt) return ''; o = o || {};
     pt = pt.replace(/\n*size\s*:[^\n]*/ig, '') + '\n\nSize: 1080\u00d71350 px (4:5, portrait).';   // v92: news60 pictures are tall with dark space below
     if (window.NMXDesk) { pt = NMXDesk.original(pt, originalN(NS.s)); var r = chosenRef(pt, o.ref); pt = NMXDesk.styled(pt, 'post', { ref: r ? r.file : '', words: '', news: true, about: aboutN(NS.s), key: storyKey(NS.s) }); }
+    var b = brandOf(NS.s), nums = picNums(NS.s, pt, o.ref);                                      // v96: the picture must carry the story
+    pt += '\nCONTEXT (strict): someone who sees only this picture must know what the story is about. Build the scene around: ' + anchorsOf(NS.s, NS.picSug).join('; ') + '. A generic hand, chart, laptop, phone or office with nothing from this story in it is a failed picture.';
+    if (b) pt += '\nATTACH ALSO: Image ' + nums.logo + ' is the official ' + b.name + ' logo. Use it exactly as supplied (same shape, colours and proportions) as a real printed or physical part of the scene, such as the header of a printed report, a badge, a sign, a sticker or a lit screen; never redraw, restyle, recolour or distort it.';
     return pt;
   }
   function copyN(t, msg) {
@@ -6894,6 +6931,9 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
     L.push(has ? 'Check the picture on this news story for labsnmx.com (news60 by nmx labs) and improve it. The picture is attached. Look at it closely: what it shows, any text in it (spelling, size, whether it reads on a phone), the facts against the story, colours, crop and clutter.'
                : 'This news story for labsnmx.com (news60 by nmx labs) has no picture yet. Write the prompt for one.');
     L.push('Every prompt you write follows our ' + (window.NMXDesk && NMXDesk.EDITORIAL || 'editorial standard: a real documentary photo or a print-look editorial illustration, never an AI look, no drawn logos.') + (has ? ' Judge the attached picture against it and list anything that makes it look AI-generated (floating 3D icons or tiles, glowing lines, a glossy render, torn paper or a big headline nobody asked for, a laptop-and-plant desk, drawn logos or brand names, fake screen text); if anything is on that list, recommend "replace".' : ''));   // v86
+    var bL = brandOf(s);                                                                          // v96
+    L.push('CONTEXT (strict): someone who sees only the picture must know what this story is about. Build the scene around the story\u2019s own anchors: the brand or company, the product or feature, and the action in the headline. A generic hand, chart, laptop, phone or office with nothing story-specific in it is a failed picture. Name 2 to 4 anchors in "anchors".' +
+      (bL ? ' The official ' + bL.name + ' logo goes to the image tool as an attachment: put it in the scene as a real printed or physical element (the header of a printed report, a badge, a sign, a sticker, a lit screen), unaltered, never redrawn.' : ' If the story is about a brand, say in "official" where its official logo file is, so it can be attached.'));
     L.push('The picture fills the whole frame, edge to edge. Never a photo set inside a box, card or rounded frame on a gradient, and never a tag, pill, source line, date or logo drawn into it: the site shows the headline, source and date itself. Every story gets the look that suits it, not one template for all.');   // v91
     L.push('Where it shows (v92): on a phone, news60 shows the picture from the very top of the screen and fades it into a ground of its own tone where we write the headline and the 60 words (white on dark, black on light); on the website it is cropped to 16:10 from the top. So the picture is 1080 × 1350 (4:5, portrait): the subject and every detail in the top 55%, nothing important at the side edges; the same scene carries on into the bottom 45% (the ground, smoke, haze, shadow, night sky or a dark floor) and sinks naturally into deep dark negative space, one continuous photograph lit and graded as one, never a gradient overlay, band, fade line or blur, with no objects and no text, graded as one picture like a cinematic poster. Make it strictly in the chosen reference\u2019s style: its photographic treatment, light, grade and atmosphere. No words anywhere in the picture: the site writes them, white on dark or black on light. Keep the top 8% calm (sky, wall, out-of-focus background) with no faces or key detail: the app\u2019s topic bar sits over it.');
     var orig = originalN(s);
@@ -6907,7 +6947,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
     L.push('- "prompt": ' + (has ? 'a fresh alternative picture' : 'the picture') + ' for this story, 1080 × 1350 (4:5, portrait) with the dark space below, and "shows": one line on what is in it.');
     L.push('Also give the best alt text and a one-line caption for the picture ' + (has ? 'as it is now' : 'the prompt makes') + '.');
     L.push('Rules: alt text says what is in the picture, under 125 characters, no “image of”. Never invent facts. Never a generated real person or a brand logo: if the story needs one, say where to get the official photo or logo in "official" (the company’s press page or newsroom) and keep the prompt to the scene around it.');
-    L.push('', 'Answer with this JSON:', '{ "verdict": "keep | edit | replace", "why": "one or two lines", "edit_prompt": "", "prompt": "", "shows": "", "alt": "", "caption": "", "official": "" }',
+    L.push('', 'Answer with this JSON:', '{ "verdict": "keep | edit | replace", "why": "one or two lines", "edit_prompt": "", "prompt": "", "shows": "", "anchors": ["2 to 4 story-specific things the picture shows"], "alt": "", "caption": "", "official": "" }',
       '', 'The story:', '```json', JSON.stringify(storyForAI(s), null, 1), '```', 'The picture now:', '```json', JSON.stringify({ has_picture: has, alt: s.image_alt || '', caption: s.image_caption || '', credit: s.image_credit || '', prompt: s.pic_prompt || '' }, null, 1), '```');
     var RL = window.NMXDesk ? NMXDesk.refsList(true) : [];   // v93: news uses only the Finshots and Inshorts styles
     if (RL.length) L.push('', 'OUR STYLE REFERENCES FOR NEWS (the attached sheet shows them numbered' + (has ? '; picture 0 is this story\u2019s current picture' : '') + '). Every news picture is made in one of these styles and nothing else:', NMXDesk.catalogText(true),
@@ -6924,6 +6964,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
         editPrompt: String(j.edit_prompt || '').trim(), prompt: String(j.prompt || '').trim(), shows: R.plain(j.shows || ''), alt: R.plain(j.alt || '').slice(0, 125), caption: R.plain(j.caption || ''), official: R.plain(j.official || '') };
       var rn = parseInt(j.ref, 10); if (rn > 0 && RL[rn - 1]) NS.picSug.ref = RL[rn - 1].file;          // v89: the reference the AI chose
       NS.picSug.words = R.plain(j.words || '').slice(0, 60);
+      NS.picSug.anchors = (Array.isArray(j.anchors) ? j.anchors : String(j.anchors || '').split(/;\s*|,\s*(?=[A-Z])/)).map(function (x) { return R.plain(x); }).filter(Boolean).slice(0, 4);   // v96
       if (j.new_refs && typeof j.new_refs === 'object') Object.keys(j.new_refs).forEach(function (k) { var x = RL[parseInt(k, 10) - 1]; if (x && !x.described) NMXDesk.learn(x.file, j.new_refs[k]); });
       if (NS.picSug.alt === String(s.image_alt || '').trim()) NS.picSug.alt = '';
       if (NS.picSug.caption === String(s.image_caption || '').trim()) NS.picSug.caption = '';
@@ -6939,7 +6980,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       '<p class="hint">In ChatGPT (or any image tool): attach the current picture, paste this prompt, then bring the result back with Upload.</p>' +
       (src ? '<div class="row"><a class="btn btn--sm" href="' + esc(src) + '" download="news-picture-to-fix.jpg" target="_blank" rel="noopener">Download the current picture</a></div>' : '') + '</div>';
     h += '<div class="aisug-o"><div class="aisug-top"><span class="aisug-k">' + (k++) + '. ' + (r.has ? 'Or a new picture instead' : 'The picture prompt') + '</span><span class="row" style="gap:6px"><button class="btn btn--sm" type="button" data-n="picnewcopy">Copy prompt</button><button class="btn btn--sm btn--ink" type="button" data-n="picnewkeep">Keep it on the story</button></span></div>' +
-      (r.shows ? '<p><b>Shows:</b> ' + escT(r.shows) + '</p>' : '') + '<textarea class="in" rows="5" data-nps="prompt">' + escT(r.prompt) + '</textarea>' + originalHTML(originalN(NS.s)) + refsHTML(r.prompt, r.ref || '', 'data-nps="ref"') + 
+      (r.shows ? '<p><b>Shows:</b> ' + escT(r.shows) + '</p>' : '') + '<textarea class="in" rows="5" data-nps="prompt">' + escT(r.prompt) + '</textarea>' + originalHTML(originalN(NS.s)) + refsHTML(r.prompt, r.ref || '', 'data-nps="ref"') + logoCard(NS.s, r.prompt, r.ref || '') + (r.anchors && r.anchors.length ? '<p class="hint" style="margin:6px 0 0"><b>Story anchors in the picture:</b> ' + escT(r.anchors.join(' · ')) + '</p>' : '') + 
       '<p class="hint">1080 × 1350 (4:5) with calm space below in the scene\u2019s own tone: news60 writes the headline there, so the picture has no words. ' + (r.has ? 'Your current picture stays until you upload a new one.' : 'Make it in your image tool, then press Upload above.') + '</p></div>';
     if (r.alt || r.caption) h += '<div class="aisug-o"><div class="aisug-top"><span class="aisug-k">' + (k++) + '. Alt text and caption</span><button class="btn btn--sm btn--ink" type="button" data-n="pictext">Use these words</button></div>' +
       (r.alt ? '<p><b>Alt text:</b> ' + escT(r.alt) + '</p>' : '') + (r.caption ? '<p><b>Caption:</b> ' + escT(r.caption) + '</p>' : '') + '</div>';
@@ -7085,7 +7126,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       '<span class="hint">Only use a publisher’s picture where you’re allowed to (press images, or where they permit it with credit). Your own graphic is always safest.</span></div></div></div>' +
       (s.pic_url && !s.a ? '<p class="hint" style="margin:6px 0 0">The research found the official picture' + (s.pic_credit ? ' (' + escT(s.pic_credit) + ')' : '') + ': press <b>Use the article’s picture</b> above to copy it in with its credit.' + (s.pic_page ? ' <a href="' + esc(s.pic_page) + '" target="_blank" rel="noopener">See it</a>' : '') + '</p>' : '') +
       picSugHTML() +   // v85
-      (s.pic_prompt ? '<div class="visbrief" style="margin-top:10px"><p class="vb-k">Picture brief · 1080 × 1350 (4:5), calm space below</p><label class="f"><span>Prompt <small>copy it into your image tool, then upload the picture above</small></span><textarea class="in" rows="4" data-nf="pic_prompt">' + escT(s.pic_prompt) + '</textarea></label><div class="row"><button class="btn btn--sm btn--ink" type="button" data-n="piccopy">Copy prompt</button></div>' + originalHTML(originalN(s)) + refsHTML(s.pic_prompt, NS.refPickOf === s ? NS.refPick || '' : '', 'data-nref="1"') + '</div>' : '') +   // v80, v87-v89
+      (s.pic_prompt ? '<div class="visbrief" style="margin-top:10px"><p class="vb-k">Picture brief · 1080 × 1350 (4:5), calm space below</p><label class="f"><span>Prompt <small>copy it into your image tool, then upload the picture above</small></span><textarea class="in" rows="4" data-nf="pic_prompt">' + escT(s.pic_prompt) + '</textarea></label><div class="row"><button class="btn btn--sm btn--ink" type="button" data-n="piccopy">Copy prompt</button></div>' + originalHTML(originalN(s)) + refsHTML(s.pic_prompt, NS.refPickOf === s ? NS.refPick || '' : '', 'data-nref="1"') + logoCard(s, s.pic_prompt, NS.refPickOf === s ? NS.refPick || '' : '') + '</div>' : '') +   // v80, v87-v89
       '<ul class="checks" id="nChecks"></ul><div class="row" style="margin-top:10px">' +
       '<button class="btn btn--ink" type="button" data-n="queue">Add this story to the download</button>' +
       '<button class="btn btn--sm" type="button" data-n="trim">Trim to fit</button>' +
@@ -7558,7 +7599,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
           files.push({ path: '_remove/news-' + rid + '.json', data: JSON.stringify({ kind: 'news', id: rid, image: newsGone.filter(function (g) { return g.indexOf('news-' + rid.slice(0, 50)) > -1; }).map(function (g) { return '/' + g; })[0] || '', at: new Date().toISOString().replace(/\.\d+Z$/, 'Z'), by: 'Content Creator v65' }, null, 1) + '\n', why: 'removes the story and its picture on the next build' });
         });
         return N.exportZip('nmx-news-' + N.stamp() + '.zip', items.length === 1 ? 'News: ' + items[0].title : items.length + ' news stories', files, notes).then(function () {
-          busy(false); N.SITE_DATA.news = live; NS.queue = []; NS.remove = {}; drawNews(); $('#nSt').textContent = 'Downloaded ' + files.length + ' files. Unzip and follow README-UPLOAD.txt.' + (items.some(function (x) { return x.push; }) ? ' The notification goes out by itself once the story is live.' : '');
+          busy(false); N.SITE_DATA.news = live; NS.queue = []; NS.remove = {}; drawNews(); $('#nSt').textContent = N.dl('Downloaded ' + files.length + ' files. Unzip and follow README-UPLOAD.txt.') + (items.some(function (x) { return x.push; }) ? ' The notification goes out by itself once the story is live.' : '');
         });
       }).catch(function (e) { busy(false); N.toast(e.message, true); if (st) st.textContent = e.message; });
   }
@@ -7680,7 +7721,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       var notes = ['GitHub’s “Publish scheduled posts” Action rebuilds labsnmx.com/videos/ (with video markup for Google) within about a minute of the upload.'];
       if (big.length) notes.push('Over 25 MB, so GitHub’s website won’t take it: ' + big.map(function (f) { return f.path; }).join(', ') + '. Add it with GitHub Desktop (free), or use a YouTube or Drive link instead.');
       return N.exportZip('nmx-videos-' + N.stamp() + '.zip', 'Videos page update', files, notes).then(function () {
-        busy(false); N.SITE_DATA.videos = JSON.parse(JSON.stringify(d)); VS.orig = JSON.stringify(N.SITE_DATA.videos); VS.channel = null; $('#vSt').textContent = 'Downloaded ' + files.length + ' files. Unzip and follow README-UPLOAD.txt.';
+        busy(false); N.SITE_DATA.videos = JSON.parse(JSON.stringify(d)); VS.orig = JSON.stringify(N.SITE_DATA.videos); VS.channel = null; $('#vSt').textContent = N.dl('Downloaded ' + files.length + ' files. Unzip and follow README-UPLOAD.txt.');
       });
     }).catch(function (e) { busy(false); N.toast(/answered 404/.test(e.message) ? 'content/videos.json isn’t on your site yet: upload the v8 site update first.' : e.message, true); });
   }
@@ -10958,6 +10999,7 @@ window.Mp4Muxer = Mp4Muxer;
 
   /* ------------------------------------------------------------ reading your live site (read only) */
   function fresh(path, type) {
+    var zc = window.NMX_ZIPCART && window.NMX_ZIPCART.get(path); if (zc != null) return window.NMX_ZIPCART.as(zc, type);   // v96: the zip cart first
     var onDash = window.NMX_DASH && window.NMX && NMX.SITE_DATA && NMX.SITE_DATA.repo && type !== 'blob';
     // v50: pages (blog posts, news, stories) and the files the site builds are read from labsnmx.com itself, as readers
     // see them. Only if the site doesn't have it yet (a scheduled post) does it read GitHub instead.
@@ -11580,13 +11622,17 @@ window.Mp4Muxer = Mp4Muxer;
         '  2. The stories sitemap is /sitemap-stories.xml and is listed in sitemap_index.xml (this zip includes both). The site’s next build also links the story from its post and the home page. Search Console > Sitemaps: submit sitemap_index.xml once if it isn’t listed.\n  3. Search Console > URL inspection > paste the story address > Request indexing.\n' : '');
   }
   function zipUp(res, name, S) {
-    var z = new JSZip();
-    res.files.forEach(function (f) { z.file(f.path, f.data); });
-    z.file('README-STORY.txt', readme(res, S));
-    return z.generateAsync({ type: 'blob', compression: 'DEFLATE', compressionOptions: { level: 6 } }).then(function (b) {
-      var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000); return b;
-    });
+    var now = function () {
+      if (window.NMX) window.NMX.lastCarted = false;
+      var z = new JSZip();
+      res.files.forEach(function (f) { z.file(f.path, f.data); });
+      z.file('README-STORY.txt', readme(res, S));
+      return z.generateAsync({ type: 'blob', compression: 'DEFLATE', compressionOptions: { level: 6 } }).then(function (b) {
+        var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000); return b;
+      });
+    };
+    return window.NMX_ZIPCART ? window.NMX_ZIPCART.offer({ name: name, title: S ? 'Web Story: ' + S.title : 'Remove a Web Story', files: res.files, notes: res.notes || [] }, now) : now();   // v96
   }
   // Writes straight into your site folder on this computer (Chrome), then you commit with GitHub Desktop.
   function writeFolder(res) {
@@ -11936,7 +11982,7 @@ window.Mp4Muxer = Mp4Muxer;
       return (toFolder === 'site' ? window.NMX_DASH.save(res.files, { kind: 'story', slug: S.slug, remove: res.remove || [] }).then(function (r) {
           log('Saved to your site' + (r.removed && r.removed.length ? ', and ' + r.removed.length + ' old file' + (r.removed.length === 1 ? ' was' : 's were') + ' deleted on GitHub' : '') + '. The story is live at ' + X.PUBLIC + '/web-stories/' + S.slug + '/ in a minute or two.', 'ok');
         }) : toFolder ? X.writeFolder(res).then(function () { log('Written into your site folder. Commit and push with GitHub Desktop.', 'ok'); })
-        : X.zipUp(res, 'labsnmx-story-' + S.slug + '.zip', S).then(function (b) { log('Downloaded labsnmx-story-' + S.slug + '.zip (' + X.fmtSize(b.size) + '). Upload everything in it to GitHub, keeping the folders.', 'ok'); }))
+        : X.zipUp(res, 'labsnmx-story-' + S.slug + '.zip', S).then(function (b) { log(window.NMX && NMX.lastCarted ? 'Added to the zip cart. Download everything together from Zip cart, bottom right.' : 'Downloaded labsnmx-story-' + S.slug + '.zip (' + X.fmtSize(b.size) + '). Upload everything in it to GitHub, keeping the folders.', 'ok'); }))
         .then(function () {
           log('After the upload: check it at search.google.com/test/amp, and in Search Console › Sitemaps make sure ' + X.PUBLIC + '/sitemap_index.xml is submitted (it now includes the stories sitemap).');
           if (S.mode === 'new') { X.ls('nmxs-draft', null); S.mode = 'edit'; }
@@ -12037,7 +12083,7 @@ window.Mp4Muxer = Mp4Muxer;
         return;
       }
       if (!confirm('Remove this story from your site? You get a zip with the updated list, page and sitemap, and the two folders to delete.')) return;
-      var log = logTo(); X.removeStory(n, log).then(function (res) { return X.zipUp(res, 'labsnmx-remove-story-' + n + '.zip', null).then(function () { res.notes.forEach(function (x) { log(x); }); log('Downloaded. Upload it to GitHub, then delete the two folders.', 'ok'); }); })
+      var log = logTo(); X.removeStory(n, log).then(function (res) { return X.zipUp(res, 'labsnmx-remove-story-' + n + '.zip', null).then(function () { res.notes.forEach(function (x) { log(x); }); log(window.NMX && NMX.lastCarted ? 'Added to the zip cart. After uploading it, delete the two folders on GitHub.' : 'Downloaded. Upload it to GitHub, then delete the two folders.', 'ok'); }); })
         .catch(function (er) { log(er.message, 'err'); });
     }
   });
@@ -15892,7 +15938,7 @@ html body,body .app,main{background:var(--cv-page)}
         'The request file stays in _remove/ as a record, so an older copy of your post or news list can never bring it back. Write the same post again later and it is kept (it is newer than the request).',
         'Needs the v67 site update (scripts/removals.py and the updated workflow) uploaded once.'];
       if (why) notes.unshift('Saving straight to GitHub didn’t work (' + why + '), so this zip does the same job.');
-      return N.exportZip(name, list.length === 1 ? 'Remove: ' + list[0].title : 'Remove ' + list.length + ' items', files, notes).then(function () { note('zip'); N.toast('Downloaded ' + name + '. Upload the _remove folder to GitHub and the site removes it by itself.'); });
+      return N.exportZip(name, list.length === 1 ? 'Remove: ' + list[0].title : 'Remove ' + list.length + ' items', files, notes).then(function () { note('zip'); N.toast(N.dl('Downloaded ' + name + '. Upload the _remove folder to GitHub and the site removes it by itself.')); });
     };
     if (window.NMX_DASH && N.SITE_DATA.repo) {
       return window.NMX_DASH.save(files, { kind: 'remove' }).then(function () { note('github'); N.toast('Saved to GitHub. The site removes ' + (list.length === 1 ? 'it' : 'them') + ' completely within about 2 minutes.'); })
@@ -16196,6 +16242,157 @@ html body,body .app,main{background:var(--cv-page)}
       STYLES.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (o[0] === cur ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select></label>';
   }
   window.NMXDesk = { EDITORIAL: EDITORIAL, EDREFS: EDREFS, LOOK: LOOK, lookFor: lookFor, refsFor: refsFor, refsList: refsList, refByFile: refByFile, pickRefs: pickRefs, catalogText: catalogText, recentText: recentText, recent: recent, used: used, sheet: sheet, learn: learn, look: function (t, slug) { var st = getStyle(slug || 'post'), k = /^look:/.test(st) ? st.slice(5) : lookFor(t); return LOOK[k] ? k : 'photo'; }, original: originalPrompt, send: send, getStyle: getStyle, setStyle: setStyle, stylePicker: stylePicker, styled: styled, sentAt: sentAt, finals: finals, chooseFolder: function (tf) { if (tf) TF = tf; return folder(true); }, slug: slug };
+})();
+</script>
+
+<script>
+/* v96 (15 Dec 2026): the zip cart. Every zip the Creator makes for GitHub (blog posts, news, the homepage carousel, videos,
+   removals and Web Stories) can go into one cart instead of downloading on its own. The cart keeps every batch on this
+   computer (IndexedDB, so a reload doesn't lose it) and downloads them together as one zip with one README, ready to
+   upload. Anything a later export reads from the site (content/news.json, the sitemaps, the Web Stories list) is read
+   from the cart first, so a later batch builds on an earlier one instead of overwriting it. Past 100 files (GitHub's web
+   upload limit) the zip is split into numbered folders, each one upload. */
+(function () {
+  'use strict';
+  var N = window.NMX; if (!N || !window.JSZip) return;
+  var CART = [], META = { downloaded: 0 }, DBN = 'nmx-zipcart', ALWAYS = 'nmx-zipcart-always', LIMIT = 100;
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function db() {
+    return new Promise(function (ok, no) {
+      if (!window.indexedDB) return no(new Error('no IndexedDB'));
+      var r = indexedDB.open(DBN, 1);
+      r.onupgradeneeded = function () { r.result.createObjectStore('c'); };
+      r.onsuccess = function () { ok(r.result); }; r.onerror = function () { no(r.error); };
+    });
+  }
+  function save() {
+    return db().then(function (d) { return new Promise(function (ok) { var t = d.transaction('c', 'readwrite'); t.objectStore('c').put({ cart: CART, meta: META }, 'cart'); t.oncomplete = ok; t.onerror = ok; }); }).catch(function () {});
+  }
+  function load() {
+    return db().then(function (d) { return new Promise(function (ok) {
+      var q = d.transaction('c', 'readonly').objectStore('c').get('cart');
+      q.onsuccess = function () { var v = q.result || {}; CART = Array.isArray(v.cart) ? v.cart : []; META = v.meta || { downloaded: 0 }; ok(); };
+      q.onerror = function () { ok(); };
+    }); }).catch(function () {}).then(paint);
+  }
+  function always() { try { return localStorage.getItem(ALWAYS) === '1'; } catch (e) { return false; } }
+  function setAlways(v) { try { localStorage.setItem(ALWAYS, v ? '1' : '0'); } catch (e) {} }
+  function clean(p) { return String(p || '').split('?')[0].replace(/^\/+/, ''); }
+  function get(path) {                                            // the newest copy of a file in the cart
+    path = clean(path);
+    for (var i = CART.length - 1; i >= 0; i--) for (var j = CART[i].files.length - 1; j >= 0; j--) if (CART[i].files[j].path === path) return CART[i].files[j].data;
+    return null;
+  }
+  function asText(d) {
+    if (typeof d === 'string') return Promise.resolve(d);
+    if (d instanceof Blob) return d.text();
+    try { return Promise.resolve(new TextDecoder().decode(d)); } catch (e) { return Promise.resolve(String(d)); }
+  }
+  function as(d, type) {
+    if (type === 'blob') return Promise.resolve(d instanceof Blob ? d : new Blob([d]));
+    return asText(d).then(function (t) { return type === 'json' ? JSON.parse(t) : t; });
+  }
+  function merged() {                                              // every file once, the newest copy wins
+    var map = {}, order = [];
+    CART.forEach(function (b) { b.files.forEach(function (f) { if (!(f.path in map)) order.push(f.path); map[f.path] = f; }); });
+    return { map: map, order: order };
+  }
+  function size(d) { return d instanceof Blob ? d.size : typeof d === 'string' ? new Blob([d]).size : (d && d.byteLength) || 0; }
+  function count() { return merged().order.length; }
+
+  function add(job) {
+    CART.push({ title: job.title || job.name || 'Update', name: job.name || '', at: Date.now(), notes: (job.notes || []).slice(),
+      files: (job.files || []).map(function (f) { return { path: clean(f.path), data: f.data, why: f.why || '' }; }) });
+    META.downloaded = 0; N.lastCarted = true;
+    return save().then(function () {
+      paint(); N.toast('Added to the zip cart: ' + CART.length + ' batch' + (CART.length === 1 ? '' : 'es') + ', ' + count() + ' files. Download them together from Zip cart, bottom right.');
+      return new Blob([]);
+    });
+  }
+  // The choice each export offers: into the cart, or download this one now
+  function offer(job, now) {
+    N.lastCarted = false;
+    if (always()) return add(job);
+    return new Promise(function (resolve, reject) {
+      var w = document.createElement('div'); w.className = 'zc-ask';
+      w.innerHTML = '<div class="zc-ask-in" role="dialog" aria-modal="true" aria-label="Zip ready"><p class="zc-k">Zip ready</p><h3>' + esc(job.title || job.name) + '</h3>' +
+        '<p class="zc-s">' + (job.files || []).length + ((job.files || []).length === 1 ? ' file' : ' files') + (CART.length ? ' · the cart holds ' + CART.length + ' batch' + (CART.length === 1 ? '' : 'es') + ' (' + count() + ' files)' : '') + '</p>' +
+        '<div class="zc-row"><button type="button" class="zc-go" data-zc="cart">Add to zip cart</button><button type="button" class="zc-soft" data-zc="now">Download this zip now</button></div>' +
+        '<label class="zc-al"><input type="checkbox" data-zc="always"> Always add to the zip cart</label></div>';
+      document.body.appendChild(w);
+      w.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-zc]'); if (!b || b.getAttribute('data-zc') === 'always') return;
+        if (w.querySelector('[data-zc="always"]').checked) setAlways(true);
+        var k = b.getAttribute('data-zc'); w.remove();
+        (k === 'cart' ? add(job) : Promise.resolve().then(now)).then(resolve, reject);
+      });
+    });
+  }
+  function readme(m, parts) {
+    var where = parts.length > 1 ? 'Upload one folder at a time (GitHub takes up to ' + LIMIT + ' files per upload): open upload-1-of-' + parts.length + ', drag everything inside it into GitHub > your labsnmx.com repository > Add file > Upload files (keep the folders) > Commit. Then the next folder the same way.'
+      : 'Upload: GitHub > your labsnmx.com repository > Add file > Upload files > drag in everything inside upload-to-github (keep the folders) > Commit.';
+    var t = 'NMX Labs: everything from the zip cart (' + CART.length + ' batch' + (CART.length === 1 ? '' : 'es') + ', ' + m.order.length + ' files)\n\n' + where + '\nThe site rebuilds by itself a minute or two after the upload.\n\nWhat is in it:\n';
+    CART.forEach(function (b, i) {
+      t += '\n' + (i + 1) + '. ' + b.title + '\n' + b.files.map(function (f) { return '   ' + f.path + (f.why ? '  (' + f.why + ')' : ''); }).join('\n') + '\n';
+      if (b.notes.length) t += '   Notes:\n' + b.notes.map(function (n) { return '   - ' + n; }).join('\n') + '\n';
+    });
+    t += '\nWhen it is on GitHub, open Zip cart in the Creator and press Clear, so the next export reads the live site again.\n';
+    return t;
+  }
+  function download() {
+    if (!CART.length) return Promise.resolve();
+    var m = merged(), parts = [];
+    for (var i = 0; i < m.order.length; i += LIMIT) parts.push(m.order.slice(i, i + LIMIT));
+    var z = new JSZip();
+    parts.forEach(function (list, k) { var dir = parts.length > 1 ? 'upload-' + (k + 1) + '-of-' + parts.length : 'upload-to-github'; list.forEach(function (p) { z.file(dir + '/' + p, m.map[p].data); }); });
+    z.file('README-UPLOAD.txt', readme(m, parts));
+    var name = 'nmx-upload-' + (N.stamp ? N.stamp() : Date.now()) + '.zip';
+    return z.generateAsync({ type: 'blob', compression: 'DEFLATE', compressionOptions: { level: 6 } }).then(function (b) {
+      N.downloadBlob(b, name); META.downloaded = Date.now(); return save().then(function () { paint(); N.toast('Downloaded ' + name + (parts.length > 1 ? ' in ' + parts.length + ' folders' : '') + '. Upload it, then press Clear in Zip cart.'); });
+    });
+  }
+  function clear() { CART = []; META = { downloaded: 0 }; return save().then(paint); }
+  function drop(i) { CART.splice(i, 1); return save().then(paint); }
+
+  // the button and its panel
+  var css = document.createElement('style');
+  css.textContent = '.zc-btn{position:fixed;right:18px;bottom:66px;z-index:9000;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 16px;border:0;border-radius:999px;background:#111110;color:#fff;font:500 14px/1 Inter,system-ui,sans-serif;cursor:pointer}' +
+    '.zc-btn b{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#ff6a2b;font-weight:500;font-size:12px}.zc-btn[hidden],.zc-p[hidden]{display:none}' +
+    '.zc-p{position:fixed;right:18px;bottom:120px;z-index:9001;width:min(420px,calc(100vw - 36px));max-height:min(70vh,620px);overflow:auto;padding:18px;border-radius:22px;background:#111110;color:#f4f3ef;font:400 13.5px/1.45 Inter,system-ui,sans-serif}' +
+    '.zc-p h3{margin:0 0 4px;font-size:16px;font-weight:500}.zc-p .zc-s{margin:0 0 12px;color:rgba(244,243,239,.6)}.zc-p ol{margin:0 0 14px;padding:0;list-style:none;display:grid;gap:6px}' +
+    '.zc-p li{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.07)}.zc-p li div{flex:1;min-width:0}.zc-p li small{display:block;color:rgba(244,243,239,.55)}' +
+    '.zc-x{flex:none;border:0;background:none;color:rgba(244,243,239,.6);font-size:15px;cursor:pointer}.zc-row{display:flex;gap:8px;flex-wrap:wrap}' +
+    '.zc-go{border:0;border-radius:999px;height:40px;padding:0 16px;background:#ff6a2b;color:#fff;font:500 14px/1 Inter,system-ui,sans-serif;cursor:pointer}.zc-soft{border:0;border-radius:999px;height:40px;padding:0 16px;background:rgba(255,255,255,.12);color:inherit;font:500 14px/1 Inter,system-ui,sans-serif;cursor:pointer}' +
+    '.zc-done{margin:12px 0 0;padding:10px 12px;border-radius:14px;background:rgba(124,92,255,.25)}.zc-al{display:flex;gap:8px;align-items:center;margin:12px 0 0;font-size:13px;color:rgba(244,243,239,.75)}' +
+    '.zc-ask{position:fixed;inset:0;z-index:9002;display:grid;place-items:center;background:rgba(17,17,16,.45);padding:20px}.zc-ask-in{width:min(440px,100%);padding:20px;border-radius:22px;background:#111110;color:#f4f3ef;font:400 14px/1.45 Inter,system-ui,sans-serif}' +
+    '.zc-ask-in h3{margin:4px 0 6px;font-size:17px;font-weight:500}.zc-k{margin:0;font-size:12px;color:rgba(244,243,239,.55)}.zc-ask-in .zc-s{margin:0 0 14px;color:rgba(244,243,239,.6)}';
+  document.head.appendChild(css);
+  var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'zc-btn'; btn.hidden = true; btn.setAttribute('aria-controls', 'zcPanel');
+  var panel = document.createElement('div'); panel.className = 'zc-p'; panel.id = 'zcPanel'; panel.hidden = true;
+  document.body.appendChild(btn); document.body.appendChild(panel);
+  function paint() {
+    var n = count();
+    btn.hidden = !CART.length; btn.innerHTML = 'Zip cart <b>' + CART.length + '</b>';
+    if (!CART.length) { panel.hidden = true; return; }
+    panel.innerHTML = '<h3>Zip cart</h3><p class="zc-s">' + CART.length + ' batch' + (CART.length === 1 ? '' : 'es') + ' · ' + n + ' files' + (n > LIMIT ? ' · splits into ' + Math.ceil(n / LIMIT) + ' uploads of up to ' + LIMIT : '') + '</p><ol>' +
+      CART.map(function (b, i) {
+        var kb = b.files.reduce(function (a, f) { return a + size(f.data); }, 0);
+        return '<li><div>' + esc(b.title) + '<small>' + b.files.length + (b.files.length === 1 ? ' file · ' : ' files · ') + (N.fmtSize ? N.fmtSize(kb) : Math.round(kb / 1024) + ' KB') + '</small></div><button type="button" class="zc-x" data-zcx="' + i + '" aria-label="Take this out of the cart">✕</button></li>';
+      }).join('') + '</ol>' +
+      '<div class="zc-row"><button type="button" class="zc-go" data-zcd>Download one zip</button><button type="button" class="zc-soft" data-zcc>Clear</button></div>' +
+      (META.downloaded ? '<p class="zc-done">Downloaded. Upload it to GitHub, then press Clear so the next export reads the live site again.</p>' : '') +
+      '<label class="zc-al"><input type="checkbox" data-zca' + (always() ? ' checked' : '') + '> Always add zips to the cart</label>';
+  }
+  btn.addEventListener('click', function () { panel.hidden = !panel.hidden; });
+  panel.addEventListener('click', function (e) {
+    var t = e.target;
+    if (t.closest('[data-zcd]')) { t.disabled = true; download().catch(function (er) { N.toast('Couldn’t make the zip: ' + er.message, true); }).then(function () { t.disabled = false; }); return; }
+    if (t.closest('[data-zcc]')) { if (confirm('Clear the zip cart? Only do this once its zip is on GitHub.')) clear(); return; }
+    var x = t.closest('[data-zcx]'); if (x) { drop(+x.getAttribute('data-zcx')); return; }
+  });
+  panel.addEventListener('change', function (e) { if (e.target.matches('[data-zca]')) setAlways(e.target.checked); });
+  N.dl = function (msg) { return N.lastCarted ? 'Added to the zip cart. Download everything together from Zip cart, bottom right.' : msg; };
+  window.NMX_ZIPCART = { offer: offer, add: add, get: get, text: function (p) { var d = get(p); return d == null ? null : asText(d); }, as: as, download: download, clear: clear, count: count, list: function () { return CART; }, ready: load() };
 })();
 </script>
 
