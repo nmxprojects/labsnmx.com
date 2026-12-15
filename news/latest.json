@@ -1,6 +1,20 @@
 {
- "updated": "2026-12-09",
+ "updated": "2026-12-15",
  "news": [
+  {
+   "id": "apple-gives-health-an-ai-makeover-in-ios-27-3",
+   "date": "2026-12-15",
+   "topic": "AI",
+   "region": "India",
+   "title": "Apple gives Health an AI makeover in iOS 27.3",
+   "summary": "Apple’s redesigned Health app now turns long-term metrics into daily insights, adds a Longevity tab and brings assessments home. Released with iOS 27.3 on 14 December, it offers 12 at-home movement tests and a Health Age metric built from Watch data. Apple says Health Age is not a clinical tool; Hindi is absent from the initial language list. [1][2][3]",
+   "take": "We'd treat Health Age as a product-design lesson in clarity, not a medical verdict.",
+   "source": "Apple Newsroom",
+   "url": "https://www.apple.com/in/newsroom/2026/12/the-redesigned-apple-health-app-is-now-available/",
+   "link": "https://labsnmx.com/news/apple-gives-health-an-ai-makeover-in-ios-27-3/",
+   "added_at": "2026-12-15T07:00:26Z",
+   "image": "https://labsnmx.com/assets/home/news-apple-gives-health-an-ai-makeover-in-ios-27-3.webp"
+  },
   {
    "id": "gemini-agent-goes-global-for-businesses-with-openai-models-d",
    "date": "2026-12-09",

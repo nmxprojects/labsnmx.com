@@ -1,6 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
   <url>
+    <loc>https://labsnmx.com/news/apple-gives-health-an-ai-makeover-in-ios-27-3/</loc>
+    <news:news>
+      <news:publication><news:name>NMX Labs</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-15T07:01:38+00:00</news:publication_date>
+      <news:title>Apple gives Health an AI makeover in iOS 27.3</news:title>
+    </news:news>
+  </url>
+  <url>
     <loc>https://labsnmx.com/news/gemini-agent-goes-global-for-businesses-with-openai-models-d/</loc>
     <news:news>
       <news:publication><news:name>NMX Labs</news:name><news:language>en</news:language></news:publication>

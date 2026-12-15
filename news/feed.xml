@@ -6,9 +6,19 @@
 <atom:link href="https://labsnmx.com/news/feed.xml" rel="self" type="application/rss+xml"/>
 <description>Design, AI and marketing news, picked by NMX Labs and explained in two minutes with an honest take.</description>
 <language>en</language>
-<lastBuildDate>Tue, 15 Dec 2026 06:07:08 +0000</lastBuildDate>
+<lastBuildDate>Tue, 15 Dec 2026 07:01:38 +0000</lastBuildDate>
 <ttl>60</ttl>
 <image><url>https://labsnmx.com/og-image.png</url><title>NMX Labs News</title><link>https://labsnmx.com/news/</link></image>
+<item>
+<title>Apple gives Health an AI makeover in iOS 27.3</title>
+<link>https://labsnmx.com/news/apple-gives-health-an-ai-makeover-in-ios-27-3/</link>
+<guid isPermaLink="false">nmx-news-apple-gives-health-an-ai-makeover-in-ios-27-3</guid>
+<pubDate>Tue, 15 Dec 2026 07:01:38 +0000</pubDate>
+<dc:creator>NMX Labs</dc:creator>
+<category>AI</category>
+<description>Apple’s redesigned Health app now turns long-term metrics into daily insights, adds a Longevity tab and brings assessments home. Released with iOS 27.3 on 14 December, it offers 12 at-home movement tests and a Health Age metric built from Watch data. Apple says Health Age is not a clinical tool; Hindi is absent from the initial language list.</description>
+<content:encoded><![CDATA[<p>Apple’s redesigned Health app now turns long-term metrics into daily insights, adds a Longevity tab and brings assessments home. Released with iOS 27.3 on 14 December, it offers 12 at-home movement tests and a Health Age metric built from Watch data. Apple says Health Age is not a clinical tool; Hindi is absent from the initial language list.</p><p>Apple previewed the redesign in September; the 14 December update makes it available with iOS 27.3 and iPadOS 27.3. The Insights tab brings changing summaries across heart, sleep, readiness, fitness, vitals and cycle tracking into one view. Its For You section adds personalised recommendations tied to the user&#x27;s habits.</p><p>The Longevity tab puts those patterns into a longer view. Health Age can use VO₂ max, resting heart rate, sleep and HRV from Apple Watch, with optional HbA1c and LDL lab data to add context. Apple says the figure shows how selected habits and modifiable metrics relate to long-term health.</p><p>The important limit sits in Apple&#x27;s methodology paper: Health Age is a wellness feature, not a clinical tool, and is not designed to predict current or future disease or mortality. It should not be used as a diagnosis or treatment guide.</p><p>The release also includes 12 at-home movement assessments using an iPhone camera and Apple Watch or AirPods Pro 3. Apple says they run on-device, with no video recorded, stored or shared. The Health app&#x27;s published language list includes global English and Chinese variants, but not Hindi. Health Age requires Apple Watch, and the redesigned app requires an Apple Intelligence-enabled device. The next thing to watch is how Apple expands regional language and feature support.</p><p><a href="https://www.apple.com/in/newsroom/2026/12/the-redesigned-apple-health-app-is-now-available/">Source: Apple Newsroom</a></p>]]></content:encoded>
+</item>
 <item>
 <title>Admins can add Claude to Gemini for business, OpenAI next</title>
 <link>https://labsnmx.com/news/gemini-agent-goes-global-for-businesses-with-openai-models-d/</link>
