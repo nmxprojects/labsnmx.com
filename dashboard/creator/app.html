@@ -14423,6 +14423,12 @@ window.Mp4Muxer = Mp4Muxer;
      users prefer them); desi anchors (₹, lakh and crore, UPI, kirana, cricket, the metro); a story that still works
      on mute (YouTube 2025: Indian viewers took to non-verbal Shorts); made to be forwarded on WhatsApp; never mocking
      a region, a religion or a community.
+   v104 (16 Dec, 00:26): a Hindi Coca-Cola bottle script came back unreadable: 214 words for a short slot, "के मुताबिक"
+   five times, 14 names and dates, a side story, headline stubs ("Mission:") and translated-from-English Hindi. Now
+   clarity comes first: a listen-once test, one main character and one twist, at most 3 names and 2 numbers, a source
+   named at most twice, complete sentences only, Hindi and Hinglish written directly (never translated), word ranges
+   that fit Hindi (about 10% more words than English for the same time), a self-check the AI must fill in, and a
+   "Make it clearer" button that rewrites any script that still reads like notes.
    AI works by copy and paste like the rest of the Creator. Everything is kept in this browser. */
 (function () {
   var N = window.NMX; if (!N) return;
@@ -14448,8 +14454,8 @@ window.Mp4Muxer = Mp4Muxer;
   /* ---------------------------------------------------------------- options */
   var LANGS = [
     ['english', 'English', 'Indian English: the way an Indian friend talks, not an American voice-over. Everything (spoken lines, on-screen text, title, description, caption) in English.'],
-    ['hinglish', 'Hinglish', 'Hinglish, the way urban Indians actually talk on Reels: Hindi sentences with English words where people naturally use them (brand, logo, design, price, app, offer). Spoken lines ("vo"), on-screen text, title, description and caption in Roman script, as people type on Instagram (“Yeh logo actually ek trick hai”). Never formal Hindi, never all-English.'],
-    ['hindi', 'Hindi', 'Everyday spoken Hindi, not textbook Hindi: keep common English words as people say them (phone, logo, brand, app, design, price). Spoken lines ("vo") and on-screen text in Devanagari. The title in Devanagari with the brand or subject in English letters for search; the description’s first line in Hindi and a second short line in English with the subject keywords; the caption in Devanagari.']
+    ['hinglish', 'Hinglish', 'Hinglish, the way urban Indians actually talk on Reels: Hindi sentences with English words where people naturally use them (brand, logo, design, price, app, offer). Spoken lines ("vo"), on-screen text, title, description and caption in Roman script, as people type on Instagram (“Yeh logo actually ek trick hai”). Never formal Hindi, never all-English. Think and write it directly in Hinglish, the way a popular Hindi explainer creator would say it out loud to a friend; never write it in English first and translate. Use natural spoken links: toh, par, yaani, socho, asal mein, aur yahin se. Bad (translated): “Brief pahunchi Indiana ki Root Glass ko.” Good (spoken): “Toh Coke ne ek challenge diya.”'],
+    ['hindi', 'Hindi', 'Everyday spoken Hindi, not textbook Hindi: keep common English words as people say them (phone, logo, brand, app, design, price). Spoken lines ("vo") and on-screen text in Devanagari. The title in Devanagari with the brand or subject in English letters for search; the description’s first line in Hindi and a second short line in English with the subject keywords; the caption in Devanagari. Think and write it directly in Hindi, the way a popular Hindi explainer creator would say it out loud to a friend; never write it in English first and translate. Use natural spoken links: तो, पर, यानी, सोचो, असल में, और यहीं से. Bad (translated): “Brief पहुँची Indiana की Root Glass को.” “Mission: Coke के ingredients की तस्वीर.” Good (spoken): “तो Coke ने एक challenge दिया.” “उन्हें बस ये देखना था कि Coke की चीज़ें दिखती कैसी हैं.”']
   ];
   var TONES = [
     ['witty', 'Witty', 'Witty: dry, playful lines and a small joke or two that come out of the facts (never forced, never at someone’s expense); still clear.'],
@@ -14460,8 +14466,8 @@ window.Mp4Muxer = Mp4Muxer;
     ['kissa', 'Desi kissa', 'Desi kissa: told like a story an elder or a friend tells (“Ek company thi…”): characters, a little drama, warmth, and the fact as the twist.']
   ];
   var PROOFS = [
-    ['screen', 'Show proof on screen', 'PROOF ON SCREEN: at the Turn (and wherever a big claim lands), show a source card: who says it, the year, and one short line from them (12 words at most, quoted exactly) or a screenshot of the official page that we capture ourselves. Say who says it in the voice-over too (“Denso Wave’s own site says…”). List each card in "proof".'],
-    ['say', 'Say who says so', 'PROOF IN THE VOICE: say who says it as the claim lands (“according to IKEA itself…”, “a 2010 study found…”), with no source cards on screen. List each in "proof".'],
+    ['screen', 'Show proof on screen', 'PROOF ON SCREEN: at the turn (and at most one more big claim), show a source card: who says it, the year, and one short line from them (12 words at most, quoted exactly) or a screenshot of the official page that we capture ourselves. The voice names a source once, at the turn (“Denso Wave’s own site says…”); the cards do the rest. List each card in "proof".'],
+    ['say', 'Say who says so', 'PROOF IN THE VOICE: say who says it, at most twice in the whole script (the biggest claim and the turn), naturally (“IKEA itself says…”, “a 2010 study found…”), with no source cards on screen. Never “according to X” line after line. List each in "proof".'],
     ['desc', 'Sources in description', 'PROOF IN THE DESCRIPTION: no sources named in the video itself; the description’s last line lists them.']
   ];
   function opt(list, k) { return list.filter(function (x) { return x[0] === k; })[0] || list[0]; }
@@ -14506,7 +14512,13 @@ window.Mp4Muxer = Mp4Muxer;
   /* ---------------------------------------------------------------- lengths and the beat sheet */
   var LENGTHS = [[15, '15 s'], [30, '30 s'], [45, '45 s'], [60, '60 s'], [90, '90 s'], [120, '2 min'], [180, '3 min']];
   function lenName(s) { var l = LENGTHS.filter(function (x) { return x[0] === s; })[0]; return l ? l[1] : s + ' s'; }
-  function wordRange(s) { return s <= 30 ? [Math.round(s * 2.35), Math.round(s * 2.8)] : [Math.round(s * 2.2), Math.round(s * 2.5)]; }   // 30 s: 70–84; 60 s: 132–150
+  // English 130–150 words a minute (70–84 for 30 s). Hindi and Hinglish write many short words (का, की, है), so the same
+  // time holds about 10% more of them (YouTube transcripts: Hindi median 181 words a minute against English 168).
+  function wordRange(s, lang) {
+    var k = lang === 'hindi' || lang === 'hinglish' ? 1.1 : 1;
+    var r = s <= 30 ? [s * 2.35, s * 2.8] : [s * 2.2, s * 2.5];
+    return [Math.round(r[0] * k), Math.round(r[1] * k)];
+  }
   var ROLE = {
     hook: ['Hook', 'Drop into the middle: start at the moment of most tension, a bold contradiction or the strange detail itself. Open the big question and do not answer it. Shape: what they know, then “but”, then a turn they didn’t expect. No greeting, no intro, not the title read out. On screen: 3 to 5 bold words.'],
     sf: ['Setup and friction', '“And… but…”: just enough context for the stakes, then break the normal at once. A story without friction is just an update.'],
@@ -14573,6 +14585,19 @@ window.Mp4Muxer = Mp4Muxer;
     'Truth:',
     '16. Truth beats drama: never invent a detail to make it more exciting. If the popular story is a myth, the myth-bust is the story.'
   ].join('\n');
+  var CLARITY = [
+    'CLARITY COMES FIRST. A story nobody can follow keeps nobody. These rules win over every other rule here:',
+    'a. Listen-once test: someone hearing it once, half-watching on a phone, must be able to retell the story in two lines. If they couldn’t, simplify until they could.',
+    'b. One main character and one twist. At most 3 names the viewer has to hold (people, companies and places together). Drop every name that doesn’t move the story: “a glass company in Indiana” beats the company’s name and town; leave out assistants, auditors and side characters.',
+    'c. At most 2 numbers or dates in the whole script, and only ones that matter to the story.',
+    'd. No side stories. At most one wrong answer, explained in one clear line, or none.',
+    'e. Every sentence is complete and follows from the one before. No headline stubs (“Mission:”, “Brief:”), no fragments, never end on a colon or a half sentence. The echo is a complete sentence too.',
+    'f. The hook is one complete sentence a first-time viewer understands with zero context: the everyday thing, what is strange about it, and the question.',
+    'g. Say the twist in plain words, so the viewer knows exactly what happened (e.g. “they went looking for a picture of coca leaves and found the cocoa fruit instead”).',
+    'h. Name a source at most twice in the spoken script, naturally. Never “according to X” line after line: that is research notes, not a story.',
+    'i. Where the record is disputed (a mistake or a choice? a legend or a fact?), don’t present one side as fact: tell the part everyone agrees on.',
+    'j. Stay inside the word range and count before you answer. If it runs long, cut names and side details first, never the steps of the story.'
+  ].join('\n');
   var PACK = [
     'PACKAGING (it keeps the secret too, and follows the language and tone):',
     '- title: under 70 characters; opens the same question as the hook in other words; never states or hints at the answer; true to the video; sentence case, never all capitals.',
@@ -14582,8 +14607,8 @@ window.Mp4Muxer = Mp4Muxer;
     '- pinned: a pinned comment that asks viewers to guess the reason before the turn, or where else they have seen it.',
     '- hashtags: #Shorts plus 2 specific ones.'
   ].join('\n');
-  function settingsText(s) {
-    var L = opt(LANGS, ST.lang), T = opt(TONES, ST.tone), P = opt(PROOFS, ST.proof), w = wordRange(s);
+  function settingsText(s, lang, tn, pf) {
+    lang = lang || ST.lang; var L = opt(LANGS, lang), T = opt(TONES, tn || ST.tone), P = opt(PROOFS, pf || ST.proof), w = wordRange(s, lang);
     return ['LANGUAGE: ' + L[2], 'TONE: ' + T[2], P[2],
       'LENGTH: ' + s + ' seconds (' + lenName(s) + '): ' + w[0] + ' to ' + w[1] + ' spoken words in all. Stay inside that.'].join('\n');
   }
@@ -14615,13 +14640,15 @@ window.Mp4Muxer = Mp4Muxer;
       settingsText(s), '',
       'STEP 1, RESEARCH FIRST. Search for the origin: the company’s own words, the designer, the study, the regulator. Two independent sources for every claim in the script. Gather 3 to 6 specific, surprising details (a name, a year, a place, a number, a line the company said, a rival who copied it). The story is built from these details, given out one at a time. If the popular explanation is wrong or unproven, say so: then the Short is the myth-bust. Add an Indian example if a real one exists.',
       '',
-      'STEP 2, TELL IT AS A STORY.', STORY, '',
+      'STEP 2, TELL IT AS A STORY.', CLARITY, '', STORY, '',
       'THE BEAT SHEET for ' + lenName(s) + ' (fill every beat, in this order, at these times; it is also our production table: time, beat, visual, spoken line):', sheetText(s), '',
       'VOICE: the whole script for ElevenLabs (Eleven v4 audio tags: square-bracket delivery cues such as [curious], [whispers], [excited], [sighs], [pause], where the delivery changes, more around the edge and the turn, a few only; ellipses for pauses; CAPITALS on at most two words). ' +
         (ST.lang === 'english' ? '' : 'Write Hindi words in Devanagari and English words in English letters in this field, so the voice pronounces both right. ') + 'No SSML or <break> tags.',
       'VISUALS: things a small team can make: real product shots, screen recordings, our own phone footage of Indian shops, packs and streets, simple 2D motion graphics, captions. A new picture at every beat. Never an AI-generated real person or brand logo; where a logo appears write [LOGO: brand] and we add the official file.',
       '',
-      PACK, '',
+      PACK, '', JSON_SPEC].filter(function (x) { return x !== ''; }).join('\n');
+  }
+  var JSON_SPEC = ['BEFORE YOU ANSWER, check it against CLARITY a to j and rewrite until it passes; then fill in "check" honestly.',
       'Answer with JSON only:',
       '{ "title": "", "cover": "", "hook": "the first spoken line", "verdict": "confirmed | partly true | myth",',
       '  "reason": "the real reason, two sentences, in English (for me only)", "payoff": "what viewers will see differently from now on, in English",',
@@ -14631,8 +14658,33 @@ window.Mp4Muxer = Mp4Muxer;
       '  "script": "all the vo lines in order", "voice": "the script with audio tags",',
       '  "save": "why someone saves it", "share": "who they send it to and why",',
       '  "description": "", "caption": "", "pinned": "", "hashtags": ["#Shorts", "", ""],',
-      '  "sources": [ { "name": "", "url": "" } ], "notes": "anything I should check, or where my sources disagree" }',
-      '"opens", "closes" and "beat" are beat numbers. The big question opens at beat 1 and closes at the turn.'].filter(function (x) { return x !== ''; }).join('\n');
+      '  "sources": [ { "name": "", "url": "" } ], "notes": "anything I should check, or where my sources disagree",',
+      '  "check": { "retell": "the whole story in two lines, in English", "names": ["every name the viewer has to hold"], "numbers": 0, "sources_named": 0, "words": 0 } }',
+      '"opens", "closes" and "beat" are beat numbers. The big question opens at beat 1 and closes at the turn.'].join('\n');
+  var ATTR = /(के मुताबिक|के अनुसार|के हिसाब से|ke mutabik|ke anusa+r|ke hisaab se|according to)/gi;
+  function problems(d) {                                                // what a reader would trip on, measured
+    var out = [], b = beatsOf(d), vo = plainVO(d.script || b.map(function (x) { return x.vo || ''; }).join(' '));
+    var wc = vo.split(/\s+/).filter(Boolean).length, s = lengthOf(d), wr = s ? wordRange(s, d.lang) : null;
+    if (wr && wc > wr[1] * 1.1) out.push(wc + ' words for ' + lenName(s) + ' (the range is ' + wr[0] + '–' + wr[1] + '): cut names and side details');
+    var at = (vo.match(ATTR) || []).length; if (at > 2) out.push('a source named ' + at + ' times (“according to…”): keep it to two, said naturally');
+    var stubs = b.filter(function (x) { return /^\s*[\wऀ-ॿ]+\s*:/.test(plainVO(x.vo)) || /:\s*$/.test(plainVO(x.vo)); }).length; if (stubs) out.push(stubs + ' line(s) that are headline stubs or end on a colon');
+    var names = d.check && Array.isArray(d.check.names) ? d.check.names.length : 0; if (names > 3) out.push(names + ' names to hold: keep 3 at most');
+    return out;
+  }
+  function clarifyPrompt(d) {
+    var s = lengthOf(d) || ST.secs, lang = d.lang || ST.lang, b = beatsOf(d), found = problems(d);
+    return ['You fix scripts for NMX Labs Shorts and Reels (viewers in India). The draft below confuses viewers: it reads like research notes, not a story. Rewrite it so anyone gets it on one listen, keeping only facts that are already checked and the story’s best twist.',
+      FORMULA, '',
+      'THE IDEA: ' + (d.question || d.title || ''),
+      'THE CHECKED FACTS: ' + (d.reason || ''), (d.sources || []).length ? 'Sources: ' + d.sources.map(function (x) { return (x.name || '') + (x.url ? ' ' + x.url : ''); }).join('; ') : '',
+      found.length ? 'WHAT IS WRONG WITH IT (measured): ' + found.join('; ') + '.' : '',
+      'THE DRAFT:', b.map(function (x, i) { return (i + 1) + '. ' + (x.from != null ? x.from + '–' + x.to + ' s ' : '') + (x.role || '') + ': ' + plainVO(x.vo); }).join('\n'), '',
+      settingsText(s, lang, d.tone, d.proofMode), '',
+      'REWRITE IT.', CLARITY, '', STORY, '',
+      'THE BEAT SHEET for ' + lenName(s) + ':', sheetText(s), '',
+      'VOICE: the whole script for ElevenLabs (Eleven v4 audio tags such as [curious], [whispers], [pause], a few only; ellipses for pauses). ' + (lang === 'english' ? '' : 'Hindi words in Devanagari and English words in English letters in this field. ') + 'No SSML.',
+      'Keep the title, cover, description, caption and pinned comment in step with the new script; none of them gives the answer away.', '',
+      PACK, '', JSON_SPEC].filter(function (x) { return x !== ''; }).join('\n');
   }
   function beatsOf(d) {                                                 // v101 cards had scenes, not beats
     if (Array.isArray(d.beats) && d.beats.length) return d.beats;
@@ -14725,14 +14777,17 @@ window.Mp4Muxer = Mp4Muxer;
       ST.session['b' + SAVED.batches[0].at] = 1; keepAll(); ST.msg = ''; ST.tab = 'new'; draw();
     }).catch(function (x) { ST.msg = x.message; draw(); });
   }
-  function build(key, q, hint, prev) {
+  function build(key, q, hint, prev, clarify) {
     var NR = window.NMX_NR; if (!NR) return;
-    var s = ST.secs, mine = ST.mine;
-    ST.msg = (prev ? 'Re-telling “' : 'Researching “') + q + '” at ' + lenName(s) + ', ' + opt(LANGS, ST.lang)[1] + ', ' + opt(TONES, ST.tone)[1].toLowerCase() + '…'; draw();
-    NR.ask({ system: SYS, prompt: buildPrompt(q, hint, s, prev, mine), search: prev ? 3 : 8, max: 9000, title: (prev ? 'Re-tell this Short at ' : 'Research and script this Short at ') + lenName(s) + ' with any AI' }).then(function (r) {
+    var s = clarify ? lengthOf(prev) || ST.secs : ST.secs, mine = clarify ? '' : ST.mine;
+    var lang = clarify ? prev.lang || ST.lang : ST.lang, tn = clarify ? prev.tone || ST.tone : ST.tone, pf = clarify ? prev.proofMode || ST.proof : ST.proof;
+    ST.msg = (clarify ? 'Making “' + q + '” clearer…' : (prev ? 'Re-telling “' : 'Researching “') + q + '” at ' + lenName(s) + ', ' + opt(LANGS, lang)[1] + ', ' + opt(TONES, tn)[1].toLowerCase() + '…'); draw();
+    NR.ask({ system: SYS, prompt: clarify ? clarifyPrompt(prev) : buildPrompt(q, hint, s, prev, mine), search: clarify ? 0 : prev ? 3 : 8, max: 9000,
+      title: clarify ? 'Make this Short clearer with any AI' : (prev ? 'Re-tell this Short at ' : 'Research and script this Short at ') + lenName(s) + ' with any AI' }).then(function (r) {
       var d = NR.parseJSON(r.text); if (!d || !(d.script || (d.beats && d.beats.length))) throw new Error('The AI didn’t send back a script. Try again.');
       if (!d.script && d.beats) d.script = d.beats.map(function (b) { return b.vo || ''; }).join(' ');
-      d.question = q; d.secs = s; d.lang = ST.lang; d.tone = ST.tone; d.proofMode = ST.proof; d.at = new Date().toISOString();
+      if (clarify && !(d.sources || []).length) d.sources = prev.sources;
+      d.question = q; d.secs = s; d.lang = lang; d.tone = tn; d.proofMode = pf; d.at = new Date().toISOString();
       d.mySources = String(mine || '').split(/\n+/).map(function (x) { return x.trim(); }).filter(Boolean).concat(prev && prev.mySources ? prev.mySources : []).filter(function (x, i, a) { return a.indexOf(x) === i; });
       var old = entry(key);
       SAVED.ideas = SAVED.ideas.filter(function (x) { return x.key !== key; });
@@ -14755,7 +14810,7 @@ window.Mp4Muxer = Mp4Muxer;
   function card(x) {
     var key = x.key, d = x.d, P = x.posted && x.posted.on ? x.posted : null;
     var badge = { confirmed: ['Confirmed', '#e6f4ea', '#1e6b34'], 'partly true': ['Partly true', '#fff4dc', '#7a5300'], myth: ['Myth-bust', '#fde8e3', '#a3361b'] }[String(d.verdict || '').toLowerCase()] || ['Check the sources', '#eeede9', '#4a4843'];
-    var b = beatsOf(d), s = lengthOf(d), wc = plainVO(d.script).split(/\s+/).filter(Boolean).length, spo = spoilers(d), wr = s ? wordRange(s) : null, long = wr && wc > wr[1] * 1.1;
+    var b = beatsOf(d), s = lengthOf(d), wc = plainVO(d.script).split(/\s+/).filter(Boolean).length, spo = spoilers(d), wr = s ? wordRange(s, d.lang) : null, long = wr && wc > wr[1] * 1.1, probs = problems(d);
     var grey = 'background:#eeede9;color:#4a4843';
     var bar = s ? '<div class="yt-bar" aria-hidden="true">' + b.map(function (y) {
       var w = Math.max(1, ((Number(y.to) || 0) - (Number(y.from) || 0)) / s * 100);
@@ -14770,7 +14825,9 @@ window.Mp4Muxer = Mp4Muxer;
       '<button class="link" type="button" data-ytx="' + e(key) + '">Remove</button></div>' +
       '<h3>' + e(d.title || d.question) + '</h3>' +
       '<p class="yt-hook">“' + e(plainVO(d.hook || (b[0] && b[0].vo) || '')) + '”</p>' + bar +
+      (d.check && d.check.retell ? '<p class="yt-retell"><b>In two lines:</b> ' + e(d.check.retell) + '</p>' : '') +
       (spo.length ? '<p class="yt-spo">Gives the answer away: ' + e(spo.join('; ')) + '. Rewrite it before posting.</p>' : '') +
+      (probs.length ? '<p class="yt-spo">Hard to follow: ' + e(probs.join('; ')) + '. Press Make it clearer.</p>' : '') +
       (d.notes ? '<p class="yt-note">' + e(d.notes) + '</p>' : '') +
       '<dl><dt>The answer <small>for you</small></dt><dd>' + e(d.reason || '') + '</dd><dt>The turn</dt><dd>' + e(d.payoff || '') + '</dd>' +
       '<dt>Saved because</dt><dd>' + e(d.save || '') + '</dd><dt>Shared because</dt><dd>' + e(d.share || '') + '</dd></dl>' +
@@ -14790,6 +14847,7 @@ window.Mp4Muxer = Mp4Muxer;
       '<button class="btn btn--sm" type="button" data-ytc="eleven" data-k="' + e(key) + '">ElevenLabs prompt</button>' +
       '<button class="btn btn--sm" type="button" data-ytc="heygen" data-k="' + e(key) + '">HeyGen prompt</button>' +
       '<button class="btn btn--sm" type="button" data-ytc="yt" data-k="' + e(key) + '">Title, description, caption</button>' +
+      '<button class="btn btn--sm' + (probs.length ? ' btn--go' : '') + '" type="button" data-ytc="clear" data-k="' + e(key) + '">Make it clearer</button>' +
       '<button class="btn btn--sm" type="button" data-ytc="redo" data-k="' + e(key) + '">' + (s === ST.secs && d.lang === ST.lang && d.tone === ST.tone ? 'Write it again' : 'Rewrite: ' + e(lenName(ST.secs) + ', ' + opt(LANGS, ST.lang)[1] + ', ' + opt(TONES, ST.tone)[1].toLowerCase())) + '</button>' +
       (P ? '<button class="btn btn--sm" type="button" data-ytun="' + e(key) + '">Not posted</button>' : (posting ? '' : '<button class="btn btn--sm" type="button" data-ytp="' + e(key) + '">Mark as posted</button>')) + '</div></article>';
   }
@@ -14811,7 +14869,7 @@ window.Mp4Muxer = Mp4Muxer;
     var latest = SAVED.batches[0], latestFresh = latest && (ST.session['b' + latest.at] || Date.now() - new Date(latest.at).getTime() < DAY);
     var older = SAVED.batches.slice(latestFresh ? 1 : 0);
     var v = (ST.chan && ST.chan.videos) || [], top = v.slice().sort(function (a, b) { return (b.views || 0) - (a.views || 0); }).slice(0, 3);
-    var sh = sheet(ST.secs), wr = wordRange(ST.secs);
+    var sh = sheet(ST.secs), wr = wordRange(ST.secs, ST.lang);
     var tab = function (k, name, n) { return '<button class="yt-tab' + (ST.tab === k ? ' on' : '') + '" type="button" data-yttab="' + k + '" aria-pressed="' + (ST.tab === k) + '">' + name + ' <span>' + n + '</span></button>'; };
     var body = '';
     if (ST.tab === 'new') {
@@ -14892,6 +14950,7 @@ window.Mp4Muxer = Mp4Muxer;
     if (b.hasAttribute('data-ytc')) {
       var d = ST.built[a('data-k')], w = a('data-ytc'); if (!d) return;
       if (w === 'redo') return build(a('data-k'), d.question || d.title, '', d);
+      if (w === 'clear') return build(a('data-k'), d.question || d.title, '', d, true);
       copy(w === 'script' ? plainVO(d.script) : w === 'eleven' ? elevenPrompt(d) : w === 'heygen' ? heygenPrompt(d) : ytPack(d));
     }
   }
@@ -14920,7 +14979,7 @@ window.Mp4Muxer = Mp4Muxer;
       '#v-ytideas .yt-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:16px}' +
       '#v-ytideas .yt-card{background:#f8f7f4;border-radius:18px;padding:18px 20px}#v-ytideas .yt-card h3{font-weight:500;font-size:18px;margin:8px 0 6px;line-height:1.3}' +
       '#v-ytideas .yt-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}#v-ytideas .yt-badges{display:flex;flex-wrap:wrap;gap:6px}#v-ytideas .yt-badge{font-size:12px;border-radius:999px;padding:3px 10px;font-weight:500}' +
-      '#v-ytideas .yt-hook{margin:0 0 8px;color:#a3361b}#v-ytideas .yt-spo{margin:0 0 10px;font-size:13px;color:#a3361b}#v-ytideas .yt-note{margin:0 0 10px;font-size:13px;color:#7a5300}' +
+      '#v-ytideas .yt-hook{margin:0 0 8px;color:#a3361b}#v-ytideas .yt-spo{margin:0 0 10px;font-size:13px;color:#a3361b}#v-ytideas .yt-note{margin:0 0 10px;font-size:13px;color:#7a5300}#v-ytideas .yt-retell{margin:0 0 10px;font-size:13.5px;line-height:1.5}#v-ytideas .yt-retell b{font-weight:500}' +
       '#v-ytideas dl{display:grid;grid-template-columns:110px 1fr;gap:4px 10px;margin:0 0 10px;font-size:13.5px}#v-ytideas dt{opacity:.6}#v-ytideas dt small{display:block;font-size:11px}#v-ytideas dd{margin:0}' +
       '#v-ytideas details{margin:6px 0}#v-ytideas summary{cursor:pointer;font-size:13.5px}' +
       '#v-ytideas .yt-beats{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:10px}#v-ytideas .yt-beats li{background:#fff;border-radius:12px;padding:10px 12px}' +
@@ -14947,7 +15006,7 @@ window.Mp4Muxer = Mp4Muxer;
       if (ev.target.hasAttribute && ev.target.hasAttribute('data-ytpu') && ev.key === 'Enter') { ev.preventDefault(); var sb = sec.querySelector('[data-ytps]'); if (sb) sb.click(); }
     });
   }
-  window.NMX_YT_IDEAS = { SEEDS: SEEDS, LENGTHS: LENGTHS, LANGS: LANGS, TONES: TONES, PROOFS: PROOFS, sheet: sheet, wordRange: wordRange, findPrompt: findPrompt, buildPrompt: buildPrompt, elevenPrompt: elevenPrompt, heygenPrompt: heygenPrompt, ytPack: ytPack, spoilers: spoilers, alike: alike, show: function () { if (btn) btn.click(); } };
+  window.NMX_YT_IDEAS = { SEEDS: SEEDS, LENGTHS: LENGTHS, LANGS: LANGS, TONES: TONES, PROOFS: PROOFS, sheet: sheet, wordRange: wordRange, findPrompt: findPrompt, buildPrompt: buildPrompt, elevenPrompt: elevenPrompt, heygenPrompt: heygenPrompt, ytPack: ytPack, spoilers: spoilers, alike: alike, problems: problems, clarifyPrompt: clarifyPrompt, show: function () { if (btn) btn.click(); } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(mount, 450); }); else setTimeout(mount, 450);
 })();
 </script>
