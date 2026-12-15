@@ -1,6 +1,12 @@
 <!--
   NMX Labs - Content Creator v31 (3 December 2026)
 
+  What changed in v91 (15 December 2026)
+  - Picture prompts never put a photo inside a box or rounded frame on a gradient, and never draw a tag, pill, source or
+    date line into the picture. The social-post template mock-up (reference A) is retired; it made every news picture alike.
+  - Neeraj's Finshots and Inshorts covers come first, and the same style isn't used for story after story: the Creator and
+    the AI are told which styles the last few stories used.
+
   What changed in v77 (14 December 2026)
   - Picture prompts for posts now ask for a clear top-left corner: pictures credited to NMX Labs get the NMX Labs logo
     there on the site (15% of the width).
@@ -1102,7 +1108,7 @@ window.nmxInsightsLine = function () {
     '  - Words on the cover are optional: at most 3 or 4 big words that add to the headline without repeating it (Google advises against text-heavy share images); keep words and logo out of the outer 8% so crops never cut them.',
     '  - Honest, never clickbait: nothing the post does not deliver (Google Discover demotes misleading preview images), and nothing that suggests the person or brand endorses NMX Labs or the post.',
     '- INSIDE THE POST every picture belongs to its paragraph: re-read the paragraph it follows and show that paragraph’s own subject (the named show, product, number or step), never a generic stand-in. Real people, logos and interfaces come from official files or screenshots, listed in "refs", never generated.',
-    '- The look of every picture (cover and inside the post): EDITORIAL STANDARD (strict, realistic): every picture must pass as a real photograph and be built from what this story is about. Choose ONE look and start the prompt with it: "Look: news photo" (the default: a real photojournalism shot of the story’s own subject: the place, the product in use, people as anonymous roles at work), "Look: documentary" (one still subject against a moving crowd or a real place, often black and white; for people, culture and work), "Look: still life" (the one real object that carries the story, photographed on a real surface in window light; for money, prices, policy and numbers), "Look: poster" (a torn-paper photo collage with a headline; only when the writer asks for it) or "Look: news card" (social posts only). Then describe a real scene as a photographer would: place, moment, light, lens, angle, and how it is composed (focal point, grid, depth). Pictures are tack-sharp and graded like a professional Lightroom edit. Words in the picture are exact and in sentence case, never all caps unless the story demands it. STRICT: it must pass as a real photograph (or, for a poster or a news card, a real designed page built on a real photograph); nobody should be able to tell AI was involved. Never: floating 3D icons, tiles or app icons; glowing lines, cables, particles, networks or holograms; a glossy 3D render or a CGI, clay, glass or plastic look; neon blue and purple tech light; torn paper, a paper collage or a big headline unless the style reference uses one; a laptop or phone on a tidy desk with a plant, mug or notebook; perfect symmetry; lens flare, bloom or HDR; plastic skin; stock smiles; soft, hazy or over-smoothed detail; ALL-CAPS type the story doesn’t demand. Never draw or redraw a logo, app icon, brand symbol or product name, and no words on screens or devices: a real logo only as the supplied official file, placed unaltered. Our gradients belong to the website, not to the pictures. When the story’s own picture exists online (a newsroom photo, a press image), the prompt makes a second version of it and "refs" gives its link.',   // v86-v88
+    '- The look of every picture (cover and inside the post): EDITORIAL STANDARD (strict, realistic): every picture must pass as a real photograph and be built from what this story is about. Choose ONE look and start the prompt with it: "Look: news photo" (the default: a real photojournalism shot of the story’s own subject: the place, the product in use, people as anonymous roles at work), "Look: documentary" (one still subject against a moving crowd or a real place, often black and white; for people, culture and work), "Look: still life" (the one real object that carries the story, photographed on a real surface in window light; for money, prices, policy and numbers), "Look: poster" (a torn-paper photo collage with a headline; only when the writer asks for it). Then describe a real scene as a photographer would: place, moment, light, lens, angle, and how it is composed (focal point, grid, depth). Pictures are tack-sharp and graded like a professional Lightroom edit. Words in the picture are exact and in sentence case, never all caps unless the story demands it. STRICT: it must pass as a real photograph (or, for a poster or a cover, a real designed page built on a real photograph that fills the frame); nobody should be able to tell AI was involved. Never: floating 3D icons, tiles or app icons; glowing lines, cables, particles, networks or holograms; a glossy 3D render or a CGI, clay, glass or plastic look; neon blue and purple tech light; torn paper, a paper collage or a big headline unless the style reference uses one; a laptop or phone on a tidy desk with a plant, mug or notebook; perfect symmetry; lens flare, bloom or HDR; plastic skin; stock smiles; soft, hazy or over-smoothed detail; ALL-CAPS type the story doesn’t demand; a photo set inside a box, card, rounded frame or panel on a coloured or gradient background; social-post template parts (a tag or pill button, a source or date line, a logo row, “Read more”). Never draw or redraw a logo, app icon, brand symbol or product name, and no words on screens or devices: a real logo only as the supplied official file, placed unaltered. Our gradients belong to the website, not to the pictures. When the story’s own picture exists online (a newsroom photo, a press image), the prompt makes a second version of it and "refs" gives its link.',   // v86-v88
     '- Charts and diagrams use only names and numbers from your research; name the source in "caption" with its citation [n].',
     '- A real interface or web page cannot be generated honestly. For "kind": "screenshot", the prompt is "SCREENSHOT: take it from <URL>: <exactly what to capture and what to highlight>".',
     '- "alt" says plainly what is in the picture, under 125 characters, never starting with "image of". "shows" says in under 25 words what the reader learns from it.',
@@ -6805,8 +6811,9 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
     var r = pick ? NMXDesk.refByFile(pick) : null; if (r) return r;
     var t = String(pt || ''), st = NMXDesk.getStyle('post');
     if (st && !/^look:/.test(st)) return null;
-    return (/^look:/.test(st) ? NMXDesk.refsFor(st.slice(5))[0] : NMXDesk.pickRefs(t + ' ' + aboutN(NS.s))[0]) || null;
+    return (/^look:/.test(st) ? NMXDesk.refsFor(st.slice(5))[0] : NMXDesk.pickRefs(t + ' ' + aboutN(NS.s), storyKey(NS.s))[0]) || null;
   }
+  function storyKey(s) { return 'n:' + String((s && (s.id || s.title)) || ''); }   // v91
   function refPicker(attr, cur) {
     var L = window.NMXDesk ? NMXDesk.refsList() : []; if (!L.length) return '';
     return '<select class="in" style="max-width:340px;padding:4px 8px" ' + attr + '><option value="">Best match for the story</option>' + L.map(function (r, i) { return '<option value="' + esc(r.file) + '"' + (r.file === cur ? ' selected' : '') + '>' + (i + 1) + '. ' + escT(r.described ? r.kind : 'new: ' + r.file) + '</option>'; }).join('') + '</select>';
@@ -6832,7 +6839,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
   function copyPicPrompt(pt, o) {                                 // the prompt as it goes to the image tool: second version if there is an original, then the style
     pt = String(pt || '').trim(); if (!pt) return ''; o = o || {};
     pt += /size\s*:/i.test(pt) ? '' : '\n\nSize: 1200\u00d7750 px.';
-    if (window.NMXDesk) { pt = NMXDesk.original(pt, originalN(NS.s)); var r = chosenRef(pt, o.ref); pt = NMXDesk.styled(pt, 'post', { ref: r ? r.file : '', words: o.words, about: aboutN(NS.s) }); }
+    if (window.NMXDesk) { pt = NMXDesk.original(pt, originalN(NS.s)); var r = chosenRef(pt, o.ref); pt = NMXDesk.styled(pt, 'post', { ref: r ? r.file : '', words: o.words, about: aboutN(NS.s), key: storyKey(NS.s) }); }
     return pt;
   }
   function copyN(t, msg) {
@@ -6849,6 +6856,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
     L.push(has ? 'Check the picture on this news story for labsnmx.com (news60 by nmx labs) and improve it. The picture is attached. Look at it closely: what it shows, any text in it (spelling, size, whether it reads on a phone), the facts against the story, colours, crop and clutter.'
                : 'This news story for labsnmx.com (news60 by nmx labs) has no picture yet. Write the prompt for one.');
     L.push('Every prompt you write follows our ' + (window.NMXDesk && NMXDesk.EDITORIAL || 'editorial standard: a real documentary photo or a print-look editorial illustration, never an AI look, no drawn logos.') + (has ? ' Judge the attached picture against it and list anything that makes it look AI-generated (floating 3D icons or tiles, glowing lines, a glossy render, torn paper or a big headline nobody asked for, a laptop-and-plant desk, drawn logos or brand names, fake screen text); if anything is on that list, recommend "replace".' : ''));   // v86
+    L.push('The picture fills the whole frame, edge to edge. Never a photo set inside a box, card or rounded frame on a gradient, and never a tag, pill, source line, date or logo drawn into it: the site shows the headline, source and date itself. Every story gets the look that suits it, not one template for all.');   // v91
     L.push('Where it shows: on a phone it fills the top 40% of the screen, cropped to about 16:9 with the middle kept; on the website it sits beside the story at 16:10. So: one clear subject, nothing important at the edges, at most four words of text, big enough to read on a phone. Keep the top-left corner (18% wide, 10% tall) clear: the NMX Labs logo goes there.');
     var orig = originalN(s);
     if (orig) L.push('THE STORY\u2019S OWN PICTURE EXISTS ONLINE: ' + orig.url + (orig.page ? ' (on ' + orig.page + ')' : '') + '. Open it. "prompt" must be a SECOND VERSION of that picture: the same subject and facts (people, product, place, moment) recomposed in our editorial look, never a copy, never a different subject. A real, identifiable person stays exactly as in the original photo, cut out and never redrawn.');   // v87
@@ -6865,7 +6873,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       '', 'The story:', '```json', JSON.stringify(storyForAI(s), null, 1), '```', 'The picture now:', '```json', JSON.stringify({ has_picture: has, alt: s.image_alt || '', caption: s.image_caption || '', credit: s.image_credit || '', prompt: s.pic_prompt || '' }, null, 1), '```');
     var RL = window.NMXDesk ? NMXDesk.refsList() : [];
     if (RL.length) L.push('', 'OUR STYLE REFERENCES (the attached sheet shows them numbered' + (has ? '; picture 0 is this story\u2019s current picture' : '') + '):', NMXDesk.catalogText(),
-      'Choose the ONE reference whose style suits this story best and give its number in "ref". Write "prompt" to be made in that style, with a real-looking photograph at its heart. If the reference has a headline, give 2 to 6 exact words for it in "words", from the story\u2019s own facts; otherwise leave "words" empty.' +
+      (NMXDesk.recentText ? NMXDesk.recentText(storyKey(s)) + ' ' : '') + 'Choose the ONE reference whose style suits this story best and give its number in "ref". Write "prompt" to be made in that style, with a real-looking photograph at its heart. If the reference has a headline, give 2 to 6 exact words for it in "words", from the story\u2019s own facts; otherwise leave "words" empty.' +
       (RL.some(function (r) { return !r.described; }) ? ' For every reference marked NEW, describe it in "new_refs": { "<number>": { "kind": "", "shows": "", "copy": "the style to copy, in one line", "avoid": "people, brands or words not to copy", "best_for": ["story topics it suits"], "text": true or false, "mode": "photo | documentary | stilllife | poster | card | cover" } }.' : ''));   // v89
     L.push('', 'Also answer "ref", "words"' + (RL.some(function (r) { return !r.described; }) ? ' and "new_refs"' : '') + ' in the same JSON.');
     busy(true, has ? 'The AI is checking the picture…' : 'Writing the picture prompt…');
@@ -15973,7 +15981,7 @@ html body,body .app,main{background:var(--cv-page)}
       return step();
     });
   }
-  var STYLES = [['', 'Realistic: the story picks the look'], ['look:photo', 'News photo (realistic)'], ['look:documentary', 'Documentary photo'], ['look:stilllife', 'Still life photo'], ['look:poster', 'Photo-collage poster'], ['look:card', 'News card (social)'], ['finshots', 'Finshots / Inshorts explainer'], ['Editorial photo', 'Editorial photo'], ['Illustration', 'Illustration'],
+  var STYLES = [['', 'Realistic: the story picks the look'], ['look:photo', 'News photo (realistic)'], ['look:documentary', 'Documentary photo'], ['look:stilllife', 'Still life photo'], ['look:poster', 'Photo-collage poster'], ['finshots', 'Finshots / Inshorts explainer'], ['Editorial photo', 'Editorial photo'], ['Illustration', 'Illustration'],
     ['Product and object', 'Product and object'], ['Covers', 'Covers'], ['Web Story slides', 'Web Story slides']];
   var STYLE_TEXT = {
     'finshots': 'Style: an editorial explainer card, like the illustrated cards that news-explainer apps use. Flat 2D vector illustration built around one bold, simple visual metaphor; 3 to 4 flat colours on a plain light background; clean geometric shapes, a subtle paper grain and generous empty space. No gradients, no 3D, no photographic detail. Text only if asked for, as one short headline in a clean bold sans-serif, sentence case, spelled exactly. No watermarks.',
@@ -15983,7 +15991,7 @@ html body,body .app,main{background:var(--cv-page)}
     'Covers': 'Style: a thumbnail-style cover. One clear subject large in the frame, strong contrast against a simple background, room on one side for a headline, at most 3 or 4 words of text in the picture. No watermarks.',
     'Web Story slides': 'Style: a tall 9:16 full-screen picture for a phone. Subject in the middle third, a calm area at the top or bottom for the slide text, natural light and colour.'
   };
-  var EDITORIAL = 'EDITORIAL STANDARD (strict, realistic): every picture must pass as a real photograph and be built from what this story is about. Choose ONE look and start the prompt with it: "Look: news photo" (the default: a real photojournalism shot of the story\'s own subject: the place, the product in use, people as anonymous roles at work), "Look: documentary" (one still subject against a moving crowd or a real place, often black and white; for people, culture and work), "Look: still life" (the one real object that carries the story, photographed on a real surface in window light; for money, prices, policy and numbers), "Look: poster" (a torn-paper photo collage with a headline; only when the writer asks for it) or "Look: news card" (social posts only). Then describe a real scene as a photographer would: place, moment, light, lens, angle, and how it is composed (focal point, grid, depth). Pictures are tack-sharp and graded like a professional Lightroom edit. Words in the picture are exact and in sentence case, never all caps unless the story demands it. STRICT: it must pass as a real photograph (or, for a poster or a news card, a real designed page built on a real photograph); nobody should be able to tell AI was involved. Never: floating 3D icons, tiles or app icons; glowing lines, cables, particles, networks or holograms; a glossy 3D render or a CGI, clay, glass or plastic look; neon blue and purple tech light; torn paper, a paper collage or a big headline unless the style reference uses one; a laptop or phone on a tidy desk with a plant, mug or notebook; perfect symmetry; lens flare, bloom or HDR; plastic skin; stock smiles; soft, hazy or over-smoothed detail; ALL-CAPS type the story doesn’t demand. Never draw or redraw a logo, app icon, brand symbol or product name, and no words on screens or devices: a real logo only as the supplied official file, placed unaltered.';   // v86-v88: the editorial standard the writing AI gets
+  var EDITORIAL = 'EDITORIAL STANDARD (strict, realistic): every picture must pass as a real photograph and be built from what this story is about. Choose ONE look and start the prompt with it: "Look: news photo" (the default: a real photojournalism shot of the story\'s own subject: the place, the product in use, people as anonymous roles at work), "Look: documentary" (one still subject against a moving crowd or a real place, often black and white; for people, culture and work), "Look: still life" (the one real object that carries the story, photographed on a real surface in window light; for money, prices, policy and numbers), "Look: poster" (a torn-paper photo collage with a headline; only when the writer asks for it). Then describe a real scene as a photographer would: place, moment, light, lens, angle, and how it is composed (focal point, grid, depth). Pictures are tack-sharp and graded like a professional Lightroom edit. Words in the picture are exact and in sentence case, never all caps unless the story demands it. STRICT: it must pass as a real photograph (or, for a poster or a cover, a real designed page built on a real photograph that fills the frame); nobody should be able to tell AI was involved. Never: floating 3D icons, tiles or app icons; glowing lines, cables, particles, networks or holograms; a glossy 3D render or a CGI, clay, glass or plastic look; neon blue and purple tech light; torn paper, a paper collage or a big headline unless the style reference uses one; a laptop or phone on a tidy desk with a plant, mug or notebook; perfect symmetry; lens flare, bloom or HDR; plastic skin; stock smiles; soft, hazy or over-smoothed detail; ALL-CAPS type the story doesn’t demand; a photo set inside a box, card, rounded frame or panel on a coloured or gradient background; social-post template parts (a tag or pill button, a source or date line, a logo row, “Read more”). Never draw or redraw a logo, app icon, brand symbol or product name, and no words on screens or devices: a real logo only as the supplied official file, placed unaltered.';   // v86-v88: the editorial standard the writing AI gets
   var EDREFS = '';
   // v88 (14 Dec 2026): realistic first. Each prompt carries ONE look, picked from the story (or named in it), plus Neeraj's
   // reference pictures for that look from /editorial/ (listed by the build in /editorial/index.json). Listing every look in one
@@ -15992,14 +16000,13 @@ html body,body .app,main{background:var(--cv-page)}
     photo: { name: 'news photo', text: 'LOOK: NEWS PHOTO, photorealistic. A real photograph of the story’s own subject, as a Reuters, Bloomberg or Mint staff photographer would take it on assignment: a real place, the real product in use, people only as anonymous roles caught mid-task, available light, true colour, eye level, 35 mm, natural depth of field, real clutter, wear and small imperfections. No text, graphics or overlays in the picture.' },
     documentary: { name: 'documentary photo', text: 'LOOK: DOCUMENTARY PHOTO, photorealistic, like the black-and-white street portrait reference: one sharp, still subject in a real street, office, market or crowd that moves around them in motion blur; natural light, black and white or muted colour, film grain, 50 mm, shallow depth. No text in the picture.' },
     stilllife: { name: 'still life photo', text: 'LOOK: MAGAZINE STILL LIFE, photorealistic. The one real object that carries the story (a document, banknotes, a receipt, a ticket, a product box, a device seen as an object) photographed on a real surface (wood, stone, steel or paper) with directional window light, real shadows, dust and wear, shallow depth, like a Bloomberg Businessweek or Economist cover photograph. Printed text on the object stays small and unreadable. No added text.' },
-    poster: { name: 'photo-collage poster', text: 'LOOK: PHOTO-COLLAGE POSTER, like the torn-paper reference: a real photograph or engraving revealed through torn paper with real fibre and print texture, real objects soft in the foreground, one bold colour. Only the exact words the brief gives, in heavy condensed type.' },
-    card: { name: 'news card', text: 'LOOK: NEWS CARD for social media, like the dark news-card reference: a real news photograph in a rounded frame on a deep maroon-black ground with a red-orange gradient, the exact headline the brief gives in bold white sans-serif, sentence case.' }
+    poster: { name: 'photo-collage poster', text: 'LOOK: PHOTO-COLLAGE POSTER, like the torn-paper reference: a real photograph or engraving revealed through torn paper with real fibre and print texture, real objects soft in the foreground, one bold colour. Only the exact words the brief gives, in heavy condensed type.' }
   };
-  var NEVER = 'STRICT: it must pass as a real photograph (or, for a poster or a news card, a real designed page built on a real photograph); nobody should be able to tell AI was involved. Never: floating 3D icons, tiles or app icons; glowing lines, cables, particles, networks or holograms; a glossy 3D render or a CGI, clay, glass or plastic look; neon blue and purple tech light; torn paper, a paper collage or a big headline unless the style reference uses one; a laptop or phone on a tidy desk with a plant, mug or notebook; perfect symmetry; lens flare, bloom or HDR; plastic skin; stock smiles; soft, hazy or over-smoothed detail; ALL-CAPS type the story doesn’t demand. Never draw or redraw a logo, app icon, brand symbol or product name, and no words on screens or devices: a real logo only as the supplied official file, placed unaltered.';
+  var NEVER = 'STRICT: it must pass as a real photograph (or, for a poster or a cover, a real designed page built on a real photograph that fills the frame); nobody should be able to tell AI was involved. Never: floating 3D icons, tiles or app icons; glowing lines, cables, particles, networks or holograms; a glossy 3D render or a CGI, clay, glass or plastic look; neon blue and purple tech light; torn paper, a paper collage or a big headline unless the style reference uses one; a laptop or phone on a tidy desk with a plant, mug or notebook; perfect symmetry; lens flare, bloom or HDR; plastic skin; stock smiles; soft, hazy or over-smoothed detail; ALL-CAPS type the story doesn’t demand; a photo set inside a box, card, rounded frame or panel on a coloured or gradient background; social-post template parts (a tag or pill button, a source or date line, a logo row, “Read more”). Never draw or redraw a logo, app icon, brand symbol or product name, and no words on screens or devices: a real logo only as the supplied official file, placed unaltered.';
   function lookHint(t) {                                          // the look a prompt names on its "Look:" line, if any (v90: cover too)
     var m = /\blook\s*[:\-]\s*(news photo|photo|documentary|still[- ]?life|poster|photo-collage|collage|news card|card|magazine cover|cover|thumbnail)/i.exec(String(t || ''));
     if (!m) return ''; var k = m[1].toLowerCase();
-    return /still/.test(k) ? 'stilllife' : /doc/.test(k) ? 'documentary' : /poster|collage/.test(k) ? 'poster' : /news card|^card/.test(k) ? 'card' : /cover|thumbnail/.test(k) ? 'cover' : 'photo';
+    return /still/.test(k) ? 'stilllife' : /doc/.test(k) ? 'documentary' : /poster|collage/.test(k) ? 'poster' : /news card|^card/.test(k) ? 'photo' : /cover|thumbnail/.test(k) ? 'cover' : 'photo';
   }
   function lookFor(t) {
     t = String(t || '');
@@ -16014,11 +16021,27 @@ html body,body .app,main{background:var(--cv-page)}
   var REFS = null, REFLIST = [], LEARN_KEY = 'nmx-ref-desc';
   function learned() { try { return JSON.parse(localStorage.getItem(LEARN_KEY) || '{}') || {}; } catch (e) { return {}; } }
   function mergeLearned() { var L = learned(); REFLIST.forEach(function (r) { if (!r.described && L[r.file]) { var d = L[r.file]; ['kind', 'shows', 'copy', 'avoid', 'best_for', 'text', 'mode'].forEach(function (k) { if (d[k] != null) r[k] = d[k]; }); r.described = true; r.learned = true; } }); }
-  try { fetch('/editorial/index.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+  // v91 (15 Dec 2026): the catalogue can retire a reference (the social-post template mock-up made every news picture a photo in a
+  // rounded box) and mark the ones Neeraj prefers; the Creator reads it directly too, so this holds before the next build.
+  function getJ(u) { return fetch(u, { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
+  try { Promise.all([getJ('/editorial/index.json'), getJ('/editorial/catalog.json')]).then(function (a) {
+    var j = a[0], cat = (a[1] && a[1].refs) || {}, c = function (f) { return cat[f] || cat[String(f).split('/').pop()] || {}; };
     REFS = (j && j.looks) || {}; REFLIST = (j && j.refs) || [];
     if (!REFLIST.length) Object.keys(REFS).forEach(function (k) { (REFS[k] || []).forEach(function (x) { REFLIST.push({ file: x.file, url: x.url, mode: k, described: false }); }); });
+    REFLIST = REFLIST.filter(function (r) { return !c(r.file).retired && !r.retired; });
+    REFLIST.forEach(function (r, i) { r.prefer = !!(r.prefer || c(r.file).prefer); r._i = i; if (c(r.file).best_for) r.best_for = c(r.file).best_for; });
+    REFLIST.sort(function (x, y) { return (y.prefer ? 1 : 0) - (x.prefer ? 1 : 0) || x._i - y._i; });
+    Object.keys(REFS).forEach(function (k) { REFS[k] = (REFS[k] || []).filter(function (x) { return !c(x.file).retired; }); });
     mergeLearned();
-  }).catch(function () { REFS = {}; }); } catch (e) { REFS = {}; }
+  }); } catch (e) { REFS = {}; }
+  var RECENT_KEY = 'nmx-ref-recent';                               // v91: the last styles used, so the next story gets a different one
+  function recentAll() { try { return JSON.parse(localStorage.getItem(RECENT_KEY) || '[]') || []; } catch (e) { return []; } }
+  function recent(key) { key = String(key || ''); return recentAll().filter(function (x) { return x.k !== key; }).slice(0, 3).map(function (x) { return x.f; }); }
+  function used(file, key) {
+    if (!file) return; key = String(key || ''); var L = recentAll().filter(function (x) { return x.k !== key; });
+    L.unshift({ f: file, k: key }); try { localStorage.setItem(RECENT_KEY, JSON.stringify(L.slice(0, 8))); } catch (e) {}
+  }
+  function keyOf(t) { return 'p' + hash(String(t || '').slice(0, 240)); }
   function learn(file, d) {                                       // the AI's description of a new reference, kept in this browser
     if (!file || !d) return; var L = learned(); L[file] = { kind: String(d.kind || ''), shows: String(d.shows || ''), copy: String(d.copy || ''), avoid: String(d.avoid || ''),
       best_for: (Array.isArray(d.best_for) ? d.best_for : String(d.best_for || '').split(/,\s*/)).map(String).filter(Boolean).slice(0, 16), text: !!d.text, mode: LOOK[d.mode] || d.mode === 'cover' ? d.mode : 'photo' };
@@ -16026,11 +16049,13 @@ html body,body .app,main{background:var(--cv-page)}
   }
   function refByFile(f) { for (var i = 0; i < REFLIST.length; i++) if (REFLIST[i].file === f) return REFLIST[i]; return null; }
   function hash(t) { var h = 0; t = String(t || ''); for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return Math.abs(h); }
-  function pickRefs(text) {                                        // the reference that suits this story best
-    var t = ' ' + String(text || '').toLowerCase() + ' ', hint = lookHint(text), kind = lookFor(text);
+  function pickRefs(text, key) {                                   // the reference that suits this story best (v91: not one used for the last stories)
+    var t = ' ' + String(text || '').toLowerCase() + ' ', hint = lookHint(text), kind = lookFor(text), avoid = recent(key == null ? keyOf(text) : key);
     var scored = REFLIST.filter(function (r) { return r.described; }).map(function (r) {
       var sc = 0; (r.best_for || []).forEach(function (w) { w = String(w).toLowerCase(); if (w && t.indexOf(w.length < 5 ? ' ' + w : w) > -1) sc += 3; });
       if (hint && r.mode === hint) sc += 6; else if (r.mode === kind) sc += 2;
+      if (r.prefer) sc += 1.5;                                                   // v91: Neeraj's Finshots and Inshorts covers
+      var at = avoid.indexOf(r.file); if (at > -1) sc -= [9, 6, 4][at];          // v91: never the same look story after story
       return { r: r, sc: sc + (hash(text + r.file) % 100) / 1000 };
     }).sort(function (a, b) { return b.sc - a.sc; });
     return scored.length ? [scored[0].r] : [];
@@ -16043,6 +16068,10 @@ html body,body .app,main{background:var(--cv-page)}
       '. Match the style reference\u2019s light, colour, texture and framing only; never its content, people, logos or text.';
   }
   function refsList() { return REFLIST.slice(); }
+  function recentText(key) {                                       // v91: for the AI: the numbers it should not pick again
+    var n = recent(key).map(function (f) { for (var i = 0; i < REFLIST.length; i++) if (REFLIST[i].file === f) return i + 1; return 0; }).filter(Boolean);
+    return n.length ? 'Recently used for other stories, so choose a different one unless nothing else fits: ' + n.join(', ') + '.' : '';
+  }
   function catalogText() {                                         // the numbered list the AI chooses from
     return REFLIST.map(function (r, i) { return (i + 1) + '. ' + (r.described ? r.kind + ' — copy: ' + r.copy + ' — suits: ' + (r.best_for || []).slice(0, 8).join(', ') : 'NEW (not described yet): ' + r.file); }).join('\n');
   }
@@ -16081,7 +16110,9 @@ html body,body .app,main{background:var(--cv-page)}
     var orig = t.indexOf('SECOND VERSION') > -1;
     if (st && STYLE_TEXT[st]) return t + '\n\n' + STYLE_TEXT[st].replace(/^Style: /, 'Style (this replaces any look described above): ') + '\n' + FINISH + '\n' + TYPE + '\n' + NEVER + '\n' + REF_LINE + corner;
     var k = /^look:/.test(st) ? st.slice(5) : lookFor(t); if (!LOOK[k]) k = 'photo';                 // v88: one look, realistic first
-    var r = o.ref ? refByFile(o.ref) : (/^look:/.test(st) ? (refsFor(k)[0] || null) : (pickRefs(t + ' ' + (o.about || ''))[0] || null));   // v89: the reference that suits the story
+    var key = o.key || keyOf(t);
+    var r = o.ref ? refByFile(o.ref) : (/^look:/.test(st) ? (refsFor(k)[0] || null) : (pickRefs(t + ' ' + (o.about || ''), key)[0] || null));   // v89: the reference that suits the story
+    if (r) used(r.file, key);                                                                         // v91
     if (r && r.described) {
       var n = orig ? 2 : 1;
       return t + '\n\n' + styleLines(r, o, n) + '\n' + NEVER + '\n' + 'ATTACH: ' + (orig ? 'Image 1 is the original picture (the content). ' : '') + 'Image ' + n + ' is the style reference: ' + r.url + '.' + corner;
@@ -16095,7 +16126,7 @@ html body,body .app,main{background:var(--cv-page)}
       'Make a new picture of the same subject and facts (the same people, product, place and moment), in our editorial look, recomposed and re-lit, not a copy. ' +
       'A real, identifiable person stays exactly as in the original photo: cut out, never redrawn, never changed. Keep the original’s credit with our picture.\n\n' + t;
   }
-  function getStyle(s) { try { return localStorage.getItem('nmx-desk-style:' + s) || ''; } catch (e) { return ''; } }
+  function getStyle(s) { try { var v = localStorage.getItem('nmx-desk-style:' + s) || ''; return v === 'look:card' ? '' : v; } catch (e) { return ''; } }   // v91: the news-card look is retired
   function setStyle(s, v) { try { if (v) localStorage.setItem('nmx-desk-style:' + s, v); else localStorage.removeItem('nmx-desk-style:' + s); } catch (e) {} }
   function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function stylePicker(s) {                               // a small select; the choice is kept per post or story in this browser
@@ -16103,7 +16134,7 @@ html body,body .app,main{background:var(--cv-page)}
     return '<label class="deskstyle"><span>Picture style</span><select onchange="NMXDesk.setStyle(this.getAttribute(\'data-slug\'), this.value)" data-slug="' + esc(s) + '">' +
       STYLES.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (o[0] === cur ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select></label>';
   }
-  window.NMXDesk = { EDITORIAL: EDITORIAL, EDREFS: EDREFS, LOOK: LOOK, lookFor: lookFor, refsFor: refsFor, refsList: refsList, refByFile: refByFile, pickRefs: pickRefs, catalogText: catalogText, sheet: sheet, learn: learn, look: function (t, slug) { var st = getStyle(slug || 'post'); return /^look:/.test(st) ? st.slice(5) : lookFor(t); }, original: originalPrompt, send: send, getStyle: getStyle, setStyle: setStyle, stylePicker: stylePicker, styled: styled, sentAt: sentAt, finals: finals, chooseFolder: function (tf) { if (tf) TF = tf; return folder(true); }, slug: slug };
+  window.NMXDesk = { EDITORIAL: EDITORIAL, EDREFS: EDREFS, LOOK: LOOK, lookFor: lookFor, refsFor: refsFor, refsList: refsList, refByFile: refByFile, pickRefs: pickRefs, catalogText: catalogText, recentText: recentText, recent: recent, used: used, sheet: sheet, learn: learn, look: function (t, slug) { var st = getStyle(slug || 'post'), k = /^look:/.test(st) ? st.slice(5) : lookFor(t); return LOOK[k] ? k : 'photo'; }, original: originalPrompt, send: send, getStyle: getStyle, setStyle: setStyle, stylePicker: stylePicker, styled: styled, sentAt: sentAt, finals: finals, chooseFolder: function (tf) { if (tf) TF = tf; return folder(true); }, slug: slug };
 })();
 </script>
 

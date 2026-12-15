@@ -63,12 +63,14 @@ def build(today=''):
             rel = os.path.relpath(os.path.join(dp, f), base).replace(os.sep, '/')
             url = SITE + '/editorial/' + '/'.join(x.replace(' ', '%20') for x in rel.split('/'))
             c = cat.get(rel) or cat.get(f) or {}
+            if c.get('retired'): continue                    # v91: a retired reference is never offered
             mode = c.get('mode') if c.get('mode') in LOOKS else look_of(rel)
             looks[mode].append({'file': rel, 'url': url})
             e = {'file': rel, 'url': url, 'mode': mode, 'described': bool(c)}
-            for k in ('kind', 'shows', 'copy', 'avoid', 'best_for', 'text'):
+            for k in ('kind', 'shows', 'copy', 'avoid', 'best_for', 'text', 'prefer'):
                 if k in c: e[k] = c[k]
             refs.append(e)
+    refs.sort(key=lambda r: 0 if r.get('prefer') else 1)        # v91: Neeraj's preferred covers first (stable)
     data = {'note': 'Made by scripts/editorial_v88.py from the pictures in /editorial/. Add pictures there; this list updates itself.',
             'refs': refs, 'looks': looks}
     out = os.path.join(base, 'index.json')

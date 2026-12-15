@@ -1,5 +1,5 @@
 {
- "note": "What each reference picture in /editorial/ is, so the Content Creator can pick the right one for a story. Pictures dropped in without an entry here are described by the AI the first time the Creator uses them. Copy the style only: never the people, brands, mastheads or words in a reference. Many references set their type in capitals; ours is sentence case unless the story itself demands capitals.",
+ "note": "What each reference picture in /editorial/ is, so the Content Creator can pick the right one for a story. Pictures dropped in without an entry here are described by the AI the first time the Creator uses them. Copy the style only: never the people, brands, mastheads or words in a reference. Many references set their type in capitals; ours is sentence case unless the story itself demands capitals. Pictures marked \"retired\" are never used; pictures marked \"prefer\" come first. No picture is ever a photo inside a box or rounded frame on a gradient.",
  "refs": {
   "A-news-cards-dark-maroon-red-orange.jpg": {
    "kind": "social news card",
@@ -22,7 +22,9 @@
     "outage",
     "ban"
    ],
-   "text": true
+   "text": true,
+   "retired": true,
+   "why_retired": "A social-media template mock-up, not a picture style: it made every news picture a photo in a rounded box on a red gradient with a pill and a source line. Never used for prompts (15 Dec 2026)."
   },
   "B-torn-paper-photo-poster.jpg": {
    "kind": "photo-collage poster",
@@ -257,9 +259,16 @@
     "founder",
     "journey",
     "history of",
-    "years at"
+    "years at",
+    "chief",
+    "head of",
+    "steps down",
+    "joins",
+    "hires",
+    "exits"
    ],
-   "text": true
+   "text": true,
+   "prefer": true
   },
   "finshots-strategy-question-cast.jpg": {
    "kind": "question cover with a lined-up group",
@@ -281,9 +290,18 @@
     "film",
     "explainer",
     "question",
-    "behind"
+    "behind",
+    "partners",
+    "platform",
+    "bet",
+    "next",
+    "rivals",
+    "alliance",
+    "models",
+    "who gets"
    ],
-   "text": true
+   "text": true,
+   "prefer": true
   },
   "inshorts-cinematic-dark-poster.jpg": {
    "kind": "cinematic dark announcement poster",
@@ -303,9 +321,17 @@
     "unveils",
     "campaign launch",
     "war",
-    "battle"
+    "battle",
+    "global",
+    "rolls out",
+    "expands",
+    "goes live",
+    "agent",
+    "takes on",
+    "opens up"
    ],
-   "text": true
+   "text": true,
+   "prefer": true
   },
   "inshorts-year-ender-space.jpg": {
    "kind": "year-ender cover with a giant year",
@@ -326,9 +352,15 @@
     "biggest",
     "best of",
     "looking ahead",
-    "space"
+    "space",
+    "future",
+    "what next",
+    "forecast",
+    "2027 plans",
+    "roadmap"
    ],
-   "text": true
+   "text": true,
+   "prefer": true
   },
   "inshorts-year-ender-fire.jpg": {
    "kind": "year-ender photo with giant numerals behind the subject",
@@ -346,9 +378,15 @@
     "the year",
     "turbulent",
     "disruption",
-    "shake-up"
+    "shake-up",
+    "backlash",
+    "outrage",
+    "controversy",
+    "pulled",
+    "apology"
    ],
-   "text": true
+   "text": true,
+   "prefer": true
   },
   "finshots-product-question.jpg": {
    "kind": "black question poster with a product in hand",
@@ -371,9 +409,19 @@
     "out of stock",
     "launch",
     "d2c",
-    "packaging"
+    "packaging",
+    "shopping",
+    "products",
+    "tagged",
+    "commerce",
+    "shop",
+    "buy",
+    "sell",
+    "checkout",
+    "live stream"
    ],
-   "text": true
+   "text": true,
+   "prefer": true
   }
  }
 }
