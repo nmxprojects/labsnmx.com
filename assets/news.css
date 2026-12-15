@@ -467,3 +467,53 @@ html.nr-menu-open,html.nr-menu-open body{overflow:auto}
 .nr-ad-later{margin-top:auto;align-self:center;appearance:none;border:0;background:none;color:var(--nb-mute);font:500 13.5px/1 var(--font-body);padding:10px;cursor:pointer}
 :root[data-theme="dark"] .nr-acts button:not(.nr-acts--s button){background:#1d1d1b;color:#f1eee7}
 @media (prefers-reduced-motion:reduce){.nr-like.is-pop svg{animation:none}}
+
+/* v93 (15 Dec 2026): a story with a photo runs from the very top, behind the topic bar, and fades into a ground taken from the
+   bottom of its own picture (set by /assets/news-reel.js as --nr-ground), never a hard edge or a visible gradient band. A dark scene continues dark with
+   white words; a light scene continues light with black words (.nr-light). The full story opens from a black rounded button.
+   Pictures made for news60 are 4:5 with calm space at the bottom (.nr-tall); older wide ones fade the same way. No NMX take,
+   no second news60 label; like and share sit beside the black button. */
+.nr{padding-top:0;--nr-toph:calc(56px + env(safe-area-inset-top))}
+.nr-top{position:absolute;left:0;right:0;top:0;z-index:5;padding-top:calc(10px + env(safe-area-inset-top));background:transparent}
+.nr-sheet.nb-detail{z-index:7}
+.nr-card:not(.nr-photo){padding-top:var(--nr-toph)}
+.nr-ad-x{top:calc(var(--nr-toph) + 10px)}
+.nr-take,.nr-sheet .nb-take{display:none!important}
+.nr-card.nr-photo{--nr-ground:#0d0c0b;background:var(--nr-ground);color:#fff;isolation:isolate;transition:background-color .25s}
+.nr-photo .nr-pic{position:absolute;left:0;right:0;top:0;height:54%;z-index:1;background:transparent}
+.nr-photo.nr-tall .nr-pic{height:74%}
+.nr-photo .nr-pic>img{object-position:50% 30%}
+.nr-photo.nr-tall .nr-pic>img{object-position:50% 0}
+.nr-photo .nr-txt{position:relative;z-index:2;flex:0 1 auto;margin-top:auto;max-height:56%;justify-content:flex-end;padding:18px 18px 12px}
+.nr-photo .nr-txt h2{color:#fff}
+.nr-photo .nr-sum{color:rgba(255,255,255,.88);opacity:1}
+.nr-photo .nr-meta{color:rgba(255,255,255,.6)}
+.nr-photo.nr-light{color:#111110}
+.nr-photo.nr-light .nr-txt h2{color:#111110}
+.nr-photo.nr-light .nr-sum{color:rgba(17,17,16,.8)}
+.nr-photo.nr-light .nr-meta{color:rgba(17,17,16,.55)}
+
+.nr-foot{position:relative;z-index:2;flex:none;display:flex;align-items:center;gap:8px;margin:0 14px calc(14px + env(safe-area-inset-bottom))}
+.nr-foot .nr-acts{position:static;display:flex;gap:8px}
+.nr-foot .nr-acts button{height:54px;min-width:54px;padding:0 16px;border-radius:999px;background:#000;color:#fff}
+.nr-foot .nr-like.is-on{color:#ff4d5a}.nr-foot .nr-like.is-on svg{fill:#ff4d5a;stroke:#ff4d5a}
+.nr-more{flex:1;min-width:0;flex-direction:row;align-items:center;justify-content:space-between;gap:10px;width:auto;min-height:54px;margin:0;padding:0 18px;border-radius:999px;background:#000;color:#fff}
+.nr-more b{white-space:nowrap}
+.nr-more{justify-content:center}
+.nr-more::before{display:none}
+.nr-more b{font-size:15px}.nr-more span{font-size:12.5px;opacity:.6;white-space:nowrap}
+.nr-card:not(:has(.nr-pic>img)) .nr-more{background:#000}
+/* v93: the headline in Liliana, the NMX display face (xfont fills the characters the demo file lacks); the fade is the
+   picture's own, eased at its very bottom into the colour of its bottom edge, with no overlay band */
+.nr-txt h2,.nr-sheet .nb-d-head h2,.nr-ad-txt h2{font-family:var(--font-display,'Liliana',Inter,sans-serif);font-weight:400;letter-spacing:-.02em}
+.nr-txt h2{font-size:28px;line-height:1.04}
+.nr-s1 .nr-txt h2{font-size:25px}.nr-s2 .nr-txt h2{font-size:22px}
+.nr-sheet .nb-d-head h2{font-size:32px;line-height:1.02}
+.nr-ad-txt h2{font-size:28px;line-height:1.04}
+/* v93 (10:00): the picture stays sharp and whole; only its last edge eases into the colour of its own bottom, so a picture made
+   with dark space below simply continues down the screen. Headline bold, body text a little tighter. */
+.nr-photo .nr-pic{-webkit-mask-image:linear-gradient(180deg,#000 34%,rgba(0,0,0,0.987) 38.4%,rgba(0,0,0,0.951) 42.8%,rgba(0,0,0,0.896) 47.2%,rgba(0,0,0,0.825) 51.6%,rgba(0,0,0,0.741) 56.0%,rgba(0,0,0,0.648) 60.4%,rgba(0,0,0,0.55) 64.8%,rgba(0,0,0,0.45) 69.2%,rgba(0,0,0,0.352) 73.6%,rgba(0,0,0,0.259) 78.0%,rgba(0,0,0,0.175) 82.4%,rgba(0,0,0,0.104) 86.8%,rgba(0,0,0,0.049) 91.2%,rgba(0,0,0,0.013) 95.6%,rgba(0,0,0,0) 100.0%);mask-image:linear-gradient(180deg,#000 34%,rgba(0,0,0,0.987) 38.4%,rgba(0,0,0,0.951) 42.8%,rgba(0,0,0,0.896) 47.2%,rgba(0,0,0,0.825) 51.6%,rgba(0,0,0,0.741) 56.0%,rgba(0,0,0,0.648) 60.4%,rgba(0,0,0,0.55) 64.8%,rgba(0,0,0,0.45) 69.2%,rgba(0,0,0,0.352) 73.6%,rgba(0,0,0,0.259) 78.0%,rgba(0,0,0,0.175) 82.4%,rgba(0,0,0,0.104) 86.8%,rgba(0,0,0,0.049) 91.2%,rgba(0,0,0,0.013) 95.6%,rgba(0,0,0,0) 100.0%)}
+.nr-photo.nr-tall .nr-pic{-webkit-mask-image:linear-gradient(180deg,#000 66%,rgba(0,0,0,0.987) 68.3%,rgba(0,0,0,0.951) 70.5%,rgba(0,0,0,0.896) 72.8%,rgba(0,0,0,0.825) 75.1%,rgba(0,0,0,0.741) 77.3%,rgba(0,0,0,0.648) 79.6%,rgba(0,0,0,0.55) 81.9%,rgba(0,0,0,0.45) 84.1%,rgba(0,0,0,0.352) 86.4%,rgba(0,0,0,0.259) 88.7%,rgba(0,0,0,0.175) 90.9%,rgba(0,0,0,0.104) 93.2%,rgba(0,0,0,0.049) 95.5%,rgba(0,0,0,0.013) 97.7%,rgba(0,0,0,0) 100.0%);mask-image:linear-gradient(180deg,#000 66%,rgba(0,0,0,0.987) 68.3%,rgba(0,0,0,0.951) 70.5%,rgba(0,0,0,0.896) 72.8%,rgba(0,0,0,0.825) 75.1%,rgba(0,0,0,0.741) 77.3%,rgba(0,0,0,0.648) 79.6%,rgba(0,0,0,0.55) 81.9%,rgba(0,0,0,0.45) 84.1%,rgba(0,0,0,0.352) 86.4%,rgba(0,0,0,0.259) 88.7%,rgba(0,0,0,0.175) 90.9%,rgba(0,0,0,0.104) 93.2%,rgba(0,0,0,0.049) 95.5%,rgba(0,0,0,0.013) 97.7%,rgba(0,0,0,0) 100.0%)}
+.nr-txt h2,.nr-sheet .nb-d-head h2,.nr-ad-txt h2{font-weight:400;-webkit-text-stroke:.85px currentColor}   /* Liliana is one static weight: bold comes from a thicker stroke of the same letters */
+.nr-photo:not(.nr-light) .nr-more,.nr-photo:not(.nr-light) .nr-foot .nr-acts button{background:rgba(255,255,255,.14);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.nr-sum{line-height:1.45}.nr-s1 .nr-sum{line-height:1.42}.nr-s2 .nr-sum{line-height:1.38}

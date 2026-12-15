@@ -32,17 +32,39 @@
     var t = q(c, '.nb-by time'); if (!t) return '';
     return text(t).replace(/^(\d+ \w{3})\w*/, '$1').replace(/\s*IST$/, '');
   }
+  /* v93 (15 Dec 2026): a story with a photo runs from the very top (behind the topic bar) and fades into a ground taken from the
+     bottom of its own picture, never a hard edge: a dark scene continues dark with white words, a light scene continues light
+     with black words. The full story opens from a black rounded button. Pictures made for it are 4:5 with calm space below
+     (data-tall on the card's picture); older wide ones fade the same way. No NMX take here: news60 is the news, from the source. */
+  var TONES = {};
+  function toneOf(img) {                                         // the colour at the bottom of the picture, and whether it is light
+    var k = img.currentSrc || img.src; if (TONES[k]) return TONES[k];
+    try {
+      var c = document.createElement('canvas'); c.width = 20; c.height = 25; var g = c.getContext('2d');
+      g.drawImage(img, 0, 0, 20, 25); var d = g.getImageData(2, 22, 16, 3).data, r = 0, gr = 0, b = 0, n = d.length / 4;   // the bottom edge
+      for (var i = 0; i < d.length; i += 4) { r += d[i]; gr += d[i + 1]; b += d[i + 2]; }
+      r /= n; gr /= n; b /= n; var L = (0.2126 * r + 0.7152 * gr + 0.0722 * b) / 255, light = L > 0.55, f;
+      if (light && L < 0.7) { f = (0.7 - L) / (1 - L); r += (255 - r) * f; gr += (255 - gr) * f; b += (255 - b) * f; }   // the picture's own colour, only
+      else if (!light && L > 0.24) { f = 0.24 / L; r *= f; gr *= f; b *= f; }                                         // nudged where words wouldn't read
+      return (TONES[k] = { ground: 'rgb(' + [r, gr, b].map(Math.round).join(',') + ')', light: light });
+    } catch (e) { return null; }
+  }
+  function tones() {
+    [].forEach.call(track.querySelectorAll('.nr-photo .nr-pic>img'), function (img) {
+      var card = img.closest('.nr-card'), go = function () { var t = toneOf(img); if (!t) return; card.style.setProperty('--nr-ground', t.ground); card.classList.toggle('nr-light', t.light); };
+      if (img.complete && img.naturalWidth) go(); else img.addEventListener('load', go, { once: true });
+    });
+  }
   function slide(c) {
     var img = q(c, '.nb-media .nb-fig img'), tile = q(c, '.nb-media .nb-tile'), take = q(c, '.nb-take');
-    var pic = img ? '<img src="' + esc(img.getAttribute('src')) + '" alt="' + esc(img.getAttribute('alt') || '') + '" decoding="async">' : (tile ? tile.outerHTML : '');
-    return '<section class="nr-card nb-card--' + tone(c) + '" data-id="' + esc(c.id) + '">' +
-      '<div class="nr-pic">' + pic + '<span class="nr-pill" aria-hidden="true"><b>news60</b> by nmx labs</span>' + acts(c) + '</div>' +
+    var src = img ? (img.getAttribute('data-tall') || img.getAttribute('src')) : '', tall = !!(img && img.getAttribute('data-tall'));
+    var pic = img ? '<img src="' + esc(src) + '" alt="' + esc(img.getAttribute('alt') || '') + '" decoding="async">' : (tile ? tile.outerHTML : '');
+    return '<section class="nr-card nb-card--' + tone(c) + (img ? ' nr-photo' + (tall ? ' nr-tall' : '') : '') + '" data-id="' + esc(c.id) + '">' +
+      '<div class="nr-pic">' + pic + '</div>' +                                                      // v93: no second news60 label
       '<div class="nr-txt"><h2>' + esc(text(q(c, 'h3'))) + '</h2>' +
       '<p class="nr-sum">' + esc(text(q(c, '.nb-sum'))) + '</p>' +
-      (take ? '<p class="nr-take">' + take.innerHTML + '</p>' : '') +
       '<p class="nr-meta">' + esc(c.getAttribute('data-src') || '') + ' / ' + esc(whenText(c)) + '</p></div>' +
-      '<button type="button" class="nr-more"' + (img ? ' style="--nr-bg:url(&quot;' + esc(img.getAttribute('src')) + '&quot;)"' : '') + '>' +
-      '<b>Swipe up for the full story</b><span>or tap here · left and right for more stories</span></button></section>';
+      '<div class="nr-foot"><button type="button" class="nr-more"><b>Tap to read the full news</b></button>' + acts(c) + '</div></section>';   // v93: like and share beside it
   }
   function fitAll() {                                            // text that doesn't fit gets smaller, then the take steps aside
     [].forEach.call(track.querySelectorAll('.nr-card'), function (s) {
@@ -58,7 +80,7 @@
     slides = []; var at = cardSpots(list.length);
     list.forEach(function (c, i) { slides.push({ k: 'story', i: i }); if (at.indexOf(i + 1) > -1) slides.push({ k: 'card', n: at.indexOf(i + 1) + 1 }); });
     track.innerHTML = list.length ? slides.map(function (x) { return x.k === 'story' ? slide(list[x.i]) : cardHTML(x.n); }).join('') : '<p class="nr-empty">Nothing under that filter right now. Try <b>All</b>.</p>';
-    fitAll(); castIn();
+    fitAll(); castIn(); tones();   // v93
     var i = keepId ? list.findIndex(function (c) { return c.id === keepId; }) : 0;
     goStory(Math.max(0, i), true); lastPos = pos;
     list.forEach(function (c) { paintLike(c, track); }); likeCount(list[cur]);

@@ -153,6 +153,7 @@ def apply_removals():
         for k, t in removals.news_removals().items():
             if k not in rem or rem[k] < t: rem[k] = t
         req_pics = removals.news_pictures()
+        req_pics += [re.sub(r'\.(\w+)$', '-tall.' + e, x) for x in list(req_pics) for e in ('webp', 'png', 'jpg') if not x.endswith('-tall.' + e)]   # v92: and its tall news60 copy
     except Exception as e:
         print('News removal requests skipped: ' + str(e)); req_pics = []
     keep, gone = [], []
@@ -167,14 +168,15 @@ def apply_removals():
     if txt != raw:
         open(p, 'w', encoding='utf-8').write(txt); WRITTEN.append('content/news.json')
     for x in gone:
-        img = str(x.get('image') or '')
-        if img.startswith('/assets/home/news-') and not any(y.get('image') == img for y in keep):
-            f = os.path.join(ROOT, img.lstrip('/'))
-            if os.path.exists(f): os.remove(f); WRITTEN.append(img.lstrip('/') + ' (deleted)')
+        for key in ('image', 'image_tall'):                           # v92: the tall news60 picture goes with its story
+            img = str(x.get(key) or '')
+            if img.startswith('/assets/home/news-') and not any(y.get('image') == img or y.get('image_tall') == img for y in keep):
+                f = os.path.join(ROOT, img.lstrip('/'))
+                if os.path.exists(f): os.remove(f); WRITTEN.append(img.lstrip('/') + ' (deleted)')
         print('News removed from the site:', x.get('title', '')[:80])
     for img in req_pics:                                              # v67: the story may already be out of news.json
         f = os.path.join(ROOT, img.lstrip('/'))
-        if os.path.exists(f) and not any(y.get('image') == img for y in keep):
+        if os.path.exists(f) and not any(y.get('image') == img or y.get('image_tall') == img for y in keep):
             os.remove(f); WRITTEN.append(img.lstrip('/') + ' (deleted)'); print('News picture removed:', img)
     return gone
 
@@ -512,8 +514,10 @@ def bento_card(x, i, now):
             cr = '<a href="' + esc(x['image_credit_url']) + '" target="_blank" rel="noopener">' + cr + '</a>'
         cap = ' '.join(b for b in [esc(x.get('image_caption') or ''),
                                    '<span class="nb-credit">Image: ' + cr + '</span>' if cr else ''] if b)
+        tall = str(x.get('image_tall') or '')                      # v92-v93: the 4:5 picture with dark space for news60 on phones
+        tall = (' data-tall="' + esc(tall) + '"') if tall.startswith('/assets/home/news-') else ''
         fig = ('<figure class="nb-fig"><img src="' + esc(x['image']) + '" alt="' + esc(x.get('image_alt') or '')
-               + '" width="640" height="400" loading="lazy" decoding="async">'
+               + '" width="640" height="400"' + tall + ' loading="lazy" decoding="async">'
                + ('<figcaption>' + cap + '</figcaption>' if cap else '') + '</figure>')
 
     links = ['<a href="' + esc(x['url']) + '" target="_blank" rel="noopener">' + ('Read more at <b>' + esc(source_name(x)) + '</b>' if FEED else 'Source: ' + esc(x['source'])) + '</a>']
@@ -671,10 +675,10 @@ def news_page(items, posts, now=None):
              + '<p class="nb-empty" id="nbEmpty" hidden>Nothing under that filter right now. Try <b>All</b>.</p>\n'
              + ('<aside class="nw-blog nb-blog"><h3>From our blog</h3><ul>' + ''.join(blog) + '</ul></aside>\n' if blog else '')
              + NB_JS + '\n'
-             + '<script src="/assets/news-cards.js?v=6" defer></script>\n<script src="/assets/news-reel.js?v=4" defer></script>\n'                       # v60: cards that move; a story opens beside the news
+             + '<script src="/assets/news-cards.js?v=6" defer></script>\n<script src="/assets/news-reel.js?v=6" defer></script>\n'                       # v60: cards that move; a story opens beside the news
              + ('<script src="/assets/social-embeds.js" defer></script>\n' if 'class="sx ' in cards else ''))
     s = between(s, '<!--NEWS-FRONT-->', '<!--/NEWS-FRONT-->', front)
-    s = re.sub(r'href="/assets/news\.css(?:\?v=\d+)?"', 'href="/assets/news.css?v=90"', s)          # v61: a new look shows at once
+    s = re.sub(r'href="/assets/news\.css(?:\?v=\d+)?"', 'href="/assets/news.css?v=93"', s)          # v61: a new look shows at once
     if NEWS_NOINDEX:                                                   # v62: out of Google's index while AdSense reviews the site
         s = re.sub(r'<meta name="robots" content="[^"]*">', '<meta name="robots" content="noindex, follow">', s, count=1)
     s = re.sub(r'<h1>News(?: feed| under 60)?</h1>', '<h1>News under 60</h1>', s)                 # v83: the page is still called News
