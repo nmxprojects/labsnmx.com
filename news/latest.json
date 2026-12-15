@@ -6,13 +6,14 @@
    "date": "2026-12-09",
    "topic": "AI",
    "region": "Global",
-   "title": "Google takes its Gemini agent global, with Claude in it now and OpenAI next",
-   "summary": "Google opened its Gemini agent to businesses worldwide on 9 December, built into Workspace and Gmail and able to query BigQuery, Databricks and Snowflake in plain English. Admins can switch on Anthropic's Claude Opus 5.5 and Sonnet 5.5 today, with OpenAI models in preview next week. For many teams, that could replace a separate AI subscription.",
-   "take": "Before renewing separate ChatGPT or Claude seats, we'd ask the Workspace admin what's already switched on.",
+   "title": "Admins can add Claude to Gemini for business, OpenAI next",
+   "summary": "Google began a phased global rollout of its Gemini agent for businesses on 9 December. Admins can opt into Claude Opus 5.5 and Sonnet 5.5, while OpenAI models were scheduled for preview in the week of 14 December. Databricks and Snowflake queries are also in preview, giving teams more ways to connect AI with company data.",
+   "take": "We'd check our Workspace access and admin controls before changing the team's AI subscriptions.",
    "source": "Sundar Pichai, Google: The Keyword",
    "url": "https://blog.google/company-news/inside-google/message-ceo/gemini-agent-expansion/",
    "link": "https://labsnmx.com/news/gemini-agent-goes-global-for-businesses-with-openai-models-d/",
-   "added_at": "2026-12-09T16:02:32Z"
+   "added_at": "2026-12-09T16:02:32Z",
+   "image": "https://labsnmx.com/assets/home/news-gemini-agent-goes-global-for-businesses-with-opena.webp"
   },
   {
    "id": "ask-youtube-expands-into-select-live-streams-for-real-time-v",
