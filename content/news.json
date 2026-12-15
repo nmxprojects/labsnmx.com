@@ -88,6 +88,8 @@
    "source": "Google Search Central Blog",
    "url": "https://developers.google.com/search/blog/2026/12/search-generative-ai-insights",
    "id": "google-starts-showing-clicks-from-ai-overviews-and-ai-mode-i",
+   "brief": "Since 1 December, Search Console shows clicks and click-through rate from AI Overviews and AI Mode, not just impressions.",
+   "full": "Google added clicks and average click-through rate to the generative AI performance reports in Search Console on 1 December. They cover AI Overviews and AI Mode in Search, and Discover's AI features. Until now those reports showed only impressions; the clicks were counted, but mixed into the main Performance report with ordinary results.\n\nThe report treats AI Overviews and AI Mode as one source. You can split it by page, country, date and device, but not by query or by feature. Because AI searches are long and conversational, Google gathers similar ones into query groups instead of listing them, rolling out over the coming weeks. You'll find it under Performance, Search results, Generative AI.\n\nReporting links the timing to the UK competition regulator's conduct requirements for Google, which took effect on 3 December and require aggregated data on impressions, clicks and click-through rate for these features.\n\nRead the numbers with care. The main Search results report still includes AI clicks, so comparing the two tabs doesn't isolate the classic blue links. The useful view is page by page: find pages with many AI impressions and few AI clicks, and ask what the AI answer already gave away.",
    "topic_label": "AI search and answers",
    "origin": {
     "platform": "Product blog",
@@ -102,13 +104,13 @@
      "url": "https://www.seroundtable.com/google-search-console-generative-ai-data-42650.html"
     }
    ],
-   "buzz": "Barry Schwartz of Search Engine Roundtable said he saw AI click data in his own reports by 11:15 am ET on 1 December, and was openly sceptical of Google’s CTR claim. He also noted Google did not mention a UK regulator requirement for these metrics.",
    "trending": true,
    "added_at": "2026-12-02T11:55:01Z",
+   "saved_at": "2026-12-15T06:06:00Z",
    "time": "18:02",
-   "live_at": "2026-12-02T12:33:04Z",
-   "full": "Google added clicks and average click-through rate to the generative AI performance reports in Search Console on 1 December. They cover AI Overviews and AI Mode in Search, and Discover's AI features. Until now those reports showed only impressions; the clicks were counted, but mixed into the main Performance report with ordinary results.\n\nThe report treats AI Overviews and AI Mode as one source. You can split it by page, country, date and device, but not by query or by feature. Because AI searches are long and conversational, Google gathers similar ones into query groups instead of listing them, rolling out over the coming weeks. You'll find it under Performance, Search results, Generative AI.\n\nReporting links the timing to the UK competition regulator's conduct requirements for Google, which took effect on 3 December and require aggregated data on impressions, clicks and click-through rate for these features.\n\nRead the numbers with care. The main Search results report still includes AI clicks, so comparing the two tabs doesn't isolate the classic blue links. The useful view is page by page: find pages with many AI impressions and few AI clicks, and ask what the AI answer already gave away.",
-   "rewrite": "v81-60words"
+   "image": "/assets/home/news-google-starts-showing-clicks-from-ai-overviews-and.webp",
+   "image_alt": "Search Console now counts the clicks AI Overviews and AI Mode send you",
+   "image_tall": "/assets/home/news-google-starts-showing-clicks-from-ai-overviews-and-tall.webp"
   },
   {
    "date": "2026-12-02",
@@ -172,13 +174,17 @@
    "take": "When the product's job changes, the logo must stop describing the old one. Docker changed just enough.",
    "source": "DEV Community (Docker)",
    "url": "https://dev.to/docker/docker-rebrand-2026-new-logo-colors-and-strategy-explained-10g2",
+   "id": "docker-drops-the-box-carrying-whale-for-run-on-trust",
+   "brief": "Docker unveiled a new identity on 19 November.",
+   "full": "Docker introduced the rebrand in a post titled \"Meet the New Docker: Built to Run on Trust\". The argument is simple: containers isolate workloads, but AI agents act on their own, deciding what to run and what to access, so they need isolation and governance built for them.\n\nThe whale stays, which keeps more than a decade of recognition, but the cargo goes. Docker says it is no longer defined only by containers, and the new Moby is a rounded form with an upturned tail. Docker Desktop 4.100.0, released the same day, carries the new look.\n\nPartners saw the logo, colour system and product UI a week early, at a briefing on 12 November. Developer reaction has been mixed; plenty of comments say the new whale takes a second look to read.\n\nOur deep dive puts this beside FutureBrand's relaunch: two brands redesigning for a world where software, not people, does more of the work.",
    "deep": "/blog/rebrand-for-ai-agents-docker-futurebrand/",
    "trending": true,
-   "date_label": "",
-   "id": "docker-drops-the-box-carrying-whale-for-run-on-trust",
-   "live_at": "2026-11-19T03:30:00Z",
-   "full": "Docker introduced the rebrand in a post titled \"Meet the New Docker: Built to Run on Trust\". The argument is simple: containers isolate workloads, but AI agents act on their own, deciding what to run and what to access, so they need isolation and governance built for them.\n\nThe whale stays, which keeps more than a decade of recognition, but the cargo goes. Docker says it is no longer defined only by containers, and the new Moby is a rounded form with an upturned tail. Docker Desktop 4.100.0, released the same day, carries the new look.\n\nPartners saw the logo, colour system and product UI a week early, at a briefing on 12 November. Developer reaction has been mixed; plenty of comments say the new whale takes a second look to read.\n\nOur deep dive puts this beside FutureBrand's relaunch: two brands redesigning for a world where software, not people, does more of the work.",
-   "rewrite": "v81-60words"
+   "added_at": "2026-12-15T06:06:00Z",
+   "saved_at": "2026-12-15T06:06:00Z",
+   "time": "09:00",
+   "image": "/assets/home/news-docker-drops-the-box-carrying-whale-for-run-on-tru.webp",
+   "image_alt": "Docker drops the containers from its whale for “Run on Trust”",
+   "image_tall": "/assets/home/news-docker-drops-the-box-carrying-whale-for-run-on-tru-tall.webp"
   },
   {
    "date": "2026-11-19",
@@ -206,11 +212,15 @@
    "take": "The biggest launch of the year was won on creators' screens, not billboards. Plan for the watch.",
    "source": "Design Week",
    "url": "https://www.designweek.co.uk/the-outline-futurebrand-relaunch-gta-vi-heist-kits-and-a-dalek-23-11-2026/",
-   "date_label": "",
    "id": "gta-vi-lands-and-so-does-an-influencer-kit-with-bite",
-   "live_at": "2026-11-19T03:30:00Z",
+   "brief": "Grand Theft Auto VI launched on 19 November on PlayStation 5 and Xbox Series X|S, and viewers watched 125. 5 million hours of it in the first 24 hours.",
    "full": "GTA VI arrived 13 years after its predecessor. In its first 24 hours, viewers watched 125.5 million hours of it across Kick, Twitch and YouTube, according to Sensor Tower data reported by CNBC: a creator economy that appeared overnight.\n\nXbox had a problem. PlayStation holds marketing rights to the game, so Xbox couldn't mention it. Its answer was the Xbox Series X-BITE: one working Series X inside a five-foot animatronic alligator, with a bite-marked controller, given away through a sweepstakes on X, Instagram and TikTok for US entrants. Xbox's own line was that an alligator had swallowed an Xbox whole. Fans got the joke without a word about Vice City.\n\nRockstar did its own seeding. Weeks before launch, creators including TmarTn, TheRadBrad and xQc unboxed packages with a Rockstar cap, a Vice City shirt, stickers, a tote and an engraved Zippo lighter. Fans said the free kit looked better than the $399.99 Vice City Collection, which doesn't even include the game.\n\nFor any big cultural moment, the attention lives where people watch other people play, react and unbox. Brands that can't buy in can still join in, if the idea is good enough to share.",
-   "rewrite": "v81-60words"
+   "added_at": "2026-12-15T06:06:00Z",
+   "saved_at": "2026-12-15T06:06:00Z",
+   "time": "09:00",
+   "image": "/assets/home/news-gta-vi-lands-and-so-does-an-influencer-kit-with-bi.webp",
+   "image_alt": "GTA VI lands, and Xbox markets it without saying its name",
+   "image_tall": "/assets/home/news-gta-vi-lands-and-so-does-an-influencer-kit-with-bi-tall.webp"
   },
   {
    "date": "2026-11-18",
