@@ -89,7 +89,7 @@ def pending(today, now_hm):
     if not os.path.exists(p): return []
     items = [x for x in json.load(open(p, encoding='utf-8')).get('items', []) if x.get('title')]
     if not any(x.get('live_at') for x in items): return ['first v15 run'] if items else []
-    return [x['title'][:60] for x in items if not x.get('live_at') and due(x, today, now_hm)]
+    return [x['title'][:60] for x in items if not x.get('live_at') and due(x, today, now_hm)] + labels_pending(today, now_hm)   # v98
 
 def clip(s, n):
     s = re.sub(r'\s+', ' ', str(s or '')).strip()
@@ -370,15 +370,25 @@ def is_fresh(x, now, hours=LATEST_HOURS):
 # v97 (15 Dec 2026): Latest, Trending, Developing and Breaking are worked out by the build, never ticked by hand. A newsroom
 # ranks by news values: how new it is, how many independent outlets carry it (corroboration), how close it is to the origin,
 # and whether it is still moving (follow-ups on the same story). Reader attention ("reads": most read, shared) joins when it
-# is known. The same rules run on every build, so a story slides from Trending to plain news by itself as it ages.
-#   Breaking    new in the last 6 hours and carried by 3 or more outlets. Rare on purpose.
-#   Developing  the newest story of a thread (same company or product) with 2+ stories in the last 5 days, itself under 5 days old.
-#   Trending    the top of the last 7 days by score, at most 8, never a story older than 7 days.
+# is known.
+# v98 (15 Dec 2026): every label has a time limit, so no story wears one for ever. The limits follow newsroom practice:
+# a breaking tag comes off within hours (Facebook's breaking indicator lasts 6 hours; Global Voices takes BREAKING out of
+# a headline within 2), "developing" is for a story that is still moving (ABC: "This is a developing story"), and Trending
+# is what readers are on now, not last week.
+#   Breaking    new in the last 6 hours and carried by 3 or more outlets. Rare on purpose. Off after 6 hours.
+#   Developing  the newest story of a thread (same company or product) with another story in the 72 hours before it, itself
+#               under 48 hours old. Off after 48 hours, or as soon as a newer story on the thread arrives.
+#   Trending    the top 6 of the last 48 hours by score (40 or more), and always the top 2 of the last 72 hours, so the list
+#               is only empty when nothing has run for 3 days. Off after 48 hours (72 for the top 2).
 #   Latest      went live in the last 36 hours (unchanged).
+# The 30-minute check (build.py --due) rebuilds the moment any label would change (news/labels.json holds the last set), the
+# nightly run checks them all again, and every badge carries its own end time (data-exp), so a page that is still open, or
+# served from a cache, drops it on time too.
 ENTITIES = ['google', 'gemini', 'youtube', 'search console', 'ai mode', 'ai overviews', 'apple', 'samsung', 'openai', 'chatgpt', 'anthropic', 'claude',
             'meta', 'instagram', 'whatsapp', 'threads', 'adobe', 'figma', 'canva', 'affinity', 'microsoft', 'amazon', 'flipkart', 'blinkit', 'zepto',
             'swiggy', 'zomato', 'eternal', 'nykaa', 'tata', 'reliance', 'netflix', 'spotify', 'linkedin', 'pinterest', 'x ', 'docker', 'xbox', 'gta']
 BUZZ_HALF_LIFE_H = 30.0
+LAB_BREAK_H, LAB_DEV_H, LAB_THREAD_H, LAB_TREND_H, LAB_TREND_FLOOR_H, LAB_TREND_N = 6, 48, 72, 48, 72, 6
 
 
 def story_dt(x, now):
@@ -395,39 +405,100 @@ def entities_of(x):
     return {e.strip() for e in ENTITIES if (' ' + e.strip() + ' ') in t}
 
 
+def iso_z(d):
+    return d.astimezone(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+
+
 def auto_labels(items, now):
-    """Sets x['trending'], x['developing'], x['breaking'], x['updates'], x['score'] and x['why'] on every story."""
+    """Sets x['trending'], x['developing'], x['breaking'], x['updates'], x['score'], x['why'] and x['label_exp'] on every story."""
     ents = {x['id']: entities_of(x) for x in items}
+    sdt = {x['id']: story_dt(x, now) for x in items}
     rows = []
     for x in items:
-        age = max(0.0, (now - story_dt(x, now)).total_seconds() / 3600.0)
+        age = max(0.0, (now - sdt[x['id']]).total_seconds() / 3600.0)
         out = len({str(r.get('source') or r.get('url') or '').lower() for r in (x.get('reported_by') or []) if isinstance(r, dict)})
         cover = 1 + out
         plat = str((x.get('origin') or {}).get('platform') or '')
         auth = 1.0 if plat in ('Newsroom', 'Regulator', 'Product blog', 'Executive', 'Official channel') else 0.5
         thread = [y for y in items if y is not x and ents[y['id']] & ents[x['id']] - {'x'}
-                  and abs((story_dt(y, now) - story_dt(x, now)).total_seconds()) <= 5 * 86400]
+                  and abs((sdt[y['id']] - sdt[x['id']]).total_seconds()) <= LAB_THREAD_H * 3600]
         try: buzz = float(x.get('reads') or 0)
         except (TypeError, ValueError): buzz = 0.0
         rec = 0.5 ** (age / BUZZ_HALF_LIFE_H)
-        score = 40 * rec + 12 * min(cover, 4) + 10 * auth + 12 * min(len(thread), 3) + min(buzz, 40) + (15 if x.get('trending') else 0)
+        manual = 15 if (x.get('trending') and age <= LAB_TREND_H) else 0          # v98: a hand-ticked Trending helps for 48 hours only
+        score = 40 * rec + 12 * min(cover, 4) + 10 * auth + 12 * min(len(thread), 3) + min(buzz, 40) + manual
         rows.append((x, age, cover, thread, score))
-    top = sorted([r for r in rows if r[1] <= 168], key=lambda r: r[4], reverse=True)
-    hot = {r[0]['id'] for r in top[:8] if r[4] >= 40} | {r[0]['id'] for r in top[:3]}   # a newsroom's Trending is never empty: at least the top 3
+    by_score = lambda L: sorted(L, key=lambda r: r[4], reverse=True)
+    top48 = [r[0]['id'] for r in by_score([r for r in rows if r[1] <= LAB_TREND_H and r[4] >= 40])[:LAB_TREND_N]]
+    floor = [r[0]['id'] for r in by_score([r for r in rows if r[1] <= LAB_TREND_FLOOR_H])[:2]]
+    hot = set(top48) | set(floor)
     for x, age, cover, thread, score in rows:
-        newest = all(story_dt(y, now) <= story_dt(x, now) for y in thread)
-        x['breaking'] = bool(age <= 6 and cover >= 3)
-        x['developing'] = bool(len(thread) >= 1 and newest and age <= 120)
+        t0 = sdt[x['id']]
+        newest = all(sdt[y['id']] <= t0 for y in thread)
+        x['breaking'] = bool(age <= LAB_BREAK_H and cover >= 3)
+        x['developing'] = bool(thread and newest and age <= LAB_DEV_H)
         x['trending'] = bool(x['id'] in hot or x['breaking'])
+        exp = {}
+        if x['breaking']: exp['breaking'] = iso_z(t0 + dt.timedelta(hours=LAB_BREAK_H))
+        if x['developing']: exp['developing'] = iso_z(t0 + dt.timedelta(hours=LAB_DEV_H))
+        if x['trending']: exp['trending'] = iso_z(t0 + dt.timedelta(hours=LAB_TREND_FLOOR_H if x['id'] in floor else LAB_TREND_H if x['id'] in top48 else LAB_BREAK_H))
+        exp['fresh'] = iso_z(live_dt_news(x) + dt.timedelta(hours=LATEST_HOURS))
+        x['label_exp'] = exp
         x['updates'] = len(thread) + 1 if thread else 0
-        x['thread_ids'] = [y['id'] for y in sorted(thread, key=lambda y: story_dt(y, now), reverse=True)][:4]
+        x['thread_ids'] = [y['id'] for y in sorted(thread, key=lambda y: sdt[y['id']], reverse=True)][:4]
         x['score'] = round(score, 1)
         why = []
         if cover > 1: why.append('carried by %d outlets' % cover)
-        if thread: why.append('%d earlier stor%s on the same thing' % (len(thread), 'y' if len(thread) == 1 else 'ies'))
+        if thread: why.append('%d other stor%s on the same thing' % (len(thread), 'y' if len(thread) == 1 else 'ies'))
         if age < 48: why.append('new today' if age < 24 else 'new yesterday')
         x['why'] = ' · '.join(why)
     return items
+
+
+def label_state(items, now):
+    """v98: the labels each story wears right now, e.g. {"id": "bdtn"} (breaking, developing, trending, latest)."""
+    return {x['id']: ''.join(k for k, on in (('b', x.get('breaking')), ('d', x.get('developing')), ('t', x.get('trending')), ('n', is_fresh(x, now))) if on)
+            for x in items}
+
+
+def labels_pending(today, now_hm):
+    """v98, for `build.py --due`: a rebuild is due when any story would gain or lose a label now."""
+    try:
+        items = load(today, set(), now_hm)
+        now = dt.datetime.now(dt.timezone.utc)
+        auto_labels(items, now)
+        new = label_state(items, now)
+        p = os.path.join(ROOT, 'news', 'labels.json')
+        if not os.path.exists(p): return ['labels: first check'] if items else []
+        old = (json.load(open(p, encoding='utf-8')) or {}).get('labels') or {}
+        diff = sorted(i for i in set(old) | set(new) if old.get(i, '') != new.get(i, ''))
+        return ['labels changed on ' + ', '.join(d[:40] for d in diff[:4]) + (' and %d more' % (len(diff) - 4) if len(diff) > 4 else '')] if diff else []
+    except Exception as e:
+        return ['label check failed (' + str(e)[:80] + '), building to be safe']
+
+
+# v98: removes a label from the page once its time is up (cards, chips, story pages, Top news), and shows "3 hours ago"
+# on stories under a day old, like a newsroom's front page. The build takes the label off for good on its next run.
+LABEL_JS = """<script>
+(function(){
+  var now = Date.now(), Q = function(s, r){ return [].slice.call((r || document).querySelectorAll(s)); };
+  function gone(e){ var t = Date.parse(e.getAttribute('data-exp') || ''); return t && t < now; }
+  Q('[data-exp]').forEach(function(e){ if (gone(e)) e.remove(); });
+  Q('.nb-card').forEach(function(c){
+    [['brk','breaking'],['dev','dev'],['hot','trending'],['new','fresh']].forEach(function(k){
+      var t = Date.parse(c.getAttribute('data-' + k[0] + '-exp') || ''); if (t && t < now) c.setAttribute('data-' + k[1], '0');
+    });
+  });
+  Q('.nb-chip').forEach(function(b){
+    var f = b.getAttribute('data-filter'), a = {fresh:'fresh', trending:'trending', developing:'dev'}[f]; if (!a) return;
+    var n = Q('.nb-card[data-' + a + '="1"]').length, sp = b.querySelector('span'); if (sp) sp.textContent = n; if (!n) b.hidden = true;
+  });
+  Q('time[data-rel]').forEach(function(t){
+    var d = Date.parse(t.getAttribute('datetime') || ''); if (!d) return; var m = Math.round((now - d) / 60000); if (m < 0 || m >= 1440) return;
+    t.title = t.textContent; t.textContent = m < 60 ? (m <= 1 ? 'Just now' : m + ' minutes ago') : (Math.floor(m / 60) === 1 ? '1 hour ago' : Math.floor(m / 60) + ' hours ago');
+  });
+})();
+</script>"""
 
 
 def tile_size(i, x, fresh):
@@ -566,14 +637,17 @@ def bento_card(x, i, now):
         cls.append('nb-card--wash')
 
     badges = []
+    ex = x.get('label_exp') or {}
+    xa = lambda k: (' data-exp="' + ex[k] + '"') if ex.get(k) else ''                  # v98: each label knows when it comes off
     if x.get('breaking'):
-        badges.append('<span class="nb-badge nb-badge--brk">Breaking</span>')
+        badges.append('<span class="nb-badge nb-badge--brk"' + xa('breaking') + '>Breaking</span>')
     if x.get('developing'):
-        badges.append('<span class="nb-badge nb-badge--dev" title="' + esc(x.get('why') or '') + '">Developing</span>')
+        badges.append('<span class="nb-badge nb-badge--dev"' + xa('developing') + ' title="' + esc(x.get('why') or '') + '">Developing</span>')
     if fresh:
-        badges.append('<span class="nb-badge nb-badge--new">Latest</span>')
+        badges.append('<span class="nb-badge nb-badge--new"' + xa('fresh') + '>Latest</span>')
     if trend:
-        badges.append('<span class="nb-badge nb-badge--hot">Trending</span>')
+        badges.append('<span class="nb-badge nb-badge--hot"' + xa('trending') + '>Trending</span>')
+    exps = ''.join(' data-' + a + '-exp="' + ex[k] + '"' for a, k in (('brk', 'breaking'), ('dev', 'developing'), ('hot', 'trending'), ('new', 'fresh')) if ex.get(k))
 
     fig = ''
     if x.get('image'):
@@ -625,14 +699,14 @@ def bento_card(x, i, now):
         body = ('<div class="nb-body">'
                 + '<p class="nb-meta"><span class="nb-tag">' + esc(x['topic']) + '</span>' + ''.join(badges) + '</p>'
                 + '<h3>' + esc(x['title']) + '</h3>'
-                + '<p class="nb-by">short by <b>NMX Labs</b> · <time datetime="' + when_iso(x) + '">' + esc(when_label(x)) + '</time></p>'
+                + '<p class="nb-by">short by <b>NMX Labs</b> · <time data-rel datetime="' + when_iso(x) + '">' + esc(when_label(x)) + '</time></p>'
                 + '<p class="nb-sum">' + summary + '</p>'
                 + take + more + tpl
                 + '<p class="nb-links">' + ' '.join(links) + '</p>'
                 + '</div>')
         return ('<article class="' + ' '.join(cls) + '" id="' + esc(x['id']) + '" data-topic="' + esc(x['topic'].lower())
-                + '" data-fresh="' + ('1' if fresh else '0') + '" data-trending="' + ('1' if trend else '0') + '" data-dev="' + ('1' if x.get('developing') else '0')
-                + '" data-region="' + reg + '" data-title="' + esc(x['title']) + '" data-src="' + esc(source_name(x)) + '" data-url="' + esc(x['url']) + '">'
+                + '" data-fresh="' + ('1' if fresh else '0') + '" data-trending="' + ('1' if trend else '0') + '" data-dev="' + ('1' if x.get('developing') else '0') + '"' + exps
+                + ' data-region="' + reg + '" data-title="' + esc(x['title']) + '" data-src="' + esc(source_name(x)) + '" data-url="' + esc(x['url']) + '">'
                 + '<div class="nb-media">' + (fig or media_tile(x)) + '</div>' + body + '</article>')
     body = ('<div class="nb-body">'
             + '<p class="nb-meta"><span class="nb-tag">' + esc(x['topic']) + '</span>'
@@ -646,8 +720,8 @@ def bento_card(x, i, now):
             + '</div>')
     inner = ('<div class="nb-pmain">' + fig + body + '</div><div class="nb-pside">' + sx + '</div>') if size == 'post' else (fig + body)
     return ('<article class="' + ' '.join(cls) + '" id="' + esc(x['id']) + '" data-topic="' + esc(x['topic'].lower())
-            + '" data-fresh="' + ('1' if fresh else '0') + '" data-trending="' + ('1' if trend else '0') + '" data-dev="' + ('1' if x.get('developing') else '0')
-            + '" data-region="' + reg + '" data-title="' + esc(x['title']) + '">'
+            + '" data-fresh="' + ('1' if fresh else '0') + '" data-trending="' + ('1' if trend else '0') + '" data-dev="' + ('1' if x.get('developing') else '0') + '"' + exps
+            + ' data-region="' + reg + '" data-title="' + esc(x['title']) + '">'
             + inner + '</article>')
 
 
@@ -744,7 +818,7 @@ def news_page(items, posts, now=None):
              + '<div class="nb-grid' + (' nb-feed' if FEED else '') + '" id="nbGrid">' + cards + '</div>\n'
              + '<p class="nb-empty" id="nbEmpty" hidden>Nothing under that filter right now. Try <b>All</b>.</p>\n'
              + ('<aside class="nw-blog nb-blog"><h3>From our blog</h3><ul>' + ''.join(blog) + '</ul></aside>\n' if blog else '')
-             + NB_JS + '\n'
+             + LABEL_JS + '\n' + NB_JS + '\n'
              + '<script src="/assets/news-cards.js?v=7" defer></script>\n<script src="/assets/news-reel.js?v=7" defer></script>\n'                       # v60: cards that move; a story opens beside the news
              + ('<script src="/assets/social-embeds.js" defer></script>\n' if 'class="sx ' in cards else ''))
     s = between(s, '<!--NEWS-FRONT-->', '<!--/NEWS-FRONT-->', front)
@@ -909,6 +983,7 @@ STORY_CSS = """<style id="ns-css">
 .ns-bh{font-size:14.5px;line-height:1.3;font-weight:500}
 .ns-lab{display:inline-block;align-self:flex-start;margin:0 6px 0 0;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:500;background:#f04e23;color:#fff}
 .ns-lab--developing{background:#7c5cff}.ns-lab--breaking{background:#e42030}
+.ns-dev{margin:0 0 14px;font-size:14px;line-height:1.5;color:#7c5cff}
 .ns-bt .ns-lab{margin-top:2px}
 .ns-pns{display:flex;justify-content:space-between;gap:10px;margin:28px 0 0}
 .ns-pn{display:inline-flex;align-items:center;height:42px;padding:0 18px;border-radius:999px;background:rgba(17,17,16,.06);color:var(--ink,#111110);text-decoration:none;font-size:14px;font-weight:500}
@@ -983,8 +1058,9 @@ def story_page(x, items, tpl):
     by_id = {y['id']: y for y in ok}
     earlier = [by_id[t] for t in (x.get('thread_ids') or []) if t in by_id]
     def lab(y):
-        out = [n for k, n in (('breaking', 'Breaking'), ('developing', 'Developing'), ('trending', 'Trending')) if y.get(k)]
-        return ''.join('<span class="ns-lab ns-lab--' + n.lower() + '">' + n + '</span>' for n in out)
+        ex = y.get('label_exp') or {}
+        out = [(k, n) for k, n in (('breaking', 'Breaking'), ('developing', 'Developing'), ('trending', 'Trending')) if y.get(k)]
+        return ''.join('<span class="ns-lab ns-lab--' + n.lower() + '"' + ((' data-exp="' + ex[k] + '"') if ex.get(k) else '') + '>' + n + '</span>' for k, n in out)
     def pn(y, d):
         if not y: return '<span class="ns-pn is-off">' + ('\u2039 Newer' if d == 'n' else 'Older \u203a') + '</span>'
         return '<a class="ns-pn" rel="' + ('next' if d == 'o' else 'prev') + '" href="' + story_path(y) + '" title="' + esc(y['title']) + '">' + ('\u2039 Newer' if d == 'n' else 'Older \u203a') + '</a>'
@@ -996,7 +1072,8 @@ def story_page(x, items, tpl):
     main = ('<main class="wrap ns">\n<div class="ns-grid">\n<article class="ns-a">\n'
             + '<p class="crumbs"><a href="/">Home</a> / <a href="/news/">News</a> / ' + esc(x.get('topic') or 'News') + '</p>\n'
             + '<h1>' + esc(title) + '</h1>\n'
-            + '<p class="ns-by"><span class="ns-tag">' + esc(x.get('topic_label') or x.get('topic') or 'News') + '</span>' + lab(x) + 'By <b>NMX Labs</b> \u00b7 <time datetime="' + when_iso(x) + '">' + esc(when_label(x)) + '</time></p>\n'
+            + '<p class="ns-by"><span class="ns-tag">' + esc(x.get('topic_label') or x.get('topic') or 'News') + '</span>' + lab(x) + 'By <b>NMX Labs</b> \u00b7 <time data-rel datetime="' + when_iso(x) + '">' + esc(when_label(x)) + '</time></p>\n'
+            + ('<p class="ns-dev" data-exp="' + (x.get('label_exp') or {}).get('developing', '') + '">This story is still developing. We add to it as ' + esc(source_name(x)) + ' shares more.</p>\n' if x.get('developing') else '')
             + fig + '\n<p class="ns-lede">' + esc(strip_marks(x['summary'])) + '</p>\n'
             + ''.join('<p class="ns-p">' + esc(strip_marks(t)) + '</p>\n' for t in long)
             + ('<p class="ns-src">Source: <a href="' + esc(x['url']) + '" target="_blank" rel="noopener">' + esc(x.get('source') or source_name(x)) + '</a></p>\n' if x.get('url') else '')
@@ -1010,6 +1087,7 @@ def story_page(x, items, tpl):
                + '</ul></aside>\n' if more else '')
             + '</div>\n</main>')
     s = re.sub(r'<main class="wrap">.*?</main>', lambda m: main, s, count=1, flags=re.S)
+    s = s.replace('</body>', LABEL_JS + '\n</body>', 1)                       # v98: labels come off on time
     return s
 
 
@@ -1147,7 +1225,10 @@ def build(today, posts, now_hm='23:59', live_run=False):
     if live_run:                                                       # v15: never stamp or notify while previewing a day
         stamp_live(today, now_hm); push_jobs()
     items = load(today, {p['slug'] for p in posts}, now_hm)
-    try: auto_labels(items, dt.datetime.now(dt.timezone.utc))        # v97: Latest, Trending, Developing, Breaking from the stories themselves
+    try:
+        _now = dt.datetime.now(dt.timezone.utc)
+        auto_labels(items, _now)                                          # v97: Latest, Trending, Developing, Breaking from the stories themselves
+        wr('news/labels.json', json.dumps({'labels': label_state(items, _now)}, ensure_ascii=False, indent=1, sort_keys=True) + '\n')   # v98: only changes when a label does
     except Exception as e: print('v97 auto labels skipped: ' + str(e))
     bar = bar_html(items, posts) if items else ''
     if os.path.exists(os.path.join(ROOT, 'news', 'index.html')):
