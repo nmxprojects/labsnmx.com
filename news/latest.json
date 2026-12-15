@@ -2,6 +2,21 @@
  "updated": "2026-12-15",
  "news": [
   {
+   "id": "samsung-and-intel-bring-ai-courses-to-indian-youth",
+   "date": "2026-12-15",
+   "topic": "AI",
+   "region": "India",
+   "title": "Samsung and Intel bring AI courses to Indian youth",
+   "summary": "Samsung and Intel are putting nine beginner AI courses on Galaxy Book product pages, with learning in English and 23 Indian languages. The live hub now lists 75 modules and a joint certificate for each completed course. Its FAQ says learners can use any device, making Galaxy Book the discovery route rather than an access requirement. [1][2]",
+   "take": "We should read this as an AI-literacy entry point, not evidence that a learner is job-ready.",
+   "source": "Samsung Newsroom India",
+   "url": "https://news.samsung.com/in/samsung-india-and-intel-india-collaborate-to-empower-indian-youth-with-ai-skills-through-galaxy-book",
+   "link": "https://labsnmx.com/news/samsung-and-intel-bring-ai-courses-to-indian-youth/",
+   "added_at": "2026-12-15T07:00:26Z",
+   "notify": true,
+   "image": "https://labsnmx.com/assets/home/news-samsung-and-intel-bring-ai-courses-to-indian-youth.webp"
+  },
+  {
    "id": "apple-gives-health-an-ai-makeover-in-ios-27-3",
    "date": "2026-12-15",
    "topic": "AI",
