@@ -1,6 +1,6 @@
 {
  "_how": "Readers per post over the last 30 days, refreshed by the daily build. Counts only: no personal data.",
- "updated": "2026-12-14",
+ "updated": "2026-12-15",
  "window_days": 30,
  "items": [
   {
@@ -16,7 +16,7 @@
   {
    "slug": "ten-minute-food-zepto-cafe-swiggy-bolt-blinkit-bistro",
    "readers": 15,
-   "views": 21
+   "views": 22
   },
   {
    "slug": "cadbury-not-just-a-cadbury-ad-ai-personalisation",
