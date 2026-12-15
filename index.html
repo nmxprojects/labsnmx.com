@@ -1156,36 +1156,37 @@
     .faq-section{ margin-top:32px; padding:40px 0 8px; }
     .contact-section{ margin-top:32px; }
 
-    body{ padding-bottom:80px; }  /* clear the fixed tab bar */
+    body{ padding-bottom:92px; }  /* clear the fixed tab bar */
 
-    /* --- bottom tab bar --- */
+    /* --- bottom tab bar (v95) --- */
     .m-tabbar{
       display:flex; position:fixed; left:0; right:0; bottom:0; z-index:60;
-      align-items:center; justify-content:space-around; height:64px;
-      padding:0 16px calc(env(safe-area-inset-bottom, 0px));
-      background:rgba(250,249,246,.94);
-      backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
-      border-top:1px solid var(--line);
+      align-items:center; justify-content:space-around; height:calc(74px + env(safe-area-inset-bottom, 0px));
+      padding:0 18px calc(10px + env(safe-area-inset-bottom, 0px)); background:transparent; isolation:isolate;
+    }
+    .m-tabbar::before{
+      content:""; position:absolute; z-index:-1; left:10px; right:10px; top:0; bottom:calc(10px + env(safe-area-inset-bottom, 0px));
+      border-radius:24px; background:rgba(255,255,255,.9); backdrop-filter:blur(16px) saturate(1.4); -webkit-backdrop-filter:blur(16px) saturate(1.4);
     }
     .m-tab{
-      display:flex; flex-direction:column; align-items:center; gap:3px;
-      font-size:10px; font-weight:600; letter-spacing:.02em; color:var(--muted);
-      background:none; border:none; cursor:pointer; flex:1; position:relative;
-      font-family:var(--font-body);
+      display:flex; flex-direction:column; align-items:center; gap:4px; flex:1; position:relative;
+      font-size:10.5px; font-weight:500; letter-spacing:.01em; color:var(--muted); text-decoration:none;
+      background:none; border:none; cursor:pointer; font-family:var(--font-body); -webkit-tap-highlight-color:transparent;
     }
     .m-tab svg{ width:21px; height:21px; }
     .m-tab.active{ color:var(--ink); }
-    .m-tab-book{
-      flex:0 0 auto; width:56px; height:56px; margin-top:-26px;
-      border-radius:50%; background:var(--ink); color:#fff;
-      display:flex; align-items:center; justify-content:center;
-      box-shadow:0 14px 30px -10px rgba(17,17,16,.6); border:4px solid var(--bg);
+    .m-tab-n60{ flex:0 0 auto; margin:-26px 6px 0; }
+    .m-n60{
+      display:flex; flex-direction:column; align-items:center; justify-content:center; width:58px; height:58px; border-radius:50%;
+      background:linear-gradient(135deg,#ff8c28 0%,#f0592d 52%,#e42030 100%); color:#fff; line-height:1;
     }
-    .m-tab-book svg{ width:24px; height:24px; }
+    .m-n60 b{ font-weight:500; font-size:10px; letter-spacing:.02em; opacity:.92; }
+    .m-n60 i{ font-style:normal; font-family:var(--font-display,'Liliana',Inter,sans-serif); font-size:22px; -webkit-text-stroke:.6px currentColor; margin-top:1px; }
+    .m-tab-n60 .m-tab-l{ color:var(--ink); }
     .m-tab-badge{
-      position:absolute; top:-3px; right:calc(50% - 22px);
+      position:absolute; top:-4px; right:calc(50% - 20px);
       min-width:16px; height:16px; padding:0 4px; border-radius:999px;
-      background:var(--orange); color:#fff; font-size:9px; font-weight:700;
+      background:var(--orange); color:#fff; font-size:9px; font-weight:500;
       display:none; align-items:center; justify-content:center;
     }
     .m-tab-badge.show{ display:flex; }
@@ -2040,27 +2041,12 @@ body{letter-spacing:-.01em}
 </footer>
 
   <!-- ---------- mobile bottom tab bar ---------- -->
-  <nav class="m-tabbar" aria-label="Mobile">
-    <a class="m-tab active" href="#top" aria-label="Home">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
-      Home
-    </a>
-    <a class="m-tab" href="/services/" aria-label="Services">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
-      Services
-    </a>
-    <a class="m-tab m-tab-book" data-pixel-event="contact" data-pixel-source="mobile_tabbar_book" href="https://wa.me/918810438717?text=Hi%20NMX%20Labs%2C%20I%27d%20like%20to%20book%20a%201%3A1%20session%20to%20discuss%20my%20project." target="_blank" rel="noopener" aria-label="Book a 1:1 session">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"></rect><path d="M16 2v4M8 2v4M3 10h18"></path><path d="m9.5 15 1.8 1.8L15 13.2"></path></svg>
-    </a>
-    <a class="m-tab" href="/blog/" aria-label="Blog">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11l3 3v13H5z"/><path d="M8 10h8M8 14h8M8 18h5"/></svg>
-      Blog
-    </a>
-    <button class="m-tab" id="mTabCart" aria-label="Open selection">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
-      Cart
-      <span class="m-tab-badge" id="cartBadgeMobile">0</span>
-    </button>
+  <nav class="m-tabbar" aria-label="Mobile"><!--tabbar v95-->
+    <a class="m-tab active" href="#top" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>Home</a>
+    <a class="m-tab" href="/blog/" aria-label="Blog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11l3 3v13H5z"/><path d="M8 10h8M8 14h8M8 18h5"/></svg>Blog</a>
+    <a class="m-tab m-tab-n60" href="/news/" aria-label="news60: the news in 60 words"><span class="m-n60" aria-hidden="true"><b>news</b><i>60</i></span></a>
+    <a class="m-tab" href="/learn/" aria-label="Learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9.5 12 5l10 4.5-10 4.5z"/><path d="M6 11.5V16c0 1.4 2.7 3 6 3s6-1.6 6-3v-4.5"/></svg>Learn</a>
+    <button class="m-tab" id="mTabCart" aria-label="Open selection"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>Cart<span class="m-tab-badge" id="cartBadgeMobile">0</span></button>
   </nav>
 
 <script>
