@@ -941,6 +941,66 @@ def story_pages(items, tpl):
     return len(keep)
 
 
+# ------------------------------------------------------------------ v95: the homepage tab bar on phones
+# v95 (15 Dec 2026): Neeraj asked for news60 in the phone tab bar in place of "Book a 1:1", and a refresh of the bar.
+# The bar is Home, Blog, news60 (the raised red-orange button in the middle, opening the news60 reader), Learn and Cart.
+# Services stays in the menu. It floats as one soft rounded bar, no border or shadow, in the site's light look. The build
+# writes it into index.html on every run, so it holds whichever way the site is uploaded.
+TABBAR_CSS = """/* --- bottom tab bar (v95) --- */
+    .m-tabbar{
+      display:flex; position:fixed; left:0; right:0; bottom:0; z-index:60;
+      align-items:center; justify-content:space-around; height:calc(74px + env(safe-area-inset-bottom, 0px));
+      padding:0 18px calc(10px + env(safe-area-inset-bottom, 0px)); background:transparent; isolation:isolate;
+    }
+    .m-tabbar::before{
+      content:""; position:absolute; z-index:-1; left:10px; right:10px; top:0; bottom:calc(10px + env(safe-area-inset-bottom, 0px));
+      border-radius:24px; background:rgba(255,255,255,.9); backdrop-filter:blur(16px) saturate(1.4); -webkit-backdrop-filter:blur(16px) saturate(1.4);
+    }
+    .m-tab{
+      display:flex; flex-direction:column; align-items:center; gap:4px; flex:1; position:relative;
+      font-size:10.5px; font-weight:500; letter-spacing:.01em; color:var(--muted); text-decoration:none;
+      background:none; border:none; cursor:pointer; font-family:var(--font-body); -webkit-tap-highlight-color:transparent;
+    }
+    .m-tab svg{ width:21px; height:21px; }
+    .m-tab.active{ color:var(--ink); }
+    .m-tab-n60{ flex:0 0 auto; margin:-26px 6px 0; }
+    .m-n60{
+      display:flex; flex-direction:column; align-items:center; justify-content:center; width:58px; height:58px; border-radius:50%;
+      background:linear-gradient(135deg,#ff8c28 0%,#f0592d 52%,#e42030 100%); color:#fff; line-height:1;
+    }
+    .m-n60 b{ font-weight:500; font-size:10px; letter-spacing:.02em; opacity:.92; }
+    .m-n60 i{ font-style:normal; font-family:var(--font-display,'Liliana',Inter,sans-serif); font-size:22px; -webkit-text-stroke:.6px currentColor; margin-top:1px; }
+    .m-tab-n60 .m-tab-l{ color:var(--ink); }
+    .m-tab-badge{
+      position:absolute; top:-4px; right:calc(50% - 20px);
+      min-width:16px; height:16px; padding:0 4px; border-radius:999px;
+      background:var(--orange); color:#fff; font-size:9px; font-weight:500;
+      display:none; align-items:center; justify-content:center;
+    }
+    .m-tab-badge.show{ display:flex; }"""
+
+TABBAR_SVG = lambda body: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + body + '</svg>'
+TABBAR_HTML = ('<nav class="m-tabbar" aria-label="Mobile"><!--tabbar v95-->\n'
+    '    <a class="m-tab active" href="#top" aria-label="Home">' + TABBAR_SVG('<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/>') + 'Home</a>\n'
+    '    <a class="m-tab" href="/blog/" aria-label="Blog">' + TABBAR_SVG('<path d="M5 4h11l3 3v13H5z"/><path d="M8 10h8M8 14h8M8 18h5"/>') + 'Blog</a>\n'
+    '    <a class="m-tab m-tab-n60" href="/news/" aria-label="news60: the news in 60 words"><span class="m-n60" aria-hidden="true"><b>news</b><i>60</i></span></a>\n'
+    '    <a class="m-tab" href="/learn/" aria-label="Learn">' + TABBAR_SVG('<path d="M2 9.5 12 5l10 4.5-10 4.5z"/><path d="M6 11.5V16c0 1.4 2.7 3 6 3s6-1.6 6-3v-4.5"/>') + 'Learn</a>\n'
+    '    <button class="m-tab" id="mTabCart" aria-label="Open selection">' + TABBAR_SVG('<circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>')
+    + 'Cart<span class="m-tab-badge" id="cartBadgeMobile">0</span></button>\n'
+    '  </nav>')
+
+
+def home_tabbar():
+    p = os.path.join(ROOT, 'index.html')
+    if not os.path.exists(p): return
+    s = rd('index.html')
+    if '<nav class="m-tabbar"' not in s: return
+    out = re.sub(r'<nav class="m-tabbar" aria-label="Mobile">.*?</nav>', lambda m: TABBAR_HTML, s, count=1, flags=re.S)
+    out = re.sub(r'/\* --- bottom tab bar(?: \(v\d+\))? --- \*/.*?\.m-tab-badge\.show\{ display:flex; \}', lambda m: TABBAR_CSS, out, count=1, flags=re.S)
+    out = out.replace('body{ padding-bottom:80px; }  /* clear the fixed tab bar */', 'body{ padding-bottom:92px; }  /* clear the fixed tab bar */')
+    if out != s: wr('index.html', out)
+
+
 def latest_json(items, posts):
     return json.dumps({'updated': items[0]['date'] if items else '', 'news': [{k: x.get(k, '') for k in ('id', 'date', 'topic', 'region', 'title', 'summary', 'take', 'source', 'url')} | {'link': f'{SITE}/news/{x["id"]}/'}
                                 | ({'added_at': x['added_at']} if x.get('added_at') else {}) | ({'notify': True} if x.get('notify') else {})   # v11: for news notifications
@@ -986,6 +1046,8 @@ def build(today, posts, now_hm='23:59', live_run=False):
         except Exception as e: print('v94 story pages skipped: ' + str(e))
     wr('news/latest.json', latest_json(items, posts))
     if items: wr('news/feed.xml', news_feed_xml(items))        # v29: full-text RSS for readers and AI crawlers
+    try: home_tabbar()                                                 # v95: news60 in the phone tab bar
+    except Exception as e: print('v95 tab bar skipped: ' + str(e))
     # v29: the homepage no longer carries the wire. The builder above is left in place
     # so the strip can be brought back by returning it again, but nothing is emitted now.
     return items, bar, ''
