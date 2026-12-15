@@ -522,3 +522,49 @@ html.nr-menu-open,html.nr-menu-open body{overflow:auto}
 .nr-sheet .nb-fig img.is-tall{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;object-position:50% 0}
 .nr-txt h2{margin-bottom:6px}
 .nr-back{white-space:nowrap;flex:none}
+
+/* ---------------------------------------------------------------- v97 (15 Dec 2026): the news page on a computer is a normal news page.
+   A lead story, three small headline boxes beside it, then a grid of cards. A click opens the story's own page. */
+@media (min-width:721px){
+  .nb-grid.nb-feed{grid-template-columns:repeat(12,minmax(0,1fr))!important;gap:22px!important;max-width:1180px!important;margin:0 auto;align-items:stretch!important}
+  .nb-feed .nb-card,.nb-feed .nb-card--wash{display:flex!important;flex-direction:column;grid-column:span 4!important;grid-row:auto!important;grid-template-columns:none!important;cursor:pointer;height:auto}
+  .nb-feed .nb-media{margin:0!important;border-radius:16px 16px 0 0!important;aspect-ratio:16/10}
+  .nb-feed .nb-body{padding:16px 18px 18px!important;gap:8px!important}
+  .nb-feed .nb-card h3{font-size:19px!important;line-height:1.28!important}
+  .nb-feed .nb-by{display:block}
+  .nb-feed .nb-sum{font-size:14.5px!important;line-height:1.55!important;display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:3!important;line-clamp:3!important;overflow:hidden!important}
+  .nb-feed .nb-take,.nb-feed .nb-sxt,.nb-feed .sx{display:none!important}
+  .nb-feed .nb-links{margin-top:auto!important;font-size:13px}
+  .nb-feed .nb-links a:not(.nb-readmore){display:none}
+  /* the lead */
+  .nb-feed .nbd-lead{grid-column:span 8!important;grid-row:span 3!important}
+  .nb-feed .nbd-lead .nb-media{aspect-ratio:16/9}
+  .nb-feed .nbd-lead .nb-body{padding:22px 26px 24px!important;gap:11px!important}
+  .nb-feed .nbd-lead h3{font-size:clamp(26px,2.6vw,36px)!important;line-height:1.14!important;letter-spacing:-.02em}
+  .nb-feed .nbd-lead .nb-sum{font-size:16.5px!important;line-height:1.6!important;-webkit-line-clamp:5!important;line-clamp:5!important}
+  .nb-feed .nbd-lead .nb-take{display:block!important}
+  /* the three small headline boxes beside it */
+  .nb-feed .nbd-mini{grid-column:span 4!important;flex-direction:row!important;align-items:stretch}
+  .nb-feed .nbd-mini .nb-media{flex:0 0 38%;aspect-ratio:auto!important;border-radius:16px 0 0 16px!important;min-height:120px}
+  .nb-feed .nbd-mini .nb-body{padding:14px 16px!important;gap:6px!important;justify-content:center;min-width:0}
+  .nb-feed .nbd-mini h3{font-size:16px!important;line-height:1.3!important}
+  .nb-feed .nbd-mini .nb-sum,.nb-feed .nbd-mini .nb-by,.nb-feed .nbd-mini .nb-links,.nb-feed .nbd-mini .nb-take{display:none!important}
+  .nb-feed .nb-open{display:none!important}
+}
+@media (min-width:721px) and (max-width:1020px){
+  .nb-feed .nb-card,.nb-feed .nb-card--wash{grid-column:span 6!important}
+  .nb-feed .nbd-lead{grid-column:span 12!important;grid-row:auto!important}
+  .nb-feed .nbd-mini{grid-column:span 12!important}
+}
+.nb-badge--brk{background:#e42030!important;color:#fff!important}
+.nb-badge--dev{background:#7c5cff!important;color:#fff!important}
+@media (min-width:721px){
+  .nb-feed .nb-card:not(.nbd-mini) .nb-media{flex:0 0 auto!important}
+  .nb-feed .nbd-mini .nb-meta .nb-badge{display:none}
+  .nb-feed .nbd-mini .nb-meta{padding-right:0!important}
+}
+@media (min-width:721px){
+  .nb-feed .nb-card:not(.nbd-mini){align-items:stretch!important}
+  .nb-feed .nb-card:not(.nbd-mini) .nb-media{width:100%}
+}
+@media (min-width:721px){.nb-feed .nbd-mini .nb-media{flex:0 0 44%!important}.nb-feed .nbd-mini .nb-fig img{object-position:50% 12%}}

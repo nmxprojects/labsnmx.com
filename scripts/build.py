@@ -132,6 +132,12 @@ except Exception as _e:
     build_news = None
     print('News skipped: ' + str(_e))
 
+try:
+    import clean_v97   # v97: no AMP copies, tag links as #tag= (keeps Search Console tidy)
+except Exception as _e:
+    clean_v97 = None
+    print('Tidy step skipped: ' + str(_e))
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = 'https://labsnmx.com'
 MANIFEST = os.path.join(ROOT, 'content', 'posts.json')
@@ -1006,6 +1012,9 @@ def main():
     if build_v11:                                                      # v11: /clients links in AMP and scheduled pages
         try: build_v11.fix_hidden_links(fix_links)
         except Exception as e: print('v11 link fix skipped: ' + str(e))
+    if clean_v97:                                                      # v97: before the feeds and sitemaps are written
+        try: clean_v97.run(); CHANGED.extend(clean_v97.WRITTEN)
+        except Exception as e: print('v97 tidy not run: ' + str(e))
     build_feed(published)
     if build_v10:                                                      # v10: blog/pinterest.xml for Pinterest's Auto-publish
         try: print('blog/pinterest.xml: %d Pins' % build_v10.pinterest_feed(published))

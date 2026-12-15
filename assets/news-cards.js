@@ -182,8 +182,26 @@
     b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16L16 8M9.5 8H16v6.5"/></svg>';
     c.appendChild(b);
   });
+  /* v97 (15 Dec 2026): on a computer the news is a normal news page. A card opens the story's own page (/news/<id>/), which has
+     the full story with the other news as small headline boxes beside it, and next and previous. The story-style panel on this
+     page is gone. Phones keep news60. */
+  function desk() { return window.innerWidth > 720; }
+  function layout() {
+    var vis = cards.filter(function (c) { return !c.hidden; });
+    cards.forEach(function (c) { c.classList.remove('nbd-lead', 'nbd-mini'); });
+    if (!desk()) return;
+    vis.slice(0, 1).forEach(function (c) { c.classList.add('nbd-lead'); });
+    vis.slice(1, 4).forEach(function (c) { c.classList.add('nbd-mini'); });
+  }
+  layout(); window.addEventListener('resize', layout);
+  new MutationObserver(layout).observe(grid, { attributes: true, subtree: true, attributeFilter: ['hidden'] });
   grid.addEventListener('click', function (e) {
     var c = e.target.closest && e.target.closest('.nb-card'); if (!c) return;
+    if (desk() && c.id) {
+      if (e.target.closest('.nb-readmore')) return;                        // a real link to the story page
+      if (!e.target.closest('a,button:not(.nb-open),iframe,.sx,.nb-pside,figcaption') && !String(window.getSelection && getSelection()).length) { location.href = '/news/' + c.id + '/'; return; }
+      if (e.target.closest('.nb-open')) { location.href = '/news/' + c.id + '/'; return; }
+    }
     if (e.target.closest('.nb-open')) { open(c); return; }
     if (e.target.closest('.nb-readmore')) { e.preventDefault(); open(c); return; }   // v81: Read the full story
     if (e.target.closest('a,button,iframe,.sx,.nb-pside,figcaption')) return;
@@ -194,6 +212,7 @@
   var want = ''; try { want = new URLSearchParams(location.search).get('story') || ''; } catch (e) {}
   if (!want && location.hash) want = decodeURIComponent(location.hash.slice(1));
   var c0 = want ? document.getElementById(want) : null;
+  if (c0 && desk() && /^[a-z0-9-]+$/.test(want)) { location.replace('/news/' + want + '/'); return; }   // v97: a computer gets the story's page
   if (c0 && grid.contains(c0) && c0.classList.contains('nb-card')) {
     if (c0.hidden) { var all = document.querySelector('.nb-chip[data-filter="all"]'); if (all) all.click(); }
     open(c0, { instant: true, quiet: true });

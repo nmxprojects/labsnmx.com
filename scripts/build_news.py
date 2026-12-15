@@ -366,6 +366,70 @@ def is_fresh(x, now, hours=LATEST_HOURS):
     return (now - live_dt_news(x)).total_seconds() <= hours * 3600
 
 
+# ------------------------------------------------------------------ v97: the labels decide themselves
+# v97 (15 Dec 2026): Latest, Trending, Developing and Breaking are worked out by the build, never ticked by hand. A newsroom
+# ranks by news values: how new it is, how many independent outlets carry it (corroboration), how close it is to the origin,
+# and whether it is still moving (follow-ups on the same story). Reader attention ("reads": most read, shared) joins when it
+# is known. The same rules run on every build, so a story slides from Trending to plain news by itself as it ages.
+#   Breaking    new in the last 6 hours and carried by 3 or more outlets. Rare on purpose.
+#   Developing  the newest story of a thread (same company or product) with 2+ stories in the last 5 days, itself under 5 days old.
+#   Trending    the top of the last 7 days by score, at most 8, never a story older than 7 days.
+#   Latest      went live in the last 36 hours (unchanged).
+ENTITIES = ['google', 'gemini', 'youtube', 'search console', 'ai mode', 'ai overviews', 'apple', 'samsung', 'openai', 'chatgpt', 'anthropic', 'claude',
+            'meta', 'instagram', 'whatsapp', 'threads', 'adobe', 'figma', 'canva', 'affinity', 'microsoft', 'amazon', 'flipkart', 'blinkit', 'zepto',
+            'swiggy', 'zomato', 'eternal', 'nykaa', 'tata', 'reliance', 'netflix', 'spotify', 'linkedin', 'pinterest', 'x ', 'docker', 'xbox', 'gta']
+BUZZ_HALF_LIFE_H = 30.0
+
+
+def story_dt(x, now):
+    try:
+        d = dt.datetime.fromisoformat(when_iso(x))
+        return d if d <= now else min(live_dt_news(x), now)
+    except Exception:
+        return min(live_dt_news(x), now)
+
+
+def entities_of(x):
+    t = (' ' + str(x.get('title') or '') + ' ' + str(x.get('tag') or '') + ' ').lower()
+    t = re.sub(r'[^a-z0-9 ]+', ' ', t); t = ' ' + re.sub(r'\s+', ' ', t) + ' '
+    return {e.strip() for e in ENTITIES if (' ' + e.strip() + ' ') in t}
+
+
+def auto_labels(items, now):
+    """Sets x['trending'], x['developing'], x['breaking'], x['updates'], x['score'] and x['why'] on every story."""
+    ents = {x['id']: entities_of(x) for x in items}
+    rows = []
+    for x in items:
+        age = max(0.0, (now - story_dt(x, now)).total_seconds() / 3600.0)
+        out = len({str(r.get('source') or r.get('url') or '').lower() for r in (x.get('reported_by') or []) if isinstance(r, dict)})
+        cover = 1 + out
+        plat = str((x.get('origin') or {}).get('platform') or '')
+        auth = 1.0 if plat in ('Newsroom', 'Regulator', 'Product blog', 'Executive', 'Official channel') else 0.5
+        thread = [y for y in items if y is not x and ents[y['id']] & ents[x['id']] - {'x'}
+                  and abs((story_dt(y, now) - story_dt(x, now)).total_seconds()) <= 5 * 86400]
+        try: buzz = float(x.get('reads') or 0)
+        except (TypeError, ValueError): buzz = 0.0
+        rec = 0.5 ** (age / BUZZ_HALF_LIFE_H)
+        score = 40 * rec + 12 * min(cover, 4) + 10 * auth + 12 * min(len(thread), 3) + min(buzz, 40) + (15 if x.get('trending') else 0)
+        rows.append((x, age, cover, thread, score))
+    top = sorted([r for r in rows if r[1] <= 168], key=lambda r: r[4], reverse=True)
+    hot = {r[0]['id'] for r in top[:8] if r[4] >= 40} | {r[0]['id'] for r in top[:3]}   # a newsroom's Trending is never empty: at least the top 3
+    for x, age, cover, thread, score in rows:
+        newest = all(story_dt(y, now) <= story_dt(x, now) for y in thread)
+        x['breaking'] = bool(age <= 6 and cover >= 3)
+        x['developing'] = bool(len(thread) >= 1 and newest and age <= 120)
+        x['trending'] = bool(x['id'] in hot or x['breaking'])
+        x['updates'] = len(thread) + 1 if thread else 0
+        x['thread_ids'] = [y['id'] for y in sorted(thread, key=lambda y: story_dt(y, now), reverse=True)][:4]
+        x['score'] = round(score, 1)
+        why = []
+        if cover > 1: why.append('carried by %d outlets' % cover)
+        if thread: why.append('%d earlier stor%s on the same thing' % (len(thread), 'y' if len(thread) == 1 else 'ies'))
+        if age < 48: why.append('new today' if age < 24 else 'new yesterday')
+        x['why'] = ' · '.join(why)
+    return items
+
+
 def tile_size(i, x, fresh):
     """Bento rhythm, but earned rather than assigned: a tile only grows if it has something
        to fill it with. A short story on a wide tile is what makes a bento grid look broken."""
@@ -502,6 +566,10 @@ def bento_card(x, i, now):
         cls.append('nb-card--wash')
 
     badges = []
+    if x.get('breaking'):
+        badges.append('<span class="nb-badge nb-badge--brk">Breaking</span>')
+    if x.get('developing'):
+        badges.append('<span class="nb-badge nb-badge--dev" title="' + esc(x.get('why') or '') + '">Developing</span>')
     if fresh:
         badges.append('<span class="nb-badge nb-badge--new">Latest</span>')
     if trend:
@@ -563,7 +631,7 @@ def bento_card(x, i, now):
                 + '<p class="nb-links">' + ' '.join(links) + '</p>'
                 + '</div>')
         return ('<article class="' + ' '.join(cls) + '" id="' + esc(x['id']) + '" data-topic="' + esc(x['topic'].lower())
-                + '" data-fresh="' + ('1' if fresh else '0') + '" data-trending="' + ('1' if trend else '0')
+                + '" data-fresh="' + ('1' if fresh else '0') + '" data-trending="' + ('1' if trend else '0') + '" data-dev="' + ('1' if x.get('developing') else '0')
                 + '" data-region="' + reg + '" data-title="' + esc(x['title']) + '" data-src="' + esc(source_name(x)) + '" data-url="' + esc(x['url']) + '">'
                 + '<div class="nb-media">' + (fig or media_tile(x)) + '</div>' + body + '</article>')
     body = ('<div class="nb-body">'
@@ -578,7 +646,7 @@ def bento_card(x, i, now):
             + '</div>')
     inner = ('<div class="nb-pmain">' + fig + body + '</div><div class="nb-pside">' + sx + '</div>') if size == 'post' else (fig + body)
     return ('<article class="' + ' '.join(cls) + '" id="' + esc(x['id']) + '" data-topic="' + esc(x['topic'].lower())
-            + '" data-fresh="' + ('1' if fresh else '0') + '" data-trending="' + ('1' if trend else '0')
+            + '" data-fresh="' + ('1' if fresh else '0') + '" data-trending="' + ('1' if trend else '0') + '" data-dev="' + ('1' if x.get('developing') else '0')
             + '" data-region="' + reg + '" data-title="' + esc(x['title']) + '">'
             + inner + '</article>')
 
@@ -587,7 +655,8 @@ def chip_row(items, now):
     n_all = len(items)
     n_new = sum(1 for x in items if is_fresh(x, now))
     n_hot = sum(1 for x in items if x.get('trending'))
-    chips = [('all', 'All', n_all), ('fresh', 'Latest', n_new), ('trending', 'Trending', n_hot)]
+    n_dev = sum(1 for x in items if x.get('developing'))
+    chips = [('all', 'All', n_all), ('fresh', 'Latest', n_new), ('trending', 'Trending', n_hot), ('developing', 'Developing', n_dev)]
     for t, _, _ in TOPICS:
         chips.append((t.lower(), t, sum(1 for x in items if x['topic'] == t)))
     out = []
@@ -615,6 +684,7 @@ NB_JS = """<script>
       var ok = key === 'all'
         || (key === 'fresh' && c.dataset.fresh === '1')
         || (key === 'trending' && c.dataset.trending === '1')
+        || (key === 'developing' && c.dataset.dev === '1')
         || c.dataset.topic === key;
       c.hidden = !ok;
       if (ok) n++;
@@ -675,10 +745,10 @@ def news_page(items, posts, now=None):
              + '<p class="nb-empty" id="nbEmpty" hidden>Nothing under that filter right now. Try <b>All</b>.</p>\n'
              + ('<aside class="nw-blog nb-blog"><h3>From our blog</h3><ul>' + ''.join(blog) + '</ul></aside>\n' if blog else '')
              + NB_JS + '\n'
-             + '<script src="/assets/news-cards.js?v=6" defer></script>\n<script src="/assets/news-reel.js?v=7" defer></script>\n'                       # v60: cards that move; a story opens beside the news
+             + '<script src="/assets/news-cards.js?v=7" defer></script>\n<script src="/assets/news-reel.js?v=7" defer></script>\n'                       # v60: cards that move; a story opens beside the news
              + ('<script src="/assets/social-embeds.js" defer></script>\n' if 'class="sx ' in cards else ''))
     s = between(s, '<!--NEWS-FRONT-->', '<!--/NEWS-FRONT-->', front)
-    s = re.sub(r'href="/assets/news\.css(?:\?v=\d+)?"', 'href="/assets/news.css?v=94"', s)          # v61: a new look shows at once
+    s = re.sub(r'href="/assets/news\.css(?:\?v=\d+)?"', 'href="/assets/news.css?v=97"', s)          # v61: a new look shows at once
     if NEWS_NOINDEX:                                                   # v62: out of Google's index while AdSense reviews the site
         s = re.sub(r'<meta name="robots" content="[^"]*">', '<meta name="robots" content="noindex, follow">', s, count=1)
     else:                                                              # v94: open to search
@@ -813,7 +883,7 @@ def story_indexable(x):
 STORY_CSS = """<style id="ns-css">
 .ns{max-width:1120px}
 .ns-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:40px;margin:8px 0 56px}
-@media (min-width:980px){.ns-grid{grid-template-columns:minmax(0,700px) minmax(0,1fr);gap:56px}}
+@media (min-width:980px){.ns-grid{grid-template-columns:minmax(0,1fr) 340px;gap:44px}}
 .ns-a .crumbs{margin:0 0 14px}
 .ns-a h1{font-family:var(--font-display,'Liliana',Inter,sans-serif);font-weight:400;-webkit-text-stroke:.9px currentColor;font-size:clamp(32px,4.6vw,50px);line-height:1.04;letter-spacing:-.025em;margin:0 0 14px;max-width:20ch}
 .ns-by{margin:0 0 22px;font-size:14px;color:var(--muted,#6f6d67)}.ns-by b{font-weight:500;color:var(--ink,#111110)}
@@ -828,10 +898,28 @@ STORY_CSS = """<style id="ns-css">
 .ns-go{display:flex;flex-wrap:wrap;gap:10px;margin:26px 0 0}
 .ns-btn{display:inline-flex;align-items:center;height:46px;padding:0 20px;border-radius:999px;background:#111110;color:#fff!important;text-decoration:none;font-weight:500;font-size:15px}
 .ns-btn--soft{background:rgba(17,17,16,.06);color:var(--ink,#111110)!important}
-.ns-more h2{font-size:15px;font-weight:500;margin:0 0 12px;color:var(--muted,#6f6d67)}
-.ns-more ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.ns-more li a{display:block;padding:14px 16px;border-radius:16px;background:rgba(17,17,16,.04);text-decoration:none;color:var(--ink,#111110);font-size:15px;line-height:1.35}
-.ns-more li a span{display:block;font-size:12px;color:var(--muted,#6f6d67);margin-bottom:4px}
+.ns-more .ns-mh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px}
+.ns-more h2{font-size:17px;font-weight:500;margin:0;color:var(--ink,#111110);letter-spacing:-.01em}
+.ns-more ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.ns-more li a{display:flex;gap:12px;align-items:stretch;padding:8px;border-radius:16px;background:rgba(17,17,16,.04);text-decoration:none;color:var(--ink,#111110)}
+.ns-more li a:hover{background:rgba(17,17,16,.07)}
+.ns-more li img,.ns-nopic{flex:0 0 96px;width:96px;height:72px;border-radius:11px;object-fit:cover;background:#efeeea}
+.ns-bt{display:flex;flex-direction:column;gap:3px;justify-content:center;min-width:0}
+.ns-bk{font-size:11.5px;color:var(--muted,#6f6d67)}
+.ns-bh{font-size:14.5px;line-height:1.3;font-weight:500}
+.ns-lab{display:inline-block;align-self:flex-start;margin:0 6px 0 0;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:500;background:#f04e23;color:#fff}
+.ns-lab--developing{background:#7c5cff}.ns-lab--breaking{background:#e42030}
+.ns-bt .ns-lab{margin-top:2px}
+.ns-pns{display:flex;justify-content:space-between;gap:10px;margin:28px 0 0}
+.ns-pn{display:inline-flex;align-items:center;height:42px;padding:0 18px;border-radius:999px;background:rgba(17,17,16,.06);color:var(--ink,#111110);text-decoration:none;font-size:14px;font-weight:500}
+.ns-pn.is-off{opacity:.35}.ns-pnw{display:flex;gap:6px}.ns-pnw .ns-pn{height:34px;padding:0 13px;font-size:13px}
+.ns-earlier{margin:26px 0 0}.ns-earlier h2{font-size:16px;font-weight:500;margin:0 0 10px}
+.ns-earlier ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ns-earlier a{display:block;padding:12px 14px;border-radius:14px;background:rgba(17,17,16,.04);text-decoration:none;color:var(--ink,#111110);font-size:15px;line-height:1.35}
+.ns-earlier time{display:block;font-size:12px;color:var(--muted,#6f6d67);margin-bottom:3px}
+@media (min-width:980px){.ns-more{position:sticky;top:96px;align-self:start}}
+@media (min-width:721px){.ns-btn--n60{display:none}}
+@media (max-width:979px){.ns-more .ns-pnw{display:none}}
 :root[data-theme="dark"] .ns-btn{background:#fafaf8;color:#111110!important}
 </style>"""
 
@@ -886,19 +974,39 @@ def story_page(x, items, tpl):
         fig = ('<figure class="ns-fig"><img src="' + esc(img) + '" alt="' + esc(x.get('image_alt') or title) + '"'
                + (' class="is-tall" width="1080" height="1350"' if img == tall else ' width="640" height="400"') + ' fetchpriority="high" decoding="async">'
                + ('<figcaption>' + cap + '</figcaption>' if cap else '') + '</figure>')
-    more = [y for y in items if y['id'] != x['id'] and SAFE_ID.match(y['id'])][:6]
+    ok = [y for y in items if SAFE_ID.match(str(y.get('id') or ''))]
+    ids = [y['id'] for y in ok]
+    i = ids.index(x['id']) if x['id'] in ids else -1
+    newer = ok[i - 1] if i > 0 else None
+    older = ok[i + 1] if 0 <= i < len(ok) - 1 else None
+    more = sorted([y for y in ok if y['id'] != x['id']], key=lambda y: y.get('score') or 0, reverse=True)[:7]   # v97: ranked, like a newsroom's "Top news"
+    by_id = {y['id']: y for y in ok}
+    earlier = [by_id[t] for t in (x.get('thread_ids') or []) if t in by_id]
+    def lab(y):
+        out = [n for k, n in (('breaking', 'Breaking'), ('developing', 'Developing'), ('trending', 'Trending')) if y.get(k)]
+        return ''.join('<span class="ns-lab ns-lab--' + n.lower() + '">' + n + '</span>' for n in out)
+    def pn(y, d):
+        if not y: return '<span class="ns-pn is-off">' + ('\u2039 Newer' if d == 'n' else 'Older \u203a') + '</span>'
+        return '<a class="ns-pn" rel="' + ('next' if d == 'o' else 'prev') + '" href="' + story_path(y) + '" title="' + esc(y['title']) + '">' + ('\u2039 Newer' if d == 'n' else 'Older \u203a') + '</a>'
+    def box(y):
+        th = str(y.get('image') or '')
+        pic = ('<img src="' + esc(th) + '" alt="" width="640" height="400" loading="lazy" decoding="async">') if th.startswith('/') else '<span class="ns-nopic"></span>'
+        return ('<li><a href="' + story_path(y) + '">' + pic + '<span class="ns-bt"><span class="ns-bk">' + esc(y.get('topic') or 'News') + ' \u00b7 '
+                + esc(short(y['date'])) + '</span><span class="ns-bh">' + esc(y['title']) + '</span>' + lab(y) + '</span></a></li>')
     main = ('<main class="wrap ns">\n<div class="ns-grid">\n<article class="ns-a">\n'
             + '<p class="crumbs"><a href="/">Home</a> / <a href="/news/">News</a> / ' + esc(x.get('topic') or 'News') + '</p>\n'
             + '<h1>' + esc(title) + '</h1>\n'
-            + '<p class="ns-by"><span class="ns-tag">' + esc(x.get('topic_label') or x.get('topic') or 'News') + '</span>By <b>NMX Labs</b> · <time datetime="' + when_iso(x) + '">' + esc(when_label(x)) + '</time></p>\n'
+            + '<p class="ns-by"><span class="ns-tag">' + esc(x.get('topic_label') or x.get('topic') or 'News') + '</span>' + lab(x) + 'By <b>NMX Labs</b> \u00b7 <time datetime="' + when_iso(x) + '">' + esc(when_label(x)) + '</time></p>\n'
             + fig + '\n<p class="ns-lede">' + esc(strip_marks(x['summary'])) + '</p>\n'
             + ''.join('<p class="ns-p">' + esc(strip_marks(t)) + '</p>\n' for t in long)
             + ('<p class="ns-src">Source: <a href="' + esc(x['url']) + '" target="_blank" rel="noopener">' + esc(x.get('source') or source_name(x)) + '</a></p>\n' if x.get('url') else '')
-            + '<p class="ns-go"><a class="ns-btn" href="/news/?story=' + esc(x['id']) + '">More stories in news60</a>'
+            + ('<section class="ns-earlier"><h2>Earlier on this story</h2><ul>' + ''.join('<li><a href="' + story_path(y) + '"><time>' + esc(when_label(y)) + '</time>' + esc(y['title']) + '</a></li>' for y in earlier) + '</ul></section>\n' if earlier else '')
+            + '<p class="ns-go"><a class="ns-btn ns-btn--n60" href="/news/?story=' + esc(x['id']) + '">More stories in news60</a>'
             + ('<a class="ns-btn ns-btn--soft" href="' + esc(x['deep']) + '">Our full article on this</a>' if x.get('deep') else '')
-            + '<a class="ns-btn ns-btn--soft" href="/news/">All news</a></p>\n</article>\n'
-            + ('<aside class="ns-more" aria-labelledby="nsMore"><h2 id="nsMore">More news</h2><ul>'
-               + ''.join('<li><a href="' + story_path(y) + '"><span>' + esc(y.get('topic') or 'News') + ' · ' + esc(when_label(y)) + '</span>' + esc(y['title']) + '</a></li>' for y in more)
+            + '<a class="ns-btn ns-btn--soft" href="/news/">All news</a></p>\n'
+            + '<nav class="ns-pns" aria-label="Next and previous story">' + pn(newer, 'n') + pn(older, 'o') + '</nav>\n</article>\n'
+            + ('<aside class="ns-more" aria-labelledby="nsMore"><div class="ns-mh"><h2 id="nsMore">Top news</h2><span class="ns-pnw">' + pn(newer, 'n') + pn(older, 'o') + '</span></div><ul>'
+               + ''.join(box(y) for y in more)
                + '</ul></aside>\n' if more else '')
             + '</div>\n</main>')
     s = re.sub(r'<main class="wrap">.*?</main>', lambda m: main, s, count=1, flags=re.S)
@@ -1039,6 +1147,8 @@ def build(today, posts, now_hm='23:59', live_run=False):
     if live_run:                                                       # v15: never stamp or notify while previewing a day
         stamp_live(today, now_hm); push_jobs()
     items = load(today, {p['slug'] for p in posts}, now_hm)
+    try: auto_labels(items, dt.datetime.now(dt.timezone.utc))        # v97: Latest, Trending, Developing, Breaking from the stories themselves
+    except Exception as e: print('v97 auto labels skipped: ' + str(e))
     bar = bar_html(items, posts) if items else ''
     if os.path.exists(os.path.join(ROOT, 'news', 'index.html')):
         front = news_page(items, posts); wr('news/index.html', front)

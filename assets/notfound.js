@@ -14,7 +14,7 @@
       return { p: p, s: union ? hit / union : 0 };
     }).sort(function (a, b) { return b.s - a.s; });
     var best = scored[0];
-    if (best && best.s >= 0.75 && /^\/blog\//.test(location.pathname)) {
+    if (best && best.s >= 0.75 && /^\/blog\//.test(location.pathname) && !/\/amp\/?$/.test(location.pathname)) {
       if (line) line.innerHTML = 'That post lives at a slightly different address. Taking you to <a href="/blog/' + esc(best.p.slug) + '/">' + esc(best.p.title) + '</a>…';
       setTimeout(function () { location.replace('/blog/' + best.p.slug + '/'); }, 1200);
     }

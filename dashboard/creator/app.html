@@ -2,6 +2,9 @@
   NMX Labs - Content Creator v31 (3 December 2026)
 
   What changed in v96 (15 December 2026)
+  - v97 (15 Dec 2026): news60 picture for Instagram and LinkedIn: a 4:5 image of the story (picture fading into its own colour, headline in the display
+    font, the 60 words, source and time, news60 pill and NMX logo at the top, a follow line and labsnmx.com/news at the bottom). Button "news60 picture"
+    in the News form and "Picture" on every live story. Tag links on posts are #tag=.
   - Zip cart: every zip for GitHub (posts, news, homepage carousel, videos, removals, Web Stories) offers "Add to zip cart" or
     "Download this zip now" (or always the cart). Zip cart, bottom right, lists the batches and downloads one zip with one
     README; later exports read the cart's copies of shared files first, so nothing earlier is overwritten. It survives a
@@ -1879,7 +1882,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
   function hookAuto(P) { var d = String(P.dek || '').replace(/\s+/g, ' ').trim(), m = /^(.{24,160}?[.!?])(\s|$)/.exec(d); return (m ? m[1] : d).slice(0, 160); }
   function tagsHTML(P) {
     var t = tagsFor(P); if (!t.length) return '';
-    return '<nav class="post-tags" aria-label="Tags"><h2 class="post-tags-h">Tags</h2><ul>' + t.map(function (x) { return '<li><a href="/blog/?tag=' + encodeURIComponent(tagSlug(x)) + '" rel="tag">' + escT(x) + '</a></li>'; }).join('') + '</ul></nav>\n';
+    return '<nav class="post-tags" aria-label="Tags"><h2 class="post-tags-h">Tags</h2><ul>' + t.map(function (x) { return '<li><a href="/blog/#tag=' + encodeURIComponent(tagSlug(x)) + '" rel="tag">' + escT(x) + '</a></li>'; }).join('') + '</ul></nav>\n';
   }
   function tagMetas(P) { return tagsFor(P).map(function (x) { return '<meta property="article:tag" content="' + esc(x) + '">\n'; }).join(''); }
   Object.assign(N, { parseTags: parseTags, tagSlug: tagSlug, tagsAuto: tagsAuto, tagsFor: tagsFor, hookAuto: hookAuto });
@@ -7129,6 +7132,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       (s.pic_prompt ? '<div class="visbrief" style="margin-top:10px"><p class="vb-k">Picture brief · 1080 × 1350 (4:5), calm space below</p><label class="f"><span>Prompt <small>copy it into your image tool, then upload the picture above</small></span><textarea class="in" rows="4" data-nf="pic_prompt">' + escT(s.pic_prompt) + '</textarea></label><div class="row"><button class="btn btn--sm btn--ink" type="button" data-n="piccopy">Copy prompt</button></div>' + originalHTML(originalN(s)) + refsHTML(s.pic_prompt, NS.refPickOf === s ? NS.refPick || '' : '', 'data-nref="1"') + logoCard(s, s.pic_prompt, NS.refPickOf === s ? NS.refPick || '' : '') + '</div>' : '') +   // v80, v87-v89
       '<ul class="checks" id="nChecks"></ul><div class="row" style="margin-top:10px">' +
       '<button class="btn btn--ink" type="button" data-n="queue">Add this story to the download</button>' +
+      '<button class="btn btn--sm" type="button" data-n="n60img" title="One 4:5 picture of this story for Instagram and LinkedIn, with the NMX logo and the follow line">news60 picture (Instagram, LinkedIn)</button>' +   // v97
       '<button class="btn btn--sm" type="button" data-n="trim">Trim to fit</button>' +
       '<button class="btn btn--sm btn--go" type="button" data-n="revise">Revise with AI</button>' +   // v85
       '<button class="btn btn--sm" type="button" data-n="ai60">Rewrite in 60 words + full story with AI</button>' +   // v80
@@ -7230,6 +7234,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       '<div class="row">' + (gone
         ? '<button class="btn btn--sm" type="button" data-n="keep" data-id="' + esc(id) + '">Keep it</button>'
         : '<button class="btn btn--sm btn--ink" type="button" data-n="editlive" data-id="' + esc(id) + '">Edit</button>' +   // v31: Edit news
+          '<button class="btn btn--sm" type="button" data-n="n60live" data-id="' + esc(id) + '" title="The news60 picture of this story, for Instagram and LinkedIn">Picture</button>' +   // v97
           '<a class="btn btn--sm" href="' + esc(N.SITE + '/news/#' + id) + '" target="_blank" rel="noopener" style="text-decoration:none">View</a>' +
           '<button class="link" type="button" data-n="kill" data-id="' + esc(id) + '">Remove</button>') + '</div></div>';
   }
@@ -7402,6 +7407,10 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
           }).catch(function (e) { busy(false); if (!e || !e.stopped) fail(e); });
         return;
       }
+      if (act === 'n60img') {                                                      // v97: the news60 card as a picture for Instagram and LinkedIn
+        if (!window.NMX_N60IMG) return N.toast('The picture maker didn’t load. Reload the Creator.', true);
+        window.NMX_N60IMG.open({ title: s.title, summary: s.summary, source: s.source, date: s.date, time: s.time, img: picSrcN(s) }); return;
+      }
       if (act === 'clear') { if (s.title && !confirm('Clear the form?')) return; NS.s = blank(); NS.metaImage = ''; NS.picSug = NS.revSug = null; redrawForm(); return; }
       if (act === 'trim') {                                                        // v28
         s.summary = trimWords(s.summary, LIMITS.summary); s.take = trimWords(s.take, LIMITS.take);
@@ -7430,6 +7439,11 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
         NS.remove = NS.remove || {}; NS.remove[id] = true; drawNews(); N.toast('Marked for removal. It comes off when you upload the next zip.'); return;
       }
       if (act === 'keep') { if (NS.remove) delete NS.remove[t.getAttribute('data-id')]; drawNews(); return; }
+      if (act === 'n60live') {                                                     // v97: a story already on the site, as a news60 picture
+        var lx = (((N.newsData() || {}).items) || []).filter(function (y) { return y.id === t.getAttribute('data-id'); })[0];
+        if (lx && window.NMX_N60IMG) window.NMX_N60IMG.open({ title: lx.title, summary: lx.summary, source: lx.source, date: lx.date, time: lx.time, img: lx.image_tall || lx.image ? N.SITE + (lx.image_tall || lx.image) : '' });
+        return;
+      }
       if (act === 'editlive') { editLive(t.getAttribute('data-id')); return; }   // v31
     });
   }
@@ -16396,5 +16410,137 @@ html body,body .app,main{background:var(--cv-page)}
 })();
 </script>
 
+<script>
+/* v97 (15 Dec 2026): the news60 picture for Instagram and LinkedIn. One 4:5 image (1080 x 1350), made in the browser from the story:
+   the picture runs to the top and fades into its own colour (dark scene: white words, light scene: black words), the headline in
+   the NMX display font, the story in its 60 words, the source and the date and time, the news60 pill at the top left and the NMX
+   Labs logo at the top right (where the menu button is on the phone), and at the bottom a follow line with "Visit labsnmx.com/news".
+   Nothing is sent anywhere. A real person's photo is only cropped and faded, never changed. */
+(function () {
+  'use strict';
+  var W = 1080, H = 1350, SITE = /^https?:/i.test(location.protocol) ? '' : 'https://labsnmx.com';   // same site when the Creator is open on the site
+  var FOLLOW = ['Marketing news, minus the noise. Follow for the next one.', 'The whole story in 60 words. Follow for more.',
+    'Skip the 14 tabs. Follow for news in 60 words.', 'News that fits in a minute. Follow news60.', 'Design, AI and marketing, minus the noise. Follow us.'];
+  function hash(s) { var h = 0; s = String(s || ''); for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; }
+  function whenLabel(date, time) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date || ''); if (!m) return '';
+    var mo = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][Number(m[2]) - 1], out = Number(m[3]) + ' ' + mo + ' ' + m[1];
+    var t = /^(\d{1,2}):(\d{2})/.exec(time || ''); if (t) { var h = Number(t[1]); out += ', ' + (h % 12 || 12) + ':' + t[2] + ' ' + (h < 12 ? 'am' : 'pm'); }
+    return out;
+  }
+  function srcName(s) { return String(s || 'the source').replace(/\s*\(.*?\)\s*/g, ' ').split(/,\s*citing\b|:\s/)[0].trim(); }
+  function loadImg(url) {
+    return new Promise(function (ok, no) {
+      var i = new Image(); if (/^https?:/i.test(url)) i.crossOrigin = 'anonymous';
+      i.onload = function () { ok(i); }; i.onerror = function () { no(new Error('The picture didn’t load.')); }; i.src = url;
+    });
+  }
+  function fonts() {
+    var jobs = [];
+    try {
+      if (!document.fonts.check("40px Liliana")) { var f = new FontFace('Liliana', "url(" + SITE + "/assets/liliana.woff2)", { weight: '100 900', unicodeRange: 'U+0020,U+002C,U+002E,U+0030-0033,U+0035-003B,U+003F,U+0041-005A,U+0061-007A' }); document.fonts.add(f); jobs.push(f.load().catch(function () {})); }
+      jobs.push(document.fonts.load('500 30px Inter').catch(function () {}), document.fonts.load('40px Liliana').catch(function () {}));
+    } catch (e) {}
+    return Promise.all(jobs);
+  }
+  function wrap(g, text, maxW) {
+    var words = String(text || '').split(/\s+/).filter(Boolean), lines = [], cur = '';
+    words.forEach(function (w) { var t = cur ? cur + ' ' + w : w; if (cur && g.measureText(t).width > maxW) { lines.push(cur); cur = w; } else cur = t; });
+    if (cur) lines.push(cur); return lines;
+  }
+  function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+  function cover(g, img, x, y, w, h, fy) {
+    var s = Math.max(w / img.width, h / img.height), dw = img.width * s, dh = img.height * s;
+    g.drawImage(img, x + (w - dw) / 2, y + (dh > h ? -(dh - h) * fy : (h - dh) / 2), dw, dh);
+  }
+  function eased(stops, from) {   // a smooth fall from 1 to 0, so there is no visible edge
+    var out = []; for (var i = 0; i <= stops; i++) { var t = i / stops, s = t * t * (3 - 2 * t); out.push([from + (1 - from) * t, 1 - s]); } return out;
+  }
+
+  function render(st) {
+    var title = String(st.title || '').trim(), summary = String(st.summary || '').trim();
+    if (!title && !summary) return Promise.reject(new Error('Add the headline and the story first.'));
+    return Promise.all([fonts(), st.img ? loadImg(st.img).catch(function () { return null; }) : Promise.resolve(null), loadImg(SITE + '/assets/nmx-logo.png').catch(function () { return null; })]).then(function (r) {
+      var img = r[1], logo = r[2], c = document.createElement('canvas'); c.width = W; c.height = H; var g = c.getContext('2d');
+      var tall = img && img.height / img.width > 1.05, picH = img ? Math.round(H * (tall ? 0.64 : 0.5)) : 0;
+      // the ground: the colour at the bottom of the picture, light or dark
+      var ground = '#0d0c0b', light = false;
+      if (img) {
+        var p = document.createElement('canvas'); p.width = W; p.height = picH; var pg = p.getContext('2d'); cover(pg, img, 0, 0, W, picH, 0);
+        var d = pg.getImageData(0, Math.max(0, picH - 40), W, 30).data, R = 0, G = 0, B = 0, n = 0;
+        for (var i = 0; i < d.length; i += 16) { R += d[i]; G += d[i + 1]; B += d[i + 2]; n++; }
+        R = Math.round(R / n); G = Math.round(G / n); B = Math.round(B / n);
+        var lum = (0.2126 * R + 0.7152 * G + 0.0722 * B) / 255; light = lum > 0.6;
+        if (!light && lum > 0.3) { R = Math.round(R * 0.55); G = Math.round(G * 0.55); B = Math.round(B * 0.55); }   // a mid tone goes darker, so white words always read
+        ground = 'rgb(' + R + ',' + G + ',' + B + ')';
+        g.fillStyle = ground; g.fillRect(0, 0, W, H);
+        var m = document.createElement('canvas'); m.width = W; m.height = picH; var mg = m.getContext('2d'); cover(mg, img, 0, 0, W, picH, 0);
+        mg.globalCompositeOperation = 'destination-in'; var gr = mg.createLinearGradient(0, 0, 0, picH);
+        eased(16, tall ? 0.3 : 0.28).forEach(function (s) { gr.addColorStop(s[0], 'rgba(0,0,0,' + s[1] + ')'); }); mg.fillStyle = gr; mg.fillRect(0, 0, W, picH);
+        g.drawImage(m, 0, 0);
+      } else {
+        var bg = g.createRadialGradient(W * 0.5, H * 0.3, 40, W * 0.5, H * 0.3, W); bg.addColorStop(0, '#ffd2a8'); bg.addColorStop(1, '#fff1e6'); g.fillStyle = bg; g.fillRect(0, 0, W, H); light = true;
+      }
+      var ink = light ? '#111110' : '#ffffff', sub = light ? 'rgba(17,17,16,.8)' : 'rgba(255,255,255,.88)', soft = light ? 'rgba(17,17,16,.55)' : 'rgba(255,255,255,.62)', pad = 72, maxW = W - pad * 2;
+      // top: the news60 pill (left) and the NMX Labs logo (right, where the menu button is on a phone)
+      var pill = g.createLinearGradient(pad, 0, pad + 330, 0); pill.addColorStop(0, '#ff8c28'); pill.addColorStop(0.52, '#f0592d'); pill.addColorStop(1, '#e42030');
+      rr(g, pad, 64, 318, 84, 26); g.fillStyle = pill; g.fill();
+      g.fillStyle = '#fff'; g.textBaseline = 'alphabetic'; g.font = '600 38px Inter, system-ui, sans-serif'; g.fillText('news60', pad + 26, 108);
+      g.font = '500 24px Inter, system-ui, sans-serif'; g.fillText('by nmx labs', pad + 26, 136);
+      if (logo) { var lw = 214, lh = Math.round(lw * logo.height / logo.width), bx = W - pad - lw - 44; rr(g, bx, 64, lw + 44, 84, 42); g.fillStyle = 'rgba(255,255,255,.92)'; g.fill(); g.drawImage(logo, bx + 22, 64 + (84 - lh) / 2, lw, lh); }
+      // bottom: the follow stamp
+      var follow = FOLLOW[hash(title) % FOLLOW.length], stampH = 150, stampY = H - 64 - stampH;
+      rr(g, pad, stampY, maxW, stampH, 44); g.fillStyle = light ? '#111110' : '#ffffff'; g.fill();
+      g.fillStyle = light ? '#fafaf8' : '#111110'; g.font = '600 31px Inter, system-ui, sans-serif'; g.fillText(follow, pad + 40, stampY + 62);
+      g.font = '500 31px Inter, system-ui, sans-serif'; g.globalAlpha = 0.75; g.fillText('Visit ', pad + 40, stampY + 111); var vw = g.measureText('Visit ').width; g.globalAlpha = 1;
+      g.fillStyle = '#f0592d'; g.font = '700 31px Inter, system-ui, sans-serif'; g.fillText('labsnmx.com/news', pad + 40 + vw, stampY + 111);
+      // the words: headline, the story in 60 words, source and time; the type shrinks until it all fits
+      var top = Math.round(H * (tall ? 0.36 : 0.38)), bottomY = stampY - 38, k = 1, lay;
+      for (; k >= 0.62; k -= 0.04) {
+        g.font = '400 ' + Math.round(70 * k) + 'px Liliana, Inter, system-ui, sans-serif'; var hl = wrap(g, title, maxW);
+        g.font = '400 ' + Math.round(33 * k) + 'px Inter, system-ui, sans-serif'; var bl = wrap(g, summary, maxW);
+        var hh = hl.length * Math.round(70 * k * 1.1), bh = bl.length * Math.round(33 * k * 1.46), total = hh + 26 + bh + 24 + 40;
+        lay = { k: k, hl: hl, bl: bl, hh: hh, bh: bh, total: total }; if (total <= bottomY - top) break;
+      }
+      var y = bottomY - lay.total, hs = Math.round(70 * lay.k), bs = Math.round(33 * lay.k);
+      g.fillStyle = ink; g.strokeStyle = ink; g.lineJoin = 'round'; g.lineWidth = Math.max(1, hs * 0.0125 * 2);
+      g.font = '400 ' + hs + 'px Liliana, Inter, system-ui, sans-serif';
+      lay.hl.forEach(function (ln, i) { var yy = y + hs * 0.92 + i * hs * 1.1; g.fillText(ln, pad, yy); g.strokeText(ln, pad, yy); });
+      y += lay.hh + 26; g.fillStyle = sub; g.font = '400 ' + bs + 'px Inter, system-ui, sans-serif';
+      lay.bl.forEach(function (ln, i) { g.fillText(ln, pad, y + bs * 1.0 + i * bs * 1.46); });
+      y += lay.bh + 24; g.fillStyle = soft; g.font = '500 26px Inter, system-ui, sans-serif';
+      var meta = srcName(st.source) + ' / ' + whenLabel(st.date, st.time); g.fillText(meta, pad, y + 28);
+      return new Promise(function (res, no) { c.toBlob(function (b) { b ? res(b) : no(new Error('The picture couldn’t be made.')); }, 'image/png'); });
+    });
+  }
+
+  function slug(s) { return String(s || 'news').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 50) || 'news'; }
+  function open(st) {
+    var box = document.createElement('div'); box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'news60 picture');
+    box.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(17,17,16,.55);display:grid;place-items:center;padding:16px';
+    box.innerHTML = '<div style="background:#fff;border-radius:22px;padding:18px;max-width:min(520px,94vw);max-height:94vh;overflow:auto;display:grid;gap:12px;font-family:Inter,system-ui,sans-serif">' +
+      '<b style="font-weight:500;font-size:17px">news60 picture for Instagram and LinkedIn</b><div data-p style="min-height:200px;display:grid;place-items:center;color:#6f6d67;font-size:14px">Making the picture…</div>' +
+      '<div data-a style="display:none;gap:8px;flex-wrap:wrap"><button type="button" data-b="dl" style="height:44px;padding:0 20px;border:0;border-radius:999px;background:#111110;color:#fff;font:500 15px Inter,system-ui,sans-serif;cursor:pointer">Download PNG</button>' +
+      '<button type="button" data-b="cp" style="height:44px;padding:0 18px;border:0;border-radius:999px;background:#efeeea;color:#111110;font:500 15px Inter,system-ui,sans-serif;cursor:pointer">Copy image</button>' +
+      '<button type="button" data-b="x" style="height:44px;padding:0 18px;border:0;border-radius:999px;background:transparent;color:#111110;font:500 15px Inter,system-ui,sans-serif;cursor:pointer">Close</button></div>' +
+      '<p data-m style="margin:0;font-size:12.5px;color:#6f6d67">1080 × 1350, the 4:5 size both Instagram and LinkedIn show in full. Add it as the first picture of a post, with your caption.</p></div>';
+    document.body.appendChild(box);
+    var url = '', blob = null; function close() { if (url) URL.revokeObjectURL(url); box.remove(); }
+    box.addEventListener('click', function (e) {
+      if (e.target === box) return close(); var b = e.target.closest && e.target.closest('[data-b]'); if (!b) return; var k = b.getAttribute('data-b');
+      if (k === 'x') return close();
+      if (k === 'dl' && blob) { var a = document.createElement('a'); a.href = url; a.download = 'news60-' + slug(st.title) + '.png'; document.body.appendChild(a); a.click(); a.remove(); }
+      if (k === 'cp' && blob) { try { navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]).then(function () { b.textContent = 'Copied'; }, function () { b.textContent = 'Couldn’t copy: use Download'; }); } catch (e2) { b.textContent = 'Use Download'; } }
+    });
+    document.addEventListener('keydown', function esc(e) { if (e.key === 'Escape') { document.removeEventListener('keydown', esc); close(); } });
+    return render(st).then(function (b) {
+      blob = b; url = URL.createObjectURL(b); var p = box.querySelector('[data-p]'); p.style.minHeight = '0';
+      p.innerHTML = '<img alt="news60 picture" style="width:100%;max-height:68vh;object-fit:contain;border-radius:14px;background:#efeeea" src="' + url + '">'; box.querySelector('[data-a]').style.display = 'flex';
+      window.NMX_N60IMG.last = b; return b;
+    }).catch(function (e) { box.querySelector('[data-p]').textContent = (e && e.message) || 'The picture couldn’t be made.'; box.querySelector('[data-a]').style.display = 'flex'; box.querySelector('[data-b="dl"]').style.display = 'none'; box.querySelector('[data-b="cp"]').style.display = 'none'; });
+  }
+  window.NMX_N60IMG = { render: render, open: open, FOLLOW: FOLLOW };
+})();
+</script>
 </body>
 </html>

@@ -5,7 +5,7 @@
    - Web Stories (v18.1): a row of story cards on the blog page and the home page, and "Watch this as a Web Story" on a post
      that has one. Reads /web-stories/stories.json (written by Content Stories Creator); nothing shows until the first story exists.
    - Every card has a curiosity line: the post's Hook from Content Blog Creator (blog/extras.json), else its summary's
-     first sentence. Posts get their tags at the end, and /blog/?tag=… shows the posts with that tag.
+     first sentence. Posts get their tags at the end, and /blog/#tag=… shows the posts with that tag.
    Reads /blog/posts.json (written by the site build) and /blog/extras.json (written by Content Blog Creator v11).
    Everything here is added on top of the page: if a file can't be read, the page stays exactly as it was. */
 (function () {
@@ -109,7 +109,9 @@
   /* ---------------------------------------------------------------- /blog/: newest first */
   function blogPage(posts) {
     var main = $('main') || doc.body;
-    var tag = tagSlug(qs.get('tag') || '');
+    var hashTag = (/^#tag=([^&]+)/.exec(location.hash) || [])[1]; try { hashTag = hashTag && decodeURIComponent(hashTag); } catch (e) {}
+    var tag = tagSlug(qs.get('tag') || hashTag || '');
+    if (!blogPage._hc) { blogPage._hc = 1; window.addEventListener('hashchange', function () { if (/^#tag=/.test(location.hash) || !location.hash) location.reload(); }); }
     var archive = $('ul.post-list.bento', main) || $('ul.post-list', main);
     if (tag) return tagView(posts, tag, archive);
     var list = posts.slice(0, 7);
@@ -228,7 +230,7 @@
     if (!slug || $('.post-tags')) return;
     var tags = tagsOf(slug); if (!tags.length) return;
     var nav = doc.createElement('nav'); nav.className = 'post-tags'; nav.setAttribute('aria-label', 'Tags');
-    nav.innerHTML = '<h2 class="post-tags-h">Tags</h2><ul>' + tags.map(function (t) { return '<li><a href="/blog/?tag=' + encodeURIComponent(tagSlug(t)) + '" rel="tag">' + esc(t) + '</a></li>'; }).join('') + '</ul>';
+    nav.innerHTML = '<h2 class="post-tags-h">Tags</h2><ul>' + tags.map(function (t) { return '<li><a href="/blog/#tag=' + encodeURIComponent(tagSlug(t)) + '" rel="tag">' + esc(t) + '</a></li>'; }).join('') + '</ul>';
     var prose = $('.prose'), foot = $('.article-foot');
     if (foot && foot.parentNode) foot.parentNode.insertBefore(nav, foot); else if (prose) prose.parentNode.insertBefore(nav, prose.nextSibling); else return;
     nav.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a'); if (a) track('tag_click', a.textContent); });

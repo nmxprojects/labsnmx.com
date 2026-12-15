@@ -359,7 +359,7 @@
       count.textContent = shown + (shown === 1 ? ' post' : ' posts') + (active ? ' match' : '');
       var u = new URLSearchParams();
       Object.keys(state).forEach(function (k) { if (state[k]) u.set(k, state[k]); });
-      history.replaceState(null, '', location.pathname + (u.toString() ? '?' + u : ''));
+      history.replaceState(null, '', location.pathname + (u.toString() ? '?' + u : '') + (/^#tag=/.test(location.hash) ? location.hash : ''));   /* v97: keep /blog/#tag=… */
       if (source) {
         clearTimeout(apply.t);
         apply.t = setTimeout(function () {
