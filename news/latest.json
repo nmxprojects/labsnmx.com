@@ -16,6 +16,20 @@
    "image": "https://labsnmx.com/assets/home/news-gemini-agent-goes-global-for-businesses-with-opena.webp"
   },
   {
+   "id": "google-starts-showing-clicks-from-ai-overviews-and-ai-mode-i",
+   "date": "2026-12-02",
+   "topic": "AI",
+   "region": "Global",
+   "title": "Search Console now counts the clicks AI Overviews and AI Mode send you",
+   "summary": "Since 1 December, Search Console shows clicks and click-through rate from AI Overviews and AI Mode, not just impressions. Similar AI searches are grouped rather than listed, because they are too long to show one by one. One early read: consultant Marie Haynes saw AI features grow from 7.8% to 19.8% of her Google clicks between June and November.",
+   "take": "We'd export the first month now as a baseline, then compare AI clicks with organic clicks page by page.",
+   "source": "Google Search Central Blog",
+   "url": "https://developers.google.com/search/blog/2026/12/search-generative-ai-insights",
+   "link": "https://labsnmx.com/news/google-starts-showing-clicks-from-ai-overviews-and-ai-mode-i/",
+   "added_at": "2026-12-02T11:55:01Z",
+   "image": "https://labsnmx.com/assets/home/news-google-starts-showing-clicks-from-ai-overviews-and.webp"
+  },
+  {
    "id": "ask-youtube-expands-into-select-live-streams-for-real-time-v",
    "date": "2026-12-02",
    "topic": "AI",
@@ -28,19 +42,6 @@
    "link": "https://labsnmx.com/news/ask-youtube-expands-into-select-live-streams-for-real-time-v/",
    "added_at": "2026-12-02T13:12:44Z",
    "image": "https://labsnmx.com/assets/home/news-ask-youtube-expands-into-select-live-streams-for-r.webp"
-  },
-  {
-   "id": "google-starts-showing-clicks-from-ai-overviews-and-ai-mode-i",
-   "date": "2026-12-02",
-   "topic": "AI",
-   "region": "Global",
-   "title": "Search Console now counts the clicks AI Overviews and AI Mode send you",
-   "summary": "Since 1 December, Search Console shows clicks and click-through rate from AI Overviews and AI Mode, not just impressions. Similar AI searches are grouped rather than listed, because they are too long to show one by one. One early read: consultant Marie Haynes saw AI features grow from 7.8% to 19.8% of her Google clicks between June and November.",
-   "take": "We'd export the first month now as a baseline, then compare AI clicks with organic clicks page by page.",
-   "source": "Google Search Central Blog",
-   "url": "https://developers.google.com/search/blog/2026/12/search-generative-ai-insights",
-   "link": "https://labsnmx.com/news/google-starts-showing-clicks-from-ai-overviews-and-ai-mode-i/",
-   "added_at": "2026-12-02T11:55:01Z"
   },
   {
    "id": "google-s-help-page-now-lists-india-for-ai-mode-checkout",
@@ -80,7 +81,23 @@
    "take": "When the product's job changes, the logo must stop describing the old one. Docker changed just enough.",
    "source": "DEV Community (Docker)",
    "url": "https://dev.to/docker/docker-rebrand-2026-new-logo-colors-and-strategy-explained-10g2",
-   "link": "https://labsnmx.com/news/docker-drops-the-box-carrying-whale-for-run-on-trust/"
+   "link": "https://labsnmx.com/news/docker-drops-the-box-carrying-whale-for-run-on-trust/",
+   "added_at": "2026-12-15T06:06:00Z",
+   "image": "https://labsnmx.com/assets/home/news-docker-drops-the-box-carrying-whale-for-run-on-tru.webp"
+  },
+  {
+   "id": "gta-vi-lands-and-so-does-an-influencer-kit-with-bite",
+   "date": "2026-11-19",
+   "topic": "Marketing",
+   "region": "UK",
+   "title": "GTA VI lands, and Xbox markets it without saying its name",
+   "summary": "Grand Theft Auto VI launched on 19 November on PlayStation 5 and Xbox Series X|S, and viewers watched 125.5 million hours of it in the first 24 hours. Because PlayStation holds its marketing rights, Xbox couldn't name the game, so it gave away a single console built inside an animatronic alligator. Rockstar seeded its own creator kits weeks earlier.",
+   "take": "The biggest launch of the year was won on creators' screens, not billboards. Plan for the watch.",
+   "source": "Design Week",
+   "url": "https://www.designweek.co.uk/the-outline-futurebrand-relaunch-gta-vi-heist-kits-and-a-dalek-23-11-2026/",
+   "link": "https://labsnmx.com/news/gta-vi-lands-and-so-does-an-influencer-kit-with-bite/",
+   "added_at": "2026-12-15T06:06:00Z",
+   "image": "https://labsnmx.com/assets/home/news-gta-vi-lands-and-so-does-an-influencer-kit-with-bi.webp"
   },
   {
    "id": "maker-s-mark-gets-a-new-identity-dipped-in-red-wax",
@@ -93,18 +110,6 @@
    "source": "Creative Boom",
    "url": "https://www.creativeboom.com/branding/",
    "link": "https://labsnmx.com/news/maker-s-mark-gets-a-new-identity-dipped-in-red-wax/"
-  },
-  {
-   "id": "gta-vi-lands-and-so-does-an-influencer-kit-with-bite",
-   "date": "2026-11-19",
-   "topic": "Marketing",
-   "region": "UK",
-   "title": "GTA VI lands, and Xbox markets it without saying its name",
-   "summary": "Grand Theft Auto VI launched on 19 November on PlayStation 5 and Xbox Series X|S, and viewers watched 125.5 million hours of it in the first 24 hours. Because PlayStation holds its marketing rights, Xbox couldn't name the game, so it gave away a single console built inside an animatronic alligator. Rockstar seeded its own creator kits weeks earlier.",
-   "take": "The biggest launch of the year was won on creators' screens, not billboards. Plan for the watch.",
-   "source": "Design Week",
-   "url": "https://www.designweek.co.uk/the-outline-futurebrand-relaunch-gta-vi-heist-kits-and-a-dalek-23-11-2026/",
-   "link": "https://labsnmx.com/news/gta-vi-lands-and-so-does-an-influencer-kit-with-bite/"
   },
   {
    "id": "futurebrand-says-the-finished-brand-is-over",

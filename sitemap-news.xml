@@ -8,4 +8,28 @@
       <news:title>Admins can add Claude to Gemini for business, OpenAI next</news:title>
     </news:news>
   </url>
+  <url>
+    <loc>https://labsnmx.com/news/google-starts-showing-clicks-from-ai-overviews-and-ai-mode-i/</loc>
+    <news:news>
+      <news:publication><news:name>NMX Labs</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-15T06:07:08+00:00</news:publication_date>
+      <news:title>Search Console now counts the clicks AI Overviews and AI Mode send you</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://labsnmx.com/news/docker-drops-the-box-carrying-whale-for-run-on-trust/</loc>
+    <news:news>
+      <news:publication><news:name>NMX Labs</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-15T06:07:08+00:00</news:publication_date>
+      <news:title>Docker drops the containers from its whale for “Run on Trust”</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://labsnmx.com/news/gta-vi-lands-and-so-does-an-influencer-kit-with-bite/</loc>
+    <news:news>
+      <news:publication><news:name>NMX Labs</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-15T06:07:08+00:00</news:publication_date>
+      <news:title>GTA VI lands, and Xbox markets it without saying its name</news:title>
+    </news:news>
+  </url>
 </urlset>
