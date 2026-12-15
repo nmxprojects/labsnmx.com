@@ -6,13 +6,14 @@
    "topic": "AI",
    "tag": "AI agent",
    "region": "Global",
-   "title": "Google takes its Gemini agent global, with Claude in it now and OpenAI next",
-   "summary": "Google opened its Gemini agent to businesses worldwide on 9 December, built into Workspace and Gmail and able to query BigQuery, Databricks and Snowflake in plain English. Admins can switch on Anthropic's Claude Opus 5.5 and Sonnet 5.5 today, with OpenAI models in preview next week. For many teams, that could replace a separate AI subscription.",
-   "take": "Before renewing separate ChatGPT or Claude seats, we'd ask the Workspace admin what's already switched on.",
+   "title": "Admins can add Claude to Gemini for business, OpenAI next",
+   "summary": "Google began a phased global rollout of its Gemini agent for businesses on 9 December. Admins can opt into Claude Opus 5.5 and Sonnet 5.5, while OpenAI models were scheduled for preview in the week of 14 December. Databricks and Snowflake queries are also in preview, giving teams more ways to connect AI with company data.",
+   "take": "We'd check our Workspace access and admin controls before changing the team's AI subscriptions.",
    "source": "Sundar Pichai, Google: The Keyword",
    "url": "https://blog.google/company-news/inside-google/message-ceo/gemini-agent-expansion/",
    "id": "gemini-agent-goes-global-for-businesses-with-openai-models-d",
    "brief": "Sundar Pichai's 9 December post opens the Gemini agent to businesses worldwide on web and mobile. It's Google's single agent for questions, knowledge work, media and code.",
+   "full": "Google’s Gemini agent is moving into the tools people already use at work. In Gmail’s AI Inbox, a single click can hand off a multi-step job, such as drafting a reply, pulling data into Sheets or coordinating a schedule, with the user’s permission. It also connects to Jira, Microsoft 365, Salesforce, ServiceNow and Slack. [Google’s announcement](https://blog.google/company-news/inside-google/message-ceo/gemini-agent-expansion/) confirms the global expansion. citeturn830728view0\n\nAdmins can opt into Claude Opus 5.5 and Claude Sonnet 5.5 alongside Google’s Gemini models. OpenAI model support was scheduled to enter preview in the week of 14 December, but Google has not named which OpenAI models will be included. In practice, the change gives teams one platform with a choice of models, rather than a separate interface for every provider. [Google Cloud’s rollout details](https://cloud.google.com/blog/products/ai-machine-learning/whats-new-gemini-agent) explain the model options. citeturn480472view0\n\nData work is another part. In preview, teams can query Databricks and Snowflake in natural language without copying tables or rebuilding access controls. “Minis”, also in preview, are specialised agents for recurring work such as onboarding, weekly pipeline reports and launch readiness. Team minis have their own verified corporate identities and Workspace accounts, and only see the folders, threads and Chat spaces shared with them. citeturn480472view0\n\nAccess is phased. New Google Workspace Business customers get the agent built into Workspace apps, while existing customers are due to see it over coming weeks. Teams using another productivity suite can sign up for Team Standard, which starts with a 30-day free trial for up to five seats, or Team Premium. For founders, the practical check is to confirm the plan and admin settings before building a workflow around it. citeturn480472view0",
    "origin": {
     "platform": "Product blog",
     "name": "Sundar Pichai, Google: The Keyword",
@@ -28,10 +29,11 @@
    ],
    "trending": true,
    "added_at": "2026-12-09T16:02:32Z",
-   "saved_at": "2026-12-09T16:02:32Z",
-   "live_at": "2026-12-09T16:09:55Z",
-   "full": "Sundar Pichai announced the expansion in a CEO post on 9 December. The agent, shown in October to a small group of customers, now opens to businesses globally on web and mobile. It works from one prompt box: answering questions, doing knowledge work, making images and media, and writing and running code.\n\nInside Workspace it can draft Gmail replies, pull data into Sheets and coordinate schedules, with the user's permission. It also connects to Jira, Microsoft 365, Salesforce, ServiceNow and Slack. \"Minis\", in preview, are small agents for recurring jobs such as onboarding or a weekly pipeline report, built without code; team minis even get their own Workspace accounts.\n\nThe bigger shift is the choice of model. Admins can opt in to Claude Opus 5.5 and Sonnet 5.5 now, and OpenAI models follow in preview a week later, which Google says makes it the only hyperscaler offering three leading closed frontier models on one platform. Google also says it has sold more than 100 million seats across its AI services.\n\nThe post names no prices and no country list, so check with your admin that it is live on your domain before you plan around it.",
-   "rewrite": "v81-60words"
+   "saved_at": "2026-12-15T05:04:16Z",
+   "time": "21:39",
+   "image": "/assets/home/news-gemini-agent-goes-global-for-businesses-with-opena.webp",
+   "image_alt": "Google takes its Gemini agent global, with Claude in it now and OpenAI next",
+   "image_tall": "/assets/home/news-gemini-agent-goes-global-for-businesses-with-opena-tall.webp"
   },
   {
    "date": "2026-12-02",
