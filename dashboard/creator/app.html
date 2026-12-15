@@ -7190,7 +7190,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       (s.pic_prompt ? '<div class="visbrief" style="margin-top:10px"><p class="vb-k">Picture brief · 1080 × 1350 (4:5), calm space below</p><label class="f"><span>Prompt <small>copy it into your image tool, then upload the picture above</small></span><textarea class="in" rows="4" data-nf="pic_prompt">' + escT(s.pic_prompt) + '</textarea></label><div class="row"><button class="btn btn--sm btn--ink" type="button" data-n="piccopy">Copy prompt</button></div>' + originalHTML(originalN(s)) + refsHTML(s.pic_prompt, NS.refPickOf === s ? NS.refPick || '' : '', 'data-nref="1"') + logoCard(s, s.pic_prompt, NS.refPickOf === s ? NS.refPick || '' : '') + '</div>' : '') +   // v80, v87-v89
       '<ul class="checks" id="nChecks"></ul><div class="row" style="margin-top:10px">' +
       '<button class="btn btn--ink" type="button" data-n="queue">Add this story to the download</button>' +
-      '<button class="btn btn--sm" type="button" data-n="n60img" title="This story as a news60 picture for an Instagram or LinkedIn story (9:16) or post (4:5), with the NMX logo and the follow line">news60 picture (Instagram, LinkedIn)</button>' +   // v97
+      '<button class="btn btn--sm" type="button" data-n="n60img" title="This story as a picture in five sizes with its Instagram and LinkedIn captions, and one-click posting">Picture, captions and post</button>' +   // v97
       '<button class="btn btn--sm" type="button" data-n="trim">Trim to fit</button>' +
       '<button class="btn btn--sm btn--go" type="button" data-n="revise">Revise with AI</button>' +   // v85
       '<button class="btn btn--sm" type="button" data-n="ai60">Rewrite in 60 words + full story with AI</button>' +   // v80
@@ -7485,7 +7485,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       }
       if (act === 'n60img') {                                                      // v97: the news60 card as a picture for Instagram and LinkedIn
         if (!window.NMX_N60IMG) return N.toast('The picture maker didn’t load. Reload the Creator.', true);
-        window.NMX_N60IMG.open({ title: s.title, summary: s.summary, source: s.source, date: s.date, time: s.time, img: picSrcN(s) }); return;
+        window.NMX_N60IMG.open({ title: s.title, summary: s.summary, source: s.source, date: s.date, time: s.time, img: picSrcN(s), topic: s.topic, region: s.region, full: s.full, id: s.id || (s._editOf) || idFor(s.title) }); return;   // v99: and its captions
       }
       if (act === 'clear') { if (s.title && !confirm('Clear the form?')) return; NS.s = blank(); NS.metaImage = ''; NS.picSug = NS.revSug = null; redrawForm(); return; }
       if (act === 'trim') {                                                        // v28
@@ -7517,7 +7517,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       if (act === 'keep') { if (NS.remove) delete NS.remove[t.getAttribute('data-id')]; drawNews(); return; }
       if (act === 'n60live') {                                                     // v97: a story already on the site, as a news60 picture
         var lx = (((N.newsData() || {}).items) || []).filter(function (y) { return y.id === t.getAttribute('data-id'); })[0];
-        if (lx && window.NMX_N60IMG) window.NMX_N60IMG.open({ title: lx.title, summary: lx.summary, source: lx.source, date: lx.date, time: lx.time, img: lx.image_tall || lx.image ? N.SITE + (lx.image_tall || lx.image) : '' });
+        if (lx && window.NMX_N60IMG) window.NMX_N60IMG.open({ title: lx.title, summary: lx.summary, source: lx.source, date: lx.date, time: lx.time, img: lx.image_tall || lx.image ? N.SITE + (lx.image_tall || lx.image) : '', topic: lx.topic, region: lx.region, full: lx.full, id: lx.id });   // v99
         return;
       }
       if (act === 'editlive') { editLive(t.getAttribute('data-id')); return; }   // v31
@@ -16487,27 +16487,51 @@ html body,body .app,main{background:var(--cv-page)}
 </script>
 
 <script>
-/* v97-v98 (15 Dec 2026): the news60 picture for Instagram and LinkedIn, made in the browser from the story, laid out like the
-   news60 card on a phone: the picture runs from the very top, edge to edge, and eases into the colour of its own bottom edge
-   (a dark scene: white words; a light scene: black words). Then the headline in the NMX display face, the story in its 60
-   words, and the source with the date and time.
-   At the top: the news60 pill on the left and the NMX Labs logo on the right, where the menu button is on the phone, with no
-   box round it (white on a dark picture, NMX navy on a light one). At the bottom: a follow line and "Read more at
-   labsnmx.com/news", where the phone has "Read the full story".
-   Two sizes: Story (1080 x 1920, 9:16, for Instagram and LinkedIn stories; the words keep clear of the top and bottom bars
-   those apps lay over a story) and Post (1080 x 1350, 4:5, which both feeds show in full).
+/* v97-v99 (15 Dec 2026): the news60 picture for Instagram and LinkedIn, made in the browser from the story, and its captions.
+   v99 (15:44, Neeraj): "the logo placements are not in place, consider I have to put it on Insta; give me 9:16, 4:5 and other
+   sizes; I need captions too; keep the nmx labs logo top right; remove 'the news, minus the noise'; the footer is
+   Follow <news60 logo> for more news, with Read more at labsnmx.com/news below."
+   - The NMX Labs logo sits top right in a clean band of the picture's own ground colour, above the photo, so it never lands on
+     a face (white on a dark ground, NMX navy on a light one). No news60 mark on the picture (v100).
+   - The photo eases in from that band and fades out into the same ground at its bottom, as on the phone; the headline (the
+     NMX display face, bold through its stroke), the 60 words and the source with date and time sit under it, never on the
+     photo's subject: the photo gives up its lower edge first.
+   - Sizes: Story 9:16 (1080 x 1920; logo and words clear of the bars Instagram lays over a story), Portrait 4:5 (1080 x 1350)
+     and Tall 3:4 (1080 x 1440) for the feed (everything inside the 3:4 profile-grid crop), Square 1:1 (1080 x 1080) and
+     Landscape 1.91:1 (1200 x 627, LinkedIn). "All sizes" downloads one zip with every size and the captions.
+   - Captions for Instagram and LinkedIn, plain and editable, written from the story (house rules: Instagram hook first, a
+     specific question, no links, at most 5 hashtags, @_nmxlabs; LinkedIn with the story's own link).
+   v100 (15:57, Neeraj): "single click opening of Instagram with the ready image and the caption, hashtag limit and [ ]
+   keywords; no news60 logo and no follow line; just read more news at labsnmx.com/news, said in a witty way."
+   - Footer: one witty line (five to pick from, one chosen per story), then "Read more news at labsnmx.com/news".
+   - Post to Instagram: one click copies the caption, opens Instagram's post window (Meta Business Suite or instagram.com, the
+     same choice as Social posts) and downloads the picture; on a phone it hands the picture straight to the Instagram app.
+     Instagram lets no website fill its caption box, so the caption is on the clipboard: paste it. Post to LinkedIn opens
+     LinkedIn with the caption already in the post box.
+   - Instagram caption: at most 5 hashtags (Instagram's limit since December 2025; a counter shows it and posting trims any
+     extra), and a line of [keywords] for Instagram search.
    Nothing is sent anywhere. A real person's photo is only cropped and faded, never changed. */
 (function () {
   'use strict';
   var SITE = /^https?:/i.test(location.protocol) ? '' : 'https://labsnmx.com';   // same site when the Creator is open on the site
+  var HOME = 'https://labsnmx.com', IG = '@_nmxlabs';
   var SIZES = {
-    story: { W: 1080, H: 1920, top: 236, bottom: 250, name: 'Story 9:16', note: '1080 × 1920 for an Instagram or LinkedIn story. The words keep clear of the bars the app lays over the top and bottom.' },
-    post: { W: 1080, H: 1350, top: 64, bottom: 64, name: 'Post 4:5', note: '1080 × 1350, the 4:5 size both Instagram and LinkedIn show in full in the feed.' }
+    story: { W: 1080, H: 1920, kind: 'p', top: 236, bottom: 250, gap: 44, pad: 72, HS: 74, BS: 37, lw: 216, pmin: 0.38, pT: 0.6, pW: 0.46, foot: 140, name: 'Story 9:16',
+      note: '1080 × 1920 for an Instagram or LinkedIn story. The logo and the words keep clear of the bars the app lays over the top and bottom.' },
+    post: { W: 1080, H: 1350, kind: 'p', top: 56, bottom: 56, gap: 30, pad: 72, HS: 62, BS: 31, lw: 200, pmin: 0.36, pT: 0.56, pW: 0.46, foot: 132, name: 'Portrait 4:5',
+      note: '1080 × 1350, the size the Instagram and LinkedIn feeds show biggest. The logo and words sit inside the 3:4 crop of the Instagram profile grid.' },
+    tall: { W: 1080, H: 1440, kind: 'p', top: 60, bottom: 60, gap: 30, pad: 72, HS: 64, BS: 32, lw: 200, pmin: 0.36, pT: 0.56, pW: 0.46, foot: 132, name: 'Tall 3:4',
+      note: '1080 × 1440, Instagram’s tall post: the same shape as the profile grid, so nothing is cropped there.' },
+    square: { W: 1080, H: 1080, kind: 'p', top: 50, bottom: 50, gap: 26, pad: 72, HS: 54, BS: 28, lw: 190, pmin: 0.28, pT: 0.5, pW: 0.42, foot: 124, name: 'Square 1:1',
+      note: '1080 × 1080 for LinkedIn or Instagram. Instagram’s profile grid trims the sides of a square post; 4:5 or 3:4 shows more there.' },
+    wide: { W: 1200, H: 627, kind: 'l', pad: 48, HS: 40, BS: 20, lw: 170, foot: 88, name: 'Landscape 1.91:1',
+      note: '1200 × 627, LinkedIn’s landscape size. The words are small at this size, so it reads best on a computer screen.' }
   };
-  var FOLLOW = ['The news, minus the noise. Follow news60 for the next one.', '60 words, zero fluff. Follow news60 by nmx labs.',
-    'Skip the 14 open tabs. Follow news60 for the next one.', 'Read it before your next meeting does. Follow news60.',
-    'Marketing news that fits in a minute. Follow news60.', 'Your daily edge in marketing, design and AI. Follow news60.'];
-  function hash(s) { var h = 0; s = String(s || ''); for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; }
+  var ORDER = ['story', 'post', 'tall', 'square', 'wide'];
+  var LINES = ['Marketing, design and AI move fast. Keep up in a minute.', 'Be the first in the room to know what changed.',
+    'The day’s marketing, design and AI news, minus the scroll.', 'Know what changed before your next meeting does.',
+    'Catch up on the whole field, one minute a story.'];
+  function hash(t) { var h = 0; t = String(t || ''); for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) >>> 0; return h; }
   function whenLabel(date, time) {
     var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date || ''); if (!m) return '';
     var mo = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][Number(m[2]) - 1], out = Number(m[3]) + ' ' + mo + ' ' + m[1];
@@ -16515,7 +16539,7 @@ html body,body .app,main{background:var(--cv-page)}
     return out;
   }
   function srcName(s) { return String(s || 'the source').replace(/\s*\(.*?\)\s*/g, ' ').split(/,\s*citing\b|:\s/)[0].trim(); }
-  function clean(t) { return String(t || '').replace(/\s*\[\d+(?:\.\d+)*\](?:\s*\[\d+(?:\.\d+)*\])*/g, '').replace(/\s+/g, ' ').trim(); }   // no [1][2] markers in a picture
+  function clean(t) { return String(t || '').replace(/\s*\[\d+(?:\.\d+)*\](?:\s*\[\d+(?:\.\d+)*\])*/g, '').replace(/\s+/g, ' ').trim(); }   // no [1][2] markers
   function loadImg(url) {
     return new Promise(function (ok, no) {
       var i = new Image(); if (/^https?:/i.test(url)) i.crossOrigin = 'anonymous';
@@ -16536,127 +16560,276 @@ html body,body .app,main{background:var(--cv-page)}
     if (cur) lines.push(cur); return lines;
   }
   function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
-  function cover(g, img, x, y, w, h, fy) {
+  function cover(g, img, x, y, w, h, fx, fy) {
     var s = Math.max(w / img.width, h / img.height), dw = img.width * s, dh = img.height * s;
-    g.drawImage(img, x + (w - dw) / 2, y + (dh > h ? -(dh - h) * fy : (h - dh) / 2), dw, dh);
+    g.drawImage(img, x + (dw > w ? -(dw - w) * fx : (w - dw) / 2), y + (dh > h ? -(dh - h) * fy : (h - dh) / 2), dw, dh);
   }
-  function eased(stops, from) {   // the same smooth fall as the phone card's mask: no visible edge, no band
-    var out = [[0, 1]]; for (var i = 0; i <= stops; i++) { var t = i / stops, s = t * t * (3 - 2 * t); out.push([from + (1 - from) * t, 1 - s]); } return out;
+  function ease(t) { return t * t * (3 - 2 * t); }
+  function mask(c, horizontal, inTo, outFrom) {   // eased in at the start (0 to inTo) and out at the end (outFrom to 1): no visible edge, no band
+    var g = c.getContext('2d'); g.globalCompositeOperation = 'destination-in';
+    var L = horizontal ? c.width : c.height, gr = horizontal ? g.createLinearGradient(0, 0, L, 0) : g.createLinearGradient(0, 0, 0, L), i, t;
+    if (inTo > 0) for (i = 0; i <= 8; i++) { t = i / 8; gr.addColorStop(inTo * t, 'rgba(0,0,0,' + ease(t) + ')'); } else gr.addColorStop(0, '#000');
+    for (i = 0; i <= 16; i++) { t = i / 16; gr.addColorStop(Math.min(1, outFrom + (1 - outFrom) * t), 'rgba(0,0,0,' + (1 - ease(t)) + ')'); }
+    g.fillStyle = gr; g.fillRect(0, 0, c.width, c.height); g.globalCompositeOperation = 'source-over';
   }
-  function lumAt(g, x, y, w, h) {   // how light the picture is behind something (0 dark, 1 light)
-    try { var d = g.getImageData(x, y, w, h).data, L = 0, n = 0; for (var i = 0; i < d.length; i += 16) { L += 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]; n++; } return n ? L / n / 255 : 0; } catch (e) { return 0; }
+  function groundOf(img, edge) {   // the colour of the picture's own bottom (or right) edge; a mid tone goes darker so white words read
+    var W = 600, H = Math.max(1, Math.round(W * img.height / img.width)), c = document.createElement('canvas'); c.width = W; c.height = H;
+    var g = c.getContext('2d'); g.drawImage(img, 0, 0, W, H);
+    var d = edge === 'right' ? g.getImageData(W - 24, 0, 20, H).data : g.getImageData(0, Math.max(0, H - 24), W, 20).data, R = 0, G = 0, B = 0, n = 0;
+    for (var i = 0; i < d.length; i += 16) { R += d[i]; G += d[i + 1]; B += d[i + 2]; n++; }
+    R = Math.round(R / n); G = Math.round(G / n); B = Math.round(B / n);
+    var lum = (0.2126 * R + 0.7152 * G + 0.0722 * B) / 255, light = lum > 0.6;
+    if (!light && lum > 0.3) { R = Math.round(R * 0.55); G = Math.round(G * 0.55); B = Math.round(B * 0.55); }
+    return { css: 'rgb(' + R + ',' + G + ',' + B + ')', light: light };
+  }
+  function pill(g, x, y, h) {   // (not drawn since v100) the news60 mark, as on the site: the red-orange gradient pill, "news60" over "by nmx labs"
+    var f1 = Math.round(h * 0.47), f2 = Math.round(h * 0.29);
+    g.font = '500 ' + f1 + 'px Inter, system-ui, sans-serif'; var w1 = g.measureText('news60').width; g.font = '500 ' + f2 + 'px Inter, system-ui, sans-serif'; var w2 = g.measureText('by nmx labs').width;
+    var w = Math.round(Math.max(w1, w2) + h * 0.62); if (g._measureOnly) return w;
+    var gr = g.createLinearGradient(x, y, x + w, y + h); gr.addColorStop(0, '#ff8c28'); gr.addColorStop(0.52, '#f0592d'); gr.addColorStop(1, '#e42030');
+    rr(g, x, y, w, h, Math.round(h * 0.34)); g.fillStyle = gr; g.fill();
+    g.fillStyle = '#fff'; g.textAlign = 'left'; g.font = '500 ' + f1 + 'px Inter, system-ui, sans-serif'; g.fillText('news60', x + h * 0.31, y + h * 0.52);
+    g.font = '500 ' + f2 + 'px Inter, system-ui, sans-serif'; g.globalAlpha = 0.92; g.fillText('by nmx labs', x + h * 0.31, y + h * 0.84); g.globalAlpha = 1;
+    return w;
+  }
+  function footer(g, x, y, w, h, light, k, line) {   // v100: a witty line, then "Read more news at labsnmx.com/news"
+    rr(g, x, y, w, h, Math.round(h / 2)); g.fillStyle = light ? '#111110' : 'rgba(255,255,255,.13)'; g.fill();
+    var fs = Math.round(30 * k), f2 = Math.round(29 * k), room = w - Math.round(h * 0.7);
+    g.textAlign = 'center'; g.fillStyle = '#ffffff'; g.font = '500 ' + fs + 'px Inter, system-ui, sans-serif';
+    while (g.measureText(line).width > room && fs > 14) { fs--; g.font = '500 ' + fs + 'px Inter, system-ui, sans-serif'; }
+    g.fillText(line, x + w / 2, y + Math.round(h * 0.43));
+    var c1 = 'Read more news at ', c2 = 'labsnmx.com/news'; g.textAlign = 'left';
+    g.font = '400 ' + f2 + 'px Inter, system-ui, sans-serif'; var cw = g.measureText(c1).width; g.font = '500 ' + f2 + 'px Inter, system-ui, sans-serif'; var uw = g.measureText(c2).width;
+    var cx = x + (w - cw - uw) / 2, cy = y + Math.round(h * 0.73);
+    g.font = '400 ' + f2 + 'px Inter, system-ui, sans-serif'; g.fillStyle = 'rgba(255,255,255,.78)'; g.fillText(c1, cx, cy);
+    g.font = '500 ' + f2 + 'px Inter, system-ui, sans-serif'; g.fillStyle = light ? '#ff8c28' : '#ffb27a'; g.fillText(c2, cx + cw, cy);
+  }
+  function words(g, lay, x, y, hs, bs, ink, sub, soft, meta) {   // headline (bold through its stroke, as on the site), the 60 words, source and time
+    g.textAlign = 'left'; g.fillStyle = ink; g.strokeStyle = ink; g.lineJoin = 'round'; g.lineWidth = Math.max(1, hs * 0.025);
+    g.font = '400 ' + hs + 'px Liliana, Inter, system-ui, sans-serif';
+    lay.hl.forEach(function (ln, i) { var yy = y + hs * 0.92 + i * hs * 1.06; g.fillText(ln, x, yy); g.strokeText(ln, x, yy); });
+    y += lay.hh + Math.round(hs * 0.32); g.fillStyle = sub; g.font = '400 ' + bs + 'px Inter, system-ui, sans-serif';
+    lay.bl.forEach(function (ln, i) { g.fillText(ln, x, y + bs * 1.0 + i * bs * 1.45); });
+    y += lay.bh + Math.round(bs * 0.6); g.fillStyle = soft; var ms = Math.round(bs * 0.72); g.font = '400 ' + ms + 'px Inter, system-ui, sans-serif';
+    g.fillText(meta, x, y + ms);
+  }
+  function measurer(g, title, summary, HS, BS, maxW) {
+    return function (k) {
+      var hs = Math.round(HS * k), bs = Math.round(BS * k);
+      g.font = '400 ' + hs + 'px Liliana, Inter, system-ui, sans-serif'; var hl = wrap(g, title, maxW);
+      g.font = '400 ' + bs + 'px Inter, system-ui, sans-serif'; var bl = wrap(g, summary, maxW);
+      var hh = hl.length * Math.round(hs * 1.06), bh = bl.length * Math.round(bs * 1.45);
+      return { k: k, hs: hs, bs: bs, hl: hl, bl: bl, hh: hh, bh: bh, total: hh + Math.round(hs * 0.32) + bh + Math.round(bs * 0.6) + Math.round(bs * 0.9) };
+    };
   }
 
+  function portrait(g, Z, img, logos, T) {
+    var W = Z.W, H = Z.H, pad = Z.pad, maxW = W - pad * 2, lw = Z.lw, lh = Math.round(lw * 96 / 520);
+    var picTop = Z.top + lh + Z.gap, stampY = H - Z.bottom - Z.foot, bottomY = stampY - Math.round(Z.gap * 1.1);
+    var measure = measurer(g, T.title, T.summary, Z.HS, Z.BS, maxW), tall = img && img.height / img.width > 1.05;
+    var pmax = img ? Math.round(Math.min(H * (tall ? Z.pT : Z.pW), tall ? W * img.height / img.width : H)) : 0, pmin = Math.round(H * Z.pmin), frac = 0.9, lay = null, picH = 0, k;
+    for (k = 1; k >= 0.62; k -= 0.03) { lay = measure(k); var room = Math.floor((bottomY - lay.total - picTop) / frac); if (!img || room >= pmin) { picH = img ? Math.min(pmax, room) : 0; break; } }
+    if (img && !picH) picH = pmin;                                                     // a very long story: the words may touch the faded edge
+    var gd = img ? groundOf(img, 'bottom') : null, light = gd ? gd.light : true;
+    if (gd) { g.fillStyle = gd.css; g.fillRect(0, 0, W, H); }
+    else { var bg = g.createRadialGradient(W * 0.5, H * 0.3, 40, W * 0.5, H * 0.3, W); bg.addColorStop(0, '#ffd2a8'); bg.addColorStop(1, '#fff1e6'); g.fillStyle = bg; g.fillRect(0, 0, W, H); }
+    if (img) {
+      var p = document.createElement('canvas'); p.width = W; p.height = picH; cover(p.getContext('2d'), img, 0, 0, W, picH, 0.5, tall ? 0 : 0.3);
+      mask(p, false, Math.min(0.08, 60 / picH), tall ? 0.66 : 0.5); g.drawImage(p, 0, picTop);
+    }
+    var logo = light ? (logos.navy || logos.white) : (logos.white || logos.navy);     // top right, in the band, never on the photo
+    if (logo) g.drawImage(logo, W - pad - lw, Z.top, lw, lh);
+    var ink = light ? '#111110' : '#ffffff', sub = light ? 'rgba(17,17,16,.8)' : 'rgba(255,255,255,.88)', soft = light ? 'rgba(17,17,16,.55)' : 'rgba(255,255,255,.62)';
+    words(g, lay, pad, bottomY - lay.total, lay.hs, lay.bs, ink, sub, soft, T.meta);
+    footer(g, pad, stampY, maxW, Z.foot, light, Z.foot / 140, T.line);
+  }
+  function landscape(g, Z, img, logos, T) {
+    var W = Z.W, H = Z.H, pad = Z.pad, pw = img ? Math.round(W * 0.5) : 0, colX = img ? pw + 12 : pad, colW = W - colX - pad;
+    var lw = Z.lw, lh = Math.round(lw * 96 / 520), top = 30, stampY = H - 28 - Z.foot, textTop = top + lh + 22, textBot = stampY - 20;
+    var gd = img ? groundOf(img, 'right') : null, light = gd ? gd.light : true;
+    if (gd) { g.fillStyle = gd.css; g.fillRect(0, 0, W, H); }
+    else { var bg = g.createRadialGradient(W * 0.5, H * 0.3, 40, W * 0.5, H * 0.3, W); bg.addColorStop(0, '#ffd2a8'); bg.addColorStop(1, '#fff1e6'); g.fillStyle = bg; g.fillRect(0, 0, W, H); }
+    if (img) { var p = document.createElement('canvas'); p.width = pw; p.height = H; cover(p.getContext('2d'), img, 0, 0, pw, H, 0.5, 0.25); mask(p, true, 0, 0.62); g.drawImage(p, 0, 0); }
+    var logo = light ? (logos.navy || logos.white) : (logos.white || logos.navy);
+    if (logo) g.drawImage(logo, W - pad - lw, top, lw, lh);
+    var measure = measurer(g, T.title, T.summary, Z.HS, Z.BS, colW), lay, k;
+    for (k = 1; k >= 0.62; k -= 0.03) { lay = measure(k); if (lay.total <= textBot - textTop) break; }
+    var ink = light ? '#111110' : '#ffffff', sub = light ? 'rgba(17,17,16,.8)' : 'rgba(255,255,255,.88)', soft = light ? 'rgba(17,17,16,.55)' : 'rgba(255,255,255,.62)';
+    words(g, lay, colX, textTop + Math.max(0, (textBot - textTop - lay.total) / 2), lay.hs, lay.bs, ink, sub, soft, T.meta);
+    footer(g, colX, stampY, colW, Z.foot, light, Z.foot / 140, T.line);
+  }
   function render(st, opt) {
-    var Z = SIZES[(opt && opt.size) || 'story'] || SIZES.story, W = Z.W, H = Z.H;
-    var title = clean(st.title), summary = clean(st.summary);
-    if (!title && !summary) return Promise.reject(new Error('Add the headline and the story first.'));
+    var Z = SIZES[(opt && opt.size) || 'story'] || SIZES.story;
+    var T = { title: clean(st.title), summary: clean(st.summary), meta: (srcName(st.source) + ' / ' + whenLabel(st.date, st.time)).replace(/ \/ $/, ''),
+      line: (opt && opt.line) || LINES[hash(st.title) % LINES.length] };
+    if (!T.title && !T.summary) return Promise.reject(new Error('Add the headline and the story first.'));
     return Promise.all([fonts(), st.img ? loadImg(st.img).catch(function () { return null; }) : Promise.resolve(null),
       loadImg(SITE + '/assets/nmx-logo.png').catch(function () { return null; }), loadImg(SITE + '/assets/nmx-logo-white.png').catch(function () { return null; })]).then(function (r) {
-      var img = r[1], navy = r[2], white = r[3], c = document.createElement('canvas'); c.width = W; c.height = H; var g = c.getContext('2d');
-      var tall = img && img.height / img.width > 1.05, pad = 72, maxW = W - pad * 2, top = Z.top, ph = 82, stampH = 150, stampY = H - Z.bottom - stampH, bottomY = stampY - 44;
-      // v98: the words come first. A real photo has no empty space at its bottom, so the words never sit on its subject: the
-      // type shrinks a little, and the picture gives up its lower edge (the top, with the subject, always stays) until the
-      // words fit under it, as on the phone.
-      var HS = Z === SIZES.story ? 74 : 62, BS = Z === SIZES.story ? 37 : 31, measure = function (k) {
-        g.font = '400 ' + Math.round(HS * k) + 'px Liliana, Inter, system-ui, sans-serif'; var hl = wrap(g, title, maxW);
-        g.font = '400 ' + Math.round(BS * k) + 'px Inter, system-ui, sans-serif'; var bl = wrap(g, summary, maxW);
-        var hh = hl.length * Math.round(HS * k * 1.06), bh = bl.length * Math.round(BS * k * 1.45), total = hh + 24 + bh + 22 + 36;
-        return { k: k, hl: hl, bl: bl, hh: hh, bh: bh, total: total };
-      };
-      var pmax = img ? Math.round(tall ? Math.min(H * 0.74, W * img.height / img.width) : H * (Z === SIZES.story ? 0.54 : 0.5)) : 0, pmin = Math.round(H * (Z === SIZES.story ? 0.44 : 0.47)),
-        frac = tall ? 0.9 : 0.9, lay = null, picH = pmax, k;
-      for (k = 1; k >= 0.62; k -= 0.03) { lay = measure(k); var room = Math.floor((bottomY - lay.total) / frac); if (!img || room >= pmin) { picH = img ? Math.min(pmax, room) : 0; break; } }
-      if (img && picH === pmax && (bottomY - lay.total) / frac < pmin) picH = pmin;                    // a very long story: the words may touch the faded edge
-      // the ground: the colour at the bottom of the picture, light or dark (as the phone card works it out)
-      var ground = '#0d0c0b', light = false;
-      if (img) {
-        var p = document.createElement('canvas'); p.width = W; p.height = picH; var pg = p.getContext('2d'); cover(pg, img, 0, 0, W, picH, tall ? 0 : 0.3);
-        var fh = Math.round(W * img.height / img.width), fc = document.createElement('canvas'); fc.width = W; fc.height = fh; fc.getContext('2d').drawImage(img, 0, 0, W, fh);
-        var d = fc.getContext('2d').getImageData(0, Math.max(0, fh - 40), W, 30).data, R = 0, G = 0, B = 0, n = 0;   // the picture's own bottom edge, as on the phone
-        for (var i = 0; i < d.length; i += 16) { R += d[i]; G += d[i + 1]; B += d[i + 2]; n++; }
-        R = Math.round(R / n); G = Math.round(G / n); B = Math.round(B / n);
-        var lum = (0.2126 * R + 0.7152 * G + 0.0722 * B) / 255; light = lum > 0.6;
-        if (!light && lum > 0.3) { R = Math.round(R * 0.55); G = Math.round(G * 0.55); B = Math.round(B * 0.55); }   // a mid tone goes darker, so white words always read
-        ground = 'rgb(' + R + ',' + G + ',' + B + ')';
-        g.fillStyle = ground; g.fillRect(0, 0, W, H);
-        pg.globalCompositeOperation = 'destination-in'; var gr = pg.createLinearGradient(0, 0, 0, picH);
-        eased(16, tall ? 0.66 : 0.5).forEach(function (s) { gr.addColorStop(Math.min(1, s[0]), 'rgba(0,0,0,' + s[1] + ')'); }); pg.fillStyle = gr; pg.fillRect(0, 0, W, picH);
-        g.drawImage(p, 0, 0);
-      } else {
-        var bg = g.createRadialGradient(W * 0.5, H * 0.3, 40, W * 0.5, H * 0.3, W); bg.addColorStop(0, '#ffd2a8'); bg.addColorStop(1, '#fff1e6'); g.fillStyle = bg; g.fillRect(0, 0, W, H); light = true;
-      }
-      var ink = light ? '#111110' : '#ffffff', sub = light ? 'rgba(17,17,16,.8)' : 'rgba(255,255,255,.88)', soft = light ? 'rgba(17,17,16,.55)' : 'rgba(255,255,255,.62)';
-      // top: the news60 pill (left) and the NMX Labs logo (right, where the menu button is on the phone), no box round the logo
-      g.font = '500 36px Inter, system-ui, sans-serif'; var pw = Math.round(Math.max(g.measureText('news60').width, (g.font = '500 22px Inter, system-ui, sans-serif', g.measureText('by nmx labs').width)) + 56);
-      var pill = g.createLinearGradient(pad, top, pad + pw, top + ph); pill.addColorStop(0, '#ff8c28'); pill.addColorStop(0.52, '#f0592d'); pill.addColorStop(1, '#e42030');
-      rr(g, pad, top, pw, ph, 28); g.fillStyle = pill; g.fill();
-      g.fillStyle = '#fff'; g.textBaseline = 'alphabetic'; g.font = '500 36px Inter, system-ui, sans-serif'; g.fillText('news60', pad + 28, top + 42);
-      g.font = '500 22px Inter, system-ui, sans-serif'; g.globalAlpha = 0.92; g.fillText('by nmx labs', pad + 28, top + 68); g.globalAlpha = 1;
-      var lw = 236, lh = Math.round(lw * 96 / 520), lx = W - pad - lw, ly = top + Math.round((ph - lh) / 2);
-      var behind = lumAt(g, lx, ly, lw, lh), logo = behind > 0.55 ? (navy || white) : (white || navy);
-      if (logo) g.drawImage(logo, lx, ly, lw, lh);
-      // bottom: the follow stamp, where the phone has "Read the full story"
-      var follow = FOLLOW[hash(title) % FOLLOW.length];
-      rr(g, pad, stampY, maxW, stampH, 75); g.fillStyle = light ? '#111110' : 'rgba(255,255,255,.14)'; g.fill();
-      var fs = 31; g.font = '500 ' + fs + 'px Inter, system-ui, sans-serif'; while (g.measureText(follow).width > maxW - 80 && fs > 22) { fs--; g.font = '500 ' + fs + 'px Inter, system-ui, sans-serif'; }
-      g.textAlign = 'center'; g.fillStyle = '#ffffff'; g.fillText(follow, W / 2, stampY + 64);
-      g.font = '400 30px Inter, system-ui, sans-serif'; var a = 'Read more at ', u = 'labsnmx.com/news';
-      var aw = g.measureText(a).width; g.font = '500 30px Inter, system-ui, sans-serif'; var uw = g.measureText(u).width, sx = W / 2 - (aw + uw) / 2;
-      g.textAlign = 'left'; g.font = '400 30px Inter, system-ui, sans-serif'; g.fillStyle = 'rgba(255,255,255,.75)'; g.fillText(a, sx, stampY + 112);
-      g.font = '500 30px Inter, system-ui, sans-serif'; g.fillStyle = light ? '#ff8c28' : '#ffb27a'; g.fillText(u, sx + aw, stampY + 112);
-      // the words: headline, the story in 60 words, source and time, bottom-up above the stamp
-      var y = bottomY - lay.total, hs = Math.round(HS * lay.k), bs = Math.round(BS * lay.k);
-      g.fillStyle = ink; g.strokeStyle = ink; g.lineJoin = 'round'; g.lineWidth = Math.max(1, hs * 0.0125 * 2);   // Liliana has one weight: bold is a thicker stroke, as on the site
-      g.font = '400 ' + hs + 'px Liliana, Inter, system-ui, sans-serif';
-      lay.hl.forEach(function (ln, i) { var yy = y + hs * 0.92 + i * hs * 1.06; g.fillText(ln, pad, yy); g.strokeText(ln, pad, yy); });
-      y += lay.hh + 24; g.fillStyle = sub; g.font = '400 ' + bs + 'px Inter, system-ui, sans-serif';
-      lay.bl.forEach(function (ln, i) { g.fillText(ln, pad, y + bs * 1.0 + i * bs * 1.45); });
-      y += lay.bh + 22; g.fillStyle = soft; g.font = '400 27px Inter, system-ui, sans-serif';
-      var meta = srcName(st.source) + ' / ' + whenLabel(st.date, st.time); g.fillText(meta.replace(/ \/ $/, ''), pad, y + 27);
+      var c = document.createElement('canvas'); c.width = Z.W; c.height = Z.H; var g = c.getContext('2d'), logos = { navy: r[2], white: r[3] };
+      (Z.kind === 'l' ? landscape : portrait)(g, Z, r[1], logos, T);
       return new Promise(function (res, no) { c.toBlob(function (b) { b ? res(b) : no(new Error('The picture couldn’t be made.')); }, 'image/png'); });
     });
   }
 
+  /* ---------------------------------------------------------------- captions (house rules from the writing playbook) */
+  var TAGS = ['Samsung', 'Intel', 'Google', 'YouTube', 'Gemini', 'Meta', 'Instagram', 'WhatsApp', 'Threads', 'OpenAI', 'ChatGPT', 'Anthropic', 'Claude', 'Apple', 'Microsoft', 'LinkedIn',
+    'Adobe', 'Canva', 'Figma', 'Amazon', 'Flipkart', 'Zomato', 'Swiggy', 'Blinkit', 'Zepto', 'Nykaa', 'Myntra', 'Netflix', 'Spotify', 'Tata', 'Reliance', 'Jio', 'Airtel', 'Nvidia', 'Pinterest', 'Snapchat', 'TikTok', 'Perplexity'];
+  function storyId(st) { return String(st.id || '').trim() || String(st.title || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60); }
+  function topicTag(st) {
+    var t = String(st.topic || '') + ' ' + String(st.title || '');
+    if (/\b(ai|genai|chatgpt|gemini|claude|openai|llm|agents?)\b/i.test(t)) return 'AI';
+    if (/\b(design|typeface|font|ux|ui|figma|canva|packaging|logo|rebrand|identity)\b/i.test(t)) return /\b(logo|rebrand|identity|branding)\b/i.test(t) ? 'Branding' : 'Design';
+    if (/\b(ads?|advertis\w*|campaign|agency|media buying)\b/i.test(t)) return 'Advertising';
+    if (/\b(creators?|influencers?|reels|shorts|instagram|youtube|threads)\b/i.test(t)) return 'SocialMedia';
+    if (/\b(d2c|e-?commerce|quick commerce|blinkit|zepto|flipkart|amazon)\b/i.test(t)) return 'Ecommerce';
+    return 'Marketing';
+  }
+  function question(tag) {
+    return { AI: 'Would your team use this, or wait and see?', Design: 'Would you try this in your next project?', Branding: 'Does the new look work for you?',
+      Advertising: 'Would this change how you plan your next campaign?', SocialMedia: 'Will this change what you post next?', Ecommerce: 'Would this change how you sell online?' }[tag] || 'What do you make of it?';
+  }
+  var KW_TOPIC = { AI: 'AI news', Design: 'design news', Branding: 'branding', Advertising: 'advertising news', SocialMedia: 'social media news', Ecommerce: 'ecommerce news', Marketing: 'marketing news' };
+  var KW_SKIP = /^(The|This|That|Its|It|A|An|And|But|In|On|At|For|With|From|By|Our|We|Why|How|What|When|After|Before|Now|New)\b/;
+  function keywords(st, brands, tag, india) {   // v100: [keywords] for Instagram search: the topic, the brands, the named products, the market
+    var text = clean(st.title) + '. ' + clean(st.summary), out = [], seen = {};
+    var add = function (k) { k = String(k || '').trim(); var key = k.toLowerCase(); if (k && !seen[key] && out.length < 6) { seen[key] = 1; out.push(k); } };
+    add(KW_TOPIC[tag] || 'marketing news');
+    brands.forEach(add);
+    (text.match(/\b[A-Z][\w’'-]*(?:\s+(?:[A-Z][\w’'-]*|AI|\d+))+/g) || []).forEach(function (m) {
+      var k = m.replace(KW_SKIP, '').trim(); if (k.split(/\s+/).length < 2 || k.length > 32) return;
+      if (brands.some(function (b) { return k.toLowerCase() === b.toLowerCase(); })) return; add(k);
+    });
+    if (india) add('India');
+    return out;
+  }
+  function tagCount(t) { return (String(t || '').match(/(^|\s)#[^\s#]+/g) || []).length; }
+  function capTags(t, max) {   // keeps the first five hashtags and drops the rest (Instagram's limit)
+    var n = 0; return String(t || '').replace(/(^|\s)(#[^\s#]+)/g, function (m, sp, h) { n++; return n <= max ? m : ''; }).replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+  }
+  function captions(st) {
+    var title = clean(st.title), sum = clean(st.summary), src = srcName(st.source), tag = topicTag(st), text = title + ' ' + sum + ' ' + String(st.source || '');
+    var brands = TAGS.filter(function (b) { return new RegExp('\\b' + b + '\\b', 'i').test(title + ' ' + String(st.source || '')); });
+    var india = /\b(india|indian|bharat|₹|crore|lakh|mumbai|delhi|bengaluru|gurugram)\b/i.test(text) || /india/i.test(String(st.region || ''));
+    var igTags = ['#' + tag].concat(brands.slice(0, 2).map(function (b) { return '#' + b; })).concat(india ? ['#India'] : []).concat(tag === 'Marketing' ? [] : ['#MarketingNews']).slice(0, 5);
+    var liTags = ['#' + tag].concat(brands.slice(0, 1).map(function (b) { return '#' + b; })).concat(['#MarketingNews']).slice(0, 3);
+    var kw = keywords(st, brands, tag, india);
+    var full = String(st.full || '').split(/\n\s*\n/).map(clean).filter(Boolean)[0] || '', url = HOME + '/news/' + storyId(st) + '/';
+    var ig = [title, sum, question(tag), 'Full story: link in bio. Follow ' + IG + ' to keep up with marketing, design and AI.', 'Source: ' + src,
+      kw.map(function (k) { return '[' + k + ']'; }).join(' '), igTags.join(' ')].join('\n\n');
+    var li = [title, sum].concat(full && full !== sum ? [full] : []).concat([question(tag), 'Read the full story: ' + url, 'Source: ' + src + '. Follow NMX Labs to keep up with marketing, design and AI.', liTags.join(' ')]).join('\n\n');
+    return { instagram: ig, linkedin: li, url: url, keywords: kw };
+  }
+
+  /* ---------------------------------------------------------------- the window */
   function slug(s) { return String(s || 'news').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 50) || 'news'; }
+  function download(blob, name) { var u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 4000); }
+  function copyNow(text) {   // at once, inside the click, so it still works when a new tab opens straight after
+    var a = document.createElement('textarea'), ok = false; a.value = text; a.setAttribute('readonly', ''); a.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0';
+    document.body.appendChild(a); a.focus(); a.select(); try { ok = document.execCommand('copy'); } catch (e) {} a.remove();
+    if (navigator.clipboard && navigator.clipboard.writeText) { try { navigator.clipboard.writeText(text).catch(function () {}); ok = true; } catch (e) {} }
+    return ok;
+  }
+  var SOC_KEY = 'nmx-social-settings';                                  // the same choice as Social posts: where Instagram opens
+  function igWhere() { try { return (JSON.parse(localStorage.getItem(SOC_KEY) || '{}') || {}).igOpen === 'web' ? 'web' : 'mbs'; } catch (e) { return 'mbs'; } }
+  function setIgWhere(v) { try { var o = JSON.parse(localStorage.getItem(SOC_KEY) || '{}') || {}; o.igOpen = v; localStorage.setItem(SOC_KEY, JSON.stringify(o)); } catch (e) {} }
+  var IG_URL = { mbs: 'https://business.facebook.com/latest/composer', web: 'https://www.instagram.com/' };
+  function isPhone() { return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || ''); }
   function open(st) {
-    var size = 'story', box = document.createElement('div'); box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'news60 picture');
+    var size = 'story', line = LINES[hash(st.title) % LINES.length], cap = captions(st), box = document.createElement('div'); box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'news60 picture');
     var btn = 'height:44px;padding:0 18px;border:0;border-radius:999px;font:500 15px Inter,system-ui,sans-serif;cursor:pointer';
+    var ta = 'width:100%;box-sizing:border-box;border:0;border-radius:12px;background:#f4f3f0;padding:10px 12px;font:400 13.5px/1.5 Inter,system-ui,sans-serif;color:#111110;resize:vertical';
+    var sel = 'height:34px;border:0;border-radius:999px;background:#efeeea;padding:0 12px;font:400 13.5px Inter,system-ui,sans-serif;color:#111110;max-width:100%';
     box.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(17,17,16,.55);display:grid;place-items:center;padding:16px';
-    box.innerHTML = '<div style="background:#fff;border-radius:22px;padding:18px;max-width:min(520px,94vw);max-height:94vh;overflow:auto;display:grid;gap:12px;font-family:Inter,system-ui,sans-serif">' +
+    box.innerHTML = '<div style="background:#fff;border-radius:22px;padding:18px;width:min(560px,94vw);max-height:94vh;overflow:auto;display:grid;gap:12px;font-family:Inter,system-ui,sans-serif">' +
       '<b style="font-weight:500;font-size:17px">news60 picture for Instagram and LinkedIn</b>' +
-      '<div data-s style="display:flex;gap:6px">' + Object.keys(SIZES).map(function (k) { return '<button type="button" data-z="' + k + '" style="' + btn + ';height:36px;font-size:14px">' + SIZES[k].name + '</button>'; }).join('') + '</div>' +
-      '<div data-p style="min-height:200px;display:grid;place-items:center;color:#6f6d67;font-size:14px">Making the picture…</div>' +
-      '<div data-a style="display:none;gap:8px;flex-wrap:wrap"><button type="button" data-b="dl" style="' + btn + ';padding:0 20px;background:#111110;color:#fff">Download PNG</button>' +
-      '<button type="button" data-b="cp" style="' + btn + ';background:#efeeea;color:#111110">Copy image</button>' +
-      '<button type="button" data-b="x" style="' + btn + ';background:transparent;color:#111110">Close</button></div>' +
-      '<p data-m style="margin:0;font-size:12.5px;color:#6f6d67"></p></div>';
+      '<div data-n6s style="display:flex;gap:6px;flex-wrap:wrap">' + ORDER.map(function (k) { return '<button type="button" data-n6z="' + k + '" style="' + btn + ';height:34px;padding:0 14px;font-size:13.5px">' + SIZES[k].name + '</button>'; }).join('') + '</div>' +
+      '<label style="display:grid;gap:4px;font-size:13px;color:#6f6d67">Footer line<select data-n6l style="' + sel + '">' + LINES.map(function (l) { return '<option' + (l === line ? ' selected' : '') + '>' + l + '</option>'; }).join('') + '</select></label>' +
+      '<div data-n6p style="min-height:200px;display:grid;place-items:center;color:#6f6d67;font-size:14px">Making the picture…</div>' +
+      '<div data-n6a style="display:none;gap:8px;flex-wrap:wrap">' +
+      '<button type="button" data-n6b="ig" style="' + btn + ';padding:0 20px;background:#111110;color:#fff">Post to Instagram</button>' +
+      '<button type="button" data-n6b="li" style="' + btn + ';background:#111110;color:#fff">Post to LinkedIn</button>' +
+      '<button type="button" data-n6b="dl" style="' + btn + ';background:#efeeea;color:#111110">Download PNG</button>' +
+      '<button type="button" data-n6b="cp" style="' + btn + ';background:#efeeea;color:#111110">Copy image</button>' +
+      '<button type="button" data-n6b="all" style="' + btn + ';background:#efeeea;color:#111110">All sizes (zip)</button>' +
+      '<button type="button" data-n6b="x" style="' + btn + ';background:transparent;color:#111110">Close</button></div>' +
+      '<p data-n6k aria-live="polite" style="margin:0;font-size:13px;color:#111110;display:none;padding:10px 12px;border-radius:12px;background:#fff4d6"></p>' +
+      (isPhone() ? '' : '<label style="display:flex;gap:8px;align-items:center;font-size:13px;color:#6f6d67">Instagram opens in<select data-n6w style="' + sel + '"><option value="mbs"' + (igWhere() === 'mbs' ? ' selected' : '') + '>Meta Business Suite: the post window</option><option value="web"' + (igWhere() === 'web' ? ' selected' : '') + '>instagram.com (press Create)</option></select></label>') +
+      '<p data-n6m style="margin:0;font-size:12.5px;color:#6f6d67"></p>' +
+      '<div style="display:grid;gap:8px;margin-top:4px"><b style="font-weight:500;font-size:15px">Captions</b>' +
+      ['instagram', 'linkedin'].map(function (k) { return '<div style="display:grid;gap:6px"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><span style="font-size:13.5px;font-weight:500">' + (k === 'instagram' ? 'Instagram <span data-n6hc style="font-weight:400;color:#6f6d67"></span>' : 'LinkedIn') + '</span>' +
+        '<button type="button" data-n6c="' + k + '" style="' + btn + ';height:32px;padding:0 14px;font-size:13px;background:#efeeea;color:#111110">Copy caption</button></div><textarea data-n6t="' + k + '" rows="' + (k === 'instagram' ? 11 : 11) + '" style="' + ta + '"></textarea></div>'; }).join('') +
+      '<p style="margin:0;font-size:12.5px;color:#6f6d67">Edit them here first. Instagram allows 5 hashtags a post, and the [keywords] help Instagram search; its caption has no link (the picture says labsnmx.com/news). LinkedIn links to the story’s own page.</p></div></div>';
     document.body.appendChild(box);
+    var igT = box.querySelector('[data-n6t="instagram"]'), liT = box.querySelector('[data-n6t="linkedin"]'); igT.value = cap.instagram; liT.value = cap.linkedin;
+    function count() { var n = tagCount(igT.value), hc = box.querySelector('[data-n6hc]'); hc.textContent = '· hashtags ' + n + '/5'; hc.style.color = n > 5 ? '#c0392b' : '#6f6d67'; return n; }
+    count(); igT.addEventListener('input', count);
     var url = '', blob = null, job = 0;
+    function say(t) { var k = box.querySelector('[data-n6k]'); k.textContent = t; k.style.display = t ? 'block' : 'none'; }
     function close() { if (url) URL.revokeObjectURL(url); box.remove(); }
+    function fname() { return 'news60-' + size + '-' + slug(st.title) + '.png'; }
     function paint() {
-      [].forEach.call(box.querySelectorAll('[data-z]'), function (b) { var on = b.getAttribute('data-z') === size; b.style.background = on ? '#111110' : '#efeeea'; b.style.color = on ? '#fff' : '#111110'; b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
-      box.querySelector('[data-m]').textContent = SIZES[size].note;
-      var p = box.querySelector('[data-p]'), mine = ++job; p.style.minHeight = '200px'; p.textContent = 'Making the picture…'; box.querySelector('[data-a]').style.display = 'none';
-      return render(st, { size: size }).then(function (b) {
+      [].forEach.call(box.querySelectorAll('[data-n6z]'), function (b) { var on = b.getAttribute('data-n6z') === size; b.style.background = on ? '#111110' : '#efeeea'; b.style.color = on ? '#fff' : '#111110'; b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+      box.querySelector('[data-n6m]').textContent = SIZES[size].note;
+      var p = box.querySelector('[data-n6p]'), mine = ++job; p.style.minHeight = '200px'; p.textContent = 'Making the picture…'; box.querySelector('[data-n6a]').style.display = 'none';
+      return render(st, { size: size, line: line }).then(function (b) {
         if (mine !== job) return; if (url) URL.revokeObjectURL(url);
         blob = b; url = URL.createObjectURL(b); p.style.minHeight = '0';
-        p.innerHTML = '<img alt="news60 picture" style="width:100%;max-height:64vh;object-fit:contain;border-radius:14px;background:#efeeea" src="' + url + '">';
-        var a = box.querySelector('[data-a]'); a.style.display = 'flex'; a.querySelector('[data-b="dl"]').style.display = ''; a.querySelector('[data-b="cp"]').style.display = ''; a.querySelector('[data-b="cp"]').textContent = 'Copy image';
+        p.innerHTML = '<img alt="news60 picture" style="width:100%;max-height:56vh;object-fit:contain;border-radius:14px;background:#efeeea" src="' + url + '">';
+        var a = box.querySelector('[data-n6a]'); a.style.display = 'flex'; [].forEach.call(a.querySelectorAll('[data-n6b]'), function (x) { x.style.display = ''; }); a.querySelector('[data-n6b="cp"]').textContent = 'Copy image';
         window.NMX_N60IMG.last = b; window.NMX_N60IMG.lastSize = size; return b;
-      }).catch(function (e) { if (mine !== job) return; p.textContent = (e && e.message) || 'The picture couldn’t be made.'; var a = box.querySelector('[data-a]'); a.style.display = 'flex'; a.querySelector('[data-b="dl"]').style.display = 'none'; a.querySelector('[data-b="cp"]').style.display = 'none'; });
+      }).catch(function (e) { if (mine !== job) return; p.textContent = (e && e.message) || 'The picture couldn’t be made.'; var a = box.querySelector('[data-n6a]'); a.style.display = 'flex'; [].forEach.call(a.querySelectorAll('[data-n6b]'), function (x) { if (x.getAttribute('data-n6b') !== 'x') x.style.display = 'none'; }); });
     }
+    function postIG() {                                                   // one click: caption copied, Instagram open, picture ready
+      if (!blob) return; var c = igT.value;
+      if (tagCount(c) > 5) { c = capTags(c, 5); igT.value = c; count(); }
+      var copied = copyNow(c), file = null; try { file = new File([blob], fname(), { type: 'image/png' }); } catch (e) {}
+      if (isPhone() && file && navigator.canShare && navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file], title: clean(st.title) }).catch(function () {});
+        say((copied ? 'Caption copied. ' : '') + 'Pick Instagram in the share sheet (' + (size === 'story' ? 'Story' : 'Feed') + '), then paste the caption into the caption box.');
+        window.NMX_N60IMG.lastPost = { to: 'instagram-app', caption: c }; return;
+      }
+      var where = igWhere(); window.open(IG_URL[where], '_blank', 'noopener'); download(blob, fname());
+      say((copied ? 'Caption copied. ' : '') + 'Picture downloaded (' + fname() + '). ' + (where === 'web' ? 'On instagram.com press Create, choose the picture, then paste the caption (Ctrl+V or ⌘V).' : 'In the Business Suite window tick Instagram, add the picture from your downloads, then paste the caption (Ctrl+V or ⌘V).') +
+        (size === 'story' ? ' A Story is quickest from your phone: open the Creator there and press Post to Instagram.' : ''));
+      window.NMX_N60IMG.lastPost = { to: IG_URL[where], caption: c };
+    }
+    function postLI() {                                                   // LinkedIn takes the text straight into its post box
+      if (!blob) return; var c = liT.value, copied = copyNow(c), u = 'https://www.linkedin.com/feed/?shareActive=true&text=' + encodeURIComponent(c);
+      window.open(u, '_blank', 'noopener'); download(blob, fname());
+      say('LinkedIn is open with the caption in the post box' + (copied ? ' (it’s copied too)' : '') + '. Add the picture from your downloads (' + fname() + ') and post.');
+      window.NMX_N60IMG.lastPost = { to: u, caption: c };
+    }
+    function allSizes(b) {
+      b.disabled = true; b.textContent = 'Making 5 sizes…';
+      var name = slug(st.title), files = [];
+      ORDER.reduce(function (pr, k) { return pr.then(function () { return render(st, { size: k, line: line }).then(function (x) { files.push({ n: 'news60-' + k + '-' + name + '.png', b: x }); }); }); }, Promise.resolve()).then(function () {
+        var txt = 'INSTAGRAM\n\n' + capTags(igT.value, 5) + '\n\n\nLINKEDIN\n\n' + liT.value + '\n';
+        if (!window.JSZip) { files.forEach(function (f, i) { setTimeout(function () { download(f.b, f.n); }, i * 400); }); download(new Blob([txt], { type: 'text/plain' }), 'news60-captions-' + name + '.txt'); return; }
+        var z = new JSZip(); files.forEach(function (f) { z.file(f.n, f.b); }); z.file('news60-captions-' + name + '.txt', txt);
+        return z.generateAsync({ type: 'blob' }).then(function (zb) { download(zb, 'news60-' + name + '.zip'); window.NMX_N60IMG.lastZip = zb; });
+      }).then(function () { b.disabled = false; b.textContent = 'All sizes (zip)'; }, function () { b.disabled = false; b.textContent = 'Couldn’t make them all: try one size'; });
+    }
+    box.addEventListener('change', function (e) {
+      if (e.target.hasAttribute('data-n6l')) { line = e.target.value; paint(); }
+      if (e.target.hasAttribute('data-n6w')) setIgWhere(e.target.value);
+    });
     box.addEventListener('click', function (e) {
-      if (e.target === box) return close(); var z = e.target.closest && e.target.closest('[data-z]'); if (z) { size = z.getAttribute('data-z'); paint(); return; }
-      var b = e.target.closest && e.target.closest('[data-b]'); if (!b) return; var k = b.getAttribute('data-b');
-      if (k === 'x') return close();
-      if (k === 'dl' && blob) { var a = document.createElement('a'); a.href = url; a.download = 'news60-' + size + '-' + slug(st.title) + '.png'; document.body.appendChild(a); a.click(); a.remove(); }
-      if (k === 'cp' && blob) { try { navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]).then(function () { b.textContent = 'Copied'; }, function () { b.textContent = 'Couldn’t copy: use Download'; }); } catch (e2) { b.textContent = 'Use Download'; } }
+      if (e.target === box) return close(); var z = e.target.closest && e.target.closest('[data-n6z]'); if (z) { size = z.getAttribute('data-n6z'); say(''); paint(); return; }
+      var c = e.target.closest && e.target.closest('[data-n6c]');
+      if (c) { var k = c.getAttribute('data-n6c'), v = box.querySelector('[data-n6t="' + k + '"]').value; if (k === 'instagram' && tagCount(v) > 5) { v = capTags(v, 5); igT.value = v; count(); }
+        c.textContent = copyNow(v) ? 'Copied' : 'Select and copy it'; setTimeout(function () { c.textContent = 'Copy caption'; }, 1800); return; }
+      var b = e.target.closest && e.target.closest('[data-n6b]'); if (!b) return; var kb = b.getAttribute('data-n6b');
+      if (kb === 'x') return close();
+      if (kb === 'ig') return postIG();
+      if (kb === 'li') return postLI();
+      if (kb === 'dl' && blob) download(blob, fname());
+      if (kb === 'cp' && blob) { try { navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]).then(function () { b.textContent = 'Copied'; }, function () { b.textContent = 'Couldn’t copy: use Download'; }); } catch (e2) { b.textContent = 'Use Download'; } }
+      if (kb === 'all') allSizes(b);
     });
     document.addEventListener('keydown', function esc(e) { if (e.key === 'Escape') { document.removeEventListener('keydown', esc); close(); } });
     return paint();
   }
-  window.NMX_N60IMG = { render: render, open: open, FOLLOW: FOLLOW, SIZES: SIZES };
+  window.NMX_N60IMG = { render: render, open: open, captions: captions, SIZES: SIZES, ORDER: ORDER, LINES: LINES, tagCount: tagCount, capTags: capTags };
 })();
 </script>
 </body>
