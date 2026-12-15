@@ -154,6 +154,7 @@ def apply_removals():
             if k not in rem or rem[k] < t: rem[k] = t
         req_pics = removals.news_pictures()
         req_pics += [re.sub(r'\.(\w+)$', '-tall.' + e, x) for x in list(req_pics) for e in ('webp', 'png', 'jpg') if not x.endswith('-tall.' + e)]   # v92: and its tall news60 copy
+        req_pics += [re.sub(r'(-tall)?\.\w+$', '-wide.jpg', x) for x in list(req_pics) if not x.endswith('-wide.jpg')]   # v101: and its 1200 px copy
     except Exception as e:
         print('News removal requests skipped: ' + str(e)); req_pics = []
     keep, gone = [], []
@@ -168,6 +169,9 @@ def apply_removals():
     if txt != raw:
         open(p, 'w', encoding='utf-8').write(txt); WRITTEN.append('content/news.json')
     for x in gone:
+        _xid = x.get('id') or re.sub(r'[^a-z0-9]+', '-', str(x.get('title', '')).lower()).strip('-')[:60]
+        _wf = os.path.join(ROOT, 'assets', 'home', 'news-' + _xid + '-wide.jpg')          # v101: and its 1200 px copy
+        if os.path.exists(_wf): os.remove(_wf); WRITTEN.append('assets/home/news-' + _xid + '-wide.jpg (deleted)')
         for key in ('image', 'image_tall'):                           # v92: the tall news60 picture goes with its story
             img = str(x.get(key) or '')
             if img.startswith('/assets/home/news-') and not any(y.get('image') == img or y.get('image_tall') == img for y in keep):
@@ -841,6 +845,37 @@ PUB = {'@type': 'Organization', 'name': 'NMX Labs', 'url': SITE,
        'logo': {'@type': 'ImageObject', 'url': SITE + '/assets/icons/png/nmx-labs.png'}}
 
 
+# v101 (15 Dec 2026): Google News looks for clear bylines that lead to a bio of the person behind the story, and for article
+# pictures at least 1200 px wide. A news story is now bylined to a person (Neeraj, who writes and edits NMX Labs news; a story
+# can name "aanya" in its "author" field instead), linked to the author page, with NMX Labs as the publisher; and every story
+# with a large picture gets a 1200 x 675 copy for Google's large previews and for share cards.
+NEWS_AUTHORS = {'neeraj': ('Neeraj', '/blog/author/neeraj/'), 'aanya': ('Aanya Sharma', '/blog/author/aanya/')}
+NEWS_AUTHOR_DEFAULT = 'neeraj'
+
+
+def news_author(x):
+    k = str(x.get('author') or NEWS_AUTHOR_DEFAULT).strip().lower().split()[0] if str(x.get('author') or '').strip() else NEWS_AUTHOR_DEFAULT
+    return NEWS_AUTHORS.get(k, NEWS_AUTHORS[NEWS_AUTHOR_DEFAULT])
+
+
+def wide_pic(x):
+    """v101: a 1200 x 675 (16:9) copy of the story's tall picture, from its top (where the subject is), for Google and shares."""
+    try:
+        src = str(x.get('image_tall') or '')
+        if not src.startswith('/assets/home/news-'): return ''
+        rel = 'assets/home/news-' + x['id'] + '-wide.jpg'
+        out, f = os.path.join(ROOT, rel), os.path.join(ROOT, src.lstrip('/'))
+        if not os.path.exists(f): return ''
+        if not os.path.exists(out) or os.path.getmtime(out) < os.path.getmtime(f):
+            from PIL import Image
+            im = Image.open(f).convert('RGB'); w, h = im.size; ch = int(round(w * 9 / 16)); y0 = int(round(h * 0.04))
+            im.crop((0, y0, w, min(h, y0 + ch))).resize((1200, 675), Image.LANCZOS).save(out, 'JPEG', quality=86, optimize=False)
+            WRITTEN.append(rel)
+        return '/' + rel
+    except Exception as e:
+        print('Wide news picture skipped for ' + str(x.get('id')) + ': ' + str(e)); return ''
+
+
 def news_article_ld(x):
     """One NewsArticle. Google and the AI crawlers both read this shape."""
     d = {'@type': 'NewsArticle',
@@ -855,8 +890,8 @@ def news_article_ld(x):
          'inLanguage': 'en',
          'articleSection': x['topic'],
          'publisher': PUB,
-         'author': {'@type': 'Organization', 'name': 'NMX Labs', 'url': SITE}}
-    pics = [str(x.get(k) or '') for k in ('image_tall', 'image')]
+         'author': {'@type': 'Person', 'name': news_author(x)[0], 'url': SITE + news_author(x)[1]}}   # v101: a person's byline
+    pics = [str(x.get(k) or '') for k in ('image_wide', 'image_tall', 'image')]                        # v101: the 1200 px picture first
     pics = list(dict.fromkeys(SITE + p for p in pics if p.startswith('/')))
     if pics: d['image'] = pics
     if x.get('url'):
@@ -984,6 +1019,7 @@ STORY_CSS = """<style id="ns-css">
 .ns-lab{display:inline-block;align-self:flex-start;margin:0 6px 0 0;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:500;background:#f04e23;color:#fff}
 .ns-lab--developing{background:#7c5cff}.ns-lab--breaking{background:#e42030}
 .ns-dev{margin:0 0 14px;font-size:14px;line-height:1.5;color:#7c5cff}
+.ns-author{color:inherit;font-weight:500;text-decoration:none}.ns-author:hover{text-decoration:underline}
 .ns-bt .ns-lab{margin-top:2px}
 .ns-pns{display:flex;justify-content:space-between;gap:10px;margin:28px 0 0}
 .ns-pn{display:inline-flex;align-items:center;height:42px;padding:0 18px;border-radius:999px;background:rgba(17,17,16,.06);color:var(--ink,#111110);text-decoration:none;font-size:14px;font-weight:500}
@@ -1019,7 +1055,7 @@ def story_page(x, items, tpl):
     title = x['title']
     desc = clip(strip_marks(x['summary']), 158)
     tall = str(x.get('image_tall') or '')
-    img = tall if tall.startswith('/assets/home/news-') else str(x.get('image') or '')
+    img = str(x.get('image_wide') or '') or (tall if tall.startswith('/assets/home/news-') else str(x.get('image') or ''))   # v101: 1200 x 675 first
     og = (SITE + img) if img.startswith('/') else SITE + '/og-image.png'
     pub = live_dt_news(x).isoformat()
     s = tpl
@@ -1072,7 +1108,7 @@ def story_page(x, items, tpl):
     main = ('<main class="wrap ns">\n<div class="ns-grid">\n<article class="ns-a">\n'
             + '<p class="crumbs"><a href="/">Home</a> / <a href="/news/">News</a> / ' + esc(x.get('topic') or 'News') + '</p>\n'
             + '<h1>' + esc(title) + '</h1>\n'
-            + '<p class="ns-by"><span class="ns-tag">' + esc(x.get('topic_label') or x.get('topic') or 'News') + '</span>' + lab(x) + 'By <b>NMX Labs</b> \u00b7 <time data-rel datetime="' + when_iso(x) + '">' + esc(when_label(x)) + '</time></p>\n'
+            + '<p class="ns-by"><span class="ns-tag">' + esc(x.get('topic_label') or x.get('topic') or 'News') + '</span>' + lab(x) + 'By <a class="ns-author" rel="author" href="' + news_author(x)[1] + '">' + esc(news_author(x)[0]) + '</a>, NMX Labs \u00b7 <time data-rel datetime="' + when_iso(x) + '">' + esc(when_label(x)) + '</time></p>\n'
             + ('<p class="ns-dev" data-exp="' + (x.get('label_exp') or {}).get('developing', '') + '">This story is still developing. We add to it as ' + esc(source_name(x)) + ' shares more.</p>\n' if x.get('developing') else '')
             + fig + '\n<p class="ns-lede">' + esc(strip_marks(x['summary'])) + '</p>\n'
             + ''.join('<p class="ns-p">' + esc(strip_marks(t)) + '</p>\n' for t in long)
@@ -1225,6 +1261,9 @@ def build(today, posts, now_hm='23:59', live_run=False):
     if live_run:                                                       # v15: never stamp or notify while previewing a day
         stamp_live(today, now_hm); push_jobs()
     items = load(today, {p['slug'] for p in posts}, now_hm)
+    for _x in items:                                                     # v101: 1200 px pictures for Google and shares
+        _w = wide_pic(_x)
+        if _w: _x['image_wide'] = _w
     try:
         _now = dt.datetime.now(dt.timezone.utc)
         auto_labels(items, _now)                                          # v97: Latest, Trending, Developing, Breaking from the stories themselves

@@ -133,6 +133,12 @@ except Exception as _e:
     print('News skipped: ' + str(_e))
 
 try:
+    import build_youtube   # v101: the YouTube channel on /videos/ and the homepage, from its public feed
+except Exception as _e:
+    build_youtube = None
+    print('YouTube section skipped: ' + str(_e))
+
+try:
     import clean_v97   # v97: no AMP copies, tag links as #tag= (keeps Search Console tidy)
 except Exception as _e:
     clean_v97 = None
@@ -617,6 +623,9 @@ def build_footers(published):
             if build_v10:                                                                         # v10: LinkedIn and Pinterest
                 try: s = build_v10.socials(s)
                 except Exception as e: print(f'Follow links not added to {p}: {e}')
+            if build_youtube:                                                                     # v101: the channel in sameAs
+                try: s = build_youtube.same_as(s)
+                except Exception as e: print(f'YouTube sameAs not added to {p}: {e}')
             done = False
             if build_v12:                                                                         # v12: icons (after the
                 try: s = build_v12.icons(s, rel); done = True                                     # follow links, so new
@@ -931,6 +940,9 @@ def main():
         if build_news:
             try: reasons += [f'news: {t}' for t in build_news.pending(today, NOW_HM)]
             except Exception as e: reasons.append('news check failed (' + str(e) + '), building to be safe')
+        if build_youtube and not a.today:                              # v101: a new video on the channel
+            try: reasons += build_youtube.due()
+            except Exception as e: print('YouTube check skipped: ' + str(e))
         due = bool(reasons)
         print(('Due: ' + '; '.join(reasons)) if due else f'Nothing due at {NOW_HM} India time.')
         out = os.environ.get('GITHUB_OUTPUT')
@@ -996,6 +1008,12 @@ def main():
         except SystemExit: print('Learn/Play not rebuilt: fix content/lessons.json (see the message above).')
     LESSON_LINKS = [(f"/learn/{x['slug']}/", x['title']) for x in lessons]
     build_videos()                                                     # v8: Videos page from content/videos.json
+    if build_youtube:                                                  # v101: after build_videos and the homepage rows
+        try:
+            build_youtube.build(today, fetch=bool(os.environ.get('GITHUB_ACTIONS')) and not a.today); CHANGED.extend(build_youtube.WRITTEN)
+            if 'videos/index.html' in build_youtube.WRITTEN: globals()['VIDEOS_CHANGED'] = True
+        except Exception as e: print('YouTube section not rebuilt: ' + str(e))
+        for note in build_youtube.NOTES: print('v101: ' + note)
     if V9_OK:                                                          # v9: 404 page and redirect pages, before the footer pass
         try: build_v9.redirects(); build_v9.page_404()
         except Exception as e: print('404/redirects not rebuilt: ' + str(e))

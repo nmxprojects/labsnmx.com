@@ -7473,19 +7473,21 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
           '- "summary": THE STORY IN 60 WORDS: 50 to 60 words, never more. The card readers judge us by, so make it informative and compelling: open with the most consequential fact (not background), carry at least two concrete specifics (a number, a name, a date, a price), and end with why it matters to a marketer, designer or founder, so they want the full story. Plain, warm, specific, written by a person. No hedging, no narrating sources (never “according to the post”), no hype words.',
           '- "full": THE FULL STORY, shown when a reader taps the card: 150 to 300 words in 3 to 5 short paragraphs separated by a blank line. Paragraph 1 adds the detail the 60 words had no room for; then the numbers and names, with dates; then the context (what came before, who else, what it changes, India first); end with what to watch or do next. Every fact from the origin or a source you opened; no invented figures, no source narration, no repeating the 60 words.',
           '- "take": one line, 12 to 20 words, first person plural: what it means for a brand team, or what we would do.',
-          'Answer with this JSON: { "headline": "", "summary": "", "take": "", "full": "" }',
+          '- "tags" (v101): the brands and people central to this story (at most 3; nobody mentioned in passing), each with its OWN official accounts, so our posts tag the right handle on each platform: {"name": "Samsung India", "instagram": "@samsungindia", "linkedin": "Samsung India", "x": "@SamsungIndia", "proof": "the official page that links or shows the account"}. Use the account for the story’s country when one exists (an India story tags the India account). "linkedin" is the page name exactly as LinkedIn shows it. Leave a platform empty unless you can confirm the account is official (verified, or linked from their own site); never a fan page, a parody or a guess.',
+          'Answer with this JSON: { "headline": "", "summary": "", "take": "", "full": "", "tags": [] }',
           '', 'The story now:', '```json', JSON.stringify({ headline: s.title, story: s.summary, take: s.take, full_story: s.full || '', source: s.source, link: s.url }, null, 1), '```'].join('\n') })
           .then(function (r) {
             busy(false); var j = R.parseJSON(r.text);
             if (j.headline) s.title = R.plain(j.headline).slice(0, 110); if (j.summary) s.summary = R.plain(j.summary); if (j.take) s.take = R.plain(j.take);
             if (j.full) s.full = String(j.full).replace(/\r/g, '').replace(/\n{3,}/g, '\n\n').trim();
+            if (Array.isArray(j.tags) && window.NMX_N60IMG) s.tags = window.NMX_N60IMG.cleanTags(j.tags);   // v101: official accounts to tag
             redrawForm(); N.toast('Rewritten: the story is ' + wordsOf(s.summary) + ' words, the take ' + wordsOf(s.take) + '. Read it once before you add it.');
           }).catch(function (e) { busy(false); if (!e || !e.stopped) fail(e); });
         return;
       }
       if (act === 'n60img') {                                                      // v97: the news60 card as a picture for Instagram and LinkedIn
         if (!window.NMX_N60IMG) return N.toast('The picture maker didn’t load. Reload the Creator.', true);
-        window.NMX_N60IMG.open({ title: s.title, summary: s.summary, source: s.source, date: s.date, time: s.time, img: picSrcN(s), topic: s.topic, region: s.region, full: s.full, id: s.id || (s._editOf) || idFor(s.title) }); return;   // v99: and its captions
+        window.NMX_N60IMG.open({ title: s.title, summary: s.summary, source: s.source, date: s.date, time: s.time, img: picSrcN(s), topic: s.topic, region: s.region, full: s.full, id: s.id || (s._editOf) || idFor(s.title), tags: s.tags || [] }); return;   // v99: and its captions; v101: its tags
       }
       if (act === 'clear') { if (s.title && !confirm('Clear the form?')) return; NS.s = blank(); NS.metaImage = ''; NS.picSug = NS.revSug = null; redrawForm(); return; }
       if (act === 'trim') {                                                        // v28
@@ -7517,7 +7519,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       if (act === 'keep') { if (NS.remove) delete NS.remove[t.getAttribute('data-id')]; drawNews(); return; }
       if (act === 'n60live') {                                                     // v97: a story already on the site, as a news60 picture
         var lx = (((N.newsData() || {}).items) || []).filter(function (y) { return y.id === t.getAttribute('data-id'); })[0];
-        if (lx && window.NMX_N60IMG) window.NMX_N60IMG.open({ title: lx.title, summary: lx.summary, source: lx.source, date: lx.date, time: lx.time, img: lx.image_tall || lx.image ? N.SITE + (lx.image_tall || lx.image) : '', topic: lx.topic, region: lx.region, full: lx.full, id: lx.id });   // v99
+        if (lx && window.NMX_N60IMG) window.NMX_N60IMG.open({ title: lx.title, summary: lx.summary, source: lx.source, date: lx.date, time: lx.time, img: lx.image_tall || lx.image ? N.SITE + (lx.image_tall || lx.image) : '', topic: lx.topic, region: lx.region, full: lx.full, id: lx.id, tags: lx.tags || [] });   // v99; v101: its tags
         return;
       }
       if (act === 'editlive') { editLive(t.getAttribute('data-id')); return; }   // v31
@@ -7536,6 +7538,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
     if (x.youtube) s.youtube = 'https://www.youtube.com/watch?v=' + x.youtube;
     if (x.origin) { s.origin_platform = x.origin.platform || ''; s.origin_name = x.origin.name || ''; s.origin_handle = x.origin.handle || ''; s.origin_published = x.origin.published || ''; }
     if (Array.isArray(x.reported_by)) s.reported_by = x.reported_by.slice();
+    if (Array.isArray(x.tags)) s.tags = x.tags.slice();                       // v101
     if (!/^\d{2}:\d{2}$/.test(x.time || '')) {                              // v84: an older story keeps the time it went live (India), as the site shows it
       s.time = '09:00';
       ['live_at', 'added_at', 'saved_at'].some(function (k) { var d = x[k] ? new Date(x[k]) : null; if (!d || isNaN(d)) return false; var t = new Date(d.getTime() + 19800000).toISOString(); if (t.slice(0, 10) !== s.date) return false; s.time = t.slice(11, 16); return true; });
@@ -7635,6 +7638,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
             handle: String(x.origin_handle || ''), published: String(x.origin_published || ''), url: x.url.trim() };
           if (x.reported_by && x.reported_by.length) item.reported_by = x.reported_by.slice(0, 4);
           if (x.deep) item.deep = x.deep; if (x.trending) item.trending = true;
+          if (Array.isArray(x.tags) && x.tags.length) item.tags = x.tags.slice(0, 3);   // v101: official accounts to tag in posts
           if (x.replaces) {                                                              // v27: an update, not a new story
             item._replaces = x.replaces;
             var was = liveIndex(live)[x.replaces] || {};
@@ -14169,7 +14173,7 @@ window.Mp4Muxer = Mp4Muxer;
   nav.appendChild(en);
   // v52: the research desk comes first
   var GROUPS = [['Research desk', ['flywheel', 'trends', 'principles']], ['News', ['newsresearch', 'news', 'editnews']], ['Blog', ['blogresearch', 'new', 'edit']],
-    ['Web Stories', ['sx:stories', 'social']], ['Site', ['videos', 'home', 'files', 'remove']]];   // v65: Remove
+    ['Web Stories', ['sx:stories', 'social']], ['YouTube', ['ytideas']], ['Site', ['videos', 'home', 'files', 'remove']]];   // v65: Remove; v101: YouTube ideas
   function find(k) {
     var kids = nav.children;
     for (var i = 0; i < kids.length; i++) {
@@ -14395,6 +14399,268 @@ window.Mp4Muxer = Mp4Muxer;
     });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(mount, 400); }); else setTimeout(mount, 400);
+})();
+</script>
+<script>/* v101 (15 Dec 2026, Neeraj): "My video seems to be performing (Apple Store MacBooks are tilted slightly wrong. Here's
+   why), so I want more concepts like it that excite viewers and get saves and shares: curious, basic things people see
+   every day but never notice. A section in the Creator for YouTube content ideas, an AI prompt to explore each one, and
+   ElevenLabs and HeyGen prompts as well."
+   - The formula from that Short, a bank of starting questions, "Find new ideas" (AI), and per idea "Research and build"
+     (AI, with sources and a verdict: confirmed, partly true or a myth), then the script, an ElevenLabs voice prompt
+     (audio tags, no SSML), a HeyGen Video Agent prompt (portrait, scene by scene) and the title, description and pinned
+     comment. AI works by copy and paste like the rest of the Creator. Ideas you keep are saved in this browser.
+   - What the channel already has comes from content/youtube.json (built from the channel feed), so ideas don't repeat
+     a video and lean on what is getting views. */
+(function () {
+  var N = window.NMX; if (!N) return;
+  var $ = N.$, $$ = N.$$, sec = null, btn = null, KEY = 'nmx-yt-ideas-v1';
+  var ST = { theme: 'all', fresh: [], built: {}, open: null, avatar: 'none', voice: 'male', chan: null, msg: '' };
+  function e(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function load() { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (x) { return {}; } }
+  function save(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (x) {} }
+  var SAVED = load(); SAVED.ideas = SAVED.ideas || [];
+  function copy(t) {
+    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { N.toast('Copied.'); }, function () {
+      var a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); N.toast('Copied.'); } catch (x) {} a.remove();
+    });
+  }
+
+  // Starting questions: things people see every day. Each is only a question; the research step decides what is true.
+  var THEMES = [['shelf', 'Shops and shelves'], ['price', 'Prices'], ['logo', 'Logos and packs'], ['screen', 'Screens and apps'], ['ad', 'Ads and brands']];
+  var SEEDS = [
+    ['shelf', 'Why are milk and eggs usually at the back of the supermarket?', 'store layout and walking paths, and the cold-storage reason; find out which one holds'],
+    ['shelf', 'Why are chocolates and gum kept right at the billing counter?', 'impulse buying and queue time; Indian retail examples'],
+    ['shelf', 'Why do cereal box characters look down at you?', 'the 2014 Cornell “eyes in the aisles” study, and whether it still stands'],
+    ['shelf', 'Why does every iPhone in Apple’s ads show 9:41?', 'the time of the 2007 keynote reveal; what Apple has said'],
+    ['shelf', 'Why do IKEA products have Swedish names?', 'IKEA’s own naming system by product type'],
+    ['price', 'Why do so many prices end in 99?', 'the left-digit effect; research, and where it stops working'],
+    ['price', 'Why do fancy restaurant menus leave out the ₹ sign?', 'the 2009 Cornell hotel school menu study'],
+    ['price', 'Why does a medium popcorn even exist?', 'the decoy effect; Dan Ariely’s Economist subscription test'],
+    ['price', 'Why do shopping apps show a struck-out MRP?', 'anchoring and reference prices; India’s MRP rules'],
+    ['price', 'Why does “only 2 rooms left” keep popping up?', 'scarcity; the UK CMA action on booking sites and India’s 2023 dark-patterns guidelines'],
+    ['logo', 'Why is there an arrow hidden in the FedEx logo?', 'the designer, Lindon Leader, in his own words'],
+    ['logo', 'Why does the Amazon smile point from a to z?', 'Amazon’s own account of the logo'],
+    ['logo', 'Why was the Apple logo upside down on old MacBooks?', 'what Apple’s designers said about which way people see it'],
+    ['logo', 'Why are so many food logos red and yellow?', 'colour research, and what is myth'],
+    ['logo', 'Why do chip packets feel half empty?', 'nitrogen flushing and slack fill; what the brands say'],
+    ['logo', 'Why is the Coca-Cola bottle that shape?', 'the 1915 brief: a bottle you could know in the dark or broken'],
+    ['screen', 'Why do QR codes have three big squares in the corners?', 'Denso Wave’s position-detection patterns'],
+    ['screen', 'Why do the F and J keys have tiny bumps?', 'touch typing and the home row; who added them'],
+    ['screen', 'Why are app icons rounded squares and not circles?', 'Apple’s continuous corners, the “squircle”'],
+    ['screen', 'Why does YouTube make you wait 5 seconds to skip an ad?', 'YouTube’s skippable in-stream ad rules and how advertisers are charged'],
+    ['screen', 'Why do loading bars crawl at the end?', 'progress-bar perception research (Harrison and others, 2010)'],
+    ['screen', 'Why is the save icon still a floppy disk?', 'icon recognition, skeuomorphism and failed redesigns'],
+    ['ad', 'Why do watch ads show 10:10?', 'framing the logo and the hands; what watchmakers say'],
+    ['ad', 'Why do so many new logos look the same?', '“blanding”: the sans-serif rebrand wave, with before-and-after examples'],
+    ['ad', 'Why do food app notifications sound like a friend texting?', 'how Zomato and Swiggy write push copy, and what they have said about it']
+  ];
+  var WINNER = 'Apple Store MacBooks are tilted slightly wrong. Here’s why';
+  // A short brief of its own: the blog's full house style is written for articles and would make these prompts ten times longer.
+  var SYS = ['You work for NMX Labs (labsnmx.com), a design and marketing studio in Gurugram, India, on its YouTube channel of Shorts.',
+    'Write in Indian English, the way a curious friend talks: plain words, short sentences, specific names and numbers. No hype words (game-changer, unlock, revolutionise, mind-blowing), no greeting, no “in this video”.',
+    'Accuracy comes first: every claim traces to the original source (the company, the designer, the study, the regulator). Never invent a number, a date, a name or a quote; if something can’t be confirmed, say so plainly.',
+    'Answer in the exact JSON asked for, with nothing before or after it.'].join('\n');
+
+  function chanLine() {
+    var v = (ST.chan && ST.chan.videos) || [];
+    if (!v.length) return 'Our channel’s best Short so far: “' + WINNER + '”.';
+    var top = v.slice().sort(function (a, b) { return (b.views || 0) - (a.views || 0); }).slice(0, 5);
+    return 'Already on our channel (don’t repeat these; the first ones get the most views): ' + top.map(function (x) { return '“' + x.title + '”' + (x.views ? ' (' + x.views + ' views)' : ''); }).join('; ') +
+      (v.length > 5 ? '; also ' + v.slice(0, 25).filter(function (x) { return top.indexOf(x) < 0; }).map(function (x) { return '“' + x.title + '”'; }).join('; ') : '') + '.';
+  }
+  var FORMULA = [
+    'THE FORMULA (from our best Short, “' + WINNER + '”):',
+    '1. Something people see every day and never question: in a shop, on a pack, on their phone, in an ad.',
+    '2. A hook that makes it feel slightly wrong, in the first two seconds (“…are tilted slightly wrong”).',
+    '3. The real reason: a design, marketing or business decision, from the company or the research itself.',
+    '4. The payoff: viewers will notice it everywhere now, or can use it in their own work. That is why they save and share it.',
+    'Topics stay with marketing, advertising, branding, design and AI. India first where there is an Indian example.'
+  ].join('\n');
+
+  /* ---------------------------------------------------------------- prompts */
+  function findPrompt(start) {
+    var th = ST.theme === 'all' ? '' : (THEMES.filter(function (t) { return t[0] === ST.theme; })[0] || [])[1];
+    return [
+      'You are the ideas editor for the NMX Labs YouTube channel: Shorts about the design, marketing and business decisions hiding in everyday things, for curious people in India.',
+      FORMULA, chanLine(), th ? 'This time, stay with: ' + th + '.' : '', start ? 'Start from this, which I noticed: ' + start : '',
+      'Find 10 new ideas. For each, check quickly that a real, sourced explanation exists (a company’s own words, a designer, a study or a regulator). If the popular explanation is a myth, the idea can be the myth-bust. Leave out anything you can’t source.',
+      'Titles: under 70 characters, curiosity plus the plain subject, true to the video, never all capitals, no clickbait the video can’t pay off.',
+      'Answer with JSON only: { "ideas": [ { "question": "the everyday thing as a question", "title": "", "hook": "first spoken line, 12 words at most", "reason": "the real reason in one sentence", "source": "who says so", "save": "why someone saves it", "share": "who they would send it to and why", "score": 0 } ] }',
+      'score is 0 to 100 for how likely it is to be saved and shared.'].filter(Boolean).join('\n');
+  }
+  function buildPrompt(q, hint) {
+    return [
+      'You research and script Shorts for the NMX Labs YouTube channel (design, marketing and business decisions hiding in everyday things; viewers in India).',
+      FORMULA, chanLine(), '',
+      'THE IDEA: ' + q, hint ? 'Where to look: ' + hint + '.' : '', '',
+      'RESEARCH FIRST. Search for the origin: the company’s own words, the designer, the study, the regulator. Two independent sources for every claim in the script. If the popular explanation is wrong or unproven, say so: then the Short is the myth-bust. Never invent a number, a date, a name or a quote. Add an Indian example if a real one exists.',
+      'WRITE for the ear: 35 to 45 seconds, 90 to 120 words, short sentences, Indian English, a curious friend talking, not an ad. Open on the hook with no greeting. One idea only. End on the payoff and one question people will answer in the comments.',
+      'VOICE: the same script marked up for ElevenLabs Eleven v4 audio tags: square-bracket delivery cues such as [curious], [whispers], [excited], [sighs], [pause], placed where the delivery changes, a few only, plus ellipses for pauses and CAPITALS on at most two words for stress. No SSML or <break> tags.',
+      'SCENES: 7 to 10 shots that a small team can make: real product shots, screen recordings, our own phone footage of shops and packs, simple 2D motion graphics and captions. Never an AI-generated real person or brand logo; where a logo appears, write [LOGO: brand] and we add the official file.',
+      'Answer with JSON only:',
+      '{ "title": "under 70 characters", "hook": "first spoken line, 12 words at most", "on_screen": "first-frame text, 6 words at most",',
+      '  "verdict": "confirmed | partly true | myth", "reason": "the real reason, two sentences", "payoff": "what viewers will notice from now on",',
+      '  "save": "why someone saves it", "share": "who they send it to and why",',
+      '  "script": "", "voice": "the script with audio tags",',
+      '  "scenes": [ { "visual": "what we see", "vo": "the words over it", "text": "on-screen text, 5 words at most", "seconds": 4 } ],',
+      '  "description": "YouTube description: the first 150 characters carry the hook and the subject, then two short lines", "hashtags": ["#Shorts", "", ""],',
+      '  "pinned": "a pinned comment that asks viewers something they will answer", "sources": [ { "name": "", "url": "" } ] }'].filter(function (x) { return x !== ''; }).join('\n');
+  }
+  function elevenPrompt(d) {
+    var v = ST.voice === 'female'
+      ? 'Indian English, woman in her late twenties, warm and quick, a curious friend sharing something she just found out; clear diction, light smile in the voice, natural pace with small pauses before the reveal.'
+      : 'Indian English, man in his late twenties, warm and quick, a curious friend sharing something he just found out; clear diction, relaxed, natural pace with small pauses before the reveal.';
+    return ['ELEVENLABS: VOICE (Voice Design, or pick the closest library voice)', v, '',
+      'SETTINGS', 'Model: Eleven v4 (v3 also reads the same tags). Stability: Creative or Natural, so the tags change the delivery; Robust ignores most of them. Test once and adjust the tags that the voice doesn’t carry.', '',
+      'TEXT TO SPEECH (paste as it is)', d.voice || d.script || ''].join('\n');
+  }
+  function heygenPrompt(d) {
+    var secs = (d.scenes || []).reduce(function (a, s) { return a + (Number(s.seconds) || 0); }, 0) || 40;
+    var av = ST.avatar === 'mine'
+      ? 'Avatar: my own avatar. On camera for the hook and the payoff only; full-screen visuals in between, with my voice continuing over them.'
+      : 'Avatar: no avatar. Voice-over only, with the visuals full screen.';
+    return ['Make a YouTube Short for the NMX Labs channel.',
+      'Aspect ratio: Portrait, 9:16 (1080 × 1920). Length: about ' + secs + ' seconds.', av,
+      'Voice: use the voice-over I attach (made in ElevenLabs) and time the scenes to it. If none is attached, a warm Indian English ' + (ST.voice === 'female' ? 'female' : 'male') + ' voice.',
+      'Goal: ' + (d.hook || '') + ' The reason: ' + (d.reason || '') + ' Viewers should leave noticing it everywhere.',
+      'Audience: curious people in India, 18 to 35, on YouTube Shorts.',
+      'Style: clean editorial explainer, Vox-like. Backgrounds #FFFFFF or #111110, one accent #FF5A2B. Font: Inter, medium weight. Captions word by word in the lower middle, sentence case, never all capitals. Real product shots and screen recordings rather than generated scenes. No gradients, no blur, no glow, no stock-footage look.',
+      'Rules: do not generate any real person or any brand logo. Where the script names a brand, leave a clear placeholder such as [LOGO: Apple] for me to add the official file. Keep the first frame readable as a thumbnail with this text: “' + (d.on_screen || '') + '”.', '',
+      'Scene breakdown:'].concat((d.scenes || []).map(function (s, i) {
+        return 'Scene ' + (i + 1) + ': ' + (i === 0 ? 'Hook' : i === d.scenes.length - 1 ? 'Payoff' : 'Reveal') + ' (' + (/^(avatar|me)\b/i.test(s.visual || '') ? 'A-roll' : 'B-roll') + ')\n' +
+          'Visual: ' + (s.visual || '') + (s.text ? ' On-screen text: “' + s.text + '”.' : '') + '\nVO: “' + (s.vo || '') + '”\nDuration: ' + (Number(s.seconds) || 4) + ' seconds';
+      })).join('\n');
+  }
+  function ytPack(d) {
+    return [d.title || '', '', (d.description || '').trim(), '', (d.hashtags || []).filter(Boolean).slice(0, 3).join(' '), '', 'Pinned comment: ' + (d.pinned || ''),
+      '', 'Sources:'].concat((d.sources || []).map(function (s) { return '- ' + String(s.name || '').replace(/<[^>]*>/g, '') + (/^https?:\/\//.test(s.url || '') ? ' ' + s.url : ''); })).join('\n');
+  }
+
+  /* ---------------------------------------------------------------- the AI steps */
+  function find() {
+    var NR = window.NMX_NR; if (!NR) return;
+    var start = ($('#ytStart', sec) || {}).value || '';
+    ST.msg = 'Finding ideas…'; draw();
+    NR.ask({ system: SYS, prompt: findPrompt(start.trim()), search: 4, max: 5000, title: 'New YouTube Short ideas with any AI' }).then(function (r) {
+      var j = NR.parseJSON(r.text); ST.fresh = ((j && j.ideas) || []).filter(function (x) { return x && x.question; }).slice(0, 12); ST.msg = ''; draw();
+    }).catch(function (x) { ST.msg = x.message; draw(); });
+  }
+  function build(key, q, hint) {
+    var NR = window.NMX_NR; if (!NR) return;
+    ST.msg = 'Researching “' + q + '”…'; draw();
+    NR.ask({ system: SYS, prompt: buildPrompt(q, hint), search: 8, max: 7000, title: 'Research and script this Short with any AI' }).then(function (r) {
+      var d = NR.parseJSON(r.text); if (!d || !d.script) throw new Error('The AI didn’t send back a script. Try again.');
+      d.question = q; d.at = new Date().toISOString(); ST.built[key] = d; ST.open = key; ST.msg = ''; keep(key); draw();
+      var c = sec.querySelector('[data-ytcard="' + key + '"]'); if (c) c.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    }).catch(function (x) { ST.msg = x.message; draw(); });
+  }
+  function keep(key) {
+    var d = ST.built[key]; if (!d) return;
+    SAVED.ideas = SAVED.ideas.filter(function (x) { return x.key !== key; }); SAVED.ideas.unshift({ key: key, d: d }); SAVED.ideas = SAVED.ideas.slice(0, 40); save(SAVED);
+  }
+  SAVED.ideas.forEach(function (x) { ST.built[x.key] = x.d; });
+  function keyOf(q) { return 'q' + String(q).toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 60); }
+
+  /* ---------------------------------------------------------------- drawing */
+  function card(key, d) {
+    var badge = { confirmed: ['Confirmed', '#e6f4ea', '#1e6b34'], 'partly true': ['Partly true', '#fff4dc', '#7a5300'], myth: ['Myth-bust', '#fde8e3', '#a3361b'] }[String(d.verdict || '').toLowerCase()] || ['Check the sources', '#eeede9', '#4a4843'];
+    return '<article class="yt-card" data-ytcard="' + e(key) + '">' +
+      '<div class="yt-top"><span class="yt-badge" style="background:' + badge[1] + ';color:' + badge[2] + '">' + badge[0] + '</span><button class="link" type="button" data-ytx="' + e(key) + '">Remove</button></div>' +
+      '<h3>' + e(d.title || d.question) + '</h3>' +
+      '<p class="yt-hook">“' + e(d.hook || '') + '”</p>' +
+      '<dl><dt>The reason</dt><dd>' + e(d.reason || '') + '</dd><dt>Payoff</dt><dd>' + e(d.payoff || '') + '</dd>' +
+      '<dt>Saved because</dt><dd>' + e(d.save || '') + '</dd><dt>Shared because</dt><dd>' + e(d.share || '') + '</dd></dl>' +
+      '<details><summary>Script, ' + (String(d.script || '').split(/\s+/).filter(Boolean).length) + ' words</summary><p class="yt-script">' + e(d.script || '') + '</p>' +
+      '<ol class="yt-scenes">' + (d.scenes || []).map(function (s) { return '<li><b>' + e(s.visual || '') + '</b>' + (s.text ? ' <span class="yt-txt">' + e(s.text) + '</span>' : '') + '<br>' + e(s.vo || '') + ' <small>' + (Number(s.seconds) || '') + ' s</small></li>'; }).join('') + '</ol></details>' +
+      ((d.sources || []).length ? '<p class="yt-src">Sources: ' + d.sources.map(function (s) { return /^https?:\/\//.test(s.url || '') ? '<a href="' + e(s.url) + '" target="_blank" rel="noopener">' + e(s.name || s.url) + '</a>' : e(s.name || ''); }).join(' · ') + '</p>' : '') +
+      '<div class="row yt-acts"><button class="btn btn--sm" type="button" data-ytc="script" data-k="' + e(key) + '">Copy script</button>' +
+      '<button class="btn btn--sm" type="button" data-ytc="eleven" data-k="' + e(key) + '">ElevenLabs prompt</button>' +
+      '<button class="btn btn--sm" type="button" data-ytc="heygen" data-k="' + e(key) + '">HeyGen prompt</button>' +
+      '<button class="btn btn--sm" type="button" data-ytc="yt" data-k="' + e(key) + '">Title, description, pinned comment</button>' +
+      '<button class="btn btn--sm" type="button" data-ytc="redo" data-k="' + e(key) + '">Research again</button></div></article>';
+  }
+  function draw() {
+    if (!sec) return;
+    var seeds = SEEDS.filter(function (s) { return ST.theme === 'all' || s[0] === ST.theme; });
+    var built = SAVED.ideas.map(function (x) { return [x.key, ST.built[x.key]]; }).filter(function (x) { return x[1]; });
+    var v = (ST.chan && ST.chan.videos) || [], top = v.slice().sort(function (a, b) { return (b.views || 0) - (a.views || 0); }).slice(0, 3);
+    sec.innerHTML = '<header class="vh"><div><h1>YouTube ideas</h1><p class="hint">Shorts about things people see every day and never notice, and the design or marketing reason behind them. Pick a question or find new ones, let the AI research it with sources, then take the script to ElevenLabs and HeyGen.</p></div></header>' +
+      '<div class="yt-grid">' +
+      '<div class="yt-box yt-tint"><h2 class="nh">What works</h2><p>Our best Short: <b>' + e(WINNER) + '</b>' + (top.length && top[0].views ? ' and, by views now: ' + top.map(function (x) { return e(x.title) + ' (' + Number(x.views).toLocaleString('en-IN') + ')'; }).join(', ') : '') + '.</p>' +
+      '<ol class="yt-f"><li>An everyday thing nobody questions.</li><li>A hook that makes it feel slightly wrong, in two seconds.</li><li>The real reason, from the company or the research.</li><li>A payoff: they will see it everywhere now. That is the save and the share.</li></ol></div>' +
+      '<div class="yt-box"><h2 class="nh">Find new ideas</h2><label class="f"><span>Something you noticed <small>optional</small></span><input id="ytStart" type="text" placeholder="e.g. why every shampoo bottle says rinse and repeat"></label>' +
+      '<div class="row" style="flex-wrap:wrap;gap:8px;margin-top:10px"><button class="btn btn--go" type="button" id="ytFind">Find 10 ideas (AI)</button>' +
+      '<label class="yt-sel">Voice <select id="ytVoice"><option value="male"' + (ST.voice === 'male' ? ' selected' : '') + '>Indian English, male</option><option value="female"' + (ST.voice === 'female' ? ' selected' : '') + '>Indian English, female</option></select></label>' +
+      '<label class="yt-sel">HeyGen <select id="ytAvatar"><option value="none"' + (ST.avatar === 'none' ? ' selected' : '') + '>No avatar, voice-over</option><option value="mine"' + (ST.avatar === 'mine' ? ' selected' : '') + '>My avatar on the hook and payoff</option></select></label></div>' +
+      (ST.msg ? '<p class="status" style="margin-top:8px">' + e(ST.msg) + '</p>' : '') + '</div></div>' +
+      (built.length ? '<h2 class="nh yt-h">Researched</h2><div class="yt-cards">' + built.map(function (x) { return card(x[0], x[1]); }).join('') + '</div>' : '') +
+      (ST.fresh.length ? '<h2 class="nh yt-h">New ideas</h2><ol class="yt-list">' + ST.fresh.map(function (x, i) {
+        return '<li><div><b>' + e(x.title || x.question) + '</b><small>' + e(x.question) + (x.reason ? ' · ' + e(x.reason) : '') + (x.source ? ' · ' + e(x.source) : '') + '</small>' +
+          '<small>' + (x.score != null ? 'Save and share: ' + e(x.score) + '/100 · ' : '') + e(x.save || '') + '</small></div><button class="btn btn--sm" type="button" data-ytf="' + i + '">Research and build</button></li>';
+      }).join('') + '</ol>' : '') +
+      '<h2 class="nh yt-h">Starting questions</h2><div class="row" style="flex-wrap:wrap;gap:6px;margin-bottom:8px"><button class="chip' + (ST.theme === 'all' ? ' on' : '') + '" type="button" data-ytt="all">All</button>' +
+      THEMES.map(function (t) { return '<button class="chip' + (ST.theme === t[0] ? ' on' : '') + '" type="button" data-ytt="' + t[0] + '">' + e(t[1]) + '</button>'; }).join('') + '</div>' +
+      '<ol class="yt-list">' + seeds.map(function (s) {
+        var k = keyOf(s[1]), done = !!ST.built[k];
+        return '<li><div><b>' + e(s[1]) + '</b><small>Look at: ' + e(s[2]) + '</small></div><button class="btn btn--sm" type="button" data-yts="' + SEEDS.indexOf(s) + '">' + (done ? 'Researched: show' : 'Research and build') + '</button></li>';
+      }).join('') + '</ol>';
+  }
+  function act(b) {
+    if (b.id === 'ytFind') return find();
+    if (b.hasAttribute('data-ytt')) { ST.theme = b.getAttribute('data-ytt'); draw(); return; }
+    if (b.hasAttribute('data-yts')) {
+      var s = SEEDS[Number(b.getAttribute('data-yts'))], k = keyOf(s[1]);
+      if (ST.built[k]) { var c = sec.querySelector('[data-ytcard="' + k + '"]'); if (c) c.scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
+      return build(k, s[1], s[2]);
+    }
+    if (b.hasAttribute('data-ytf')) { var f = ST.fresh[Number(b.getAttribute('data-ytf'))]; if (f) build(keyOf(f.question), f.question, (f.reason ? f.reason + ' ' : '') + (f.source ? '(' + f.source + ')' : '')); return; }
+    if (b.hasAttribute('data-ytx')) { var kx = b.getAttribute('data-ytx'); delete ST.built[kx]; SAVED.ideas = SAVED.ideas.filter(function (x) { return x.key !== kx; }); save(SAVED); draw(); return; }
+    if (b.hasAttribute('data-ytc')) {
+      var d = ST.built[b.getAttribute('data-k')], w = b.getAttribute('data-ytc'); if (!d) return;
+      if (w === 'redo') return build(b.getAttribute('data-k'), d.question || d.title, '');
+      copy(w === 'script' ? d.script || '' : w === 'eleven' ? elevenPrompt(d) : w === 'heygen' ? heygenPrompt(d) : ytPack(d));
+    }
+  }
+  function show() {
+    $$('main > .view').forEach(function (v) { if (v !== sec) v.hidden = true; });
+    if (window.NMX_HIDE_NR) window.NMX_HIDE_NR(); if (window.NMX_HIDE_STORIES) window.NMX_HIDE_STORIES();
+    $$('.rail .nav button').forEach(function (x) { x.setAttribute('aria-current', 'false'); });
+    sec.hidden = false; btn.setAttribute('aria-current', 'page'); draw(); window.scrollTo(0, 0);
+    if (!ST.chan) fetch('/content/youtube.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (j && j.videos) { ST.chan = j; draw(); } }).catch(function () {});
+  }
+  function mount() {
+    var nav = $('.rail .nav'); if (!nav || $('[data-view="ytideas"]', nav)) return;
+    var css = document.createElement('style');
+    css.textContent = '#v-ytideas .yt-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}' +
+      '#v-ytideas .yt-box{background:#f4f3f0;border-radius:18px;padding:18px 20px}#v-ytideas .yt-tint{background:linear-gradient(160deg,#ffe9e0,#fff 70%)}' +
+      '#v-ytideas .yt-f{margin:8px 0 0;padding-left:18px;line-height:1.55}#v-ytideas .yt-h{margin:26px 0 10px}' +
+      '#v-ytideas .yt-list{list-style:none;margin:0;padding:0}#v-ytideas .yt-list li{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;padding:12px 0;border-bottom:1px solid #ecebe7}' +
+      '#v-ytideas .yt-list b{font-weight:500}#v-ytideas .yt-list small{display:block;opacity:.72;margin-top:2px}#v-ytideas .yt-list .btn{flex:none}' +
+      '#v-ytideas .chip{border:0;background:#f1f0ec;border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}#v-ytideas .chip.on{background:#111110;color:#fff}' +
+      '#v-ytideas .yt-sel{display:flex;gap:6px;align-items:center;font-size:13px}#v-ytideas .yt-sel select{border:0;background:#fff;border-radius:10px;height:34px;padding:0 8px;font:inherit}' +
+      '#v-ytideas .yt-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px}' +
+      '#v-ytideas .yt-card{background:#f8f7f4;border-radius:18px;padding:18px 20px}#v-ytideas .yt-card h3{font-weight:500;font-size:18px;margin:8px 0 6px;line-height:1.3}' +
+      '#v-ytideas .yt-top{display:flex;justify-content:space-between;align-items:center}#v-ytideas .yt-badge{font-size:12px;border-radius:999px;padding:3px 10px;font-weight:500}' +
+      '#v-ytideas .yt-hook{margin:0 0 10px;color:#a3361b}#v-ytideas dl{display:grid;grid-template-columns:110px 1fr;gap:4px 10px;margin:0 0 10px;font-size:13.5px}#v-ytideas dt{opacity:.6}#v-ytideas dd{margin:0}' +
+      '#v-ytideas details{margin:6px 0}#v-ytideas summary{cursor:pointer;font-size:13.5px}#v-ytideas .yt-script{white-space:pre-wrap;line-height:1.55}' +
+      '#v-ytideas .yt-scenes{padding-left:18px;font-size:13px;line-height:1.5}#v-ytideas .yt-scenes b{font-weight:500}#v-ytideas .yt-txt{background:#ffe9e0;border-radius:6px;padding:0 6px}' +
+      '#v-ytideas .yt-src{font-size:12.5px;opacity:.8}#v-ytideas .yt-acts{flex-wrap:wrap;gap:6px;margin-top:8px}';
+    document.head.appendChild(css);
+    btn = document.createElement('button'); btn.type = 'button'; btn.setAttribute('data-view', 'ytideas');
+    btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><rect x="3" y="5" width="18" height="14" rx="4"/><path d="m10.5 9.5 4 2.5-4 2.5z"/></svg>YouTube ideas';
+    nav.appendChild(btn);
+    sec = document.createElement('section'); sec.className = 'view'; sec.id = 'v-ytideas'; sec.hidden = true; $('main').appendChild(sec);
+    btn.addEventListener('click', show);
+    nav.addEventListener('click', function (ev) { var b = ev.target.closest('button'); if (b && b !== btn && sec) { sec.hidden = true; btn.setAttribute('aria-current', 'false'); } });
+    sec.addEventListener('click', function (ev) { var b = ev.target.closest('button'); if (b && !b.disabled) act(b); });
+    sec.addEventListener('change', function (ev) {
+      if (ev.target.id === 'ytVoice') ST.voice = ev.target.value;
+      if (ev.target.id === 'ytAvatar') ST.avatar = ev.target.value;
+    });
+    sec.addEventListener('keydown', function (ev) { if (ev.target.id === 'ytStart' && ev.key === 'Enter') { ev.preventDefault(); find(); } });
+  }
+  window.NMX_YT_IDEAS = { SEEDS: SEEDS, findPrompt: findPrompt, buildPrompt: buildPrompt, elevenPrompt: elevenPrompt, heygenPrompt: heygenPrompt, ytPack: ytPack, show: function () { if (btn) btn.click(); } };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(mount, 450); }); else setTimeout(mount, 450);
 })();
 </script>
 <script>/* v58: the Flywheel can follow your analysis (dashboard, Code-Blog.gs v29). A switch under the search rows turns it on
@@ -15207,6 +15473,14 @@ window.Mp4Muxer = Mp4Muxer;
       before: ['The post or story should be live, so its link works.', DASH],
       after: ['Download the files and captions, and post them on each platform (Meta Business Suite for Instagram and Facebook).'] },
 
+    ytideas: { name: 'YouTube ideas', flow: ['find'],
+      what: 'Ideas for Shorts like our best one (Apple Store MacBooks tilted slightly wrong): everyday things nobody notices and the design or marketing reason behind them. The AI researches each with sources, then writes the script, an ElevenLabs voice prompt and a HeyGen prompt.',
+      before: ['Nothing to set up. The AI steps work by copy and paste, like the rest of the Creator.'],
+      after: ['Check the sources on the card before you record.', 'Copy the ElevenLabs prompt for the voice, then the HeyGen prompt with that audio attached.', 'Upload the Short, then paste the title, description and pinned comment.'],
+      tips: [
+        ['#ytFind', 'Find 10 ideas (AI)', 'The AI finds new everyday-curiosity ideas that have a real, sourced reason, and skips what the channel already has.', 'Optional: type something you noticed.', 'Press Research and build on the best ones.']
+      ] },
+
     videos: { name: 'Videos page', flow: ['site'],
       what: 'Keeps labsnmx.com/videos/ up to date. Add YouTube, Google Drive or .mp4 links, or upload a file; the page and Google’s video markup are rebuilt for you.',
       before: [DASH],
@@ -15237,6 +15511,7 @@ window.Mp4Muxer = Mp4Muxer;
     ['new', 'Write and publish a blog post.'],
     ['edit', 'Change a blog post that is already live.'],
     ['social', 'Spread: posts for Instagram, Facebook, LinkedIn, YouTube and Pinterest.'],
+    ['ytideas', 'Find: Short ideas, scripts and ElevenLabs and HeyGen prompts.'],
     ['videos', 'Site: the videos page.'],
     ['home', 'Site: the homepage carousel.'],
     ['files', 'Site: where every file goes on GitHub.']
@@ -16510,6 +16785,13 @@ html body,body .app,main{background:var(--cv-page)}
      LinkedIn with the caption already in the post box.
    - Instagram caption: at most 5 hashtags (Instagram's limit since December 2025; a counter shows it and posting trims any
      extra), and a line of [keywords] for Instagram search.
+   v101 (21:58, Neeraj): "the post should find the handles to tag automatically (@samsung and @intel partnered…), and it
+   depends on where we are posting and what handle they have on that platform; nothing just for the sake of it."
+   - Who to tag comes from three places, best first: a handle you corrected here (remembered in this browser), a directory
+     of official accounts checked by hand (India accounts for India stories), and the official accounts the AI rewrite
+     returns for the story ("tags"). Only brands in the headline, or the AI's central people and brands; at most 3; a
+     platform where the brand has no confirmed account gets no tag there.
+   - Instagram gets @instagram-handles, LinkedIn the page names (@Samsung India), woven into the headline line.
    Nothing is sent anywhere. A real person's photo is only cropped and faded, never changed. */
 (function () {
   'use strict';
@@ -16671,6 +16953,82 @@ html body,body .app,main{background:var(--cv-page)}
     });
   }
 
+  /* ---------------------------------------------------------------- v101: who to tag, platform by platform */
+  // Official accounts only: verified, or linked from the brand's own site (Samsung India's LinkedIn page is the one Samsung
+  // Newsroom India links; Blinkit, Swiggy and Claude were checked on 15 Dec 2026). "in" is the India account, used for an
+  // India story. A platform left out means no account we could confirm there, so nothing is tagged on it.
+  var HANDLES = [
+    { k: 'samsung', re: /\bsamsung\b/i, ig: 'samsung', x: 'Samsung', li: 'Samsung Electronics', in: { ig: 'samsungindia', x: 'SamsungIndia', li: 'Samsung India' } },
+    { k: 'intel', re: /\bintel\b/i, ig: 'intel', x: 'intel', li: 'Intel Corporation' },
+    { k: 'google', re: /\bgoogle\b/i, ig: 'google', x: 'Google', li: 'Google', in: { ig: 'googleindia', x: 'GoogleIndia' } },
+    { k: 'youtube', re: /\byoutube\b/i, ig: 'youtube', x: 'YouTube', li: 'YouTube', in: { ig: 'youtubeindia', x: 'YouTubeIndia' } },
+    { k: 'meta', re: /\bmeta\b(?!\s+(?:description|tags?|data)\b)/i, ig: 'meta', x: 'Meta', li: 'Meta' },
+    { k: 'instagram', re: /\binstagram\b/i, ig: 'instagram', x: 'instagram', li: 'Instagram' },
+    { k: 'whatsapp', re: /\bwhatsapp\b/i, ig: 'whatsapp', x: 'WhatsApp', li: 'WhatsApp' },
+    { k: 'openai', re: /\b(openai|chatgpt)\b/i, ig: 'openai', x: 'OpenAI', li: 'OpenAI' },
+    { k: 'claude', re: /\bclaude\b/i, ig: 'claudeai', li: 'Claude' },
+    { k: 'anthropic', re: /\banthropic\b/i, ig: 'anthropicai', x: 'AnthropicAI', li: 'Anthropic' },
+    { k: 'apple', re: /\bapple\b/i, ig: 'apple', x: 'Apple', li: 'Apple' },
+    { k: 'microsoft', re: /\bmicrosoft\b/i, ig: 'microsoft', x: 'Microsoft', li: 'Microsoft' },
+    { k: 'linkedin', re: /\blinkedin\b/i, ig: 'linkedin', x: 'LinkedIn', li: 'LinkedIn' },
+    { k: 'adobe', re: /\badobe\b/i, ig: 'adobe', x: 'Adobe', li: 'Adobe' },
+    { k: 'canva', re: /\bcanva\b/i, ig: 'canva', x: 'canva', li: 'Canva' },
+    { k: 'figma', re: /\bfigma\b/i, ig: 'figma', x: 'figma', li: 'Figma' },
+    { k: 'amazon', re: /\bamazon\b/i, ig: 'amazon', x: 'amazon', li: 'Amazon', in: { ig: 'amazondotin', x: 'amazonIN' } },
+    { k: 'flipkart', re: /\bflipkart\b/i, ig: 'flipkart', x: 'Flipkart', li: 'Flipkart' },
+    { k: 'zomato', re: /\bzomato\b/i, ig: 'zomato', x: 'zomato', li: 'Zomato' },
+    { k: 'instamart', re: /\binstamart\b/i, x: 'SwiggyInstamart' },
+    { k: 'swiggy', re: /\bswiggy\b/i, ig: 'swiggyindia', x: 'Swiggy', li: 'Swiggy' },
+    { k: 'blinkit', re: /\bblinkit\b/i, ig: 'letsblinkit', x: 'letsblinkit', li: 'Blinkit' },
+    { k: 'netflix', re: /\bnetflix\b/i, ig: 'netflix', x: 'netflix', li: 'Netflix', in: { ig: 'netflix_in', x: 'NetflixIndia' } },
+    { k: 'spotify', re: /\bspotify\b/i, ig: 'spotify', x: 'Spotify', li: 'Spotify', in: { ig: 'spotifyindia', x: 'SpotifyIndia' } },
+    { k: 'nvidia', re: /\bnvidia\b/i, ig: 'nvidia', x: 'nvidia', li: 'NVIDIA' },
+    { k: 'pinterest', re: /\bpinterest\b/i, ig: 'pinterest', x: 'Pinterest', li: 'Pinterest' },
+    { k: 'myntra', re: /\bmyntra\b/i, ig: 'myntra', x: 'myntra', li: 'Myntra' },
+    { k: 'nykaa', re: /\bnykaa\b/i, ig: 'mynykaa', x: 'MyNykaa', li: 'Nykaa' },
+    { k: 'airtel', re: /\bairtel\b/i, ig: 'airtelindia', x: 'airtelindia', li: 'Airtel' },
+    { k: 'jio', re: /\b(reliance jio|jio)\b/i, ig: 'reliancejio', x: 'reliancejio' }
+  ];
+  var TAG_KEY = 'nmx-handles-v1';
+  function tagOverrides() { try { return JSON.parse(localStorage.getItem(TAG_KEY) || '{}') || {}; } catch (e) { return {}; } }
+  function saveTag(key, plat, val) { try { var o = tagOverrides(); o[key] = o[key] || {}; o[key][plat] = String(val || '').trim().replace(/^@+/, ''); localStorage.setItem(TAG_KEY, JSON.stringify(o)); } catch (e) {} }
+  function cleanTags(list) {   // what the AI returns, kept only in a safe shape
+    var ok = function (v, re) { v = String(v || '').trim().replace(/^@+/, ''); return re.test(v) ? v : ''; };
+    return (Array.isArray(list) ? list : []).filter(function (t) { return t && String(t.name || '').trim(); }).map(function (t) {
+      return { name: String(t.name).replace(/<[^>]*>/g, '').trim().slice(0, 60), instagram: ok(t.instagram, /^[A-Za-z0-9._]{1,30}$/), linkedin: ok(t.linkedin, /^[^@<>\n]{2,80}$/), x: ok(t.x, /^\w{1,15}$/),
+        proof: /^https?:\/\//.test(String(t.proof || '')) ? String(t.proof).slice(0, 300) : '' };
+    }).filter(function (t) { return t.name && (t.instagram || t.linkedin || t.x); }).slice(0, 3);   // no confirmed account anywhere: no tag
+  }
+  function escH(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function isIndia(st) { return /india/i.test(String(st.region || '')) || /\b(india|indian|bharat|₹|crore|lakh|mumbai|delhi|bengaluru|gurugram)\b/i.test(clean(st.title) + ' ' + clean(st.summary)); }
+  function tagsFor(st) {   // [{ key, word, name, ig, li, x, from }] in the order they appear in the headline, at most 3
+    var title = clean(st.title), sum = clean(st.summary), india = isIndia(st), ov = tagOverrides(), out = [], seen = {};
+    HANDLES.map(function (h) { var m = h.re.exec(title); return m ? { h: h, at: m.index, word: m[0] } : null; }).filter(Boolean)
+      .sort(function (a, b) { return a.at - b.at; }).forEach(function (f) {
+        if (out.length >= 3 || seen[f.h.k]) return; seen[f.h.k] = 1; var loc = india && f.h.in ? f.h.in : {}, o = ov[f.h.k] || {};
+        var pick = function (p) { return o[p] !== undefined ? o[p] : (loc[p] || f.h[p] || ''); };
+        out.push({ key: f.h.k, word: f.word, name: f.word, ig: pick('ig'), li: pick('li'), x: pick('x'), from: o.ig !== undefined || o.li !== undefined ? 'you' : 'directory' });
+      });
+    cleanTags(st.tags).forEach(function (t) {   // the AI's official accounts, for anyone the directory doesn't know
+      if (out.length >= 3) return; var key = 'ai:' + t.name.toLowerCase();
+      if (HANDLES.some(function (h) { return h.re.test(t.name) && seen[h.k]; }) || seen[key]) return; seen[key] = 1;
+      var w = t.name.split(/\s+/).filter(function (x) { return x.length > 2 && new RegExp('\\b' + x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i').test(title + ' ' + sum); })[0] || t.name, o = ov[key] || {};
+      var pick = function (p, v) { return o[p] !== undefined ? o[p] : v; };
+      out.push({ key: key, word: w, name: t.name, ig: pick('ig', t.instagram), li: pick('li', t.linkedin), x: pick('x', t.x), from: 'AI', proof: t.proof });
+    });
+    return out;
+  }
+  function weave(lines, tags, plat) {   // the first mention of each in the headline (or the story) becomes the platform's @tag
+    var left = [];
+    tags.forEach(function (t) {
+      var h = String(t[plat] || '').trim().replace(/^@+/, ''); if (!h) return; var at = '@' + h;
+      var re = new RegExp('\\b' + String(t.word).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i');
+      for (var i = 0; i < lines.length; i++) if (re.test(lines[i])) { lines[i] = lines[i].replace(re, at); return; }
+      left.push(at);
+    });
+    return left;
+  }
+
   /* ---------------------------------------------------------------- captions (house rules from the writing playbook) */
   var TAGS = ['Samsung', 'Intel', 'Google', 'YouTube', 'Gemini', 'Meta', 'Instagram', 'WhatsApp', 'Threads', 'OpenAI', 'ChatGPT', 'Anthropic', 'Claude', 'Apple', 'Microsoft', 'LinkedIn',
     'Adobe', 'Canva', 'Figma', 'Amazon', 'Flipkart', 'Zomato', 'Swiggy', 'Blinkit', 'Zepto', 'Nykaa', 'Myntra', 'Netflix', 'Spotify', 'Tata', 'Reliance', 'Jio', 'Airtel', 'Nvidia', 'Pinterest', 'Snapchat', 'TikTok', 'Perplexity'];
@@ -16714,10 +17072,12 @@ html body,body .app,main{background:var(--cv-page)}
     var liTags = ['#' + tag].concat(brands.slice(0, 1).map(function (b) { return '#' + b; })).concat(['#MarketingNews']).slice(0, 3);
     var kw = keywords(st, brands, tag, india);
     var full = String(st.full || '').split(/\n\s*\n/).map(clean).filter(Boolean)[0] || '', url = HOME + '/news/' + storyId(st) + '/';
-    var ig = [title, sum, question(tag), 'Full story: link in bio. Follow ' + IG + ' to keep up with marketing, design and AI.', 'Source: ' + src,
-      kw.map(function (k) { return '[' + k + ']'; }).join(' '), igTags.join(' ')].join('\n\n');
-    var li = [title, sum].concat(full && full !== sum ? [full] : []).concat([question(tag), 'Read the full story: ' + url, 'Source: ' + src + '. Follow NMX Labs to keep up with marketing, design and AI.', liTags.join(' ')]).join('\n\n');
-    return { instagram: ig, linkedin: li, url: url, keywords: kw };
+    var who = tagsFor(st), igL = [title, sum], liL = [title, sum];                     // v101: tagged on each platform with its own handles
+    var igLeft = weave(igL, who, 'ig'), liLeft = weave(liL, who, 'li');
+    var ig = [igL[0], igL[1]].concat(igLeft.length ? ['With ' + igLeft.join(' and ') + '.'] : []).concat([question(tag), 'Full story: link in bio. Follow ' + IG + ' to keep up with marketing, design and AI.', 'Source: ' + src,
+      kw.map(function (k) { return '[' + k + ']'; }).join(' '), igTags.join(' ')]).join('\n\n');
+    var li = [liL[0], liL[1]].concat(liLeft.length ? ['With ' + liLeft.join(' and ') + '.'] : []).concat(full && full !== sum ? [full] : []).concat([question(tag), 'Read the full story: ' + url, 'Source: ' + src + '. Follow NMX Labs to keep up with marketing, design and AI.', liTags.join(' ')]).join('\n\n');
+    return { instagram: ig, linkedin: li, url: url, keywords: kw, tags: who };
   }
 
   /* ---------------------------------------------------------------- the window */
@@ -16756,6 +17116,7 @@ html body,body .app,main{background:var(--cv-page)}
       (isPhone() ? '' : '<label style="display:flex;gap:8px;align-items:center;font-size:13px;color:#6f6d67">Instagram opens in<select data-n6w style="' + sel + '"><option value="mbs"' + (igWhere() === 'mbs' ? ' selected' : '') + '>Meta Business Suite: the post window</option><option value="web"' + (igWhere() === 'web' ? ' selected' : '') + '>instagram.com (press Create)</option></select></label>') +
       '<p data-n6m style="margin:0;font-size:12.5px;color:#6f6d67"></p>' +
       '<div style="display:grid;gap:8px;margin-top:4px"><b style="font-weight:500;font-size:15px">Captions</b>' +
+      '<div data-n6g style="display:grid;gap:6px;padding:10px 12px;border-radius:12px;background:#f4f3f0;font-size:13px"></div>' +
       ['instagram', 'linkedin'].map(function (k) { return '<div style="display:grid;gap:6px"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><span style="font-size:13.5px;font-weight:500">' + (k === 'instagram' ? 'Instagram <span data-n6hc style="font-weight:400;color:#6f6d67"></span>' : 'LinkedIn') + '</span>' +
         '<button type="button" data-n6c="' + k + '" style="' + btn + ';height:32px;padding:0 14px;font-size:13px;background:#efeeea;color:#111110">Copy caption</button></div><textarea data-n6t="' + k + '" rows="' + (k === 'instagram' ? 11 : 11) + '" style="' + ta + '"></textarea></div>'; }).join('') +
       '<p style="margin:0;font-size:12.5px;color:#6f6d67">Edit them here first. Instagram allows 5 hashtags a post, and the [keywords] help Instagram search; its caption has no link (the picture says labsnmx.com/news). LinkedIn links to the story’s own page.</p></div></div>';
@@ -16763,6 +17124,21 @@ html body,body .app,main{background:var(--cv-page)}
     var igT = box.querySelector('[data-n6t="instagram"]'), liT = box.querySelector('[data-n6t="linkedin"]'); igT.value = cap.instagram; liT.value = cap.linkedin;
     function count() { var n = tagCount(igT.value), hc = box.querySelector('[data-n6hc]'); hc.textContent = '· hashtags ' + n + '/5'; hc.style.color = n > 5 ? '#c0392b' : '#6f6d67'; return n; }
     count(); igT.addEventListener('input', count);
+    function tagsUI() {                                                                // v101: who is tagged, per platform, editable
+      var g = box.querySelector('[data-n6g]'), T = cap.tags || [];
+      if (!T.length) { g.innerHTML = '<span style="color:#6f6d67">No one to tag: no brand in the headline has an account we could confirm. The AI rewrite adds official accounts when the story needs them.</span>'; return; }
+      var inp = 'height:30px;border:0;border-radius:8px;background:#fff;padding:0 8px;font:400 13px Inter,system-ui,sans-serif;color:#111110;width:100%;box-sizing:border-box';
+      g.innerHTML = '<span style="font-weight:500">Tagged</span>' + T.map(function (t, i) {
+        return '<div style="display:grid;grid-template-columns:minmax(70px,.8fr) 1fr 1fr;gap:6px;align-items:center"><span title="' + escH(t.from === 'AI' && t.proof ? 'From the AI rewrite: ' + t.proof : 'From ' + (t.from === 'you' ? 'your correction' : 'the checked list')) + '">' + escH(t.name) + '</span>' +
+          '<input data-n6tg="' + i + '" data-n6pl="ig" value="' + escH(t.ig ? '@' + t.ig : '') + '" placeholder="Instagram: none" aria-label="' + escH(t.name) + ' on Instagram" style="' + inp + '">' +
+          '<input data-n6tg="' + i + '" data-n6pl="li" value="' + escH(t.li || '') + '" placeholder="LinkedIn page: none" aria-label="' + escH(t.name) + ' on LinkedIn" style="' + inp + '"></div>';
+      }).join('') + '<span style="color:#6f6d67;font-size:12.5px">Change a handle and it is remembered for next time; leave it empty for no tag there. LinkedIn links a mention only when you pick the page from its list: in the post box, delete the last letter of each @name, type it again and pick the page.</span>';
+    }
+    tagsUI();
+    box.addEventListener('change', function (e) {
+      var i = e.target.getAttribute && e.target.getAttribute('data-n6tg'); if (i == null) return; var t = (cap.tags || [])[Number(i)]; if (!t) return;
+      saveTag(t.key, e.target.getAttribute('data-n6pl'), e.target.value); cap = captions(st); igT.value = cap.instagram; liT.value = cap.linkedin; count(); tagsUI();
+    });
     var url = '', blob = null, job = 0;
     function say(t) { var k = box.querySelector('[data-n6k]'); k.textContent = t; k.style.display = t ? 'block' : 'none'; }
     function close() { if (url) URL.revokeObjectURL(url); box.remove(); }
@@ -16829,7 +17205,7 @@ html body,body .app,main{background:var(--cv-page)}
     document.addEventListener('keydown', function esc(e) { if (e.key === 'Escape') { document.removeEventListener('keydown', esc); close(); } });
     return paint();
   }
-  window.NMX_N60IMG = { render: render, open: open, captions: captions, SIZES: SIZES, ORDER: ORDER, LINES: LINES, tagCount: tagCount, capTags: capTags };
+  window.NMX_N60IMG = { render: render, open: open, captions: captions, SIZES: SIZES, ORDER: ORDER, LINES: LINES, tagCount: tagCount, capTags: capTags, tagsFor: tagsFor, cleanTags: cleanTags, HANDLES: HANDLES };
 })();
 </script>
 </body>
