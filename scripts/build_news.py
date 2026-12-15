@@ -858,6 +858,21 @@ def news_author(x):
     return NEWS_AUTHORS.get(k, NEWS_AUTHORS[NEWS_AUTHOR_DEFAULT])
 
 
+_PIL_TRIED = False
+def _pil():
+    """v102: Pillow, installed on GitHub's runner if it isn't there yet, so the wide pictures don't depend on the workflow file."""
+    global _PIL_TRIED
+    try:
+        from PIL import Image; return Image
+    except ImportError:
+        if _PIL_TRIED or not os.environ.get('GITHUB_ACTIONS'): raise
+        _PIL_TRIED = True
+        import subprocess, sys, importlib
+        subprocess.run([sys.executable, '-m', 'pip', 'install', '--quiet', '--disable-pip-version-check', 'pillow'], timeout=180, check=False)
+        importlib.invalidate_caches()
+        from PIL import Image; return Image
+
+
 def wide_pic(x):
     """v101: a 1200 x 675 (16:9) copy of the story's tall picture, from its top (where the subject is), for Google and shares."""
     try:
@@ -867,7 +882,7 @@ def wide_pic(x):
         out, f = os.path.join(ROOT, rel), os.path.join(ROOT, src.lstrip('/'))
         if not os.path.exists(f): return ''
         if not os.path.exists(out) or os.path.getmtime(out) < os.path.getmtime(f):
-            from PIL import Image
+            Image = _pil()
             im = Image.open(f).convert('RGB'); w, h = im.size; ch = int(round(w * 9 / 16)); y0 = int(round(h * 0.04))
             im.crop((0, y0, w, min(h, y0 + ch))).resize((1200, 675), Image.LANCZOS).save(out, 'JPEG', quality=86, optimize=False)
             WRITTEN.append(rel)
