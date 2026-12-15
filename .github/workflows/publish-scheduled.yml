@@ -61,6 +61,11 @@ jobs:
         if: steps.due.outputs.due != 'false'
         run: python scripts/build.py --check
 
+      - name: Picture tool (Pillow, for the 1200 px news pictures Google asks for)
+        if: steps.due.outputs.due != 'false'
+        continue-on-error: true
+        run: python -m pip install --quiet --disable-pip-version-check pillow
+
       - name: Publish what's due and rebuild listings
         id: build
         if: steps.due.outputs.due != 'false'
