@@ -1,4 +1,5 @@
 /* NMX Labs - homepage "From the blog" orbit, always the newest posts (v34, 3 Dec 2026).
+   v94 (15 Dec 2026): the Trending strip links each story to its own page, /news/<id>/ (the "link" in news/latest.json).
    The build writes the newest posts into the orbit. Between builds this reads content/posts.json
    in the browser and, if anything newer has gone live, swaps it in, newest first, and updates
    the "Read all N posts" count. Nothing is hard-coded: if the file can't be read, the page simply
@@ -66,7 +67,7 @@
   fetch('/news/latest.json', { cache: 'no-store', credentials: 'omit' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
     var items = d && Array.isArray(d.news) ? d.news.slice() : []; if (items.length < 3) return;
     items.sort(function (a, b) { var x = (a.date || '') + (a.time || ''), y = (b.date || '') + (b.time || ''); return x < y ? 1 : x > y ? -1 : 0; });
-    track.innerHTML = items.slice(0, 8).map(function (x) { return '<li><a href="/news/#' + esc(x.id) + '"><b>' + esc(x.topic || 'News') + '</b>' + esc(x.title) + '</a></li>'; }).join('');
+    track.innerHTML = items.slice(0, 8).map(function (x) { var h = /^https:\/\/labsnmx\.com\/news\/[a-z0-9-]+\/$/.test(x.link || '') ? x.link.slice(19) : '/news/#' + x.id; return '<li><a href="' + esc(h) + '"><b>' + esc(x.topic || 'News') + '</b>' + esc(x.title) + '</a></li>'; }).join('');
     loop();
   }).catch(function () {});
 })();

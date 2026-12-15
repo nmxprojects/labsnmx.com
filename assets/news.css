@@ -517,3 +517,8 @@ html.nr-menu-open,html.nr-menu-open body{overflow:auto}
 .nr-txt h2,.nr-sheet .nb-d-head h2,.nr-ad-txt h2{font-weight:400;-webkit-text-stroke:.85px currentColor}   /* Liliana is one static weight: bold comes from a thicker stroke of the same letters */
 .nr-photo:not(.nr-light) .nr-more,.nr-photo:not(.nr-light) .nr-foot .nr-acts button{background:rgba(255,255,255,.14);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 .nr-sum{line-height:1.45}.nr-s1 .nr-sum{line-height:1.42}.nr-s2 .nr-sum{line-height:1.38}
+/* v94 (15 Dec 2026): in the full story a 4:5 news60 picture shows its subject (its top, at 3:2), not its empty lower half;
+   a little more room between the headline and the 60 words */
+.nr-sheet .nb-fig img.is-tall{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;object-position:50% 0}
+.nr-txt h2{margin-bottom:6px}
+.nr-back{white-space:nowrap;flex:none}

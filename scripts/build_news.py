@@ -200,7 +200,7 @@ def load(today, live_slugs, now_hm='23:59'):
 def bar_html(items, posts):
     """CSS-only tabs (radio inputs), so it works without JavaScript and costs nothing to load."""
     def post_item(p): return {'href': f'/blog/{p["slug"]}/', 'k': p['category_label'], 't': p['title'], 'd': p['date'], 'own': True}
-    def news_item(x): return {'href': f'/news/#{x["id"]}', 'k': x.get('region') if x.get('region') not in (None, 'Global') else x['topic'], 't': x['title'], 'd': x['date'], 'own': False}
+    def news_item(x): return {'href': f'/news/{x["id"]}/' if SAFE_ID.match(str(x.get('id') or '')) else f'/news/#{x["id"]}', 'k': x.get('region') if x.get('region') not in (None, 'Global') else x['topic'], 't': x['title'], 'd': x['date'], 'own': False}
     trending = [news_item(x) for x in items if x.get('trending')][:4] + [post_item(p) for p in posts[:4]]
     trending.sort(key=lambda r: r['d'], reverse=True)
     tabs = [('trending', 'Trending', trending[:8]), ('news', 'News', [news_item(x) for x in items[:8]])]
@@ -522,7 +522,7 @@ def bento_card(x, i, now):
 
     links = ['<a href="' + esc(x['url']) + '" target="_blank" rel="noopener">' + ('Read more at <b>' + esc(source_name(x)) + '</b>' if FEED else 'Source: ' + esc(x['source'])) + '</a>']
     if FEED:                                                       # v81: every card says it opens
-        links.insert(0, '<a class="nb-readmore" href="?story=' + esc(x['id']) + '">' + ('Read the full story' if x.get('full') else 'Open the story') + ' \u203a</a>')
+        links.insert(0, '<a class="nb-readmore" href="/news/' + esc(x['id']) + '/">' + ('Read the full story' if x.get('full') else 'Open the story') + ' \u203a</a>')
     if x.get('deep'):
         links.append('<a href="' + esc(x['deep']) + '">Our deep dive</a>')
     if x.get('youtube'):
@@ -650,7 +650,7 @@ NB_JS = """<script>
 # v62 (10 Dec 2026): the news front page summarises other outlets' reporting, so while AdSense reviews the site it is kept
 # out of Google's index (and out of the sitemaps; scripts/sync_chrome.py) and carries no ads. Readers see it as before.
 # Set to False after approval to put it back in search.
-NEWS_NOINDEX = True
+NEWS_NOINDEX = False   # v94 (15 Dec 2026): Neeraj chose to open the news to Google now, with a page per story
 
 def news_page(items, posts, now=None):
     now = now or dt.datetime.now(dt.timezone.utc)   # utc_now() returns a string; this needs a datetime
@@ -675,12 +675,15 @@ def news_page(items, posts, now=None):
              + '<p class="nb-empty" id="nbEmpty" hidden>Nothing under that filter right now. Try <b>All</b>.</p>\n'
              + ('<aside class="nw-blog nb-blog"><h3>From our blog</h3><ul>' + ''.join(blog) + '</ul></aside>\n' if blog else '')
              + NB_JS + '\n'
-             + '<script src="/assets/news-cards.js?v=6" defer></script>\n<script src="/assets/news-reel.js?v=6" defer></script>\n'                       # v60: cards that move; a story opens beside the news
+             + '<script src="/assets/news-cards.js?v=6" defer></script>\n<script src="/assets/news-reel.js?v=7" defer></script>\n'                       # v60: cards that move; a story opens beside the news
              + ('<script src="/assets/social-embeds.js" defer></script>\n' if 'class="sx ' in cards else ''))
     s = between(s, '<!--NEWS-FRONT-->', '<!--/NEWS-FRONT-->', front)
-    s = re.sub(r'href="/assets/news\.css(?:\?v=\d+)?"', 'href="/assets/news.css?v=93"', s)          # v61: a new look shows at once
+    s = re.sub(r'href="/assets/news\.css(?:\?v=\d+)?"', 'href="/assets/news.css?v=94"', s)          # v61: a new look shows at once
     if NEWS_NOINDEX:                                                   # v62: out of Google's index while AdSense reviews the site
         s = re.sub(r'<meta name="robots" content="[^"]*">', '<meta name="robots" content="noindex, follow">', s, count=1)
+    else:                                                              # v94: open to search
+        s = re.sub(r'<meta name="robots" content="[^"]*">', '<meta name="robots" content="index, follow, max-image-preview:large">', s, count=1)
+    s = re.sub(r'<script type="application/ld\+json">\s*\{\s*"@context": "https://schema.org",\s*"@type": "CollectionPage",\s*"name": "NMX Labs news feed".*?</script>\s*', '', s, count=1, flags=re.S)   # v94: an old hand-written list
     s = re.sub(r'<h1>News(?: feed| under 60)?</h1>', '<h1>News under 60</h1>', s)                 # v83: the page is still called News
     s = re.sub(r'(<header class="page-head">\s*<p class="crumbs">.*?</p>\s*<h1>News under 60</h1>\s*<p>).*?(</p>)',
                lambda m: m.group(1) + 'Design, AI and marketing news in 60 words or fewer, with our take on what it means for your brand. Tap a story for the full piece and the original post.' + m.group(2),
@@ -697,20 +700,21 @@ PUB = {'@type': 'Organization', 'name': 'NMX Labs', 'url': SITE,
 def news_article_ld(x):
     """One NewsArticle. Google and the AI crawlers both read this shape."""
     d = {'@type': 'NewsArticle',
-         '@id': SITE + '/news/#' + x['id'],
+         '@id': SITE + '/news/' + x['id'] + '/#article',
          'headline': clip(x['title'], 110),
          'description': clip(strip_marks(x['summary']), 300),
          'datePublished': live_dt_news(x).isoformat(),
          'dateModified': live_dt_news(x).isoformat(),
-         'url': SITE + '/news/#' + x['id'],
-         'mainEntityOfPage': {'@type': 'WebPage', '@id': SITE + '/news/'},
+         'url': SITE + '/news/' + x['id'] + '/',
+         'mainEntityOfPage': {'@type': 'WebPage', '@id': SITE + '/news/' + x['id'] + '/'},
          'isAccessibleForFree': True,
          'inLanguage': 'en',
          'articleSection': x['topic'],
          'publisher': PUB,
          'author': {'@type': 'Organization', 'name': 'NMX Labs', 'url': SITE}}
-    if str(x.get('image') or '').startswith('/'):
-        d['image'] = [SITE + x['image']]
+    pics = [str(x.get(k) or '') for k in ('image_tall', 'image')]
+    pics = list(dict.fromkeys(SITE + p for p in pics if p.startswith('/')))
+    if pics: d['image'] = pics
     if x.get('url'):
         d['citation'] = {'@type': 'CreativeWork', 'name': x.get('source') or 'Source', 'url': x['url']}
     if x.get('region'):
@@ -763,11 +767,11 @@ def news_feed_xml(items):
            '<image><url>' + SITE + '/og-image.png</url><title>NMX Labs News</title><link>' + SITE + '/news/</link></image>']
     for x in items[:40]:
         body = ('<p>' + esc(strip_marks(x['summary'])) + '</p>'
-                + '<p><strong>NMX take:</strong> ' + esc(x['take']) + '</p>'
+                + ''.join('<p>' + esc(strip_marks(t)) + '</p>' for t in story_words(x)[0])   # v94: the full story, no take
                 + '<p><a href="' + esc(x['url']) + '">Source: ' + esc(x['source']) + '</a></p>')
         out += ['<item>',
                 '<title>' + esc(x['title']) + '</title>',
-                '<link>' + SITE + '/news/#' + x['id'] + '</link>',
+                '<link>' + SITE + '/news/' + x['id'] + '/</link>',
                 '<guid isPermaLink="false">nmx-news-' + esc(x['id']) + '</guid>',
                 '<pubDate>' + rfc822(live_dt_news(x)) + '</pubDate>',
                 '<dc:creator>NMX Labs</dc:creator>',
@@ -779,8 +783,166 @@ def news_feed_xml(items):
     return '\n'.join(out)
 
 
+
+# ------------------------------------------------------------------ v94: a page per story, for Google
+# v94 (15 Dec 2026): Neeraj wants the news found on Google, and a search for "nmx labs" to show what he has just published.
+# Every live story gets its own page, /news/<id>/: the headline, the date and time, the picture, the 60 words, the full
+# story and the original source, with NewsArticle data, a canonical address and share tags. A story with too little text
+# for a page of its own (no full story, fewer than 120 words) is still built, so links work, but kept out of search.
+# Pages for stories that leave the news are deleted. The news front page is open to search again (NEWS_NOINDEX).
+STORY_MARK = '<!--nmx-news-story v94-->'
+SAFE_ID = re.compile(r'^[a-z0-9][a-z0-9-]{1,80}$')
+NEWS_SITEMAP = []    # (path, ISO publish time, title) for build_v9's Google News sitemap
+STORY_MIN_WORDS = 120
+
+
+def story_path(x):
+    return '/news/' + x['id'] + '/'
+
+
+def story_words(x):
+    long = [t.strip() for t in re.split(r'\n\s*\n', str(x.get('full') or '')) if t.strip()]
+    return long, len(strip_marks(x.get('summary') or '').split()) + sum(len(t.split()) for t in long)
+
+
+def story_indexable(x):
+    long, n = story_words(x)
+    return bool(long) and n >= STORY_MIN_WORDS
+
+
+STORY_CSS = """<style id="ns-css">
+.ns{max-width:1120px}
+.ns-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:40px;margin:8px 0 56px}
+@media (min-width:980px){.ns-grid{grid-template-columns:minmax(0,700px) minmax(0,1fr);gap:56px}}
+.ns-a .crumbs{margin:0 0 14px}
+.ns-a h1{font-family:var(--font-display,'Liliana',Inter,sans-serif);font-weight:400;-webkit-text-stroke:.9px currentColor;font-size:clamp(32px,4.6vw,50px);line-height:1.04;letter-spacing:-.025em;margin:0 0 14px;max-width:20ch}
+.ns-by{margin:0 0 22px;font-size:14px;color:var(--muted,#6f6d67)}.ns-by b{font-weight:500;color:var(--ink,#111110)}
+.ns-tag{display:inline-block;margin-right:8px;padding:3px 10px;border-radius:999px;background:rgba(17,17,16,.06);font-size:12.5px;color:var(--ink,#111110)}
+.ns-fig{margin:0 0 24px}
+.ns-fig img{display:block;width:100%;height:auto;border-radius:20px;background:#efeeea}
+.ns-fig img.is-tall{aspect-ratio:3/2;object-fit:cover;object-position:50% 0}
+.ns-fig figcaption{margin-top:8px;font-size:12.5px;color:var(--muted,#6f6d67)}
+.ns-lede{font-size:19px;line-height:1.55;font-weight:500;margin:0 0 18px}
+.ns-a p.ns-p{font-size:17px;line-height:1.7;margin:0 0 16px}
+.ns-src{margin:22px 0 0;font-size:15px}.ns-src a{font-weight:500}
+.ns-go{display:flex;flex-wrap:wrap;gap:10px;margin:26px 0 0}
+.ns-btn{display:inline-flex;align-items:center;height:46px;padding:0 20px;border-radius:999px;background:#111110;color:#fff!important;text-decoration:none;font-weight:500;font-size:15px}
+.ns-btn--soft{background:rgba(17,17,16,.06);color:var(--ink,#111110)!important}
+.ns-more h2{font-size:15px;font-weight:500;margin:0 0 12px;color:var(--muted,#6f6d67)}
+.ns-more ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ns-more li a{display:block;padding:14px 16px;border-radius:16px;background:rgba(17,17,16,.04);text-decoration:none;color:var(--ink,#111110);font-size:15px;line-height:1.35}
+.ns-more li a span{display:block;font-size:12px;color:var(--muted,#6f6d67);margin-bottom:4px}
+:root[data-theme="dark"] .ns-btn{background:#fafaf8;color:#111110!important}
+</style>"""
+
+
+def story_ld(x, others):
+    url = SITE + story_path(x)
+    d = news_article_ld(x)
+    long, n = story_words(x)
+    d['wordCount'] = n
+    d['articleBody'] = strip_marks(x['summary']) + ('\n\n' + '\n\n'.join(long) if long else '')
+    crumbs = {'@type': 'BreadcrumbList', 'itemListElement': [
+        {'@type': 'ListItem', 'position': 1, 'name': 'Home', 'item': SITE + '/'},
+        {'@type': 'ListItem', 'position': 2, 'name': 'News', 'item': SITE + '/news/'},
+        {'@type': 'ListItem', 'position': 3, 'name': clip(x['title'], 110), 'item': url}]}
+    return {'@context': 'https://schema.org', '@graph': [d, crumbs]}
+
+
+def story_page(x, items, tpl):
+    url = SITE + story_path(x)
+    long, n = story_words(x)
+    index = story_indexable(x)
+    title = x['title']
+    desc = clip(strip_marks(x['summary']), 158)
+    tall = str(x.get('image_tall') or '')
+    img = tall if tall.startswith('/assets/home/news-') else str(x.get('image') or '')
+    og = (SITE + img) if img.startswith('/') else SITE + '/og-image.png'
+    pub = live_dt_news(x).isoformat()
+    s = tpl
+    sub = lambda pat, rep: re.sub(pat, lambda m: rep, s, count=1, flags=re.S)
+    s = sub(r'<title>.*?</title>', '<title>' + esc(title) + ' | NMX Labs News</title>')
+    s = sub(r'<meta name="description" content="[^"]*">', '<meta name="description" content="' + esc(desc) + '">')
+    s = sub(r'<meta name="robots" content="[^"]*">', '<meta name="robots" content="' + ('index, follow, max-image-preview:large' if index else 'noindex, follow') + '">')
+    s = sub(r'<link rel="canonical" href="[^"]*">', '<link rel="canonical" href="' + url + '">')
+    s = sub(r'<meta property="og:type" content="[^"]*">', '<meta property="og:type" content="article">')
+    s = sub(r'<meta property="og:title" content="[^"]*">', '<meta property="og:title" content="' + esc(title) + '">')
+    s = sub(r'<meta property="og:description" content="[^"]*">', '<meta property="og:description" content="' + esc(desc) + '">')
+    s = sub(r'<meta property="og:url" content="[^"]*">', '<meta property="og:url" content="' + url + '">')
+    s = sub(r'<meta property="og:image" content="[^"]*">', '<meta property="og:image" content="' + esc(og) + '">\n<meta name="twitter:image" content="' + esc(og) + '">'
+            + '\n<meta property="article:published_time" content="' + pub + '">\n<meta property="article:modified_time" content="' + pub + '">'
+            + '\n<meta property="article:section" content="' + esc(x.get('topic') or 'News') + '">')
+    s = re.sub(r'<script type="application/ld\+json"[^>]*>.*?</script>\s*', '', s, flags=re.S)      # the front page's list data
+    s = re.sub(r'\s*<link rel="stylesheet" href="/assets/news\.css[^"]*">', '', s, count=1)
+    s = re.sub(r'[ \t]*<script async\s+src="https://pagead2\.googlesyndication\.com/pagead/js/adsbygoogle\.js[^"]*"[^>]*></script>\n?', '', s)   # no ads on news
+    s = s.replace('</head>', STORY_MARK + '\n<script type="application/ld+json">\n' + json.dumps(story_ld(x, items), ensure_ascii=False, indent=1)
+                  + '\n</script>\n' + STORY_CSS + '\n</head>', 1)
+    fig = ''
+    if img.startswith('/'):
+        cr = esc(x.get('image_credit') or '')
+        if cr and x.get('image_credit_url'):
+            cr = '<a href="' + esc(x['image_credit_url']) + '" target="_blank" rel="noopener">' + cr + '</a>'
+        cap = ' · '.join(b for b in [esc(x.get('image_caption') or ''), ('Image: ' + cr) if cr else ''] if b)
+        fig = ('<figure class="ns-fig"><img src="' + esc(img) + '" alt="' + esc(x.get('image_alt') or title) + '"'
+               + (' class="is-tall" width="1080" height="1350"' if img == tall else ' width="640" height="400"') + ' fetchpriority="high" decoding="async">'
+               + ('<figcaption>' + cap + '</figcaption>' if cap else '') + '</figure>')
+    more = [y for y in items if y['id'] != x['id'] and SAFE_ID.match(y['id'])][:6]
+    main = ('<main class="wrap ns">\n<div class="ns-grid">\n<article class="ns-a">\n'
+            + '<p class="crumbs"><a href="/">Home</a> / <a href="/news/">News</a> / ' + esc(x.get('topic') or 'News') + '</p>\n'
+            + '<h1>' + esc(title) + '</h1>\n'
+            + '<p class="ns-by"><span class="ns-tag">' + esc(x.get('topic_label') or x.get('topic') or 'News') + '</span>By <b>NMX Labs</b> · <time datetime="' + when_iso(x) + '">' + esc(when_label(x)) + '</time></p>\n'
+            + fig + '\n<p class="ns-lede">' + esc(strip_marks(x['summary'])) + '</p>\n'
+            + ''.join('<p class="ns-p">' + esc(strip_marks(t)) + '</p>\n' for t in long)
+            + ('<p class="ns-src">Source: <a href="' + esc(x['url']) + '" target="_blank" rel="noopener">' + esc(x.get('source') or source_name(x)) + '</a></p>\n' if x.get('url') else '')
+            + '<p class="ns-go"><a class="ns-btn" href="/news/?story=' + esc(x['id']) + '">More stories in news60</a>'
+            + ('<a class="ns-btn ns-btn--soft" href="' + esc(x['deep']) + '">Our full article on this</a>' if x.get('deep') else '')
+            + '<a class="ns-btn ns-btn--soft" href="/news/">All news</a></p>\n</article>\n'
+            + ('<aside class="ns-more" aria-labelledby="nsMore"><h2 id="nsMore">More news</h2><ul>'
+               + ''.join('<li><a href="' + story_path(y) + '"><span>' + esc(y.get('topic') or 'News') + ' · ' + esc(when_label(y)) + '</span>' + esc(y['title']) + '</a></li>' for y in more)
+               + '</ul></aside>\n' if more else '')
+            + '</div>\n</main>')
+    s = re.sub(r'<main class="wrap">.*?</main>', lambda m: main, s, count=1, flags=re.S)
+    return s
+
+
+def home_trending(items):
+    """v94: the homepage "Trending in marketing" strip links each story to its own page (assets/home-latest.js refreshes it)."""
+    p = os.path.join(ROOT, 'index.html')
+    if not items or not os.path.exists(p): return
+    s = rd('index.html')
+    if 'data-trend>' not in s: return
+    lis = ''.join('<li><a href="' + (story_path(x) if SAFE_ID.match(str(x.get('id') or '')) else '/news/#' + esc(x['id'])) + '"><b>' + esc(x.get('topic') or 'News') + '</b>' + esc(x['title']) + '</a></li>' for x in items[:8])
+    out = re.sub(r'(<ul class="trend-track" data-trend>).*?(</ul>)', lambda m: m.group(1) + lis + m.group(2), s, count=1, flags=re.S)
+    if out != s: wr('index.html', out)
+
+
+def story_pages(items, tpl):
+    """Writes /news/<id>/index.html for every live story and deletes pages of stories that are gone."""
+    del NEWS_SITEMAP[:]
+    keep, n_index = set(), 0
+    if '<main class="wrap">' not in tpl:
+        print('v94 story pages skipped: news/index.html has no <main class="wrap">'); return 0
+    for x in items:
+        if not SAFE_ID.match(str(x.get('id') or '')): continue
+        keep.add(x['id'])
+        wr('news/' + x['id'] + '/index.html', story_page(x, items, tpl))
+        if story_indexable(x):
+            n_index += 1
+            NEWS_SITEMAP.append((story_path(x), live_dt_news(x).isoformat(), x['title']))
+    base = os.path.join(ROOT, 'news')
+    for d in sorted(os.listdir(base)):
+        f = os.path.join(base, d, 'index.html')
+        if d in keep or not os.path.isfile(f): continue
+        try: mine = STORY_MARK.split(' ')[0] in open(f, encoding='utf-8').read(4000 * 50)
+        except Exception: mine = False
+        if mine:
+            import shutil; shutil.rmtree(os.path.join(base, d)); WRITTEN.append('news/' + d + '/ (deleted)')
+    print(f'v94: {len(keep)} news story pages, {n_index} open to search')
+    return len(keep)
+
+
 def latest_json(items, posts):
-    return json.dumps({'updated': items[0]['date'] if items else '', 'news': [{k: x.get(k, '') for k in ('id', 'date', 'topic', 'region', 'title', 'summary', 'take', 'source', 'url')} | {'link': f'{SITE}/news/#{x["id"]}'}
+    return json.dumps({'updated': items[0]['date'] if items else '', 'news': [{k: x.get(k, '') for k in ('id', 'date', 'topic', 'region', 'title', 'summary', 'take', 'source', 'url')} | {'link': f'{SITE}/news/{x["id"]}/'}
                                 | ({'added_at': x['added_at']} if x.get('added_at') else {}) | ({'notify': True} if x.get('notify') else {})   # v11: for news notifications
                                 | ({'image': SITE + x['image']} if str(x.get('image') or '').startswith('/') else {}) for x in items[:30]],
                        'posts': [{'title': p['title'], 'url': f'{SITE}/blog/{p["slug"]}/', 'date': p['date'], 'category': p['category_label']} for p in posts[:12]]},
@@ -818,7 +980,10 @@ def build(today, posts, now_hm='23:59', live_run=False):
         stamp_live(today, now_hm); push_jobs()
     items = load(today, {p['slug'] for p in posts}, now_hm)
     bar = bar_html(items, posts) if items else ''
-    if os.path.exists(os.path.join(ROOT, 'news', 'index.html')): wr('news/index.html', news_page(items, posts))
+    if os.path.exists(os.path.join(ROOT, 'news', 'index.html')):
+        front = news_page(items, posts); wr('news/index.html', front)
+        try: story_pages(items, front); home_trending(items)              # v94: a page per story, for Google
+        except Exception as e: print('v94 story pages skipped: ' + str(e))
     wr('news/latest.json', latest_json(items, posts))
     if items: wr('news/feed.xml', news_feed_xml(items))        # v29: full-text RSS for readers and AI crawlers
     # v29: the homepage no longer carries the wire. The builder above is left in place

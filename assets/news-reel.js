@@ -145,6 +145,8 @@
     sheet.innerHTML = '<div class="nr-sbar"><button type="button" class="nr-back" aria-label="Back to the news">‹ Back</button><span>' + esc(c.getAttribute('data-src') || '') + '</span>' +
       '<span class="nr-sacts">' + acts(c, true) + (SP() ? '<button type="button" class="nr-slisten" aria-label="Listen to this story">Listen</button>' : '') + '</span></div>' + NMXNews.story(c);
     paintLike(c, sheet);
+    var fi = sheet.querySelector('.nb-fig img[data-tall]');                                     // v94: the full story shows the picture's subject
+    if (fi) { fi.src = fi.getAttribute('data-tall'); fi.classList.add('is-tall'); fi.removeAttribute('loading'); }
     sheet.hidden = false; sheet.scrollTop = 0; void sheet.offsetWidth; sheet.classList.add('is-on');
     if (!sheetOpen) { try { history.pushState({ nr: 1 }, ''); } catch (e) {} }
     sheetOpen = true; setUrl(c.id);

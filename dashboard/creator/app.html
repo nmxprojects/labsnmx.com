@@ -1,6 +1,10 @@
 <!--
   NMX Labs - Content Creator v31 (3 December 2026)
 
+  What changed in v94 (15 December 2026)
+  - The phone preview shows Listen and the menu in the top bar, a little more room under the headline, and the full
+    story's picture cropped to its subject (the top of a 4:5 picture at 3:2), as news60 now does.
+
   What changed in v93 (15 December 2026)
   - news60 follows the picture's own tone: a dark scene continues dark with white words, a light scene continues light with
     black words, and the picture runs up behind the topic bar. The prompt asks for calm space below in the scene's tone.
@@ -7021,7 +7025,8 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       '.more:before{content:"";position:absolute;inset:-30px;z-index:-1;' + (img ? 'background:url("' + esc(img) + '") center/cover;filter:blur(18px) brightness(.5) saturate(1.2)' : '') + '}.more b{font-weight:500;font-size:15px}.more span{font-size:12.5px;opacity:.75}' +
       '.sheet{position:absolute;inset:0;overflow:hidden;padding:46px 0 0}.bar{display:flex;align-items:center;gap:10px;padding:10px 12px}.back{border-radius:999px;padding:8px 14px;background:#efeeea;font-size:13.5px;font-weight:500}.bar span{font-size:12.5px;color:rgba(17,17,16,.5)}' +
       '.hd{padding:12px 18px 6px}.tag{display:inline-block;padding:3px 9px;border-radius:999px;background:#efeeea;font-size:11.5px;font-weight:500}.hd h2{margin:10px 0 0;font-weight:500;font-size:24px;line-height:1.2;letter-spacing:-.02em}.by{margin:8px 0 0;font-size:12.5px;color:rgba(17,17,16,.5)}.by b{font-weight:500;color:#111110}' +
-      '.fig{margin:8px 18px 4px;border-radius:16px;overflow:hidden;aspect-ratio:16/9;position:relative;background:#efeeea}.bd{padding:4px 18px 24px}.bd p{margin:12px 0 0;font-size:16px;line-height:1.7}.bd .lede{font-size:18px;line-height:1.55;font-weight:500}' +
+      '.top{overflow:hidden}.tb{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#efeeea;color:#111110;margin-left:auto}.tb+.tb{margin-left:0}.tb svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.txt h2{margin-bottom:6px}' +
+      '.fig{margin:8px 18px 4px;border-radius:16px;overflow:hidden;aspect-ratio:' + (tallN(s) ? '3/2' : '16/9') + ';position:relative;background:#efeeea}.fig .p-img{object-position:50% ' + (tallN(s) ? '0' : '50%') + '}.bd{padding:4px 18px 24px}.bd p{margin:12px 0 0;font-size:16px;line-height:1.7}.bd .lede{font-size:18px;line-height:1.55;font-weight:500}' +
       '.bd .take{margin-top:16px;font-size:14.5px}.bd .src{font-size:13.5px}.bd .src b{font-weight:500}.none{color:#7c5cff;font-size:14px}';
     if (img) css += '.card.ph-photo{--g:#0d0c0b;background:var(--g);color:#fff;overflow:hidden;isolation:isolate}' +   // v93: the picture runs to the top and fades into its own tone
       '.ph-photo .top{position:absolute;left:0;right:0;top:0;z-index:3;background:transparent;color:#111110}.ph-photo .pic{position:absolute;left:0;right:0;top:0;height:' + (tallN(s) ? '74%' : '54%') + ';z-index:1;background:transparent}' +
@@ -7032,7 +7037,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       ".txt h2,.hd h2{font-family:'Liliana',Inter,sans-serif;font-weight:400;-webkit-text-stroke:.85px currentColor;letter-spacing:-.02em}.ph-photo:not(.lt) .more,.ph-photo:not(.lt) .foot i{background:rgba(255,255,255,.14)}.sum{line-height:1.45}.txt h2{font-size:28px;line-height:1.04}.hd h2{font-size:32px;line-height:1.02}" +   // v93: Neeraj's display face
       '.pill{display:none}.foot{position:relative;z-index:2;flex:none;display:flex;gap:8px;align-items:center;margin:0 14px 26px}.foot i{flex:none;display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:#000;color:#fff;font-style:normal}.foot svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}' +
       '.more{flex:1;flex-direction:row;align-items:center;justify-content:space-between;gap:10px;min-height:54px;margin:0;padding:0 18px;border-radius:999px;background:#000;z-index:2}.more:before{display:none}.more b{white-space:nowrap}.more span{opacity:.6;white-space:nowrap}';   // v93
-    var card = '<div class="card' + (img ? ' ph-photo' : '') + '"><div class="top"><div class="brand"><b>news60</b><span>by nmx labs</span></div><span class="chip on">All</span><span class="chip">Trending</span><span class="chip">Design</span></div>' +
+    var card = '<div class="card' + (img ? ' ph-photo' : '') + '"><div class="top"><div class="brand"><b>news60</b><span>by nmx labs</span></div><span class="chip on">All</span><span class="chip">Trending</span><span class="chip">Design</span><span class="tb"><svg viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0 1 16 0v2M4 14h3v6H5a1 1 0 0 1-1-1zM20 14h-3v6h2a1 1 0 0 0 1-1z"/></svg></span><span class="tb"><svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></svg></span></div>' +   // v94: Listen and the menu, as on the site
       '<div class="pic">' + phonePic(s, tn) + '<span class="pill"><b>news60</b> by nmx labs</span></div>' +
       '<div class="txt"><h2>' + escT(s.title || 'Your headline') + '</h2><p class="sum' + (over ? ' over' : '') + '">' + escT(s.summary || 'The story, in 60 words') + '</p>' +
       '<p class="meta"><b>' + escT(srcName(s)) + '</b> / ' + escT(when) + '</p></div>' +

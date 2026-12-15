@@ -381,6 +381,13 @@ def sitemaps(published, today):
         when = PUBLISHED_ISO(p) if PUBLISHED_ISO else p['date']                # v20: the real publish time, not 09:00
         news.append(f'  <url>\n    <loc>{SITE}/blog/{p["slug"]}/</loc>\n    <news:news>\n      <news:publication><news:name>NMX Labs</news:name><news:language>en</news:language></news:publication>\n'
                     f'      <news:publication_date>{when}</news:publication_date>\n      <news:title>{esc(p["title"])}</news:title>\n    </news:news>\n  </url>')
+    try:                                                                       # v94: news stories have pages of their own now
+        import build_news as _bn
+        for loc, when, title in _bn.NEWS_SITEMAP:
+            if when[:10] < cut: continue
+            news.append(f'  <url>\n    <loc>{SITE}{loc}</loc>\n    <news:news>\n      <news:publication><news:name>NMX Labs</news:name><news:language>en</news:language></news:publication>\n'
+                        f'      <news:publication_date>{when}</news:publication_date>\n      <news:title>{esc(title)}</news:title>\n    </news:news>\n  </url>')
+    except Exception as e: print('v94 news sitemap: stories skipped: ' + str(e))
     files['sitemap-news.xml'] = head + ' xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">\n' + '\n'.join(news) + ('\n' if news else '') + '</urlset>\n'
     # Videos page: one <video:video> per YouTube video.
     vids = []
