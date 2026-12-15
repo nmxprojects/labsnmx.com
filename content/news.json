@@ -2,6 +2,73 @@
  "_how": "One entry per curated story. Newest first is not required; the build sorts by date. topic: Design, AI or Marketing. region: India, UK, US or Global. deep: optional link to our own post (only shown once that post is live). trending: true puts it in the Trending tab and the homepage lead.",
  "items": [
   {
+   "date": "2026-12-15",
+   "topic": "AI",
+   "tag": "Health AI",
+   "region": "India",
+   "title": "Apple gives Health an AI makeover in iOS 27.3",
+   "summary": "Apple’s redesigned Health app now turns long-term metrics into daily insights, adds a Longevity tab and brings assessments home. Released with iOS 27.3 on 14 December, it offers 12 at-home movement tests and a Health Age metric built from Watch data. Apple says Health Age is not a clinical tool; Hindi is absent from the initial language list. [1][2][3]",
+   "take": "We'd treat Health Age as a product-design lesson in clarity, not a medical verdict.",
+   "source": "Apple Newsroom",
+   "url": "https://www.apple.com/in/newsroom/2026/12/the-redesigned-apple-health-app-is-now-available/",
+   "id": "apple-gives-health-an-ai-makeover-in-ios-27-3",
+   "brief": "Apple’s redesigned Health app now turns long-term metrics into daily insights, adds a Longevity tab and brings assessments home. Released with iOS 27.",
+   "full": "Apple previewed the redesign in September; the 14 December update makes it available with iOS 27.3 and iPadOS 27.3. The Insights tab brings changing summaries across heart, sleep, readiness, fitness, vitals and cycle tracking into one view. Its For You section adds personalised recommendations tied to the user's habits. [1][4]\n\nThe Longevity tab puts those patterns into a longer view. Health Age can use VO₂ max, resting heart rate, sleep and HRV from Apple Watch, with optional HbA1c and LDL lab data to add context. Apple says the figure shows how selected habits and modifiable metrics relate to long-term health. [1][2]\n\nThe important limit sits in Apple's methodology paper: Health Age is a wellness feature, not a clinical tool, and is not designed to predict current or future disease or mortality. It should not be used as a diagnosis or treatment guide. [2]\n\nThe release also includes 12 at-home movement assessments using an iPhone camera and Apple Watch or AirPods Pro 3. Apple says they run on-device, with no video recorded, stored or shared. The Health app's published language list includes global English and Chinese variants, but not Hindi. Health Age requires Apple Watch, and the redesigned app requires an Apple Intelligence-enabled device. [1][3] The next thing to watch is how Apple expands regional language and feature support.",
+   "origin": {
+    "platform": "Newsroom",
+    "name": "Apple Newsroom",
+    "handle": "",
+    "published": "14 December 2026; no publication time shown.",
+    "url": "https://www.apple.com/in/newsroom/2026/12/the-redesigned-apple-health-app-is-now-available/"
+   },
+   "reported_by": [
+    {
+     "source": "The Verge",
+     "url": "https://www.theverge.com/tech/1055610/apple-ios-27-3-update-availability"
+    }
+   ],
+   "added_at": "2026-12-15T07:00:26Z",
+   "saved_at": "2026-12-15T07:00:26Z",
+   "time": "12:18",
+   "image": "/assets/home/news-apple-gives-health-an-ai-makeover-in-ios-27-3.webp",
+   "image_alt": "Apple gives Health an AI makeover in iOS 27.3",
+   "image_tall": "/assets/home/news-apple-gives-health-an-ai-makeover-in-ios-27-3-tall.webp"
+  },
+  {
+   "date": "2026-12-15",
+   "topic": "AI",
+   "tag": "AI skilling",
+   "region": "India",
+   "title": "Samsung and Intel bring AI courses to Indian youth",
+   "summary": "Samsung and Intel are putting nine beginner AI courses on Galaxy Book product pages, with learning in English and 23 Indian languages. The live hub now lists 75 modules and a joint certificate for each completed course. Its FAQ says learners can use any device, making Galaxy Book the discovery route rather than an access requirement. [1][2]",
+   "take": "We should read this as an AI-literacy entry point, not evidence that a learner is job-ready.",
+   "source": "Samsung Newsroom India",
+   "url": "https://news.samsung.com/in/samsung-india-and-intel-india-collaborate-to-empower-indian-youth-with-ai-skills-through-galaxy-book",
+   "id": "samsung-and-intel-bring-ai-courses-to-indian-youth",
+   "brief": "Samsung and Intel are putting nine beginner AI courses on Galaxy Book product pages, with learning in English and 23 Indian languages.",
+   "full": "The AI Learning Hub is live, and the distribution detail matters: Samsung links it from Galaxy Book product pages, but learners do not need a Galaxy Book to take part. The hub's FAQ says courses can be accessed on any device. [2]\n\nThere are nine beginner-level courses split across 75 modules and one learning path. They cover Responsible AI, Generative AI, Web 3.0, AI for Entrepreneurship, AI for Sports, AI for Space, AI for Youth, AI for Accessibility and Intel OpenVINO. Learners can work through them at their own pace. [2]\n\nThe 14 December announcement says the programme is available in English and 23 Indian languages. Successful learners receive a joint Samsung–Intel certificate. The collaboration places Intel's Digital Readiness microlearning inside Samsung's Galaxy Book ecosystem; Intel says its Digital Readiness Programmes began in 2019. [1]\n\nThere is an important limit on what the certificate means. Samsung's hub says the courses build foundational understanding and do not claim to make learners AI experts. The next useful measure is not the certificate count, but enrolment, completion and whether learners use the knowledge afterwards. Those outcome figures are not public in the material reviewed. [2]",
+   "origin": {
+    "platform": "Newsroom",
+    "name": "Samsung Newsroom India",
+    "handle": "",
+    "published": "14 December 2026; no publication time shown.",
+    "url": "https://news.samsung.com/in/samsung-india-and-intel-india-collaborate-to-empower-indian-youth-with-ai-skills-through-galaxy-book"
+   },
+   "reported_by": [
+    {
+     "source": "The Times of India",
+     "url": "https://timesofindia.indiatimes.com/technology/laptops-pc/samsung-intel-partner-to-bring-ai-learning-courses-to-galaxy-book-users-in-india/articleshow/136721899.cms"
+    }
+   ],
+   "added_at": "2026-12-15T07:00:26Z",
+   "saved_at": "2026-12-15T07:00:26Z",
+   "notify": true,
+   "time": "12:51",
+   "image": "/assets/home/news-samsung-and-intel-bring-ai-courses-to-indian-youth.webp",
+   "image_alt": "Samsung and Intel bring AI courses to Indian youth",
+   "image_tall": "/assets/home/news-samsung-and-intel-bring-ai-courses-to-indian-youth-tall.webp"
+  },
+  {
    "date": "2026-12-09",
    "topic": "AI",
    "tag": "AI agent",
