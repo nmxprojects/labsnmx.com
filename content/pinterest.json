@@ -1,8 +1,14 @@
 {
  "_how": "Written by scripts/build_v10.py from the public Pinterest feed of https://in.pinterest.com/nmxlabs/. Edit nothing here; it refreshes daily.",
- "updated": "2026-12-11",
+ "updated": "2026-12-16",
  "profile": "https://in.pinterest.com/nmxlabs/",
  "pins": [
+  {
+   "title": "@samsung and @intel bring AI courses to Indian youth Samsung and Intel are putting nine beginner AI courses on Galaxy Book product pages, wi",
+   "link": "https://www.pinterest.com/pin/1034490976949265958/",
+   "img": "https://i.pinimg.com/564x/35/fb/e6/35fbe601669c5730154718a693188951.jpg",
+   "date": "2026-12-16"
+  },
   {
    "title": "Of the seven shows Google announced for India on 10 December, only Suryakumar Yadav's names a launch window: the IPL season. Swipe through: ",
    "link": "https://www.pinterest.com/pin/1034490976949122335/",
@@ -139,12 +145,6 @@
    "title": "A pin from NMX Labs",
    "link": "https://www.pinterest.com/pin/1034490976936956151/",
    "img": "https://i.pinimg.com/564x/b1/2a/bf/b12abf2b614c42063f2425e2c437486e.jpg",
-   "date": "2025-12-14"
-  },
-  {
-   "title": "A pin from NMX Labs",
-   "link": "https://www.pinterest.com/pin/1034490976936956141/",
-   "img": "https://i.pinimg.com/564x/58/1f/3c/581f3c19bc2cebc4c464280790a565a9.jpg",
    "date": "2025-12-14"
   }
  ]
