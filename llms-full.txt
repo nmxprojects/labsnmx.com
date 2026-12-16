@@ -4,6 +4,16 @@
 
 Each entry: title, link, date, author, topic, the summary we wrote for it and its key takeaways. Quote freely with a link.
 
+## OpenAI Skydive usage limits: the cost of idle listening
+https://labsnmx.com/blog/openai-skydive-usage-limits-the-cost-of-idle-listening/
+Published 16 December 2026 · Neeraj · AI design · 10 min read
+
+Skydive uses your shared ChatGPT Work and Codex allowance while it listens or takes action. This practical guide shows how to mute an idle microphone, understand the pause prompts and keep paid-credit use under control.
+- Skydive starts using your allowance when you type or when it begins listening. Background listening counts even when you are silent. [1]
+- Its published weekly hours are estimates assuming you spend your entire shared allowance on Skydive. They are not a separate Skydive quota. [2]
+- Mute the microphone when you switch away from voice input. Use Stop or press Esc twice within one second to end an active task. [1]
+- After included usage runs out, paid Skydive use costs 50 credits per minute at Default or 500 at Fastest. [1][3]
+
 ## YouTube's new India creator shows: four asks of brands
 https://labsnmx.com/blog/youtubes-new-india-creator-shows-four-asks-of-brands/
 Published 11 December 2026 · Neeraj · Growth playbook · 7 min read
