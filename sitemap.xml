@@ -26,7 +26,7 @@
   </url>
   <url>
     <loc>https://labsnmx.com/videos/</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -416,7 +416,7 @@
   </url>
   <url>
     <loc>https://labsnmx.com/play/</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -639,6 +639,12 @@
   <url>
     <loc>https://labsnmx.com/news/canva-relaunches-affinity-as-a-free-pro-app/</loc>
     <lastmod>2025-10-15</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://labsnmx.com/news/canva-s-4-video-models-reveal-its-bigger-ai-bet/</loc>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>

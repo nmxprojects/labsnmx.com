@@ -1,6 +1,20 @@
 {
- "updated": "2026-12-15",
+ "updated": "2026-12-16",
  "news": [
+  {
+   "id": "canva-s-4-video-models-reveal-its-bigger-ai-bet",
+   "date": "2026-12-16",
+   "topic": "AI",
+   "region": "Global",
+   "title": "Canva's 4 video models reveal its bigger AI bet",
+   "summary": "Canva has put four third-party video models inside Dream Lab, alongside image and audio tools, so a brand team can test one shot in Kling, Seedance and MiniMax before editing the chosen take in Canva. None of the four video models listed is Canva-built. That makes Dream Lab a model-selection layer as much as a production tool. [1]",
+   "take": "We'd judge the feature on whether one brief produces better usable footage, not how many models sit in the menu.",
+   "source": "Canva Newsroom",
+   "url": "https://www.canva.com/newsroom/news/dream-lab-video-generation/",
+   "link": "https://labsnmx.com/news/canva-s-4-video-models-reveal-its-bigger-ai-bet/",
+   "added_at": "2026-12-16T05:07:57Z",
+   "image": "https://labsnmx.com/assets/home/news-canva-s-4-video-models-reveal-its-bigger-ai-bet.webp"
+  },
   {
    "id": "samsung-and-intel-bring-ai-courses-to-indian-youth",
    "date": "2026-12-15",

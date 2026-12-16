@@ -1,6 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
   <url>
+    <loc>https://labsnmx.com/news/canva-s-4-video-models-reveal-its-bigger-ai-bet/</loc>
+    <news:news>
+      <news:publication><news:name>NMX Labs</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-16T05:08:50+00:00</news:publication_date>
+      <news:title>Canva&#x27;s 4 video models reveal its bigger AI bet</news:title>
+    </news:news>
+  </url>
+  <url>
     <loc>https://labsnmx.com/news/samsung-and-intel-bring-ai-courses-to-indian-youth/</loc>
     <news:news>
       <news:publication><news:name>NMX Labs</news:name><news:language>en</news:language></news:publication>
