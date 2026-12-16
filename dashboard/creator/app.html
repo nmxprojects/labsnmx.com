@@ -15230,11 +15230,14 @@ window.Mp4Muxer = Mp4Muxer;
       ['ok', '1 Source', String(T[0] || '').replace(/^1 /, '') || 'From the origin'],
       ['ok', '2 Fit', (x.seg || []).length ? 'For ' + x.seg.map(audL).join(', ') : String(T[1] || '').replace(/^2 /, '')],
       ['ok', '3 News', String(T[2] || '').replace(/^3 New: /, '').replace(/^3 /, '') || 'Fresh and new to you'],
-      [st4, '4 Panel', pv ? pv.runs + ' of 5 run · average ' + pv.avg + (pv.ver ? ' · claim verified' : ' · claim not proven') : 'Waiting for the panel'],
+      [st4, '4 Panel', pv ? pv.runs + ' of 5 run · average ' + pv.avg + (pv.cn ? ' · critics ' + pv.cavg : '') + (pv.ver ? ' · claim verified' : ' · claim not proven') : 'Waiting for the panel'],
       [st5, '5 Package', x.top ? 'Ready · No. ' + x.top + ' today' : pv && !pv.pass ? 'Not packaged: ' + pv.why : 'After the panel']
     ].map(function (t) { return '<li class="fw-t-' + t[0] + '"><i></i><b>' + t[1] + '</b><span>' + escT(t[2]) + '</span></li>'; }).join('') + '</ol>';
-    var votes = pv ? '<div class="fw-votes">' + FIVE.map(function (f) { var e = (h.panel || {})[f[0]] || {}; return '<span class="fw-vote v-' + esc(e.v || 'none') + '" title="' + esc(f[1] + ' lens: ' + (e.a || '') + (e.w ? ' — ' + e.w : '')) + '"><b>' + f[2] + '</b> ' + (e.s != null ? e.s : '–') + ' <em>' + escT(e.v || '') + '</em></span>'; }).join('') + '</div>' +
-      '<details class="fw-panel"><summary>What each editor would lead with</summary><dl>' + FIVE.map(function (f) { var e = (h.panel || {})[f[0]] || {}; return e.a || e.w ? '<dt>' + f[1] + ' lens</dt><dd>' + escT(e.a || '') + (e.w ? ' <small>' + escT(e.w) + '</small>' : '') + '</dd>' : ''; }).join('') + '</dl>' +
+    var votes = pv ? '<div class="fw-votes">' + FIVE.map(function (f) { var e = (h.panel || {})[f[0]] || {}; return '<span class="fw-vote v-' + esc(e.v || 'none') + '" title="' + esc(f[1] + ' lens: ' + (e.a || '') + (e.w ? ' — ' + e.w : '')) + '"><b>' + f[2] + '</b> ' + (e.s != null ? e.s : '–') + ' <em>' + escT(e.v || '') + '</em></span>'; }).join('') +
+      Object.keys(h.critics || {}).map(function (k) { var e = h.critics[k]; return '<span class="fw-vote fw-cv v-' + esc(e.v || 'none') + '" title="' + esc(critL(k) + ' lens: ' + (e.w || '')) + '"><b>' + escT(critL(k).split(' ').slice(-1)[0]) + '</b> ' + (e.s != null ? e.s : '–') + ' <em>' + escT(e.v || '') + '</em></span>'; }).join('') + '</div>' +   // v105: the critics
+      '<details class="fw-panel"><summary>What each editor and critic singled out</summary><dl>' + FIVE.map(function (f) { var e = (h.panel || {})[f[0]] || {}; return e.a || e.w ? '<dt>' + f[1] + ' lens</dt><dd>' + escT(e.a || '') + (e.w ? ' <small>' + escT(e.w) + '</small>' : '') + '</dd>' : ''; }).join('') +
+      Object.keys(h.critics || {}).map(function (k) { var e = h.critics[k]; return e.w ? '<dt>' + escT(critL(k)) + ' lens</dt><dd>' + escT(e.w) + '</dd>' : ''; }).join('') + '</dl>' +
+      (h.q ? '<p class="fw-proof">Four questions: ' + [['stop', 'stops the scroll'], ['use', 'useful'], ['talk', 'worth talking about'], ['ours', 'we add something']].map(function (a) { return (h.q[a[0]] ? '✓ ' : '✕ ') + a[1]; }).join(' · ') + '</p>' : '') +
       (h.verify && h.verify.line ? '<p class="fw-proof">' + (h.verify.ok ? '✓ Proof in the origin: ' : '✕ Not proven: ') + escT(h.verify.line) + '</p>' : '') + '</details>' : '';
     // who it is for, and whom to suggest it to
     var sg = h && h.suggest || null, push = sg && sg.push ? { news: 'News followers', blog: 'Blog followers', all: 'every subscriber', none: 'no notification' }[sg.push] : '';
@@ -15249,7 +15252,8 @@ window.Mp4Muxer = Mp4Muxer;
     var pw = PREV && from !== 'search' ? prevWhy(x) : '';
     return '<li class="fw-item' + (x.top ? ' fw-top' + (x.top <= 3 ? ' fw-top' + x.top : '') : '') + '" data-id="' + esc(x.id) + '"><div class="fw-v ' + c + '" title="' + (x.top ? 'Final score: half the panel’s virality, half its average vote' : h && h.vscore ? 'Virality, judged by the panel' : 'Virality signals, counted by the backend') + '"><b>' + v + '</b><small>' + (x.top ? 'No. ' + x.top : h && h.vscore ? 'virality' : 'signals') + '</small></div><div class="fw-body">' +
       (pw ? '<div class="fw-kick fw-old">' + escT(PREVL[pw === 'sent' ? x.status : pw] || '') + '</div>' : '') + (from === 'search' && x._focus && x._focus.length ? x._focus.slice(0, 4).map(function (w) { return '<span class="fw-focus">' + escT(w) + '</span>'; }).join('') : '') +
-      (x.type === 'leader' ? '<div class="fw-kick">Leader’s own post</div>' : x.type === 'campaign' ? '<div class="fw-kick">New ad film</div>' : x.type === 'manual' ? '<div class="fw-kick">Added by you</div>' : x.type === 'li-lead' ? '<div class="fw-kick fw-lead" data-needs="A lead, not a source: the story runs only on what the origin says.">Creator’s LinkedIn post: a lead. The panel traces it to the origin; never its wording</div>' : '') +
+      (x.type === 'leader' ? '<div class="fw-kick">Leader’s own post</div>' : x.type === 'campaign' ? '<div class="fw-kick">New ad film</div>' : x.type === 'manual' ? '<div class="fw-kick">Added by you</div>' : x.type === 'li-lead' ? '<div class="fw-kick fw-lead" data-needs="A lead, not a source: the story runs only on what the origin says.">Creator’s LinkedIn post: a lead. The panel traces it to the origin; never its wording</div>' : x.type === 'press-lead' ? '<div class="fw-kick fw-lead" data-needs="A lead, not a source: it runs only if the panel finds and links the origin (the brand’s film, the agency’s or company’s own post, the filing).">Lead from the trade press: runs only on the origin the panel finds</div>' : '') +
+      (x.kind && kindL(x.kind) && x.kind !== 'other' ? '<div class="fw-kind">' + escT(kindL(x.kind)) + '</div>' : '') +   // v105
       '<h3 class="fw-head">' + escT(h && h.headline ? h.headline : x.title) + '</h3>' +
       (h && h.hook ? '<p class="fw-hook">' + escT(h.hook) + '</p>' : '') + whenHTML(x) +
       (from === 'search' ? '' : trail) + votes + (from === 'search' ? '' : who) +
@@ -15302,6 +15306,23 @@ window.Mp4Muxer = Mp4Muxer;
       '<select id="fwLGroup">' + Object.keys(G).map(function (g) { return '<option value="' + g + '">' + escT(G[g].split(':')[0]) + '</option>'; }).join('') + '</select><select id="fwLTier"><option value="1">Tier 1</option><option value="2" selected>Tier 2</option><option value="3">Tier 3</option></select>' +
       '<select id="fwLAud">' + ((D && D.aud) || []).map(function (a) { return '<option value="' + a.k + '">For ' + escT(a.l) + '</option>'; }).join('') + '</select><button class="btn" type="button" id="fwLAdd">Add</button></div></div>';
   }
+  // v105: the critics panel. Established critics as lenses on their published thinking: three per story, by its type.
+  function kindL(k) { return ((D && D.kinds) || {})[k] || ''; }
+  function critL(id) { var c = ((D && D.critics) || []).filter(function (z) { return z.id === id; })[0]; return c ? c.name : id; }
+  function criticsHTML() {
+    var C = (D && D.critics) || [], K = (D && D.kinds) || {};
+    var li = function (c) { return '<li><label><input type="checkbox" data-fwcrit="' + esc(c.id) + '"' + (c.on ? ' checked' : '') + '> <b>' + escT(c.name) + '</b></label> <small>' + escT(c.known) + '</small>' +
+      '<p class="fw-lens">' + escT(c.lens) + '</p><small class="fw-lfor">Judges: ' + escT((c.kinds || []).map(function (k) { return K[k] || k; }).join(', ')) + '</small>' +
+      (c.custom ? ' <button class="btn btn--sm" type="button" data-fwcdel="' + esc(c.id) + '">Remove</button>' : '') + '</li>'; };
+    var kinds = Object.keys(K).filter(function (k) { return k !== 'other'; });
+    return '<div class="fw-lhead"><p class="hint"><b>Who judges beside the five editors.</b> The editors ask whether a story is news; the critics ask whether our readers would care. Each story gets three critics chosen by its type (yours first). They are lenses built from each critic’s published thinking: the panel never quotes them or says they said anything, and nothing they “say” is published. A story runs when the critics average 6 or more and two of the three would run it.</p></div>' +
+      (C.length ? '<ul class="fw-src fw-leads fw-crits">' + C.map(li).join('') + '</ul>' : '<p class="hint">Press Refresh to load the critics.</p>') +
+      '<div class="fw-addsrc"><h3 class="fw-h3">Add a critic</h3><p class="hint">Add only people with a body of published work: books, columns, a known publication or practice.</p><div class="row" style="flex-wrap:wrap;gap:8px">' +
+      '<input id="fwCName" placeholder="Full name" style="flex:1;min-width:160px"><input id="fwCKnown" placeholder="Known for (book, column, company)" style="flex:1.4;min-width:220px"></div>' +
+      '<div class="row" style="flex-wrap:wrap;gap:8px;margin-top:8px"><input id="fwCLens" placeholder="The question their lens asks, e.g. Does the idea move Indians emotionally?" style="flex:1;min-width:260px"></div>' +
+      '<div class="row fw-ckinds" style="flex-wrap:wrap;gap:6px;margin-top:8px">' + kinds.map(function (k) { return '<label class="chip"><input type="checkbox" data-fwckind="' + k + '"' + (k === 'campaign' ? ' checked' : '') + '> ' + escT(K[k]) + '</label>'; }).join('') +
+      '<button class="btn" type="button" id="fwCAdd">Add</button></div></div>';
+  }
   function sourcesHTML() {
     var S = (D && D.sources) || [], H = {}; ((D && D.meta && D.meta.health) || []).forEach(function (h) { H[h.id] = h; });
     var role = function (s) { return s.kind === 'yt' ? 'yt' : s.origin ? (/^(asci|go_gov_in|rbi|sebi|ftc|cma)$/.test(s.id) ? 'rules' : 'origin') : s.five || s.id === 'press_five' ? 'five' : s.type === 'press' || s.type === 'trade' || s.type === 'news' ? 'press' : 'signal'; };
@@ -15340,19 +15361,20 @@ window.Mp4Muxer = Mp4Muxer;
       '<h3 class="fw-h3">How to hunt</h3><div class="fw-hgrid">' + TECH.map(function (t) {
         return '<button type="button" class="fw-hc' + (SH[t[0]] ? ' on' : '') + '" data-fwtech="' + t[0] + '"><b>' + escT(t[1]) + '</b><small>' + escT(t[2]) + '</small></button>'; }).join('') + '</div></details></div>';
     if (SR) h += searchHTML();
-    var tabs = [['top', 'Today’s top 10'], ['short', 'Shortlist'], ['said', 'Leaders said'], ['li', 'LinkedIn'], ['earlier', 'Earlier days'], ['news', 'News'], ['blog', 'Blog'], ['written', 'Written'], ['published', 'Published'], ['skip', 'Skipped'], ['sources', 'Sources'], ['leaders', 'Leaders']];
+    var tabs = [['top', 'Today’s top 10'], ['short', 'Shortlist'], ['said', 'Leaders said'], ['li', 'LinkedIn'], ['earlier', 'Earlier days'], ['news', 'News'], ['blog', 'Blog'], ['written', 'Written'], ['published', 'Published'], ['skip', 'Skipped'], ['sources', 'Sources'], ['leaders', 'Leaders'], ['critics', 'Critics']];
     if (!PREV) tabs = tabs.filter(function (t) { return t[0] !== 'earlier'; });               // v61
     h += '<div class="card" style="margin-top:16px"><div class="row fw-tabs" style="flex-wrap:wrap;gap:6px">' + tabs.map(function (t) {
-      return '<button class="chip' + (TAB === t[0] ? ' on' : '') + '" type="button" data-fwtab="' + t[0] + '">' + t[1] + (/^(sources|leaders)$/.test(t[0]) ? '' : ' (' + count(t[0]) + ')') + '</button>'; }).join('') +
+      return '<button class="chip' + (TAB === t[0] ? ' on' : '') + '" type="button" data-fwtab="' + t[0] + '">' + t[1] + (/^(sources|leaders|critics)$/.test(t[0]) ? '' : ' (' + count(t[0]) + ')') + '</button>'; }).join('') +
       '<label class="fw-prev"><button type="button" class="fw-sw" role="switch" id="fwPrev" aria-checked="' + PREV + '" aria-label="Show earlier results"><i></i></button><span>Show earlier results</span></label></div>';
     if (TAB === 'sources') h += sourcesHTML();
     else if (TAB === 'leaders') h += leadersHTML();
+    else if (TAB === 'critics') h += criticsHTML();                           // v105: the critics panel
     else if (TAB === 'li') h += liHTML();                                    // v67
     else {
       var list = items().filter(function (x) { return inTab(x, TAB); }).sort(byV);
       var hid = PREV || !/^(top|short|said)$/.test(TAB) ? 0 : items().filter(function (x) { return inTab0(x, TAB) && prevWhy(x); }).length;   // v61
       if (hid) h += '<p class="hint fw-hid">' + hid + (hid === 1 ? ' story you’ve already seen or sent is' : ' stories you’ve already seen or sent are') + ' hidden. <button class="link" type="button" id="fwPrevOn">Show earlier results</button></p>';
-      if (TAB === 'top' && !list.length && nS) h += '<p class="hint" style="margin-top:12px">' + (waiting ? 'The panel hasn’t sat yet. Press <b>Convene the panel</b>: five editors vote on today’s ' + nS + ' shortlisted stories, the origins are fact-checked, and the ones they run land here with their full package. Until then, the shortlist is below.' : 'The panel ran nothing today. Every story it judged is in the Shortlist tab, with its votes and the reason it didn’t run.') + '</p>';
+      if (TAB === 'top' && !list.length && nS) h += '<p class="hint" style="margin-top:12px">' + (waiting ? 'The panel hasn’t sat yet. Press <b>Convene the panel</b>: five editors and three critics vote on today’s ' + nS + ' shortlisted stories, the origins are fact-checked, and the ones they run land here with their full package. Until then, the shortlist is below.' : 'The panel ran nothing today. Every story it judged is in the Shortlist tab, with its votes and the reason it didn’t run.') + '</p>';
       if (TAB === 'top' && !list.length) list = items().filter(function (x) { return inTab(x, 'short'); }).sort(byV);
       h += list.length ? '<ol class="fw-list">' + list.map(function (x) { return card(x); }).join('') + '</ol>'
         : '<p class="hint" style="margin-top:12px">' + ({ top: D && D.meta && D.meta.run ? 'Nothing passed stages 1 to 3 in the last gather.' : 'Press Gather now.', short: 'Nothing on today’s shortlist yet.', said: 'No leader’s post passed the stages yet. They’re found free when the press embeds one, and live with X’s API (see the Leaders tab).', earlier: 'No unused picks from the last 3 days.', news: 'Nothing sent to News yet. Tick News on a story, then press Send to News.', blog: 'Nothing sent to Blog yet. Tick Blog on a story, then press Send to Blog.', written: 'Nothing marked written yet.', published: 'Nothing marked published yet.', skip: 'Nothing skipped.' }[TAB] || '') + '</p>';
@@ -15607,6 +15629,15 @@ window.Mp4Muxer = Mp4Muxer;
           .then(function (j) { D.leaders = j.leaders; draw(); N.toast('Added. Their posts are looked for from the next gather.'); }).catch(function (er) { b.disabled = false; N.toast(fix(er), true); });
       }
       if (b.hasAttribute('data-fwldel')) return call('fly_leaders_save', { remove: b.getAttribute('data-fwldel') }).then(function (j) { D.leaders = j.leaders; draw(); });
+      if (b.id === 'fwCAdd') {                                           // v105: add a critic
+        var cn = ($('#fwCName', sec).value || '').trim(), cl = ($('#fwCLens', sec).value || '').trim();
+        if (!cn || !cl) { N.toast('Give the critic’s name and the question their lens asks.', true); return; }
+        var ck = $$('[data-fwckind]', sec).filter(function (c) { return c.checked; }).map(function (c) { return c.getAttribute('data-fwckind'); });
+        b.disabled = true;
+        return call('fly_critics_save', { add_name: cn, add_known: $('#fwCKnown', sec).value, add_lens: cl, add_kinds: ck.join(',') })
+          .then(function (j) { D.critics = j.critics; draw(); N.toast('Added. They judge their story types from the next panel.'); }).catch(function (er) { b.disabled = false; N.toast(fix(er), true); });
+      }
+      if (b.hasAttribute('data-fwcdel')) return call('fly_critics_save', { remove: b.getAttribute('data-fwcdel') }).then(function (j) { D.critics = j.critics; draw(); });
       if (b.id === 'fwClose') { SR = null; return draw(); }
       if (b.id === 'fwLiAdd') {                                          // v67
         var lt = ($('#fwLiText', sec).value || '').trim(), lu = ($('#fwLiUrl', sec).value || '').trim();
@@ -15646,6 +15677,11 @@ window.Mp4Muxer = Mp4Muxer;
       if (s.classList.contains('fw-status')) { var li = s.closest('.fw-item'); mark(li.getAttribute('data-id'), s.value).then(function () { draw(); }); return; }
       if (s.hasAttribute('data-fwterr')) { var k3 = s.getAttribute('data-fwterr'); if (s.checked) ST[k3] = 1; else if (Object.keys(ST).length > 1) delete ST[k3]; saveSel(); return draw(); }
       if (s.id === 'fwWin') { setWin(Number(s.value) || 48); draw(); var w0 = $('#fwSt', sec); if (w0) w0.textContent = 'Look-back window set to ' + winName(WIN) + '. Gather now, the 7:45 am run and Search all use it.'; return; }   // v57
+      if (s.hasAttribute('data-fwcrit')) {                              // v105: a critic on or off
+        var offC = $$('[data-fwcrit]', sec).filter(function (c) { return !c.checked; }).map(function (c) { return c.getAttribute('data-fwcrit'); });
+        call('fly_critics_save', { off: offC.join(',') }).then(function (j) { D.critics = j.critics; }).catch(function (er) { N.toast(fix(er), true); });
+        return;
+      }
       if (s.hasAttribute('data-fwlead')) {                              // v56: a leader on or off
         var offL = $$('[data-fwlead]', sec).filter(function (c) { return !c.checked; }).map(function (c) { return c.getAttribute('data-fwlead'); });
         call('fly_leaders_save', { off: offL.join(',') }).then(function (j) { D.leaders = j.leaders; }).catch(function (er) { N.toast(fix(er), true); });
@@ -15690,7 +15726,7 @@ window.Mp4Muxer = Mp4Muxer;
       tips: [
         ['#fwRun', 'Gather now', 'Reads every origin right now instead of waiting for the 7:45 am run, and puts what it finds through stages 1 to 3, inside your look-back window.', 'Set Look back. It takes a minute or two.', 'Convene the panel for the new shortlist.'],
         ['label.fw-win', 'Look back', 'How old a story can be and still count: 24 hours, 48 hours, 3 days or 7 days. It is saved, and Gather now, the 7:45 am run and Search all use it.', '24 or 48 hours on a normal day; 3 or 7 days after a weekend or a break.', 'Press Gather now to use it straight away. Otherwise the next morning run uses it.'],
-        ['#fwPick', 'Convene the panel', 'Five AI editors, modelled on BBC News, ABC News, The Economic Times, The Times of India and Business Standard, score each shortlisted story, vote run, hold or spike, check the claim at the origin, and write the package: headline, hook, who it is for and whom to suggest it to.', 'Gather first. Without a Gemini key you get a prompt: paste it into your AI chat, then paste the answer back.', 'The stories it runs become today’s top 10. Tick News or Blog on each and send.'],
+        ['#fwPick', 'Convene the panel', 'Five AI editors, modelled on BBC News, ABC News, The Economic Times, The Times of India and Business Standard, and three critics chosen by the story’s type (see the Critics tab) score each shortlisted story, vote run, hold or spike, check the claim at the origin, answer the four questions, and write the package: headline, hook, who it is for and whom to suggest it to.', 'Gather first. Without a Gemini key you get a prompt: paste it into your AI chat, then paste the answer back.', 'The stories it runs become today’s top 10. Tick News or Blog on each and send.'],
         ['#fwFind', 'Search', 'Searches only the origins, never publications, for a brand, a feature or a rule, inside your look-back window. You see what passes stages 1 and 2.', 'One to three exact words work best, such as “WhatsApp ads”.', 'Press Add to today’s list on a result to put it through stage 3 and the panel.'],
         ['#fwPaste', 'Add link', 'Puts a post or page you found yourself through the stages: a leader’s post on X, LinkedIn or Instagram, or a company’s own announcement.', 'Copy the post’s own link, not an article about it.', 'It joins the shortlist. Convene the panel.'],
         ['details.fw-hunt > summary', 'Where to hunt', 'Your territories and ways of hunting. They lift a story’s rank at the next gather; they never hide a story.', '', 'Changes count from the next gather.'],
@@ -16258,6 +16294,8 @@ html body,body .app,main{background:var(--cv-page)}
 .fw-m-wait .fw-dot{background:#fea839;color:#3d2200;box-shadow:none}
 .fw-vote,.fw-vote.v-run,.fw-vote.v-hold,.fw-vote.v-spike{border:0}
 .fw-vote.v-run{background:#dff0dd}.fw-vote.v-hold{background:#fbefd2}.fw-vote.v-spike{background:#fbe3df}
+.fw-kind{font-size:12px;font-weight:500;color:#000F52;margin:0 0 2px}.fw-cv b{font-weight:500}.fw-crits b{font-weight:500}.fw-crits .fw-lens{margin:2px 0 2px 24px;font-size:13px}.fw-crits li{display:block}.fw-crits .fw-lfor{margin-left:24px}
+.fw-ckinds .chip{display:inline-flex;align-items:center;gap:4px;font-weight:500}
 .fw-send{border-top:0;background:var(--cv-page);border-radius:14px;padding:12px 14px}
 .fw-trail li{border-top-width:2px}
 .fw-head{font-weight:500}
