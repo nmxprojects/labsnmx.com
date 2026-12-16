@@ -1,5 +1,42 @@
 [
  {
+  "slug": "openai-skydive-usage-limits-the-cost-of-idle-listening",
+  "status": "published",
+  "date": "2026-12-16",
+  "modified": "2026-12-16",
+  "track": "studio",
+  "category": "ai-design",
+  "category_label": "AI design",
+  "author": "neeraj",
+  "author_name": "Neeraj",
+  "read_min": 10,
+  "title": "OpenAI Skydive usage limits: the cost of idle listening",
+  "dek": "Skydive uses your shared ChatGPT Work and Codex allowance while it listens or takes action. This practical guide shows how to mute an idle microphone, understand the pause prompts and keep paid-credit use under control.",
+  "image": "openai-skydive-usage-limits-the-cost-of-idle-listening",
+  "image_alt": "Marketing professional muting the microphone in the Skydive desktop interface.",
+  "has_amp": false,
+  "popular": false,
+  "takeaways": [
+   "Skydive starts using your allowance when you type or when it begins listening. Background listening counts even when you are silent. [1]",
+   "Its published weekly hours are estimates assuming you spend your entire shared allowance on Skydive. They are not a separate Skydive quota. [2]",
+   "Mute the microphone when you switch away from voice input. Use Stop or press Esc twice within one second to end an active task. [1]",
+   "After included usage runs out, paid Skydive use costs 50 credits per minute at Default or 500 at Fastest. [1][3]"
+  ],
+  "regions": [
+   "global"
+  ],
+  "hook": "Skydive can spend your shared ChatGPT allowance while the microphone listens to silence, long before its cursor moves or clicks.",
+  "tags": [
+   "OpenAI Skydive",
+   "ChatGPT usage",
+   "AI desktop agents",
+   "AI workflows",
+   "Mac productivity"
+  ],
+  "article_type": "BlogPosting",
+  "saved_at": "2026-12-16T06:57:52Z"
+ },
+ {
   "slug": "youtubes-new-india-creator-shows-four-asks-of-brands",
   "status": "published",
   "date": "2026-12-11",

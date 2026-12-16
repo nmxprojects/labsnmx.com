@@ -1,7 +1,40 @@
 {
- "updated": "2026-12-11",
+ "updated": "2026-12-16",
  "site": "https://labsnmx.com",
  "posts": [
+  {
+   "slug": "openai-skydive-usage-limits-the-cost-of-idle-listening",
+   "title": "OpenAI Skydive usage limits: the cost of idle listening",
+   "url": "https://labsnmx.com/blog/openai-skydive-usage-limits-the-cost-of-idle-listening/",
+   "date": "2026-12-16",
+   "dek": "Skydive uses your shared ChatGPT Work and Codex allowance while it listens or takes action. This practical guide shows how to mute an idle microphone, understand the pause prompts and keep paid-credit use under control.",
+   "takeaways": [
+    "Skydive starts using your allowance when you type or when it begins listening. Background listening counts even when you are silent. [1]",
+    "Its published weekly hours are estimates assuming you spend your entire shared allowance on Skydive. They are not a separate Skydive quota. [2]",
+    "Mute the microphone when you switch away from voice input. Use Stop or press Esc twice within one second to end an active task. [1]",
+    "After included usage runs out, paid Skydive use costs 50 credits per minute at Default or 500 at Fastest. [1][3]"
+   ],
+   "category": "AI design",
+   "track": "studio",
+   "author": "Neeraj",
+   "read_min": 10,
+   "image": "https://labsnmx.com/assets/blog/openai-skydive-usage-limits-the-cost-of-idle-listening.jpg",
+   "thumb": "https://labsnmx.com/assets/blog/openai-skydive-usage-limits-the-cost-of-idle-listening.jpg",
+   "thumb_small": "https://labsnmx.com/assets/blog/openai-skydive-usage-limits-the-cost-of-idle-listening-640.webp",
+   "regions": [
+    "global"
+   ],
+   "most_read": 0,
+   "live_at": "2026-12-16T06:57:55Z",
+   "hook": "Skydive can spend your shared ChatGPT allowance while the microphone listens to silence, long before its cursor moves or clicks.",
+   "tags": [
+    "OpenAI Skydive",
+    "ChatGPT usage",
+    "AI desktop agents",
+    "AI workflows",
+    "Mac productivity"
+   ]
+  },
   {
    "slug": "youtubes-new-india-creator-shows-four-asks-of-brands",
    "title": "YouTube's new India creator shows: four asks of brands",
@@ -1009,31 +1042,6 @@
    ],
    "most_read": 0,
    "live_at": "2026-09-10T03:30:00Z"
-  },
-  {
-   "slug": "brand-guidelines-what-to-include",
-   "title": "What goes in brand guidelines, and how to keep them short enough that people use them",
-   "url": "https://labsnmx.com/blog/brand-guidelines-what-to-include/",
-   "date": "2026-09-03",
-   "dek": "Most brand guidelines are long PDFs nobody opens after launch. Good ones answer the questions your team, freelancers and marketplace managers ask every week.",
-   "takeaways": [
-    "Write guidelines for the people who make things every week, not for the launch presentation.",
-    "Cover logo use, colour, type, imagery, voice, claims and templates, with real examples of right and wrong.",
-    "Ten focused pages with links to files beat a sixty-page PDF.",
-    "Written rules also make brand-aware AI and resizing tools far more useful."
-   ],
-   "category": "Branding",
-   "track": "studio",
-   "author": "Aanya",
-   "read_min": 3,
-   "image": "https://labsnmx.com/assets/blog/brand-guidelines-what-to-include.jpg",
-   "thumb": "https://labsnmx.com/assets/blog/brand-guidelines-what-to-include.jpg",
-   "thumb_small": "https://labsnmx.com/assets/blog/brand-guidelines-what-to-include-640.webp",
-   "regions": [
-    "global"
-   ],
-   "most_read": 0,
-   "live_at": "2026-09-03T03:30:00Z"
   }
  ]
 }
