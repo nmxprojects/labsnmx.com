@@ -2,6 +2,45 @@
  "_how": "One entry per curated story. Newest first is not required; the build sorts by date. topic: Design, AI or Marketing. region: India, UK, US or Global. deep: optional link to our own post (only shown once that post is live). trending: true puts it in the Trending tab and the homepage lead.",
  "items": [
   {
+   "date": "2026-12-16",
+   "topic": "AI",
+   "tag": "AI tools",
+   "region": "Global",
+   "title": "Canva's 4 video models reveal its bigger AI bet",
+   "summary": "Canva has put four third-party video models inside Dream Lab, alongside image and audio tools, so a brand team can test one shot in Kling, Seedance and MiniMax before editing the chosen take in Canva. None of the four video models listed is Canva-built. That makes Dream Lab a model-selection layer as much as a production tool. [1]",
+   "take": "We'd judge the feature on whether one brief produces better usable footage, not how many models sit in the menu.",
+   "source": "Canva Newsroom",
+   "url": "https://www.canva.com/newsroom/news/dream-lab-video-generation/",
+   "id": "canva-s-4-video-models-reveal-its-bigger-ai-bet",
+   "brief": "Canva has put four third-party video models inside Dream Lab, alongside image and audio tools, so a brand team can test one shot in Kling, Seedance and MiniMax before editing…",
+   "full": "Canva's own list contains four video choices: MiniMax H3 Max, Seedance 2.5, Seedance 2.0 and Kling 4.0 Flash. The same list names nine image models and three audio models, making 16 named options in total. Canva describes the collection as 15+, while The Economic Times reports 22. Those figures do not match, so the count needs checking in the product before anyone repeats 22 as a confirmed total. [1][2]\n\nThe workflow is more interesting than the headline number. Start with key frames and up to 16 reference images, turn those frames into clips, add music or sound effects, then open the selected take in Canva's editor. Teams can trim the timeline, add branding and captions, resize the video and prepare it for publishing. The same shot can be run through Kling, Seedance and MiniMax for a side-by-side comparison. [1]\n\nThe four named video options come from external model providers. Canva is supplying the place to compare and finish the work, rather than a video model of its own in this list. For an Indian D2C team producing product ads, that creates a useful test: use the same product shot and brief across the available models, then compare product fidelity, motion and how much editing each result needs. Dream Lab is listed as available to Free, Pro and Business users. Check the options and usage allowance in your own account before planning a production batch. [1][3]",
+   "topic_label": "AI tools for creatives",
+   "origin": {
+    "platform": "Newsroom",
+    "name": "Canva Newsroom",
+    "handle": "",
+    "published": "16 December 2026",
+    "url": "https://www.canva.com/newsroom/news/dream-lab-video-generation/"
+   },
+   "reported_by": [
+    {
+     "source": "The Economic Times",
+     "url": "https://economictimes.indiatimes.com/ai/ai-insights/canva-brings-22-ai-models-for-image-video-and-audio-generation-into-dream-lab/articleshow/136768873.cms"
+    },
+    {
+     "source": "PetaPixel",
+     "url": "https://petapixel.com/2026/12/15/canva-relaunches-dream-lab-for-ai-video-generation/"
+    }
+   ],
+   "added_at": "2026-12-16T05:07:57Z",
+   "saved_at": "2026-12-16T05:07:57Z",
+   "time": "10:35",
+   "image": "/assets/home/news-canva-s-4-video-models-reveal-its-bigger-ai-bet.webp",
+   "image_alt": "Creative team reviewing Canva Dream Lab's Seedance video-generation interface on a monitor.",
+   "image_caption": "Canva Dream Lab brings third-party video models into one workflow for generating and comparing clips.",
+   "image_tall": "/assets/home/news-canva-s-4-video-models-reveal-its-bigger-ai-bet-tall.webp"
+  },
+  {
    "date": "2026-12-15",
    "topic": "AI",
    "tag": "Health AI",
