@@ -14402,7 +14402,7 @@ window.Mp4Muxer = Mp4Muxer;
 })();
 </script>
 <script>/* YouTube ideas desk.
-   v101 (15 Dec 2026, Neeraj): more Shorts like "Apple Store MacBooks are tilted slightly wrong. Here's why": everyday
+   v105 (17 Dec 2026): Google Sheet sync across devices; short/long formats; editorial scoring; curiosity and reveal controls; (15 Dec 2026, Neeraj): more Shorts like "Apple Store MacBooks are tilted slightly wrong. Here's why": everyday
    things people never notice; an AI prompt to explore each; ElevenLabs and HeyGen prompts.
    v102 (22:46): the script told as a story that builds at every stage, the length chosen by him, and a title and
    caption that never reveal everything at once.
@@ -14439,11 +14439,102 @@ window.Mp4Muxer = Mp4Muxer;
   var PREF = load(PKEY);
   var ST = { theme: 'all', tab: 'new', built: {}, chan: null, msg: '', session: {}, posting: null,
     avatar: PREF.avatar || 'none', voice: PREF.voice || 'male', secs: Number(PREF.secs) || 45,
-    lang: PREF.lang || 'english', tone: PREF.tone || 'witty', proof: PREF.proof || 'screen', mine: '' };
-  var SAVED = load(KEY); SAVED.ideas = SAVED.ideas || []; SAVED.batches = SAVED.batches || [];
+    lang: PREF.lang || 'english', tone: PREF.tone || 'witty', proof: PREF.proof || 'screen', mine: '',
+    format: PREF.format || 'short', curiosity: PREF.curiosity || 'balanced', reveal: PREF.reveal || 'late',
+    trendMode: PREF.trendMode || 'mix', contentType: PREF.contentType || 'auto',
+    cloud: 'Connect to your Google Sheet to sync ideas across devices.', cloudBusy: false, cloudReady: false,
+    channelBusy: false, channelStatus: 'Channel not checked yet', checkedAt: '' };
+  if (ST.format === 'long' && ST.secs < 300) ST.secs = 480;
+  var SAVED = load(KEY); SAVED.ideas = SAVED.ideas || []; SAVED.batches = SAVED.batches || []; SAVED.deleted = SAVED.deleted || [];
   SAVED.ideas.forEach(function (x) { x.at = x.at || (x.d && x.d.at) || new Date(0).toISOString(); ST.built[x.key] = x.d; });
   function keepAll() { save(KEY, SAVED); }
-  function keepPrefs() { save(PKEY, { avatar: ST.avatar, voice: ST.voice, secs: ST.secs, lang: ST.lang, tone: ST.tone, proof: ST.proof }); }
+  function settingsSnapshot() { return { avatar: ST.avatar, voice: ST.voice, secs: ST.secs, lang: ST.lang, tone: ST.tone, proof: ST.proof,
+    format: ST.format, curiosity: ST.curiosity, reveal: ST.reveal, trendMode: ST.trendMode, contentType: ST.contentType, updatedAt: new Date().toISOString() }; }
+  function keepPrefs() { var v = settingsSnapshot(); PREF = v; save(PKEY, v); cloudPut('prefs', 'settings', v); }
+  function recordUpdated(x) { return Date.parse(x && (x.updatedAt || (x.d && x.d.updatedAt) || x.at || (x.d && x.d.at)) || 0) || 0; }
+  function batchKey(x) { return String(x && (x.id || x.at || x.createdAt) || ''); }
+  function mergeRecords(local, remote, keyFn) {
+    var map = {};
+    (local || []).forEach(function (x) { var k = keyFn(x); if (k) map[k] = x; });
+    (remote || []).forEach(function (x) { var k = keyFn(x); if (k && (!map[k] || recordUpdated(x) >= recordUpdated(map[k]))) map[k] = x; });
+    return Object.keys(map).map(function (k) { return map[k]; }).sort(function (a, b) { return recordUpdated(b) - recordUpdated(a); });
+  }
+  function cloudCall(op, params) {
+    if (!N.admin) return Promise.reject(new Error('Apps Script admin connection is unavailable.'));
+    return N.admin(op, params || {});
+  }
+  function cloudImport(records) {
+    if (!records || !records.length) return Promise.resolve({ ok: true, saved: 0, skipped: 0 });
+    var chunks = []; for (var i = 0; i < records.length; i += 200) chunks.push(records.slice(i, i + 200));
+    return chunks.reduce(function (chain, chunk) {
+      return chain.then(function (total) { return cloudCall('ytideas_import', { records: JSON.stringify(chunk) }).then(function (result) {
+        total.saved += Number(result.saved || 0); total.skipped += Number(result.skipped || 0); return total;
+      }); });
+    }, Promise.resolve({ ok: true, saved: 0, skipped: 0 }));
+  }
+  function cloudPut(kind, key, data) {
+    var copy = JSON.parse(JSON.stringify(data || {})), now = new Date().toISOString();
+    copy.updatedAt = copy.updatedAt || now;
+    return cloudCall('ytideas_put', { kind: kind, key: key, data: JSON.stringify(copy), createdAt: copy.createdAt || copy.at || now, updatedAt: copy.updatedAt })
+      .then(function () { ST.cloud = 'Synced to your Google Sheet'; if (sec && !sec.hidden) draw(); return true; })
+      .catch(function (err) { ST.cloud = 'Local backup only · Sheet sync failed: ' + String(err.message || err); if (sec && !sec.hidden) draw(); return false; });
+  }
+  function cloudDelete(key) {
+    var stamp = new Date().toISOString(), tombstone = { key: key, deleted: true, updatedAt: stamp };
+    SAVED.deleted = SAVED.deleted.filter(function (x) { return x.key !== key; }); SAVED.deleted.unshift(tombstone); keepAll();
+    return cloudCall('ytideas_delete', { key: key }).then(function () { ST.cloud = 'Deletion synced to your Google Sheet'; if (sec && !sec.hidden) draw(); })
+      .catch(function (err) { ST.cloud = 'Local deletion saved · Sheet sync will retry: ' + String(err.message || err); if (sec && !sec.hidden) draw(); });
+  }
+  function cloudLoad() {
+    if (ST.cloudBusy) return Promise.resolve();
+    ST.cloudBusy = true; ST.cloud = 'Loading saved ideas from your Google Sheet…';
+    return cloudCall('ytideas_list').then(function (remote) {
+      var localIdeas = SAVED.ideas.slice(), localBatches = SAVED.batches.slice(), localDeleted = SAVED.deleted.slice();
+      var remoteIdeas = remote.ideas || [], remoteBatches = remote.batches || [], remoteDeleted = remote.deleted || [];
+      var remoteIdeaUpdated = {}, remoteBatchUpdated = {}, remoteDeletedUpdated = {}, migrations = [];
+      remoteIdeas.forEach(function (x) { if (x && x.key) remoteIdeaUpdated[x.key] = recordUpdated(x); });
+      remoteBatches.forEach(function (x) { var k = batchKey(x); if (k) remoteBatchUpdated[k] = recordUpdated(x); });
+      remoteDeleted.forEach(function (x) { if (x && x.key) remoteDeletedUpdated[x.key] = recordUpdated(x); });
+      SAVED.deleted = mergeRecords(localDeleted, remoteDeleted, function (x) { return x.key; });
+      var deletedAt = {}; SAVED.deleted.forEach(function (x) { if (x && x.key) deletedAt[x.key] = recordUpdated(x); });
+      SAVED.ideas = mergeRecords(localIdeas, remoteIdeas, function (x) { return x.key; }).filter(function (x) {
+        return !deletedAt[x.key] || recordUpdated(x) > deletedAt[x.key];
+      });
+      SAVED.batches = mergeRecords(localBatches, remoteBatches, batchKey).slice(0, 40);
+      ST.built = {}; SAVED.ideas.forEach(function (x) { if (x && x.key && x.d) ST.built[x.key] = x.d; });
+      if (remote.prefs && (!PREF.updatedAt || Date.parse(remote.prefs.updatedAt || 0) > Date.parse(PREF.updatedAt || 0))) {
+        ['avatar', 'voice', 'secs', 'lang', 'tone', 'proof', 'format', 'curiosity', 'reveal', 'trendMode', 'contentType'].forEach(function (k) { if (remote.prefs[k] != null) ST[k] = remote.prefs[k]; });
+        PREF = remote.prefs; save(PKEY, PREF);
+      }
+      // Retry offline edits and deletions, not only records that are completely missing remotely.
+      localIdeas.forEach(function (x) {
+        if (x && x.key && (!deletedAt[x.key] || recordUpdated(x) > deletedAt[x.key]) && recordUpdated(x) > (remoteIdeaUpdated[x.key] || 0)) migrations.push({ kind: 'idea', key: x.key, data: x });
+      });
+      localBatches.forEach(function (x) {
+        var k = batchKey(x); if (k && recordUpdated(x) > (remoteBatchUpdated[k] || 0)) migrations.push({ kind: 'batch', key: k, data: x });
+      });
+      localDeleted.forEach(function (x) {
+        if (x && x.key && recordUpdated(x) > (remoteDeletedUpdated[x.key] || 0)) migrations.push({ kind: 'deleted', key: x.key, data: x });
+      });
+      if ((!remote.prefs && !PREF.updatedAt) || (PREF.updatedAt && Date.parse(PREF.updatedAt) > Date.parse((remote.prefs && remote.prefs.updatedAt) || 0))) {
+        migrations.push({ kind: 'prefs', key: 'settings', data: settingsSnapshot() });
+      }
+      keepAll(); ST.cloudBusy = false; ST.cloudReady = true; ST.cloud = 'Synced with your Google Sheet';
+      if (ST.chan && ST.chan.videos && ST.chan.videos.length) findOnChannel();
+      draw();
+      return cloudImport(migrations).then(function (result) {
+        ST.cloud = migrations.length ? 'Synced with your Google Sheet · ' + Number(result.saved || 0) + ' local changes uploaded' : 'Synced with your Google Sheet';
+        if (sec && !sec.hidden) draw();
+      }).catch(function (err) {
+        ST.cloud = 'Sheet loaded · some local changes still need syncing: ' + String(err.message || err);
+        if (sec && !sec.hidden) draw();
+      });
+    }).catch(function (err) {
+      ST.cloudBusy = false; ST.cloudReady = true;
+      ST.cloud = 'Local backup only · Could not reach the Sheet: ' + String(err.message || err);
+      draw();
+    });
+  }
   function entry(k) { return SAVED.ideas.filter(function (x) { return x.key === k; })[0]; }
   function copy(t) {
     (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { N.toast('Copied.'); }, function () {
@@ -14466,9 +14557,38 @@ window.Mp4Muxer = Mp4Muxer;
     ['kissa', 'Desi kissa', 'Desi kissa: told like a story an elder or a friend tells (“Ek company thi…”): characters, a little drama, warmth, and the fact as the twist.']
   ];
   var PROOFS = [
-    ['screen', 'Show proof on screen', 'PROOF ON SCREEN: at the turn (and at most one more big claim), show a source card: who says it, the year, and one short line from them (12 words at most, quoted exactly) or a screenshot of the official page that we capture ourselves. The voice names a source once, at the turn (“Denso Wave’s own site says…”); the cards do the rest. List each card in "proof".'],
-    ['say', 'Say who says so', 'PROOF IN THE VOICE: say who says it, at most twice in the whole script (the biggest claim and the turn), naturally (“IKEA itself says…”, “a 2010 study found…”), with no source cards on screen. Never “according to X” line after line. List each in "proof".'],
+    ['screen', 'Show proof on screen', 'PROOF ON SCREEN: at the turn (and at most one more big claim), show a source card: who says it, the year, and one short line from them (12 words at most, quoted exactly) or a screenshot of the official page that we capture ourselves. The voice names a source once, at the turn (“Denso Wave’s own site says…”); the cards do the rest. List each card in \"proof\".'],
+    ['say', 'Say who says so', 'PROOF IN THE VOICE: say who says it, at most twice in the whole script (the biggest claim and the turn), naturally (“IKEA itself says…”, “a 2010 study found…”), with no source cards on screen. Never “according to X” line after line. List each in \"proof\".'],
     ['desc', 'Sources in description', 'PROOF IN THE DESCRIPTION: no sources named in the video itself; the description’s last line lists them.']
+  ];
+  var CURIOSITY = [
+    ['low', 'Gentle', 'Gentle curiosity: one clear question, a small surprise and a useful answer. Do not manufacture suspense.'],
+    ['balanced', 'Balanced', 'Balanced curiosity: one main question, two smaller open loops, clues that build naturally and a satisfying reveal.'],
+    ['high', 'High', 'High curiosity: a strong but truthful contradiction, escalating clues and a carefully held answer. Never use clickbait, fake stakes or misleading withholding.']
+  ];
+  var REVEALS = [
+    ['early', 'Early · 45%', 'Reveal the central answer at roughly 45% of the runtime.'],
+    ['middle', 'Middle · 60%', 'Reveal the central answer at roughly 60% of the runtime.'],
+    ['late', 'Late · 75%', 'Reveal the central answer at roughly 75% of the runtime.'],
+    ['end', 'Near the end · 87%', 'Reveal the central answer at roughly 87% of the runtime.']
+  ];
+  var TRENDS = [
+    ['mix', 'Balanced mix', 'Mix timely stories with evergreen ideas.'],
+    ['trending', 'Trending now', 'Prioritise topics with a verifiable signal from the last 7 days. Give the exact date and a source URL; never invent trend evidence.'],
+    ['evergreen', 'Evergreen', 'Prioritise durable ideas that can keep attracting viewers beyond this week.']
+  ];
+  var CONTENT_TYPES = [
+    ['auto', 'Let the story decide', 'Choose the strongest natural format for this idea.'],
+    ['explainer', 'Explainer', 'Explain a mechanism or idea clearly, with a visual demonstration.'],
+    ['brand_story', 'Brand story', 'Tell the story of a brand decision, identity, product or campaign.'],
+    ['myth', 'Myth-buster', 'Test a popular claim against evidence and show what is true.'],
+    ['case_study', 'Case study', 'Follow a real company, campaign or decision and its consequences.'],
+    ['documentary', 'Documentary', 'Use a measured, cinematic narrative grounded in people, places and evidence.'],
+    ['behind_design', 'Behind the design', 'Explain the design choices hidden in a product, interface, logo or package.'],
+    ['comparison', 'Comparison', 'Compare two or more real choices against the same criteria.'],
+    ['trend_breakdown', 'Trend breakdown', 'Explain what is changing, why it matters and what the signal actually proves.'],
+    ['how_it_works', 'How it works', 'Break a process into understandable stages with clear visuals.'],
+    ['other', 'Something else', 'Pick another format and explain the creative approach in the brief.']
   ];
   function opt(list, k) { return list.filter(function (x) { return x[0] === k; })[0] || list[0]; }
 
@@ -14511,12 +14631,14 @@ window.Mp4Muxer = Mp4Muxer;
 
   /* ---------------------------------------------------------------- lengths and the beat sheet */
   var LENGTHS = [[15, '15 s'], [30, '30 s'], [45, '45 s'], [60, '60 s'], [90, '90 s'], [120, '2 min'], [180, '3 min']];
-  function lenName(s) { var l = LENGTHS.filter(function (x) { return x[0] === s; })[0]; return l ? l[1] : s + ' s'; }
-  // English 130–150 words a minute (70–84 for 30 s). Hindi and Hinglish write many short words (का, की, है), so the same
-  // time holds about 10% more of them (YouTube transcripts: Hindi median 181 words a minute against English 168).
-  function wordRange(s, lang) {
-    var k = lang === 'hindi' || lang === 'hinglish' ? 1.1 : 1;
-    var r = s <= 30 ? [s * 2.35, s * 2.8] : [s * 2.2, s * 2.5];
+  var LONG_LENGTHS = [[300, '5 min'], [480, '8 min'], [720, '12 min'], [900, '15 min']];
+  function lengthsFor(format) { return format === 'long' ? LONG_LENGTHS : LENGTHS; }
+  function lenName(s) { var l = LENGTHS.concat(LONG_LENGTHS).filter(function (x) { return x[0] === Number(s); })[0]; return l ? l[1] : s + ' s'; }
+  function revealRatio(mode) { return ({ early: 0.45, middle: 0.60, late: 0.75, end: 0.87 })[mode] || 0.75; }
+  // The same spoken pace is used for short and long videos; Hindi/Hinglish get a little more room for short words.
+  function wordRange(s, lang, format) {
+    var k = lang === 'hindi' || lang === 'hinglish' ? 1.08 : 1;
+    var r = format === 'long' ? [s * 2.0, s * 2.35] : (s <= 30 ? [s * 2.25, s * 2.7] : [s * 2.15, s * 2.45]);
     return [Math.round(r[0] * k), Math.round(r[1] * k)];
   }
   var ROLE = {
@@ -14530,22 +14652,41 @@ window.Mp4Muxer = Mp4Muxer;
     turn: ['The turn', 'The shift: the real answer to the hook, shown, with the proof. It must reframe how the viewer sees the everyday thing, not just close the plot. Slightly slower pacing.'],
     echo: ['The echo', 'One crisp line that echoes the hook and runs straight back into its first words, so the replay feels seamless. No outro, no “comment below”, no recap: the moment viewers sense a wrap-up, they swipe.']
   };
-  function sheet(s) {                                                   // [{ role, from, to }] for a length in seconds
-    var out = [], hook = s <= 20 ? 2 : 3;
-    out.push({ role: 'hook', from: 0, to: hook });
+  function sheet(s, format, reveal) {                                 // [{ role, from, to }] for this runtime
+    var out = [], ratio = revealRatio(reveal || ST.reveal), echo = Math.max(2, Math.min(format === 'long' ? 24 : 8, Math.round(s * (format === 'long' ? 0.06 : 0.08))));
+    if (format === 'long') {
+      // Long videos use a small number of meaningful chapters, not a fake 5-second beat every few seconds.
+      var hook = Math.min(20, Math.max(12, Math.round(s * 0.06)));
+      var setup = Math.round(s * 0.20), friction = Math.round(s * 0.36), revealAt = Math.round(s * ratio);
+      var edge = Math.max(12, Math.round(s * 0.035)), turnEnd = Math.min(s - echo, revealAt + Math.max(30, Math.round(s * 0.12)));
+      var edgeStart = Math.max(friction + 8, revealAt - edge);
+      var mid = Math.round((friction + edgeStart) / 2);
+      out.push({ role: 'hook', from: 0, to: hook });
+      out.push({ role: 'setup', from: hook, to: setup });
+      out.push({ role: 'friction', from: setup, to: friction });
+      out.push({ role: 'esc_t', from: friction, to: mid });
+      out.push({ role: 'esc_b', from: mid, to: edgeStart });
+      out.push({ role: 'edge', from: edgeStart, to: revealAt });
+      out.push({ role: 'turn', from: revealAt, to: turnEnd });
+      out.push({ role: 'echo', from: turnEnd, to: s });
+      return out.filter(function (b) { return b.to > b.from; });
+    }
+    var hookEnd = s <= 20 ? 2 : 3;
+    out.push({ role: 'hook', from: 0, to: hookEnd });
     var f;
-    if (s < 45) { f = hook + Math.max(2, Math.round(s * 0.13)); out.push({ role: 'sf', from: hook, to: f }); }
-    else { var su = hook + Math.min(6, Math.round(s * 0.08)); f = su + Math.min(8, Math.round(s * 0.08)); out.push({ role: 'setup', from: hook, to: su }); out.push({ role: 'friction', from: su, to: f }); }
-    var echo = Math.max(2, Math.min(8, Math.round(s * 0.08))), turn = Math.max(3, Math.min(20, Math.round(s * 0.2)));
-    var tStart = s - echo - turn, edge = s >= 30 ? Math.min(6, Math.max(2, Math.round(s * 0.06))) : 0, eStart = tStart - edge;
-    var n = Math.max(1, Math.min(12, Math.round((eStart - f) / (s <= 60 ? 6 : 10)))), step = (eStart - f) / n;
+    if (s < 45) { f = hookEnd + Math.max(2, Math.round(s * 0.13)); out.push({ role: 'sf', from: hookEnd, to: f }); }
+    else { var su = hookEnd + Math.min(6, Math.round(s * 0.08)); f = su + Math.min(8, Math.round(s * 0.08)); out.push({ role: 'setup', from: hookEnd, to: su }); out.push({ role: 'friction', from: su, to: f }); }
+    var revealAtShort = Math.round(s * ratio), turnEndShort = Math.min(s - echo, revealAtShort + Math.max(3, Math.round(s * 0.10)));
+    var edgeShort = s >= 30 ? Math.min(6, Math.max(2, Math.round(s * 0.06))) : 0, edgeStartShort = Math.max(f, revealAtShort - edgeShort);
+    var n = Math.max(1, Math.min(18, Math.round((edgeStartShort - f) / (s <= 60 ? 6 : 8)))), step = Math.max(0, (edgeStartShort - f) / n);
     for (var i = 0; i < n; i++) out.push({ role: i % 2 ? 'esc_b' : 'esc_t', from: Math.round(f + step * i), to: Math.round(f + step * (i + 1)) });
-    if (edge) out.push({ role: 'edge', from: eStart, to: tStart });
-    out.push({ role: 'turn', from: tStart, to: s - echo }); out.push({ role: 'echo', from: s - echo, to: s });
-    return out;
+    if (edgeShort && revealAtShort > edgeStartShort) out.push({ role: 'edge', from: edgeStartShort, to: revealAtShort });
+    if (turnEndShort > revealAtShort) out.push({ role: 'turn', from: revealAtShort, to: turnEndShort });
+    out.push({ role: 'echo', from: turnEndShort, to: s });
+    return out.filter(function (b) { return b.to > b.from; });
   }
-  function sheetText(s) {
-    return sheet(s).map(function (b, i) { return (i + 1) + '. ' + b.from + '–' + b.to + ' s · ' + ROLE[b.role][0] + ': ' + ROLE[b.role][1]; }).join('\n');
+  function sheetText(s, format, reveal) {
+    return sheet(s, format || ST.format, reveal || ST.reveal).map(function (b, i) { return (i + 1) + '. ' + b.from + '–' + b.to + ' s · ' + ROLE[b.role][0] + ': ' + ROLE[b.role][1]; }).join('\n');
   }
 
   /* ---------------------------------------------------------------- the framework, as the prompts carry it */
@@ -14605,54 +14746,71 @@ window.Mp4Muxer = Mp4Muxer;
     '- description: three short lines. Line 1 (the first 150 characters show in search) teases the question with the subject in it; line 2 adds one surprising detail from the middle of the story, not the ending; line 3: “Sources:” and the source names. No answer.',
     '- caption: for Instagram Reels and other cross-posts: a hook line of 10 words at most, one line that builds the itch, then up to 3 hashtags. No answer, no “link in bio”.',
     '- pinned: a pinned comment that asks viewers to guess the reason before the turn, or where else they have seen it.',
-    '- hashtags: #Shorts plus 2 specific ones.'
+    '- hashtags: #Shorts plus 2 specific topic tags for short-form; use 2–3 specific topic tags for long-form (never #Shorts on a long video).'
   ].join('\n');
-  function settingsText(s, lang, tn, pf) {
-    lang = lang || ST.lang; var L = opt(LANGS, lang), T = opt(TONES, tn || ST.tone), P = opt(PROOFS, pf || ST.proof), w = wordRange(s, lang);
-    return ['LANGUAGE: ' + L[2], 'TONE: ' + T[2], P[2],
-      'LENGTH: ' + s + ' seconds (' + lenName(s) + '): ' + w[0] + ' to ' + w[1] + ' spoken words in all. Stay inside that.'].join('\n');
+  function settingsText(s, lang, tn, pf, settings) {
+    settings = settings || {}; lang = lang || settings.lang || ST.lang;
+    var format = settings.format || ST.format, curiosity = settings.curiosity || ST.curiosity, reveal = settings.reveal || ST.reveal;
+    var trendMode = settings.trendMode || ST.trendMode, contentType = settings.contentType || ST.contentType;
+    var L = opt(LANGS, lang), T = opt(TONES, tn || settings.tone || ST.tone), P = opt(PROOFS, pf || settings.proof || ST.proof);
+    var C = opt(CURIOSITY, curiosity), R = opt(REVEALS, reveal), TM = opt(TRENDS, trendMode), CT = opt(CONTENT_TYPES, contentType), w = wordRange(s, lang, format);
+    return ['FORMAT: ' + (format === 'long' ? 'Long-form YouTube video, landscape 16:9 (1920 × 1080), chapter-led pacing.' : 'Short-form vertical video for YouTube Shorts / Instagram Reels, portrait 9:16 (1080 × 1920).'),
+      'LANGUAGE: ' + L[2], 'TONE: ' + T[2], 'CURIOSITY LEVEL: ' + C[2], 'REVEAL TIMING: ' + R[2],
+      'TOPIC MODE: ' + TM[2], 'VIDEO TYPE: ' + CT[1] + '. ' + CT[2], P[2],
+      'LENGTH: ' + s + ' seconds (' + lenName(s) + '): ' + w[0] + ' to ' + w[1] + ' spoken words in all. Stay inside that.',
+      'PERFORMANCE SCORE: give an editorial potential score, not a view prediction. Score curiosity /25, timely relevance /20, novelty /15, story strength /15, proof /15 and shareability /10; total exactly 100.'].join('\n');
   }
 
   /* ---------------------------------------------------------------- prompts */
   function findPrompt(start) {
     var th = ST.theme === 'all' ? '' : (THEMES.filter(function (t) { return t[0] === ST.theme; })[0] || [])[1];
-    var L = opt(LANGS, ST.lang), T = opt(TONES, ST.tone);
-    var done = SAVED.ideas.map(function (x) { return x.d && x.d.question; }).filter(Boolean).slice(0, 40);
+    var done = SAVED.ideas.map(function (x) { return x.d && x.d.question; }).filter(Boolean).slice(0, 60);
+    var settings = settingsText(ST.secs, ST.lang, ST.tone, ST.proof, settingsSnapshot());
     return [
-      'You are the ideas editor for the NMX Labs YouTube channel and Instagram: Shorts and Reels about the design, marketing and business decisions hiding in everyday things, for curious people in India.',
-      FORMULA, chanLine(), done.length ? 'Already researched (don’t repeat): ' + done.join(' | ') : '', th ? 'This time, stay with: ' + th + '.' : '', start ? 'Start from this, which I noticed: ' + start : '',
-      'Find 10 new ideas. Pick ones with a story in them: a twist, a wrong popular answer, money or a rivalry, a designer who fought for it, and an Indian angle where one is real. For each, check quickly that a real, sourced explanation exists (a company’s own words, a designer, a study or a regulator). If the popular explanation is a myth, the idea can be the myth-bust. Leave out anything you can’t source.',
-      'Write the title and hook in this language and tone. ' + L[2] + ' ' + T[2],
-      'The title and the hook open the question and never give the answer. Titles: under 70 characters, never all capitals, no promise the video can’t keep.',
-      'Answer with JSON only: { "ideas": [ { "question": "the everyday thing as a question, in English", "title": "", "hook": "first spoken line, 12 words at most, no answer", "reason": "the real reason in one sentence, in English (for me only)", "twist": "the turn in the middle that makes it a story", "india": "the Indian angle, if there is a real one", "source": "who says so", "save": "why someone saves it", "share": "who they would send it to and why", "score": 0 } ] }',
-      'score is 0 to 100 for how likely it is to be watched to the end, saved and shared in India.'].filter(Boolean).join('\n');
+      'You are the ideas editor for the NMX Labs YouTube channel and Instagram. Create ideas about design, marketing, branding, business and AI for curious people in India.',
+      FORMULA, chanLine(), done.length ? 'Already researched (do not repeat): ' + done.join(' | ') : '', th ? 'This time, stay with: ' + th + '.' : '', start ? 'Start from this observation: ' + start : '',
+      settings,
+      'Find 10 new ideas. Choose a real story with a twist, a wrong popular answer, money or rivalry, a designer who fought for it, a useful comparison or a specific Indian angle. Leave out anything that cannot be sourced.',
+      ST.trendMode === 'trending' ? 'TRENDING-NOW MODE: today is ' + new Date().toISOString().slice(0, 10) + '. Prioritise a topic with a verifiable public signal from the last 7 days. Include the exact signal date and a working source URL for every idea claimed to be trending. If you cannot verify it, do not label it trending; say “no verified trend signal” and fall back to a strong idea.' : '',
+      ST.trendMode === 'evergreen' ? 'EVERGREEN MODE: prefer timeless ideas with ongoing search and discussion value; do not force a current-news angle.' : '',
+      'For each idea score its editorial potential, not predicted views: curiosity /25, timely relevance /20, novelty /15, story strength /15, proof /15 and shareability /10. Add them to exactly 100 and explain the score in one sentence. Trend claims must include trendSignal, trendDate and trendUrl.',
+      'The title and hook open the question and never give the answer away. Titles under 70 characters, never all capitals, no promise the video cannot keep.',
+      'Answer with JSON only: { "ideas": [ { "question": "the everyday thing as a question, in English", "title": "", "hook": "first spoken line, 12 words at most, no answer", "reason": "the real reason in one sentence, in English (for me only)", "twist": "the reveal that makes it a story", "india": "the Indian angle, if real", "source": "who says so", "save": "why someone saves it", "share": "who they would send it to and why", "score": 0, "scoreNote": "why this is promising", "scores": {"curiosity":0,"relevance":0,"novelty":0,"story":0,"proof":0,"shareability":0}, "trendSignal":"", "trendDate":"", "trendUrl":"" } ] }'
+    ].filter(Boolean).join('\n');
   }
-  function buildPrompt(q, hint, s, prev, mine) {
-    s = s || ST.secs;
+  function buildPrompt(q, hint, s, prev, mine, settings, brief) {
+    settings = settings || {};
+    var format = settings.format || ST.format, lang = settings.lang || ST.lang, toneKey = settings.tone || ST.tone, proofKey = settings.proof || ST.proof;
     var facts = prev && prev.reason ? ['FACTS ALREADY CHECKED (keep them; check again only if something looks wrong): ' + prev.reason,
       (prev.sources || []).length ? 'Sources: ' + prev.sources.map(function (x) { return (x.name || '') + (x.url ? ' ' + x.url : ''); }).join('; ') : ''].filter(Boolean).join('\n') : '';
     var my = String(mine || '').split(/\n+/).map(function (x) { return x.trim(); }).filter(Boolean);
+    var longGuide = format === 'long' ? [
+      'LONG-FORM STORY MODE: this is a complete 5–15 minute YouTube video, not a stretched Short. Use 5–8 meaningful chapters. Each chapter must add evidence, context, a new question or a consequence. Keep a clear central question and a small number of secondary questions. Avoid padding and repeated summaries.',
+      'Open with a cold-open moment and a clear question. Build context, show competing explanations or stakes, investigate the clues, approach the reveal at the selected point, then spend the remaining time on what the proof changes and why it matters. Give chapter titles and approximate timestamps.',
+      'Use deliberate pacing and visual variety, but do not force a new visual every 5–7 seconds. Make every chapter useful on its own and ensure the whole story still follows Hook → And/But → Therefore/But → Turn → Echo.'
+    ].join('\n') : 'SHORT-FORM MODE: make a vertical 9:16 Short / Reel. Keep each beat fast and visual, with a micro-shift every 5–7 seconds.';
     return [
-      'You research and script Shorts and Reels for NMX Labs (design, marketing and business decisions hiding in everyday things; viewers in India).',
+      'You research and script ' + (format === 'long' ? 'long-form YouTube videos' : 'YouTube Shorts and Instagram Reels') + ' for NMX Labs (design, marketing, branding and business decisions hiding in everyday things; viewers in India).',
       FORMULA, chanLine(), '',
-      'THE IDEA: ' + q, hint ? 'Where to look: ' + hint + '.' : '', facts,
-      my.length ? 'MY FACT-CHECK SOURCES (read these first and use them as proof; if one says something different from what you find, tell me in "notes"):\n- ' + my.join('\n- ') : '', '',
-      settingsText(s), '',
-      'STEP 1, RESEARCH FIRST. Search for the origin: the company’s own words, the designer, the study, the regulator. Two independent sources for every claim in the script. Gather 3 to 6 specific, surprising details (a name, a year, a place, a number, a line the company said, a rival who copied it). The story is built from these details, given out one at a time. If the popular explanation is wrong or unproven, say so: then the Short is the myth-bust. Add an Indian example if a real one exists.',
-      '',
-      'STEP 2, TELL IT AS A STORY.', CLARITY, '', STORY, '',
-      'THE BEAT SHEET for ' + lenName(s) + ' (fill every beat, in this order, at these times; it is also our production table: time, beat, visual, spoken line):', sheetText(s), '',
-      'VOICE: the whole script for ElevenLabs (Eleven v4 audio tags: square-bracket delivery cues such as [curious], [whispers], [excited], [sighs], [pause], where the delivery changes, more around the edge and the turn, a few only; ellipses for pauses; CAPITALS on at most two words). ' +
-        (ST.lang === 'english' ? '' : 'Write Hindi words in Devanagari and English words in English letters in this field, so the voice pronounces both right. ') + 'No SSML or <break> tags.',
-      'VISUALS: things a small team can make: real product shots, screen recordings, our own phone footage of Indian shops, packs and streets, simple 2D motion graphics, captions. A new picture at every beat. Never an AI-generated real person or brand logo; where a logo appears write [LOGO: brand] and we add the official file.',
-      '',
-      PACK, '', JSON_SPEC].filter(function (x) { return x !== ''; }).join('\n');
+      'THE IDEA: ' + q, hint ? 'Research direction: ' + hint + '.' : '', facts,
+      my.length ? 'MY FACT-CHECK SOURCES (read these first and use them as proof; if one says something different from what you find, tell me in notes):\n- ' + my.join('\n- ') : '',
+      brief ? 'MY EDITORIAL DIRECTION FOR THIS REWRITE: ' + brief : '', '',
+      settingsText(s, lang, toneKey, proofKey, settings), longGuide,
+      'REVEAL RULE: the answer to the central question appears for the first time at approximately ' + Math.round(revealRatio(settings.reveal || ST.reveal) * 100) + '% of the runtime. Do not reveal it in the title, cover, hook or description opening.',
+      'STEP 1, RESEARCH FIRST. Search for the origin: the company’s own words, the designer, the study, the regulator or the primary record. Use at least two independent sources for important claims. Gather specific, surprising details. If the popular explanation is a myth or disputed, say so clearly; do not turn uncertainty into certainty. Add an Indian example only where it is real.',
+      '', 'STEP 2, TELL IT AS A STORY.', CLARITY, '', STORY, '',
+      'THE BEAT / CHAPTER SHEET for ' + lenName(s) + ' (fill every section in order; use its time window):', sheetText(s, format, settings.reveal || ST.reveal), '',
+      'VOICE: provide the full spoken script for the requested runtime, plus a production-ready beat/chapter breakdown. The voice field is for ElevenLabs with a few natural delivery cues such as [curious], [whispers], [pause]. No SSML.',
+      'VISUALS: practical production ideas: real product shots, screen recordings, our own phone footage of Indian shops, packs and streets, simple motion graphics and captions. No AI-generated real people or fake brand logos; use [LOGO: brand] placeholders for official files.',
+      '', PACK, '', JSON_SPEC
+    ].filter(function (x) { return x !== ''; }).join('\n');
   }
   var JSON_SPEC = ['BEFORE YOU ANSWER, check it against CLARITY a to j and rewrite until it passes; then fill in "check" honestly.',
       'Answer with JSON only:',
       '{ "title": "", "cover": "", "hook": "the first spoken line", "verdict": "confirmed | partly true | myth",',
       '  "reason": "the real reason, two sentences, in English (for me only)", "payoff": "what viewers will see differently from now on, in English",',
       '  "loops": [ { "question": "what the viewer wants to know", "opens": 1, "closes": 3 } ],',
+      '  "chapters": [ { "title": "chapter title", "from": 0, "to": 60, "purpose": "what evidence or question this chapter adds", "vo": "chapter narration", "visual": "real footage, proof or graphic", "text": "short on-screen label", "keeps": "the next question" } ],',
       '  "beats": [ { "n": 1, "from": 0, "to": 3, "role": "Hook", "vo": "the spoken words, plain (audio tags go only in voice)", "visual": "what we see", "text": "on-screen text, 5 words at most", "keeps": "what makes them stay for the next beat" } ],',
       '  "proof": [ { "beat": 7, "show": "what the source card says on screen, or the spoken attribution", "source": "name and year" } ],',
       '  "script": "all the vo lines in order", "voice": "the script with audio tags",',
@@ -14664,7 +14822,7 @@ window.Mp4Muxer = Mp4Muxer;
   var ATTR = /(के मुताबिक|के अनुसार|के हिसाब से|ke mutabik|ke anusa+r|ke hisaab se|according to)/gi;
   function problems(d) {                                                // what a reader would trip on, measured
     var out = [], b = beatsOf(d), vo = plainVO(d.script || b.map(function (x) { return x.vo || ''; }).join(' '));
-    var wc = vo.split(/\s+/).filter(Boolean).length, s = lengthOf(d), wr = s ? wordRange(s, d.lang) : null;
+    var wc = vo.split(/\s+/).filter(Boolean).length, s = lengthOf(d), wr = s ? wordRange(s, d.lang, d.format) : null;
     if (wr && wc > wr[1] * 1.1) out.push(wc + ' words for ' + lenName(s) + ' (the range is ' + wr[0] + '–' + wr[1] + '): cut names and side details');
     var at = (vo.match(ATTR) || []).length; if (at > 2) out.push('a source named ' + at + ' times (“according to…”): keep it to two, said naturally');
     var stubs = b.filter(function (x) { return /^\s*[\wऀ-ॿ]+\s*:/.test(plainVO(x.vo)) || /:\s*$/.test(plainVO(x.vo)); }).length; if (stubs) out.push(stubs + ' line(s) that are headline stubs or end on a colon');
@@ -14673,21 +14831,23 @@ window.Mp4Muxer = Mp4Muxer;
   }
   function clarifyPrompt(d) {
     var s = lengthOf(d) || ST.secs, lang = d.lang || ST.lang, b = beatsOf(d), found = problems(d);
+    var settings = { format: d.format || (s > 180 ? 'long' : 'short'), secs: s, lang: lang, tone: d.tone || ST.tone, proof: d.proofMode || ST.proof, curiosity: d.curiosity || ST.curiosity, reveal: d.reveal || ST.reveal, trendMode: d.trendMode || ST.trendMode, contentType: d.contentType || ST.contentType };
     return ['You fix scripts for NMX Labs Shorts and Reels (viewers in India). The draft below confuses viewers: it reads like research notes, not a story. Rewrite it so anyone gets it on one listen, keeping only facts that are already checked and the story’s best twist.',
       FORMULA, '',
       'THE IDEA: ' + (d.question || d.title || ''),
       'THE CHECKED FACTS: ' + (d.reason || ''), (d.sources || []).length ? 'Sources: ' + d.sources.map(function (x) { return (x.name || '') + (x.url ? ' ' + x.url : ''); }).join('; ') : '',
       found.length ? 'WHAT IS WRONG WITH IT (measured): ' + found.join('; ') + '.' : '',
       'THE DRAFT:', b.map(function (x, i) { return (i + 1) + '. ' + (x.from != null ? x.from + '–' + x.to + ' s ' : '') + (x.role || '') + ': ' + plainVO(x.vo); }).join('\n'), '',
-      settingsText(s, lang, d.tone, d.proofMode), '',
+      settingsText(s, lang, d.tone, d.proofMode, settings), '',
       'REWRITE IT.', CLARITY, '', STORY, '',
-      'THE BEAT SHEET for ' + lenName(s) + ':', sheetText(s), '',
+      (settings.format === 'long' ? 'THE CHAPTER SHEET for ' : 'THE BEAT SHEET for ') + lenName(s) + ':', sheetText(s, settings.format, settings.reveal), '',
       'VOICE: the whole script for ElevenLabs (Eleven v4 audio tags such as [curious], [whispers], [pause], a few only; ellipses for pauses). ' + (lang === 'english' ? '' : 'Hindi words in Devanagari and English words in English letters in this field. ') + 'No SSML.',
       'Keep the title, cover, description, caption and pinned comment in step with the new script; none of them gives the answer away.', '',
       PACK, '', JSON_SPEC].filter(function (x) { return x !== ''; }).join('\n');
   }
   function beatsOf(d) {                                                 // v101 cards had scenes, not beats
     if (Array.isArray(d.beats) && d.beats.length) return d.beats;
+    if (Array.isArray(d.chapters) && d.chapters.length) return d.chapters.map(function (x, i) { return { n: i + 1, from: x.from, to: x.to, role: x.title || ('Chapter ' + (i + 1)), vo: x.vo || x.script || x.purpose || '', visual: x.visual || x.evidence || '', text: x.text || '', keeps: x.keeps || '' }; });
     var t = 0;
     return (d.scenes || []).map(function (x, i) { var f = t; t += Number(x.seconds) || 4; return { n: i + 1, from: f, to: t, role: i === 0 ? 'Hook' : '', vo: x.vo, visual: x.visual, text: x.text }; });
   }
@@ -14711,8 +14871,9 @@ window.Mp4Muxer = Mp4Muxer;
       : 'Avatar: no avatar. Voice-over only, with the visuals full screen.';
     var cap = { english: 'English', hinglish: 'Hinglish in Roman script, exactly as written in the scenes', hindi: 'Hindi in Devanagari, exactly as written in the scenes' }[lang];
     var proofs = (d.proof || []).filter(function (p) { return p && p.show; });
-    return ['Make a YouTube Short (also posted as an Instagram Reel) for NMX Labs. It is a story with a held-back answer: do not show or write the answer before the turn scene.',
-      'Aspect ratio: Portrait, 9:16 (1080 × 1920). Length: ' + s + ' seconds. Keep each scene to its duration.', av,
+    var isLong = d.format === 'long';
+    return [isLong ? 'Make a long-form YouTube video for NMX Labs. It is a chapter-led story with a held-back answer: do not show or write the answer before the turn chapter.' : 'Make a YouTube Short (also posted as an Instagram Reel) for NMX Labs. It is a story with a held-back answer: do not show or write the answer before the turn scene.',
+      'Aspect ratio: ' + (isLong ? 'Landscape, 16:9 (1920 × 1080).' : 'Portrait, 9:16 (1080 × 1920).') + ' Length: ' + s + ' seconds. Keep each scene / chapter to its duration.', av,
       'Voice: use the voice-over I attach (made in ElevenLabs) and time the scenes to it. If none is attached, a warm ' + { english: 'Indian English', hinglish: 'Hinglish-speaking Indian', hindi: 'Hindi-speaking Indian' }[lang] + ' ' + (ST.voice === 'female' ? 'female' : 'male') + ' voice.',
       'Captions: ' + cap + ', word by word, lower middle, sentence case, never all capitals. The story must work on mute, so captions and on-screen text carry it.',
       'Audience: curious people in India, 18 to 35, on YouTube Shorts and Instagram Reels.',
@@ -14755,51 +14916,119 @@ window.Mp4Muxer = Mp4Muxer;
   }
   function vidOf(url) { var m = String(url || '').match(/(?:shorts\/|v=|youtu\.be\/)([\w-]{11})/); return m ? m[1] : ''; }
   function findOnChannel() {
-    var v = (ST.chan && ST.chan.videos) || [], changed = false; if (!v.length) return;
+    var videos = (ST.chan && ST.chan.videos) || [], changed = [];
+    if (!videos.length) return;
+    var used = {};
+    // Keep existing video links reserved first, so two ideas cannot claim the same upload.
+    SAVED.ideas.forEach(function (x) { if (x.posted && x.posted.on && x.posted.id) used[x.posted.id] = true; });
     SAVED.ideas.forEach(function (x) {
-      if (x.posted && (x.posted.on || x.posted.no)) { if (x.posted.on && x.posted.id) { var hit = v.filter(function (y) { return y.id === x.posted.id; })[0]; if (hit && hit.views !== x.posted.views) { x.posted.views = hit.views; changed = true; } } return; }
+      if (!x || !x.d || (x.posted && x.posted.no)) return;
+      if (x.posted && x.posted.on && x.posted.id) {
+        var known = videos.filter(function (y) { return y.id === x.posted.id; })[0];
+        if (known) {
+          var next = { on: true, id: known.id, url: known.url || 'https://www.youtube.com/watch?v=' + known.id,
+            title: known.title, views: known.views, date: known.published || known.updated || x.posted.date, auto: !!x.posted.auto };
+          if (JSON.stringify(next) !== JSON.stringify(x.posted)) { x.posted = next; x.updatedAt = new Date().toISOString(); changed.push(x); }
+        }
+        return;
+      }
       var best = null, score = 0;
-      v.forEach(function (y) { var s = Math.max(alike(x.d.title, y.title), alike(x.d.question, y.title) * 0.9); if (s > score) { score = s; best = y; } });
-      if (best && score >= 0.5) { x.posted = { on: true, id: best.id, url: (best.short ? 'https://www.youtube.com/shorts/' : 'https://www.youtube.com/watch?v=') + best.id, title: best.title, views: best.views, date: best.published, auto: true }; changed = true; }
+      videos.forEach(function (y) {
+        if (!y || !y.id || used[y.id]) return;
+        var candidate = Math.max(alike(x.d.title, y.title), alike(x.d.question, y.title) * 0.9);
+        if (candidate > score) { score = candidate; best = y; }
+      });
+      // A manual “posted” mark without a URL is eligible for matching too.
+      if (best && score >= 0.5) {
+        var wasManual = !!(x.posted && x.posted.on);
+        x.posted = { on: true, id: best.id, url: best.url || 'https://www.youtube.com/watch?v=' + best.id,
+          title: best.title, views: best.views, date: best.published || best.updated || new Date().toISOString(), auto: true, manual: wasManual };
+        x.updatedAt = new Date().toISOString(); used[best.id] = true; changed.push(x);
+      }
     });
-    if (changed) keepAll();
+    if (changed.length) {
+      keepAll(); changed.forEach(function (x) { cloudPut('idea', x.key, x); });
+    }
   }
+
 
   /* ---------------------------------------------------------------- the AI steps */
   function find() {
     var NR = window.NMX_NR; if (!NR) return;
     var start = ($('#ytStart', sec) || {}).value || '';
     ST.msg = 'Finding ideas…'; draw();
-    NR.ask({ system: SYS, prompt: findPrompt(start.trim()), search: 4, max: 5000, title: 'New Short ideas with any AI' }).then(function (r) {
+    NR.ask({ system: SYS, prompt: findPrompt(start.trim()), search: 4, max: 5000, title: 'New video ideas with any AI' }).then(function (r) {
       var j = NR.parseJSON(r.text), list = ((j && j.ideas) || []).filter(function (x) { return x && x.question; }).slice(0, 12);
       if (!list.length) throw new Error('The AI didn’t send back any ideas. Try again.');
-      SAVED.batches.unshift({ at: new Date().toISOString(), theme: ST.theme, start: start.trim(), lang: ST.lang, tone: ST.tone, ideas: list }); SAVED.batches = SAVED.batches.slice(0, 15);
-      ST.session['b' + SAVED.batches[0].at] = 1; keepAll(); ST.msg = ''; ST.tab = 'new'; draw();
+      var batch = { id: 'b' + Date.now(), at: new Date().toISOString(), updatedAt: new Date().toISOString(), theme: ST.theme, start: start.trim(), lang: ST.lang, tone: ST.tone, format: ST.format, ideas: list };
+      SAVED.batches.unshift(batch); SAVED.batches = SAVED.batches.slice(0, 40);
+      ST.session['b' + batch.at] = 1; keepAll(); cloudPut('batch', batch.id, batch); ST.msg = ''; ST.tab = 'new'; draw();
     }).catch(function (x) { ST.msg = x.message; draw(); });
   }
-  function build(key, q, hint, prev, clarify) {
+  function build(key, q, hint, prev, clarify, overrides, ideaMeta) {
     var NR = window.NMX_NR; if (!NR) return;
-    var s = clarify ? lengthOf(prev) || ST.secs : ST.secs, mine = clarify ? '' : ST.mine;
-    var lang = clarify ? prev.lang || ST.lang : ST.lang, tn = clarify ? prev.tone || ST.tone : ST.tone, pf = clarify ? prev.proofMode || ST.proof : ST.proof;
-    ST.msg = (clarify ? 'Making “' + q + '” clearer…' : (prev ? 'Re-telling “' : 'Researching “') + q + '” at ' + lenName(s) + ', ' + opt(LANGS, lang)[1] + ', ' + opt(TONES, tn)[1].toLowerCase() + '…'); draw();
-    NR.ask({ system: SYS, prompt: clarify ? clarifyPrompt(prev) : buildPrompt(q, hint, s, prev, mine), search: clarify ? 0 : prev ? 3 : 8, max: 9000,
-      title: clarify ? 'Make this Short clearer with any AI' : (prev ? 'Re-tell this Short at ' : 'Research and script this Short at ') + lenName(s) + ' with any AI' }).then(function (r) {
+    overrides = overrides || {};
+    var settings = {
+      format: overrides.format || (clarify ? prev.format : ST.format) || 'short',
+      secs: Number(overrides.secs || (clarify ? lengthOf(prev) : ST.secs)) || 45,
+      lang: overrides.lang || (clarify ? prev.lang : ST.lang) || 'english',
+      tone: overrides.tone || (clarify ? prev.tone : ST.tone) || 'witty',
+      proof: overrides.proof || (clarify ? prev.proofMode : ST.proof) || 'screen',
+      curiosity: overrides.curiosity || (clarify ? prev.curiosity : ST.curiosity) || 'balanced',
+      reveal: overrides.reveal || (clarify ? prev.reveal : ST.reveal) || 'late',
+      trendMode: overrides.trendMode || (clarify ? prev.trendMode : ST.trendMode) || 'mix',
+      contentType: overrides.contentType || (clarify ? prev.contentType : ST.contentType) || 'auto'
+    };
+    if (settings.format === 'long' && settings.secs < 300) settings.secs = 480;
+    if (settings.format !== 'long' && settings.secs > 180) settings.secs = 60;
+    var s = settings.secs, mine = clarify ? '' : String(overrides.sources || ST.mine || ''), brief = String(overrides.brief || '');
+    ST.msg = (clarify ? 'Making “' + q + '” clearer…' : (prev ? 'Reworking “' : 'Researching “') + q + '” as a ' + (settings.format === 'long' ? 'long-form video' : 'Short') + ' at ' + lenName(s) + ', ' + opt(LANGS, settings.lang)[1] + ', ' + opt(TONES, settings.tone)[1].toLowerCase() + '…'); draw();
+    NR.ask({ system: SYS, prompt: clarify ? clarifyPrompt(prev) : buildPrompt(q, hint, s, prev, mine, settings, brief), search: clarify ? 0 : prev ? 3 : 8, max: settings.format === 'long' ? 15000 : 9000,
+      title: clarify ? 'Make this video clearer with any AI' : (prev ? 'Rewrite this video at ' : 'Research and script this video at ') + lenName(s) + ' with any AI' }).then(function (r) {
       var d = NR.parseJSON(r.text); if (!d || !(d.script || (d.beats && d.beats.length))) throw new Error('The AI didn’t send back a script. Try again.');
       if (!d.script && d.beats) d.script = d.beats.map(function (b) { return b.vo || ''; }).join(' ');
       if (clarify && !(d.sources || []).length) d.sources = prev.sources;
-      d.question = q; d.secs = s; d.lang = lang; d.tone = tn; d.proofMode = pf; d.at = new Date().toISOString();
+      d.question = q; d.secs = s; d.format = settings.format; d.lang = settings.lang; d.tone = settings.tone; d.proofMode = settings.proof;
+      d.curiosity = settings.curiosity; d.reveal = settings.reveal; d.trendMode = settings.trendMode; d.contentType = settings.contentType;
+      d.requestNote = brief; d.at = new Date().toISOString(); d.updatedAt = d.at;
       d.mySources = String(mine || '').split(/\n+/).map(function (x) { return x.trim(); }).filter(Boolean).concat(prev && prev.mySources ? prev.mySources : []).filter(function (x, i, a) { return a.indexOf(x) === i; });
-      var old = entry(key);
+      if (ideaMeta) {
+        ['score', 'scoreNote', 'scores', 'trendSignal', 'trendDate', 'trendUrl', 'save', 'share', 'twist', 'india', 'source'].forEach(function (k) { if (ideaMeta[k] != null) d[k] = ideaMeta[k]; });
+      } else if (prev) {
+        ['score', 'scoreNote', 'scores', 'trendSignal', 'trendDate', 'trendUrl'].forEach(function (k) { if (prev[k] != null && d[k] == null) d[k] = prev[k]; });
+      }
+      var old = entry(key), record = { key: key, d: d, at: d.at, updatedAt: d.updatedAt, posted: old && old.posted ? old.posted : null };
       SAVED.ideas = SAVED.ideas.filter(function (x) { return x.key !== key; });
-      SAVED.ideas.unshift({ key: key, d: d, at: d.at, posted: old && old.posted ? old.posted : null }); SAVED.ideas = SAVED.ideas.slice(0, 80);
-      ST.built[key] = d; ST.session[key] = 1; ST.mine = ''; keepAll(); findOnChannel(); ST.msg = ''; ST.tab = old && old.posted && old.posted.on ? 'posted' : 'new'; draw();
+      SAVED.ideas.unshift(record); SAVED.ideas = SAVED.ideas.slice(0, 100);
+      ST.built[key] = d; ST.session[key] = 1; ST.mine = ''; keepAll(); cloudPut('idea', key, record); findOnChannel(); ST.msg = ''; ST.tab = record.posted && record.posted.on ? 'posted' : 'new'; draw();
       var c = sec.querySelector('[data-ytcard="' + key + '"]'); if (c) c.scrollIntoView({ block: 'start', behavior: 'smooth' });
     }).catch(function (x) { ST.msg = x.message; draw(); });
   }
+
   function keyOf(q) { return 'q' + String(q).toLowerCase().replace(/[^a-z0-9ऀ-ॿ]+/g, '-').slice(0, 60); }
   var DAY = 864e5;
   function isFresh(x) { return !!ST.session[x.key] || (Date.now() - new Date(x.at).getTime()) < DAY; }
   function bucket(x) { return x.posted && x.posted.on ? 'posted' : isFresh(x) ? 'new' : 'history'; }
+
+  function refreshChannel(force) {
+    if (ST.channelBusy) return Promise.resolve();
+    ST.channelBusy = true; ST.channelStatus = 'Checking your YouTube channel…'; draw();
+    return cloudCall('ytideas_channel', { force: force ? '1' : '0' }).then(function (data) {
+      if (!data || !data.videos) throw new Error((data && data.error) || 'The channel did not return a video list.');
+      ST.chan = data; ST.checkedAt = data.checkedAt || new Date().toISOString();
+      ST.channelStatus = 'Live channel check · ' + (data.source || 'YouTube');
+      findOnChannel();
+    }).catch(function (err) {
+      // Keep the desk usable when the live backend is not configured; clearly label this feed as a fallback.
+      return fetch('/content/youtube.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+        if (j && j.videos) {
+          ST.chan = j; ST.chan.source = 'Saved channel feed · fallback';
+          ST.checkedAt = new Date().toISOString(); ST.channelStatus = 'Fallback feed only · ' + String(err.message || err);
+          findOnChannel();
+        } else ST.channelStatus = 'YouTube check failed · ' + String(err.message || err);
+      }).catch(function () { ST.channelStatus = 'YouTube check failed · ' + String(err.message || err); });
+    }).then(function () { ST.channelBusy = false; draw(); });
+  }
 
   /* ---------------------------------------------------------------- drawing */
   function tone(role) {                                                 // three pop colours and ink, Neka style
@@ -14807,10 +15036,34 @@ window.Mp4Muxer = Mp4Muxer;
     return /hook/.test(role) ? '#ff5a2b' : /turn|reveal/.test(role) ? '#111110' : /echo|payoff|loop/.test(role) ? '#2f9e6b' : /edge/.test(role) ? '#f2a33a' : '#f6c9b8';
   }
   function when(iso) { try { var d = new Date(iso); return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) + ', ' + d.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }); } catch (x) { return ''; } }
+  function optionTags(list, selected) { return list.map(function (o) { return '<option value=\"' + e(o[0]) + '\"' + (String(selected) === String(o[0]) ? ' selected' : '') + '>' + e(o[1]) + '</option>'; }).join(''); }
+  function editSelect(label, key, list, value) {
+    return '<label>' + e(label) + '<select data-ytopt=\"' + e(key) + '\">' + optionTags(list, value) + '</select></label>';
+  }
+  function editPanel(key, d) {
+    var format = d.format || (lengthOf(d) > 180 ? 'long' : 'short');
+    var secs = lengthOf(d) || (format === 'long' ? 480 : 45);
+    var settings = [
+      editSelect('Format', 'format', [['short', 'Short form'], ['long', 'Long form']], format),
+      editSelect('Length', 'secs', lengthsFor(format), secs),
+      editSelect('Language', 'lang', LANGS, d.lang || 'english'),
+      editSelect('Tone', 'tone', TONES, d.tone || 'witty'),
+      editSelect('Proof', 'proof', PROOFS, d.proofMode || 'screen'),
+      editSelect('Curiosity', 'curiosity', CURIOSITY, d.curiosity || 'balanced'),
+      editSelect('Reveal timing', 'reveal', REVEALS, d.reveal || 'late'),
+      editSelect('Topic mode', 'trendMode', TRENDS, d.trendMode || 'mix'),
+      editSelect('Video type', 'contentType', CONTENT_TYPES, d.contentType || 'auto')
+    ].join('');
+    return '<details class=\"yt-edit\"><summary>Change this video’s format, script or settings</summary><div class=\"yt-editgrid\">' + settings + '</div>' +
+      '<label class=\"yt-editbrief\">Rewrite direction (optional)<textarea rows=\"2\" data-ytopt=\"brief\" placeholder=\"e.g. Make the Indian retail angle stronger; simplify the explanation; remove the side story.\"></textarea></label>' +
+      '<label class=\"yt-editbrief\">New fact-check sources (optional)<textarea rows=\"2\" data-ytopt=\"sources\" placeholder=\"One URL, report or source per line.\"></textarea></label>' +
+      '<button class=\"btn btn--sm btn--go\" type=\"button\" data-ytrw=\"' + e(key) + '\">Apply changes and rewrite script</button>' +
+      '<p class=\"yt-small\">The checked facts and existing source list are carried forward. The script, beat / chapter plan and production prompts are rebuilt using these settings.</p></details>';
+  }
   function card(x) {
     var key = x.key, d = x.d, P = x.posted && x.posted.on ? x.posted : null;
     var badge = { confirmed: ['Confirmed', '#e6f4ea', '#1e6b34'], 'partly true': ['Partly true', '#fff4dc', '#7a5300'], myth: ['Myth-bust', '#fde8e3', '#a3361b'] }[String(d.verdict || '').toLowerCase()] || ['Check the sources', '#eeede9', '#4a4843'];
-    var b = beatsOf(d), s = lengthOf(d), wc = plainVO(d.script).split(/\s+/).filter(Boolean).length, spo = spoilers(d), wr = s ? wordRange(s, d.lang) : null, long = wr && wc > wr[1] * 1.1, probs = problems(d);
+    var b = beatsOf(d), s = lengthOf(d), wc = plainVO(d.script).split(/\s+/).filter(Boolean).length, spo = spoilers(d), wr = s ? wordRange(s, d.lang, d.format) : null, long = wr && wc > wr[1] * 1.1, probs = problems(d);
     var grey = 'background:#eeede9;color:#4a4843';
     var bar = s ? '<div class="yt-bar" aria-hidden="true">' + b.map(function (y) {
       var w = Math.max(1, ((Number(y.to) || 0) - (Number(y.from) || 0)) / s * 100);
@@ -14819,7 +15072,7 @@ window.Mp4Muxer = Mp4Muxer;
     var posting = ST.posting === key;
     return '<article class="yt-card" data-ytcard="' + e(key) + '">' +
       '<div class="yt-top"><span class="yt-badges"><span class="yt-badge" style="background:' + badge[1] + ';color:' + badge[2] + '">' + badge[0] + '</span>' +
-      (s ? '<span class="yt-badge" style="' + (long ? 'background:#fff4dc;color:#7a5300' : grey) + '">' + e(lenName(s)) + ' · ' + wc + ' words' + (long ? ', too long for ' + e(lenName(s)) + ': trim or rewrite' : '') + '</span>' : '') +
+      (s ? '<span class="yt-badge" style="' + (long ? 'background:#fff4dc;color:#7a5300' : grey) + '">' + (d.format === 'long' ? 'Long form · ' : 'Short form · ') + e(lenName(s)) + ' · ' + wc + ' words' + (long ? ', above target: trim or rewrite' : '') + '</span>' : '') +
       (d.lang ? '<span class="yt-badge" style="' + grey + '">' + e(opt(LANGS, d.lang)[1]) + (d.tone ? ' · ' + e(opt(TONES, d.tone)[1]) : '') + '</span>' : '') +
       (P ? '<span class="yt-badge" style="background:#e6f4ea;color:#1e6b34">Posted' + (P.views != null ? ' · ' + Number(P.views).toLocaleString('en-IN') + ' views' : '') + '</span>' : '') + '</span>' +
       '<button class="link" type="button" data-ytx="' + e(key) + '">Remove</button></div>' +
@@ -14829,6 +15082,8 @@ window.Mp4Muxer = Mp4Muxer;
       (spo.length ? '<p class="yt-spo">Gives the answer away: ' + e(spo.join('; ')) + '. Rewrite it before posting.</p>' : '') +
       (probs.length ? '<p class="yt-spo">Hard to follow: ' + e(probs.join('; ')) + '. Press Make it clearer.</p>' : '') +
       (d.notes ? '<p class="yt-note">' + e(d.notes) + '</p>' : '') +
+      (d.score != null ? '<p class="yt-retell"><b>Editorial potential: ' + e(d.score) + '/100</b> <small>(heuristic, not a view forecast)</small>' + (d.scoreNote ? ' · ' + e(d.scoreNote) : '') + (d.scores ? '<br><small>Curiosity ' + e(d.scores.curiosity || 0) + '/25 · Relevance ' + e(d.scores.relevance || 0) + '/20 · Novelty ' + e(d.scores.novelty || 0) + '/15 · Story ' + e(d.scores.story || 0) + '/15 · Proof ' + e(d.scores.proof || 0) + '/15 · Shareability ' + e(d.scores.shareability || 0) + '/10</small>' : '') + '</p>' : '') +
+      (d.trendSignal ? '<p class="yt-src">Trend signal: ' + e(d.trendSignal) + (d.trendDate ? ' · ' + e(d.trendDate) : '') + (d.trendUrl && /^https?:\/\//.test(d.trendUrl) ? ' · <a href="' + e(d.trendUrl) + '" target="_blank" rel="noopener">Evidence</a>' : '') + '</p>' : '') +
       '<dl><dt>The answer <small>for you</small></dt><dd>' + e(d.reason || '') + '</dd><dt>The turn</dt><dd>' + e(d.payoff || '') + '</dd>' +
       '<dt>Saved because</dt><dd>' + e(d.save || '') + '</dd><dt>Shared because</dt><dd>' + e(d.share || '') + '</dd></dl>' +
       '<details><summary>The story, beat by beat</summary><ol class="yt-beats">' + b.map(function (y, i) {
@@ -14842,6 +15097,7 @@ window.Mp4Muxer = Mp4Muxer;
       ((d.sources || []).length ? '<p class="yt-src">Sources: ' + d.sources.map(function (y) { return /^https?:\/\//.test(y.url || '') ? '<a href="' + e(y.url) + '" target="_blank" rel="noopener">' + e(y.name || y.url) + '</a>' : e(y.name || ''); }).join(' · ') + '</p>' : '') +
       ((d.mySources || []).length ? '<p class="yt-src">Your sources: ' + d.mySources.map(function (y) { return /^https?:\/\//.test(y) ? '<a href="' + e(y) + '" target="_blank" rel="noopener">' + e(y.replace(/^https?:\/\/(www\.)?/, '').slice(0, 48)) + '</a>' : e(y); }).join(' · ') + '</p>' : '') +
       (P ? '<p class="yt-src">On YouTube: <a href="' + e(P.url || '#') + '" target="_blank" rel="noopener">' + e(P.title || P.url || 'open') + '</a>' + (P.auto ? ' <small>(found on the channel)</small>' : '') + '</p>' : '') +
+      editPanel(key, d) +
       (posting ? '<div class="row yt-post"><input type="url" data-ytpu="' + e(key) + '" placeholder="YouTube link (optional), e.g. youtube.com/shorts/…"><button class="btn btn--sm btn--go" type="button" data-ytps="' + e(key) + '">Save as posted</button><button class="btn btn--sm" type="button" data-ytpc="1">Cancel</button></div>' : '') +
       '<div class="row yt-acts"><button class="btn btn--sm" type="button" data-ytc="script" data-k="' + e(key) + '">Copy script</button>' +
       '<button class="btn btn--sm" type="button" data-ytc="eleven" data-k="' + e(key) + '">ElevenLabs prompt</button>' +
@@ -14855,7 +15111,7 @@ window.Mp4Muxer = Mp4Muxer;
     return '<ol class="yt-list">' + list.map(function (x, i) {
       var k = keyOf(x.question), have = entry(k);
       return '<li><div><b>' + e(x.title || x.question) + '</b><small>' + e(x.question) + (x.twist ? ' · Twist: ' + e(x.twist) : '') + (x.india ? ' · India: ' + e(x.india) : '') + (x.source ? ' · ' + e(x.source) : '') + '</small>' +
-        '<small>' + (x.score != null ? 'Watched to the end, saved and shared: ' + e(x.score) + '/100 · ' : '') + e(x.save || '') + '</small></div>' +
+        '<small>' + (x.score != null ? 'Editorial potential: ' + e(x.score) + '/100 (not a view forecast) · ' : '') + e(x.scoreNote || x.save || '') + (x.trendSignal ? ' · Trend: ' + e(x.trendSignal) + (x.trendDate ? ' (' + e(x.trendDate) + ')' : '') + (x.trendUrl && /^https?:\/\//.test(x.trendUrl) ? ' · <a href="' + e(x.trendUrl) + '" target="_blank" rel="noopener">Evidence</a>' : '') : '') + '</small>' + (x.scores ? '<small>Curiosity ' + e(x.scores.curiosity || 0) + '/25 · Relevance ' + e(x.scores.relevance || 0) + '/20 · Novelty ' + e(x.scores.novelty || 0) + '/15 · Story ' + e(x.scores.story || 0) + '/15 · Proof ' + e(x.scores.proof || 0) + '/15 · Shareability ' + e(x.scores.shareability || 0) + '/10</small>' : '') + '</div>' +
         '<button class="btn btn--sm" type="button" data-ytf="' + bi + ':' + i + '">' + (have ? (have.posted && have.posted.on ? 'Posted: show' : 'Researched: show') : 'Research and build') + '</button></li>';
     }).join('') + '</ol>';
   }
@@ -14869,46 +15125,52 @@ window.Mp4Muxer = Mp4Muxer;
     var latest = SAVED.batches[0], latestFresh = latest && (ST.session['b' + latest.at] || Date.now() - new Date(latest.at).getTime() < DAY);
     var older = SAVED.batches.slice(latestFresh ? 1 : 0);
     var v = (ST.chan && ST.chan.videos) || [], top = v.slice().sort(function (a, b) { return (b.views || 0) - (a.views || 0); }).slice(0, 3);
-    var sh = sheet(ST.secs), wr = wordRange(ST.secs, ST.lang);
+    var sh = sheet(ST.secs, ST.format, ST.reveal), wr = wordRange(ST.secs, ST.lang, ST.format);
     var tab = function (k, name, n) { return '<button class="yt-tab' + (ST.tab === k ? ' on' : '') + '" type="button" data-yttab="' + k + '" aria-pressed="' + (ST.tab === k) + '">' + name + ' <span>' + n + '</span></button>'; };
     var body = '';
     if (ST.tab === 'new') {
       body = (groups.new.length ? '<div class="yt-cards">' + groups.new.map(card).join('') + '</div>' : '<p class="yt-small">Nothing new yet today. Pick a starting question below or find new ideas; older work is in History.</p>') +
         (latestFresh ? '<h3 class="yt-sub">New ideas <small>' + e(when(latest.at)) + (latest.start ? ' · from “' + e(latest.start) + '”' : '') + '</small></h3>' + ideaList(latest.ideas, 0) : '');
     } else if (ST.tab === 'history') {
-      body = (groups.history.length ? '<div class="yt-cards">' + groups.history.map(card).join('') + '</div>' : '<p class="yt-small">Researched Shorts move here a day after you make them.</p>') +
+      body = (groups.history.length ? '<div class="yt-cards">' + groups.history.map(card).join('') + '</div>' : '<p class="yt-small">Older researched videos move here after their first day. Your ideas remain saved across devices.</p>') +
         older.map(function (bt) { return '<h3 class="yt-sub">Idea list <small>' + e(when(bt.at)) + (bt.start ? ' · from “' + e(bt.start) + '”' : '') + '</small></h3>' + ideaList(bt.ideas, SAVED.batches.indexOf(bt)); }).join('');
     } else {
       var linked = {}; groups.posted.forEach(function (x) { if (x.posted.id) linked[x.posted.id] = 1; });
       var rest = v.filter(function (y) { return !linked[y.id]; });
-      body = (groups.posted.length ? '<div class="yt-cards">' + groups.posted.map(card).join('') + '</div>' : '<p class="yt-small">Shorts you make here and post show up here with their views. They are found on the channel by title, or press Mark as posted on a card.</p>') +
+      body = '<div class="row yt-syncbar"><span class="yt-small">' + e(ST.channelStatus || 'Channel not checked yet') + (ST.checkedAt ? ' · checked ' + e(when(ST.checkedAt)) : '') + '</span><button class="btn btn--sm" type="button" id="ytRefresh"' + (ST.channelBusy ? ' disabled' : '') + '>' + (ST.channelBusy ? 'Checking…' : 'Refresh YouTube') + '</button></div>' +
+        (groups.posted.length ? '<div class="yt-cards">' + groups.posted.map(card).join('') + '</div>' : '<p class="yt-small">Videos matched to your researched ideas appear here with live view counts. Refresh YouTube to check again, or mark an idea as posted manually.</p>') +
         (rest.length ? '<h3 class="yt-sub">Also on the channel <small>from the channel feed, newest first</small></h3><ol class="yt-list">' + rest.map(function (y) {
-          return '<li><div><b>' + e(y.title) + '</b><small>' + e(when(y.published)) + (y.short ? ' · Short' : ' · Video') + (y.views != null ? ' · ' + Number(y.views).toLocaleString('en-IN') + ' views' : '') + '</small></div>' +
-            '<a class="btn btn--sm" href="' + e((y.short ? 'https://www.youtube.com/shorts/' : 'https://www.youtube.com/watch?v=') + y.id) + '" target="_blank" rel="noopener">Open</a></li>';
+          return '<li><div><b>' + e(y.title) + '</b><small>' + e(when(y.published)) + (y.duration != null ? ' · ' + e(lenName(y.duration)) : ' · Channel upload') + (y.views != null ? ' · ' + Number(y.views).toLocaleString('en-IN') + ' views' : '') + '</small></div>' +
+            '<a class="btn btn--sm" href="' + e('https://www.youtube.com/watch?v=' + y.id) + '" target="_blank" rel="noopener">Open</a></li>';
         }).join('') + '</ol>' : '');
     }
-    sec.innerHTML = '<header class="vh"><div><h1>YouTube ideas</h1><p class="hint">Shorts and Reels about things people see every day and never notice, told with the NMX framework: a hook that drops into the middle, “and… but…”, an escalation of “therefore… but…”, and the answer held back for the turn. The title and caption keep the secret too.</p></div></header>' +
+    sec.innerHTML = '<header class="vh"><div><h1>YouTube ideas</h1><p class="hint">Short-form and long-form videos about things people see every day and never notice, told with the NMX framework: a hook that drops into the middle, “and… but…”, an escalation of “therefore… but…”, and the answer held back for the turn. The title and caption keep the secret too.</p></div></header>' +
       '<div class="yt-grid">' +
       '<div class="yt-box yt-tint"><h2 class="nh">The NMX framework</h2><ol class="yt-f">' +
-      '<li><b>Hook</b>, 0–3 s: drop into the middle and open the question. Never answer it.</li>' +
+      '<li><b>Hook</b>: drop into the middle and open the question. Never answer it.</li>' +
       '<li><b>And… but…</b>: just enough context, then break the normal.</li>' +
       '<li><b>Therefore… but…</b>: clues and twists, a new picture or fact every 5–7 s, stakes going up.</li>' +
       '<li><b>The turn</b>: the answer, with proof, that changes how they see it.</li>' +
       '<li><b>The echo</b>: one line that runs back into the hook. No outro.</li></ol>' +
       '<p class="yt-small">Made for India: Hindi and Hinglish, ₹ and lakh, everyday Indian scenes, works on mute, made to be forwarded. Our best Short: <b>' + e(WINNER) + '</b>' + (top.length && top[0].views ? '. Most viewed now: ' + top.map(function (x) { return e(x.title) + ' (' + Number(x.views).toLocaleString('en-IN') + ')'; }).join(', ') : '') + '.</p></div>' +
       '<div class="yt-box">' +
-      '<div class="yt-optrow"><span class="yt-lab">Length</span><div class="row yt-chips">' + chips(LENGTHS.map(function (l) { return [String(l[0]), l[1]]; }), String(ST.secs), 'data-ytl') + '</div></div>' +
-      '<p class="yt-small" style="margin:4px 0 0">' + wr[0] + '–' + wr[1] + ' spoken words, ' + sh.length + ' beats, the turn at ' + sh[sh.length - 2].from + ' s.' + (ST.secs > 60 ? ' Over 60 s, YouTube’s music library tracks can bring a copyright claim, so use music you own.' : '') + '</p>' +
+      '<div class="yt-optrow"><span class="yt-lab">Format</span><div class="row yt-chips">' + chips([['short', 'Short form'], ['long', 'Long form']], ST.format, 'data-ytformat') + '</div></div>' +
+      '<div class="yt-optrow"><span class="yt-lab">Length</span><div class="row yt-chips">' + chips(lengthsFor(ST.format).map(function (l) { return [String(l[0]), l[1]]; }), String(ST.secs), 'data-ytl') + '</div></div>' +
+      '<p class="yt-small" style="margin:4px 0 0">' + wr[0] + '–' + wr[1] + ' spoken words · ' + sh.length + (ST.format === 'long' ? ' chapters' : ' beats') + ' · answer reveal at about ' + Math.round(ST.secs * revealRatio(ST.reveal)) + ' s.' + (ST.secs > 60 ? ' Use music you own or have licensed.' : '') + '</p>' +
       '<div class="yt-bar yt-bar--lg" aria-hidden="true">' + sh.map(function (x) { return '<span style="width:' + ((x.to - x.from) / ST.secs * 100).toFixed(2) + '%;background:' + tone(ROLE[x.role][0]) + '" title="' + e(x.from + '–' + x.to + ' s · ' + ROLE[x.role][0]) + '"></span>'; }).join('') + '</div>' +
       '<div class="yt-optrow"><span class="yt-lab">Language</span><div class="row yt-chips">' + chips(LANGS, ST.lang, 'data-ytlang') + '</div></div>' +
       '<div class="yt-optrow"><span class="yt-lab">Tone</span><div class="row yt-chips">' + chips(TONES, ST.tone, 'data-yttone') + '</div></div>' +
       '<div class="yt-optrow"><span class="yt-lab">Proof</span><div class="row yt-chips">' + chips(PROOFS, ST.proof, 'data-ytproof') + '</div></div>' +
+      '<div class="yt-optrow"><span class="yt-lab">Curiosity</span><div class="row yt-chips">' + chips(CURIOSITY, ST.curiosity, 'data-ytcuriosity') + '</div></div>' +
+      '<div class="yt-optrow"><span class="yt-lab">Reveal</span><div class="row yt-chips">' + chips(REVEALS.map(function (x) { return [x[0], x[1]]; }), ST.reveal, 'data-ytreveal') + '</div></div>' +
+      '<div class="yt-optrow"><span class="yt-lab">Topics</span><div class="row yt-chips">' + chips(TRENDS.map(function (x) { return [x[0], x[1]]; }), ST.trendMode, 'data-yttrend') + '</div></div>' +
+      '<label class="yt-type">Video type <select id="ytContentType">' + optionTags(CONTENT_TYPES, ST.contentType) + '</select></label>' +
       '<label class="f" style="margin-top:10px"><span>Your fact-check sources <small>optional, one per line, used in the next script</small></span><textarea id="ytMine" rows="2" placeholder="https://… or a study, a report, a book">' + e(ST.mine) + '</textarea></label>' +
       '<label class="f" style="margin-top:10px"><span>Something you noticed <small>optional</small></span><input id="ytStart" type="text" placeholder="e.g. why every shampoo bottle says rinse and repeat"></label>' +
       '<div class="row" style="flex-wrap:wrap;gap:8px;margin-top:10px"><button class="btn btn--go" type="button" id="ytFind">Find 10 ideas (AI)</button>' +
       '<label class="yt-sel">Voice <select id="ytVoice"><option value="male"' + (ST.voice === 'male' ? ' selected' : '') + '>Male</option><option value="female"' + (ST.voice === 'female' ? ' selected' : '') + '>Female</option></select></label>' +
       '<label class="yt-sel">HeyGen <select id="ytAvatar"><option value="none"' + (ST.avatar === 'none' ? ' selected' : '') + '>No avatar, voice-over</option><option value="mine"' + (ST.avatar === 'mine' ? ' selected' : '') + '>My avatar on the hook and echo</option></select></label></div>' +
-      (ST.msg ? '<p class="status" style="margin-top:8px">' + e(ST.msg) + '</p>' : '') + '</div></div>' +
+      '<p class="yt-cloud">' + e(ST.cloud || 'Google Sheet sync not checked yet') + '</p>' + (ST.msg ? '<p class="status" style="margin-top:8px">' + e(ST.msg) + '</p>' : '') + '</div></div>' +
       '<div class="row yt-tabs">' + tab('new', 'New', groups.new.length + (latestFresh ? latest.ideas.length : 0)) + tab('history', 'History', groups.history.length + older.reduce(function (a, bt) { return a + bt.ideas.length; }, 0)) + tab('posted', 'Posted', groups.posted.length + Math.max(0, v.length - groups.posted.filter(function (x) { return x.posted.id; }).length)) + '</div>' +
       '<div class="yt-pane">' + body + '</div>' +
       '<h2 class="nh yt-h">Starting questions</h2><div class="row" style="flex-wrap:wrap;gap:6px;margin-bottom:8px"><button class="chip' + (ST.theme === 'all' ? ' on' : '') + '" type="button" data-ytt="all">All</button>' +
@@ -14924,32 +15186,42 @@ window.Mp4Muxer = Mp4Muxer;
   }
   function act(b) {
     if (b.id === 'ytFind') return find();
+    if (b.id === 'ytRefresh') return refreshChannel(true);
     var a = function (n) { return b.getAttribute(n); };
-    if (b.hasAttribute('data-ytl')) { ST.secs = Number(a('data-ytl')) || 45; keepPrefs(); draw(); return; }
+    if (b.hasAttribute('data-ytformat')) { ST.format = a('data-ytformat'); if (!lengthsFor(ST.format).some(function (x) { return x[0] === ST.secs; })) ST.secs = ST.format === 'long' ? 480 : 45; keepPrefs(); draw(); return; }
+    if (b.hasAttribute('data-ytl')) { ST.secs = Number(a('data-ytl')) || (ST.format === 'long' ? 480 : 45); keepPrefs(); draw(); return; }
     if (b.hasAttribute('data-ytlang')) { ST.lang = a('data-ytlang'); keepPrefs(); draw(); return; }
     if (b.hasAttribute('data-yttone')) { ST.tone = a('data-yttone'); keepPrefs(); draw(); return; }
     if (b.hasAttribute('data-ytproof')) { ST.proof = a('data-ytproof'); keepPrefs(); draw(); return; }
+    if (b.hasAttribute('data-ytcuriosity')) { ST.curiosity = a('data-ytcuriosity'); keepPrefs(); draw(); return; }
+    if (b.hasAttribute('data-ytreveal')) { ST.reveal = a('data-ytreveal'); keepPrefs(); draw(); return; }
+    if (b.hasAttribute('data-yttrend')) { ST.trendMode = a('data-yttrend'); keepPrefs(); draw(); return; }
+    if (b.hasAttribute('data-ytrw')) {
+      var kr = a('data-ytrw'), xr = entry(kr), cr = sec.querySelector('[data-ytcard=\"' + kr + '\"]'); if (!xr || !cr) return;
+      var o = {}; cr.querySelectorAll('[data-ytopt]').forEach(function (el) { o[el.getAttribute('data-ytopt')] = el.value; });
+      o.secs = Number(o.secs); return build(kr, xr.d.question || xr.d.title, xr.d.ideaHint || '', xr.d, false, o);
+    }
     if (b.hasAttribute('data-yttab')) { ST.tab = a('data-yttab'); draw(); return; }
     if (b.hasAttribute('data-ytt')) { ST.theme = a('data-ytt'); draw(); return; }
     if (b.hasAttribute('data-yts')) { var s = SEEDS[Number(a('data-yts'))], k = keyOf(s[1]); if (entry(k)) return reveal(k); return build(k, s[1], s[2]); }
     if (b.hasAttribute('data-ytf')) {
       var p = a('data-ytf').split(':'), bt = SAVED.batches[Number(p[0])], f = bt && bt.ideas[Number(p[1])]; if (!f) return;
       var kf = keyOf(f.question); if (entry(kf)) return reveal(kf);
-      return build(kf, f.question, [f.reason, f.twist ? 'the twist: ' + f.twist : '', f.india ? 'Indian angle: ' + f.india : '', f.source ? '(' + f.source + ')' : ''].filter(Boolean).join(' '));
+      return build(kf, f.question, [f.reason, f.twist ? 'the twist: ' + f.twist : '', f.india ? 'Indian angle: ' + f.india : '', f.source ? '(' + f.source + ')' : ''].filter(Boolean).join(' '), null, false, { format: ST.format, secs: ST.secs, lang: ST.lang, tone: ST.tone, proof: ST.proof, curiosity: ST.curiosity, reveal: ST.reveal, trendMode: ST.trendMode, contentType: ST.contentType }, f);
     }
-    if (b.hasAttribute('data-ytx')) { var kx = a('data-ytx'); delete ST.built[kx]; SAVED.ideas = SAVED.ideas.filter(function (x) { return x.key !== kx; }); keepAll(); draw(); return; }
+    if (b.hasAttribute('data-ytx')) { var kx = a('data-ytx'); delete ST.built[kx]; SAVED.ideas = SAVED.ideas.filter(function (x) { return x.key !== kx; }); keepAll(); cloudDelete(kx); draw(); return; }
     if (b.hasAttribute('data-ytp')) { ST.posting = a('data-ytp'); draw(); var inp = sec.querySelector('[data-ytpu]'); if (inp) inp.focus(); return; }
     if (b.hasAttribute('data-ytpc')) { ST.posting = null; draw(); return; }
     if (b.hasAttribute('data-ytps')) {
       var kp = a('data-ytps'), x = entry(kp), url = ((sec.querySelector('[data-ytpu="' + kp + '"]') || {}).value || '').trim(), id = vidOf(url); if (!x) return;
       var hit = ((ST.chan && ST.chan.videos) || []).filter(function (y) { return y.id === id; })[0];
       x.posted = { on: true, id: id, url: id ? url.replace(/^(?!https?:)/, 'https://') : '', title: hit ? hit.title : '', views: hit ? hit.views : null, date: hit ? hit.published : new Date().toISOString(), auto: false };
-      ST.posting = null; keepAll(); ST.tab = 'posted'; draw(); N.toast('Moved to Posted.'); return;
+      ST.posting = null; x.updatedAt = new Date().toISOString(); keepAll(); cloudPut('idea', kp, x); ST.tab = 'posted'; draw(); N.toast('Moved to Posted.'); return;
     }
-    if (b.hasAttribute('data-ytun')) { var xu = entry(a('data-ytun')); if (xu) { xu.posted = { no: true }; keepAll(); ST.tab = bucket(xu); draw(); } return; }
+    if (b.hasAttribute('data-ytun')) { var xu = entry(a('data-ytun')); if (xu) { xu.posted = { no: true }; xu.updatedAt = new Date().toISOString(); keepAll(); cloudPut('idea', xu.key, xu); ST.tab = bucket(xu); draw(); } return; }
     if (b.hasAttribute('data-ytc')) {
       var d = ST.built[a('data-k')], w = a('data-ytc'); if (!d) return;
-      if (w === 'redo') return build(a('data-k'), d.question || d.title, '', d);
+      if (w === 'redo') return build(a('data-k'), d.question || d.title, d.ideaHint || '', d, false, { format: d.format || (lengthOf(d) > 180 ? 'long' : 'short'), secs: lengthOf(d) || 45, lang: d.lang || 'english', tone: d.tone || 'witty', proof: d.proofMode || 'screen', curiosity: d.curiosity || 'balanced', reveal: d.reveal || 'late', trendMode: d.trendMode || 'mix', contentType: d.contentType || 'auto' });
       if (w === 'clear') return build(a('data-k'), d.question || d.title, '', d, true);
       copy(w === 'script' ? plainVO(d.script) : w === 'eleven' ? elevenPrompt(d) : w === 'heygen' ? heygenPrompt(d) : ytPack(d));
     }
@@ -14959,7 +15231,7 @@ window.Mp4Muxer = Mp4Muxer;
     if (window.NMX_HIDE_NR) window.NMX_HIDE_NR(); if (window.NMX_HIDE_STORIES) window.NMX_HIDE_STORIES();
     $$('.rail .nav button').forEach(function (x) { x.setAttribute('aria-current', 'false'); });
     sec.hidden = false; btn.setAttribute('aria-current', 'page'); draw(); window.scrollTo(0, 0);
-    if (!ST.chan) fetch('/content/youtube.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (j && j.videos) { ST.chan = j; findOnChannel(); draw(); } }).catch(function () {});
+    cloudLoad(); refreshChannel(false);
   }
   function mount() {
     var nav = $('.rail .nav'); if (!nav || $('[data-view="ytideas"]', nav)) return;
@@ -14987,7 +15259,9 @@ window.Mp4Muxer = Mp4Muxer;
       '#v-ytideas .yt-vo{margin:4px 0 2px;line-height:1.5}#v-ytideas .yt-vis{margin:0;font-size:12.5px;opacity:.75}#v-ytideas .yt-keep{margin:4px 0 0;font-size:12.5px;color:#2f6f50}#v-ytideas .yt-proof{margin:4px 0 0;font-size:12.5px;color:#1f4f8f}' +
       '#v-ytideas .yt-txt{background:#ffe9e0;border-radius:6px;padding:0 6px}#v-ytideas .yt-loops{font-size:13px;line-height:1.55;margin:10px 0 0}#v-ytideas .yt-loops b{font-weight:500}' +
       '#v-ytideas .yt-src{font-size:12.5px;opacity:.8;margin:6px 0 0}#v-ytideas .yt-acts{flex-wrap:wrap;gap:6px;margin-top:8px}' +
-      '#v-ytideas .yt-post{gap:6px;margin-top:8px;flex-wrap:wrap}#v-ytideas .yt-post input{flex:1 1 220px;height:34px;border:0;border-radius:10px;background:#fff;padding:0 10px;font:inherit;font-size:13px}';
+      '#v-ytideas .yt-post{gap:6px;margin-top:8px;flex-wrap:wrap}#v-ytideas .yt-post input{flex:1 1 220px;height:34px;border:0;border-radius:10px;background:#fff;padding:0 10px;font:inherit;font-size:13px}' +
+      '#v-ytideas .yt-type{display:flex;gap:10px;align-items:center;margin-top:10px;font-size:13px}#v-ytideas .yt-type select{height:36px;min-width:180px;border:0;border-radius:9px;background:#fff;padding:0 10px;font:inherit}' +
+      '#v-ytideas .yt-edit{margin-top:12px;border-top:1px solid #e7e3da;padding-top:10px}#v-ytideas .yt-edit summary{font-weight:600}#v-ytideas .yt-editgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin:12px 0}#v-ytideas .yt-editgrid label,#v-ytideas .yt-editbrief{display:flex;flex-direction:column;gap:5px;font-size:12px;color:#666}#v-ytideas .yt-editgrid select{width:100%;height:36px;border:0;border-radius:9px;background:#fff;padding:0 8px;font:inherit;font-size:13px}#v-ytideas .yt-editbrief textarea{margin:5px 0 9px}#v-ytideas .yt-cloud{margin:10px 0 0;font-size:12px;color:#6e6a61;line-height:1.4;overflow-wrap:anywhere}#v-ytideas .yt-syncbar{align-items:center;justify-content:space-between;margin:0 0 10px}';
     document.head.appendChild(css);
     btn = document.createElement('button'); btn.type = 'button'; btn.setAttribute('data-view', 'ytideas');
     btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><rect x="3" y="5" width="18" height="14" rx="4"/><path d="m10.5 9.5 4 2.5-4 2.5z"/></svg>YouTube ideas';
@@ -15000,13 +15274,19 @@ window.Mp4Muxer = Mp4Muxer;
     sec.addEventListener('change', function (ev) {
       if (ev.target.id === 'ytVoice') { ST.voice = ev.target.value; keepPrefs(); }
       if (ev.target.id === 'ytAvatar') { ST.avatar = ev.target.value; keepPrefs(); }
+      if (ev.target.id === 'ytContentType') { ST.contentType = ev.target.value; keepPrefs(); }
+      if (ev.target.hasAttribute && ev.target.getAttribute('data-ytopt') === 'format') {
+        var cardEl = ev.target.closest('[data-ytcard]'), length = cardEl && cardEl.querySelector('[data-ytopt=\"secs\"]');
+        var fmt = ev.target.value;
+        if (length) { length.innerHTML = optionTags(lengthsFor(fmt), fmt === 'long' ? 480 : 45); }
+      }
     });
     sec.addEventListener('keydown', function (ev) {
       if (ev.target.id === 'ytStart' && ev.key === 'Enter') { ev.preventDefault(); find(); }
       if (ev.target.hasAttribute && ev.target.hasAttribute('data-ytpu') && ev.key === 'Enter') { ev.preventDefault(); var sb = sec.querySelector('[data-ytps]'); if (sb) sb.click(); }
     });
   }
-  window.NMX_YT_IDEAS = { SEEDS: SEEDS, LENGTHS: LENGTHS, LANGS: LANGS, TONES: TONES, PROOFS: PROOFS, sheet: sheet, wordRange: wordRange, findPrompt: findPrompt, buildPrompt: buildPrompt, elevenPrompt: elevenPrompt, heygenPrompt: heygenPrompt, ytPack: ytPack, spoilers: spoilers, alike: alike, problems: problems, clarifyPrompt: clarifyPrompt, show: function () { if (btn) btn.click(); } };
+  window.NMX_YT_IDEAS = { SEEDS: SEEDS, LENGTHS: LENGTHS, LONG_LENGTHS: LONG_LENGTHS, LANGS: LANGS, TONES: TONES, PROOFS: PROOFS, CURIOSITY: CURIOSITY, REVEALS: REVEALS, TRENDS: TRENDS, CONTENT_TYPES: CONTENT_TYPES, sheet: sheet, wordRange: wordRange, findPrompt: findPrompt, buildPrompt: buildPrompt, elevenPrompt: elevenPrompt, heygenPrompt: heygenPrompt, ytPack: ytPack, spoilers: spoilers, alike: alike, problems: problems, clarifyPrompt: clarifyPrompt, show: function () { if (btn) btn.click(); } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(mount, 450); }); else setTimeout(mount, 450);
 })();
 </script>
