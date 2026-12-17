@@ -1,6 +1,6 @@
 {
  "_how": "Readers per post over the last 30 days, refreshed by the daily build. Counts only: no personal data.",
- "updated": "2026-12-16",
+ "updated": "2026-12-17",
  "window_days": 30,
  "items": [
   {
@@ -21,7 +21,7 @@
   {
    "slug": "cadbury-not-just-a-cadbury-ad-ai-personalisation",
    "readers": 14,
-   "views": 16
+   "views": 17
   },
   {
    "slug": "searching-for-nano-banana-3-several-top-results-arent",
