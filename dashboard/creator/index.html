@@ -28,23 +28,12 @@
   function start() {
     G.onAuthLost = function () { location.reload(); };
     G.require({ logo: '/assets/logo.png', title: 'Content Creator' }).then(function () {
-      /* Confirm the same session through the Creator's admin API. G.call('list')
-         uses the separate proposals endpoint, which is not the Creator API. */
-      var token = G.session && G.session.token;
-      return fetch(G.backend, { method: 'POST', body: new URLSearchParams({ action: 'admin', op: 'insights', token: token || '' }) })
-        .then(function (r) {
-          if (!r.ok) throw new Error('The backend answered ' + r.status + '.');
-          return r.json();
-        }).then(function (j) {
-          if (j && j.error === 'auth') { G.clear(); location.reload(); return; }
-          if (!j || j.ok === false && j.error) {
-            ld.textContent = 'Could not confirm the Creator sign-in: ' + (j && j.error || 'no answer') + '. Reload to try again.';
-            return;
-          }
-          openApp();
-        }).catch(function (e) {
-          ld.textContent = 'Could not reach the Creator backend (' + (e.message || 'connection error') + '). Check the connection, then reload.';
-        });
+      /* a stored session is only believed after the backend confirms it */
+      return G.call('list', {}).then(function (j) {
+        if (j && j.error === 'auth') { G.clear(); location.reload(); return; }
+        if (!j || j.ok === false && j.error) { ld.textContent = 'Could not confirm the sign-in: ' + (j && j.error || 'no answer') + '. Reload to try again.'; return; }
+        openApp();
+      }).catch(function () { ld.textContent = 'Could not reach the backend. Check the connection, then reload.'; });
     });
   }
   if (!G) ld.textContent = 'The sign-in file (dashboard/gate.js) is missing.'; else start();
