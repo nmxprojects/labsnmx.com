@@ -6,9 +6,19 @@
 <atom:link href="https://labsnmx.com/news/feed.xml" rel="self" type="application/rss+xml"/>
 <description>Design, AI and marketing news, picked by NMX Labs and explained in two minutes with an honest take.</description>
 <language>en</language>
-<lastBuildDate>Thu, 17 Dec 2026 20:49:50 +0000</lastBuildDate>
+<lastBuildDate>Fri, 18 Dec 2026 07:09:37 +0000</lastBuildDate>
 <ttl>60</ttl>
 <image><url>https://labsnmx.com/og-image.png</url><title>NMX Labs News</title><link>https://labsnmx.com/news/</link></image>
+<item>
+<title>Adobe wants brands ready for AI shoppers</title>
+<link>https://labsnmx.com/news/adobe-wants-brands-ready-for-ai-shoppers/</link>
+<guid isPermaLink="false">nmx-news-adobe-wants-brands-ready-for-ai-shoppers</guid>
+<pubDate>Fri, 18 Dec 2026 07:09:36 +0000</pubDate>
+<dc:creator>NMX Labs</dc:creator>
+<category>Marketing</category>
+<description>Adobe says one in ten retail pages visited by an AI agent hit an error, as did one in eight agent searches. On 16 December, it announced tools to measure agent traffic, spot website friction and let authorised agents transact under merchant controls. For Indian ecommerce teams, the question is whether their storefront can serve software as well as people.</description>
+<content:encoded><![CDATA[<p>Adobe says one in ten retail pages visited by an AI agent hit an error, as did one in eight agent searches. On 16 December, it announced tools to measure agent traffic, spot website friction and let authorised agents transact under merchant controls. For Indian ecommerce teams, the question is whether their storefront can serve software as well as people.</p><p>Adobe says some AI agents reach a retail site, then hit errors before they can finish the job. Its new tools show brands where. Announced on 16 December, the additions sit inside Adobe CX Enterprise and are aimed at brands whose sites are being visited by personal shopping agents.</p><p>Personal Agent Optimization is designed to measure agent traffic and show what agents are looking for and how they discover a brand. Experience Manager Sites Optimizer can identify where agents struggle to find information or complete tasks, then recommend fixes. Adobe Commerce Business Agent goes further: with merchant and user consent, an agent can receive recommendations, prices and promotions, then transact within the actions the merchant allows.</p><p>The change is clearer beside Adobe&#x27;s own commerce documentation from 3 December. Its Brand Concierge integration supported product discovery and comparison, but sent shoppers to the storefront to add products to a cart and complete checkout. The new Business Agent is positioned to move transactions into an agent-led flow, while merchants retain control over what can be shown or sold.</p><p>Adobe says one in ten retail pages visited by an agent and one in eight agent searches encountered an error. Its separate Cyber Monday report found AI-referred traffic to US retail sites rose 91% year on year and converted 72% better than non-AI traffic. Those numbers describe visits referred by AI tools, not completed autonomous purchases.</p><p>India already has a consumer-side example. Meta launched Muse in India on 15 December, with connectors including Zomato, Swiggy, Blinkit and BigBasket. Swiggy says Muse can search, compare, build a cart and track an order in one conversation, while users approve important actions. Adobe says Muse uses the Personal Agent Protocol.</p><p>For an Indian D2C team, the practical question is whether an agent can read product details, variants and availability correctly, then complete only the actions the merchant permits. This is an enterprise product announcement, not a reason to rebuild every storefront immediately.</p><p><a href="https://news.adobe.com/news/2026/12/adobe-unveils-new-tools">Source: Adobe Newsroom</a></p>]]></content:encoded>
+</item>
 <item>
 <title>Canva&#x27;s 4 video models reveal its bigger AI bet</title>
 <link>https://labsnmx.com/news/canva-s-4-video-models-reveal-its-bigger-ai-bet/</link>

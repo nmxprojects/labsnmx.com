@@ -1,6 +1,20 @@
 {
- "updated": "2026-12-16",
+ "updated": "2026-12-18",
  "news": [
+  {
+   "id": "adobe-wants-brands-ready-for-ai-shoppers",
+   "date": "2026-12-18",
+   "topic": "Marketing",
+   "region": "India",
+   "title": "Adobe wants brands ready for AI shoppers",
+   "summary": "Adobe says one in ten retail pages visited by an AI agent hit an error, as did one in eight agent searches. On 16 December, it announced tools to measure agent traffic, spot website friction and let authorised agents transact under merchant controls. For Indian ecommerce teams, the question is whether their storefront can serve software as well as people.",
+   "take": "We would check product data, variant accuracy and checkout permissions before spending on agent-commerce integrations.",
+   "source": "Adobe Newsroom",
+   "url": "https://news.adobe.com/news/2026/12/adobe-unveils-new-tools",
+   "link": "https://labsnmx.com/news/adobe-wants-brands-ready-for-ai-shoppers/",
+   "added_at": "2026-12-18T07:07:14Z",
+   "image": "https://labsnmx.com/assets/home/news-adobe-wants-brands-ready-for-ai-shoppers.webp"
+  },
   {
    "id": "canva-s-4-video-models-reveal-its-bigger-ai-bet",
    "date": "2026-12-16",
