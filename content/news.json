@@ -2,6 +2,41 @@
  "_how": "One entry per curated story. Newest first is not required; the build sorts by date. topic: Design, AI or Marketing. region: India, UK, US or Global. deep: optional link to our own post (only shown once that post is live). trending: true puts it in the Trending tab and the homepage lead.",
  "items": [
   {
+   "date": "2026-12-18",
+   "topic": "Marketing",
+   "tag": "Agentic commerce",
+   "region": "India",
+   "title": "Adobe wants brands ready for AI shoppers",
+   "summary": "Adobe says one in ten retail pages visited by an AI agent hit an error, as did one in eight agent searches. On 16 December, it announced tools to measure agent traffic, spot website friction and let authorised agents transact under merchant controls. For Indian ecommerce teams, the question is whether their storefront can serve software as well as people.",
+   "take": "We would check product data, variant accuracy and checkout permissions before spending on agent-commerce integrations.",
+   "source": "Adobe Newsroom",
+   "url": "https://news.adobe.com/news/2026/12/adobe-unveils-new-tools",
+   "id": "adobe-wants-brands-ready-for-ai-shoppers",
+   "brief": "Adobe says one in ten retail pages visited by an AI agent hit an error, as did one in eight agent searches.",
+   "full": "Adobe says some AI agents reach a retail site, then hit errors before they can finish the job. Its new tools show brands where. Announced on 16 December, the additions sit inside Adobe CX Enterprise and are aimed at brands whose sites are being visited by personal shopping agents. [1]\n\nPersonal Agent Optimization is designed to measure agent traffic and show what agents are looking for and how they discover a brand. Experience Manager Sites Optimizer can identify where agents struggle to find information or complete tasks, then recommend fixes. Adobe Commerce Business Agent goes further: with merchant and user consent, an agent can receive recommendations, prices and promotions, then transact within the actions the merchant allows. [1]\n\nThe change is clearer beside Adobe's own commerce documentation from 3 December. Its Brand Concierge integration supported product discovery and comparison, but sent shoppers to the storefront to add products to a cart and complete checkout. The new Business Agent is positioned to move transactions into an agent-led flow, while merchants retain control over what can be shown or sold. [2][1]\n\nAdobe says one in ten retail pages visited by an agent and one in eight agent searches encountered an error. Its separate Cyber Monday report found AI-referred traffic to US retail sites rose 91% year on year and converted 72% better than non-AI traffic. Those numbers describe visits referred by AI tools, not completed autonomous purchases. [1][3]\n\nIndia already has a consumer-side example. Meta launched Muse in India on 15 December, with connectors including Zomato, Swiggy, Blinkit and BigBasket. Swiggy says Muse can search, compare, build a cart and track an order in one conversation, while users approve important actions. Adobe says Muse uses the Personal Agent Protocol. [4][1]\n\nFor an Indian D2C team, the practical question is whether an agent can read product details, variants and availability correctly, then complete only the actions the merchant permits. This is an enterprise product announcement, not a reason to rebuild every storefront immediately. [1]",
+   "topic_label": "E-commerce and D2C",
+   "origin": {
+    "platform": "Newsroom",
+    "name": "Adobe Newsroom",
+    "handle": "",
+    "published": "Wednesday, 16 December 2026, 6:00 AM (time zone not stated on the page)",
+    "url": "https://news.adobe.com/news/2026/12/adobe-unveils-new-tools"
+   },
+   "reported_by": [
+    {
+     "source": "Reuters, syndicated on Investing.com",
+     "url": "https://www.investing.com/news/stock-market-news/adobe-launches-ai-agent-to-help-brands-sell-via-personal-shopping-agents-5090240"
+    }
+   ],
+   "added_at": "2026-12-18T07:07:14Z",
+   "saved_at": "2026-12-18T07:07:14Z",
+   "time": "12:30",
+   "image": "/assets/home/news-adobe-wants-brands-ready-for-ai-shoppers.webp",
+   "image_alt": "A coral-red carry-on suitcase inspected by a hand against a black textured background.",
+   "image_caption": "A product-selection moment frames Adobe’s push to prepare retail brands for AI shopping agents.",
+   "image_tall": "/assets/home/news-adobe-wants-brands-ready-for-ai-shoppers-tall.webp"
+  },
+  {
    "date": "2026-12-16",
    "topic": "AI",
    "tag": "AI tools",
