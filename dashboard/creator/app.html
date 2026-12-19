@@ -433,6 +433,7 @@
 <!DOCTYPE html>
 <html lang="en-IN">
 <head>
+<script>(function(){var t='light';try{var v=localStorage.getItem('nmx-cr-theme');t=v==='dark'||((!v||v==='auto')&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}catch(e){}document.documentElement.setAttribute('data-crt',t);})();</script><style>html[data-crt="dark"]{color-scheme:dark;background:#121211}html[data-crt="dark"] body{background:#121211;color:#f1eee7}</style>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Content Creator | NMX Labs</title>
@@ -14556,6 +14557,27 @@ window.Mp4Muxer = Mp4Muxer;
     ['end', 'Last seconds', 'REVEAL IN THE LAST SECONDS: hold the answer until the final stretch; the turn and the echo come almost together, so viewers replay it to catch the clues.'],
     ['two', 'Two reveals', 'TWO REVEALS: a first, true answer around 40% of the way in (the one most people would accept), then “but that’s not the whole story”, and the real twist late. Both answers are true; the first is incomplete, never false.']
   ];
+  var LEVELS = [
+    ['next', 'Next level', ['IDEA BAR: NEXT LEVEL. Our bar is the Coca-Cola bottle story: a bottle every Indian can pick out with eyes shut, shaped like a cocoa pod because the designer looked up the wrong plant in an encyclopaedia. Generic ideas are worthless to us. Every idea must pass all five:',
+      '1. Known in one second: a brand, object, place, habit, sound or moment that 9 out of 10 Indians recognise instantly (Parle-G, the petrol pump, a Maggi packet, the metro gate, a ₹10 coin, the IPL, a pressure-cooker whistle). Never a niche, abstract or technical subject.',
+      '2. A true twist that sounds made up: a mistake, a rivalry, a near-failure, a hidden rule, a secret of the business, a number that flips the picture. It fits in one sentence someone repeats at dinner (“the Coke bottle is shaped like a cocoa pod, by mistake”). Put that sentence in "wow".',
+      '3. A person or a decision inside it: who did it, what they risked, what went wrong.',
+      '4. One picture: the twist can be shown in a single frame (the cocoa pod next to the bottle).',
+      '5. Proven pull and a fresh angle (see PROOF below).',
+      'KILL ON SIGHT (generic): school-textbook facts (why the sky is blue, why onions make you cry, how rainbows form); anything the first paragraph of Wikipedia answers; “how does X work” with no twist; listicles; future or AI-hype topics; anything with no brand, object, person or place in it; anything a big Indian channel already told with the same twist in the last year.',
+      'HOW TO FIND THEM: brainstorm at least 40 candidates silently, kill every one that fails a test, and return only the strongest (10 if 10 survive; fewer is better than weak). Dig where the best stories hide: the brand’s own history or archive pages, old ads and packaging, patents, court cases, founders’ and designers’ interviews, engineering write-ups, government records and gazettes, museum collections, Reddit (r/todayilearned, r/india, r/AskIndia), Quora “why” threads with many upvotes, and the comments under big videos where people ask “why”.'].join('\n')],
+    ['std', 'Standard', 'IDEA BAR, STANDARD: good “ohh, is it?” ideas about everyday things, each with a real source.']
+  ];
+  var PROOF_NEXT = 'PROOF FROM YOUTUBE AND INSTAGRAM, for every idea (this separates a hunch from a hit): search YouTube for Shorts and videos on the subject, in English and in Hindi; search Instagram Reels (search Google for site:instagram.com/reel with the subject, and use Instagram’s own keyword search if you can open it). In "proof", give up to 2 similar videos per platform with their views (likes for a Reel if the views are hidden), the account and the link, exactly as you saw them; never invent a number or a link, leave it empty if you could not see it. Then judge: "demand" is high when similar videos have lakhs of views or more, medium for tens of thousands, low otherwise; "fresh" is yes when nobody big has told our exact twist, partly when it was told badly or long ago, no when a big channel told it well in the last year; "gap" is what nobody has said yet. The best ideas are high demand and fresh. Drop ideas that are low demand or not fresh, unless the twist is so strong it makes its own demand (say so in "gap").';
+  var PROOF_STD = 'If you can, check YouTube and Instagram for similar videos and fill "proof" the same way: real views, accounts and links only; leave it empty rather than guess.';
+  var WHY_NO = { known: 'Too well known', boring: 'Boring', fit: 'Not for our channel', weak: 'Weak twist', wrong: 'Not sure it’s true' };
+  function levelText(explore) { return ST.level === 'next' ? (explore ? 'THE BAR FOR EVERY ANGLE: ' + opt(LEVELS, 'next')[2].split('\n').slice(0, 6).join(' ') + '\n' + PROOF_NEXT + ' For this topic, find the strongest angle no big creator has told yet, and make it the best first video.' : opt(LEVELS, 'next')[2] + '\n' + PROOF_NEXT) : PROOF_STD; }
+  function tasteText() {
+    var no = [], later = [];
+    SAVED.batches.forEach(function (b) { (b.ideas || []).forEach(function (f) { var t = String(f.title || f.question || '').slice(0, 90); if (!t) return; if (f.mark === 'no') no.push(t + (f.why && WHY_NO[f.why] ? ' (' + WHY_NO[f.why].toLowerCase() + ')' : '')); else if (f.mark === 'later') later.push(t); }); });
+    return [no.length ? 'IDEAS I REJECTED (never suggest these, reworded versions of them, or ideas of the same kind; my reason is in brackets where I gave one): ' + no.slice(0, 40).join(' | ') : '',
+      later.length ? 'IDEAS I SAVED FOR LATER (my taste: more with this kind of pull, but not these): ' + later.slice(0, 20).join(' | ') : ''].filter(Boolean).join('\n');
+  }
   var TRENDS = [
     ['ever', 'Evergreen', 'TIMING, EVERGREEN: ideas that will be just as good in a year. No news pegs.'],
     ['mix', 'Mix', 'TIMING, MIX: mostly evergreen, with 3 or 4 ideas that ride something happening in India right now or in the next two weeks (a launch, a festival, a match, a viral moment, a season), each tied to an everyday curiosity with a lasting answer.'],
@@ -14571,7 +14593,7 @@ window.Mp4Muxer = Mp4Muxer;
     secs: Number(PREF.secs) || 45, lsecs: Number(PREF.lsecs) || 480, lang: PREF.lang || 'english', tone: PREF.tone || 'witty', proof: PREF.proof || 'screen',
     genres: Array.isArray(PREF.genres) ? PREF.genres.filter(function (g) { return has(GENRES, g); }) : [], type: has(TYPES, PREF.type) ? PREF.type : 'auto',
     cur: has(CURIOSITY, PREF.cur) ? PREF.cur : 'strong', reveal: has(REVEALS, PREF.reveal) ? PREF.reveal : 'late', trend: has(TRENDS, PREF.trend) ? PREF.trend : 'mix',
-    mine: '', start: '', q: '', showSet: true, sort: PREF.sort === 'new' ? 'new' : 'score', connect: false, busy: '' };
+    mine: '', start: '', q: '', showSet: true, level: PREF.level === 'std' ? 'std' : 'next', rejNow: {}, showRej: false, chkBusy: '', sort: PREF.sort === 'new' ? 'new' : 'score', connect: false, busy: '' };
   if (!has(LEN_SHORT, ST.secs)) ST.secs = 45;
   if (!has(LEN_LONG, ST.lsecs)) ST.lsecs = 480;
   var SAVED = load(KEY); SAVED.ideas = SAVED.ideas || []; SAVED.batches = SAVED.batches || [];
@@ -14769,20 +14791,20 @@ window.Mp4Muxer = Mp4Muxer;
     'THE NMX FRAMEWORK. A high-retention video is not a compressed movie: it is a curiosity loop built around one shift in how the viewer sees something. Follow all of it.',
     'Retention:',
     '1. Curiosity is a gap, and people want to know most when they know a little. Open the big question in the first second, then feed small bites (a clue, a number, a wrong answer knocked down) that make the gap feel closer, never closed, until the reveal.',
-    '2. Withhold on purpose. The answer appears where the reveal setting says and nowhere before it: not in the hook, not on screen, not in the title, the thumbnail or the caption.',
+    '2. Withhold on purpose, but only the final piece: every beat still teaches something real. The final answer appears where the reveal setting says and nowhere before it: not in the hook, not on screen, not in the title, the thumbnail or the caption.',
     '3. Join every beat with “but” (obstacle, twist) or “therefore” (consequence, stakes up). Never “and then”: that is a list, not a story.',
     '4. Questions inside the question: each beat ends on something new the viewer wants to know. Reset attention with a micro-shift: a new visual, a new fact or a turn in tone.',
     '5. Excitement climbs: each stage bigger than the last (a person, then a company, then an industry; a little money, then lakhs, then crores). Slow down at the edge, just before the turn.',
-    '6. The turn reframes, it doesn’t just explain. Anything after it adds something new, never a recap. The echo runs back into the hook for the replay.',
+    '6. The turn reframes, it doesn’t just explain. Anything after it adds something new, never a recap. The echo: the bonus “ohh” from their own life, then a closing line that gives their moment a new meaning; it may flow back into the hook, but never repeats it word for word.',
     'Script:',
     '7. Start where the story starts: write it, then cut the first two sentences; sentence three is usually the real opening.',
-    '8. Write for the ear: short sentences for momentum, an occasional pause for weight. Read it against the clock.',
+    '8. Write for the ear, the way people talk: full natural sentences joined with “and, so, because” (aur, toh, kyunki), a short punch only at the knock-down and the click. Read it against the clock.',
     '9. Specific beats general: not “a big company” but the name, the year, the city, the number (“8:14 AM, laptop at 4%”).',
     '10. The picture does half the talking: every spoken line has a clear visual partner; if it doesn’t, rewrite the line. Never say what the screen already shows; say why.',
     'India (what spreads here):',
     '11. Make it ours: Indian brands, places and habits first (UPI, kirana stores, DMart, Zomato, the metro, chai, cricket, a Diwali sale), prices in ₹, big numbers in lakh and crore.',
     '12. It must work on mute: the on-screen text and the visuals carry the story on their own (many watch without sound, and situations anyone can read travel across every Indian language).',
-    '13. Talk to one person (“you”, “aap”), with an everyday scene from Indian life; never a lecture, never “have you ever noticed…?” as the opening.',
+    '13. Talk to one person (“you”, “aap”): open in a moment from their own everyday life in India, then ask their question; never a lecture.',
     '14. Built to be forwarded: give the viewer a fact that makes them look smart in the family or office WhatsApp group.',
     '15. Respect: never mock a region, religion, caste, community or language; no politics; no jokes at a real person’s expense.',
     'Truth:',
@@ -14797,81 +14819,95 @@ window.Mp4Muxer = Mp4Muxer;
     'e. Pay off every promise. What comes after the reveal adds something new (how it works, what it means for you, one more surprise), never a recap.',
     'f. Close with a callback to the cold open and one line pointing to the next video for the end screen. No “like, share, subscribe” speech.'
   ].join('\n');
-  /* ---------------------------------------------------------------- v106: narration craft (the hard part) */
-  // Neeraj, 19 Dec: "no respect, no experience of storyline narration, no excitement, nothing which will make viewer glued
-  // till end ... the engine has to do it 9 and above out of 10." What follows is the craft the prompts carry, drawn from
-  // how the best explainers open and hold (Veritasium starts from the misconception; Johnny Harris writes for the picture;
-  // Dhruv Rathee: simple everyday Hindi, the conflict and stakes up front; YouTube's own advice: a cold open that matches
-  // the title, no intro), a worked example, a list of what kills a script, and a 10-point self-check that must reach 9.
+  /* ---------------------------------------------------------------- v111: tell it like a friend (the hard part) */
+  // Neeraj, 19 Dec 11:58, on a Hindi petrol-nozzle script written to the v106 rules: "this is not at all looking we are
+  // explaining anything, no sense of telling". His own opening instead: "Aapne petrol pump pr to bahut bar gye honge, aur
+  // tank bhi fill krwaya hoga, pr kya aap jante hn, petrol pump nozzle kaise work krta h ya tank full hone ke bad automatic
+  // kaise ruk jata h" - "lively, more natural, grab attention, keep him glued, a hook, attacking at the right time, reading
+  // human psychology". The v106 rules (12-word lines, one idea per sentence, hold everything back, no "aapne ... hoga"
+  // openers) produced telegraph lines and empty teasers. v111 keeps the story spine and changes how it is told: start in
+  // the viewer's own moment, let them guess, explain step by step in real sentences, pay off often, and land the click.
+  // The psychology behind it: the self-reference effect (Rogers, Kuiper & Kirker 1977), curiosity peaking when people
+  // half-know (Loewenstein 1994; Kang et al. 2009), curiosity jumping after a confident guess is proved wrong (Metcalfe
+  // et al. 2023), and the peak-end rule (Kahneman).
   function craft(lang, f) {
     var L = f === 'long', IN = lang === 'hindi' || lang === 'hinglish';
     return [
-      'NARRATION CRAFT. Write it the way the best explainer creators speak, not the way a report reads:',
-      '1. THE FIRST LINE IS THE VIDEO. ' + (L ? 'The first 30 seconds decide the retention: open on the most surprising true moment or the misconception everyone holds, show what is at stake, and promise what they will understand (never the answer). No intro, no channel name; it must match the title and thumbnail within the first few seconds.'
-        : 'In 1 to 3 seconds: one concrete picture the viewer can see plus a contradiction (“35,000 feet pe… aapki window mein jaan-boojhkar ek chhed kiya gaya hai”). 12 words at most. The first frame shows the thing; the on-screen words match the line.'),
-      '2. Start from what they believe or see, then break it. A smart adult must feel “wait, that can’t be right” and need the answer.',
-      '3. Hold the answer AND its name. Never say the technical term (the part’s name, the law’s name, the scientific word) before the turn: naming it early answers the question and the viewer leaves. After the turn, name it once if it helps them search it.',
-      '4. Every abstract idea becomes a picture or goes. Not “cabin pressure is regulated” but “cabin ki hawa window ko bahar dhakel rahi hai”. If a line has no picture you can film or draw, rewrite it.',
-      '5. Each beat ends on a small unanswered question or a consequence (“toh phir…?”, “but then why…?”). Join beats with but and so, never “and then”. No lists of facts, no “first, second, third”.',
-      '6. Stakes the viewer feels: safety, money, time, their own everyday life, what would go wrong without it, who nearly failed. One human detail beats three technical ones.',
-      '7. Rhythm for the ear: one idea per sentence; ' + (IN ? 'sentences of 12 words at most' : 'sentences of 14 words at most') + '; a 3-word punch after a longer line; one silence (… or [pause]) at the edge, right before the turn. Read it aloud against the clock.',
-      '8. The turn in one plain sentence, then one sentence of “so what” that changes how they see the everyday thing. Then one more surprise they couldn’t have guessed, never a recap.',
-      '9. The ending loops: the last words run straight into the first words, so the replay feels seamless. No “follow for more”, no “comment below”, no summary: the moment it sounds like an ending, they swipe.',
-      '10. Sound like one confident friend who just found this out, talking to one person. Warm, quick, specific. Never a teacher, never a news reader, never a salesman.',
-      IN ? 'FOR INDIAN VIEWERS (Hindi and Hinglish): talk the way a smart friend explains over chai, the register of the big Hindi explainer channels: simple everyday Hindi, English words where people say them in English (window, load, design, app, price), never Sanskritised or textbook Hindi (no प्रक्रिया, सिद्धांत, तंत्र). Use “aap” consistently. Spoken links: socho, dhyaan se dekhna, asal mein, ab maza yahan hai, toh phir. Indian scenes only where they truly fit (a Delhi–Mumbai window seat, a pressure cooker whistle, a metro gate, a kirana shelf). Big numbers in lakh and crore, money in ₹.'
-        : 'FOR AN INTERNATIONAL ENGLISH AUDIENCE: plain conversational English anyone in Mumbai, London or Toronto follows on one listen; contractions, active verbs, “you”. No slang that travels badly, no American or British idioms that need explaining. Dry, understated humour at most. Examples everyone shares (a phone, a flight, a supermarket) unless the story is Indian.',
-      'WHAT KILLS A SCRIPT (none of these may appear): announcing (“aaj hum samjhenge”, “आज हम”, “is video mein”, “in this video”, “let’s dive in”, “chaliye jaante hain”); greetings (“dosto”, “namaste”, “hey guys”); filler and hype (“yakeen maaniye”, “यकीन मानिए”, “believe me”, “you won’t believe”, “mind-blowing”, “dilchasp baat yeh hai”); lecturing (“pehle ek baat samajhte hain”, “ध्यान दीजिए”, “let me explain”); reading citations aloud (“FAA documentation mein…”, “according to the report”, “ke anusaar” line after line: name a source like a person would, at most ' + (L ? 'once per chapter' : 'twice') + '); hedging chains (“shayad”, “kaha jaata hai”, “maybe”); the term named before the turn; the same word or “lekin” again and again; a recap or summary; a call to action (“follow NMX Labs for more”); textbook words with no picture (“mechanism”, “atmospheric pressure”, “manageable level”).'
-    ].join('\n');
+      'HOW TO TELL IT: LIKE A FRIEND WHO KNOWS, TALKING TO ONE PERSON. Not a narrator, not a report, not a trailer. The viewer must feel someone is explaining something to them, and enjoying it.',
+      'WHY PEOPLE STAY (use these on purpose, in this order):',
+      '1. Their own moment first. People pay more attention to, and remember, what is about themselves. So open inside a moment the viewer has lived (' + (IN ? '“Petrol pump pe tank toh aapne kai baar full karwaya hoga…”' : '“You’ve filled up at a petrol pump a hundred times…”') + '), then ask the question they never asked, plainly, in their words (' + (IN ? '“…par kabhi socha hai, nozzle ko kaise pata chalta hai ki tank bhar gaya?”' : '“…but how does the nozzle know your tank is full?”') + '). The subject is clear in the first 3 seconds and the thing is on screen from frame one. Other openings are fine when they are stronger for this story: a “socho” scene, one shocking true fact, a challenge (“bataiye…”). Never a greeting, never “aaj hum…”.',
+      '2. Let them guess, then knock the guess down. Curiosity jumps when a confident guess turns out wrong. So say what they would assume (' + (IN ? '“Aapko lagega andar koi sensor hoga.”' : '“You’d think there’s a sensor in there.”') + ') and kill it early (' + (IN ? '“Bilkul nahi. Isme ek bhi electronic part nahi hai.”' : '“Nope. There isn’t a single electronic part in it.”') + '). Now they need the answer.',
+      '3. Keep them almost knowing. Curiosity is strongest when people know a little and feel the answer is close. So give a real piece of it every 8 to 10 seconds: a part, a clue, a step, a number. Each step answers the question the last one raised and raises the next (' + (IN ? '“Toh hawa aati kahan se hai? Isi chhed se.”' : '“So where does the air come in? Through that hole.”') + '). Never tease without giving: lines like “raaz yahin chhupa hai”, “ek part hilne wala hai”, “system ek signal ka wait kar raha hai” promise and deliver nothing, and that is when people swipe.',
+      '4. One picture they already know. Explain the unfamiliar with something from their own life (a straw, a pressure-cooker whistle, a finger on a pipe, a metro gate). One good comparison beats three technical words.',
+      '5. Hit at the right moment. The click lands after they have guessed and followed two or three steps, ' + (L ? 'at the point the reveal setting gives' : 'about two thirds of the way in (or where the reveal setting says)') + '. Just before it, one re-hook (' + (IN ? '“Ab asli khel dekho.”' : '“Now here’s the clever part.”') + ') that is paid off in the very next line.',
+      '6. End higher than you started. People remember the best moment and the last one. So the strongest “ohh” comes after the click: a consequence from their own life they never connected (' + (IN ? '“Isiliye kabhi tank khaali hote hue bhi click ho jaata hai…”' : '“That’s why it sometimes clicks off when your tank isn’t even full…”') + '). Then one closing line that gives their moment a new meaning (' + (IN ? '“Toh agli baar woh click suno… samajh jaana, ek chhote se chhed ne kaam kar diya.”' : '“So next time you hear that click… you’ll know a tiny hole just did the job.”') + '). Not a recap, not the hook repeated word for word, no “follow”.',
+      '7. Something to repeat. One line the viewer can say to a friend or the family WhatsApp group to look smart.',
+      'SOUND LIKE A PERSON TALKING:',
+      '- Full, natural sentences, mostly 6 to 18 words, linked the way people talk: ' + (IN ? 'aur, toh, kyunki, jab, par, isliye, matlab, yaani' : 'and, so, because, when, but, which means') + '. Never three short fragments in a row (' + (IN ? '“Fuel beh raha hai. Phir ek click. Flow ruk jaata hai.”' : '“Fuel flows. Then a click. It stops.”') + ' is a telegram, not talk). A 2 to 4 word punch only at the knock-down and the click.',
+      '- Talk to them: ' + (IN ? '“aap”, “aapne”, “aapki gaadi”, “agli baar jab aap…”' : '“you”, “your car”, “next time you…”') + ', at least once every two beats. Their life, their phone, their city.',
+      '- A few spoken markers make it lively: ' + (IN ? 'dekho, socho, ab maza dekho, matlab, sach mein, bas itna sa' : 'look, here’s the thing, picture this, honestly, that’s it') + '. Lightly, not in every line.',
+      '- Every line adds a fact or a step. If a line only builds suspense, replace it with the next real piece of the answer.',
+      '- Hold back the final answer, never the information. The viewer learns something in every beat; only the last piece (the click) waits.',
+      '- The technical name comes once, after the click, said simply (' + (IN ? '“Engineers isse Venturi effect kehte hain.”' : '“Engineers call it the Venturi effect.”') + '). Before the click, describe what it does.',
+      '- Sources: only as the proof setting says, and said like a person would (' + (IN ? '“nozzle banane wali companies khud yahi batati hain”' : '“the people who make these nozzles say so themselves”') + '). Never read a company or report out like a citation.',
+      '- Every line has a picture you can film or draw; the on-screen words match what is said.',
+      L ? 'LONG VIDEOS: the first 30 seconds do the same job (their moment or the most surprising true scene, the question, what is at stake, the promise of what they will understand; never the answer, no intro, no channel name), then chapters, each its own small loop that ends on a bigger question. Re-hook every 60 to 90 seconds and pay it off.' : '',
+      IN ? 'FOR INDIAN VIEWERS (Hindi and Hinglish): the voice of a smart friend explaining over chai, the way the big Hindi explainer creators talk: simple everyday Hindi, English words where people say them in English (tank, nozzle, pipe, valve, spring, sensor, app, price), never Sanskritised or textbook Hindi (no प्रक्रिया, सिद्धांत, तंत्र). “Aap” throughout. Indian scenes only where they truly fit (a petrol pump queue, a pressure cooker, a metro gate, a kirana shelf). Big numbers in lakh and crore, money in ₹. Think and write it directly in the language; never translate an English draft.'
+        : 'FOR AN INTERNATIONAL ENGLISH AUDIENCE: plain conversational English anyone in Mumbai, London or Toronto follows on one listen; contractions, active verbs, “you”. No slang that travels badly, no idioms that need explaining. Dry humour at most.',
+      'WHAT KILLS A SCRIPT (none of these may appear): announcing (“aaj hum samjhenge”, “आज हम”, “is video mein”, “in this video”, “let’s dive in”, “chaliye jaante hain”); greetings (“dosto”, “namaste”, “hey guys”); hype (“yakeen maaniye”, “believe me”, “you won’t believe”, “mind-blowing”); lecturing (“pehle ek baat samajhte hain”, “ध्यान दीजिए”, “let me explain”); telegraph lines; teasers that give nothing; reading sources aloud (“according to…”, “ke anusaar”, “X isse … kehta hai” line after line: at most ' + (L ? 'once per chapter' : 'twice') + ', and only if the proof setting asks); the technical term before the click; a recap; the hook repeated word for word at the end; a call to action (“follow NMX Labs for more”); textbook words with no picture.'
+    ].filter(Boolean).join('\n');
   }
-  function gold(lang) {                                                 // one worked example, in the family of the chosen language
+  function gold(lang) {                                                 // one worked example in the chosen language family, and the weak version it replaces
     if (lang === 'hindi' || lang === 'hinglish') return [
-      'A SCRIPT THAT SCORES 9+ (a 60-second Short, about 145 words; learn the moves, never copy the topic or the lines):',
-      '1 Hook: “35,000 feet pe… aapki window mein jaan-boojhkar ek chhed kiya gaya hai.”   [text: Yeh chhed kyun?]',
-      '2 Setup: “Agli window seat pe, beech wale sheeshe mein neeche dekhna. Ek chhota sa dot.”',
-      '3 Friction: “Ab socho. Bahar hawa itni patli ki saans na aaye. Andar, cabin ki hawa window ko bahar dhakel rahi hai. Aur usmein… chhed?”',
-      '4 Escalation: “Asal mein sheesha ek nahi, teen hain. Jise aap chhoote ho, woh bas scratch guard hai.”',
-      '5 Escalation: “Baaki dono itne mazboot ki akele poora dabaav jhel lein. Toh beech wale mein chhed kyun?”',
-      '6 Edge: “Kyunki poora khel… usi chhed ka hai.” [pause]',
-      '7 Turn: “Chhed se cabin ki hawa beech ke gap mein jaati hai. Beech wale pe load khatam; saara dabaav bahar wala jhelta hai. Aur beech wala? Backup. Bahar wala kabhi chatka, toh yahi cabin sambhaal lega.”',
-      '8 One more surprise: “Bonus: isi chhed se nami nikalti hai, isliye window pe dhundh nahi jamti.”',
-      '9 Echo: “Woh kamzori nahi, spare sheesha hai. Aur isiliye…” (runs straight back into “35,000 feet pe…”)',
-      'Why it works: a picture and a contradiction in the first line; the part is never named (“bleed hole”) before the turn; every line can be filmed; each beat ends on a question; the stakes are the viewer’s own safety; the turn is one plain sentence and the “so what” is “it’s your spare window”; no announcing, no citations read aloud, no CTA; the end loops.',
-      'The weak version of the same video (rated 4/100) opened “Plane ki window pe ye chhota sa dot kabhi notice kiya hai? … Aaj isi chhote se hole ko kholkar samjhenge. Aur yakeen maaniye…”, named “Bleed Hole” in the second beat, then lectured (“pehle ek baat samajhte hain”, “Boeing 737 ke FAA documentation mein…”, “Outflow Valve”, “manageable level”). Never write like that.'
+      'A SCRIPT THAT DOES IT (a 60-second Short, Hinglish, about 160 words; learn the moves, never copy the topic or the lines):',
+      '1 Hook (their moment + the question): “Petrol pump pe tank toh aapne kai baar full karwaya hoga. Par kabhi socha, nozzle ko kaise pata chalta hai ki tank bhar gaya?”   [text: Isko kaise pata chala?]',
+      '2 The guess, knocked down: “Aapko lagega andar koi sensor hoga. Bilkul nahi. Isme ek bhi electronic part nahi hai.”',
+      '3 Step one (a real clue): “Nozzle ki nok ke neeche dekhna. Ek pin jitna chhed hai, jisse ek patli pipe handle tak jaati hai.”',
+      '4 Step two (with a picture they know): “Petrol tezi se nikalta hai, toh is pipe se hawa kheenchta hai, straw ki tarah. Chhed khula hai, toh hawa aati rehti hai aur petrol bhi.”',
+      '5 Re-hook, paid off at once: “Ab asli khel dekho. Tank bharte hi petrol upar aata hai… aur chhed dhak jaata hai.”',
+      '6 The click: “Hawa band. Andar ek rubber ki jhilli kheench jaati hai, latch chhoot-ta hai, aur spring valve band kar deti hai. Wahi click! Engineers isse Venturi effect kehte hain.”',
+      '7 The bonus “ohh”, from their own life: “Isiliye kabhi tank khaali hote hue bhi click ho jaata hai. Chheentein chhed pe padti hain, aur nozzle samajhta hai tank full hai.”',
+      '8 The closing line: “Toh agli baar woh click suno… ek chhote se chhed ne kaam kar diya.”',
+      'For Hindi, write it the same way in Devanagari with English words in English letters: “पेट्रोल पंप पे tank तो आपने कई बार full करवाया होगा। पर कभी सोचा, nozzle को कैसे पता चलता है कि tank भर गया?”',
+      'Why it works: it starts in a moment every viewer has lived and asks their question in their words; it names their guess and kills it; every beat gives a real piece of the answer in full spoken sentences; one comparison (a straw) carries the science; the re-hook is paid off in the same breath; the term comes once, after the click; the best “ohh” comes last and is about their own car; the close gives the click a new meaning.',
+      'THE WEAK VERSION OF THE SAME VIDEO (Neeraj: “not at all looking like we are explaining anything, no sense of telling”). Never write like this:',
+      '“आप lever दबाते हैं। Fuel बह रहा है। फिर एक click।” (telegraph lines, nobody is talking to anyone) · “और clue इसी रास्ते में छुपा है।” and “Handle के अंदर एक part हिलने वाला है।” (teasing that gives nothing) · “मतलब system एक छोटे signal का wait कर रहा है।” (abstract, no picture) · “Tatsuno India इसे Venturi effect कहता है।” followed by the whole mechanism in one breath (a source read aloud, then the answer dumped instead of told step by step) · the last line repeats the hook word for word, then “Follow nmx labs for more such videos!”.'
     ].join('\n');
     return [
-      'A SCRIPT THAT SCORES 9+ (a 60-second Short, about 150 words; learn the moves, never copy the topic or the lines):',
-      '1 Hook: “At 35,000 feet, someone put a hole in your window. On purpose.”   [text: Why the hole?]',
-      '2 Setup: “Next window seat, look at the middle pane, near the bottom. A tiny dot.”',
-      '3 Friction: “Outside, the air is too thin to breathe. Inside, the cabin air is shoving that window outward. And it has a hole?”',
-      '4 Escalation: “First clue: it’s not one window. It’s three. The one you touch is just a scratch guard.”',
-      '5 Escalation: “The other two could each hold the cabin alone. So why poke a hole in one?”',
-      '6 Edge: “Because that hole… runs the whole show.” [pause]',
-      '7 Turn: “It lets cabin air into the gap, so the middle pane carries no load at all. The outer pane takes everything. The middle one just waits. If the outer pane ever cracks, it takes over.”',
-      '8 One more surprise: “Bonus: the same hole lets moisture out, so your window doesn’t fog.”',
-      '9 Echo: “It’s not a weak spot. It’s a spare window. Which is why…” (runs straight back into “At 35,000 feet…”)',
-      'Why it works: a picture and a contradiction in the first line; the part is never named before the turn; every line can be filmed; each beat ends on a question; the stakes are the viewer’s own safety; one plain sentence for the turn and one for the “so what”; no intro, no citations read aloud, no CTA; the end loops.'
+      'A SCRIPT THAT DOES IT (a 60-second Short, Indian English, about 150 words; learn the moves, never copy the topic or the lines):',
+      '1 Hook (their moment + the question): “You’ve filled up at a petrol pump a hundred times. But how does the nozzle know your tank is full?”   [text: How does it know?]',
+      '2 The guess, knocked down: “You’d think there’s a sensor in there. Nope. Not a single electronic part.”',
+      '3 Step one (a real clue): “Look under the tip of the nozzle. There’s a tiny hole, with a thin tube running back into the handle.”',
+      '4 Step two (with a picture they know): “Rushing fuel pulls air through that tube, like a straw. While the hole is open, air flows, and so does the fuel.”',
+      '5 Re-hook, paid off at once: “Now the clever part. As the tank fills, fuel rises… and covers the hole.”',
+      '6 The click: “No air. A rubber membrane in the handle gets sucked in, a latch lets go, and a spring snaps the valve shut. Click. Engineers call it the Venturi effect.”',
+      '7 The bonus “ohh”, from their own life: “That’s also why it sometimes clicks off early: a splash of fuel hits the hole, and the nozzle thinks you’re full.”',
+      '8 The closing line: “So next time you hear that click… a tiny hole just did the job.”',
+      'Why it works: it starts in a moment every viewer has lived; it names their guess and kills it; every beat gives a real piece of the answer in full sentences; one comparison carries the science; the re-hook is paid off at once; the term comes once, after the click; the best “ohh” comes last and is about their own car.',
+      'THE WEAK VERSION (never write like this): “You press the lever. Fuel flows. Then a click.” (telegraph lines) · “And the clue is hidden right here.” (teasing that gives nothing) · “Tatsuno India calls it the Venturi effect.” followed by the whole mechanism in one breath · the last line repeats the hook word for word, then “Follow for more!”.'
     ].join('\n');
   }
   var RUBRIC = [
     'SELF-CHECK BEFORE YOU ANSWER. Mark the script 0 to 10 on each line, honestly. If any mark is below 9, find the weakest line, rewrite it, and mark again. Only answer when every mark is 9 or 10, and fill "selfscore" with the final marks:',
-    'hook: the first line is a picture plus a contradiction, 12 words at most, and a smart adult must know the answer.',
-    'withhold: the answer and its technical name appear only at the turn; the title, cover and caption don’t give it away.',
-    'momentum: every beat ends on a question or a consequence; but/so, never “and then”; no lists.',
-    'pictures: every line has something to show; no textbook term left without a picture.',
-    'ear: short spoken sentences, natural words in the chosen language, inside the word range, reads aloud in time.',
-    'specific: real names, places and scenes; numbers only where they change the picture.',
-    'stakes: the viewer feels why it matters to them, and the turn changes how they see the everyday thing.',
+    'hook: it opens in the viewer’s own moment (or a stronger opening), the subject is clear in 3 seconds, and the question pulls.',
+    'guess: the obvious answer is named and knocked down early, so they need the real one.',
+    'explain: every beat gives a real piece of the answer and answers the question the last beat raised; no teasers that give nothing; one everyday comparison.',
+    'talk: it sounds like one friend talking to another: full natural sentences, “aap/you” and their life, no telegraph lines, no textbook words.',
+    'withhold: only the final piece and its technical name wait for the click; the title, cover and caption don’t give it away.',
+    'pictures: every line has something to show.',
+    'timing: the click lands after the guess and two or three steps; one re-hook just before it, paid off at once.',
     'truth: every claim is sourced; nothing invented; anything disputed is said plainly.',
-    'ending: no recap, no call to action; the last words loop into the first.',
+    'ending: the strongest “ohh” comes after the click, then a closing line with a new meaning; no recap, no repeated hook, no call to action.',
     'share: one line they will repeat in the family or office WhatsApp group.'
   ].join('\n');
-  var SELF_KEYS = '"selfscore": { "hook": 0, "withhold": 0, "momentum": 0, "pictures": 0, "ear": 0, "specific": 0, "stakes": 0, "truth": 0, "ending": 0, "share": 0, "weakest": "the line that was weakest before your last rewrite, and how you fixed it" }';
+  var SELF_KEYS = '"selfscore": { "hook": 0, "guess": 0, "explain": 0, "talk": 0, "withhold": 0, "pictures": 0, "timing": 0, "truth": 0, "ending": 0, "share": 0, "weakest": "the line that was weakest before your last rewrite, and how you fixed it" }';
+  var BEATMAP = 'HOW THE BEAT SHEET MAPS TO THIS (the beat names below stay as they are): Hook = their moment and the question; And = what they would guess, knocked down; each But or Therefore = one step of the explanation that answers the last question and raises the next (or, in an origin story, the next turn of events); the beat before the Edge ends on the re-hook; Edge = the last clue, slower; Turn = the click, in plain words, with the technical name once; Echo = the bonus “ohh” from their own life, then the closing line.';
   function production(f) {
     var L = f === 'long';
     return [
       'PRODUCTION PACK (brief, so a small team can make it today):',
-      '- music: search pixabay.com/music for background music that fits the story (mood, genre, tempo). Name up to 3 real tracks with their Pixabay page links, length and why each fits; prefer tracks whose page does not mention Content ID, and say when one does. If you cannot browse, give the mood, tempo and 2 or 3 short search terms instead. Describe the arc: where the music sits low, where it drops out (the beat before the turn), where it lifts.',
-      '- sfx: up to ' + (L ? '8' : '4') + ' sound effects tied to beats (a whoosh on a cut, a soft riser into the edge, one hit on the turn), each with a short Pixabay sound-effects search term.',
+      '- music: search pixabay.com/music for background music that fits the story (mood, genre, tempo). Name up to 3 real tracks with their Pixabay page links, length and why each fits; prefer tracks whose page does not mention Content ID, and say when one does. If you cannot browse, give the mood, tempo and 2 or 3 short search terms instead. Describe the arc: where the music sits low, where it drops out (the beat before the click), where it lifts.',
+      '- sfx: up to ' + (L ? '8' : '4') + ' sound effects tied to beats (a whoosh on a cut, a soft riser into the edge, one hit on the click), each with a short Pixabay sound-effects search term.',
       '- design: one line each for the look, the type, how text and pictures move (kinetic captions, punch-in zooms, a map, a cut-away diagram), and the transitions. Our colours: white #FFFFFF or ink #111110 backgrounds, one accent #FF5A2B; font Inter, medium weight. Flat, clean, editorial; no gradients, no glow, no blur on pictures.',
       '- images: the real pictures and clips to download, beat by beat: what it is, where to get it (the company’s own press or media kit, Wikimedia Commons with its licence, NASA or another government archive, Pexels, Unsplash, Pixabay, a screenshot of the official page that we capture ourselves, or “shoot it yourself” on a phone), the search words, a direct page link where you found one, and the licence. Never an AI-generated real person or brand logo; brand logos only from the official file.'
     ].join('\n');
@@ -14887,7 +14923,7 @@ window.Mp4Muxer = Mp4Muxer;
       L ? 'c. Numbers and dates only when they change the picture: at most one per chapter.' : 'c. At most 2 numbers or dates in the whole script, and only ones that matter to the story.',
       L ? 'd. Side stories only when they feed the main question, and never more than one per chapter.' : 'd. No side stories. At most one wrong answer, explained in one clear line, or none.',
       'e. Every sentence is complete and follows from the one before. No headline stubs (“Mission:”, “Brief:”), no fragments, never end on a colon or a half sentence. The last line is a complete sentence too.',
-      'f. The first line is one complete sentence a first-time viewer understands with zero context: the everyday thing, what is strange about it, and the question.',
+      'f. The opening is one or two complete sentences a first-time viewer understands with zero context: their own moment with the everyday thing, and the question.',
       'g. Say the twist in plain words, so the viewer knows exactly what happened (e.g. “they went looking for a picture of coca leaves and found the cocoa fruit instead”).',
       L ? 'h. Name a source naturally where the claim needs it, at most once per chapter. Never “according to X” line after line.' : 'h. Name a source at most twice in the spoken script, naturally. Never “according to X” line after line: that is research notes, not a story.',
       'i. Where the record is disputed (a mistake or a choice? a legend or a fact?), don’t present one side as fact: tell the part everyone agrees on, and say plainly what is disputed.',
@@ -14996,7 +15032,7 @@ window.Mp4Muxer = Mp4Muxer;
       .filter(function (q, i, a) { return q && a.indexOf(q) === i; }).slice(0, 120).map(function (q) { return String(q).slice(0, 90); });
     return [
       'You are the ideas editor for the NMX Labs YouTube channel and Instagram (' + (S.format === 'long' ? 'long-form 16:9 videos of about ' + lenName(S.secs) : lenName(S.secs) + ' Shorts and Reels') + ') for curious people in India. Today is ' + today() + '.',
-      FORMULA, OHH, chanLine(), sigText(),
+      FORMULA, OHH, chanLine(), sigText(), tasteText(), levelText(false),
       done.length ? 'Already on our list (don’t repeat or rephrase these): ' + done.join(' | ') : '',
       g.length ? 'GENRES this time: ' + g.map(function (x) { return x[1] + ' (' + x[3] + ')'; }).join('; ') + '.' : 'GENRES: a mix, at least five different ones across the 10: ' + GENRES.map(function (x) { return x[1] + ' (' + x[3] + ')'; }).join('; ') + '.',
       S.type === 'auto' ? 'VIDEO TYPE: pick the best type for each idea, and vary them: ' + TYPES.slice(1).map(function (x) { return x[1]; }).join(', ') + '.' : opt(TYPES, S.type)[2] + ' Every idea must suit this type.',
@@ -15005,7 +15041,7 @@ window.Mp4Muxer = Mp4Muxer;
         : 'Search what people in India are searching for and watching this week (Google Trends India, YouTube trending in India, the news), and the dates coming up in the next two weeks.'),
       opt(CURIOSITY, S.curiosity)[2],
       S.format === 'long' ? 'FORMAT: long-form, so each idea needs real depth: several surprising, sourced details and a story arc that can carry chapters.' : 'FORMAT: a Short, so each idea needs one sharp question and one clean, surprising answer.',
-      'Find 10 new ideas that pass the test. Pick ones with a story in them: a twist, a wrong popular answer, money or a rivalry, a person who fought for it, and an Indian angle where one is real. For each, check quickly that a real, sourced explanation exists (the company, the designer, the scientist, a study, a regulator, an official record). If the popular explanation is a myth, the idea can be the myth-bust. Leave out anything you can’t source.',
+      (ST.level === 'next' ? 'Find up to 10 new ideas that pass every test above; fewer is better than weak. ' : 'Find 10 new ideas that pass the test. ') + 'Pick ones with a story in them: a twist, a wrong popular answer, money or a rivalry, a person who fought for it, and an Indian angle where one is real. For each, check quickly that a real, sourced explanation exists (the company, the designer, the scientist, a study, a regulator, an official record). If the popular explanation is a myth, the idea can be the myth-bust. Leave out anything you can’t source.',
       'Write the title and hook in this language and tone. ' + L[2] + ' ' + T[2],
       'The title and the hook open the question and never give the answer. Titles: under 70 characters, never all capitals, no promise the video can’t keep.',
       'SCORE each idea against our channel’s real numbers. ' + SCORE_RULES, ANA_RULES,
@@ -15055,6 +15091,7 @@ window.Mp4Muxer = Mp4Muxer;
       'STEP 1, RESEARCH FIRST. Search for the origin: the company’s own words, the designer, the scientist, the study, the regulator, the official record. Two independent sources for every claim in the script. Gather ' + (L ? '6 to 10' : '3 to 6') + ' specific, surprising details (a name, a year, a place, a number, a line the company said, a rival who copied it). The story is built from these details, given out one at a time. If the popular explanation is wrong or unproven, say so: then the video is the myth-bust. Add an Indian example if a real one exists.',
       '',
       'STEP 2, TELL IT AS A STORY.', craft(S.lang, S.format), '', gold(S.lang), '', clarity(S.format), '', STORY, L ? '\n' + LONG_STORY : '', '',
+      BEATMAP, '',
       'THE BEAT SHEET for ' + lenName(S.secs) + ' (fill every beat, in this order, at these times; it is also our production table: time, beat, visual, spoken line):', sheetText(S), '',
       'VOICE: the whole script for ElevenLabs (Eleven v4 audio tags: square-bracket delivery cues such as [curious], [whispers], [excited], [sighs], [pause], where the delivery changes, more around the edge and the turn, a few only; ellipses for pauses; CAPITALS on at most two words' + (L ? ' per chapter' : '') + '). ' +
         (S.lang === 'english' ? '' : 'Write Hindi words in Devanagari and English words in English letters in this field, so the voice pronounces both right. ') + 'Write numbers, symbols and units the way they are spoken (35,000 as “thirty-five thousand” or “पैंतीस हज़ार”, ₹99 as “ninety-nine rupees” or “निन्यानवे रुपये”). Tags can be stacked, e.g. [curious][slow]. No SSML or <break> tags.',
@@ -15076,7 +15113,12 @@ window.Mp4Muxer = Mp4Muxer;
     { k: 'jargon', w: 0.5, re: /(atmospheric pressure|\bmechanism\b|\bphenomenon\b|manageable level|\bdifferential\b|\bregulat(e|ed|es|ion)\b|प्रक्रिया|सिद्धांत|तंत्र|\bprakriya\b|\bsiddhant\b)/gi, short: 0, long: 3, msg: 'textbook words with no picture' }
   ];
   var CTA = /(\bfollow\b|\bsubscribe\b|\blike (karo|kare|kijiye|and|this)\b|\bshare (karo|kijiye|this|with)\b|\bcomment (karo|kijiye|below|karke|kar)\b|फ़ॉलो|फॉलो|सब्सक्राइब|लाइक कर|शेयर कर|कमेंट कर)/i;
-  var NOTICED = /(kabhi notice|notice kiya hai|कभी notice|कभी नोटिस|ever noticed|have you ever)/i;
+  // v111: the relatable opener ("aapne ... hoga, par kya aap jaante hain") is now the preferred hook, so it is no longer marked down.
+  // What is marked down instead: telegraph lines, teasers that give nothing, never talking to the viewer, and an ending that repeats the hook.
+  var TEASE = /(छुप[ाी] (है|हुआ)|\bchhup[aei] (hai|hua|hui)\b|हिलने वाला|\bhilne wala\b|रोकने वाला|\brokne wala\b|(होने|आने) वाला है|\b(hone|aane) wala hai\b|का wait|\bwait kar rah[aie]\b|clue (इसी|यहीं|यहाँ)|\bclue (isi|yahin|yahan)\b|राज़? (यहीं|इसी)|\braaz (yahin|isi)\b|\b(the )?clue is (hidden|right)\b|\bis about to (move|happen|stop|change)\b|\bwaiting for a (tiny |small )?signal\b|\bhidden right here\b)/gi;
+  var YOU = /(\baa?p\b|\baa?pn?e\b|\baa?pk[aei]\b|\baa?pko\b|आप|\byou\b|\byour\b|\byou(’|')(ll|ve|d|re)\b)/gi;
+  function bits(t) { return String(t || '').split(/[.?!।…]+|\n+/).map(function (s) { return s.trim(); }).filter(Boolean); }
+  function wcount(s) { return String(s || '').split(/\s+/).filter(function (w) { return /[\p{L}\p{N}]/u.test(w); }).length; }
   var STARTS_BUT = /^(लेकिन|पर |मगर|lekin\b|par\b|magar\b|but\b)/i;
   function sentences(t) { return String(t || '').split(/[.?!।…]+|\n+/).map(function (s) { return s.trim(); }).filter(function (s) { return s.split(/\s+/).length > 1; }); }
   function lint(d) {
@@ -15090,14 +15132,28 @@ window.Mp4Muxer = Mp4Muxer;
     var last = b.length ? plainVO(b[b.length - 1].vo) : '';
     if (CTA.test(last)) add(1.5, 'ends on a call to action: end on the echo instead');
     var first = b.length ? plainVO(b[0].vo) : '', fs = sentences(first)[0] || first, fw = fs.split(/\s+/).filter(Boolean).length;
-    if (!L && fw > 14) add(1, 'the first line runs ' + fw + ' words: 12 at most');
-    if (NOTICED.test(first)) add(1, 'opens with “have you ever noticed…?”: open on the picture and the contradiction');
-    var lim = IN ? 15 : 18, longS = sentences(vo).filter(function (s) { return s.split(/\s+/).length > lim; });
-    if (longS.length) add(Math.min(1.5, 0.3 * longS.length), longS.length + ' sentence' + (longS.length > 1 ? 's' : '') + ' over ' + lim + ' words (hard on the ear)');
+    var hw = wcount(first);
+    if (!L && fw > 24) add(0.5, 'the first sentence runs ' + fw + ' words: say their moment, then the question, in two sentences');
+    else if (!L && hw > 34) add(0.5, 'the hook runs ' + hw + ' words: keep it under 30');
+    var lim = IN ? 22 : 24, longS = sentences(vo).filter(function (s) { return s.split(/\s+/).length > lim; });
+    if (longS.length) add(Math.min(1, 0.25 * longS.length), longS.length + ' sentence' + (longS.length > 1 ? 's' : '') + ' over ' + lim + ' words (hard on the ear)');
+    var bs = bits(vo), run = 0, runs = 0, tot = 0; bs.forEach(function (s) { var n = wcount(s); tot += n; if (n && n <= 4) { run++; if (run === 3) runs++; } else run = 0; });
+    if (runs) add(Math.min(1.5, 0.5 * runs), runs + ' run' + (runs > 1 ? 's' : '') + ' of telegraph lines (three or more 1–4 word sentences in a row): talk in full sentences joined with ' + (IN ? 'aur, toh, kyunki' : 'and, so, because'));
+    else if (bs.length >= 8 && tot / bs.length < 6.5) add(0.5, 'choppy: ' + (tot / bs.length).toFixed(1) + ' words a sentence on average (natural talk is 8 to 14)');
+    var tz = vo.match(TEASE) || [], tlim = L ? 3 : 1;
+    if (tz.length > tlim) add(Math.min(1, 0.5 * (tz.length - tlim)), 'teases instead of telling (“' + tz.slice(0, 2).join('”, “') + '”): give the next real piece of the answer');
+    var yous = (vo.replace(/अपने आप|\bapne aap\b/gi, '').match(YOU) || []).length;
+    if (yous < (L ? 6 : 2)) add(1, 'hardly talks to the viewer (' + yous + '× “' + (IN ? 'aap' : 'you') + '”): start in their own moment and keep talking to them');
+    if (b.length > 2) {
+      var hk = (sentences(first)[0] || first).toLowerCase().match(/[\p{L}\p{M}]{3,}/gu) || [], endT = plainVO(b[b.length - 1].vo).toLowerCase();
+      var same = hk.filter(function (w) { return endT.indexOf(w) > -1; }).length;
+      if (hk.length >= 4 && same / hk.length >= 0.75) add(1, 'the last line repeats the hook word for word: end on what it now means for them');
+    }
     var buts = sentences(vo).filter(function (s) { return STARTS_BUT.test(s); }).length;
     if (buts > (L ? 10 : 3)) add(0.5, buts + ' sentences start with “lekin/but”');
     var freq = {}; (vo.toLowerCase().match(/[\p{L}\p{M}]{5,}/gu) || []).forEach(function (w) { if (!STOPW.test(w)) freq[w] = (freq[w] || 0) + 1; });
-    var cap = L ? Math.max(8, Math.round(wc / 60)) : 4, rep = Object.keys(freq).filter(function (w) { return freq[w] > cap; }).sort(function (a, c) { return freq[c] - freq[a]; });
+    var subj = String((d.question || '') + ' ' + (d.title || '')).toLowerCase();                 // v111: the subject's own words may repeat
+    var cap = L ? Math.max(8, Math.round(wc / 60)) : 5, rep = Object.keys(freq).filter(function (w) { return freq[w] > cap && subj.indexOf(w) < 0; }).sort(function (a, c) { return freq[c] - freq[a]; });
     if (rep.length) add(Math.min(1, 0.5 * rep.length), 'repeats ' + rep.slice(0, 3).map(function (w) { return '“' + w + '” ×' + freq[w]; }).join(', '));
     var ti = -1; for (var i = 0; i < b.length; i++) if (/turn|reveal/i.test(b[i].role || '') && !/first/i.test(b[i].role || '')) { ti = i; break; }
     var before = ti > 0 ? b.slice(0, ti).map(function (x) { return plainVO(x.vo); }).join(' ').toLowerCase() : '';
@@ -15119,7 +15175,7 @@ window.Mp4Muxer = Mp4Muxer;
     return { score: Math.max(0, Math.round((10 - pen) * 10) / 10), items: out };
   }
   function problems(d) { return lint(d).items; }
-  var SELF_N = { hook: 'hook', withhold: 'holding the answer', momentum: 'momentum', pictures: 'pictures', ear: 'for the ear', specific: 'specific', stakes: 'stakes', truth: 'truth', ending: 'ending', share: 'worth sharing' };
+  var SELF_N = { hook: 'hook', guess: 'the guess', explain: 'explaining', talk: 'talking like a person', withhold: 'holding the answer', pictures: 'pictures', timing: 'timing', truth: 'truth', ending: 'ending', share: 'worth sharing', momentum: 'momentum', ear: 'for the ear', specific: 'specific', stakes: 'stakes' };
   function selfOf(d) {
     var s = d && d.selfscore; if (!s || typeof s !== 'object') return null;
     var ks = Object.keys(SELF_N).filter(function (k) { return s[k] != null && !isNaN(s[k]); }); if (ks.length < 5) return null;
@@ -15259,8 +15315,8 @@ window.Mp4Muxer = Mp4Muxer;
      around my input": a topic gets researched first (what it is, the facts, the timeline, what people get wrong),
      then 6 to 8 videos that all stay on it, with the best first one marked. */
   function ideaSchema(qd) {
-    return '{ "question": "' + qd + '", "title": "", "hook": "first spoken line, 12 words at most, no answer", "genre": "one of: ' + GENRES.map(function (x) { return x[0]; }).join(', ') +
-      '", "type": "one of: ' + TYPES.slice(1).map(function (x) { return x[0]; }).join(', ') + '", "best_as": "short | long | both", "reason": "the real reason in one sentence, in English (for me only)", "twist": "the turn in the middle that makes it a story", "india": "the Indian angle, if there is a real one", "why_now": "the trend or date it rides, or empty if it is evergreen", "shelf": "evergreen | weeks | days", "source": "who says so", "save": "why someone saves it", "share": "who they would send it to and why", ' + ANA_KEYS + ', ' + SCORE_KEYS + ' }';
+    return '{ "question": "' + qd + '", "title": "", "hook": "the opening as spoken: the viewer’s own moment and the question (or a stronger opening), 30 words at most, no answer", "genre": "one of: ' + GENRES.map(function (x) { return x[0]; }).join(', ') +
+      '", "type": "one of: ' + TYPES.slice(1).map(function (x) { return x[0]; }).join(', ') + '", "best_as": "short | long | both", "reason": "the real reason in one sentence, in English (for me only)", "twist": "the turn in the middle that makes it a story", "india": "the Indian angle, if there is a real one", "why_now": "the trend or date it rides, or empty if it is evergreen", "shelf": "evergreen | weeks | days", "source": "who says so", "save": "why someone saves it", "share": "who they would send it to and why", "wow": "the one sentence someone repeats at dinner", "proof": { "yt": [ { "title": "", "channel": "", "views": "", "url": "" } ], "ig": [ { "account": "", "views": "", "url": "" } ], "demand": "high | medium | low", "fresh": "yes | partly | no", "gap": "what nobody has said yet" }, ' + ANA_KEYS + ', ' + SCORE_KEYS + ' }';
   }
   function explorePrompt(topic, trends) {
     var S = cur(), Lg = opt(LANGS, S.lang), T = opt(TONES, S.tone);
@@ -15271,7 +15327,7 @@ window.Mp4Muxer = Mp4Muxer;
       ST.fromAn ? 'WHY THIS TOPIC, FROM OUR POST ANALYSIS (make the first angle this exact video, then the others): ' + ST.fromAn : '',
       'STEP 1, FIND OUT WHAT IT IS. Search the web now. Work out exactly what it refers to; if it could mean more than one thing, take the one people are talking about now and say so in "note". Gather: what it is in plain words; why people are talking about it now; how it works, explained with a picture; the timeline (dates, who did what); the most surprising true details (names, numbers, a line from the people behind it); what people get wrong; what it means for people in India, if anything real; what is unknown or disputed. Two independent sources for every fact, the original first (the company’s own post, the paper, the official record).',
       'STEP 2, FIND THE VIDEOS INSIDE IT. 6 to 8 different angles that all stay on this topic: the core “what is it and how does it work”, the surprising history behind it, the hype or the myth against what is true, what it means for an everyday Indian, the business (who pays, who wins), a this-vs-that with something people already know, what happens next. Each angle needs its own question, a real twist and a hook. Put the best first video’s index in "best".',
-      FORMULA, OHH, chanLine(), sigText(),
+      FORMULA, OHH, chanLine(), sigText(), tasteText(), levelText(true),
       S.trend !== 'ever' && trends ? 'WHAT IS MOVING IN INDIA RIGHT NOW (read by our backend a few minutes ago; use it only where it truly connects to the topic):\n' + trends : '',
       opt(CURIOSITY, S.curiosity)[2],
       'Write the title and hook in this language and tone. ' + Lg[2] + ' ' + T[2],
@@ -15296,10 +15352,11 @@ window.Mp4Muxer = Mp4Muxer;
   }
   function sigText() { var G = window.NMX_SIGNALS, K = window.NMX_KW, t = ''; try { t = G && G.text ? G.text() : ''; } catch (x) {} try { var k2 = K && K.text ? K.text() : ''; if (k2) t = (t ? t + '\n' : '') + k2; } catch (x) {} return t; }
   function sigHTML() { var G = window.NMX_SIGNALS; try { return G && G.html ? G.html() : ''; } catch (x) { return ''; } }
-  function findLabel() { return String(ST.start || '').trim() ? 'Explore this topic (AI)' : 'Find 10 ideas (AI)'; }
+  function findLabel() { return String(ST.start || '').trim() ? 'Explore this topic (AI)' : ST.level === 'next' ? 'Find next-level ideas (AI)' : 'Find 10 ideas (AI)'; }
   function startNote() {
     return String(ST.start || '').trim() ? 'Researches what it is first (the facts, the timeline, what people get wrong), then 6 to 8 videos on this topic only, with the best first one marked.'
-      : 'Leave it empty for ten fresh “ohh, is it?” ideas with your settings, scored against your channel. Type a topic and it explores that instead.';
+      : ST.level === 'next' ? 'With the topic box empty, it looks for Coke-level ideas: something every Indian knows, a true story nobody has heard, checked against what already did well on YouTube and Instagram. Type a topic and it explores that instead.'
+      : 'With the topic box empty, it finds ten fresh “ohh, is it?” ideas with your settings, scored against your channel. Type a topic and it explores that instead.';
   }
   function summaryOf(S) {
     return [(S.format === 'long' ? 'Long video, ' : 'Short, ') + lenName(S.secs), opt(LANGS, S.lang)[1], opt(TONES, S.tone)[1], opt(CURIOSITY, S.curiosity)[1] + ' curiosity', 'answer ' + opt(REVEALS, S.reveal)[1].toLowerCase(),
@@ -15316,7 +15373,7 @@ window.Mp4Muxer = Mp4Muxer;
       'THE DRAFT:', b.map(function (x, i) { return (i + 1) + '. ' + (x.from != null ? clock(x.from, S.format) + '–' + clock(x.to, S.format) + ' ' : '') + (x.role || '') + ': ' + plainVO(x.vo); }).join('\n'), '',
       settingsText(S), '',
       'REWRITE IT.', craft(S.lang, S.format), '', gold(S.lang), '', clarity(S.format), '', STORY, S.format === 'long' ? '\n' + LONG_STORY : '', '',
-      'THE BEAT SHEET for ' + lenName(S.secs) + ':', sheetText(S), '',
+      BEATMAP, 'THE BEAT SHEET for ' + lenName(S.secs) + ':', sheetText(S), '',
       'VOICE: the whole script for ElevenLabs (Eleven v4 audio tags such as [curious], [whispers], [pause], a few only, more around the edge and the turn; ellipses for pauses; numbers written as spoken). ' + (S.lang === 'english' ? '' : 'Hindi words in Devanagari and English words in English letters in this field. ') + 'No SSML.',
       'Keep the title, ' + (S.format === 'long' ? 'thumbnail' : 'cover') + ', description, caption and pinned comment in step with the new script; none of them gives the answer away.', '',
       pack(S.format), '', production(S.format), '', RUBRIC, '', jsonSpec(S.format)].filter(function (x) { return x !== ''; }).join('\n');
@@ -15372,7 +15429,7 @@ window.Mp4Muxer = Mp4Muxer;
   function dropIdea(k) { delete ST.built[k]; SAVED.ideas = SAVED.ideas.filter(function (x) { return x.key !== k; }); delete SAVED.sync.di[k]; SAVED.sync.dd[k] = 1; persist(); syncSoon(); }
   function keepPrefs() {
     PREF = { avatar: ST.avatar, voice: ST.voice, fmt: ST.fmt, secs: ST.secs, lsecs: ST.lsecs, lang: ST.lang, tone: ST.tone, proof: ST.proof, genres: ST.genres, type: ST.type,
-      cur: ST.cur, reveal: ST.reveal, trend: ST.trend, sort: ST.sort, showSet: ST.showSet, up: Date.now() };
+      cur: ST.cur, reveal: ST.reveal, trend: ST.trend, sort: ST.sort, showSet: ST.showSet, level: ST.level, up: Date.now() };
     save(PKEY, PREF); SAVED.sync.dp = 1; persist(); syncSoon(4000);
   }
   function sheetCall(action, data, wait) {
@@ -15473,6 +15530,7 @@ window.Mp4Muxer = Mp4Muxer;
   function applyPrefs(p) {
     PREF = p; save(PKEY, p);
     ['avatar', 'voice', 'lang', 'tone', 'proof', 'type', 'reveal', 'trend', 'sort'].forEach(function (k) { if (p[k]) ST[k] = p[k]; });
+    if (p.level === 'std' || p.level === 'next') ST.level = p.level;
     if (p.cur) ST.cur = p.cur; if (p.fmt) ST.fmt = p.fmt === 'long' ? 'long' : 'short';
     if (has(LEN_SHORT, Number(p.secs))) ST.secs = Number(p.secs); if (has(LEN_LONG, Number(p.lsecs))) ST.lsecs = Number(p.lsecs);
     if (Array.isArray(p.genres)) ST.genres = p.genres.filter(function (g) { return has(GENRES, g); });
@@ -15634,7 +15692,7 @@ window.Mp4Muxer = Mp4Muxer;
     ST.msg = start ? 'Researching “' + cut(start, 60) + '” first, then the videos inside it…' : ST.trend === 'ever' ? 'Finding ideas…' : 'Reading what’s trending in India, then finding ideas…'; ST.busy = 'find'; draw();
     trendLines().then(function (tr) {
       ST.msg = start ? 'Exploring “' + cut(start, 60) + '”…' : 'Finding ideas…'; draw();
-      return NR.ask({ system: SYS, prompt: findPrompt(start, tr), search: start ? 10 : ST.trend === 'ever' ? 4 : 6, max: start ? 13000 : 11000, title: start ? 'Explore “' + cut(start, 40) + '” with any AI' : 'New video ideas with any AI' });
+      return NR.ask({ system: SYS, prompt: findPrompt(start, tr), search: start ? (ST.level === 'next' ? 12 : 10) : ST.level === 'next' ? (ST.trend === 'ever' ? 10 : 12) : ST.trend === 'ever' ? 4 : 6, max: start || ST.level === 'next' ? 13000 : 11000, title: start ? 'Explore “' + cut(start, 40) + '” with any AI' : 'New video ideas with any AI' });
     }).then(function (r) {
       var j = NR.parseJSON(r.text), list = ((j && j.ideas) || []).filter(function (x) { return x && x.question; }).slice(0, 12);
       if (!list.length) throw new Error(start ? 'The AI didn’t send back any videos for “' + cut(start, 40) + '”. Try again, or say a little more about the topic.' : 'The AI didn’t send back any ideas. Try again.');
@@ -15726,6 +15784,7 @@ window.Mp4Muxer = Mp4Muxer;
     rv: { early: [[0.33], 'About a third in, then deeper'], middle: [[0.55], 'Just past halfway'], late: [[0.74], 'Three quarters in, the classic turn'], end: [[0.88], 'In the final seconds'], two: [[0.4, 0.78], 'A first answer, then the real twist'] },
     lang: { english: ['En', 'Indian English'], hinglish: ['Hi·En', 'Hindi and English, in Roman script'], hindi: ['हि', 'Everyday Hindi, in Devanagari'] },
     tone: { witty: ['😏', 'Dry, playful, never forced'], explain: ['☕', 'The smart friend over chai'], suspense: ['🕵️', 'A mystery being solved'], myth: ['🔨', 'Name the belief, take it apart'], doc: ['🎬', 'Measured and cinematic, Vox-like'], kissa: ['📖', '“Ek company thi…”'] },
+    level: { next: ['🔥', 'Coke-level: famous, true, unbelievable, proven on YouTube and Instagram'], std: ['🙂', 'Everyday “ohh, is it?” ideas, ten at a time'] },
     proof: { screen: ['🪪', 'A source card at the turn'], say: ['🗣️', 'Said aloud, twice at most'], desc: ['📝', 'Listed in the description'] }
   };
   function ocards(list, cur, attr, map) {
@@ -16064,25 +16123,39 @@ window.Mp4Muxer = Mp4Muxer;
   }
   function q() { return String(ST.q || '').toLowerCase().split(/\s+/).filter(Boolean); }
   function hit(text) { var t = String(text || '').toLowerCase(); return q().every(function (w) { return t.indexOf(w) > -1; }); }
-  function ideaList(bt, bi) {
-    var list = (bt.ideas || []).map(function (f, i) { return { f: f, i: i, sc: scoreOf(f.score) }; })
-      .filter(function (o) { return hit([o.f.title, o.f.question, o.f.twist, o.f.why_now, genreName(o.f.genre), o.f.type].join(' ')); });
+  function ideaList(bt, bi, only) {
+    var all = (bt.ideas || []).map(function (f, i) { return { f: f, i: i, sc: scoreOf(f.score) }; })
+      .filter(function (o) { return hit([o.f.title, o.f.question, o.f.twist, o.f.why_now, o.f.wow, genreName(o.f.genre), o.f.type].join(' ')); });
+    var nRej = all.filter(function (o) { return o.f.mark === 'no'; }).length;
+    var list = all.filter(function (o) { return only === 'later' ? o.f.mark === 'later' : o.f.mark !== 'no' || ST.showRej || ST.rejNow['L' + bt.id + ':' + o.i]; });
     if (ST.sort === 'score') list.sort(function (a, c) { return ((c.sc && c.sc.total) || 0) - ((a.sc && a.sc.total) || 0); });
-    if (!list.length) return q().length ? '' : '<p class="yt-small">No ideas in this list.</p>';
-    if (!ST.whyAuto[bt.id] && bi === 0) { ST.whyAuto[bt.id] = 1; var bix = bt.best != null && bt.ideas[bt.best] ? bt.best : list.slice().sort(function (a, c) { return ((c.sc && c.sc.total) || 0) - ((a.sc && a.sc.total) || 0); })[0].i; ST.why['L' + bt.id + ':' + bix] = 1; }
-    return '<ol class="yt-list">' + list.map(function (o) {
-      var f = o.f, k = keyOf(f.question), have = entry(k), on = MATCH.list[k], T = f.type && has(TYPES, f.type) ? opt(TYPES, f.type)[1] : '';
+    var C = window.NMX_YTC, conn = !!(C && C.on && C.on()), unchecked = (bt.ideas || []).some(function (f) { return f.mark !== 'no' && !(f.yt && f.yt.comp); });
+    var bar = only ? '' : (conn && unchecked ? '<button class="btn btn--sm" type="button" data-ytchkall="' + e(bt.id) + '"' + (ST.chkBusy ? ' disabled' : '') + '>' + (ST.chkBusy === bt.id ? 'Checking YouTube…' : 'Check every idea on YouTube') + '</button><span>real views of similar videos, read from YouTube</span>' : '') +
+      (nRej ? '<button class="link" type="button" data-ytrejshow="1">' + nRej + ' rejected · ' + (ST.showRej ? 'hide' : 'show') + '</button>' : '');
+    bar = bar ? '<div class="yt-batchbar">' + bar + '</div>' : '';
+    if (!list.length) return q().length || only ? '' : bar + '<p class="yt-small">' + (nRej ? 'Every idea in this list is rejected.' : 'No ideas in this list.') + '</p>';
+    var live = list.filter(function (o) { return o.f.mark !== 'no'; });
+    if (!only && live.length && !ST.whyAuto[bt.id] && bi === 0) { ST.whyAuto[bt.id] = 1; var bix = bt.best != null && bt.ideas[bt.best] && bt.ideas[bt.best].mark !== 'no' ? bt.best : live.slice().sort(function (a, c) { return ((c.sc && c.sc.total) || 0) - ((a.sc && a.sc.total) || 0); })[0].i; ST.why['L' + bt.id + ':' + bix] = 1; }
+    return bar + '<ol class="yt-list">' + list.map(function (o) {
+      var f = o.f, k = keyOf(f.question), have = entry(k), on = MATCH.list[k], T = f.type && has(TYPES, f.type) ? opt(TYPES, f.type)[1] : '', bk = bi + ':' + o.i;
       var lk = 'L' + bt.id + ':' + o.i, lS = { format: f.best_as === 'long' ? 'long' : bt.format || 'short', secs: bt.secs || 45, reveal: cur().reveal || 'late', lang: bt.lang || 'english' };
+      if (f.mark === 'no' && only !== 'later') {
+        if (ST.rejNow[lk]) return rejRow(f, bk);
+        return '<li class="yt-row is-no"><div class="yt-rowmain"><b>' + e(f.title || f.question) + '</b><small>Rejected' + (f.why && WHY_NO[f.why] ? ': ' + e(WHY_NO[f.why].toLowerCase()) : '') + '</small></div><button class="btn btn--sm" type="button" data-ytmk="undo" data-ytb="' + bk + '">Bring it back</button></li>';
+      }
       var tags = (f.genre ? '<span class="yt-tag">' + e(genreName(f.genre)) + '</span>' : '') + (T ? '<span class="yt-tag">' + e(T) + '</span>' : '') +
         (f.best_as ? '<span class="yt-tag">Best as ' + (f.best_as === 'long' ? 'a long video' : f.best_as === 'both' ? 'a Short or a long video' : 'a Short') + '</span>' : '') +
         (f.why_now ? '<span class="yt-tag yt-hot">🔥 ' + e(cut(f.why_now, 60)) + '</span>' : '') + (f.shelf === 'days' ? '<span class="yt-tag yt-hot">Make it this week</span>' : '');
-      var act = have ? '<button class="btn btn--sm" type="button" data-ytf="' + bi + ':' + o.i + '">' + (have.posted && have.posted.on ? 'Posted: show' : 'Researched: show') + '</button>'
+      var act = have ? '<button class="btn btn--sm" type="button" data-ytf="' + bk + '">' + (have.posted && have.posted.on ? 'Posted: show' : 'Researched: show') + '</button>'
         : on ? '<a class="btn btn--sm" href="' + e(vUrl(on)) + '" target="_blank" rel="noopener" title="' + e(on.title) + '">On YouTube' + (on.views != null ? ' · ' + fmt(on.views) : '') + '</a>'
-        : '<button class="btn btn--sm" type="button" data-ytf="' + bi + ':' + o.i + '"' + (ST.busy ? ' disabled' : '') + '>Research and build</button>';
+        : '<button class="btn btn--sm" type="button" data-ytf="' + bk + '"' + (ST.busy ? ' disabled' : '') + '>Research and build</button>';
+      var marks = '<div class="yt-mk"><button class="btn btn--sm' + (f.mark === 'later' ? ' on' : '') + '" type="button" data-ytmk="later" data-ytb="' + bk + '" aria-pressed="' + (f.mark === 'later') + '" title="Keep it in the Saved tab for another day">' + (f.mark === 'later' ? '★ Saved for later' : '☆ Save for later') + '</button>' +
+        '<button class="btn btn--sm yt-rej" type="button" data-ytmk="no" data-ytb="' + bk + '" title="Reject it: it disappears, and the AI is told never to suggest it or anything like it again">✕ Reject</button></div>';
       return '<li class="yt-row' + fresh('r' + bt.id + ':' + o.i) + '">' + (o.sc ? ring(o.sc, 40) : '<span class="yt-ring yt-ring--none"></span>') + '<div class="yt-rowmain"><b>' + e(f.title || f.question) + '</b>' + (tags ? '<span class="yt-tags">' + tags + '</span>' : '') +
-        (f.hook ? '<small class="yt-hk">“' + e(f.hook) + '”</small>' : '') +
+        (f.hook ? '<small class="yt-hk">“' + e(f.hook) + '”</small>' : '') + (f.wow ? '<small class="yt-wow">💡 ' + e(f.wow) + '</small>' : '') +
         '<small>' + e(f.question) + (f.twist ? ' · Twist: ' + e(f.twist) : '') + (f.india ? ' · India: ' + e(f.india) : '') + (f.source ? ' · ' + e(f.source) : '') + '</small>' +
-        (o.sc && o.sc.why ? '<small class="yt-why"><b style="color:' + band(o.sc.total)[1] + '">' + band(o.sc.total)[0] + ':</b> ' + e(o.sc.why) + '</small>' : '') + stripHTML(lk, f, lS) + '</div>' + act + (ST.why[lk] || ST.seo[lk] ? '<div class="yt-rowx">' + extrasFor(lk, f, lS) + '</div>' : '') + '</li>';
+        proofHTML(f) +
+        (o.sc && o.sc.why ? '<small class="yt-why"><b style="color:' + band(o.sc.total)[1] + '">' + band(o.sc.total)[0] + ':</b> ' + e(o.sc.why) + '</small>' : '') + stripHTML(lk, f, lS) + marks + '</div>' + act + (ST.why[lk] || ST.seo[lk] ? '<div class="yt-rowx">' + extrasFor(lk, f, lS) + '</div>' : '') + '</li>';
     }).join('') + '</ol>';
   }
   function batchHead(bt, first) {
@@ -16116,6 +16189,8 @@ window.Mp4Muxer = Mp4Muxer;
       var ch = g.history.filter(cardHit);
       body = (ch.length ? '<div class="yt-cards">' + ch.map(card).join('') + '</div>' : (q().length ? '' : '<p class="yt-small">Researched videos move here a day after you make them.</p>')) +
         g.older.map(function (bt) { var l = ideaList(bt, SAVED.batches.indexOf(bt)); return l ? batchHead(bt) + l : ''; }).join('');
+    } else if (ST.tab === 'saved') {
+      body = savedHTML();
     } else {
       var cp = g.posted.filter(cardHit), rest = g.rest.filter(function (y) { return hit(y.title); });
       var free = SAVED.ideas.filter(function (x) { return x.d && !(x.posted && x.posted.on); });
@@ -16131,13 +16206,66 @@ window.Mp4Muxer = Mp4Muxer;
     }
     return body || '<p class="yt-small">Nothing matches “' + e(ST.q) + '”.</p>';
   }
+  function findRow() {
+    return '<div class="yt-findrow"><div class="yt-findbtns"><button class="btn btn--go yt-findgo" type="button" id="ytFind"' + (ST.busy ? ' disabled' : '') + '>' + findLabel() + '</button>' +
+      '<button class="btn" type="button" id="ytLucky"' + (ST.busy ? ' disabled' : '') + ' title="Research a random starting question with these settings">🎲 Surprise me</button></div>' +
+      '<p class="yt-startnote" id="ytStartNote">' + e(startNote()) + '</p>' +
+      (ST.msg ? '<p class="status yt-status' + (ST.busy ? ' yt-working' : '') + '">' + e(ST.msg) + '</p>' : '') + '</div>';
+  }
+  function proofHTML(f) {                                               // what YouTube and Instagram say about an idea
+    var P = f.proof && typeof f.proof === 'object' ? f.proof : {}, out = [], tags = [], C = window.NMX_YTC;
+    var lk = function (u, t) { return /^https:\/\//.test(u || '') ? '<a href="' + e(u) + '" target="_blank" rel="noopener">' + e(t) + '</a>' : e(t); };
+    (P.yt || []).filter(function (v) { return v && (v.title || v.url); }).slice(0, 2).forEach(function (v) { out.push('<span class="yt-pf" title="' + e((v.channel ? v.channel + ': ' : '') + (v.title || '')) + '"><i class="yt-pfy" aria-label="YouTube">▶</i>' + lk(v.url, cut(v.title || v.channel || 'YouTube', 44)) + (v.views ? ' <b>' + e(v.views) + '</b>' : '') + '</span>'); });
+    (P.ig || []).filter(function (v) { return v && (v.account || v.url); }).slice(0, 2).forEach(function (v) { out.push('<span class="yt-pf"><i class="yt-pfi" aria-label="Instagram">◎</i>' + lk(v.url, cut(v.account || 'Reel', 30)) + (v.views ? ' <b>' + e(v.views) + '</b>' : '') + '</span>'); });
+    var m = f.yt && f.yt.comp && C && C.metrics ? C.metrics(f.yt.comp) : null;
+    if (m) out.push('<span class="yt-pf yt-pfr" title="Read from YouTube for “' + e(f.yt.comp.kw || '') + '”">YouTube now: similar videos ' + fmt(Math.round(m.medViews || 0)) + ' views (typical)' + (m.small ? ' · ' + m.small + ' small channel' + (m.small > 1 ? 's' : '') + ' won' : '') + (m.recent ? ' · ' + m.recent + ' recent' : '') + '</span>');
+    if (P.demand) tags.push('<span class="yt-sg' + (/high/i.test(P.demand) ? ' up' : '') + '">Demand ' + e(String(P.demand).toLowerCase()) + '</span>');
+    if (P.fresh) { var fr = String(P.fresh).toLowerCase(); tags.push('<span class="yt-sg' + (/^yes/.test(fr) ? ' up' : /^no/.test(fr) ? ' dn' : '') + '">' + (/^yes/.test(fr) ? 'Fresh twist' : /^no/.test(fr) ? 'Already done' : 'Partly done') + '</span>'); }
+    if (!out.length && !tags.length && !P.gap) return '';
+    return '<div class="yt-proof2">' + tags.join('') + out.join('') + (P.gap ? '<small>Nobody has said yet: ' + e(P.gap) + '</small>' : '') + '</div>';
+  }
+  function rejRow(f, b) {
+    return '<li class="yt-row yt-rejrow"><div class="yt-rowmain"><b>Rejected: ' + e(cut(f.title || f.question, 80)) + '</b><small>It won’t be suggested again, and neither will ideas like it. Why? <span class="yt-whyno">' +
+      Object.keys(WHY_NO).map(function (k) { return '<button class="chip' + (f.why === k ? ' on' : '') + '" type="button" data-ytmk="why:' + k + '" data-ytb="' + b + '">' + e(WHY_NO[k]) + '</button>'; }).join('') + '</span></small></div>' +
+      '<button class="btn btn--sm" type="button" data-ytmk="undo" data-ytb="' + b + '">Undo</button></li>';
+  }
+  function markIdea(b) {
+    var p = String(b.getAttribute('data-ytb') || '').split(':'), bt = SAVED.batches[Number(p[0])], i = Number(p[1]), f = bt && bt.ideas[i]; if (!f) return;
+    var m = b.getAttribute('data-ytmk'), lk = 'L' + bt.id + ':' + i;
+    if (m === 'later') { f.mark = f.mark === 'later' ? '' : 'later'; f.markAt = Date.now(); N.toast(f.mark ? 'Saved for later. Find it in the Saved tab.' : 'Taken out of Saved.'); }
+    else if (m === 'no') { f.mark = 'no'; f.markAt = Date.now(); ST.rejNow[lk] = 1; delete ST.why[lk]; delete ST.seo[lk]; }
+    else if (m === 'undo') { f.mark = ''; delete f.why; delete ST.rejNow[lk]; }
+    else if (/^why:/.test(m)) { f.why = m.slice(4); delete ST.rejNow[lk]; N.toast('Got it. Ideas like this won’t come back.'); }
+    touchBatch(bt); draw();
+  }
+  function checkAll(id) {                                               // real YouTube numbers for every idea in a list (Sheet v3.2, connected)
+    var bt = batchById(id), C = window.NMX_YTC; if (!bt || !C) return;
+    var items = (bt.ideas || []).map(function (f, i) { return { f: f, i: i }; }).filter(function (o) { return o.f.mark !== 'no' && !(o.f.yt && o.f.yt.comp); });
+    if (!items.length) { N.toast('Every idea in this list is already checked.'); return; }
+    var kws = items.map(function (o) { return kwGuess({ f: o.f, q: o.f.question, title: o.f.title }); }), starts = [];
+    for (var k = 0; k < kws.length; k += 6) starts.push(k);
+    ST.chkBusy = id; drawPane();
+    starts.reduce(function (pr, k0) {
+      return pr.then(function () { return C.kw(kws.slice(k0, k0 + 6), 'IN').then(function (recs) { (recs || []).forEach(function (r, j) { var o = items[k0 + j]; if (o && r && !r.error && r.results) { o.f.yt = o.f.yt || {}; o.f.yt.comp = { kw: r.kw, results: r.results.slice(0, 10), at: r.at }; } }); }); });
+    }, Promise.resolve()).then(function () { touchBatch(bt); ST.chkBusy = ''; drawPane(); N.toast('Checked on YouTube.'); })
+      .catch(function (er) { touchBatch(bt); ST.chkBusy = ''; drawPane(); N.toast(er.message, true); });
+  }
+  function savedHTML() {
+    var out = SAVED.batches.map(function (bt, bi) {
+      if (!(bt.ideas || []).some(function (f) { return f.mark === 'later'; })) return '';
+      var l = ideaList(bt, bi, 'later'); return l ? '<h3 class="yt-sub">Saved from ' + (bt.explore ? '“' + e(cut(bt.topic || bt.start, 50)) + '”' : 'the list of ' + e(when(bt.at))) + '</h3>' + l : '';
+    }).join('');
+    return out || (q().length ? '' : '<p class="yt-small">Nothing saved yet. Press ☆ Save for later on any idea and it waits here, from every list.</p>');
+  }
+  function liveCount(bt) { return (bt.ideas || []).filter(function (f) { return f.mark !== 'no'; }).length; }
+  function savedCount() { var n = 0; SAVED.batches.forEach(function (bt) { (bt.ideas || []).forEach(function (f) { if (f.mark === 'later') n++; }); }); return n; }
   function drawPane() { var p = sec && $('#ytPane', sec); if (p) p.innerHTML = paneHTML(); }
   function hero(g) {
     if (!g.fresh || !g.latest) return '';
     var best = null;
-    (g.latest.ideas || []).forEach(function (f, i) { var k = keyOf(f.question); if (entry(k) || MATCH.list[k]) return; var sc = scoreOf(f.score); if (sc && (!best || sc.total > best.sc.total)) best = { f: f, i: i, sc: sc }; });
+    (g.latest.ideas || []).forEach(function (f, i) { var k = keyOf(f.question); if (f.mark === 'no' || entry(k) || MATCH.list[k]) return; var sc = scoreOf(f.score); if (sc && (!best || sc.total > best.sc.total)) best = { f: f, i: i, sc: sc }; });
     var bi = g.latest.explore ? Number(g.latest.best) : NaN, fb = isFinite(bi) && g.latest.ideas ? g.latest.ideas[bi] : null;
-    if (fb && !entry(keyOf(fb.question)) && !MATCH.list[keyOf(fb.question)]) best = { f: fb, i: bi, sc: scoreOf(fb.score) || { total: 0, parts: null, why: '' }, first: true };
+    if (fb && fb.mark !== 'no' && !entry(keyOf(fb.question)) && !MATCH.list[keyOf(fb.question)]) best = { f: fb, i: bi, sc: scoreOf(fb.score) || { total: 0, parts: null, why: '' }, first: true };
     if (!best) return '';
     var f = best.f;
     return '<div class="yt-hero' + fresh('h' + g.latest.id + ':' + best.i) + '">' + ring(best.sc, 78) + '<div class="yt-hero-main"><small>' + (best.first ? 'The best first video on “' + e(cut(g.latest.topic, 50)) + '”' : 'Today’s best bet') + ' · ' + e(band(best.sc.total)[0]) + (f.genre ? ' · ' + e(genreName(f.genre)) : '') + (f.type && has(TYPES, f.type) ? ' · ' + e(opt(TYPES, f.type)[1]) : '') + '</small>' +
@@ -16160,13 +16288,11 @@ window.Mp4Muxer = Mp4Muxer;
     sec.innerHTML = '<header class="vh"><div><h1>YouTube ideas</h1><p class="hint">Explore any topic, or find “ohh, is it?” ideas about things people use every day. Every script is written to hold the answer back, checked line by line to 9/10, and comes with the ElevenLabs voice, the HeyGen brief, the music and the pictures.</p></div>' +
       '<div class="yt-pill" id="ytPill">' + pillHTML() + '</div></header>' + connectBox() +
       '<div class="yt-start"><label class="yt-startlab" for="ytStart">What should the next video be about?</label>' +
-      '<div class="yt-startrow"><input id="ytStart" type="text" value="' + e(ST.start) + '" placeholder="A topic to explore, e.g. OpenAI handwriting recognition. Or leave it empty." autocomplete="off">' +
-      '<button class="btn btn--go" type="button" id="ytFind"' + (ST.busy ? ' disabled' : '') + '>' + findLabel() + '</button>' +
-      '<button class="btn" type="button" id="ytLucky"' + (ST.busy ? ' disabled' : '') + ' title="Research a random starting question with these settings">🎲 Surprise me</button></div>' +
-      '<p class="yt-startnote" id="ytStartNote">' + e(startNote()) + '</p>' +
-      (ST.msg ? '<p class="status yt-status' + (ST.busy ? ' yt-working' : '') + '">' + e(ST.msg) + '</p>' : '') + '</div>' + sigHTML() +
+      '<div class="yt-startrow"><input id="ytStart" type="text" value="' + e(ST.start) + '" placeholder="A topic to explore, e.g. OpenAI handwriting recognition. Or leave it empty." autocomplete="off"></div>' +
+      '<p class="yt-small yt-startsub">Pick the options below, then press the button under them.</p></div>' + sigHTML() +
       (ST.showSet ? '<div class="yt-grid">' +
       '<div class="yt-box yt-tint"><h2 class="nh">What to make</h2>' +
+      optRow('Ideas', ocards(LEVELS, ST.level, 'data-ytlvl', 'level'), ST.level === 'next' ? 'Fewer, stronger ideas. Each must be something every Indian knows, with a true story nobody has heard, checked against what already did well on YouTube and Instagram. It runs more searches, so it takes a little longer.' : 'The everyday “ohh, is it?” bar, ten at a time.') +
       optRow('Format', ocards(FORMATS, S.format, 'data-ytfmt', 'fmt')) +
       optRow('Length', chips(lengths(S.format), String(S.secs), 'data-ytl'),
         wr[0] + '–' + wr[1] + ' spoken words, ' + sh.length + (L ? ' chapters and beats' : ' beats') + ', the answer at ' + clock(ta, S.format) + '.' + (!L && S.secs > 60 ? ' Over 60 s, YouTube’s music library tracks can bring a copyright claim, so use music you own.' : '')) +
@@ -16184,17 +16310,18 @@ window.Mp4Muxer = Mp4Muxer;
       '<div class="row yt-go">' +
       '<label class="yt-sel">Voice <select id="ytVoice"><option value="male"' + (ST.voice === 'male' ? ' selected' : '') + '>Male</option><option value="female"' + (ST.voice === 'female' ? ' selected' : '') + '>Female</option></select></label>' +
       '<label class="yt-sel">HeyGen <select id="ytAvatar"><option value="none"' + (ST.avatar === 'none' ? ' selected' : '') + '>No avatar, voice-over</option><option value="mine"' + (ST.avatar === 'mine' ? ' selected' : '') + '>My avatar on the open and close</option></select></label></div>' +
+      findRow() +
       hero(g) +
       '<details class="yt-fw"><summary>How every script is told: the NMX framework</summary><ol class="yt-f">' +
-      '<li><b>Hook</b> (long video: the cold open): drop into the middle and open the question. Never answer it.</li>' +
-      '<li><b>And… but…</b>: just enough context, then break the normal.</li>' +
-      '<li><b>Therefore… but…</b>: clues and twists, a new picture or fact every 5–7 s in a Short (10–20 s in a long video), stakes going up. Long videos run as chapters, each its own small loop.</li>' +
-      '<li><b>The turn</b>: the answer, with proof, that changes how they see it, landing where “Answer at” says. Anything after it goes deeper; it never recaps.</li>' +
-      '<li><b>The echo</b>: one line that runs back into the hook (a long video: a callback and the next video to watch). No outro.</li></ol>' +
+      '<li><b>Their moment, then the question</b>: “Petrol pump pe tank toh aapne kai baar full karwaya hoga… par kabhi socha, nozzle ko kaise pata chalta hai?” The subject is clear in 3 seconds.</li>' +
+      '<li><b>Their guess, knocked down</b>: “Aapko lagega sensor hoga. Bilkul nahi.” Now they need the real answer.</li>' +
+      '<li><b>Step by step, like talking</b>: a real piece of the answer every 8–10 s in full spoken sentences, one comparison from their life, no empty teasers. Long videos run as chapters, each its own small loop.</li>' +
+      '<li><b>The click</b>: one re-hook, paid off at once, then the answer in plain words with the picture; the technical name once, after it. It lands where “Answer at” says.</li>' +
+      '<li><b>The bonus and the close</b>: the best “ohh” from their own life, then one line that gives their moment a new meaning. No recap, no repeated hook, no “follow”.</li></ol>' +
       '<p class="yt-small">Made for India: Hindi and Hinglish, ₹ and lakh, everyday Indian scenes, works on mute, made to be forwarded. Every idea passes the “ohh, is it?” test: we use it, we see it, and we never knew. Our best Short: <b>' + e(WINNER) + '</b>.</p></details>' +
       '<div class="yt-pulse" id="ytPulse">' + pulseHTML() + '</div>' +
-      '<div class="row yt-tabs">' + tab('new', 'New', g.new.length + (g.fresh ? g.latest.ideas.length : 0)) + tab('history', 'History', g.history.length + g.older.reduce(function (a, bt) { return a + (bt.ideas || []).length; }, 0)) +
-      tab('posted', 'Posted', g.posted.length + g.rest.length) + '<span class="yt-sp"></span>' +
+      '<div class="row yt-tabs">' + tab('new', 'New', g.new.length + (g.fresh ? liveCount(g.latest) : 0)) + tab('history', 'History', g.history.length + g.older.reduce(function (a, bt) { return a + liveCount(bt); }, 0)) +
+      tab('saved', '☆ Saved', savedCount()) + tab('posted', 'Posted', g.posted.length + g.rest.length) + '<span class="yt-sp"></span>' +
       '<input id="ytQ" type="search" placeholder="Search every idea" value="' + e(ST.q) + '" aria-label="Search every idea">' +
       '<label class="yt-sel">Sort <select id="ytSort"><option value="score"' + (ST.sort === 'score' ? ' selected' : '') + '>Best score first</option><option value="new"' + (ST.sort === 'new' ? ' selected' : '') + '>As found</option></select></label></div>' +
       '<div class="yt-pane" id="ytPane">' + paneHTML() + '</div>' +
@@ -16228,6 +16355,10 @@ window.Mp4Muxer = Mp4Muxer;
   function act(b) {
     var a = function (n) { return b.getAttribute(n); }, x, k;
     if (whyAct(b)) return;
+    if (b.hasAttribute('data-ytmk')) return markIdea(b);
+    if (b.hasAttribute('data-ytlvl')) { ST.level = a('data-ytlvl') === 'std' ? 'std' : 'next'; keepPrefs(); draw(); return; }
+    if (b.hasAttribute('data-ytrejshow')) { ST.showRej = !ST.showRej; drawPane(); return; }
+    if (b.hasAttribute('data-ytchkall')) return checkAll(a('data-ytchkall'));
     if (b.id === 'ytFind') return find();
     if (b.id === 'ytLucky') return surprise();
     if (b.id === 'ytSet') { ST.showSet = !ST.showSet; keepPrefs(); draw(); return; }
@@ -16380,6 +16511,12 @@ window.Mp4Muxer = Mp4Muxer;
       '.gl-titles{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}.gl-titles li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;background:rgba(255,255,255,.04);border-radius:12px;padding:8px 10px}.gl-titles li.on{background:rgba(255,120,50,.14)}.gl-titles b{font-weight:500;font-size:13.5px;display:block}.gl-titles small{display:block;font-size:12px;margin-top:2px}' +
       '.gl-len{font-size:11.5px;border-radius:999px;padding:1px 7px}.gl-len.ok{background:rgba(95,240,168,.16);color:#9ff5c8}.gl-len.mid{background:rgba(255,193,90,.16);color:#ffd591}.gl-len.bad{background:rgba(255,120,100,.16);color:#ffb3a6}' +
       '.gl-desc{white-space:pre-wrap;font-size:13px;line-height:1.55;color:var(--mu);max-height:260px;overflow:auto;background:rgba(0,0,0,.2);border-radius:12px;padding:10px 12px}.gl-desc mark{background:rgba(255,140,60,.22);color:var(--tx);border-radius:4px}' +
+      '#v-ytideas .yt-findrow{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:14px 0 18px;padding:16px 18px;border-radius:18px;background:#fff1ea}#v-ytideas .yt-findbtns{display:flex;gap:8px;flex-wrap:wrap}#v-ytideas .yt-findgo{font-size:15.5px;padding:11px 22px}#v-ytideas .yt-findrow .yt-startnote{margin:2px 0 0}#v-ytideas .yt-findrow .yt-status{margin:4px 0 0}#v-ytideas .yt-startsub{margin:8px 0 0}' +
+      '#v-ytideas .yt-wow{display:block;margin-top:4px;font-size:13px;opacity:1}#v-ytideas .yt-proof2{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:7px}#v-ytideas .yt-pf{display:inline-flex;gap:5px;align-items:center;font-size:12px;border-radius:999px;padding:2px 9px;background:#f1efea;max-width:100%;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#v-ytideas .yt-pf a{color:inherit;overflow:hidden;text-overflow:ellipsis}#v-ytideas .yt-pf b{font-weight:500}' +
+      '#v-ytideas .yt-pfy,#v-ytideas .yt-pfi{font-style:normal;font-size:11px}#v-ytideas .yt-pfy{color:#e0301e}#v-ytideas .yt-pfi{color:#c13584}#v-ytideas .yt-pfr{background:#e8efff}#v-ytideas .yt-sg.dn{background:#fde6e1;color:#a3301c}#v-ytideas .yt-proof2 small{flex:1 1 100%;font-size:12px;opacity:.75}' +
+      '#v-ytideas .yt-mk{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}#v-ytideas .yt-mk .on{background:#111110;color:#fff}#v-ytideas .yt-rej:hover{background:#fde6e1;color:#a3301c}#v-ytideas .yt-rejrow{background:#faf9f6;align-items:center}#v-ytideas .yt-rejrow .yt-whyno{display:inline-flex;flex-wrap:wrap;gap:4px;margin-left:4px;vertical-align:middle}#v-ytideas .yt-rejrow .chip{font-size:12px;padding:3px 9px}' +
+      '#v-ytideas .yt-row.is-no{opacity:.6}#v-ytideas .yt-batchbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 10px;font-size:12.5px;opacity:.9}' +
+      '@media (max-width:640px){#v-ytideas .yt-rowmain{flex:1 1 calc(100% - 56px)}#v-ytideas .yt-row > .btn,#v-ytideas .yt-row > a.btn{margin-left:52px}}' +
       '.gl-chap{list-style:none;margin:0 0 8px;padding:0;font-size:13px;line-height:1.8}.gl-chap code{font:inherit;color:#ffcfae;margin-right:6px}.gl-pin{font-size:13.5px;line-height:1.5;color:var(--tx);margin:0}.gl-seo .gl-ch .row{gap:6px}.gl-parts .gl-hb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 18px}' +
       '#v-ytideas .yt-check{margin:0 0 10px;font-size:13px;line-height:1.55;background:#fff4dc;border-radius:12px;padding:8px 12px}#v-ytideas .yt-check.ok{background:#e6f4ea}#v-ytideas .yt-check b{font-weight:500}' +
       '#v-ytideas .yt-need{background:#fff1ea!important}#v-ytideas .yt-prod h5{font-size:13px;font-weight:500;margin:12px 0 4px}#v-ytideas .yt-prod p,#v-ytideas .yt-prod li{font-size:13px;line-height:1.55;margin:0}#v-ytideas .yt-prod ul,#v-ytideas .yt-prod ol{margin:0;padding-left:18px}' +
@@ -16422,7 +16559,7 @@ window.Mp4Muxer = Mp4Muxer;
   window.NMX_YT_IDEAS = { SEEDS: SEEDS, GENRES: GENRES, TYPES: TYPES, CURIOSITY: CURIOSITY, REVEALS: REVEALS, TRENDS: TRENDS, LANGS: LANGS, TONES: TONES, PROOFS: PROOFS,
     sheet: sheet, wordRange: wordRange, findPrompt: findPrompt, buildPrompt: buildPrompt, clarifyPrompt: clarifyPrompt, elevenPrompt: elevenPrompt, heygenPrompt: heygenPrompt, ytPack: ytPack,
     spoilers: spoilers, problems: problems, scoreOf: scoreOf, matchAll: matchAll, toks: toks, parseFeed: parseFeed, syncNow: syncNow, refreshChannel: refreshChannel,
-    lint: lint, explorePrompt: explorePrompt, prodPack: prodPack, prodHTML: prodHTML,
+    lint: lint, explorePrompt: explorePrompt, prodPack: prodPack, prodHTML: prodHTML, redraw: function () { if (sec && !sec.hidden) draw(); },
     sheet: function (action, data, wait) { return findSheet().then(function (u) { if (!u) throw new Error('no Sheet connected yet (YouTube ideas › Connect your Sheet)'); if (!token()) throw new Error('sign in at labsnmx.com/dashboard/creator/ first'); return sheetCall(action, data, wait); }); },
     open: function (k) {                                                // from the calendar: show a researched idea, or research one from a list
       if (btn && sec && sec.hidden) btn.click();
@@ -16959,7 +17096,11 @@ window.Mp4Muxer = Mp4Muxer;
      Categorical colours validated for the dark surface (#1c1512): orange, blue, amber, magenta, violet, green, in that
      fixed order; "Other" is a warm grey. The map is one orange ramp, dim to bright. Country shapes: Natural Earth
      (public domain) via world-atlas 110m, pre-projected (Natural Earth projection) to a 1000 × 520 box. */
-  var GC = ['#f0612c', '#5b8cff', '#cf9010', '#e2508e', '#9887ef', '#14a86d'], GOTH = '#6e6560';
+  // v111: two validated sets. Dark glass: checked on #1c1512. Light glass: checked on #f7f1ec (all six checks pass, contrast >= 3:1).
+  var GC_D = ['#f0612c', '#5b8cff', '#cf9010', '#e2508e', '#9887ef', '#14a86d'], GC_L = ['#d9481a', '#3d6fe6', '#a87408', '#c93a77', '#7b68d9', '#0f8a59'], GC = GC_D.slice(), GOTH = '#6e6560';
+  function glDark() { return document.documentElement.getAttribute('data-crt') !== 'light'; }
+  function glTheme() { var d = glDark(), src = d ? GC_D : GC_L; GC.splice.apply(GC, [0, GC.length].concat(src)); GOTH = d ? '#6e6560' : '#8a7f77'; }
+  glTheme(); window.addEventListener('nmx-theme', glTheme);
   var CHARTS = {}, CHN = 0;
   function kfmt(n) {
     if (n == null || isNaN(n)) return '–';
@@ -17056,7 +17197,7 @@ window.Mp4Muxer = Mp4Muxer;
   function cname(c) { try { REGN = REGN || new Intl.DisplayNames(['en'], { type: 'region' }); var n = REGN.of(String(c).toUpperCase()); if (n && n !== c) return n === 'United States' ? 'United States' : n; } catch (x) {} return (WORLD.c[c] || [c])[0]; }
   function ccode(s) { s = String(s || '').trim(); if (/^[A-Z]{2}$/.test(s)) return s; return WORLD.names[s.toLowerCase()] || ''; }
   function mapColor(f) {                                                 // f 0..1: dim ember to bright orange
-    var a = [74, 38, 24], b = [194, 65, 12], c = [255, 170, 90], m = f < 0.5 ? [a, b, f * 2] : [b, c, (f - 0.5) * 2];
+    var D = glDark(), a = D ? [74, 38, 24] : [252, 226, 206], b = D ? [194, 65, 12] : [238, 120, 52], c = D ? [255, 170, 90] : [176, 58, 10], m = f < 0.5 ? [a, b, f * 2] : [b, c, (f - 0.5) * 2];
     return 'rgb(' + m[0].map(function (x, i) { return Math.round(x + (m[1][i] - x) * m[2]); }).join(',') + ')';
   }
   /* vals: { ISO2: views } -> the world, coloured by share. v110: zoom (buttons, Ctrl or ⌘ + scroll, pinch, double-click,
@@ -17070,7 +17211,7 @@ window.Mp4Muxer = Mp4Muxer;
     var paths = Object.keys(WORLD.c).map(function (k) {
       var val = vals[k], has = val > 0, f = has ? Math.log(val + 1) / lmx : 0, ct = WORLD.c[k][2];
       if (has && ct) labels += '<text class="gl-mapt" x="' + ct[0] + '" y="' + ct[1] + '">' + e({ US: 'USA', GB: 'UK', AE: 'UAE', CD: 'DR Congo', CF: 'C. African Rep.', BA: 'Bosnia', DO: 'Dominican Rep.' }[k] || cname(k)) + '</text>';
-      return '<path d="' + WORLD.c[k][1] + '" data-cc="' + k + '" fill="' + (has ? mapColor(f) : 'rgba(255,255,255,.07)') + '"' + (has ? ' class="on"' : '') + tipAttr(cname(k) + (has ? ': ' + fmt(val, 0) + (o.unit || ' views') + ' · ' + (val / tot * 100).toFixed(1) + '%' : ': no ' + (o.unit ? o.unit.trim() : 'views') + ' yet')) + '/>';
+      return '<path d="' + WORLD.c[k][1] + '" data-cc="' + k + '" fill="' + (has ? mapColor(f) : glDark() ? 'rgba(255,255,255,.07)' : 'rgba(70,40,22,.09)') + '"' + (has ? ' class="on"' : '') + tipAttr(cname(k) + (has ? ': ' + fmt(val, 0) + (o.unit || ' views') + ' · ' + (val / tot * 100).toFixed(1) + '%' : ': no ' + (o.unit ? o.unit.trim() : 'views') + ' yet')) + '/>';
     }).join('');
     return '<div class="gl-map' + (v.k >= 2 ? ' z2' : '') + '" data-map="' + e(id) + '"><svg viewBox="0 0 ' + WORLD.w + ' ' + WORLD.h + '" role="img" aria-label="Where viewers are. Drag to move, use the buttons or Ctrl and scroll to zoom." style="--k:' + v.k.toFixed(3) + '">' +
       '<g class="gl-mapg" style="transform:' + mapT(v) + '">' + paths + '<g class="gl-maplb">' + labels + '</g></g></svg>' +
@@ -18592,7 +18733,291 @@ window.Mp4Muxer = Mp4Muxer;
     if (/^(calendar|analysis|ytideas|news|new|flywheel|trends)$/.test(h)) go(h);
   }
   window.NMX_DESK = { rowsFrom: rowsFrom, parseCSV: parseCSV, merge: merge, data: function () { return DATA; }, signals: function () { return SIG; }, compute: function () { return compute(); }, go: go, keywords: function (s) { KW.seed = s || ''; KW.sel = ''; A.p = 'kw'; if (!go('analysis')) return; setTimeout(function () { drawA(); var si = $('#kwSeed', A.sec); if (si) si.focus(); }, 60); }, typical: function () { var M = medians('yt', DATA.yt.filter(function (r) { return r._g || true; })); var aud = null; Object.keys(YC.aud).forEach(function (k) { var a = YC.aud[k]; if (a && a.retention && (!aud || a.at > aud.at)) aud = a; }); return { short: M.short || null, long: M.long || null, retention: aud ? aud.retention : null }; }, aiPrompt: function () { var c = compute(); return aiPrompt(A.p, c.R, c.cur, c.K, c.B, c.T); } };
+  window.addEventListener('nmx-theme', function () {                    // v111: charts and the map redraw in the other theme's colours
+    try { if (A.sec && !A.sec.hidden) drawA(); } catch (e) {}
+    try { var Y = window.NMX_YT_IDEAS; if (Y && Y.redraw) Y.redraw(); } catch (e) {}
+  });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(mount, 500); }); else setTimeout(mount, 500);
+})();
+</script>
+<script>/* v111 (19 Dec 2026, Neeraj: "the theme has to be both in light and dark versions").
+   One switch in the rail (Light, Dark, Auto = follow this device), remembered in this browser.
+   - Dark: every colour rule in the Creator's own stylesheets is mirrored under html[data-crt="dark"], with each colour
+     moved to its dark counterpart in OKLab (pages and cards go dark, ink goes light, pale tints become deep tints,
+     vivid accents stay). Inline colours in the Creator get the same treatment. Rules are mirrored in their original
+     order so the cascade is unchanged.
+   - The glass dashboards (.gl: Post analysis, Keywords, an idea's Full analysis) are drawn dark by design; in Light
+     they are mirrored the other way into light glass, and in Dark they stay as they are.
+   - Charts swap to colour steps validated for each surface (NMX_GL listens for "nmx-theme").
+   Preview frames (the website itself) are separate documents and are never touched. */
+(function () {
+  var KEY = 'nmx-cr-theme', root = document.documentElement, mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  function pref() { try { var v = localStorage.getItem(KEY); return v === 'light' || v === 'dark' ? v : 'auto'; } catch (e) { return 'auto'; } }
+  function eff(p) { return p === 'dark' || (p === 'auto' && mq && mq.matches) ? 'dark' : 'light'; }
+
+  /* ---- colour maths: sRGB <-> OKLab */
+  function lin(c) { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }
+  function gam(x) { x = x <= 0.0031308 ? 12.92 * x : 1.055 * Math.pow(x, 1 / 2.4) - 0.055; return Math.round(Math.max(0, Math.min(1, x)) * 255); }
+  function lab(r, g, b) {
+    r = lin(r); g = lin(g); b = lin(b);
+    var l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b), m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b), s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+    return [0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s, 1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s];
+  }
+  function rgb(L, a, b) {
+    var l = L + 0.3963377774 * a + 0.2158037573 * b, m = L - 0.1055613458 * a - 0.0638541728 * b, s = L - 0.0894841775 * a - 1.2914855480 * b;
+    l = l * l * l; m = m * m * m; s = s * s * s;
+    return [gam(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s), gam(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s), gam(-0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s)];
+  }
+  var NAMED = { white: [255, 255, 255], black: [0, 0, 0] };
+  function parse(tok) {
+    var t = tok.toLowerCase(), m;
+    if (t[0] === '#') {
+      var h = t.slice(1); if (h.length === 3 || h.length === 4) h = h.split('').map(function (c) { return c + c; }).join('');
+      if (h.length !== 6 && h.length !== 8) return null;
+      return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16), h.length === 8 ? parseInt(h.slice(6, 8), 16) / 255 : 1];
+    }
+    if ((m = /^rgba?\(([^)]*)\)$/.exec(t))) {
+      var p = m[1].split(/[\s,\/]+/).filter(Boolean); if (p.length < 3) return null;
+      var f = function (v, i) { return /%$/.test(v) ? parseFloat(v) * (i === 3 ? 0.01 : 2.55) : parseFloat(v); };
+      return [f(p[0], 0), f(p[1], 1), f(p[2], 2), p[3] != null ? f(p[3], 3) : 1];
+    }
+    if (NAMED[t]) return NAMED[t].concat([1]);
+    return null;
+  }
+  function out(c, a) { return a >= 1 ? 'rgb(' + c[0] + ', ' + c[1] + ', ' + c[2] + ')' : 'rgba(' + c[0] + ', ' + c[1] + ', ' + c[2] + ', ' + Math.round(a * 1000) / 1000 + ')'; }
+
+  /* ---- the two directions. kind: page | bg | line | fg | auto (SVG fill and stroke) | shadow */
+  function toDark(kind, L, C) {
+    var n = C < 0.03;
+    if (kind === 'shadow') return null;
+    if (kind === 'page') return n && L > 0.9 ? [0.185, Math.min(C, 0.006)] : toDark('bg', L, C);
+    if (kind === 'bg') {
+      if (n) return L >= 0.5 ? [0.228 + (1 - L) * 0.62, Math.min(C, 0.008)] : [0.92 - L * 0.45, Math.min(C, 0.008)];
+      if (L > 0.9) return [0.29, Math.min(C * 1.1, 0.05)];
+      if (L > 0.78) return [0.36, Math.min(C, 0.07)];
+      return [L, C];
+    }
+    if (kind === 'line') {
+      if (n) return L >= 0.5 ? [0.27 + (1 - L) * 0.6, Math.min(C, 0.008)] : [0.82 - L * 0.3, Math.min(C, 0.008)];
+      return L > 0.88 ? [0.36, Math.min(C, 0.07)] : [L, C];
+    }
+    if (kind === 'fg') {
+      if (n) return L <= 0.3 ? [0.93, Math.min(C, 0.01)] : L < 0.78 ? [0.93 - (L - 0.3) * 0.72, Math.min(C, 0.01)] : null;
+      return L < 0.64 ? [Math.max(0.76, L), Math.min(C, 0.15)] : [L, C];
+    }
+    if (kind === 'auto') return n && L < 0.45 ? [0.88, Math.min(C, 0.01)] : [L, C];
+    return [L, C];
+  }
+  function toLight(kind, L, C, A) {
+    var n = C < 0.03;
+    if (kind === 'shadow') return null;
+    if (kind === 'bg' || kind === 'page') {
+      if (n) return L < 0.4 ? [0.965, Math.min(C, 0.012)] : L > 0.85 ? (A < 0.5 ? [0.32, Math.min(C, 0.02)] : [L, C]) : [1.1 - L, C];
+      return L < 0.42 ? [0.66, Math.min(C * 1.1, 0.14)] : [L, C];
+    }
+    if (kind === 'line') {
+      if (n) return L > 0.6 ? [0.3, Math.min(C, 0.02)] : L < 0.4 ? [0.93, Math.min(C, 0.012)] : [L, C];
+      return L > 0.8 ? [0.55, Math.min(C, 0.14)] : [L, C];
+    }
+    if (kind === 'fg') {
+      if (n) return L > 0.6 ? [0.24, Math.min(C, 0.02)] : [L, C];
+      return L > 0.66 ? [0.5, Math.min(C, 0.16)] : [L, C];
+    }
+    if (kind === 'auto') {
+      if (n) return L > 0.6 ? [0.24, Math.min(C, 0.02)] : L < 0.4 ? [0.95, Math.min(C, 0.012)] : [L, C];
+      return L > 0.75 ? [0.5, Math.min(C, 0.16)] : [L, C];
+    }
+    return [L, C];
+  }
+  var INKVAR = /var\(--(ink|text|fg|tx)\b/;                         // a fill painted with the ink colour turns light in dark mode
+  var TOK = /#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)|\b(?:white|black)\b/g;
+  // ctx.pair: the same rule turns a dark fill light, so light text on it must turn dark
+  function mapVal(val, kind, dir, ctx) {
+    return String(val).replace(TOK, function (tok) {
+      var c = parse(tok); if (!c) return tok;
+      var A = c[3], lb = lab(c[0], c[1], c[2]), L = lb[0], C = Math.hypot(lb[1], lb[2]), h = Math.atan2(lb[2], lb[1]);
+      if (kind === 'shadow') {
+        if (dir === 'dark') return out(c, L > 0.85 ? A * 0.2 : Math.min(0.55, A * 1.5));
+        return out(c, A * 0.5);
+      }
+      var r = dir === 'dark' ? toDark(kind, L, C) : toLight(kind, L, C, A);
+      if (!r && dir === 'dark' && kind === 'fg') r = ctx && ctx.pair ? [0.2, Math.min(C, 0.01)] : [L, C];
+      if (!r || (Math.abs(r[0] - L) < 0.002 && Math.abs(r[1] - C) < 0.002)) return tok;
+      return out(rgb(r[0], r[1] * Math.cos(h), r[1] * Math.sin(h)), A);
+    });
+  }
+  function darkFill(val) {                                              // does this background value hold a dark neutral that dark mode turns light?
+    var hit = false; String(val).replace(TOK, function (tok) { var c = parse(tok); if (c && c[3] > 0.5) { var lb = lab(c[0], c[1], c[2]); if (lb[0] < 0.5 && Math.hypot(lb[1], lb[2]) < 0.03) hit = true; } return tok; });
+    return hit;
+  }
+
+  /* ---- which properties carry colour, and how */
+  var PROPS = { 'color': 'fg', 'caret-color': 'fg', 'text-decoration-color': 'fg', '-webkit-text-fill-color': 'fg', '-webkit-text-stroke-color': 'fg', 'column-rule-color': 'line', 'accent-color': 'bg',
+    'background-color': 'bg', 'background-image': 'bg', 'border-top-color': 'line', 'border-right-color': 'line', 'border-bottom-color': 'line', 'border-left-color': 'line', 'outline-color': 'line',
+    'box-shadow': 'shadow', 'text-shadow': 'shadow', 'fill': 'auto', 'stroke': 'auto', 'stop-color': 'bg', 'flood-color': 'bg', 'lighting-color': 'bg' };
+  var SHORT = ['background', 'border', 'border-color', 'border-top', 'border-right', 'border-bottom', 'border-left', 'outline'];
+  function varKind(name) {
+    if (/^--(bg|page|canvas)$/.test(name)) return 'page';
+    if (/(ink|text|fg|tx|muted|mu|dim|fore|label)/.test(name)) return 'fg';
+    if (/(line|border|ln|rule|hair|stroke)/.test(name)) return 'line';
+    if (/shadow/.test(name)) return 'shadow';
+    return 'bg';
+  }
+  var GL = /\.gl(?![\w])|\.gl-/;                                       // the glass dashboards
+  function splitSel(s) {                                                // "a, b:is(c, d)" -> ["a", "b:is(c, d)"]
+    var outp = [], d = 0, cur = '';
+    for (var i = 0; i < s.length; i++) { var ch = s[i]; if (ch === '(' || ch === '[') d++; else if (ch === ')' || ch === ']') d--; if (ch === ',' && !d) { outp.push(cur.trim()); cur = ''; } else cur += ch; }
+    if (cur.trim()) outp.push(cur.trim());
+    return outp;
+  }
+  function prefix(sel, t) {
+    var A = 'html[data-crt="' + t + '"]';
+    if (/^:root\b/.test(sel)) return A + sel.slice(5);
+    if (/^html\b/.test(sel)) return A + sel.slice(4);
+    return A + ' ' + sel;
+  }
+  function declsOf(st, dir, map) {
+    var o = [], ctx = { pair: false };
+    if (dir === 'dark' && map) { ['background-color', 'background-image'].forEach(function (p) { if (darkFill(st.getPropertyValue(p))) ctx.pair = true; }); if (INKVAR.test(st.getPropertyValue('background') + ' ' + st.getPropertyValue('background-color'))) ctx.pair = true; }
+    for (var i = 0; i < st.length; i++) {
+      var p = st[i], v = st.getPropertyValue(p), k = PROPS[p];
+      if (!v) continue;
+      if (p.slice(0, 2) === '--') { if (!TOK.test(v)) { TOK.lastIndex = 0; continue; } TOK.lastIndex = 0; k = varKind(p); }
+      else if (!k) continue;
+      if (p === 'background-image' && /url\(/.test(v) && v.length > 300) continue;
+      o.push(p + ':' + (map ? mapVal(v, k, dir, ctx) : v) + (st.getPropertyPriority(p) ? '!important' : ''));
+    }
+    SHORT.forEach(function (p) { var v = st.getPropertyValue(p); if (v && /var\(/.test(v)) o.push(p + ':' + v + (st.getPropertyPriority(p) ? '!important' : '')); });
+    return o.join(';');
+  }
+  // t: 'dark' mirrors every rule (glass rules unchanged, the rest mapped dark); 'light' mirrors only the glass rules, mapped light
+  function walk(rules, t, acc) {
+    for (var i = 0; i < rules.length; i++) {
+      var r = rules[i];
+      if (r.type === 1) {
+        if (/data-crt/.test(r.selectorText || '')) continue;               // already written for a theme (ours, or the head)
+        var sels = splitSel(r.selectorText || ''), gl = [], rest = [];
+        sels.forEach(function (s) { (GL.test(s) ? gl : rest).push(s); });
+        if (t === 'dark') {
+          if (rest.length) { var d1 = declsOf(r.style, 'dark', true); if (d1) acc.push(rest.map(function (s) { return prefix(s, t); }).join(',') + '{' + d1 + '}'); }
+          if (gl.length) { var d2 = declsOf(r.style, 'dark', false); if (d2) acc.push(gl.map(function (s) { return prefix(s, t); }).join(',') + '{' + d2 + '}'); }
+        } else if (gl.length) { var d3 = declsOf(r.style, 'light', true); if (d3) acc.push(gl.map(function (s) { return prefix(s, t); }).join(',') + '{' + d3 + '}'); }
+      } else if (r.type === 4 || r.type === 12) {                       // @media, @supports
+        var inner = []; try { walk(r.cssRules, t, inner); } catch (e) {}
+        if (inner.length) acc.push('@' + (r.type === 4 ? 'media ' + r.media.mediaText : 'supports ' + r.conditionText) + '{' + inner.join('\n') + '}');
+      }
+    }
+  }
+  var CACHE = typeof WeakMap === 'function' ? new WeakMap() : null, GEN, FIX;
+  function build(t) {
+    var acc = [];
+    Array.prototype.forEach.call(document.styleSheets, function (sh) {
+      var node = sh.ownerNode; if (!node || node === GEN || node === FIX || (node.id && /^nmx-crt/.test(node.id))) return;
+      var key = (node.textContent || '').length + '|' + t, c = CACHE && CACHE.get(node);
+      if (c && c.key === key) { if (c.css) acc.push(c.css); return; }
+      var part = []; try { walk(sh.cssRules, t, part); } catch (e) { return; }
+      var css = part.join('\n'); if (CACHE) CACHE.set(node, { key: key, css: css }); if (css) acc.push(css);
+    });
+    return acc.join('\n');
+  }
+
+  /* ---- inline colours (style="…" and SVG paint attributes) */
+  var SKIP = '[data-cc], .gl-mapg *, .crt-sw, .crt-sw *';
+  function inlineOne(el, t) {
+    var inGl = !!(el.closest && el.closest('.gl'));
+    if ((t === 'dark' && inGl) || (t === 'light' && !inGl)) return;
+    if (el.matches && el.matches(SKIP)) return;
+    var st = el.style, saved = {}, any = false, dir = t, ctx = { pair: dir === 'dark' && (darkFill(st.getPropertyValue('background-color')) || darkFill(st.getPropertyValue('background-image')) || INKVAR.test(st.getPropertyValue('background') + ' ' + st.getPropertyValue('background-color'))) };
+    if (st && st.length) for (var i = 0; i < st.length; i++) {
+      var p = st[i], k = PROPS[p], v = st.getPropertyValue(p);
+      if (p.slice(0, 2) === '--') { if (!/#|rgb/.test(v)) continue; k = varKind(p); }
+      if (!k || !v) continue;
+      var nv = mapVal(v, k, dir, ctx); if (nv !== v) { saved['s:' + p] = [v, st.getPropertyPriority(p)]; st.setProperty(p, nv, st.getPropertyPriority(p)); any = true; }
+    }
+    if (el.namespaceURI === 'http://www.w3.org/2000/svg') ['fill', 'stroke', 'stop-color'].forEach(function (a) {
+      var v = el.getAttribute(a); if (!v || !/#|rgb/.test(v)) return;
+      var nv = mapVal(v, a === 'stop-color' ? 'bg' : el.tagName.toLowerCase() === 'text' ? 'fg' : 'auto', dir, ctx); if (nv !== v) { saved['a:' + a] = [v]; el.setAttribute(a, nv); any = true; }
+    });
+    if (any) { el.__crt = saved; DONE.push(el); }
+  }
+  var DONE = [];
+  function inlineAll(node, t) {
+    if (!node || node.nodeType !== 1) return;
+    var sel = t === 'dark' ? '[style]' : '.gl [style], .gl [fill], .gl [stroke], .gl stop';
+    if (node.matches && node.matches(sel)) inlineOne(node, t);
+    Array.prototype.forEach.call(node.querySelectorAll(sel), function (el) { inlineOne(el, t); });
+  }
+  function undoInline() {
+    DONE.forEach(function (el) { var s = el.__crt; if (!s) return; Object.keys(s).forEach(function (k) { var v = s[k]; if (k.slice(0, 2) === 's:') el.style.setProperty(k.slice(2), v[0], v[1] || ''); else el.setAttribute(k.slice(2), v[0]); }); delete el.__crt; });
+    DONE = [];
+  }
+
+  /* ---- hand-tuned touches the mirror can't infer */
+  var FIXCSS =
+    'html[data-crt="dark"]{color-scheme:dark}html[data-crt="dark"] body{background:#121211}' +
+    'html[data-crt="dark"] #logo,html[data-crt="dark"] .side > .brand img{filter:brightness(0) invert(1)}' +   // the navy wordmark drawn white, as in assets/nmx-logo-white.png
+    'html[data-crt="light"] body .gl{--card:linear-gradient(155deg,rgba(255,255,255,.88),rgba(255,255,255,.6));--ln:rgba(70,40,22,.1);--tx:#1f1712;--mu:rgba(31,23,18,.66);--dim:rgba(31,23,18,.46);' +
+    'background:radial-gradient(70% 50% at 92% -6%,rgba(255,122,60,.28),transparent 62%),radial-gradient(55% 45% at -8% 104%,rgba(255,160,90,.2),transparent 62%),radial-gradient(45% 40% at 55% 45%,rgba(255,205,170,.2),transparent 72%),#f6eee8;color:var(--tx)}' +
+    'html[data-crt="light"] body .gl-c.hot{background:linear-gradient(150deg,rgba(255,150,70,.42),rgba(255,120,60,.2) 45%,rgba(255,255,255,.7));border-color:rgba(230,110,50,.22)}html[data-crt="light"] body .gl-c.cool{background:linear-gradient(150deg,rgba(40,170,110,.14),rgba(255,255,255,.75) 60%)}' +
+    'html[data-crt="light"] body .gl input[type=date]{color-scheme:light}html[data-crt="light"] body .gl select option{background:#fff;color:#1f1712}' +
+    'html[data-crt="light"] body .gl-mapk i{background:linear-gradient(90deg,rgb(252,226,206),rgb(238,120,52),rgb(176,58,10))}' +
+    'html[data-crt="light"] body .gl-bub,html[data-crt="light"] body .gl-tip{background:#1f1712;color:#fff}html[data-crt="light"] body .gl-mapz button{background:rgba(255,255,255,.85)}' +
+    'html[data-crt="light"] body .gl .btn--go{background:linear-gradient(90deg,#ff5a2b,#ff9a3c);color:#fff}' +
+    '.crt-sw{display:flex;gap:2px;padding:3px;border-radius:999px;background:rgba(127,127,127,.12);margin:0 0 12px;width:max-content;max-width:100%}' +
+    '.crt-sw button{border:0;background:none;color:inherit;font:inherit;font-size:12.5px;padding:5px 10px;border-radius:999px;cursor:pointer;opacity:.7;display:inline-flex;gap:5px;align-items:center}' +
+    '.crt-sw button[aria-pressed="true"]{background:var(--ink,#111110);color:var(--bg,#faf9f6);opacity:1}html[data-crt="dark"] .crt-sw button[aria-pressed="true"]{background:#f1eee7;color:#121211}' +
+    '.crt-sw svg{width:14px;height:14px}';
+
+  var cur = null, timer = null, obs = null;
+  function apply(force) {
+    var t = eff(pref());
+    if (t === cur && !force) return;
+    var was = cur; cur = t;
+    root.setAttribute('data-crt', t); root.style.colorScheme = t;
+    if (!FIX) { FIX = document.createElement('style'); FIX.id = 'nmx-crt-fix'; FIX.textContent = FIXCSS; }
+    if (!GEN) { GEN = document.createElement('style'); GEN.id = 'nmx-crt-gen'; }
+    GEN.textContent = build(t);
+    document.head.appendChild(GEN); document.head.appendChild(FIX);
+    undoInline(); inlineAll(document.body, t);
+    swDraw();
+    if (was && was !== t) try { window.dispatchEvent(new CustomEvent('nmx-theme', { detail: { theme: t } })); } catch (e) {}
+  }
+  function soon() { clearTimeout(timer); timer = setTimeout(function () { if (!GEN) return; GEN.textContent = build(cur); document.head.appendChild(GEN); document.head.appendChild(FIX); }, 60); }
+  function watch() {
+    if (obs || !window.MutationObserver) return;
+    obs = new MutationObserver(function (list) {
+      var styles = false;
+      list.forEach(function (m) {
+        if (m.type === 'characterData' || (m.target && m.target.nodeName === 'STYLE' && m.target !== GEN && m.target !== FIX)) styles = true;
+        Array.prototype.forEach.call(m.addedNodes || [], function (n) {
+          if (n.nodeName === 'STYLE') { if (n !== GEN && n !== FIX) styles = true; return; }
+          if (n.nodeType === 1) inlineAll(n, cur);
+        });
+      });
+      if (styles) soon();
+    });
+    obs.observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+  }
+
+  /* ---- the switch, in the rail */
+  var ICON = { light: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+    dark: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.6A8.2 8.2 0 0 1 9.4 4a8.2 8.2 0 1 0 10.6 10.6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
+    auto: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.8a8.2 8.2 0 0 1 0 16.4z" fill="currentColor"/></svg>' };
+  var sw = null;
+  function swDraw() {
+    if (!sw) return; var p = pref();
+    sw.innerHTML = [['light', 'Light'], ['dark', 'Dark'], ['auto', 'Auto']].map(function (o) { return '<button type="button" data-crtset="' + o[0] + '" aria-pressed="' + (p === o[0]) + '" title="' + (o[0] === 'auto' ? 'Follow this device (now ' + cur + ')' : o[1] + ' theme') + '">' + ICON[o[0]] + o[1] + '</button>'; }).join('');
+  }
+  function mount() {
+    var foot = document.querySelector('.app > .rail .rail-foot'); if (!foot || sw) return;
+    sw = document.createElement('div'); sw.className = 'crt-sw'; sw.setAttribute('role', 'group'); sw.setAttribute('aria-label', 'Theme');
+    foot.insertBefore(sw, foot.firstChild); swDraw();
+    sw.addEventListener('click', function (ev) { var b = ev.target.closest('[data-crtset]'); if (!b) return; try { localStorage.setItem(KEY, b.getAttribute('data-crtset')); } catch (e) {} apply(); swDraw(); });
+  }
+  window.NMX_THEME = { get: function () { return cur || eff(pref()); }, pref: pref, set: function (v) { try { localStorage.setItem(KEY, v); } catch (e) {} apply(); swDraw(); }, refresh: function () { apply(true); }, map: mapVal };
+  if (mq) (mq.addEventListener ? mq.addEventListener('change', function () { apply(); }) : mq.addListener(function () { apply(); }));
+  function start() { mount(); apply(true); watch(); setTimeout(function () { soon(); }, 1500); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
 </script>
 <script>/* v58: the Flywheel can follow your analysis (dashboard, Code-Blog.gs v29). A switch under the search rows turns it on
@@ -19442,15 +19867,15 @@ window.Mp4Muxer = Mp4Muxer;
       after: ['Download the files and captions, and post them on each platform (Meta Business Suite for Instagram and Facebook).'] },
 
     ytideas: { name: 'YouTube ideas', flow: ['find'],
-      what: 'Type a topic and it is researched first (what it is, the facts, the timeline, what people get wrong), then 6 to 8 videos on that topic only. Leave it empty for ten fresh “ohh, is it?” ideas about things people use every day. Every script holds the answer back, is checked line by line (Script check, 10 minus what it finds) and comes with the ElevenLabs voice, the HeyGen brief, Pixabay music picks and the real pictures to get. What Post analysis finds goes into every prompt.',
+      what: 'Type a topic and it is researched first (what it is, the facts, the timeline, what people get wrong), then 6 to 8 videos on that topic only. Leave it empty for Next level ideas: something every Indian knows, a true story nobody has heard, checked against similar videos on YouTube and Instagram (or the Standard bar, ten at a time). Save any idea for later, or reject it so nothing like it comes back. Every script holds the answer back, is checked line by line (Script check, 10 minus what it finds) and comes with the ElevenLabs voice, the HeyGen brief, Pixabay music picks and the real pictures to get. What Post analysis finds goes into every prompt.',
       before: ['Optional: Change settings (Short or long, length, language, tone, curiosity, where the answer lands). Add your own fact-check links if you have them. The AI steps work by copy and paste, like the rest of the Creator.', DASH],
       after: ['Open Full analysis on an idea to see why it is worth making: what people will feel, search and trend, predicted retention, how the feed will treat it, the competition and the comments it will get (real ones too, with YouTube connected).', 'If the Script check is under 9, press Make it 9/10. Check the sources on the card before you record.', 'Copy the ElevenLabs prompt for the voice, then the HeyGen prompt with that audio attached; Music, design, pictures has the links.', 'Before you upload, press SEO pack: keywords, titles, description, chapters and tags, researched against what ranks. The desk finds the video on the channel by itself; the calendar turns the slot done.'],
       tips: [
-        ['#ytFind', 'Explore or find (AI)', 'With a topic typed in, it researches that topic and gives videos about it only. Empty, it finds ten new everyday-curiosity ideas, scored against your channel.', 'Type a topic, or leave it empty.', 'Press Research and build on the best one.']
+        ['#ytFind', 'Explore or find (AI)', 'Under the options. With a topic typed in, it researches that topic and gives videos about it only. Empty, it finds Next level ideas with proof from YouTube and Instagram (or ten Standard ones), scored against your channel.', 'Type a topic, or leave it empty, and set the options.', 'Press Research and build on the best one; ☆ Save for later or ✕ Reject the rest.']
       ] },
 
     analysis: { name: 'Post analysis', flow: ['spread'],
-      what: 'A dark glass dashboard of how your YouTube and Instagram posts did and who watches, with the next three posts to make (one press opens each in YouTube ideas with its AI prompt): KPI cards, views over time, where views come from, views by month, the world map of your viewers (drag, zoom, click a country), age and gender, devices, the searches that found you, top videos, real retention, the journey of a typical post, the best hours and an AI deep read. Keywords & SEO researches any phrase. What it finds feeds YouTube ideas and the calendar.',
+      what: 'A glass dashboard (light or dark, with the theme switch in the rail) of how your YouTube and Instagram posts did and who watches, with the next three posts to make (one press opens each in YouTube ideas with its AI prompt): KPI cards, views over time, where views come from, views by month, the world map of your viewers (drag, zoom, click a country), age and gender, devices, the searches that found you, top videos, real retention, the journey of a typical post, the best hours and an AI deep read. Keywords & SEO researches any phrase. What it finds feeds YouTube ideas and the calendar.',
       before: ['Drop YouTube Studio or Meta Business Suite exports (videos, and Geography, Age, Gender, Traffic source, YouTube search terms), or press Ctrl+V with a screenshot. For everything automatic, connect YouTube in your Sheet (v3.2).'],
       after: ['Press Analyse in depth (AI) after each new export. Open Content calendar and press Use it under Your rhythm to post at the times that work.'],
       tips: [['#anAI', 'Analyse in depth (AI)', 'Reads every post with its numbers, what works by kind, the timing and the comments, and writes what to do next.', 'Drop an export first.', 'Ideas and scripts now use it.']] },
