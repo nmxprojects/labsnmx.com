@@ -1,19 +1,20 @@
-# Reminders from your content calendar: a morning plan, a nudge before each slot (Short, Reel, blog post, news story)
-# and an evening check, sent to the phones and laptops where you pressed "Turn on reminders" in the Creator
-# (labsnmx.com/dashboard/creator/ > Content calendar).
+# Reminders from your content calendar, sent to the phones and laptops where you pressed "Turn on reminders here" in the
+# Creator (labsnmx.com/dashboard/creator/ > Content calendar > Reminders). One note a day by default, at the time and on
+# the days you choose there; a nudge before each post and an evening check only if you switch them on.
 #
 # Nothing to set up here: it uses the secrets you already have for reader notifications (PUSH_API_KEY, VAPID_PUBLIC_KEY,
 # VAPID_PRIVATE_KEY, VAPID_SUBJECT). Your YouTube ideas Sheet (Code-YouTubeIdeas.gs v3, address in
 # dashboard/creator/yt-sheet.json) decides what is due, checks the site and the channel for what already went out, and
 # confirms PUSH_API_KEY with your main backend before it answers.
 #
-# Runs every hour at :05 (GitHub sometimes starts scheduled runs a few minutes late). Public repository: free. Private
-# repository: about 720 of the 2,000 free Actions minutes a month.
+# GitHub looks once an hour from 6:05 am to 11:05 pm India time, so your chosen time is met within the hour; it sends
+# only when the calendar says a note is due. Public repository: free. Private repository: about 540 of the 2,000 free
+# Actions minutes a month.
 name: Creator reminders
 
 on:
   schedule:
-    - cron: '5 * * * *'
+    - cron: '35 0-17 * * *'
   workflow_dispatch:
 
 permissions:
