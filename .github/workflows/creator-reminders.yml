@@ -1,0 +1,51 @@
+# Reminders from your content calendar: a morning plan, a nudge before each slot (Short, Reel, blog post, news story)
+# and an evening check, sent to the phones and laptops where you pressed "Turn on reminders" in the Creator
+# (labsnmx.com/dashboard/creator/ > Content calendar).
+#
+# Nothing to set up here: it uses the secrets you already have for reader notifications (PUSH_API_KEY, VAPID_PUBLIC_KEY,
+# VAPID_PRIVATE_KEY, VAPID_SUBJECT). Your YouTube ideas Sheet (Code-YouTubeIdeas.gs v3, address in
+# dashboard/creator/yt-sheet.json) decides what is due, checks the site and the channel for what already went out, and
+# confirms PUSH_API_KEY with your main backend before it answers.
+#
+# Runs every hour at :05 (GitHub sometimes starts scheduled runs a few minutes late). Public repository: free. Private
+# repository: about 720 of the 2,000 free Actions minutes a month.
+name: Creator reminders
+
+on:
+  schedule:
+    - cron: '5 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: creator-reminders
+  cancel-in-progress: false
+
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts
+            dashboard/creator/yt-sheet.json
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install web-push
+        run: npm install --no-save --no-audit --no-fund web-push@3.6.7
+
+      - name: Ask the calendar and send
+        run: node scripts/creator-reminders.mjs
+        env:
+          PUSH_API_KEY: ${{ secrets.PUSH_API_KEY }}
+          VAPID_PUBLIC_KEY: ${{ secrets.VAPID_PUBLIC_KEY }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          VAPID_SUBJECT: ${{ secrets.VAPID_SUBJECT }}
