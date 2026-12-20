@@ -1,6 +1,20 @@
 {
- "updated": "2026-12-18",
+ "updated": "2026-12-20",
  "news": [
+  {
+   "id": "ncpcr-s-teen-ad-rules-begin-with-proving-a-user-s-age",
+   "date": "2026-12-20",
+   "topic": "Marketing",
+   "region": "India",
+   "title": "NCPCR’s teen ad rules begin with proving a user’s age",
+   "summary": "India’s NCPCR wants platforms to verify age using more than a birth-date declaration, then switch off personalised ads and algorithmic feeds for users under 18. Its draft splits teenagers into 13–15 and 16–17 bands, while allowing contextual, non-personalised ads. Comments close on 20 January 2027. For marketers, audience eligibility may soon depend on age assurance, not interest segments.",
+   "take": "We would treat child-audience planning as an age-assurance problem first, and an ad-format problem second.",
+   "source": "National Commission for Protection of Child Rights (NCPCR)",
+   "url": "https://ncpcr.gov.in/public/viewPdf/17975890186b25081ac891f_draft-guidelines-social-media-gaming.pdf",
+   "link": "https://labsnmx.com/news/ncpcr-s-teen-ad-rules-begin-with-proving-a-user-s-age/",
+   "added_at": "2026-12-20T15:15:17Z",
+   "image": "https://labsnmx.com/assets/home/news-ncpcr-s-teen-ad-rules-begin-with-proving-a-user-s-.webp"
+  },
   {
    "id": "adobe-wants-brands-ready-for-ai-shoppers",
    "date": "2026-12-18",
@@ -371,18 +385,6 @@
    "source": "Business Standard",
    "url": "https://www.business-standard.com/companies/people/deepinder-goyal-eternal-zomato-ceo-126012100845_1.html",
    "link": "https://labsnmx.com/news/blinkit-s-founder-now-runs-eternal/"
-  },
-  {
-   "id": "canva-relaunches-affinity-as-a-free-pro-app",
-   "date": "2025-10-15",
-   "topic": "AI",
-   "region": "Global",
-   "title": "Canva relaunches Affinity as one free pro app",
-   "summary": "Canva merged Affinity Designer, Photo and Publisher into a single free app for Mac and Windows in October 2025, covering vector, photo editing and page layout, and Affinity's CEO promised no catch. A free Canva account is required, and AI tools such as Generative Fill need a paid Canva plan. An iPad version followed in November 2026.",
-   "take": "The best free alternative to Creative Cloud for logos, print and packaging. Budget for AI credits separately.",
-   "source": "UX Magic",
-   "url": "https://uxmagic.ai/blog/figma-vs-canva",
-   "link": "https://labsnmx.com/news/canva-relaunches-affinity-as-a-free-pro-app/"
   }
  ],
  "posts": [

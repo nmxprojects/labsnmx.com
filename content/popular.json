@@ -1,6 +1,6 @@
 {
  "_how": "Readers per post over the last 30 days, refreshed by the daily build. Counts only: no personal data.",
- "updated": "2026-12-19",
+ "updated": "2026-12-20",
  "window_days": 30,
  "items": [
   {
@@ -15,8 +15,8 @@
   },
   {
    "slug": "ten-minute-food-zepto-cafe-swiggy-bolt-blinkit-bistro",
-   "readers": 15,
-   "views": 22
+   "readers": 16,
+   "views": 23
   },
   {
    "slug": "cadbury-not-just-a-cadbury-ad-ai-personalisation",
@@ -24,14 +24,14 @@
    "views": 18
   },
   {
+   "slug": "openai-skydive-usage-limits-the-cost-of-idle-listening",
+   "readers": 14,
+   "views": 17
+  },
+  {
    "slug": "searching-for-nano-banana-3-several-top-results-arent",
    "readers": 13,
    "views": 19
-  },
-  {
-   "slug": "openai-skydive-usage-limits-the-cost-of-idle-listening",
-   "readers": 12,
-   "views": 15
   },
   {
    "slug": "latest-adobe-ai-updates-november-2026",
@@ -59,6 +59,11 @@
    "views": 20
   },
   {
+   "slug": "youtubes-new-india-creator-shows-four-asks-of-brands",
+   "readers": 6,
+   "views": 10
+  },
+  {
    "slug": "canva-figma-adobe-ai-design-war",
    "readers": 6,
    "views": 7
@@ -74,12 +79,12 @@
    "views": 12
   },
   {
-   "slug": "apollo-tyres-runs-ai-in-its-plants-and-cricket-in-its-ads",
+   "slug": "campa-cola-comeback-price-war",
    "readers": 5,
-   "views": 9
+   "views": 11
   },
   {
-   "slug": "youtubes-new-india-creator-shows-four-asks-of-brands",
+   "slug": "apollo-tyres-runs-ai-in-its-plants-and-cricket-in-its-ads",
    "readers": 5,
    "views": 9
   },
@@ -97,11 +102,6 @@
    "slug": "one-indian-brand-two-ai-search-scores-and-a-44-point-gap",
    "readers": 4,
    "views": 6
-  },
-  {
-   "slug": "blogging-is-dead-why-are-you-reading-this",
-   "readers": 4,
-   "views": 4
   }
  ],
  "youtube": "https://www.youtube.com/channel/UC-Y-8OmJ7tm285GW8VNRBwQ"
