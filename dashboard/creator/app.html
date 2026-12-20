@@ -14575,6 +14575,7 @@ window.Mp4Muxer = Mp4Muxer;
   function tasteText() {
     var no = [], later = [];
     SAVED.batches.forEach(function (b) { (b.ideas || []).forEach(function (f) { var t = String(f.title || f.question || '').slice(0, 90); if (!t) return; if (f.mark === 'no') no.push(t + (f.why && WHY_NO[f.why] ? ' (' + WHY_NO[f.why].toLowerCase() + ')' : '')); else if (f.mark === 'later') later.push(t); }); });
+    (PREF.dropped || []).forEach(function (d) { if (d.no && no.length < 60) no.push(String(d.t).slice(0, 90) + ' (deleted)'); });
     return [no.length ? 'IDEAS I REJECTED (never suggest these, reworded versions of them, or ideas of the same kind; my reason is in brackets where I gave one): ' + no.slice(0, 40).join(' | ') : '',
       later.length ? 'IDEAS I SAVED FOR LATER (my taste: more with this kind of pull, but not these): ' + later.slice(0, 20).join(' | ') : ''].filter(Boolean).join('\n');
   }
@@ -15429,7 +15430,7 @@ window.Mp4Muxer = Mp4Muxer;
   function dropIdea(k) { delete ST.built[k]; SAVED.ideas = SAVED.ideas.filter(function (x) { return x.key !== k; }); delete SAVED.sync.di[k]; SAVED.sync.dd[k] = 1; persist(); syncSoon(); }
   function keepPrefs() {
     PREF = { avatar: ST.avatar, voice: ST.voice, fmt: ST.fmt, secs: ST.secs, lsecs: ST.lsecs, lang: ST.lang, tone: ST.tone, proof: ST.proof, genres: ST.genres, type: ST.type,
-      cur: ST.cur, reveal: ST.reveal, trend: ST.trend, sort: ST.sort, showSet: ST.showSet, level: ST.level, up: Date.now() };
+      cur: ST.cur, reveal: ST.reveal, trend: ST.trend, sort: ST.sort, showSet: ST.showSet, level: ST.level, dropped: (PREF && PREF.dropped) || [], gone: (PREF && PREF.gone) || [], up: Date.now() };
     save(PKEY, PREF); SAVED.sync.dp = 1; persist(); syncSoon(4000);
   }
   function sheetCall(action, data, wait) {
@@ -15516,6 +15517,8 @@ window.Mp4Muxer = Mp4Muxer;
         if (mine) SAVED.batches[SAVED.batches.indexOf(mine)] = b; else SAVED.batches.push(b);
         changed = true;
       });
+      var tomb = {}; [].concat((j.prefs && j.prefs.gone) || [], PREF.gone || []).forEach(function (id) { tomb[id] = 1; });
+      SAVED.batches = SAVED.batches.filter(function (b) { if (!tomb[b.id]) return true; delete S.db[b.id]; changed = true; return false; });
       var bgone = SAVED.batches.filter(function (b) { return !bkeys[b.id] && !S.db[b.id]; });
       if (bgone.length > 5 && bgone.length > SAVED.batches.length / 2) bgone.forEach(function (b) { S.db[b.id] = 1; });
       else SAVED.batches = SAVED.batches.filter(function (b) { if (bgone.indexOf(b) < 0) return true; changed = true; return false; });
@@ -16607,6 +16610,57 @@ window.Mp4Muxer = Mp4Muxer;
     ['fresh', 'Fresh angle', 'No big channel told this exact twist in the last year, and it isn’t something we made, listed or rejected.'],
     ['fit', 'Fits NMX and the brief', 'Inside the genres, type and timing picked; works on mute; brand-safe; and an Indian viewer cares.']
   ];
+  /* v113 (20 Dec 2026, 20:49): Neeraj: "It is rejecting everything … it should search for not more than 5 ideas, but those to
+     be so strong ideas, out of the box, what people would love to view" (RBI and a railway station's history were "too
+     idiotic"), plus his framework: generic videos start from a topic, out-of-the-box ones start from a reaction and work
+     backward. So the engine now mines raw curiosity, builds from a reaction, and returns at most 5 ideas that pass all five
+     checks (plus up to 3 near misses for Rejected). "Proven pull" is gone as a gate: a truly new idea has no proof yet. */
+  var LAYERS3 = [
+    ['mute', 'Mute test', 'With the sound off, the first 2 seconds make a stranger curious: the first frame is odd, close up or striking, and a 3 to 7 word line on screen opens a question.'],
+    ['share', '“Bro, look at this”', 'Someone would send it to a friend with “bro, look at this” (or “aww”). Shares drive reach far more than likes.'],
+    ['truth', 'True and sourced', 'The surprise is true and checked at the origin (the maker, the patent, the paper, the archive, the official page), with a link. Nothing disputed is stated as fact.'],
+    ['fresh', 'Not generic', 'It starts from a reaction, not a topic. Not a GK-quiz answer, not dates, first stores or the history of an institution, not a listicle, not a format already common on Indian Reels and Shorts, and nothing we made, listed or dropped.'],
+    ['fit', 'Fits NMX and the brief', 'Inside the genres, type and timing picked; an Indian viewer meets it in everyday life; brand-safe.']
+  ];
+  var REACT = [
+    'HOW NMX IDEAS ARE BORN (Neeraj’s framework; follow it exactly):',
+    'Generic videos start from a topic (“5 facts about X”, “the history of Y”). Ours start from the REACTION the viewer will have (“wait, really?”, “aww”, or “I have to see how this ends”) and work backward to the thing that causes it.',
+    '1. “WAIT, REALLY?” (hidden in plain sight): zoom into a micro-detail of something people see every day.',
+    '   - Why does this exist? An everyday object, habit or industry norm, and why it is designed that way (the tiny hole at the bottom of an airplane window; why luxury brands never put prices in the main display).',
+    '   - Myth flip: a rule everyone follows blindly, and the exact moment it fails. It opens with “Everyone thinks X. Here’s what actually happens.”',
+    '   - Zoom in: something familiar from an unfamiliar angle (extreme close-up, slow motion, behind the scenes of a process people only ever see the end of).',
+    '2. “AWWW” (micro-humanity; forced emotion is cringe): small, quiet, slightly unexpected.',
+    '   - Unseen effort: the quiet, tedious work someone puts in when nobody is watching (a vendor prepping at 4 am, a grandparent’s handwritten notes, a tiny thoughtful detail in a product).',
+    '   - Role reversal: someone caring about what you wouldn’t expect (a serious expert geeking out like a child over a tiny detail).',
+    '   - Nostalgia trigger: one hyper-specific sensory moment, recreated (the exact sound of an old TV turning on, the way we folded paper notes). Never just “remember the 2000s”.',
+    '3. CURIOSITY BUILDER (open loops, never clickbait): an information gap in the first 2 seconds that the brain has to close.',
+    '   - Start at the weirdest frame: open on the most confusing or striking moment, hold it, then “To understand how we got here, look at this…”.',
+    '   - Constraint experiment: an absurdly specific rule on a normal task (a commercial-grade shot with only a ₹500 light; can you tell X from Y blindfolded?). People stay to see if it works.',
+    '   - Collision: two unrelated worlds mashed together (a mundane topic shot like a thriller; a complex idea explained with a street-food analogy). The contrast is the hook.',
+    'THE 3-SECOND ANTI-GENERIC FILTER, for every idea: 1. With the sound off, is a stranger curious in the first 2 seconds? 2. Would someone send it with “bro, look at this”? If either answer is no, drop it.'
+  ].join('\n');
+  var MINE = [
+    'WHERE TO MINE (raw sources, not other people’s Reels and Shorts: by the time a format shows up there, it is already generic):',
+    '- Comment sections of viral videos: skip the video, read the top questions and arguments (“wait, how did they do that part?”).',
+    '- Reddit, top of the month and year: r/mildlyinteresting, r/DesignPorn, r/todayilearned, r/Damnthatsinteresting, r/india, r/AskIndia.',
+    '- Hidden facts and visual essays: The Pudding (pudding.cool), Wikipedia’s “List of unusual articles”, The Public Domain Review, Smithsonian Open Access, Information is Beautiful, Lateral with Tom Scott.',
+    '- Visual scroll-stoppers: neal.fun, The True Size Of, Scale of the Universe, Earth Nullschool, Flightradar24, the Wayback Machine (what a brand or site looked like 15 to 20 years ago).',
+    '- Quiet human moments: WindowSwap, Radio Garden, Explore.org live cams, Not Always Right.',
+    '- Raw human curiosity: Google autocomplete in India (“why do…”, “why is there a…”, “what happens if…” plus an everyday word), Amazon 1-star and 5-star reviews of everyday products, throwaway anecdotes from niche podcasts (design, architecture, behavioural psychology, food history).'
+  ].join('\n');
+  var BANNED = 'NEVER PROPOSE (Neeraj calls these idiotic): the history of an institution or organisation (RBI, Indian Railways, a railway station, a ministry, a bank), founding dates, “where the first store opened”, “which year”, who founded what, GK-quiz answers, the first paragraph of Wikipedia, listicles and “top 5”, school-textbook science, and anything that only interests people who already care about the subject. A brand’s past is allowed only through a detail people still see today (a logo quirk, a design choice, a pricing habit), never as dates and places.';
+  var TRIVIA = /\b(founded|established|inaugurated|headquartered)\b|\bfirst\b[^.?!]{0,25}\b(store|shop|outlet|branch|showroom|office)\b|\bpehl[aie]\b[^.?!]{0,25}\b(store|shop|outlet|dukaan|branch|showroom)\b|\bkis (saal|year|shehar)\b|\bkab (bana|bani|shuru|khula|khuli)\b|\bsthapna\b|\bsthapit\b/i;
+  var REACTS = { wait_really: 'Wait, really?', aww: 'Aww', open_loop: 'Open loop' };
+  var METHODS = { why_exists: 'Why does this exist?', myth_flip: 'Myth flip', zoom_in: 'Zoom in', unseen_effort: 'Unseen effort', role_reversal: 'Role reversal', nostalgia: 'Nostalgia trigger', weird_frame: 'Weirdest frame first', constraint: 'Constraint experiment', collision: 'Collision' };
+  var PANEL_RULES3 = [
+    'THE PANEL: five editors check every idea, in this order. For each check: pass or fail, a score from 0 to 10, and one plain line of evidence (what the first frame shows, the exact message, the link, the closest existing video), never an opinion.',
+    LAYERS3.map(function (L, i) { return (i + 1) + '. ' + L[1].toUpperCase() + ': ' + L[2]; }).join('\n'),
+    'Bars: check 1 describes the exact first frame and the on-screen words, and needs a score of 8 or more; check 2 writes the message someone would send it with; check 3 links the origin; check 4 names the closest existing video or post and says why ours is different; check 5 says which part of the brief it fits.',
+    'Only ideas that pass all five go in your five. Never pad the list: if fewer than five pass, search more before you answer; if you still have fewer, return fewer.'
+  ].join('\n');
+  var PANEL_KEYS3 = '"reaction": "wait_really | aww | open_loop", "method": "why_exists | myth_flip | zoom_in | unseen_effort | role_reversal | nostalgia | weird_frame | constraint | collision", "first_frame": "what the screen shows in the first 2 seconds with the sound off, and the 3 to 7 words on screen", "share_line": "the message someone would send it with", "mined_from": { "name": "where the spark came from", "url": "https://…" }, "from_find": 0, "sources": [ { "name": "", "url": "https://…" } ], "panel": [ { "layer": 1, "pass": true, "score": 0, "why": "" }, { "layer": 2, "pass": true, "score": 0, "why": "" }, { "layer": 3, "pass": true, "score": 0, "why": "" }, { "layer": 4, "pass": true, "score": 0, "why": "" }, { "layer": 5, "pass": true, "score": 0, "why": "" } ]';
+  function defsOf(bt) { return bt && bt.engine && bt.engine.v >= 3 ? LAYERS3 : LAYERS; }
+  ST.pick = {}; ST.selMode = false; ST.confirm = null;
   var WINNERS = [
     'WINNING PATTERNS (what breaks out on Indian Shorts and Reels in facts, tech and business; every idea must use one):',
     '1. Hidden mechanism: something everyone has used hides clever engineering (our best performers are this pattern).',
@@ -16643,23 +16697,32 @@ window.Mp4Muxer = Mp4Muxer;
     SAVED.ideas.forEach(function (x) { done.push(x.d.title || x.d.question); });
     SAVED.batches.slice(0, 12).forEach(function (b) { (b.ideas || []).forEach(function (f) { done.push(f.title || f.question); }); });
     vids().slice(0, 40).forEach(function (y) { done.push(y.title); });
+    (PREF.dropped || []).slice(0, 80).forEach(function (d) { done.push(d.t); });   // v113: deleted ideas never come back
     return done.filter(Boolean).map(function (t) { return String(t).slice(0, 80); }).filter(function (t, i, a) { return a.indexOf(t) === i; }).slice(0, 120);
   }
   function kwLine() { try { return window.NMX_KW && window.NMX_KW.text ? window.NMX_KW.text() : ''; } catch (x) { return ''; } }
   function digPrompt(start, tr) {
     var S = cur(), done = doneList();
     return [
-      'You are the search engine of the NMX Labs YouTube ideas desk: stage 1 of 3. Today is ' + today() + '. In this step you only DIG for raw material and evidence. Don’t write video ideas yet; stage 2 builds them from what you find.',
-      briefLines(S, start), chanLine(), sigText(), kwLine(), tasteText(),
-      tr && S.trend !== 'ever' ? 'TRENDING IN INDIA NOW (from our Trend radar): ' + tr : '',
-      done.length ? 'ALREADY MADE OR LISTED (find new ground, not these): ' + done.join(' | ') : '',
-      'DIG IN THREE PARTS, with at least 15 web searches:',
-      'A. WHAT IS WORKING RIGHT NOW. Find 10 Shorts or Reels from the last 90 days that pulled far above their channel’s usual views in India, in the spaces of the brief, in Hindi, Hinglish or English, from channels of any size (small channels that broke out teach the most). For each: title, channel, views, date, link, and the pattern that made it work (the opening line, the object, the kind of twist, the length). Search YouTube itself, and Instagram Reels through Google (site:instagram.com/reel). Only real videos you saw, with real numbers; leave a number empty rather than guess.',
-      'B. 30 RAW FINDS that make people say “wait, what?”. Go where generic fact pages don’t: patents and patent drawings, engineering and design write-ups, the company’s own archive, history page and old ads, court judgments, government data and gazettes, standards bodies (BIS, ISO, RBI, NPCI, DGCA, FAA), research papers from the last 12 months, teardown reports, museum collections, Reddit (r/todayilearned, r/askscience, r/india, r/AskIndia, top of the year), Hacker News, Quora threads with many answers, and the comments under big videos where people ask “why”. For each: the fact in one line, why it surprises, the everyday thing or brand it touches, the origin link (never a listicle), the source type, the date, and any sign people care (views, upvotes, searches). Throw away anything a school textbook or the first paragraph of Wikipedia already says.',
-      'C. RISING SEARCHES. Up to 10 phrases people in India search more this month (Google Trends India, YouTube search suggestions) that connect to the finds.',
-      'Rank the finds: the most surprising and the easiest to show in one picture first.',
-      'JSON format: { "working": [ { "title": "", "channel": "", "views": "", "date": "", "url": "", "pattern": "", "why": "" } ], "patterns": ["the 3 to 5 winning patterns you saw, one line each"], "finds": [ { "find": "", "why_surprising": "", "touches": "", "url": "", "source_type": "origin | patent | paper | data | archive | court | forum | news", "date": "", "interest": "", "india": "" } ], "rising": [ { "phrase": "", "why": "" } ], "note": "" }'
+      'You are the search engine of the NMX Labs YouTube ideas desk: step 1 of 2. Today is ' + today() + '. In this step you only MINE for sparks: moments that make a person react. Don’t write video ideas yet.',
+      briefLines(S, start), REACT, MINE, BANNED, chanLine(), sigText(), kwLine(), tasteText(),
+      tr && S.trend !== 'ever' ? 'TRENDING IN INDIA NOW (from our Trend radar; use only if a spark connects to it naturally): ' + tr : '',
+      done.length ? 'ALREADY MADE, LISTED OR DROPPED (find new ground, not these): ' + done.join(' | ') : '',
+      'MINE 20 SPARKS with at least 15 web searches across the sources above (at least 6 different sources; Reddit and comment sections are only two of them). A spark is one real thing that makes someone say “wait, really?”, “aww”, or need to know what happens next. Each touches something an Indian sees or uses in everyday life, or can show in one striking picture.',
+      'For each spark: the moment in one line, the reaction it causes, the method from the framework, the everyday thing it touches, where you found it (with the link), a link to the origin that proves it (never a listicle), a sign people care (upvotes, comment count, an autocomplete phrase), the Indian connection, and what the first frame could show with the sound off.',
+      'Also collect up to 10 questions people keep asking in the comments of big videos, and up to 10 strange autocomplete phrases from India.',
+      'Rank the sparks: strongest reaction and most striking first frame first.',
+      'JSON format: { "sparks": [ { "spark": "", "reaction": "wait_really | aww | open_loop", "method": "why_exists | myth_flip | zoom_in | unseen_effort | role_reversal | nostalgia | weird_frame | constraint | collision", "touches": "", "mined_from": { "name": "", "url": "" }, "url": "origin link", "signal": "", "india": "", "visual": "" } ], "comments": [""], "autocomplete": [""], "note": "" }'
     ].filter(Boolean).join('\n\n');
+  }
+  function trimSparks(d) {                                             // v113: the miner's sparks, in the shape the desk already shows
+    var s = function (v, n) { return String(v == null ? '' : v).slice(0, n); };
+    return {
+      working: [], patterns: [],
+      finds: (d.sparks || []).slice(0, 24).map(function (f) { var m = f.mined_from || {}; return { find: s(f.spark, 260), why_surprising: s(REACTS[f.reaction] || f.reaction, 40), method: s(METHODS[f.method] || f.method, 40), touches: s(f.touches, 80), url: s(f.url || m.url, 220), source_type: s(m.name || 'source', 40), mined: s(m.url, 220), date: '', interest: s(f.signal, 140), india: s(f.india, 160), visual: s(f.visual, 200) }; }),
+      comments: (d.comments || []).slice(0, 10).map(function (c) { return s(c, 160); }), autocomplete: (d.autocomplete || []).slice(0, 10).map(function (c) { return s(c, 80); }),
+      rising: [], note: s(d.note, 300), at: new Date().toISOString()
+    };
   }
   function trimDig(d) {
     var s = function (v, n) { return String(v == null ? '' : v).slice(0, n); };
@@ -16674,30 +16737,30 @@ window.Mp4Muxer = Mp4Muxer;
   function genPrompt(start, dig) {
     var S = cur(), done = doneList(), qd = start ? 'one video idea about ' + start.replace(/"/g, '\'') : 'the question at the heart of the video';
     return [
-      'You are the ideas engine and the review panel of the NMX Labs YouTube ideas desk: stages 2 and 3 of 3. Today is ' + today() + '.',
-      briefLines(S, start), FORMULA, OHH, WINNERS, levelText(!!start), chanLine(), sigText(), tasteText(),
-      'WHAT THE SEARCH ENGINE FOUND (stage 1; build on it, and search more to check facts and proof):\n' + JSON.stringify(dig),
-      'STAGE 2, THE IDEAS: turn the finds into 15 candidate videos' + (start ? ' about “' + start + '”' : '') + '. Each starts from a find (its number, from 0, in "from_find"), uses one winning pattern (say which in "pattern"), and has a true twist someone repeats at dinner ("wow"). Combine finds when that makes a stronger story. Make them different from each other: different objects, patterns and feelings.',
-      PANEL_RULES,
-      done.length ? 'ALREADY MADE OR LISTED (check 4 fails these and anything like them): ' + done.join(' | ') : '',
-      'Return all 15 candidates, passed and failed, best first. Fill every field for the ones that pass all five checks. For the ones that fail, fill only question, title, hook, wow, genre, type, pattern, from_find, sources and panel.',
+      'You are the ideas engine and the review panel of the NMX Labs YouTube ideas desk: step 2 of 2. Today is ' + today() + '.',
+      briefLines(S, start), REACT, BANNED, OHH, levelText(!!start), chanLine(), sigText(), tasteText(),
+      'THE SPARKS THE MINER FOUND (step 1; build on them, and search more to check every fact):\n' + JSON.stringify(dig),
+      'THE IDEAS: silently turn the sparks into at least 15 candidates' + (start ? ' about “' + start + '”' : '') + '. Each starts from a reaction and one method from the framework, names the spark it grew from ("from_find", counting from 0) and where that spark came from ("mined_from"), and describes the exact first frame. Combine sparks when that makes a stronger story. Make the five you keep different from each other: different reactions, methods, objects and feelings, and at least one “aww” or open loop if a strong one exists.',
+      PANEL_RULES3,
+      done.length ? 'ALREADY MADE, LISTED OR DROPPED (check 4 fails these and anything like them): ' + done.join(' | ') : '',
+      'Return at most 5 ideas that pass all five checks, best first, with every field filled. After them, add up to 3 near misses that failed one check (fill only question, title, hook, wow, reaction, method, first_frame, genre, type, sources and panel), so Neeraj can see what was thrown out and why.',
       ANA_RULES,
-      'JSON format: { "ideas": [ ' + ideaSchema(qd).replace(/\s*\}\s*$/, ', ' + PANEL_KEYS + ' }') + ' ], "note": "one line on today’s batch" }'
+      'JSON format: { "ideas": [ ' + ideaSchema(qd).replace(/\s*\}\s*$/, ', ' + PANEL_KEYS3 + ' }') + ' ], "note": "one line on today’s five" }'
     ].filter(Boolean).join('\n\n');
   }
   function quickPrompt(start, tr) {
     var S = cur(), done = doneList(), qd = start ? 'one video idea about ' + start.replace(/"/g, '\'') : 'the question at the heart of the video';
     return [
-      'You are the NMX Labs YouTube ideas desk, all three stages in one go. Today is ' + today() + '.',
-      briefLines(S, start), FORMULA, OHH, WINNERS, levelText(!!start), chanLine(), sigText(), kwLine(), tasteText(),
-      tr && S.trend !== 'ever' ? 'TRENDING IN INDIA NOW (from our Trend radar): ' + tr : '',
-      'STAGE 1, DIG (silently, at least 12 web searches): what is working right now on Indian Shorts and Reels in these spaces (videos far above their channel’s usual views, last 90 days), and raw “wait, what?” finds from deep sources (patents, company archives and old ads, court judgments, government data, standards bodies, new papers, teardowns, Reddit top of the year, Quora, comments asking “why”). Throw away anything a textbook or Wikipedia’s first paragraph says.',
-      'STAGE 2, THE IDEAS: 12 candidates' + (start ? ' about “' + start + '”' : '') + ', each on one winning pattern, each with a dinner-table "wow".',
-      PANEL_RULES,
-      done.length ? 'ALREADY MADE OR LISTED (check 4 fails these and anything like them): ' + done.join(' | ') : '',
-      'Return all candidates, passed and failed, best first. Fill every field for the ones that pass; for the ones that fail, fill only question, title, hook, wow, genre, type, pattern, sources and panel. Put the videos you studied in "working".',
+      'You are the NMX Labs YouTube ideas desk, mining, ideas and panel in one go. Today is ' + today() + '.',
+      briefLines(S, start), REACT, MINE, BANNED, OHH, levelText(!!start), chanLine(), sigText(), kwLine(), tasteText(),
+      tr && S.trend !== 'ever' ? 'TRENDING IN INDIA NOW (from our Trend radar; use only if it connects naturally): ' + tr : '',
+      'STEP 1, MINE (silently, at least 12 web searches across at least 5 of the sources above): sparks that make someone say “wait, really?”, “aww”, or need to see what happens next, each touching something an Indian sees or uses every day.',
+      'STEP 2, THE IDEAS: silently build at least 12 candidates' + (start ? ' about “' + start + '”' : '') + ', each from a reaction and one method from the framework, with the exact first frame.',
+      PANEL_RULES3,
+      done.length ? 'ALREADY MADE, LISTED OR DROPPED (check 4 fails these and anything like them): ' + done.join(' | ') : '',
+      'Return at most 5 ideas that pass all five checks, best first, every field filled; then up to 3 near misses that failed one check (only question, title, hook, wow, reaction, method, first_frame, genre, type, sources and panel). Put your strongest sparks in "sparks".',
       ANA_RULES,
-      'JSON format: { "working": [ { "title": "", "channel": "", "views": "", "url": "", "pattern": "" } ], "patterns": [""], "ideas": [ ' + ideaSchema(qd).replace(/\s*\}\s*$/, ', ' + PANEL_KEYS + ' }') + ' ], "note": "" }'
+      'JSON format: { "sparks": [ { "spark": "", "reaction": "", "method": "", "touches": "", "mined_from": { "name": "", "url": "" }, "url": "", "signal": "", "india": "", "visual": "" } ], "ideas": [ ' + ideaSchema(qd).replace(/\s*\}\s*$/, ', ' + PANEL_KEYS3 + ' }') + ' ], "note": "" }'
     ].filter(Boolean).join('\n\n');
   }
   function runEngine() {
@@ -16706,17 +16769,17 @@ window.Mp4Muxer = Mp4Muxer;
     ST.busy = 'find'; ST.eng = { stage: 1 }; ST.msg = deep ? 'Step 1 of 2: the search engine digs' + (start ? ' into “' + cut(start, 50) + '”' : '') + '…' : 'Running the whole engine in one step…'; draw();
     trendLines().then(function (tr) {
       if (!deep) return NR.ask({ system: SYS, prompt: quickPrompt(start, tr), search: 14, max: 16000, title: 'Run the ideas engine in one step (any AI)' })
-        .then(function (r) { var j = NR.parseJSON(r.text); return { j: j, dig: j ? trimDig({ working: j.working, patterns: j.patterns }) : null, mode: 'quick' }; });
-      return NR.ask({ system: SYS, prompt: digPrompt(start, tr), search: 15, max: 10000, title: 'Step 1 of 2: the search engine digs (any AI)' }).then(function (r) {
-        var dig = NR.parseJSON(r.text); if (!dig || !(dig.finds || []).length) throw new Error('The search engine came back without finds. Run it again.');
-        dig = trimDig(dig); ST.eng = { stage: 2, finds: dig.finds.length, working: dig.working.length }; ST.lastDig = dig;
-        ST.msg = 'Step 2 of 2: ' + dig.finds.length + ' finds and ' + dig.working.length + ' winning videos in. Now the ideas and the 5-check panel. Paste the next prompt into the same chat.'; draw();
+        .then(function (r) { var j = NR.parseJSON(r.text); return { j: j, dig: j ? trimSparks({ sparks: j.sparks }) : null, mode: 'quick' }; });
+      return NR.ask({ system: SYS, prompt: digPrompt(start, tr), search: 15, max: 10000, title: 'Step 1 of 2: mine the sparks (any AI)' }).then(function (r) {
+        var dig = NR.parseJSON(r.text); if (!dig || !(dig.sparks || dig.finds || []).length) throw new Error('The miner came back without sparks. Run it again.');
+        dig = dig.sparks ? trimSparks(dig) : trimDig(dig); ST.eng = { stage: 2, finds: dig.finds.length, working: 0 }; ST.lastDig = dig;
+        ST.msg = 'Step 2 of 2: ' + dig.finds.length + ' sparks in. Now the five ideas and the panel. Paste the next prompt into the same chat.'; draw();
         return new Promise(function (ok) { setTimeout(ok, 120); })     // let the first dialog finish closing before the second opens
-          .then(function () { return NR.ask({ system: SYS, prompt: genPrompt(start, dig), search: 8, max: 16000, title: 'Step 2 of 2: ideas and the 5-check panel (any AI)' }); })
+          .then(function () { return NR.ask({ system: SYS, prompt: genPrompt(start, dig), search: 8, max: 16000, title: 'Step 2 of 2: five ideas and the panel (any AI)' }); })
           .then(function (r2) { return { j: NR.parseJSON(r2.text), dig: dig, mode: 'deep' }; });
       });
     }).then(function (o) {
-      var list = ((o.j && o.j.ideas) || []).filter(function (x) { return x && x.question; }).slice(0, 20);
+      var list = ((o.j && o.j.ideas) || []).filter(function (x) { return x && x.question; }).slice(0, 8);
       if (!list.length) throw new Error('The ideas engine didn’t send back any ideas. Run it again.');
       saveRun(o.j, o.dig, start, o.mode, list);
     }).catch(function (x) { ST.msg = x.message; ST.busy = ''; ST.eng = null; draw(); });
@@ -16728,11 +16791,12 @@ window.Mp4Muxer = Mp4Muxer;
     });
     var S = cur(), at = new Date().toISOString();
     var b = { id: at, at: at, genres: S.genres, type: S.type, trend: S.trend, format: S.format, secs: S.secs, curiosity: S.curiosity, start: start, lang: S.lang, tone: S.tone, ideas: list,
-      explore: !!start, topic: start ? String((j && j.topic) || start) : '', brief: null, note: (j && j.note) || '', best: null, engine: { v: 2, mode: mode, level: ST.level }, dig: dig || null };
+      explore: !!start, topic: start ? String((j && j.topic) || start) : '', brief: null, note: (j && j.note) || '', best: null, engine: { v: 3, mode: mode, level: ST.level }, dig: dig || null };
     SAVED.batches.unshift(b); ST.session['b' + b.id] = 1; touchBatch(b); matchAll();
     var passed = list.map(function (f, i) { return { f: f, i: i, p: panelOf(f, b) }; }).filter(function (o) { return o.p && o.p.pass; });
     passed.sort(function (a, c) { return ((scoreOf(c.f.score) || {}).total || 0) - ((scoreOf(a.f.score) || {}).total || 0); });
-    ST.msg = passed.length + ' of ' + list.length + ' passed all five checks. ' + (list.length - passed.length ? (list.length - passed.length) + ' went to Rejected, each with the check that stopped it.' : '');
+    var nm = list.length - passed.length;
+    ST.msg = (passed.length ? passed.length + (passed.length === 1 ? ' idea' : ' ideas') + ' passed all five checks.' : 'None passed all five checks this time; run it again, or try a topic.') + (nm ? ' ' + nm + ' near miss' + (nm > 1 ? 'es' : '') + ' went to Rejected with the reason.' : '');
     ST.busy = ''; ST.start = ''; ST.fromAn = ''; ST.eng = null; ST.view = passed.length ? 'ideas' : 'rejected';
     ST.sel = passed.length ? 'L' + b.id + ':' + passed[0].i : 'L' + b.id + ':0'; ST.dtab = 'over'; ST.f.range = 'all'; ST.f.run = '';
     draw();
@@ -16743,6 +16807,8 @@ window.Mp4Muxer = Mp4Muxer;
   function panelOf(f, bt) {
     var ai = Array.isArray(f.panel) ? f.panel : f.panel && Array.isArray(f.panel.layers) ? f.panel.layers : null;
     if (!ai || !ai.length) return null;
+    var D = defsOf(bt);
+    if (D === LAYERS3) return panel3(f, bt, ai);
     var L = LAYERS.map(function (Lr, i) {
       var a = ai.filter(function (x) { return x && (Number(x.layer) === i + 1 || x.key === Lr[0]); })[0] || ai[i] || {};
       var pass = !(a.pass === false || a.pass === 'false' || a.pass === 'no');
@@ -16770,8 +16836,39 @@ window.Mp4Muxer = Mp4Muxer;
       if (bt.trend === 'trend' && !String(f.why_now || '').trim()) fail(4, 'You asked for trending now, and this has nothing from this week.');
     }
     var failAt = -1; L.forEach(function (x, i) { if (failAt < 0 && !x.pass) failAt = i; });
-    if (f.restored) return { layers: L, pass: true, failAt: failAt, restored: true };
-    return { layers: L, pass: failAt < 0, failAt: failAt };
+    if (f.restored) return { layers: L, pass: true, failAt: failAt, restored: true, defs: LAYERS, warn: [] };
+    return { layers: L, pass: failAt < 0, failAt: failAt, defs: LAYERS, warn: [] };
+  }
+  function panel3(f, bt, ai) {                                         // v113: the five checks of the new framework
+    var L = LAYERS3.map(function (Lr, i) {
+      var a = ai.filter(function (x) { return x && (Number(x.layer) === i + 1 || x.key === Lr[0]); })[0] || ai[i] || {};
+      var pass = !(a.pass === false || a.pass === 'false' || a.pass === 'no');
+      return { k: Lr[0], name: Lr[1], pass: pass, score: a.score != null && a.score !== '' ? Number(a.score) : null, why: String(a.why || ''), by: 'panel' };
+    });
+    var warn = [], fail = function (i, why) { if (L[i].pass) { L[i].pass = false; L[i].why = why; L[i].by = 'desk'; } };
+    if (L[0].score != null && L[0].score < 7) warn.push('The panel scored the first two seconds ' + L[0].score + '/10. Make the first frame stranger before you shoot.');
+    var srcs = JSON.stringify(f.sources || '') + ' ' + (f.source || '');
+    if (!/https?:\/\//.test(srcs)) fail(2, 'No link to the original source.');
+    var me = String((f.title || '') + ' ' + (f.question || ''));
+    if (TRIVIA.test(me)) fail(3, 'Dates, first stores or founding trivia: the kind of idea you asked to drop.');
+    var made = SAVED.ideas.filter(function (x) { return simil(me, (x.d.title || '') + ' ' + (x.d.question || '')) >= 0.7; })[0];
+    if (made) fail(3, 'Too close to “' + cut(made.d.title || made.d.question, 60) + '”, which we already made.');
+    var posted = vids().filter(function (y) { return simil(me, y.title) >= 0.7; })[0];
+    if (posted) fail(3, 'Too close to “' + cut(posted.title, 60) + '” on our channel.');
+    var rej = null; SAVED.batches.forEach(function (b2) { (b2.ideas || []).forEach(function (g) { if (!rej && g !== f && g.mark === 'no' && simil(me, (g.title || '') + ' ' + (g.question || '')) >= 0.6) rej = g.title || g.question; }); });
+    if (!rej) (PREF.dropped || []).forEach(function (d) { if (!rej && d.no && simil(me, d.t + ' ' + (d.q || '')) >= 0.6) rej = d.t; });
+    if (rej) fail(3, 'Like “' + cut(rej, 60) + '”, which you rejected or deleted.');
+    if (bt) {
+      var G = (bt.genres || []).filter(function (g) { return has(GENRES, g); });
+      if (G.length && f.genre && G.indexOf(f.genre) < 0) fail(4, 'Outside the genres you picked (' + G.map(function (g) { return opt(GENRES, g)[1]; }).join(', ') + ').');
+      if (bt.type && bt.type !== 'auto' && f.type && f.type !== bt.type && has(TYPES, bt.type)) fail(4, 'Not the type you picked (' + opt(TYPES, bt.type)[1] + ').');
+    }
+    var P = f.proof && typeof f.proof === 'object' ? f.proof : {}, C = window.NMX_YTC, m = f.yt && f.yt.comp && C && C.metrics ? C.metrics(f.yt.comp) : null;
+    if (m && m.medViews != null && m.medViews < 1500) warn.push('Checked on YouTube: similar videos get about ' + fmt(Math.round(m.medViews)) + ' views, so the first frame has to carry it.');
+    if (/^low/i.test(String(P.demand || ''))) warn.push('Few people search for this yet. Fine for a “wait, really?”, but the hook must work on mute.');
+    var failAt = -1; L.forEach(function (x, i) { if (failAt < 0 && !x.pass) failAt = i; });
+    if (f.restored) return { layers: L, pass: true, failAt: failAt, restored: true, defs: LAYERS3, warn: warn };
+    return { layers: L, pass: failAt < 0, failAt: failAt, defs: LAYERS3, warn: warn };
   }
   function itemsAll() {
     var out = [];
@@ -16918,14 +17015,14 @@ window.Mp4Muxer = Mp4Muxer;
     var days = [], pd = [], lab = []; for (var i = 6; i >= 0; i--) { var k = dayKeyIN(Date.now() - i * DAY); days.push(k); lab.push(new Date(k + 'T12:00:00+05:30').toLocaleDateString('en-IN', { weekday: 'short' })); }
     days.forEach(function (k) { pd.push(all.filter(function (x) { return x.st === 'pass' && dayKeyIN(new Date(x.at).getTime()) === k; }).length); });
     var byL = [0, 0, 0, 0, 0]; fail.forEach(function (x) { if (x.p && x.p.failAt > -1) byL[x.p.failAt]++; });
-    var topL = byL.indexOf(Math.max.apply(null, byL)), best = inR.filter(function (x) { return x.st === 'pass' || x.st === 'none'; }).sort(function (a, b) { return ((b.sc && b.sc.total) || 0) - ((a.sc && a.sc.total) || 0); })[0];
+    var topL = byL.indexOf(Math.max.apply(null, byL)), topIt = fail.filter(function (x) { return x.p && x.p.failAt === topL; })[0], topName = topIt ? topIt.p.defs[topL][1] : LAYERS3[topL][1], best = inR.filter(function (x) { return x.st === 'pass' || x.st === 'none'; }).sort(function (a, b) { return ((b.sc && b.sc.total) || 0) - ((a.sc && a.sc.total) || 0); })[0];
     var vv = vids().filter(function (y) { return y.views != null; }).sort(function (a, b) { return String(a.published || '').localeCompare(String(b.published || '')); }).slice(-15), vs = vv.map(function (y) { return y.views; });
     var med = vs.length ? vs.slice().sort(function (a, b) { return a - b; })[Math.floor(vs.length / 2)] : null, last = vv[vv.length - 1];
     var rn = (RNG[ST.f.range] || RNG.all)[0];
     return '<div class="y2-kpis">' +
       '<div class="y2-kpi"><span class="y2-kl">Passed the panel <small>' + (ST.f.range === 'custom' ? 'custom dates' : rn.toLowerCase()) + '</small></span><b class="y2-kv">' + pass.length + '</b><span class="y2-ks">' + (inR.length ? Math.round(100 * pass.length / Math.max(1, pass.length + fail.length)) + '% of checked ideas' : 'Run the engine') + '</span>' + bars(pd, lab, 180, 46, 6) + '</div>' +
-      '<div class="y2-kpi"><span class="y2-kl">Rejected by the panel</span><b class="y2-kv">' + fail.length + '</b><span class="y2-ks">' + (fail.length ? 'Most stop at ' + (topL + 1) + ': ' + LAYERS[topL][1].toLowerCase() : 'Nothing rejected yet') + '</span>' +
-        '<div class="y2-gatebars">' + byL.map(function (n, i) { return '<span title="' + e(LAYERS[i][1] + ': ' + n) + '"><i style="height:' + Math.round(6 + 40 * n / Math.max(1, Math.max.apply(null, byL))) + 'px"></i><em>' + (i + 1) + '</em></span>'; }).join('') + '</div></div>' +
+      '<div class="y2-kpi"><span class="y2-kl">Rejected by the panel</span><b class="y2-kv">' + fail.length + '</b><span class="y2-ks">' + (fail.length ? 'Most stop at ' + (topL + 1) + ': ' + topName.toLowerCase() : 'Nothing rejected yet') + '</span>' +
+        '<div class="y2-gatebars">' + byL.map(function (n, i) { return '<span title="' + e(LAYERS3[i][1] + ': ' + n) + '"><i style="height:' + Math.round(6 + 40 * n / Math.max(1, Math.max.apply(null, byL))) + 'px"></i><em>' + (i + 1) + '</em></span>'; }).join('') + '</div></div>' +
       '<div class="y2-kpi y2-kpi--best"><span class="y2-kl">Best idea</span>' + (best ? '<b class="y2-kv">' + (best.sc ? best.sc.total : '–') + '<small>/100</small></b><button class="y2-kt" type="button" data-y2sel="' + e(best.key) + '">' + e(cut(best.f.title || best.f.question, 70)) + '</button>' : '<b class="y2-kv">–</b><span class="y2-ks">No ideas in this range</span>') + '</div>' +
       '<div class="y2-kpi"><span class="y2-kl">Channel now <small>last ' + vs.length + ' videos</small></span><b class="y2-kv">' + (med != null ? fmt(med) : '–') + '</b><span class="y2-ks">' + (med != null ? 'typical views · latest ' + fmt(last.views) : 'Connect your channel') + '</span>' + spark(vs, 200, 46) + '</div>' +
       '</div>';
@@ -16936,14 +17033,14 @@ window.Mp4Muxer = Mp4Muxer;
       .map(function (t) { return '<span>' + e(t) + '</span>'; }).join('');
   }
   function engineHTML() {
-    var S = cur(), E = ST.eng || {}, last = SAVED.batches.filter(function (b) { return b.engine && b.engine.v === 2; })[0];
+    var S = cur(), E = ST.eng || {}, last = SAVED.batches.filter(function (b) { return b.engine && b.engine.v >= 2; })[0];
     var lp = last ? (last.ideas || []).filter(function (f) { var p = panelOf(f, last); return p && p.pass; }).length : 0;
     var step = function (n, t, d, sub) { var on = ST.busy === 'find' && (E.stage === n || (n === 3 && E.stage === 2)), done = ST.busy === 'find' && E.stage > n; return '<li class="y2-st' + (on ? ' on' : '') + (done ? ' done' : '') + '"><span class="y2-sn">' + (done ? '✓' : n) + '</span><div><b>' + t + '</b><small>' + d + '</small>' + (sub ? '<em>' + sub + '</em>' : '') + '</div></li>'; };
     return '<section class="y2-engine">' +
       '<ol class="y2-steps">' +
-        step(1, 'Search engine', 'Digs what is working now, 30 raw finds from patents, archives, papers, Reddit and comments, and rising searches.', last && last.dig ? (last.dig.finds || []).length + ' finds · ' + (last.dig.working || []).length + ' winning videos last run' : '') +
-        step(2, 'Ideas engine', '15 candidates built on the winning patterns, each with a dinner-table “wow”.', last ? (last.ideas || []).length + ' candidates last run' : '') +
-        step(3, 'The panel', '5 checks in a row; any fail sends it to Rejected with the reason.', last ? lp + ' passed · ' + ((last.ideas || []).length - lp) + ' rejected' : '') +
+        step(1, 'Search engine', 'Mines raw curiosity: comment sections, r/mildlyinteresting, r/todayilearned, The Pudding, unusual Wikipedia, autocomplete, reviews.', last && last.dig ? (last.dig.finds || []).length + ' sparks last run' : '') +
+        step(2, 'Ideas engine', 'Starts from a reaction (wait, really? · aww · an open loop) and works back to at most 5 ideas.', last ? lp + ' idea' + (lp === 1 ? '' : 's') + ' last run' : '') +
+        step(3, 'The panel', 'Mute test · “bro, look at this” · true · not generic · fits. Only what passes all five is shown.', last ? lp + ' passed · ' + ((last.ideas || []).length - lp) + ' near miss' + ((last.ideas || []).length - lp === 1 ? '' : 'es') : '') +
         step(4, 'Packaging', 'YouTube and Instagram, each to its current rules. Per idea, when you want it.', '') +
       '</ol>' +
       '<div class="y2-run"><input id="ytStart" type="text" value="' + e(ST.start) + '" placeholder="Optional: a topic to explore (empty = fresh ideas)" autocomplete="off">' +
@@ -16962,7 +17059,8 @@ window.Mp4Muxer = Mp4Muxer;
     return '<div class="y2-filters"><span class="y2-fc">Filters' + (n ? ' <b>' + n + '</b>' : '') + '</span>' +
       '<div class="y2-seg" role="group" aria-label="Found">' + RNGK.map(function (k) { return '<button type="button" data-y2rng="' + k + '" aria-pressed="' + (F.range === k) + '">' + RNG[k][0] + '</button>'; }).join('') + '<button type="button" data-y2rng="custom" aria-pressed="' + (F.range === 'custom') + '">Dates</button></div>' +
       (F.range === 'custom' ? '<label class="y2-fs"><span>From</span><input type="date" id="y2From" value="' + e(F.from) + '"></label><label class="y2-fs"><span>To</span><input type="date" id="y2To" value="' + e(F.to) + '"></label>' : '') +
-      sel('y2Run', 'Run', [['', 'Every run']].concat(runs.map(function (b) { return [b.id, when(b.at) + (b.explore ? ' · “' + cut(b.topic || b.start, 24) + '”' : '') + (b.engine && b.engine.v === 2 ? ' · panel' : '')]; })), F.run) +
+      sel('y2Run', 'Run', [['', 'Every run']].concat(runs.map(function (b) { return [b.id, when(b.at) + (b.explore ? ' · “' + cut(b.topic || b.start, 24) + '”' : '') + ' · ' + (b.ideas || []).length]; })), F.run) +
+      (F.run ? '<button class="y2-fbtn y2-danger" type="button" data-y2delrun>Delete this run</button>' : '') +
       sel('y2Genre', 'About', [['', 'All']].concat(GENRES.map(function (g) { return [g[0], g[1]]; })), F.genre) +
       sel('y2Type', 'Type', [['', 'All']].concat(TYPES.slice(1).map(function (t) { return [t[0], t[1]]; })), F.type) +
       sel('y2Min', 'Score', [['0', 'Any'], ['58', '58+'], ['72', '72+'], ['85', '85+']], F.min) +
@@ -16981,10 +17079,10 @@ window.Mp4Muxer = Mp4Muxer;
     list.forEach(function (it, n) {
       var dk = dayKeyIN(new Date(it.at).getTime());
       if (dk !== lastDay) { lastDay = dk; var t = dk === dayKeyIN(Date.now()) ? 'Today' : dk === dayKeyIN(Date.now() - DAY) ? 'Yesterday' : new Date(dk + 'T12:00:00+05:30').toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' }); html += '<li class="y2-day">' + t + '</li>'; }
-      var sc = it.sc ? it.sc.total : null, why = it.st === 'fail' && it.p ? 'Stopped at ' + (it.p.failAt + 1) + ' · ' + LAYERS[it.p.failAt][1] : it.st === 'no' ? 'You rejected it' + (it.f.why && WHY_NO[it.f.why] ? ' · ' + WHY_NO[it.f.why].toLowerCase() : '') : '';
-      html += '<li><button class="y2-it' + (ST.sel === it.key ? ' on' : '') + '" type="button" data-y2sel="' + e(it.key) + '" style="animation-delay:' + Math.min(n, 14) * 22 + 'ms">' +
+      var sc = it.sc ? it.sc.total : null, pk = ST.selMode, on = pk && ST.pick[it.key], why = it.st === 'fail' && it.p ? 'Stopped at ' + (it.p.failAt + 1) + ' · ' + it.p.defs[it.p.failAt][1] : it.st === 'no' ? 'You rejected it' + (it.f.why && WHY_NO[it.f.why] ? ' · ' + WHY_NO[it.f.why].toLowerCase() : '') : '';
+      html += '<li><button class="y2-it' + (!pk && ST.sel === it.key ? ' on' : '') + (on ? ' picked' : '') + '" type="button" ' + (pk ? 'data-y2pick="' + e(it.key) + '" aria-pressed="' + !!on + '"' : 'data-y2sel="' + e(it.key) + '"') + ' style="animation-delay:' + Math.min(n, 14) * 22 + 'ms">' + (pk ? '<span class="y2-ck" aria-hidden="true">' + (on ? '✓' : '') + '</span>' : '') +
         '<span class="y2-sc' + (sc == null ? ' none' : sc >= 85 ? ' hi' : sc >= 72 ? ' ok' : '') + '">' + (sc == null ? '–' : sc) + '</span>' +
-        '<span class="y2-itm"><b>' + e(it.f.title || it.f.question) + '</b><small>' + e(new Date(it.at).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })) + (it.f.genre ? ' · ' + e(opt(GENRES, it.f.genre)[1]) : '') + (it.f.type && has(TYPES, it.f.type) ? ' · ' + e(opt(TYPES, it.f.type)[1]) : '') + (it.bt.explore ? ' · “' + e(cut(it.bt.topic || it.bt.start, 22)) + '”' : '') + '</small>' +
+        '<span class="y2-itm"><b>' + e(it.f.title || it.f.question) + '</b><small>' + e(new Date(it.at).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })) + (it.f.genre ? ' · ' + e(opt(GENRES, it.f.genre)[1]) : '') + (it.f.type && has(TYPES, it.f.type) ? ' · ' + e(opt(TYPES, it.f.type)[1]) : '') + (it.f.reaction && REACTS[it.f.reaction] ? ' · ' + REACTS[it.f.reaction] : '') + (it.bt.explore ? ' · “' + e(cut(it.bt.topic || it.bt.start, 22)) + '”' : '') + '</small>' +
         (why ? '<em>' + e(why) + '</em>' : '') + dots(it) + '</span>' + (it.f.mark === 'later' ? '<span class="y2-star" title="Saved for later">★</span>' : '') + '</button></li>';
     });
     return html;
@@ -16995,13 +17093,30 @@ window.Mp4Muxer = Mp4Muxer;
     return '<ol class="y2-gates">' + it.p.layers.map(function (L, i) {
       var reached = it.p.failAt < 0 || i <= it.p.failAt || it.p.restored;
       return '<li class="' + (L.pass ? 'p' : 'f') + (reached ? '' : ' later') + '" style="animation-delay:' + (i * 90) + 'ms"><span class="y2-gi">' + (L.pass ? '✓' : '✕') + '</span><div><b>' + (i + 1) + ' · ' + L.name + (L.score != null ? ' <small>' + L.score + '/10</small>' : '') + '</b><p>' + e(L.why || (L.pass ? 'Passed.' : 'Failed.')) + '</p>' +
-        (L.score != null ? '<span class="y2-gb"><i style="width:' + Math.max(4, Math.min(100, L.score * 10)) + '%"></i><em style="left:80%"></em></span>' : '') + '<small class="y2-by">' + (L.by === 'desk' ? 'The desk’s own check' : 'The panel') + ' · ' + e(LAYERS[i][2]) + '</small></div></li>';
-    }).join('') + '</ol>' + (it.p.restored ? '<p class="y2-small">You restored it after the panel rejected it.</p>' : '');
+        (L.score != null ? '<span class="y2-gb"><i style="width:' + Math.max(4, Math.min(100, L.score * 10)) + '%"></i><em style="left:80%"></em></span>' : '') + '<small class="y2-by">' + (L.by === 'desk' ? 'The desk’s own check' : 'The panel') + ' · ' + e(it.p.defs[i][2]) + '</small></div></li>';
+    }).join('') + '</ol>' + ((it.p.warn || []).length ? '<ul class="y2-warn">' + it.p.warn.map(function (w) { return '<li>' + e(w) + '</li>'; }).join('') + '</ul>' : '') + (it.p.restored ? '<p class="y2-small">You restored it after the panel rejected it.</p>' : '');
   }
   function overHTML(it) {
     var f = it.f, A = f.analysis || {}, P = f.proof || {}, dig = it.bt.dig, fd = dig && dig.finds && f.from_find != null ? dig.finds[Number(f.from_find)] : null, srcs = (Array.isArray(f.sources) ? f.sources : []).filter(function (s) { return s && (s.url || s.name); });
     var tr = (A.trend || {}).dir, pr = A.predict || {}, sr = A.search || {};
     var tile = function (label, val, sub, cls) { return '<div class="y2-tile' + (cls ? ' ' + cls : '') + '"><span>' + label + '</span><b>' + val + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>'; };
+    if (it.p && it.p.defs === LAYERS3) {
+      var Ls = it.p.layers, sc1 = Ls[0].score, sc2 = Ls[1].score, mf = f.mined_from || {};
+      return '<div class="y2-tiles">' +
+        tile('Reaction', REACTS[f.reaction] ? e(REACTS[f.reaction]) : '–', METHODS[f.method] ? e(METHODS[f.method]) : '') +
+        tile('Mute test', sc1 != null ? sc1 + '/10' : '–', 'first 2 seconds', sc1 >= 8 ? 'up' : sc1 != null && sc1 < 7 ? 'dn' : '') +
+        tile('Share test', sc2 != null ? sc2 + '/10' : '–', '“bro, look at this”', sc2 >= 8 ? 'up' : sc2 != null && sc2 < 7 ? 'dn' : '') +
+        tile('Predicted hold', pr.hook_hold != null ? pr.hook_hold + '%' : '–', pr.watch != null ? 'watched ' + pr.watch + '%' : '') + '</div>' +
+        (f.wow ? '<p class="y2-wow">💡 ' + e(f.wow) + '</p>' : '') +
+        '<dl class="y2-dl">' + (f.first_frame ? '<dt>First 2 seconds</dt><dd>' + e(f.first_frame) + '</dd>' : '') + (f.share_line ? '<dt>Sent with</dt><dd>“' + e(f.share_line) + '”</dd>' : '') +
+        '<dt>The question</dt><dd>' + e(f.question) + '</dd>' + (f.twist ? '<dt>The twist</dt><dd>' + e(f.twist) + '</dd>' : '') + (f.india ? '<dt>India</dt><dd>' + e(f.india) + '</dd>' : '') +
+        (f.why_now ? '<dt>Why now</dt><dd>' + e(f.why_now) + '</dd>' : '') +
+        ((A.pick || []).length ? '<dt>Why pick it</dt><dd><ul>' + A.pick.map(function (p) { return '<li>' + e(p) + '</li>'; }).join('') + '</ul></dd>' : '') +
+        (mf.name || mf.url ? '<dt>Mined from</dt><dd>' + (/^https?:\/\//.test(mf.url || '') ? '<a href="' + e(mf.url) + '" target="_blank" rel="noopener">' + e(cut(mf.name || mf.url, 60)) + '</a>' : e(mf.name)) + '</dd>' : '') +
+        (fd ? '<dt>The spark</dt><dd>' + e(fd.find) + (fd.interest ? ' · ' + e(fd.interest) : '') + '</dd>' : '') + '</dl>' +
+        proofHTML(f) +
+        (srcs.length ? '<p class="y2-src">Sources: ' + srcs.slice(0, 5).map(function (s) { return /^https?:\/\//.test(s.url || '') ? '<a href="' + e(s.url) + '" target="_blank" rel="noopener">' + e(cut(s.name || s.url.replace(/^https?:\/\/(www\.)?/, ''), 40)) + '</a>' : e(s.name); }).join(' · ') + '</p>' : '');
+    }
     return '<div class="y2-tiles">' +
       tile('Demand', P.demand ? e(cap(String(P.demand))) : sr.demand != null ? sr.demand + '/10' : '–', P.yt && P.yt[0] && P.yt[0].views ? 'similar: ' + e(P.yt[0].views) : '', /high/i.test(P.demand || '') ? 'up' : /low/i.test(P.demand || '') ? 'dn' : '') +
       tile('Twist', P.fresh ? (/^yes/i.test(P.fresh) ? 'Fresh' : /^no/i.test(P.fresh) ? 'Done before' : 'Partly done') : '–', '', /^yes/i.test(P.fresh || '') ? 'up' : /^no/i.test(P.fresh || '') ? 'dn' : '') +
@@ -17018,16 +17133,17 @@ window.Mp4Muxer = Mp4Muxer;
   function detailHTML(it) {
     if (!it) return '<div class="y2-none"><b>' + (ST.view === 'rejected' ? 'Nothing rejected here' : ST.view === 'saved' ? 'Nothing saved yet' : 'No ideas here') + '</b><p>' + (ST.view === 'ideas' ? 'Run the engine, or widen the filters.' : ST.view === 'saved' ? 'Press ☆ Save on any idea and it waits here.' : 'Ideas the panel stops, and ones you reject, land here with the reason.') + '</p></div>';
     var f = it.f, sc = it.sc, bk = it.bi + ':' + it.i, have = entry(keyOf(f.question)), lS = { format: f.best_as === 'long' ? 'long' : it.bt.format || 'short', secs: it.bt.secs || 45, reveal: cur().reveal || 'late', lang: it.bt.lang || 'english' };
-    var st = it.st === 'pass' ? (it.p && it.p.restored ? ['Restored by you', 'r'] : ['Passed all 5 checks', 'p']) : it.st === 'fail' ? ['Stopped at check ' + (it.p.failAt + 1) + ': ' + LAYERS[it.p.failAt][1], 'f'] : it.st === 'no' ? ['You rejected it', 'f'] : ['Not checked by the panel', 'n'];
+    var st = it.st === 'pass' ? (it.p && it.p.restored ? ['Restored by you', 'r'] : ['Passed all 5 checks', 'p']) : it.st === 'fail' ? ['Stopped at check ' + (it.p.failAt + 1) + ': ' + it.p.defs[it.p.failAt][1], 'f'] : it.st === 'no' ? ['You rejected it', 'f'] : ['Not checked by the panel', 'n'];
     var tabs = [['over', 'Overview'], ['panel', 'The panel'], ['ana', 'Analysis'], ['pack', 'Packaging']];
     var body = ST.dtab === 'panel' ? gateHTML(it) : ST.dtab === 'ana' ? (ST.why[it.key] = 1, '<div class="y2-ana">' + extrasFor(it.key, f, lS) + '</div>') : ST.dtab === 'pack' ? packHTML(it) : overHTML(it);
     var acts = (have ? '<button class="btn btn--sm btn--go" type="button" data-ytf="' + bk + '">' + (have.posted && have.posted.on ? 'Posted: show' : 'Script ready: show') + '</button>' : '<button class="btn btn--sm btn--go" type="button" data-ytf="' + bk + '"' + (ST.busy ? ' disabled' : '') + '>Research and build</button>') +
       (it.st === 'fail' ? '<button class="btn btn--sm" type="button" data-y2restore="' + e(it.key) + '">Restore it</button>' : '') +
-      (it.st === 'no' ? '<button class="btn btn--sm" type="button" data-ytmk="undo" data-ytb="' + bk + '">Bring it back</button>' : '<button class="btn btn--sm' + (f.mark === 'later' ? ' on' : '') + '" type="button" data-ytmk="later" data-ytb="' + bk + '">' + (f.mark === 'later' ? '★ Saved' : '☆ Save') + '</button><button class="btn btn--sm y2-rej" type="button" data-ytmk="no" data-ytb="' + bk + '">✕ Reject</button>');
+      (it.st === 'no' ? '<button class="btn btn--sm" type="button" data-ytmk="undo" data-ytb="' + bk + '">Bring it back</button>' : '<button class="btn btn--sm' + (f.mark === 'later' ? ' on' : '') + '" type="button" data-ytmk="later" data-ytb="' + bk + '">' + (f.mark === 'later' ? '★ Saved' : '☆ Save') + '</button><button class="btn btn--sm y2-rej" type="button" data-ytmk="no" data-ytb="' + bk + '">✕ Reject</button>') +
+      '<button class="btn btn--sm y2-del" type="button" data-y2del1="' + e(it.key) + '">Delete</button>';
     return '<article class="y2-detail" data-key="' + e(it.key) + '">' +
       '<header class="y2-dh"><button class="y2-back" type="button" data-y2close aria-label="Back to the list">‹</button>' +
         '<div class="y2-dhm"><span class="y2-stt y2-stt--' + st[1] + '">' + e(st[0]) + '</span><h2>' + e(f.title || f.question) + '</h2>' +
-        '<p class="y2-meta">Found ' + e(when(it.at)) + (it.bt.engine && it.bt.engine.v === 2 ? ' · ' + (it.bt.engine.mode === 'quick' ? 'quick run' : 'deep run') : '') + (it.bt.explore ? ' · exploring “' + e(cut(it.bt.topic || it.bt.start, 40)) + '”' : '') + (f.genre ? ' · ' + e(genreName(f.genre)) : '') + (f.best_as ? ' · best as ' + (f.best_as === 'long' ? 'a long video' : f.best_as === 'both' ? 'either' : 'a Short') : '') + '</p></div>' +
+        '<p class="y2-meta">Found ' + e(when(it.at)) + (it.bt.engine && it.bt.engine.v >= 2 ? ' · ' + (it.bt.engine.mode === 'quick' ? 'quick run' : 'deep run') : '') + (it.bt.explore ? ' · exploring “' + e(cut(it.bt.topic || it.bt.start, 40)) + '”' : '') + (f.genre ? ' · ' + e(genreName(f.genre)) : '') + (f.best_as ? ' · best as ' + (f.best_as === 'long' ? 'a long video' : f.best_as === 'both' ? 'either' : 'a Short') : '') + '</p></div>' +
         (sc ? '<div class="y2-big"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27" class="t"/><circle cx="32" cy="32" r="27" class="v" style="stroke-dasharray:' + (169.6 * sc.total / 100).toFixed(1) + ' 170"/></svg><b>' + sc.total + '</b><small>' + e(band(sc.total)[0]) + '</small></div>' : '') + '</header>' +
       (f.hook ? '<blockquote class="y2-hook">“' + e(f.hook) + '”</blockquote>' : '') +
       (it.st === 'no' && !f.why ? '<p class="y2-whyno">Why? ' + Object.keys(WHY_NO).map(function (k) { return '<button class="chip" type="button" data-ytmk="why:' + k + '" data-ytb="' + bk + '">' + e(WHY_NO[k]) + '</button>'; }).join('') + '</p>' : '') +
@@ -17039,7 +17155,11 @@ window.Mp4Muxer = Mp4Muxer;
     var all = itemsAll(), list = viewItems(ST.view, all);
     if (!list.some(function (it) { return it.key === ST.sel; })) ST.sel = list.length ? list[0].key : '';
     var it = list.filter(function (x) { return x.key === ST.sel; })[0] || null;
-    return '<div class="y2-list" role="list"><p class="y2-lh">' + list.length + ' idea' + (list.length === 1 ? '' : 's') + (ST.view === 'rejected' ? ' rejected' : ST.view === 'saved' ? ' saved' : '') + '</p><ol>' + (list.length ? listHTML(list) : '<li class="y2-lempty">Nothing matches. ' + (ST.view === 'ideas' ? 'Run the engine or clear the filters.' : '') + '</li>') + '</ol></div>' +
+    var np = Object.keys(ST.pick).filter(function (k) { return ST.pick[k]; }).length, C2 = ST.confirm;
+    var head = C2 ? '<div class="y2-confirm" role="alertdialog"><span>' + e(C2.label) + '</span><div><button class="btn btn--sm y2-danger" type="button" data-y2delgo>Delete</button><button class="btn btn--sm" type="button" data-y2delno>Keep</button></div></div>'
+      : ST.selMode ? '<div class="y2-lh sel"><span>' + np + ' selected</span><button class="y2-lb" type="button" data-y2pickall>All ' + list.length + '</button><button class="y2-lb" type="button" data-y2picknone>None</button><button class="y2-lb y2-danger" type="button" data-y2delsel' + (np ? '' : ' disabled') + '>Delete ' + (np || '') + '</button><button class="y2-lb" type="button" data-y2selmode>Done</button></div>'
+      : '<div class="y2-lh"><span>' + list.length + ' idea' + (list.length === 1 ? '' : 's') + (ST.view === 'rejected' ? ' rejected' : ST.view === 'saved' ? ' saved' : '') + '</span>' + (list.length ? '<button class="y2-lb" type="button" data-y2selmode>Select</button>' : '') + (ST.view === 'rejected' && list.length ? '<button class="y2-lb y2-danger" type="button" data-y2delall>Delete all</button>' : '') + '</div>';
+    return '<div class="y2-list' + (ST.selMode ? ' picking' : '') + '" role="list">' + head + '<ol>' + (list.length ? listHTML(list) : '<li class="y2-lempty">Nothing matches. ' + (ST.view === 'ideas' ? 'Run the engine or clear the filters.' : '') + '</li>') + '</ol></div>' +
       '<div class="y2-dwrap' + (ST.mOpen ? ' mopen' : '') + '">' + detailHTML(it) + '</div>';
   }
   function scriptsHTML() {
@@ -17054,7 +17174,7 @@ window.Mp4Muxer = Mp4Muxer;
     if (!sec) return;
     var all = itemsAll(), md = ST.view === 'ideas' || ST.view === 'rejected' || ST.view === 'saved';
     sec.innerHTML = '<div class="y2">' +
-      '<header class="y2-top"><div><h1>YouTube ideas</h1><p class="hint">A search engine that digs, an ideas engine that builds, and a five-check panel that throws out anything generic. What passes is here; what fails is in Rejected, with the reason.</p></div>' +
+      '<header class="y2-top"><div><h1>YouTube ideas</h1><p class="hint">Ideas that start from a reaction (wait, really? · aww · I have to see this), mined from raw curiosity, at most five a run, each through five checks.</p></div>' +
       '<div class="yt-pill" id="ytPill">' + pillHTML() + '</div></header>' + connectBox() + navHTML(all) +
       (md ? kpiHTML(all) + engineHTML() + filtersHTML(all) + '<div class="y2-md" id="y2MD" data-crt-zone="dark">' + mdInner() + '</div>'
         : '<div class="y2-pane" id="ytPane">' + (ST.view === 'scripts' ? scriptsHTML() : (ST.tab = 'posted', paneHTML())) + '</div>') +
@@ -17084,7 +17204,39 @@ window.Mp4Muxer = Mp4Muxer;
       var v = p[2] === '*' ? packText(p[1], P) : P[p[2]]; copy(Array.isArray(v) ? v.join(p[2] === 'tags' ? ', ' : p[2] === 'chapters' ? '\n' : ' ') : String(v || '')); return true;
     }
     if (b.id === 'ytFind') { runEngine(); return true; }
+    // v113: delete one idea, a selection, a whole run, or everything in Rejected
+    if (b.hasAttribute('data-y2selmode')) { ST.selMode = !ST.selMode; ST.pick = {}; ST.confirm = null; drawPane(); return true; }
+    if (b.hasAttribute('data-y2pick')) { var pk = a('data-y2pick'); ST.pick[pk] = !ST.pick[pk]; drawPane(); return true; }
+    if (b.hasAttribute('data-y2pickall')) { viewItems(ST.view).forEach(function (x) { ST.pick[x.key] = true; }); drawPane(); return true; }
+    if (b.hasAttribute('data-y2picknone')) { ST.pick = {}; drawPane(); return true; }
+    var ask = function (keys, label) { if (!keys.length) return true; ST.confirm = { keys: keys, label: label }; if (sec.querySelector('#y2MD')) { drawPane(); var c = sec.querySelector('.y2-confirm'); if (c) c.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } else draw(); return true; };
+    var nIdeas = function (n) { return n + ' idea' + (n === 1 ? '' : 's'); };
+    if (b.hasAttribute('data-y2delsel')) { var ks = Object.keys(ST.pick).filter(function (k) { return ST.pick[k]; }); return ask(ks, 'Delete ' + nIdeas(ks.length) + '? They leave your Sheet too, and the engine won’t suggest them again.'); }
+    if (b.hasAttribute('data-y2delall')) { var kr = viewItems('rejected').map(function (x) { return x.key; }); return ask(kr, 'Delete all ' + nIdeas(kr.length) + ' in Rejected (with these filters)? This can’t be undone.'); }
+    if (b.hasAttribute('data-y2delrun')) { var kb = itemsAll().filter(function (x) { return x.bt.id === ST.f.run; }).map(function (x) { return x.key; }); return ask(kb, 'Delete this whole run (' + nIdeas(kb.length) + ', passed and rejected)? This can’t be undone.'); }
+    if (b.hasAttribute('data-y2del1')) { return ask([a('data-y2del1')], 'Delete this idea? It leaves your Sheet too.'); }
+    if (b.hasAttribute('data-y2delno')) { ST.confirm = null; drawPane(); return true; }
+    if (b.hasAttribute('data-y2delgo')) { var C3 = ST.confirm; ST.confirm = null; if (C3) deleteItems(itemsAll().filter(function (x) { return C3.keys.indexOf(x.key) > -1; })); return true; }
     return false;
+  }
+  function deleteItems(items) {                                        // v113
+    if (!items.length) { draw(); return; }
+    var Dr = (PREF.dropped || []).slice(), Gn = (PREF.gone || []).slice(), Sy = SAVED.sync, byB = {}, runs = 0;
+    items.forEach(function (it) {
+      var t = String(it.f.title || it.f.question || '').slice(0, 100);
+      if (t) Dr.unshift({ t: t, q: String(it.f.question || '').slice(0, 140), no: it.st === 'fail' || it.st === 'no' ? 1 : 0, at: Date.now() });
+      (byB[it.bt.id] = byB[it.bt.id] || { bt: it.bt, fs: [] }).fs.push(it.f);
+    });
+    Object.keys(byB).forEach(function (id) {
+      var o = byB[id], bt = o.bt;
+      bt.ideas = (bt.ideas || []).filter(function (f) { return o.fs.indexOf(f) < 0; });
+      if (!bt.ideas.length) { SAVED.batches = SAVED.batches.filter(function (x) { return x !== bt; }); delete Sy.db[bt.id]; Sy.dbd[bt.id] = 1; Gn.unshift(bt.id); runs++; if (ST.f.run === bt.id) ST.f.run = ''; }
+      else { bt.up = Date.now(); Sy.db[bt.id] = 1; }
+    });
+    PREF.dropped = Dr.slice(0, 200); PREF.gone = Gn.slice(0, 300); PREF.up = Date.now(); save(PKEY, PREF); Sy.dp = 1;
+    persist(); syncSoon(); matchAll();
+    ST.pick = {}; ST.selMode = false; ST.sel = ''; ST.mOpen = false;
+    draw(); N.toast(items.length + (items.length === 1 ? ' idea' : ' ideas') + ' deleted' + (runs ? ' (' + runs + ' run' + (runs > 1 ? 's' : '') + ' emptied and removed)' : '') + '.');
   }
   var V2WIRED = false;
   function v2Wire() {
@@ -17205,35 +17357,62 @@ window.Mp4Muxer = Mp4Muxer;
     '#v-ytideas .y2-filters .y2-seg{background:#fff;border:1px solid #e3e4ef}#v-ytideas .y2-filters .y2-seg button[aria-pressed="true"]{background:#6c5ce7}',
     '#v-ytideas .y2-filters #ytQ{background:#fff url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'16\' height=\'16\' viewBox=\'0 0 24 24\'%3E%3Ccircle cx=\'11\' cy=\'11\' r=\'7\' fill=\'none\' stroke=\'%231e1f2e\' stroke-width=\'2\'/%3E%3Cpath d=\'m20 20-3.5-3.5\' stroke=\'%231e1f2e\' stroke-width=\'2\' stroke-linecap=\'round\'/%3E%3C/svg%3E") no-repeat right 12px center;border:1px solid #e3e4ef;border-radius:12px;padding:9px 38px 9px 14px}',
     '#v-ytideas .y2-md{background:#1e1f2e;border-radius:26px;padding:16px;color:#fff;box-shadow:0 24px 60px -30px rgba(30,31,46,.7)}',
-    '#v-ytideas .y2-lh{font-size:15px;font-weight:600;color:#fff;margin:6px 8px 10px}#v-ytideas .y2-day{color:rgba(255,255,255,.4)}',
-    '#v-ytideas .y2-it{border-radius:16px;padding:10px}#v-ytideas .y2-it:hover{background:rgba(255,255,255,.05)}#v-ytideas .y2-it.on{background:#6c5ce7;transform:none;box-shadow:0 12px 26px -14px rgba(108,92,231,.9)}#v-ytideas .y2-it:focus-visible{outline:2px solid #a99dff}',
-    '#v-ytideas .y2-sc{border-radius:50%;background:#2b2c40;color:#fff;font-weight:600}#v-ytideas .y2-sc.ok{color:#9be8c6}#v-ytideas .y2-sc.hi{color:#6ff0b7;background:#2b2c40}#v-ytideas .y2-it.on .y2-sc{background:#fff;color:#1e1f2e}',
-    '#v-ytideas .y2-itm b{font-weight:500;color:#fff}#v-ytideas .y2-itm small{opacity:.55}#v-ytideas .y2-itm em{color:#c3bcff}#v-ytideas .y2-it.on .y2-itm em{color:#fff}#v-ytideas .y2-star{color:#ffd27a}',
-    '#v-ytideas .y2-dots i{background:#6ff0b7}#v-ytideas .y2-dots i.f,#v-ytideas .y2-dots i.x{background:#ff7b7b}#v-ytideas .y2-it.on .y2-dots i{background:#fff}#v-ytideas .y2-it.on .y2-dots i.f{background:#2b1f7a}',
-    '#v-ytideas .y2-detail{background:linear-gradient(150deg,#7a6ff2 0%,#6457e3 45%,#5244cf 100%);border-radius:22px;box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}',
-    '#v-ytideas .y2-meta{opacity:.75}#v-ytideas .y2-back{background:rgba(255,255,255,.18)}',
-    '#v-ytideas .y2-stt--p{background:rgba(255,255,255,.18);color:#d9fff0}#v-ytideas .y2-stt--f{background:rgba(255,120,120,.22);color:#ffe0e0}#v-ytideas .y2-stt--n{background:rgba(255,255,255,.14);color:#fff}#v-ytideas .y2-stt--r{background:rgba(255,210,122,.22);color:#fff1cc}',
-    '#v-ytideas .y2-big .t{stroke:rgba(255,255,255,.22)}#v-ytideas .y2-big .v{stroke:#fff}#v-ytideas .y2-big small{opacity:.8}',
-    '#v-ytideas .y2-hook{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);color:#fff}',
+    '#v-ytideas .y2-md .y2-lh{font-size:15px;font-weight:600;color:#fff;margin:6px 8px 10px}#v-ytideas .y2-md .y2-day{color:rgba(255,255,255,.4)}',
+    '#v-ytideas .y2-md .y2-it{border-radius:16px;padding:10px}#v-ytideas .y2-md .y2-it:hover{background:rgba(255,255,255,.05)}#v-ytideas .y2-md .y2-it.on{background:#6c5ce7;transform:none;box-shadow:0 12px 26px -14px rgba(108,92,231,.9)}#v-ytideas .y2-md .y2-it:focus-visible{outline:2px solid #a99dff}',
+    '#v-ytideas .y2-md .y2-sc{border-radius:50%;background:#2b2c40;color:#fff;font-weight:600}#v-ytideas .y2-md .y2-sc.ok{color:#9be8c6}#v-ytideas .y2-md .y2-sc.hi{color:#6ff0b7;background:#2b2c40}#v-ytideas .y2-md .y2-it.on .y2-sc{background:#fff;color:#1e1f2e}',
+    '#v-ytideas .y2-md .y2-itm b{font-weight:500;color:#fff}#v-ytideas .y2-md .y2-itm small{opacity:.55}#v-ytideas .y2-md .y2-itm em{color:#c3bcff}#v-ytideas .y2-md .y2-it.on .y2-itm em{color:#fff}#v-ytideas .y2-md .y2-star{color:#ffd27a}',
+    '#v-ytideas .y2-md .y2-dots i{background:#6ff0b7}#v-ytideas .y2-md .y2-dots i.f,#v-ytideas .y2-md .y2-dots i.x{background:#ff7b7b}#v-ytideas .y2-md .y2-it.on .y2-dots i{background:#fff}#v-ytideas .y2-md .y2-it.on .y2-dots i.f{background:#2b1f7a}',
+    '#v-ytideas .y2-md .y2-detail{background:linear-gradient(150deg,#7a6ff2 0%,#6457e3 45%,#5244cf 100%);border-radius:22px;box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}',
+    '#v-ytideas .y2-md .y2-meta{opacity:.75}#v-ytideas .y2-md .y2-back{background:rgba(255,255,255,.18)}',
+    '#v-ytideas .y2-md .y2-stt--p{background:rgba(255,255,255,.18);color:#d9fff0}#v-ytideas .y2-md .y2-stt--f{background:rgba(255,120,120,.22);color:#ffe0e0}#v-ytideas .y2-md .y2-stt--n{background:rgba(255,255,255,.14);color:#fff}#v-ytideas .y2-md .y2-stt--r{background:rgba(255,210,122,.22);color:#fff1cc}',
+    '#v-ytideas .y2-md .y2-big .t{stroke:rgba(255,255,255,.22)}#v-ytideas .y2-md .y2-big .v{stroke:#fff}#v-ytideas .y2-md .y2-big small{opacity:.8}',
+    '#v-ytideas .y2-md .y2-hook{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);color:#fff}',
     '#v-ytideas .y2-md .btn{background:rgba(255,255,255,.16);color:#fff;border-radius:999px}#v-ytideas .y2-md .btn:hover{background:rgba(255,255,255,.26)}#v-ytideas .y2-md .btn--go{background:#fff;color:#1e1f2e;box-shadow:none}#v-ytideas .y2-md .btn--go:hover{background:#f1efff}#v-ytideas .y2-md .btn.on{background:#fff;color:#1e1f2e}#v-ytideas .y2-md .y2-rej:hover{background:rgba(255,120,120,.3)}',
     '#v-ytideas .y2-md .link,#v-ytideas .y2-md a{color:#e4dfff}#v-ytideas .y2-md .chip{background:rgba(255,255,255,.16);color:#fff}',
-    '#v-ytideas .y2-dtabs{background:#fff;border:0;border-radius:999px;padding:4px;width:max-content;max-width:100%;gap:2px;margin:6px 0 16px}#v-ytideas .y2-dtabs button{color:#1e1f2e;border:0;border-radius:999px;padding:7px 15px;font-size:13.5px;font-weight:500}',
-    '#v-ytideas .y2-dtabs button[aria-selected="true"]{background:#6c5ce7;color:#fff}#v-ytideas .y2-dtabs i{background:#f2f3f9;color:#1e1f2e}#v-ytideas .y2-dtabs button[aria-selected="true"] i{background:rgba(255,255,255,.25);color:#fff}',
-    '#v-ytideas .y2-tile{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:14px}#v-ytideas .y2-tile span{opacity:.75}#v-ytideas .y2-tile b{font-size:20px;font-weight:600}#v-ytideas .y2-tile.up b{color:#d4ffe9}#v-ytideas .y2-tile.dn b{color:#ffd9d9}',
-    '#v-ytideas .y2-dl dt{opacity:.7}',
+    '#v-ytideas .y2-md .y2-dtabs{background:#fff;border:0;border-radius:999px;padding:4px;width:max-content;max-width:100%;gap:2px;margin:6px 0 16px}#v-ytideas .y2-md .y2-dtabs button{color:#1e1f2e;border:0;border-radius:999px;padding:7px 15px;font-size:13.5px;font-weight:500}',
+    '#v-ytideas .y2-md .y2-dtabs button[aria-selected="true"]{background:#6c5ce7;color:#fff}#v-ytideas .y2-md .y2-dtabs i{background:#f2f3f9;color:#1e1f2e}#v-ytideas .y2-md .y2-dtabs button[aria-selected="true"] i{background:rgba(255,255,255,.25);color:#fff}',
+    '#v-ytideas .y2-md .y2-tile{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:14px}#v-ytideas .y2-md .y2-tile span{opacity:.75}#v-ytideas .y2-md .y2-tile b{font-size:20px;font-weight:600}#v-ytideas .y2-md .y2-tile.up b{color:#d4ffe9}#v-ytideas .y2-md .y2-tile.dn b{color:#ffd9d9}',
+    '#v-ytideas .y2-md .y2-dl dt{opacity:.7}',
     '#v-ytideas .y2-md .yt-proof2 .yt-pf{background:rgba(255,255,255,.14);color:#fff}#v-ytideas .y2-md .yt-pfr{background:rgba(255,255,255,.22)}#v-ytideas .y2-md .yt-sg{background:rgba(255,255,255,.14);color:#fff}#v-ytideas .y2-md .yt-sg.up{background:rgba(111,240,183,.2);color:#d4ffe9}#v-ytideas .y2-md .yt-sg.dn{background:rgba(255,120,120,.22);color:#ffe0e0}',
-    '#v-ytideas .y2-empty{background:rgba(255,255,255,.06)}',
-    '#v-ytideas .y2-gates li{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.14)}#v-ytideas .y2-gates li.f{background:rgba(255,110,110,.2);border-color:rgba(255,160,160,.3)}#v-ytideas .y2-gi{background:rgba(255,255,255,.2);color:#d4ffe9}#v-ytideas .y2-gates li.f .y2-gi{background:rgba(255,255,255,.2);color:#ffd9d9}#v-ytideas .y2-by{opacity:.6}',
-    '#v-ytideas .y2-gb{background:rgba(255,255,255,.2)}#v-ytideas .y2-gb i{background:linear-gradient(90deg,#fff,#d9d4ff)}#v-ytideas .y2-gb em{background:#1e1f2e}',
-    '#v-ytideas .y2-kw b{color:#fff}#v-ytideas .y2-kw span{background:rgba(255,255,255,.16)}',
-    '#v-ytideas .y2-plat{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.16)}#v-ytideas .y2-pf{border-top-color:rgba(255,255,255,.14)}',
-    '#v-ytideas .y2-cp{background:rgba(255,255,255,.18);color:#fff}#v-ytideas .y2-cp:hover{background:#fff;color:#1e1f2e}',
-    '#v-ytideas .y2-chk{border-top-color:rgba(255,255,255,.14)}#v-ytideas .y2-chk li.ok i{color:#d4ffe9}#v-ytideas .y2-chk li.warn i{color:#ffe7a8}#v-ytideas .y2-chk li.bad i,#v-ytideas .y2-chk li.bad{color:#ffd0d0}',
-    '#v-ytideas .y2-ana .yt-anaask{background:rgba(255,255,255,.14);color:#fff}',
+    '#v-ytideas .y2-md .y2-empty{background:rgba(255,255,255,.06)}',
+    '#v-ytideas .y2-md .y2-gates li{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.14)}#v-ytideas .y2-md .y2-gates li.f{background:rgba(255,110,110,.2);border-color:rgba(255,160,160,.3)}#v-ytideas .y2-md .y2-gi{background:rgba(255,255,255,.2);color:#d4ffe9}#v-ytideas .y2-md .y2-gates li.f .y2-gi{background:rgba(255,255,255,.2);color:#ffd9d9}#v-ytideas .y2-md .y2-by{opacity:.6}',
+    '#v-ytideas .y2-md .y2-gb{background:rgba(255,255,255,.2)}#v-ytideas .y2-md .y2-gb i{background:linear-gradient(90deg,#fff,#d9d4ff)}#v-ytideas .y2-md .y2-gb em{background:#1e1f2e}',
+    '#v-ytideas .y2-md .y2-kw b{color:#fff}#v-ytideas .y2-md .y2-kw span{background:rgba(255,255,255,.16)}',
+    '#v-ytideas .y2-md .y2-plat{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.16)}#v-ytideas .y2-md .y2-pf{border-top-color:rgba(255,255,255,.14)}',
+    '#v-ytideas .y2-md .y2-cp{background:rgba(255,255,255,.18);color:#fff}#v-ytideas .y2-md .y2-cp:hover{background:#fff;color:#1e1f2e}',
+    '#v-ytideas .y2-md .y2-chk{border-top-color:rgba(255,255,255,.14)}#v-ytideas .y2-md .y2-chk li.ok i{color:#d4ffe9}#v-ytideas .y2-md .y2-chk li.warn i{color:#ffe7a8}#v-ytideas .y2-md .y2-chk li.bad i,#v-ytideas .y2-md .y2-chk li.bad{color:#ffd0d0}',
+    '#v-ytideas .y2-md .y2-ana .yt-anaask{background:rgba(255,255,255,.14);color:#fff}',
     '#v-ytideas .y2-pane{background:#fff;border:1px solid #e6e7f1;border-radius:22px;padding:16px}#v-ytideas .y2-fw{background:#fff;border:1px solid #e6e7f1;border-radius:18px;padding:12px 16px;margin-bottom:14px}',
-    '@media (max-width:900px){#v-ytideas .y2{padding:14px 12px 6px;border-radius:22px}#v-ytideas .y2-dwrap{background:#1e1f2e}}',
+    '@media (max-width:900px){#v-ytideas .y2{padding:14px 12px 6px;border-radius:22px}#v-ytideas .y2-md .y2-dwrap{background:#1e1f2e}}',
     '@media (max-width:560px){#v-ytideas .y2{margin:0 -6px}}'
   ].join('');   // v112: colours and style after Neeraj's reference (lavender page, navy panel, purple)
+  Y2CSS += [
+    '#v-ytideas .y2-md .y2-detail{background:#272839;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}',
+    '#v-ytideas .y2-md .y2-it.on{background:rgba(255,255,255,.07);box-shadow:inset 3px 0 0 #8b7dff}',
+    '#v-ytideas .y2-md .y2-it.on .y2-sc{background:#8b7dff;color:#fff}#v-ytideas .y2-md .y2-it.on .y2-itm em{color:#c3bcff}',
+    '#v-ytideas .y2-md .y2-it.on .y2-dots i{background:#6ff0b7}#v-ytideas .y2-md .y2-it.on .y2-dots i.f,#v-ytideas .y2-md .y2-it.on .y2-dots i.x{background:#ff7b7b}',
+    '#v-ytideas .y2-md .y2-hook{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);box-shadow:inset 3px 0 0 #8b7dff}',
+    '#v-ytideas .y2-md .y2-tile{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}#v-ytideas .y2-md .y2-tile.up b{color:#6ff0b7}#v-ytideas .y2-md .y2-tile.dn b{color:#ff9b9b}#v-ytideas .y2-md .y2-tile small{opacity:.6}',
+    '#v-ytideas .y2-md .y2-big .t{stroke:rgba(255,255,255,.12)}#v-ytideas .y2-md .y2-big .v{stroke:#8b7dff}',
+    '#v-ytideas .y2-md .y2-dtabs{background:rgba(255,255,255,.06)}#v-ytideas .y2-md .y2-dtabs button{color:rgba(255,255,255,.75)}#v-ytideas .y2-md .y2-dtabs button[aria-selected="true"]{background:#fff;color:#1e1f2e}#v-ytideas .y2-md .y2-dtabs i{background:rgba(255,255,255,.12);color:inherit}#v-ytideas .y2-md .y2-dtabs button[aria-selected="true"] i{background:#efedff;color:#1e1f2e}',
+    '#v-ytideas .y2-md .btn{background:rgba(255,255,255,.08)}#v-ytideas .y2-md .btn:hover{background:rgba(255,255,255,.16)}#v-ytideas .y2-md .btn--go{background:#fff;color:#1e1f2e}',
+    '#v-ytideas .y2-md .y2-stt--p{background:rgba(111,240,183,.14);color:#6ff0b7}#v-ytideas .y2-md .y2-stt--f{background:rgba(255,123,123,.14);color:#ff9b9b}#v-ytideas .y2-md .y2-stt--n{background:rgba(255,255,255,.08);color:rgba(255,255,255,.8)}#v-ytideas .y2-md .y2-stt--r{background:rgba(255,210,122,.14);color:#ffd27a}',
+    '#v-ytideas .y2-md .y2-gates li{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}#v-ytideas .y2-md .y2-gates li.f{background:rgba(255,110,110,.08);border-color:rgba(255,140,140,.25)}#v-ytideas .y2-md .y2-gi{background:rgba(111,240,183,.16);color:#6ff0b7}#v-ytideas .y2-md .y2-gates li.f .y2-gi{background:rgba(255,123,123,.16);color:#ff9b9b}',
+    '#v-ytideas .y2-md .y2-gb{background:rgba(255,255,255,.1)}#v-ytideas .y2-md .y2-gb i{background:#8b7dff}#v-ytideas .y2-md .y2-gb em{background:#fff}',
+    '#v-ytideas .y2-md .y2-plat{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}#v-ytideas .y2-md .y2-cp{background:rgba(255,255,255,.1)}',
+    '#v-ytideas .y2-md .yt-proof2 .yt-pf,#v-ytideas .y2-md .yt-sg{background:rgba(255,255,255,.06)}#v-ytideas .y2-md .link,#v-ytideas .y2-md a{color:#c3bcff}',
+    '#v-ytideas .y2-md .y2-tile.up b,#v-ytideas .y2-md .y2-chk li.ok i{color:#6ff0b7}',
+    '#v-ytideas .y2-filters .y2-seg button[aria-pressed="true"]{background:#1e1f2e;color:#fff}',
+    '#v-ytideas .y2-md .y2-warn{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px}#v-ytideas .y2-md .y2-warn li{font-size:13px;line-height:1.45;padding:9px 12px;border-radius:12px;background:rgba(255,210,122,.1);border:1px solid rgba(255,210,122,.22);color:#ffe2a8}',
+    '#v-ytideas .y2-md .y2-lh{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:15px;font-weight:600;color:#fff;margin:4px 6px 10px}#v-ytideas .y2-md .y2-lh>span{flex:1;min-width:90px}',
+    '#v-ytideas .y2-md .y2-lb{border:1px solid rgba(255,255,255,.14);background:transparent;color:rgba(255,255,255,.85);font:inherit;font-size:12.5px;font-weight:500;border-radius:999px;padding:5px 11px;cursor:pointer;transition:background .2s}#v-ytideas .y2-md .y2-lb:hover{background:rgba(255,255,255,.08)}#v-ytideas .y2-md .y2-lb:disabled{opacity:.4;cursor:default}',
+    '#v-ytideas .y2-md .y2-danger{color:#ff9b9b!important;border-color:rgba(255,123,123,.35)!important}#v-ytideas .y2-md .y2-danger:hover{background:rgba(255,123,123,.14)!important}',
+    '#v-ytideas .y2-md .y2-confirm{display:flex;flex-direction:column;gap:8px;margin:2px 4px 12px;padding:12px 14px;border-radius:14px;background:rgba(255,123,123,.1);border:1px solid rgba(255,123,123,.3);color:#fff;font-size:13.5px;line-height:1.45;animation:y2pop .2s ease both}#v-ytideas .y2-md .y2-confirm div{display:flex;gap:6px}#v-ytideas .y2-md .y2-confirm .y2-danger{background:#ff6b6b!important;color:#fff!important;border:0}',
+    '#v-ytideas .y2-md .y2-ck{flex:none;width:20px;height:20px;border-radius:6px;border:1.5px solid rgba(255,255,255,.35);display:grid;place-items:center;font-size:12px;color:#1e1f2e;margin-top:8px;transition:background .15s}',
+    '#v-ytideas .y2-md .y2-it.picked{background:rgba(139,125,255,.14)}#v-ytideas .y2-md .y2-it.picked .y2-ck{background:#8b7dff;border-color:#8b7dff;color:#fff}',
+    '#v-ytideas .y2-md .y2-del{color:#ff9b9b}#v-ytideas .y2-md .y2-del:hover{background:rgba(255,123,123,.16)}',
+    '#v-ytideas .y2-fbtn{border:1px solid #f2c4c4;background:#fff;border-radius:12px;padding:9px 14px;font:inherit;font-size:13px;font-weight:500;cursor:pointer}#v-ytideas .y2-filters .y2-danger{color:#d13434!important;border-color:#f2c4c4!important}#v-ytideas .y2-filters .y2-danger:hover{background:#fdeeee!important}'
+  ].join('');   // v113: violet only as an accent; selecting and deleting
 
   window.NMX_YT_IDEAS = { SEEDS: SEEDS, GENRES: GENRES, TYPES: TYPES, CURIOSITY: CURIOSITY, REVEALS: REVEALS, TRENDS: TRENDS, LANGS: LANGS, TONES: TONES, PROOFS: PROOFS,
     sheet: sheet, wordRange: wordRange, findPrompt: findPrompt, buildPrompt: buildPrompt, clarifyPrompt: clarifyPrompt, elevenPrompt: elevenPrompt, heygenPrompt: heygenPrompt, ytPack: ytPack,
