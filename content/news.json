@@ -2,6 +2,44 @@
  "_how": "One entry per curated story. Newest first is not required; the build sorts by date. topic: Design, AI or Marketing. region: India, UK, US or Global. deep: optional link to our own post (only shown once that post is live). trending: true puts it in the Trending tab and the homepage lead.",
  "items": [
   {
+   "date": "2026-12-20",
+   "topic": "Marketing",
+   "tag": "Child safety",
+   "region": "India",
+   "title": "NCPCR’s teen ad rules begin with proving a user’s age",
+   "summary": "India’s NCPCR wants platforms to verify age using more than a birth-date declaration, then switch off personalised ads and algorithmic feeds for users under 18. Its draft splits teenagers into 13–15 and 16–17 bands, while allowing contextual, non-personalised ads. Comments close on 20 January 2027. For marketers, audience eligibility may soon depend on age assurance, not interest segments.",
+   "take": "We would treat child-audience planning as an age-assurance problem first, and an ad-format problem second.",
+   "source": "National Commission for Protection of Child Rights (NCPCR)",
+   "url": "https://ncpcr.gov.in/public/viewPdf/17975890186b25081ac891f_draft-guidelines-social-media-gaming.pdf",
+   "id": "ncpcr-s-teen-ad-rules-begin-with-proving-a-user-s-age",
+   "brief": "India’s NCPCR wants platforms to verify age using more than a birth-date declaration, then switch off personalised ads and algorithmic feeds for users under 18.",
+   "full": "An account with no established age band would be treated as a child account under Category A, the 13–15 group. Platforms are asked to use more than one signal to assess age, rather than rely only on self-declaration. They must use stronger assurance before allowing a user to change a recorded age from below 18 to 18 or above. [NCPCR draft](https://ncpcr.gov.in/public/viewPdf/17975890186b25081ac891f_draft-guidelines-social-media-gaming.pdf)\n\nFor both teenage groups, personalised advertising, autoplay, algorithmic feeds, recommendation engines and monetisation are marked off as core settings. The advertising rule still leaves room for contextual, non-personalised placements. It bars behavioural profiles and targeting based on interests, inferred traits, emotions or vulnerabilities, and limits location targeting to country or State level. [NCPCR draft](https://ncpcr.gov.in/public/viewPdf/17975890186b25081ac891f_draft-guidelines-social-media-gaming.pdf)\n\nThe draft reaches beyond social networks to gaming, messaging, video-sharing, audio, AI and education services likely to be accessed by children in India. Where a platform serves children below 13, it would need verifiable parental consent and the account would remain under parental control. The public consultation closes on 20 January 2027. [Official consultation notice](https://www.pib.gov.in/PressReleasePage.aspx?PRID=2351929&lang=2&reg=48)\n\nFor marketers, this could make age classification an advertising issue before campaign targeting even begins. The draft's detailed commercial clauses name money, virtual gifts, tips and gift-funded livestreams, but do not explain every form of sponsorship or brand integration. This remains a consultation draft, so treat it as a proposed operating model, not a restriction already in force.",
+   "topic_label": "Rules, privacy and regulation",
+   "origin": {
+    "platform": "Other",
+    "name": "National Commission for Protection of Child Rights (NCPCR)",
+    "handle": "",
+    "published": "18 December 2026 (date shown on the official NCPCR guidelines listing; no publication time stated)",
+    "url": "https://ncpcr.gov.in/public/viewPdf/17975890186b25081ac891f_draft-guidelines-social-media-gaming.pdf"
+   },
+   "reported_by": [
+    {
+     "source": "ThePrint",
+     "url": "https://theprint.in/tech/ncpcpr-puts-out-social-media-draft-rules-no-algorithms-for-under-18s-no-video-calls-for-under-16s/3130448/"
+    },
+    {
+     "source": "Reuters",
+     "url": "https://www.reuters.com/world/india/india-watchdog-proposes-social-media-curbs-not-ban-children-2026-12-19/"
+    }
+   ],
+   "added_at": "2026-12-20T15:15:17Z",
+   "saved_at": "2026-12-20T15:15:17Z",
+   "time": "20:31",
+   "image": "/assets/home/news-ncpcr-s-teen-ad-rules-begin-with-proving-a-user-s-.webp",
+   "image_alt": "NCPCR’s teen ad rules begin with proving a user’s age",
+   "image_tall": "/assets/home/news-ncpcr-s-teen-ad-rules-begin-with-proving-a-user-s--tall.webp"
+  },
+  {
    "date": "2026-12-18",
    "topic": "Marketing",
    "tag": "Agentic commerce",
