@@ -1,6 +1,21 @@
 {
- "updated": "2026-12-20",
+ "updated": "2026-12-21",
  "news": [
+  {
+   "id": "canva-adds-a-20-000-template-remix-loop-to-youtube-shorts",
+   "date": "2026-12-21",
+   "topic": "Marketing",
+   "region": "Global",
+   "title": "Canva adds a 20,000-template remix loop to YouTube Shorts",
+   "summary": "Canva’s 16 December YouTube Shorts tie-up adds more than 20,000 vertical-video templates and lets creators publish directly from Canva. But the more interesting change sits on the Short itself: free-template videos can send viewers back to the exact design to remix. Premium or scratch-made videos carry a different Canva link, with a different destination. [1][2]",
+   "take": "We’d use the templates to speed up production, then rebuild the opening and visual system so the brand stays recognisable.",
+   "source": "Canva Newsroom",
+   "url": "https://www.canva.com/newsroom/news/youtube-shorts-canva-integration/",
+   "link": "https://labsnmx.com/news/canva-adds-a-20-000-template-remix-loop-to-youtube-shorts/",
+   "added_at": "2026-12-21T07:37:46Z",
+   "notify": true,
+   "image": "https://labsnmx.com/assets/home/news-canva-adds-a-20-000-template-remix-loop-to-youtube.webp"
+  },
   {
    "id": "ncpcr-s-teen-ad-rules-begin-with-proving-a-user-s-age",
    "date": "2026-12-20",
@@ -373,18 +388,6 @@
    "source": "Brand Chanakya (industry statistics)",
    "url": "https://brandchanakya.in/india-quick-commerce-and-e-commerce-statistics/",
    "link": "https://labsnmx.com/news/zepto-s-ipo-paperwork-moves-ahead/"
-  },
-  {
-   "id": "blinkit-s-founder-now-runs-eternal",
-   "date": "2026-02-15",
-   "topic": "Marketing",
-   "region": "India",
-   "title": "Blinkit’s founder now runs Eternal",
-   "summary": "Deepinder Goyal stepped down as Eternal's group CEO on 1 February 2026, and Blinkit founder Albinder Dhindsa took over, owning day-to-day execution, operating priorities and business decisions. Goyal stays on the board as vice chairman. It confirms what the numbers already said: quick commerce, not food delivery, now drives the group behind Zomato.",
-   "take": "The parent was renamed for this moment: its biggest business now leads a group named after none of its apps.",
-   "source": "Business Standard",
-   "url": "https://www.business-standard.com/companies/people/deepinder-goyal-eternal-zomato-ceo-126012100845_1.html",
-   "link": "https://labsnmx.com/news/blinkit-s-founder-now-runs-eternal/"
   }
  ],
  "posts": [

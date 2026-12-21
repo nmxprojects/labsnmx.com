@@ -1,6 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
   <url>
+    <loc>https://labsnmx.com/news/canva-adds-a-20-000-template-remix-loop-to-youtube-shorts/</loc>
+    <news:news>
+      <news:publication><news:name>NMX Labs</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-21T07:38:55+00:00</news:publication_date>
+      <news:title>Canva adds a 20,000-template remix loop to YouTube Shorts</news:title>
+    </news:news>
+  </url>
+  <url>
     <loc>https://labsnmx.com/news/ncpcr-s-teen-ad-rules-begin-with-proving-a-user-s-age/</loc>
     <news:news>
       <news:publication><news:name>NMX Labs</news:name><news:language>en</news:language></news:publication>

@@ -1,6 +1,6 @@
 {
  "_how": "Readers per post over the last 30 days, refreshed by the daily build. Counts only: no personal data.",
- "updated": "2026-12-20",
+ "updated": "2026-12-21",
  "window_days": 30,
  "items": [
   {
@@ -14,14 +14,14 @@
    "views": 33
   },
   {
-   "slug": "ten-minute-food-zepto-cafe-swiggy-bolt-blinkit-bistro",
-   "readers": 16,
+   "slug": "openai-skydive-usage-limits-the-cost-of-idle-listening",
+   "readers": 19,
    "views": 23
   },
   {
-   "slug": "openai-skydive-usage-limits-the-cost-of-idle-listening",
-   "readers": 15,
-   "views": 19
+   "slug": "ten-minute-food-zepto-cafe-swiggy-bolt-blinkit-bistro",
+   "readers": 16,
+   "views": 23
   },
   {
    "slug": "cadbury-not-just-a-cadbury-ad-ai-personalisation",
@@ -30,8 +30,8 @@
   },
   {
    "slug": "searching-for-nano-banana-3-several-top-results-arent",
-   "readers": 13,
-   "views": 19
+   "readers": 14,
+   "views": 20
   },
   {
    "slug": "latest-adobe-ai-updates-november-2026",
