@@ -3,6 +3,47 @@
  "items": [
   {
    "date": "2026-12-21",
+   "topic": "AI",
+   "tag": "Grok Bot",
+   "region": "Global",
+   "title": "Grok Bot traces celebrity eye movements, but misses the hardest part",
+   "summary": "Jesús Enrique Rosas used Grok Bot to build a gaze analyser for an interview featuring Aaron Taylor-Johnson and Lily-Rose Depp. The demonstration draws lines showing where the actors appear to look, frame by frame. Even with 4K footage, Rosas says tracking rapid eye movements remains difficult. That limitation matters before brands treat AI gaze analysis as evidence. [1]",
+   "take": "We would treat AI-generated gaze lines as visual estimates, never as proof of attraction, intent or audience behaviour.",
+   "source": "Jesús Enrique Rosas, The Body Language Guy",
+   "url": "https://x.com/Knesix/status/2134045397471420545",
+   "id": "grok-bot-traces-celebrity-eye-movements-but-misses-the-harde",
+   "brief": "Jesús Enrique Rosas used Grok Bot to build a gaze analyser for an interview featuring Aaron Taylor-Johnson and Lily-Rose Depp.",
+   "full": "A line drawn from someone's eye can look like hard evidence. But the Grok Bot gaze analyser built by body-language analyst Jesús Enrique Rosas comes with a warning: the line is an estimate, not a reliable record of every glance. [1]\n\nRosas used Grok Bot to create a tool that traces where a person appears to be looking in video. His demonstration uses an interview with Aaron Taylor-Johnson and Lily-Rose Depp for Werwulf. He says that even with a 4K source video, the AI struggles to identify eye orientation accurately in every frame. Rapid eye movements, known as saccades, are particularly difficult to detect. [1]\n\nThe clip attracted substantial attention, but the replies also expose the risk. Some viewers questioned whether the lines followed the actors' actual gaze. Others called the tracking inaccurate. A report published on 20 December described the project as a user-built experiment, not an official xAI product launch. [2]\n\nThat distinction matters to marketers. Gaze analysis can make video review easier to discuss, but a visual trace should not be used to claim attraction, intent or audience response without proper validation. A line on a screen can look more certain than the system producing it. Treat this as an experimental visualisation tool, not a measurement product.",
+   "topic_label": "AI tools for creatives",
+   "embed": "https://x.com/Knesix/status/2134045397471420545",
+   "origin": {
+    "platform": "X",
+    "name": "Jesús Enrique Rosas, The Body Language Guy",
+    "handle": "@Knesix",
+    "published": "18 December 2026, 21:57 UTC",
+    "url": "https://x.com/Knesix/status/2134045397471420545"
+   },
+   "reported_by": [
+    {
+     "source": "ROBOTICO",
+     "url": "https://robotico.news/article/ai-draws-gaze-lines-on-celebrity-interview"
+    },
+    {
+     "source": "24vids",
+     "url": "https://www.24vids.com/video/using-to-create-a-gaze-analyzer-so-its-easier-to-show-where-a-person-is-p-tw-2134045397471420545"
+    }
+   ],
+   "added_at": "2026-12-21T08:31:21Z",
+   "saved_at": "2026-12-21T08:31:21Z",
+   "time": "13:56",
+   "image": "/assets/home/news-grok-bot-traces-celebrity-eye-movements-but-misses.webp",
+   "image_alt": "Video analyst reviews interview footage with estimated gaze-direction traces on a monitor.",
+   "image_credit": "NMX Labs",
+   "image_caption": "Grok Bot was used to visualise where people appear to look in an interview, but rapid eye movements remain difficult to track.",
+   "image_tall": "/assets/home/news-grok-bot-traces-celebrity-eye-movements-but-misses-tall.webp"
+  },
+  {
+   "date": "2026-12-21",
    "topic": "Marketing",
    "tag": "YouTube Shorts",
    "region": "Global",
