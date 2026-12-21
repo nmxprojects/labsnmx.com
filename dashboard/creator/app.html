@@ -3704,7 +3704,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
         : 'Work only from what is given above. Don’t search the web.',
       '',
       'HOW TO REPLY, and this matters as much as the research:',
-      '1. Reply with ONE ```json code block and nothing before or after it. No greeting, no explanation, no notes under it, no report, no headings, no tables. Write it in the chat itself: never in a canvas, artifact, document or file, because only the chat message gets copied back. Sources and links go inside the JSON fields.',
+      '1. Reply with ONE ```json code block and nothing before or after it. No greeting, no explanation, no notes under it, no report, no headings, no tables. Write it in the chat itself: never in a canvas, artifact, document or file, because only the chat message gets copied back. Sources and links go inside the JSON fields. Start the reply with the three backticks and the word json on the first line and end it with three backticks on the last line, so it shows as a code box with a Copy button. If this chat turned my prompt into an attached file, still answer here in the chat as a code block, never as a document or a download.',
       '2. It must be a single JSON object that parses as-is: double quotes on every key and string, no trailing commas, no comments, no ... placeholders, no unescaped line breaks inside a string.',
       '3. Use exactly the keys shown above, spelled the same way. Keep every key even when the value is an empty string or an empty list.',
       '4. Never reply with an empty list on its own. If nothing qualified, send the same object with "items": [] AND a filled-in "no_results" saying what you searched and why nothing cleared the bar.',
@@ -3746,7 +3746,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       box.innerHTML = '<h2>' + escT(o.title || 'Ask any AI') + '</h2>' + (note ? '<div class="warn-note">' + escT(note) + '</div>' : '') +
         '<ol class="steps"><li>Copy the prompt and paste it into an AI chat' + (o.search ? ' that can search the web' : '') + ': ChatGPT, Claude, Gemini or another. If this page is open inside an AI chat, paste it into that chat.</li>' +
         (o.attach ? '<li><b>Attach the picture to that chat</b> so the AI sees it: <a href="' + esc(o.attach) + '" download="' + esc(o.attachName || 'picture.jpg') + '" target="_blank" rel="noopener">download it</a>, then drag it into the chat with the prompt.</li>' : '') +
-        '<li>When the answer is complete, copy all of it (the chat’s copy button under the answer) and paste it below. If the AI put it in a canvas or artifact, open that and copy from there.</li></ol>' +
+        '<li>When the answer is complete, copy all of it (the chat’s copy button under the answer) and paste it below. If the AI put it in a canvas or artifact, open that and copy from there. If it shows as plain text instead of a code box, copy it anyway: it is read either way.</li></ol>' +
         '<div class="row"><button class="btn btn--go" type="button" data-pp="copy">Copy the prompt</button>' +
         '<button class="btn" type="button" data-pp="open">Copy and open ' + escT(c[1]) + '</button>' +
         '<select class="in" data-pp="chat" aria-label="AI chat to open" style="width:auto;padding:8px 10px">' + CHATS.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === c[0] ? ' selected' : '') + '>' + escT(x[1]) + '</option>'; }).join('') + '</select></div>' +
@@ -4800,7 +4800,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
     var posts = N.postsList().slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; }).slice(0, 20).map(function (p) { return '- ' + p.title; }).join('\n');
     return [
       (o.q && window.NMX_FOCUS ? window.NMX_FOCUS.block(o.q, 'story') + '\n' : '') +                     // v61: the focus comes first
-      (window.NMX_VOICE ? window.NMX_VOICE + '\n' : '') + 'You are a news researcher on the NMX Labs desk. Work the way a researcher at a real newsroom works: find where the story actually broke, confirm it against people who are not each other, and only then write it up. Today is ' + N.human(N.todayIST()) + ' (India). The window is the ' + o.win + '.',
+      (window.NMX_VOICE ? window.NMX_VOICE + '\n' : '') + 'You are a news researcher on the NMX Labs desk. Work the way the news desk at a big publishing house works: decide what readers will care about most today, find where each story actually broke, read the origin itself, and write it up. Being first is the point: a story the origin has published and no publication has picked up yet is the best kind, never a reason to drop it. Today is ' + N.human(N.todayIST()) + ' (India). The window is the ' + o.win + '.',
       '',
       'BEATS: ' + o.beats.join('; ') + '.' + (o.q ? '\nTHE FOCUS (from the top of this brief, and it wins): ' + o.q : ''),
       NR_BEATS_RULE, NR_SPREAD_RULE,                                                                  // v98
@@ -4809,9 +4809,20 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       '',
       'READERS: ' + (o.reg === 'global' ? 'marketers and brand teams worldwide, India as one market among many' : 'founders and marketers at Indian brands first, then global') + '.',
       '',
+      '== 0. NEWS SENSE: PICK LIKE AN EDITOR ==',
+      'Before you search, think like the desks at ET BrandEquity, Storyboard18, exchange4media, afaqs!, Campaign India, Digiday, Adweek and The Verge: what will they lead with tomorrow morning? Rank every candidate on these, strongest first:',
+      '1. Impact: does it change how brands spend, target, measure, design or sell? A platform rule, an ad product, a price, an algorithm or a law that touches thousands of advertisers beats one brand’s post.',
+      '2. Prominence: a name readers know (Meta, Google, YouTube, OpenAI, Reliance, Tata, HUL, Zomato, Swiggy, Flipkart, Amazon, Apple, the big agency groups, ASCI, MeitY, TRAI, SEBI).',
+      '3. Novelty: a first, a reversal, a record, a surprise. A company doing its usual thing is not news.',
+      '4. Conflict and stakes: a row, a ban, a backlash, a lawsuit, a regulator stepping in, a rival answering back.',
+      '5. Proximity: India first. A global change matters when it lands on Indian brands, creators or shoppers.',
+      '6. Numbers: money, users, spend, reach, a percentage that moves. A story with a hard number beats one without.',
+      'Never pick: a brand’s routine social post, a promo, a tutorial, a webinar, a listicle, an opinion piece, a how-to guide, a sale, a call for award entries, or a video that only shows off a feature that already exists.',
+      'The kind of story we want: a platform ending a targeting option; an ad format launching in India; a big brand changing its agency or ambassador; a rebrand; a campaign people are arguing about; a regulator’s new rule on influencer or betting ads; a funding round or results with an ad-spend number; an AI tool that changes how creative work is made.',
+      '',
       '== 1. THE SOURCING LADDER, IN ORDER ==',
       'Tier 1, the ORIGIN. The first public place the news appeared, published by the party it belongs to. In practice that is: the executive or product lead posting on X, LinkedIn, Instagram or Threads; the company newsroom or product blog; a developer changelog or release note; a keynote, launch video or podcast; a regulator filing, court document or exchange disclosure; an official support page. This is the only thing that may go in "origin".',
-      'Tier 2, CONFIRMATION. At least one report by someone independent of the company, used to check the facts and the date. These go in "reported_by". They never go in "origin".',
+      'Tier 2, CONFIRMATION, when it exists. A report by someone independent of the company, used to check the facts and the date. These go in "reported_by", never in "origin". No report yet is fine: it means we are early.',
       'Tier 3, CONTEXT. Numbers, prior coverage, analyst notes and practitioner reaction, used to write why_now and buzz.',
       '',
       'WORKED EXAMPLE, because this is the mistake we keep getting back. YouTube turns on an "Ask YouTube" feature with Gemini behind it. Neal Mohan posts it on X and the YouTube Blog carries the detail. Twenty news sites write it up. The origin is Neal Mohan’s X post, with the YouTube Blog entry as the company page; "reported_by" is where the news sites go. Returning a news site as the origin is a failed result, however well it reads.',
@@ -4819,7 +4830,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       '',
       '== 2. HOW FRESH ==',
       NR_MODES[o.mode] || NR_MODES.mixed,
-      'Timestamps: use the origin’s own date and time, not the date a news site republished it. If the origin shows a time, keep it.',
+      'Timestamps: use the origin’s own date and time, not the date a news site republished it. If the origin shows a time, keep it. If it shows only a date, the date is enough: never drop a story because the time is not shown.',
       '',
       '== 3. WHERE THIS NEWS BREAKS ==',
       'Check these every time, whichever beats are picked. Search them by name:',
@@ -4828,8 +4839,8 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       VOICES.map(function (w) { return '- ' + w; }).join('\n'),
       '',
       '== 4. VERIFY BEFORE YOU WRITE ==',
-      'For every story: open the origin yourself and read it. Confirm the claim against at least one independent report. Check that the numbers in your summary appear in a source you opened, with the same units and period. Check the date is inside the window. If a detail is disputed or only one outlet has it, say so in to_check instead of smoothing it over. If you did not open a page, it does not exist for this task.',
-      'Never pad the list to reach the number asked for. Returning three solid stories beats returning eight with two guesses in them.',
+      'For every story: open the origin yourself and read it. The origin’s own page (the newsroom post, the changelog, the filing, the brand’s own film or post) is proof that it happened. If an independent report exists, add it to "reported_by"; if none exists yet, write "No independent report yet: we are early" in to_check and keep the story. Check that the numbers in your summary appear in a source you opened, with the same units and period. Check the date is inside the window (a date without a time is fine). If a detail is disputed or only one outlet has it, say so in to_check instead of smoothing it over. If you did not open a page, it does not exist for this task.',
+      'Always send ' + o.want + (o.want === 1 ? ' story' : ' stories') + '. The ones that clear every rule come first. If fewer clear every rule, fill the rest with the next-best real stories you found and mark each "near_miss": true, saying in to_check exactly which rule it misses (for example: broke three days ago, outside the window; or only a news site has it, the origin page wasn’t found). Never invent a story or a link to fill the list, and never send an empty list when you found real stories.',
       '',
       '== 5. THE BUZZ ==',
       'For each story, note what the market is actually saying: how practitioners, creators, agencies and brand teams are reacting, what they are worried about, what competitors have done since, and any number being passed around. This is what makes a blog post or a case study worth reading later, so be specific and say where the reaction is coming from. If there is no real reaction yet, write "No reaction yet" rather than inventing one.',
@@ -4849,7 +4860,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       'Already on our blog, skip the same way:\n' + (posts || '- (none)'),
       '',
       '== 8. WHAT TO SEND BACK ==',
-      'Return up to ' + o.want + ' stories, the strongest first, as ONE JSON object and nothing else:',
+      'Return ' + o.want + ' stories, the strongest first and any near misses last, as ONE JSON object and nothing else:',
       '{',
       '  "searched": "one line: what you searched and the time range you covered",',
       '  "items": [ {',
@@ -4881,9 +4892,10 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       '    "heat": "breaking | rising | steady",',
       '    "blog_worthy": true or false,',
       '    "case_study_worthy": true or false,',
+      '    "near_miss": false, or true when the story misses one rule above (then say which in to_check),',
       '    "to_check": "anything a human should verify before this is published, or an empty string"',
       '  } ],',
-      '  "no_results": "ONLY if items is empty: one sentence saying exactly what you searched and why nothing qualified. Never return an empty list without filling this in."',
+      '  "no_results": "ONLY if you found no real story at all: one sentence saying exactly what you searched. Never leave items empty when you found real stories: send them as near misses."',
       '}',
       (o.q && window.NMX_FOCUS ? window.NMX_FOCUS.reminder(o.q, 'story') : '')
     ].join('\n');
@@ -5078,7 +5090,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
     var flags = chk.e.map(function (m) { return '<span class="ng-flag ng-flag--e">' + escT(m) + '</span>'; }).join('') +
       chk.w.map(function (m) { return '<span class="ng-flag">' + escT(m) + '</span>'; }).join('');
     var o = nrOrigin(x), emb = String(o.embed_url || (nrPlatform(o.url) ? o.url : '') || '').trim();
-    return '<article class="rd ng' + (chk.e.length ? ' ng--blocked' : '') + '"><div class="rd-top">' +
+    return '<article class="rd ng' + (chk.e.length ? ' ng--blocked' : '') + (x.near_miss ? ' ng--near' : '') + '"><div class="rd-top">' + (x.near_miss ? '<span class="nr-near" title="Misses one rule: see Check first">Near miss</span>' : '') +
       '<label class="nr-pick"><input type="checkbox" data-nrpick="' + i + '"' + (chk.e.length ? ' disabled' : (x._on === false ? '' : ' checked')) + '><span>Send</span></label>' +
       '<span class="rd-heat rd-heat--' + heat + '">' + ({ breaking: 'Breaking', rising: 'Rising', steady: 'Steady' })[heat] + '</span>' +
       (x.company ? '<span class="ng-co">' + escT(plain(x.company)) + '</span>' : '') + '<span>' + meta + '</span></div>' +
@@ -5116,6 +5128,12 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       '<span></span></div>';
   }
 
+  function nrEmptyHTML() {                                                                   // v115
+    if (!window.NMX_SOFT || !NR.at) return '';
+    if (NR.off && NR.off.length) return window.NMX_SOFT.empty({ art: 'news', title: 'Nothing on “' + (NR.q || 'your focus') + '” this time', text: NR.off.length + (NR.off.length === 1 ? ' story' : ' stories') + ' came back on other subjects. Read them, or try other words.', buttons: [{ label: 'Show them', go: true, click: '#nrOff' }, { label: 'Search again', click: '#nrGo' }] });
+    var why = plain(String(NR.note || '')).replace(/^Nothing came back\.\s*/, '');
+    return window.NMX_SOFT.empty({ art: 'news', title: 'No story made the cut this time', text: why || 'The AI searched but nothing cleared the bar.', buttons: [{ label: 'Search again', go: true, click: '#nrGo' }, { label: 'Read the live wire', click: '#nrWire' }] });
+  }
   function drawNR() {
     nrApplySchedule();                                  // v26: times are worked out again each time this is drawn
     var sel = (function () { try { return JSON.parse(lsGet('nmx-ng-beats') || 'null'); } catch (e) { return null; } })();
@@ -5141,7 +5159,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       '<label class="f" style="margin-top:10px"><span>Anything specific? <small>every story will be about this</small></span><input class="in" type="text" id="nrQ" placeholder="Instagram Edits, Nvidia keynote, Google core update, Figma Config…" value="' + esc(NR.q || '') + '"></label>' +
       tipHTML('news') +
       '<p class="hint" style="margin-top:8px">Meta, Google, LinkedIn, Nvidia, OpenAI, Adobe, Canva, Figma, the agency groups, the award shows and the Indian platforms are searched every time — and so are the accounts that announce before any newsroom does.</p>' +
-      '<div class="row" style="margin-top:14px"><button class="btn btn--go" type="button" id="nrGo">Find the news</button><button class="btn" type="button" id="nrWire">Show the live wire (no AI)</button><span class="status" id="nrSt">' + (NR.at ? escT(NR.note || ('Last checked ' + NR.at + '.')) : '') + '</span>' +
+      '<div class="row" style="margin-top:14px"><button class="btn btn--go" type="button" id="nrGo">Find the news</button><button class="btn" type="button" id="nrWire">Show the live wire (no AI)</button><span class="status" id="nrSt">' + (NR.at ? escT(!NR.items.length && window.NMX_SOFT ? 'Searched at ' + NR.at + '.' : NR.note || ('Last checked ' + NR.at + '.')) : '') + '</span>' +
         (NR.off && NR.off.length ? '<button class="btn btn--sm br-off" type="button" id="nrOff">Show the ' + NR.off.length + ' off your focus</button>' : '') + '</div></div>' +
 
       '<div class="card" style="margin-top:16px"><h2 class="nh">2. When they go live <small>optional</small></h2>' +
@@ -5149,7 +5167,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       '<div id="nrSched">' + nrSchedHTML() + '</div></div>' +
 
       '<div class="ng-note"><b>Our own words, our own take, a link to where it broke, no borrowed pictures.</b> A story with a red flag can’t be sent on. ' + escT(ngPaceLine()) + '</div>' +
-      '<div class="rd-list" id="nrOut">' + (NR.items.length ? NR.items.map(nrCard).join('') : '') + '</div>' +
+      '<div class="rd-list" id="nrOut">' + (NR.items.length ? NR.items.map(nrCard).join('') : nrEmptyHTML()) + '</div>' +
       (NR.items.length ? '<div class="card nr-bulk"><div class="row"><button class="btn btn--ink" type="button" id="nrAll">Add the ticked stories to the upload list</button><span class="status" id="nrAllSt"></span></div><p class="hint">They go straight to the News story screen’s upload list with the times above. Check them there, then download the zip at the bottom of that screen.</p></div>' : '');
 
     $('#nrGo', nrSec).onclick = nrFind;
@@ -5184,16 +5202,17 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
         var sp = window.NMX_FOCUS.split(items, nq, function (x) { var o = x.origin || {}; return [x.headline, x.summary, x.take, x.company, x.tag, o.name, o.handle, o.url, x.source_headline].join(' '); });
         items = sp.on; off = sp.off;
       }
+      items.sort(function (a, b) { return (a.near_miss ? 1 : 0) - (b.near_miss ? 1 : 0); });                     // v115
+      items.forEach(function (x) { if (x.near_miss) x._on = false; });
       NR = { at: new Date().toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }), searched: plain(j.searched || ''), note: '', items: items, mode: mode, q: nq, off: off };
       nrApplySchedule();
       var blocked = items.filter(function (x) { return nrCheck(x, mode).e.length; }).length;
       var offLine = off.length ? ' ' + off.length + (off.length === 1 ? ' story wasn’t' : ' stories weren’t') + ' about “' + nq + '”, so ' + (off.length === 1 ? 'it is' : 'they are') + ' set aside.' : '';
       NR.note = !items.length && off.length ? 'Nothing that came back was about “' + nq + '”. ' + off.length + ' set aside: press Show them to read what the AI found instead.' : items.length
-        ? items.length + (items.length === 1 ? ' story' : ' stories') + (nq ? ' on “' + nq + '”' : '') + (r.searches ? ', from ' + r.searches + ' web searches,' : '') + ' at ' + NR.at + '.' + (blocked ? ' ' + blocked + ' held back by the checks.' : '') + offLine
+        ? items.length + (items.length === 1 ? ' story' : ' stories') + (nq ? ' on “' + nq + '”' : '') + (r.searches ? ', from ' + r.searches + ' web searches,' : '') + ' at ' + NR.at + '.' + (blocked ? ' ' + blocked + ' held back by the checks.' : '') + (function (k) { return k ? ' ' + k + (k === 1 ? ' near miss, marked and unticked.' : ' near misses, marked and unticked.') : ''; })(items.filter(function (x) { return x.near_miss; }).length) + offLine
         : 'Nothing came back. ' + (plain(j.no_results || '') || 'The AI searched but nothing cleared the bar.') + (mode === 'fresh' ? ' “Fresh, from the origin only” is the strictest setting: try “Fresh first, coverage allowed” or a longer window.' : ' Try a longer window, or name a company in the box above.');
       try { ssSet('nmx-newsresearch', JSON.stringify(NR)); } catch (e) {}
       busy(false); drawNR();
-      if (!items.length) N.toast(NR.note, true);
     }).catch(function (e) { busy(false); N.toast(e.message, !e.stopped); });
   }
   function nrFromWire() {
@@ -16680,7 +16699,7 @@ window.Mp4Muxer = Mp4Muxer;
   var LIC = { mute: 'mute', share: 'share', truth: 'truth', fresh: 'fresh', fit: 'fit', hook: 'zap', demand: 'trend' }, RIC = { wait_really: 'zap', aww: 'heart', open_loop: 'loop' };
   function ringSVG(v, size, sw) {                                      // a score ring, 0 to 100
     var r = (size - sw) / 2, c = size / 2, C = 2 * Math.PI * r, id = 'y2g' + Math.random().toString(36).slice(2, 8), val = Math.max(0, Math.min(100, Number(v) || 0));
-    return '<svg class="y2-rg" viewBox="0 0 ' + size + ' ' + size + '" width="' + size + '" height="' + size + '" aria-hidden="true"><defs><linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a497ff"/><stop offset="1" stop-color="#5b4bd6"/></linearGradient></defs>' +
+    return '<svg class="y2-rg" viewBox="0 0 ' + size + ' ' + size + '" width="' + size + '" height="' + size + '" aria-hidden="true"><defs><linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a497ff"/><stop offset="1" stop-color="#4f5a9b"/></linearGradient></defs>' +
       '<circle cx="' + c + '" cy="' + c + '" r="' + r.toFixed(1) + '" class="t" fill="none" stroke-width="' + sw + '"/><circle cx="' + c + '" cy="' + c + '" r="' + r.toFixed(1) + '" class="v" fill="none" stroke="url(#' + id + ')" stroke-width="' + sw + '" stroke-linecap="round" transform="rotate(-90 ' + c + ' ' + c + ')" style="stroke-dasharray:' + (C * val / 100).toFixed(1) + ' ' + C.toFixed(1) + ';--c:' + C.toFixed(1) + '"/></svg>';
   }
   function seg10(score, pass) { var n = Math.round(Math.max(0, Math.min(10, Number(score) || 0))); var h = ''; for (var i = 0; i < 10; i++) h += '<i class="' + (i < n ? 'on' : '') + (i === 7 ? ' bar' : '') + '" style="animation-delay:' + (i * 30) + 'ms"></i>'; return '<span class="y2-s10' + (pass ? '' : ' f') + '" role="img" aria-label="' + (score == null ? 'no score' : score + ' out of 10') + '">' + h + '</span>'; }
@@ -17179,6 +17198,13 @@ window.Mp4Muxer = Mp4Muxer;
     var all = itemsAll(), list = viewItems(ST.view, all);
     if (!list.some(function (it) { return it.key === ST.sel; })) ST.sel = list.length ? list[0].key : '';
     var it = list.filter(function (x) { return x.key === ST.sel; })[0] || null;
+    if (!list.length && !ST.confirm && window.NMX_SOFT) {                                        // v115
+      var F5 = ST.f || {}, fil = !!ST.q || F5.range !== 'all' || Object.keys(F5).some(function (k) { return k !== 'range' && k !== 'from' && k !== 'to' && k !== 'panel' && F5[k]; });
+      return window.NMX_SOFT.empty(ST.view === 'rejected' ? { art: 'clear', title: 'Nothing rejected', text: 'Ideas the panel stops, and the ones you reject, land here with the reason.', buttons: [{ label: 'Back to ideas', go: true, click: '[data-y2v="ideas"]' }] }
+        : ST.view === 'saved' ? { art: 'clear', title: 'Nothing saved yet', text: 'Press Save on any idea and it waits here for you.', buttons: [{ label: 'Back to ideas', go: true, click: '[data-y2v="ideas"]' }] }
+        : fil ? { art: 'ideas', title: 'No idea matches these filters', text: 'Clear the filters to see every idea, or run the engine for five new ones.', buttons: [{ label: 'Clear the filters', go: true, click: '[data-y2clear]' }, { label: 'Find new ideas', click: '#ytFind' }] }
+        : { art: 'ideas', title: 'Your first five ideas are one run away', text: 'The engine starts from a reaction (wait, really? · aww · I have to see this), mines raw curiosity and puts every idea through five checks.', buttons: [{ label: 'Find ideas', go: true, click: '#ytFind' }] });
+    }
     var np = Object.keys(ST.pick).filter(function (k) { return ST.pick[k]; }).length, C2 = ST.confirm;
     var head = C2 ? '<div class="y2-confirm" role="alertdialog"><span>' + IC('alert', 15) + e(C2.label) + '</span><div><button class="btn btn--sm y2-danger" type="button" data-y2delgo>Delete</button><button class="btn btn--sm" type="button" data-y2delno>Keep</button></div></div>'
       : ST.selMode ? '<div class="y2-lh sel"><span>' + np + ' selected</span><button class="y2-lb" type="button" data-y2pickall>All ' + list.length + '</button><button class="y2-lb" type="button" data-y2picknone>None</button><button class="y2-lb y2-danger" type="button" data-y2delsel' + (np ? '' : ' disabled') + '>' + IC('trash', 13) + 'Delete ' + (np || '') + '</button><button class="y2-lb" type="button" data-y2selmode>Done</button></div>'
@@ -17280,12 +17306,12 @@ window.Mp4Muxer = Mp4Muxer;
     });
   }
   var Y2CSS = [
-    '#v-ytideas .y2{--v:#6c5ce7;--v2:#8b7dff;--vs:#f3f1ff;--vl:#dcd7ff;--ink:#1c1d2b;--mu:#6e7191;--fa:#9a9cb3;--bg:#f6f7fb;--card:#fff;--soft:#f8f8fc;--ln:#ebecf3;--g:#1f9d63;--gs:#e9f7f0;--r:#e5484d;--rs:#fdeeee;--a:#b7791f;--as:#fdf5e6;background:var(--bg);border-radius:30px;padding:24px 24px 10px;color:var(--ink)}',
+    '#v-ytideas .y2{--v:#5b66a8;--v2:#7d88c6;--vs:#eceefa;--vl:#d6daf2;--ink:#1f2330;--mu:#6b7083;--fa:#9a9fb0;--bg:#eef0f4;--card:#fff;--soft:#f3f4f8;--ln:#e7e9f0;--g:#1f9d63;--gs:#e9f7f0;--r:#e5484d;--rs:#fdeeee;--a:#b7791f;--as:#fdf5e6;background:var(--bg);border-radius:30px;padding:24px 24px 10px;color:var(--ink)}',
     '#v-ytideas .y2 .ic{flex:none;vertical-align:-3px}',
     '#v-ytideas .y2-top{display:flex;justify-content:space-between;gap:12px 24px;align-items:flex-start;flex-wrap:wrap;margin-bottom:4px}#v-ytideas .y2-top>div:first-child{flex:1 1 460px}#v-ytideas .y2-top h1{margin:0;font-weight:600;letter-spacing:-.02em}#v-ytideas .y2-top .hint{color:var(--mu);max-width:720px}',
     '#v-ytideas .y2-nav{display:flex;gap:2px;padding:5px;border-radius:999px;background:#1c1d2b;width:max-content;max-width:100%;overflow-x:auto;margin:16px 0 18px;scrollbar-width:none;box-shadow:0 12px 28px -20px rgba(28,29,43,.7)}',
     '#v-ytideas .y2-nav button{border:0;background:none;color:rgba(255,255,255,.72);font:inherit;font-size:13.5px;padding:8px 18px;border-radius:999px;cursor:pointer;white-space:nowrap;transition:background .25s,color .25s}#v-ytideas .y2-nav button span{opacity:.6;font-size:12px;margin-left:4px}',
-    '#v-ytideas .y2-nav button[aria-current="page"]{background:#6c5ce7;color:#fff}#v-ytideas .y2-nav button:hover:not([aria-current="page"]){color:#fff;background:rgba(255,255,255,.08)}',
+    '#v-ytideas .y2-nav button[aria-current="page"]{background:#5b66a8;color:#fff}#v-ytideas .y2-nav button:hover:not([aria-current="page"]){color:#fff;background:rgba(255,255,255,.08)}',
     '#v-ytideas .y2-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:14px}',
     '#v-ytideas .y2-kpi{background:var(--card);border:1px solid var(--ln);border-radius:20px;padding:16px 18px 14px;display:flex;flex-direction:column;gap:4px;min-height:156px;position:relative;overflow:hidden;animation:y2up .45s cubic-bezier(.2,.8,.2,1) both;transition:box-shadow .25s,transform .25s}',
     '#v-ytideas .y2-kpi:hover{box-shadow:0 14px 30px -22px rgba(28,29,43,.35);transform:translateY(-1px)}#v-ytideas .y2-kpi:nth-child(2){animation-delay:.05s}#v-ytideas .y2-kpi:nth-child(3){animation-delay:.1s}#v-ytideas .y2-kpi:nth-child(4){animation-delay:.15s}',
@@ -17297,8 +17323,8 @@ window.Mp4Muxer = Mp4Muxer;
     '#v-ytideas .y2-kt{border:0;background:none;padding:0;text-align:left;font:inherit;font-size:14px;font-weight:500;line-height:1.35;cursor:pointer;color:inherit;margin-top:auto;display:inline-flex;gap:6px;align-items:flex-end}#v-ytideas .y2-kt:hover{color:var(--v)}#v-ytideas .y2-kt .ic{color:var(--v);margin-bottom:2px}',
     '#v-ytideas .y2-rg .t{stroke:#eeeef6}#v-ytideas .y2-rg .v{animation:y2ring .9s cubic-bezier(.2,.8,.2,1) both}',
     '#v-ytideas .y2-bars{width:100%;height:60px;margin-top:auto}#v-ytideas .y2-bars rect{fill:#e6e3ff}#v-ytideas .y2-bars rect.hi{fill:var(--v)}#v-ytideas .y2-bars text{font-size:9px;fill:var(--fa);text-anchor:middle}',
-    '#v-ytideas .y2-spark{width:100%;height:46px;margin-top:auto}#v-ytideas .y2-spark .a{fill:rgba(108,92,231,.1)}#v-ytideas .y2-spark .l{fill:none;stroke:var(--v);stroke-width:2;vector-effect:non-scaling-stroke}#v-ytideas .y2-spark .d{fill:var(--v);stroke:#fff;stroke-width:1.5}',
-    '#v-ytideas .y2-gatebars{display:flex;gap:8px;align-items:flex-end;margin-top:auto;height:66px}#v-ytideas .y2-gatebars span{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}#v-ytideas .y2-gatebars i{display:block;width:100%;max-width:26px;border-radius:7px 7px 3px 3px;background:linear-gradient(#ddd8ff,#8b7dff);transition:height .5s}#v-ytideas .y2-gatebars em{color:var(--fa);display:grid;place-items:center}',
+    '#v-ytideas .y2-spark{width:100%;height:46px;margin-top:auto}#v-ytideas .y2-spark .a{fill:rgba(91,102,168,.1)}#v-ytideas .y2-spark .l{fill:none;stroke:var(--v);stroke-width:2;vector-effect:non-scaling-stroke}#v-ytideas .y2-spark .d{fill:var(--v);stroke:#fff;stroke-width:1.5}',
+    '#v-ytideas .y2-gatebars{display:flex;gap:8px;align-items:flex-end;margin-top:auto;height:66px}#v-ytideas .y2-gatebars span{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}#v-ytideas .y2-gatebars i{display:block;width:100%;max-width:26px;border-radius:7px 7px 3px 3px;background:#9aa3d6;transition:height .5s}#v-ytideas .y2-gatebars em{color:var(--fa);display:grid;place-items:center}',
     '#v-ytideas .y2-engine{background:var(--card);border:1px solid var(--ln);border-radius:22px;padding:18px;margin-bottom:14px}',
     '#v-ytideas .y2-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;list-style:none;margin:0 0 14px;padding:0}',
     '#v-ytideas .y2-st{display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:16px;background:var(--soft);border:1px solid #f0f1f6;position:relative;transition:background .3s,border-color .3s}',
@@ -17307,11 +17333,11 @@ window.Mp4Muxer = Mp4Muxer;
     '#v-ytideas .y2-sn{flex:0 0 34px;height:34px;border-radius:11px;display:grid;place-items:center;background:#fff;border:1px solid var(--ln);color:var(--v)}',
     '#v-ytideas .y2-st.on{background:var(--vs);border-color:var(--vl)}#v-ytideas .y2-st.on .y2-sn{background:var(--v);border-color:var(--v);color:#fff;animation:y2pulse 1.4s ease-in-out infinite}#v-ytideas .y2-st.done .y2-sn{background:var(--g);border-color:var(--g);color:#fff}',
     '#v-ytideas .y2-run{display:flex;gap:8px;flex-wrap:wrap;align-items:center}',
-    '#v-ytideas .y2-in{flex:1 1 280px;min-width:0;display:flex;gap:8px;align-items:center;border:1px solid var(--ln);background:#fff;border-radius:12px;padding:0 12px;color:var(--fa);transition:border-color .2s,box-shadow .2s}#v-ytideas .y2-in:focus-within{border-color:var(--vl);box-shadow:0 0 0 4px rgba(108,92,231,.08)}',
+    '#v-ytideas .y2-in{flex:1 1 280px;min-width:0;display:flex;gap:8px;align-items:center;border:1px solid var(--ln);background:#fff;border-radius:12px;padding:0 12px;color:var(--fa);transition:border-color .2s,box-shadow .2s}#v-ytideas .y2-in:focus-within{border-color:var(--vl);box-shadow:0 0 0 4px rgba(91,102,168,.08)}',
     '#v-ytideas .y2-in input{flex:1;min-width:0;border:0;outline:0;background:none;padding:11px 0;font:inherit;color:var(--ink)}',
     '#v-ytideas .y2-seg{display:inline-flex;gap:2px;padding:3px;border-radius:12px;background:#f1f2f7}#v-ytideas .y2-seg button{border:0;background:none;font:inherit;font-size:13px;padding:7px 12px;border-radius:9px;cursor:pointer;color:var(--mu);white-space:nowrap;display:inline-flex;gap:6px;align-items:center;transition:background .2s,color .2s}',
     '#v-ytideas .y2-seg button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(28,29,43,.08),0 0 0 1px rgba(28,29,43,.04)}',
-    '#v-ytideas .y2 .btn{display:inline-flex;gap:7px;align-items:center;border-radius:12px}#v-ytideas .y2 .btn--go{background:var(--v);color:#fff;border:0}#v-ytideas .y2 .btn--go:hover{background:#5b4bd6}',
+    '#v-ytideas .y2 .btn{display:inline-flex;gap:7px;align-items:center;border-radius:12px}#v-ytideas .y2 .btn--go{background:var(--v);color:#fff;border:0}#v-ytideas .y2 .btn--go:hover{background:#4f5a9b}',
     '#v-ytideas .y2-go{padding:11px 18px}#v-ytideas .y2-setb{background:#fff;border:1px solid var(--ln)}',
     '#v-ytideas .y2-brief{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}#v-ytideas .y2-brief span{font-size:12px;padding:4px 10px;border-radius:999px;background:#f1f2f7;color:#4a4d68}',
     '#v-ytideas .y2-drawer{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s cubic-bezier(.2,.8,.2,1),margin .4s}#v-ytideas .y2-drawer.open{grid-template-rows:1fr;margin-top:14px}#v-ytideas .y2-drin{overflow:hidden;min-height:0}',
@@ -17363,7 +17389,7 @@ window.Mp4Muxer = Mp4Muxer;
     '#v-ytideas .y2-rn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#v-ytideas .y2-rate li b{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}#v-ytideas .y2-rate li b small{font-weight:400;color:var(--fa);font-size:11px}',
     '#v-ytideas .y2-rs{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--gs);color:var(--g)}#v-ytideas .y2-rate li.f .y2-rs{background:var(--rs);color:var(--r)}',
     '#v-ytideas .y2-rate--none{display:flex;gap:10px;align-items:center;color:var(--mu);font-size:13px}#v-ytideas .y2-rate--none p{margin:0}',
-    '#v-ytideas .y2-s10{display:inline-flex;gap:3px}#v-ytideas .y2-s10 i{width:9px;height:14px;border-radius:3px;background:#e7e8f1;animation:y2pop .3s both}#v-ytideas .y2-s10 i.on{background:linear-gradient(#a497ff,#6c5ce7)}#v-ytideas .y2-s10.f i.on{background:linear-gradient(#ff9a9d,#e5484d)}#v-ytideas .y2-s10 i.bar{box-shadow:inset 0 0 0 1px rgba(28,29,43,.06)}',
+    '#v-ytideas .y2-s10{display:inline-flex;gap:3px}#v-ytideas .y2-s10 i{width:9px;height:14px;border-radius:3px;background:#e7e8f1;animation:y2pop .3s both}#v-ytideas .y2-s10 i.on{background:#7d88c6}#v-ytideas .y2-s10.f i.on{background:#e0705f}#v-ytideas .y2-s10 i.bar{box-shadow:inset 0 0 0 1px rgba(28,29,43,.06)}',
     '#v-ytideas .y2-side{display:grid;gap:10px;align-content:start}',
     '#v-ytideas .y2-mini{display:flex;gap:10px;align-items:center;background:var(--soft);border:1px solid #f0f1f6;border-radius:16px;padding:12px 14px}#v-ytideas .y2-mini small{display:block;font-size:11.5px;color:var(--mu)}#v-ytideas .y2-mini b{display:flex;gap:8px;align-items:center;font-size:16px;font-weight:600}#v-ytideas .y2-mini em{display:block;font-style:normal;font-size:11.5px;color:var(--mu)}',
     '#v-ytideas .y2-mini.up b{color:var(--g)}#v-ytideas .y2-mini.dn b{color:var(--r)}',
@@ -17393,7 +17419,7 @@ window.Mp4Muxer = Mp4Muxer;
     '#v-ytideas .y2-ana .gl-why{margin:0}',
     '#v-ytideas .y2-pane{background:var(--card);border:1px solid var(--ln);border-radius:22px;padding:16px;margin-bottom:22px}#v-ytideas .y2-fw{background:var(--card);border:1px solid var(--ln);border-radius:18px;padding:12px 16px;margin:6px 0 14px}',
     '@keyframes y2up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}@keyframes y2in{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}@keyframes y2fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}',
-    '@keyframes y2pop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}@keyframes y2ring{from{stroke-dasharray:0 var(--c,170)}}@keyframes y2pulse{0%,100%{box-shadow:0 0 0 0 rgba(108,92,231,.45)}50%{box-shadow:0 0 0 7px rgba(108,92,231,0)}}',
+    '@keyframes y2pop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}@keyframes y2ring{from{stroke-dasharray:0 var(--c,170)}}@keyframes y2pulse{0%,100%{box-shadow:0 0 0 0 rgba(91,102,168,.45)}50%{box-shadow:0 0 0 7px rgba(91,102,168,0)}}',
     '@media (prefers-reduced-motion:reduce){#v-ytideas .y2 *{animation:none!important;transition:none!important}}',
     '@media (max-width:1180px){#v-ytideas .y2-ovtop{grid-template-columns:1fr}#v-ytideas .y2-side{grid-template-columns:repeat(2,minmax(0,1fr))}}',
     '@media (max-width:1100px){#v-ytideas .y2-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}#v-ytideas .y2-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}',
@@ -20190,7 +20216,7 @@ window.Mp4Muxer = Mp4Muxer;
   var GL = /\.gl(?![\w])|\.gl-/;                                       // the glass dashboards
   // v112: dark zones (the YouTube ideas list and idea panel, as in Neeraj's reference) stay dark in both themes:
   // their rules are mirrored unchanged in Dark, left alone in Light, and the light glass mirror stops at their edge (@scope).
-  var ZONE = /\.y2-nav\b|data-crt-zone/;
+  var ZONE = /data-crt-zone/;   // v115: the YouTube nav is light now, like the rest of the soft theme
   var SCOPE = typeof window.CSSScopeRule !== 'undefined', SC_OPEN = '@scope (html[data-crt="light"]) to ([data-crt-zone="dark"]){';
   function splitSel(s) {                                                // "a, b:is(c, d)" -> ["a", "b:is(c, d)"]
     var outp = [], d = 0, cur = '';
@@ -20353,6 +20379,309 @@ window.Mp4Muxer = Mp4Muxer;
   if (mq) (mq.addEventListener ? mq.addEventListener('change', function () { apply(); }) : mq.addListener(function () { apply(); }));
   function start() { mount(); apply(true); watch(); setTimeout(function () { soon(); }, 1500); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script>
+<script>/* v115 (21 Dec 2026). Neeraj: "use the image 6 onwards kind of theme for news radar, flywheel in creator app, with
+   minimalistic approach, proper negative spacing to breathe, apple style round edge design layouts", then "also use the
+   theme i suggested in YouTube ideas as well, use those graphics as well".
+   One soft layer for News Research, the Flywheel and YouTube ideas:
+   - a cool light-grey page; white surfaces with round corners and no borders; tone, not lines, separates things
+   - pill buttons: muted indigo for the one main action, white (on grey) or pale grey (inside a white box) for the rest;
+     only the pill buttons on the grey page carry a soft shadow, as in the references
+   - more space between and inside boxes, calmer type sizes, soft status pills instead of red outlines
+   - original soft illustrations (thin outline, pastel fills) for empty and error states, with a title, one line and
+     a pill button, instead of red toasts and bare "nothing here" lines
+   Dark mode needs nothing here: the theme mirror (desk_theme.js) maps every rule and every illustration colour. */
+(function () {
+  var V = ['#v-flywheel', '#v-newsresearch', '#v-ytideas'];
+  var css = [];
+  // a rule for some or all of the three screens, specific enough to sit above each screen's own styles
+  function R(sel, decl, only) {
+    var scopes = (only || V).map(function (v) { return 'html body section' + v; });
+    var parts = sel.split(/\s*\|\s*/);
+    css.push(scopes.map(function (s) { return parts.map(function (p) { return p.charAt(0) === '&' ? s + p.slice(1) : s + ' ' + p; }).join(','); }).join(',') + '{' + decl + '}');
+  }
+  var FW = ['#v-flywheel'], NR = ['#v-newsresearch'], YT = ['#v-ytideas'], FN = ['#v-flywheel', '#v-newsresearch'];
+  var SH = '0 1px 2px rgba(24,29,48,.06),0 8px 22px -10px rgba(24,29,48,.22)', SHH = '0 2px 4px rgba(24,29,48,.06),0 12px 28px -12px rgba(24,29,48,.28)';
+  var GO = '0 10px 24px -12px rgba(91,102,168,.85)';
+
+  /* ---- the page */
+  R('&', 'background:#eef0f4;color:#1f2330;padding:40px clamp(20px,3.4vw,56px) 110px;min-height:100vh');
+  R('.vh', 'margin-bottom:30px;gap:14px 40px;align-items:flex-end', FN);
+  R('.vh h1', 'font-size:clamp(40px,4.2vw,58px);color:#1f2330;letter-spacing:-.025em', FN);
+  R('.vh > div > p | .vh > p.hint | .vh p.hint', 'color:#6b7083;font-size:14px;line-height:1.65;max-width:540px;margin-top:10px', FN);
+  R('.card | .gd | .fw-tl', 'background:#fff;background-image:none;border:0!important;box-shadow:none!important;border-radius:28px', FN);
+  R('.card', 'padding:30px 32px;margin-top:22px', FN);
+  R('.gd', 'padding:22px 28px;margin:0 0 22px', FN);
+  R('.card .card | .card .fw-tl', 'padding:0;border-radius:0;margin-top:0', FN);
+  R('.nh', 'font-size:17px;font-weight:600;color:#1f2330;letter-spacing:-.01em;margin:0 0 20px', FN);
+  R('.nh small', 'color:#9a9fb0;font-weight:400;font-size:13px;margin-left:6px', FN);
+  R('.f > span | .f > label > span', 'color:#6b7083;font-size:13px;font-weight:500', FN);
+  R('.f > span small', 'color:#9a9fb0;font-weight:400', FN);
+  R('.f', 'gap:8px', FN);
+  R('.hint', 'color:#6b7083;line-height:1.6', FN);
+  R('.status', 'color:#6b7083;font-size:13.5px', FN);
+  R('.row', 'gap:10px', FN);
+
+  /* ---- fields */
+  R('.in | input:not([type=checkbox]):not([type=radio]):not([type=range]) | select | textarea',
+    'background:#f3f4f8;border:1px solid transparent!important;border-radius:16px!important;box-shadow:none!important;color:#1f2330;font-size:14.5px;min-height:46px;padding:11px 16px', FN);
+  R('textarea', 'min-height:72px;line-height:1.55', FN);
+  R('.in:focus | input:focus | select:focus | textarea:focus', 'background:#fff;border-color:#c9cdea!important;box-shadow:0 0 0 4px rgba(91,102,168,.12)!important;outline:0', FN);
+  R('input::placeholder | textarea::placeholder', 'color:#a1a6b6', FN);
+  R('& input[type=checkbox] | & input[type=radio]', 'accent-color:#5b66a8');
+
+  /* ---- buttons: pills */
+  R('.btn', 'border:0!important;border-radius:999px!important;background:#fff;color:#1f2330;min-height:42px;padding:0 20px;font-weight:500;font-size:14px;box-shadow:' + SH + ';transition:transform .2s ease,box-shadow .2s ease,background-color .2s ease', FN);
+  R('.btn:hover:not(:disabled)', 'transform:translateY(-1px);box-shadow:' + SHH, FN);
+  R('.card .btn | .tipbox .btn | .fw-item .btn | .rd .btn', 'background:#f3f4f8;box-shadow:none', FN);
+  R('.card .btn:hover:not(:disabled) | .tipbox .btn:hover:not(:disabled) | .fw-item .btn:hover:not(:disabled) | .rd .btn:hover:not(:disabled)', 'background:#e9ebf2;box-shadow:none', FN);
+  R('.btn--go | .btn--ink | .card .btn--go | .card .btn--ink | .tipbox .btn--go | .fw-item .btn--ink | .fw-item .btn--go | .rd .btn--go', 'background:#5b66a8!important;color:#fff!important;box-shadow:' + GO, FN);
+  R('.btn--go:hover:not(:disabled) | .btn--ink:hover:not(:disabled)', 'background:#4f5a9b!important;box-shadow:' + GO, FN);
+  R('.btn--sm', 'min-height:34px;padding:0 15px;font-size:13px', FN);
+  R('.btn:disabled', 'opacity:.42;transform:none;box-shadow:none', FN);
+  R('button.link | .link', 'color:#5b66a8', FN);
+
+  /* ---- chips: soft pills; the picked one goes ink */
+  R('.chip', 'border:0!important;border-radius:999px!important;background:#f3f4f8;color:#3a3f52;padding:9px 15px;font-size:13.5px;box-shadow:none;gap:6px', FN);
+  R('.chip.on', 'background:#1f2330!important;color:#fff!important', FN);
+  R('.chips .chip input[type=checkbox]', 'position:absolute;opacity:0;width:1px;height:1px;pointer-events:none', FN);
+  R('.chip:focus-within', 'box-shadow:0 0 0 3px rgba(91,102,168,.25)', FN);
+
+  /* ---- the "how this screen works" guide: quieter */
+  R('.gd-top b', 'font-size:12px;letter-spacing:.06em;color:#9a9fb0;font-weight:600', FN);
+
+  /* ---- News Research */
+  R('.nr-modes', 'gap:12px', NR);
+  R('.nr-mode', 'border-radius:20px!important;background:#f3f4f8!important;color:#1f2330!important;padding:16px 18px!important', NR);
+  R('.nr-mode.on', 'background:#eceefa!important;box-shadow:inset 0 0 0 1.5px #5b66a8!important;color:#1f2330!important', NR);
+  R('.nr-mode.on b', 'color:#1f2330!important', NR);
+  R('.nr-mode b', 'font-weight:600', NR);
+  R('.nr-mode small', 'color:#6b7083!important;line-height:1.5', NR);
+  R('.tipbox', 'background:#f6f7fa!important;background-image:none!important;border:0!important;border-radius:22px!important;padding:20px 22px!important;margin-top:18px', NR);
+  R('.tipbox .in | .tipbox textarea | .tipbox input', 'background:#fff!important', NR);
+  R('.ng-note', 'background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;color:#6b7083;font-size:13.5px;line-height:1.6;padding:6px 6px 0;margin:26px 0 14px', NR);
+  R('.ng-note b', 'color:#1f2330;font-weight:600', NR);
+  R('.rd-list', 'display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:20px;margin-top:6px', NR);
+  R('.rd | .rd.ng | .rd.ng--blocked', 'background:#fff!important;background-image:none!important;border:0!important;box-shadow:none!important;border-radius:28px!important;padding:26px 26px 22px!important;margin:0!important', NR);
+  R('.rd.ng--blocked', 'opacity:1', NR);
+  R('.rd-top', 'gap:8px;font-size:12px;color:#9a9fb0;align-items:center;flex-wrap:wrap', NR);
+  R('.rd-heat', 'border-radius:999px!important;padding:4px 11px!important;font-size:11.5px!important;font-weight:600;border:0!important;background:#f3f4f8!important;color:#6b7083!important', NR);
+  R('.rd-heat--breaking', 'background:#fbeceb!important;color:#c2453f!important', NR);
+  R('.rd-heat--rising', 'background:#fbf3e4!important;color:#9a6316!important', NR);
+  R('.ng-co', 'color:#1f2330;font-weight:600', NR);
+  R('.rd h3', 'font-size:19px;line-height:1.32;font-weight:600;color:#1f2330;letter-spacing:-.01em;margin:14px 0 10px', NR);
+  R('.rd-what', 'color:#3d4254;font-size:14.5px;line-height:1.65', NR);
+  R('.rd-angle', 'background:#f6f7fa!important;border:0!important;border-radius:18px!important;padding:14px 16px!important;color:#1f2330;margin:14px 0', NR);
+  R('.rd-angle b', 'display:block;color:#5b66a8!important;font-size:11.5px;font-weight:600;letter-spacing:.03em;margin-bottom:4px', NR);
+  R('.ng-why | .nr-buzz | .nr-emb', 'color:#6b7083;font-size:13.5px;line-height:1.6', NR);
+  R('.ng-why b | .nr-buzz b | .nr-emb b', 'color:#1f2330;font-weight:600', NR);
+  R('.nr-origin | .nr-reported', 'background:#f6f7fa!important;border:0!important;border-radius:16px!important;padding:12px 14px!important;font-size:13px', NR);
+  R('.nr-origin b', 'color:#1a7f50!important;font-size:11px;letter-spacing:.05em', NR);
+  R('.nr-origin--weak b', 'color:#9a6316!important', NR);
+  R('.ng-flags', 'display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0', NR);
+  R('.ng-flag', 'border:0!important;border-radius:999px!important;background:#f3f4f8!important;color:#6b7083!important;font-size:12px!important;padding:4px 11px!important', NR);
+  R('.ng-flag--e', 'background:#fbeceb!important;color:#c2453f!important', NR);
+  R('.ng-check', 'border-radius:16px!important', NR);
+  R('.nr-when', 'display:grid!important;grid-template-columns:1fr 1fr;gap:12px;align-items:end;border-top:1px solid #eef0f4!important;padding-top:18px;margin-top:18px', NR);
+  R('.nr-when .f span small', 'display:block;font-weight:400', NR);
+  R('.nr-when > .hint', 'grid-column:1/-1;margin:0;font-size:12.5px', NR);
+  R('.rd .row', 'margin-top:16px;gap:8px;flex-wrap:wrap', NR);
+  R('.nr-pick', 'font-size:12.5px;color:#6b7083', NR);
+  R('.nr-near', 'display:inline-flex;align-items:center;border-radius:999px;background:#fbf3e4;color:#9a6316;font-size:11.5px;font-weight:600;padding:4px 11px', NR);
+  R('.nr-bulk', 'margin-top:22px', NR);
+
+  /* ---- Flywheel */
+  R('.fw-tl-head', 'margin-bottom:22px;gap:8px 20px', FW);
+  R('.fw-tl-head b', 'font-size:17px;font-weight:600;color:#1f2330;letter-spacing:-.01em', FW);
+  R('.fw-tl-head span', 'color:#9a9fb0;font-size:12.5px', FW);
+  R('.fw-ms:before', 'background:#e7e9f0!important;height:2px', FW);
+  R('.fw-m button', 'border-radius:20px!important;padding:6px 8px 12px!important', FW);
+  R('.fw-m button:hover | .fw-m.open button', 'background:#f6f7fa!important', FW);
+  R('.fw-dot', 'width:40px!important;height:40px!important;border:0!important;background:#f3f4f8!important;color:#9a9fb0!important;font-weight:600!important;box-shadow:none!important;margin-bottom:8px', FW);
+  R('.fw-m-done .fw-dot', 'background:#e8f6ef!important;color:#1a7f50!important', FW);
+  R('.fw-m-wait .fw-dot', 'background:#eceefa!important;color:#5b66a8!important', FW);
+  R('.fw-m b', 'font-weight:600;color:#1f2330', FW);
+  R('.fw-m small', 'color:#9a9fb0', FW);
+  R('.fw-m em', 'color:#3d4254', FW);
+  R('.fw-out', 'display:inline-block;margin-top:6px;text-decoration:none!important;background:#f3f4f8;color:#6b7083!important;border-radius:999px;padding:3px 10px;font-size:11.5px;font-weight:500!important', FW);
+  R('.fw-m-wait .fw-out', 'background:#eceefa;color:#5b66a8!important', FW);
+  R('.fw-tlpop', 'border:0!important;background:#f6f7fa;border-radius:22px;padding:18px 22px!important;margin-top:16px', FW);
+  R('.fw-rej li', 'margin:6px 0;line-height:1.5', FW);
+  R('.fw-win', 'color:#6b7083', FW);
+  R('.fw-howbox | .fw-guide | .fw-hunt', 'border-radius:20px', FW);
+  R('.fw-guide | .fw-guide.off', 'background:#f6f7fa!important;background-image:none!important;padding:16px 18px!important;margin-top:16px!important', FW);
+  R('.fw-guide:not(.off)', 'background:#e8f6ef!important', FW);
+  R('.card:has(> .fw-tabs)', 'background:transparent!important;padding:0!important', FW);
+  R('.fw-tabs', 'gap:8px!important;margin-bottom:6px', FW);
+  R('.fw-tabs .chip', 'background:#fff!important;color:#3a3f52!important', FW);
+  R('.fw-tabs .chip.on', 'background:#1f2330!important;color:#fff!important', FW);
+  R('.fw-list', 'margin-top:18px!important', FW);
+  R('.fw-item', 'background:#fff;border:0!important;border-radius:28px;padding:28px 30px!important;margin:0 0 16px;gap:22px!important', FW);
+  R('.fw-v', 'min-width:62px!important;height:62px!important;border-radius:20px!important;background:#f3f4f8!important;color:#1f2330!important;outline:0!important', FW);
+  R('.fw-v.hot', 'background:#eceefa!important;color:#3d4785!important', FW);
+  R('.fw-v.warm', 'background:#fbf3e4!important;color:#7a4e0e!important', FW);
+  R('.fw-v small', 'color:#9a9fb0;letter-spacing:.04em', FW);
+  R('.fw-who', 'background:#f6f7fa!important;border:0!important;border-radius:18px!important;padding:16px 18px!important;margin:14px 0!important', FW);
+  R('.fw-sig', 'border:0!important;border-radius:999px!important;background:#f3f4f8!important;color:#6b7083!important;padding:4px 11px!important;font-size:12px!important', FW);
+  R('.fw-sig.early | .fw-sig.works', 'background:#e8f6ef!important;color:#1a7f50!important', FW);
+  R('.fw-sig.soon', 'background:#fbf3e4!important;color:#9a6316!important', FW);
+  R('.fw-sig.late | .fw-sig.weak', 'background:#fbeceb!important;color:#c2453f!important', FW);
+  R('.fw-sig.reach', 'background:#eceefa!important;color:#3d4785!important', FW);
+  R('.fw-5', 'background:#f3f4f8!important;color:#9a9fb0!important;border-radius:8px!important', FW);
+  R('.fw-desk', 'border:0!important;border-radius:999px!important;background:#f3f4f8!important;padding:8px 14px!important', FW);
+  R('.fw-desk.on', 'background:#1f2330!important;color:#fff!important', FW);
+  R('.fw-act', 'gap:8px!important', FW);
+  R('.fw-send', 'background:#fff!important;border:0!important;border-radius:22px;padding:12px 16px!important;box-shadow:0 14px 34px -16px rgba(24,29,48,.3);bottom:16px!important;margin:6px 0 0!important', FW);
+  R('.fw-hid', 'color:#6b7083', FW);
+
+  /* ---- YouTube ideas: same page, same pills, same accent */
+  R('.y2', 'background:transparent!important;padding:0!important;border-radius:0!important', YT);
+  R('.y2-top h1', 'letter-spacing:-.025em', YT);
+  R('.y2-nav', 'background:#fff!important;box-shadow:' + SH + '!important;padding:6px!important;margin:22px 0 24px!important', YT);
+  R('.y2-nav button', 'color:#6b7083!important;padding:9px 18px!important', YT);
+  R('.y2-nav button:hover', 'color:#1f2330!important;background:#f3f4f8!important', YT);
+  R('.y2-nav button[aria-current="page"]', 'background:#5b66a8!important;color:#fff!important', YT);
+  R('.y2-nav button span', 'opacity:.7', YT);
+  R('.btn', 'border-radius:999px!important', YT);
+  R('.y2-md', 'gap:20px!important', YT);
+  R('.y2-kpi | .y2-engine | .y2-list | .y2-detail | .y2-pane | .y2-fw | .y2-none', 'border:0!important;border-radius:28px!important;box-shadow:none!important', YT);
+  R('.y2-engine | .y2-detail', 'padding:26px 28px!important', YT);
+  R('.y2-kpi', 'padding:20px 22px 18px!important', YT);
+  R('.y2-list', 'padding:16px!important', YT);
+  R('.y2-ib | .y2-rate | .y2-hook | .y2-mini | .y2-plat | .y2-gates li | .y2-cp | .y2-back | .y2-st | .y2-drawer .yt-box | .y2-warn li', 'border:0!important;background:#f6f7fa!important;border-radius:20px!important', YT);
+  R('.y2-ibi | .y2-ri | .y2-sn', 'border:0!important;background:#fff!important', YT);
+  R('.y2-st.on', 'background:#eceefa!important', YT);
+  R('.y2-st.on .y2-sn', 'background:#5b66a8!important;color:#fff!important', YT);
+  R('.y2-st.done .y2-sn', 'background:#e8f6ef!important;color:#1a7f50!important', YT);
+  R('.y2-in | .y2-q | .y2-fs | .y2-filters .y2-seg | .y2-seg | .y2-setb', 'border:0!important;background:#f3f4f8!important;border-radius:999px!important;box-shadow:none!important', YT);
+  R('.y2-filters .y2-seg | .y2-filters .y2-fs | .y2-filters .y2-q', 'background:#fff!important', YT);
+  R('.y2-in:focus-within | .y2-q:focus-within', 'background:#fff!important;box-shadow:0 0 0 4px rgba(91,102,168,.12)!important', YT);
+  R('.y2-seg button', 'border-radius:999px!important', YT);
+  R('.y2-lb | .y2-md .btn | .y2-md .chip | .y2-fbtn', 'border:0!important;background:#f3f4f8!important;border-radius:999px!important;box-shadow:none!important', YT);
+  R('.y2-md .btn--go', 'background:#5b66a8!important;color:#fff!important;box-shadow:' + GO + '!important', YT);
+  R('.y2 .btn--go', 'background:#5b66a8!important;color:#fff!important;border:0!important', YT);
+  R('.y2-lb.y2-danger | .y2-fbtn', 'color:#c2453f!important;background:#fbeceb!important', YT);
+  R('.y2-it', 'border:0!important;border-radius:18px!important;padding:12px!important', YT);
+  R('.y2-it.on | .y2-it.picked', 'background:#eceefa!important', YT);
+  R('.y2-confirm', 'border:0!important;border-radius:20px!important;background:#fbeceb!important', YT);
+
+  /* ---- empty and error states */
+  R('.sx-empty', 'display:flex;flex-direction:column;align-items:center;text-align:center;padding:64px 24px 72px;margin:8px 0 0;border-radius:28px;background:transparent;grid-column:1/-1');
+  R('.card .sx-empty', 'padding:40px 16px 44px');
+  R('.sx-art', 'width:min(260px,70vw);margin:0 auto 26px');
+  R('.sx-art svg', 'display:block;width:100%;height:auto');
+  R('.sx-empty h3', 'font-size:22px;font-weight:600;color:#1f2330;letter-spacing:-.015em;margin:0 0 10px;font-family:inherit');
+  R('.sx-empty p', 'color:#6b7083;font-size:14.5px;line-height:1.65;max-width:470px;margin:0 auto');
+  R('.sx-acts', 'display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:28px');
+  R('.sx-btn', 'border:0;border-radius:999px;background:#fff;color:#1f2330;min-height:44px;padding:0 24px;font:inherit;font-size:14px;font-weight:500;cursor:pointer;box-shadow:' + SH + ';transition:transform .2s ease,box-shadow .2s ease,background-color .2s ease');
+  R('.sx-btn:hover', 'transform:translateY(-1px);box-shadow:' + SHH);
+  R('.sx-btn--go', 'background:#5b66a8;color:#fff;box-shadow:' + GO);
+  R('.sx-btn--go:hover', 'background:#4f5a9b;box-shadow:' + GO);
+  R('.card .sx-btn:not(.sx-btn--go)', 'background:#f3f4f8;box-shadow:none');
+  // the illustration's paints, as classes so the theme mirror can turn them dark
+  R('.sx-art .l', 'fill:none;stroke:#3a3f55;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round');
+  R('.sx-art .ln', 'fill:none;stroke:#cdd1dd;stroke-width:3;stroke-linecap:round');
+  R('.sx-art .g', 'fill:#dfe3ec');
+  R('.sx-art .w', 'fill:#ffffff');
+  R('.sx-art .i', 'fill:#9aa3d6');
+  R('.sx-art .i2', 'fill:#e4e7f6');
+  R('.sx-art .p', 'fill:#f2c9ad');
+  R('.sx-art .gr', 'fill:#a7d1b3');
+  R('.sx-art .gr2', 'fill:#cfe7d6');
+  R('.sx-art .y', 'fill:#f6dd9a');
+  R('.sx-art .k', 'fill:#3a3f55');
+  R('.sx-art .wl', 'fill:none;stroke:#ffffff;stroke-width:3;stroke-linecap:round');
+  // in dark, the floor stays a shadow and the paper is a touch dimmer (written for the theme, so the mirror leaves them alone)
+  css.push(V.map(function (v) { return 'html[data-crt="dark"] body section' + v + ' .sx-art .g'; }).join(',') + '{fill:rgba(255,255,255,.07)!important}');
+  css.push(V.map(function (v) { return 'html[data-crt="dark"] body section' + v + ' .sx-art .w'; }).join(',') + '{fill:#e3e6ee!important}');
+
+  /* ---- the app's message bubble: soft, not a red slab (every screen) */
+  css.push('html body .toast{border-radius:18px;background:#1f2330;color:#fff;font-weight:500;box-shadow:0 18px 40px -18px rgba(24,29,48,.55);padding:13px 20px}');
+  css.push('html body .toast.bad{background:#ffffff;color:#1f2330;padding-left:40px}');
+  css.push('html body .toast.bad:before{content:"";position:absolute;left:18px;top:50%;width:9px;height:9px;margin-top:-4.5px;border-radius:50%;background:#e0705f}');
+  css.push('@media (max-width:760px){html body section#v-flywheel,html body section#v-newsresearch,html body section#v-ytideas{padding:24px 16px 96px}' +
+    'html body section#v-flywheel .card,html body section#v-newsresearch .card{padding:22px 18px;border-radius:24px}' +
+    'html body section#v-newsresearch .rd-list{grid-template-columns:1fr}html body section#v-flywheel .fw-item{padding:22px 18px!important;border-radius:24px}' +
+    'html body section#v-newsresearch .nr-when{grid-template-columns:1fr}html body section#v-flywheel .fw-send .hint{display:none}}');
+
+  var st = document.createElement('style'); st.id = 'nmx-soft'; st.textContent = css.join('\n');
+  function put() { document.head.appendChild(st); }   // last in the head, so it sits above each screen's own styles
+  if (document.head) put();
+  document.addEventListener('DOMContentLoaded', put);
+  window.addEventListener('load', function () { setTimeout(put, 0); });
+
+  /* ---- the illustrations: original, drawn for these screens */
+  function plant(x, y, s) {
+    s = s || 1;
+    return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')">' +
+      '<path class="gr2 l" d="M0 0c-5-12-15-19-25-19 2 11 11 18 25 19z"/>' +
+      '<path class="gr l" d="M0 0c-3-17 4-29 16-34-1 14-6 26-16 34z"/>' +
+      '<path class="l" d="M0 2V-8"/>' +
+      '<path class="p l" d="M-15 2h30l-4 28h-22z"/></g>';
+  }
+  var ART = {
+    news: '<svg viewBox="0 0 260 180" aria-hidden="true"><ellipse class="g" cx="132" cy="166" rx="106" ry="9"/>' +
+      '<circle class="i2" cx="214" cy="44" r="6"/><circle class="y" cx="92" cy="34" r="4.5"/>' +
+      '<g transform="rotate(-6 122 110)"><rect class="w l" x="60" y="60" width="124" height="96" rx="9"/>' +
+        '<rect class="i" x="74" y="74" width="70" height="9" rx="4.5"/><rect class="p" x="74" y="92" width="40" height="30" rx="6"/>' +
+        '<path class="ln" d="M122 95h46M122 105h40M122 115h46M74 134h94M74 144h66"/></g>' +
+      '<rect class="i l" x="195" y="106" width="12" height="36" rx="6" transform="rotate(-45 201 124)"/>' +
+      '<circle class="i2 l" cx="178" cy="92" r="24"/><path class="wl" d="M165 84a15 15 0 0 1 12-8"/>' +
+      plant(44, 132) + '</svg>',
+    fly: '<svg viewBox="0 0 260 180" aria-hidden="true"><ellipse class="g" cx="130" cy="166" rx="104" ry="9"/>' +
+      '<circle class="y" cx="62" cy="40" r="5"/><circle class="i2" cx="206" cy="30" r="6"/>' +
+      '<path class="w l" d="M74 62 L112 110 V134 Q130 138 148 134 V110 L186 62 Z"/>' +
+      '<g transform="rotate(-16 102 46)"><rect class="w l" x="88" y="24" width="30" height="40" rx="5"/><path class="ln" d="M95 35h16M95 43h12M95 51h16"/></g>' +
+      '<g transform="rotate(12 156 44)"><rect class="w l" x="142" y="22" width="30" height="40" rx="5"/><path class="ln" d="M149 33h16M149 41h12M149 49h16"/></g>' +
+      '<g transform="rotate(-3 129 40)"><rect class="p l" x="115" y="16" width="28" height="36" rx="5"/></g>' +
+      '<ellipse class="l" cx="130" cy="62" rx="56" ry="13"/>' +
+      '<path class="ln" stroke-dasharray="1 7" d="M130 141v9"/>' +
+      '<path class="i2 l" d="M106 152h48q-3 12-24 12t-24-12z"/>' +
+      plant(222, 134, .95) + '</svg>',
+    ideas: '<svg viewBox="0 0 260 180" aria-hidden="true"><ellipse class="g" cx="130" cy="166" rx="104" ry="9"/>' +
+      '<circle class="i2" cx="70" cy="40" r="6"/>' +
+      '<rect class="w l" x="98" y="38" width="66" height="118" rx="13"/>' +
+      '<circle class="i2" cx="131" cy="90" r="19"/><path class="i" d="M125 80l16 10-16 10z"/>' +
+      '<path class="ln" d="M110 128h42M110 139h28"/>' +
+      '<circle class="y l" cx="196" cy="62" r="17"/><path class="w l" d="M188 79h16v8a4 4 0 0 1-4 4h-8a4 4 0 0 1-4-4z"/>' +
+      '<path class="l" d="M196 34v-7M222 62h7M214 44l5-5M170 62h-7M178 44l-5-5"/>' +
+      plant(50, 134) + '</svg>',
+    clear: '<svg viewBox="0 0 260 180" aria-hidden="true"><ellipse class="g" cx="130" cy="166" rx="104" ry="9"/>' +
+      '<circle class="y" cx="74" cy="44" r="5"/><circle class="i2" cx="196" cy="36" r="6"/>' +
+      '<path class="w l" d="M78 108l18-42h68l18 42v40a8 8 0 0 1-8 8H86a8 8 0 0 1-8-8z"/>' +
+      '<path class="i2 l" d="M78 108h34a18 18 0 0 0 36 0h34"/>' +
+      '<circle class="gr2 l" cx="130" cy="78" r="15"/><path class="l" d="M123 78l5 5 9-10"/>' +
+      plant(220, 134, .95) + '</svg>',
+    error: '<svg viewBox="0 0 260 180" aria-hidden="true"><ellipse class="g" cx="130" cy="166" rx="104" ry="9"/>' +
+      '<circle class="i2" cx="206" cy="40" r="6"/>' +
+      '<path class="l" d="M92 100c-34 0-30 44-66 46"/>' +
+      '<rect class="i l" x="92" y="86" width="36" height="28" rx="9"/><path class="l" d="M128 94h11M128 106h11"/>' +
+      '<rect class="w l" x="160" y="70" width="58" height="58" rx="16"/><circle class="k" cx="181" cy="99" r="3.2"/><circle class="k" cx="197" cy="99" r="3.2"/>' +
+      '<path class="l" d="M146 80l4-6M148 100h6M146 120l4 6"/>' +
+      '</svg>'
+  };
+  function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  // o: { art, title, text, buttons: [{ label, go (main action), click: CSS selector to press, set: 'selectId=value' }] }
+  function empty(o) {
+    o = o || {};
+    var bt = (o.buttons || []).filter(Boolean).map(function (b) {
+      return '<button type="button" class="sx-btn' + (b.go ? ' sx-btn--go' : '') + '"' + (b.click ? ' data-sxclick="' + esc(b.click) + '"' : '') + (b.set ? ' data-sxset="' + esc(b.set) + '"' : '') + (b.attrs || '') + '>' + esc(b.label) + '</button>';
+    }).join('');
+    return '<div class="sx-empty" role="status"><div class="sx-art">' + (ART[o.art] || ART.news) + '</div>' +
+      '<h3>' + esc(o.title || '') + '</h3>' + (o.text ? '<p>' + esc(o.text) + '</p>' : '') + (bt ? '<div class="sx-acts">' + bt + '</div>' : '') + '</div>';
+  }
+  // the buttons in these states press the screen's own controls, so every screen keeps its own logic
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.sx-empty [data-sxclick], .sx-empty [data-sxset]'); if (!b) return;
+    var scope = b.closest('section') || document, set = b.getAttribute('data-sxset'), sel = b.getAttribute('data-sxclick');
+    if (set) {
+      var k = set.split('='), el = scope.querySelector('#' + k[0]);
+      if (el) { el.value = k[1]; el.dispatchEvent(new Event('change', { bubbles: true })); }
+    }
+    if (sel) setTimeout(function () { var t = scope.querySelector(sel) || document.querySelector(sel); if (t && !t.disabled) t.click(); }, set ? 30 : 0);
+  });
+  window.NMX_SOFT = { empty: empty, art: ART };
 })();
 </script>
 <script>/* v58: the Flywheel can follow your analysis (dashboard, Code-Blog.gs v29). A switch under the search rows turns it on
@@ -20687,6 +21016,13 @@ window.Mp4Muxer = Mp4Muxer;
       '<input id="fwAUrl" placeholder="@zomato, or https://brand.com/newsroom/" style="flex:2;min-width:240px"><input id="fwAName" placeholder="Name (optional)" style="flex:1;min-width:160px">' +
       '<button class="btn" type="button" id="fwAdd">Add</button></div></div>';
   }
+  function flySoftEmpty() {                                                                  // v115
+    var m = (D && D.meta) || {}, S = (m.stages || []).slice(0, 3), set = S.reduce(function (a, s) { return a + (Number(s.n) || 0); }, 0);
+    if (!m.run) return window.NMX_SOFT.empty({ art: 'fly', title: 'Not gathered yet', text: 'The morning gather runs at about 7:45 and reads every origin. Run it yourself now if you like.', buttons: [{ label: 'Gather now', go: true, click: '#fwRun' }] });
+    var worst = S.slice().sort(function (a, b) { return (Number(b.n) || 0) - (Number(a.n) || 0); })[0], wider = WIN < 72 ? 72 : WIN < 168 ? 168 : 0;
+    return window.NMX_SOFT.empty({ art: 'fly', title: TAB === 'short' ? 'The shortlist is empty' : 'Nothing made it through today', text: Number(m.found || 0).toLocaleString('en-IN') + ' stories read, ' + set.toLocaleString('en-IN') + ' set aside, each with its reason. See why they were dropped' + (wider ? ', or look back further.' : '.'),
+      buttons: [worst && worst.n ? { label: 'See why', go: true, click: '[data-fwstage="' + worst.k + '"]' } : null, wider ? { label: 'Look back ' + winName(wider) + ' and gather', go: !(worst && worst.n), set: 'fwWin=' + wider, click: '#fwRun' } : null] });
+  }
   function draw() {
     if (!sec) return;
     HIST = null;
@@ -20721,6 +21057,7 @@ window.Mp4Muxer = Mp4Muxer;
       if (hid) h += '<p class="hint fw-hid">' + hid + (hid === 1 ? ' story you’ve already seen or sent is' : ' stories you’ve already seen or sent are') + ' hidden. <button class="link" type="button" id="fwPrevOn">Show earlier results</button></p>';
       if (TAB === 'top' && !list.length && nS) h += '<p class="hint" style="margin-top:12px">' + (waiting ? 'The panel hasn’t sat yet. Press <b>Convene the panel</b>: five editors and three critics vote on today’s ' + nS + ' shortlisted stories, the origins are fact-checked, and the ones they run land here with their full package. Until then, the shortlist is below.' : 'The panel ran nothing today. Every story it judged is in the Shortlist tab, with its votes and the reason it didn’t run.') + '</p>';
       if (TAB === 'top' && !list.length) list = items().filter(function (x) { return inTab(x, 'short'); }).sort(byV);
+      if (!list.length && window.NMX_SOFT && /^(top|short)$/.test(TAB) && !BUSY) h += flySoftEmpty(); else                       // v115
       h += list.length ? '<ol class="fw-list">' + list.map(function (x) { return card(x); }).join('') + '</ol>'
         : '<p class="hint" style="margin-top:12px">' + ({ top: D && D.meta && D.meta.run ? 'Nothing passed stages 1 to 3 in the last gather.' : 'Press Gather now.', short: 'Nothing on today’s shortlist yet.', said: 'No leader’s post passed the stages yet. They’re found free when the press embeds one, and live with X’s API (see the Leaders tab).', earlier: 'No unused picks from the last 3 days.', news: 'Nothing sent to News yet. Tick News on a story, then press Send to News.', blog: 'Nothing sent to Blog yet. Tick Blog on a story, then press Send to Blog.', written: 'Nothing marked written yet.', published: 'Nothing marked published yet.', skip: 'Nothing skipped.' }[TAB] || '') + '</p>';
       if (/^(top|short|said|earlier|news|blog)$/.test(TAB) && list.length) h += '<div class="fw-send"><button class="btn btn--ink" type="button" id="fwDeepAll" title="Researches every pick on this tab that hasn’t been researched yet, in one go">Research ' + (function (n) { return n + (n === 1 ? ' pick' : ' picks'); })(Math.min(8, list.filter(function (x) { return !DOS[x.id]; }).length || list.length)) + '</button><button class="btn btn--go" type="button" id="fwSendN"' + (tN ? '' : ' disabled') + '>Send ' + tN + ' to News</button><button class="btn btn--go" type="button" id="fwSendB"' + (tB ? '' : ' disabled') + '>Send ' + tB + ' to Blog</button>' +
