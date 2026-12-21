@@ -1,8 +1,20 @@
 {
  "_how": "Written by scripts/build_v10.py from the public Pinterest feed of https://in.pinterest.com/nmxlabs/. Edit nothing here; it refreshes daily.",
- "updated": "2026-12-19",
+ "updated": "2026-12-21",
  "profile": "https://in.pinterest.com/nmxlabs/",
  "pins": [
+  {
+   "title": "@grok Bot traces celebrity eye movements, but misses the hardest part Jesús Enrique Rosas used Grok Bot to build a gaze analyser for an inte",
+   "link": "https://www.pinterest.com/pin/1034490976949412983/",
+   "img": "https://i.pinimg.com/564x/ce/9e/34/ce9e34e4c0dcb50326695e8fd48c02b2.jpg",
+   "date": "2026-12-21"
+  },
+  {
+   "title": "@canva adds a 20,000-template remix loop to @youtube Shorts Canva’s 16 December YouTube Shorts tie-up adds more than 20,000 vertical-video t",
+   "link": "https://www.pinterest.com/pin/1034490976949412982/",
+   "img": "https://i.pinimg.com/564x/a7/51/18/a75118e9660448fc0794526d06afa890.jpg",
+   "date": "2026-12-21"
+  },
   {
    "title": "@adobe wants brands ready for AI shoppers Adobe says one in ten retail pages visited by an AI agent hit an error, as did one in eight agent ",
    "link": "https://www.pinterest.com/pin/1034490976949322271/",
@@ -134,18 +146,6 @@
    "link": "https://www.pinterest.com/pin/1034490976948694123/",
    "img": "https://i.pinimg.com/564x/f5/64/25/f56425cdd65540d8102707c1f40f5f32.jpg",
    "date": "2026-11-26"
-  },
-  {
-   "title": "Stop creating. Start scaling In 2026, it’s not about how often you post it’s about how powerful your content is. Strategy > consistency with",
-   "link": "https://www.pinterest.com/pin/1034490976945250319/",
-   "img": "https://i.pinimg.com/564x/1f/c3/23/1fc3237601bcf036bccff8cacc792a13.jpg",
-   "date": "2026-08-03"
-  },
-  {
-   "title": "design that stops the scroll. marketing that closes the deal. (the alien? that's our creative director on a monday. he's very expressive.) w",
-   "link": "https://www.pinterest.com/pin/1034490976942032907/",
-   "img": "https://i.pinimg.com/564x/cc/fd/5a/ccfd5a44f968fc0a135f2496473c04dc.jpg",
-   "date": "2026-04-26"
   }
  ]
 }
