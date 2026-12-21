@@ -20628,6 +20628,21 @@ window.Mp4Muxer = Mp4Muxer;
   R('.sx-btn--go:hover', 'background:#4f5a9b;box-shadow:' + GO);
   R('.card .sx-btn:not(.sx-btn--go)', 'background:#f3f4f8;box-shadow:none');
   // the illustration's paints, as classes so the theme mirror can turn them dark
+  /* ---- v117: the closest calls under an empty Flywheel, and the two new pills */
+  R('.fw-near', 'width:100%;max-width:760px;margin:38px auto 0;text-align:left', FW);
+  R('.fw-near h4', 'font-size:13.5px;font-weight:600;color:#1f2330;margin:0 0 12px;letter-spacing:-.005em', FW);
+  R('.fw-near h4 small', 'font-weight:400;color:#9a9fb0;margin-left:8px;font-size:12.5px', FW);
+  R('.fw-near ol', 'list-style:none;margin:0;padding:0;display:grid;gap:10px', FW);
+  R('.fw-near li', 'display:flex;gap:16px;align-items:center;justify-content:space-between;background:#f6f7fa;border-radius:20px;padding:14px 18px', FW);
+  R('.fw-near li > div', 'min-width:0;display:grid;gap:3px', FW);
+  R('.fw-near li b', 'font-size:14px;font-weight:500;color:#1f2330;line-height:1.4', FW);
+  R('.fw-near li small', 'font-size:12px;color:#9a9fb0', FW);
+  R('.fw-near li span', 'font-size:12.5px;color:#9a6316;line-height:1.45', FW);
+  R('.fw-near .btn', 'flex:none;background:#fff;box-shadow:' + SH, FW);
+  R('.fw-sig.near', 'background:#fbf3e4!important;color:#9a6316!important', FW);
+  R('.fw-sig.ai', 'background:#eceefa!important;color:#3d4785!important', FW);
+  R('#fwSweep', 'white-space:nowrap', FW);
+  css.push('@media (max-width:640px){html body section#v-flywheel .fw-near li{flex-direction:column;align-items:flex-start}html body section#v-flywheel .fw-near .btn{align-self:flex-start}}');
   R('.sx-art .l', 'fill:none;stroke:#3a3f55;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round');
   R('.sx-art .ln', 'fill:none;stroke:#cdd1dd;stroke-width:3;stroke-linecap:round');
   R('.sx-art .g', 'fill:#dfe3ec');
@@ -20717,7 +20732,7 @@ window.Mp4Muxer = Mp4Muxer;
       return '<button type="button" class="sx-btn' + (b.go ? ' sx-btn--go' : '') + '"' + (b.click ? ' data-sxclick="' + esc(b.click) + '"' : '') + (b.set ? ' data-sxset="' + esc(b.set) + '"' : '') + (b.attrs || '') + '>' + esc(b.label) + '</button>';
     }).join('');
     return '<div class="sx-empty" role="status"><div class="sx-art">' + (ART[o.art] || ART.news) + '</div>' +
-      '<h3>' + esc(o.title || '') + '</h3>' + (o.text ? '<p>' + esc(o.text) + '</p>' : '') + (bt ? '<div class="sx-acts">' + bt + '</div>' : '') + '</div>';
+      '<h3>' + esc(o.title || '') + '</h3>' + (o.text ? '<p>' + esc(o.text) + '</p>' : '') + (bt ? '<div class="sx-acts">' + bt + '</div>' : '') + (o.after || '') + '</div>';   // v117: o.after is a block under the buttons
   }
   // the buttons in these states press the screen's own controls, so every screen keeps its own logic
   document.addEventListener('click', function (e) {
@@ -20941,8 +20956,9 @@ window.Mp4Muxer = Mp4Muxer;
     var more = (x.more || []).length, s = from === 'search' ? null : sel(x), h = x.hook || null, pv = x.panel || null, v = vs(x);
     var tick = function (k, label, done) { return '<label class="fw-desk' + (s[k] ? ' on' : '') + (done ? ' done' : '') + '"><input type="checkbox" data-fwdesk="' + k + '"' + (s[k] ? ' checked' : '') + (done ? ' disabled' : '') + '> ' + label + (done ? ' ✓ sent' : '') + '</label>'; };
     var sig = String(x.why || '').split(' · ').filter(Boolean).map(function (t) {
-      var c = /^Like what works/.test(t) ? ' works' : /^Like what doesn/.test(t) ? ' weak' : /^No publication|^Ahead of/.test(t) ? ' early' : /^Only \d publication/.test(t) ? ' soon' : /publications already| ha(s|ve) it$/.test(t) ? ' late' : /^(Touches|From )/.test(t) ? ' reach' : / old$/.test(t) ? ' age' : /^Scoop/.test(t) ? ' early' : '';
+      var c = /^Closest call/.test(t) ? ' near' : /^Like what works/.test(t) ? ' works' : /^Like what doesn/.test(t) ? ' weak' : /^No publication|^Ahead of/.test(t) ? ' early' : /^Only \d publication/.test(t) ? ' soon' : /publications already| ha(s|ve) it$/.test(t) ? ' late' : /^(Touches|From )/.test(t) ? ' reach' : / old$/.test(t) ? ' age' : /^Scoop/.test(t) ? ' early' : '';
       return '<span class="fw-sig' + c + '">' + escT(t) + '</span>'; }).join('');
+    var mAI = h && /^AI sweep · Tier (.)/.exec(h.vwhy || ''); if (mAI) sig = '<span class="fw-sig ai">AI search · tier ' + mAI[1] + '</span>' + sig;   // v117
     var row = function (k, label) { return h && h[k] ? '<dt>' + label + '</dt><dd>' + escT(h[k]) + (k === 'angle' && h.trigger ? ' <span class="fw-trig">' + escT(TRIG[h.trigger] || h.trigger) + '</span>' : '') + '</dd>' : ''; };
     var c = v >= 75 ? 'hot' : v >= 55 ? 'warm' : 'cool', T = x.tests || [];
     // the story's own trail through the five stages
@@ -21068,8 +21084,8 @@ window.Mp4Muxer = Mp4Muxer;
     var m = (D && D.meta) || {}, S = (m.stages || []).slice(0, 3), set = S.reduce(function (a, s) { return a + (Number(s.n) || 0); }, 0);
     if (!m.run) return window.NMX_SOFT.empty({ art: 'fly', title: 'Not gathered yet', text: 'The morning gather runs at about 7:45 and reads every origin. Run it yourself now if you like.', buttons: [{ label: 'Gather now', go: true, click: '#fwRun' }] });
     var worst = S.slice().sort(function (a, b) { return (Number(b.n) || 0) - (Number(a.n) || 0); })[0], wider = WIN < 72 ? 72 : WIN < 168 ? 168 : 0;
-    return window.NMX_SOFT.empty({ art: 'fly', title: TAB === 'short' ? 'The shortlist is empty' : 'Nothing made it through today', text: Number(m.found || 0).toLocaleString('en-IN') + ' stories read, ' + set.toLocaleString('en-IN') + ' set aside, each with its reason. See why they were dropped' + (wider ? ', or look back further.' : '.'),
-      buttons: [worst && worst.n ? { label: 'See why', go: true, click: '[data-fwstage="' + worst.k + '"]' } : null, wider ? { label: 'Look back ' + winName(wider) + ' and gather', go: !(worst && worst.n), set: 'fwWin=' + wider, click: '#fwRun' } : null] });
+    return window.NMX_SOFT.empty({ art: 'fly', title: TAB === 'short' ? 'The shortlist is empty' : 'The feeds are quiet. Let the AI hunt.', text: Number(m.found || 0).toLocaleString('en-IN') + ' stories read, ' + set.toLocaleString('en-IN') + ' set aside by our rules. Search with AI hunts the live web the way a newsroom does, so today’s page is never empty.',
+      buttons: [{ label: 'Search with AI', go: true, click: '#fwSweep' }, worst && worst.n ? { label: 'See why', click: '[data-fwstage="' + worst.k + '"]' } : null, wider ? { label: 'Look back ' + winName(wider) + ' and gather', set: 'fwWin=' + wider, click: '#fwRun' } : null], after: nearHTML() });   // v117
   }
   function draw() {
     if (!sec) return;
@@ -21079,6 +21095,7 @@ window.Mp4Muxer = Mp4Muxer;
     var h = '<header class="vh"><h1>Flywheel</h1><p class="hint">Your research desk. Every morning at about 7:45 it reads the origins (the platforms’, companies’, regulators’ and brands’ own newsrooms and channels, and leaders’ own posts) and puts every story through five stages. You convene the panel; the stories it runs become today’s top 10, each with its hook, who it is for and whom to suggest it to. Tick <b>News</b>, <b>Blog</b> or both, then send.</p></header>' +
       '<div class="card">' + timeline() +
       '<div class="row" style="flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center"><button class="btn" type="button" id="fwRun"' + (BUSY ? ' disabled' : '') + '>Gather now</button>' +
+      '<button class="btn' + (!nS && !nT && D && D.meta && D.meta.run ? ' btn--go' : '') + '" type="button" id="fwSweep"' + (BUSY || SWEEPING ? ' disabled' : '') + '>Search with AI</button>' +
       '<label class="fw-win">Look back <select id="fwWin" aria-label="Look back">' + WINS.map(function (w) { return '<option value="' + w[0] + '"' + (w[0] === WIN ? ' selected' : '') + '>' + w[1] + '</option>'; }).join('') + '</select></label>' +
       '<button class="btn' + (waiting ? ' btn--go' : '') + '" type="button" id="fwPick"' + (nS ? '' : ' disabled') + '>' + (waiting ? 'Convene the panel (' + waiting + (waiting === 1 ? ' story)' : ' stories)') : nS ? 'Convene the panel again' : 'Convene the panel') + '</button>' +
       '<span class="status" id="fwSt">' + escT(BUSY || (m.at ? nT + ' in today’s top 10' + (waiting ? ', ' + waiting + ' waiting for the panel' : '') + '. ' + ok + ' of ' + all + ' sources answered.' + (D && D.auto ? ' The panel sits by itself every morning (Gemini).' : '') : D ? 'Not gathered yet. Press Gather now, or wait for the morning run.' : 'Loading…')) + '</span></div>' +
@@ -21116,7 +21133,7 @@ window.Mp4Muxer = Mp4Muxer;
   function load() { return call('fly_list', {}).then(function (j) { D = j; if (j.prefs && j.prefs.win) { WIN = Number(j.prefs.win) || WIN; try { localStorage.setItem('nmx-fly-win', String(WIN)); } catch (e) {} } if (j.prefs && j.prefs.terr && j.prefs.terr.length) { ST = {}; j.prefs.terr.forEach(function (k) { ST[k] = 1; }); } if (j.prefs && j.prefs.tech && j.prefs.tech.length) { SH = {}; j.prefs.tech.forEach(function (k) { SH[k] = 1; }); } draw(); }).catch(function (e) { D = { items: [], meta: {} }; BUSY = ''; draw(); var st = $('#fwSt', sec); if (st) st.textContent = fix(e); }); }
   function run() {
     BUSY = 'Reading every source and running the tests (about a minute)…'; draw();
-    call('fly_run', { win: WIN }).then(function (j) { BUSY = ''; D = j; SEL = {}; TAB = 'top'; draw(); }).catch(function (e) { BUSY = ''; draw(); $('#fwSt', sec).textContent = fix(e); });
+    call('fly_run', { win: WIN }).then(function (j) { BUSY = ''; D = j; SEL = {}; TAB = 'top'; draw(); var s1 = $('#fwSt', sec); if (s1) s1.textContent = 'Gather done: ' + ((j.meta && j.meta.top) || 0) + ' stories passed our rules. Now the AI search for fresh news…'; setTimeout(function () { sweep(true); }, 450); })   // v117.catch(function (e) { BUSY = ''; draw(); $('#fwSt', sec).textContent = fix(e); });
   }
   function stext(x) { return [x.title, x.summary, x.source, x.url, x.hook && x.hook.headline, x.hook && x.hook.hook].join(' '); }
   function search(q0) {
@@ -21245,6 +21262,165 @@ window.Mp4Muxer = Mp4Muxer;
       }
     }).catch(function (e) { st.textContent = fix(e); });
   }
+  // ---- v117 (21 Dec 2026): THE AI SWEEP -------------------------------------------------------------------------------
+  // Neeraj (11:52): "I want the gather to open ai prompt to gather fresh news. also note the news has to be there, it cant
+  // be like we have 0 news... why we cant get out of the box, media publishing style research."
+  // Gather reads the origins' feeds (no AI) and holds them to the rules. On a quiet day the feeds hold little, and a
+  // newsroom never goes to press empty. So Gather now opens a prompt for any AI with web search that hunts the way a news
+  // desk does: eight beats, four tiers (breaking, developing, on the calendar, blog-grade), the origin page for each story.
+  // The answer goes onto the shortlist through the same fly_add the Add-link box uses; the panel then ranks it.
+  var SWEEPING = false;
+  var SEASON = [
+    'January: year-ahead predictions and trend reports, CES and early AI launches, new-year resolution campaigns, Republic Day, Lohri, Pongal and Sankranti brand moments, the Union Budget run-up (what it asks of ad spend, startups and creators).',
+    'February: the Union Budget and what it means for ads, startups and creators, the Super Bowl ad-film conversation, Valentine’s Day campaigns, Mobile World Congress, Holi run-up.',
+    'March: Holi and Women’s Day campaigns, IPL season sponsors and ad films, financial-year-end rushes, spring product events from Adobe, Google and Meta.',
+    'April: IPL sponsor and ad-film chatter, new-financial-year budgets, Google Cloud Next and Meta developer announcements, Cannes Lions run-up, Akshaya Tritiya and Eid campaigns.',
+    'May: Google I/O and Microsoft Build AI announcements, Cannes Lions run-up, IPL playoff brand moments, mid-year agency reviews.',
+    'June: Cannes Lions (the Indian shortlist and the Grand Prix work), Apple WWDC, mid-year trend reports, monsoon-campaign switch.',
+    'July: big-sale ad races (Prime Day and the rest), quarterly results, monsoon campaigns, mid-year Instagram and YouTube feature drops, any major sports tournament’s marketing.',
+    'August: Independence Day and Raksha Bandhan campaigns, festive-season planning, Pixel and Samsung events, quarterly results.',
+    'September: Apple’s iPhone event ads, Ganesh Chaturthi and Onam, festive-season ad launches, Meta Connect, Dreamforce.',
+    'October: Navratri, Dussehra and Diwali ad films (India’s biggest ad-film month), Adobe MAX, big festive sales, quarterly results.',
+    'November: the Diwali ad films ranked (best and worst), Black Friday and Cyber Monday ad plays, wedding-season campaigns, the run-up to the year-in-review lists, quarterly results.',
+    'December: year-in-review lists (Google’s Year in Search, Spotify Wrapped, Instagram, YouTube and Pinterest roundups), the year’s best and worst ads, predictions for next year, Christmas and New Year campaigns, year-end hiring, layoffs and agency-network news.'
+  ];
+  function skey(u) { return String(u || '').toLowerCase().replace(/^https?:\/\/(www\.)?/, '').replace(/[?#].*$/, '').replace(/\/+$/, ''); }
+  function stoks(t) { return String(t || '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter(function (w) { return w.length > 3; }); }
+  function sdice(a, b) { if (!a.length || !b.length) return 0; var s = {}, n = 0; a.forEach(function (w) { s[w] = 1; }); b.forEach(function (w) { if (s[w]) n++; }); return 2 * n / (a.length + b.length); }
+  function sclip(v, n) { v = String(v == null ? '' : Array.isArray(v) ? v.join('; ') : v).replace(/\s+/g, ' ').trim(); return v.length > n ? v.slice(0, n - 1).replace(/\s+\S*$/, '') + '…' : v; }
+  var TIERS = { A: 'Breaking: new inside the window', B: 'Developing: a fresh angle on a story already out', C: 'On the calendar: dated, coming soon', D: 'Blog-grade: a pegged explainer people will search for' };
+  // what the desk already holds, so the AI doesn't send it back: this run, what you used or rejected, and what our own rules just set aside
+  function sweepHave() {
+    var seen = {}, out = { desk: [], used: [], held: [] };
+    items().forEach(function (x) {
+      var k = skey(x.url); if (seen[k]) return; seen[k] = 1;
+      if (x.status !== 'skip' && (isToday(x) || x.top) && out.desk.length < 30) out.desk.push(sclip(x.title, 110) + ' (' + sclip(x.source, 40) + ')');
+      else if (/^(written|published|skip|news|blog|both|research)$/.test(x.status) && out.used.length < 24) out.used.push(sclip(x.title, 110));
+    });
+    ((D && D.meta && D.meta.stages) || []).slice(0, 3).forEach(function (s) {
+      (s.rej || []).slice(0, 8).forEach(function (r) { if (out.held.length < 14 && r.t) out.held.push(sclip(r.t, 100) + ' (' + sclip(r.s, 36) + '): ' + sclip(r.why, 80)); });
+    });
+    return out;
+  }
+  function sweepPrompt() {
+    var now = new Date(), day = now.toLocaleString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }) + ' IST';
+    var have = sweepHave(), mo = Number(now.toLocaleString('en-US', { month: 'numeric', timeZone: 'Asia/Kolkata' })) - 1, nx = (mo + 1) % 12;
+    var terr = TERR.filter(function (t) { return ST[t[0]]; }).map(function (t) { return t[1]; }), tech = TECH.filter(function (t) { return SH[t[0]]; }).map(function (t) { return t[1]; });
+    var g = (D && D.guide) || {}, lab = function (l) { return (l || []).slice(0, 4).map(function (x) { return x.label; }).join(', '); };
+    var list = function (h, a) { return a.length ? ['', h].concat(a.map(function (t) { return '- ' + t; })) : []; };
+    return [
+      'You are the news editor of NMX Labs (labsnmx.com): marketing, advertising, branding, design and AI news and analysis for Indian founders, marketers, performance marketers, designers and creators. You hunt the way the desks at ET BrandEquity, afaqs, Campaign, Adweek, The Verge and the Hindustan Times do: by beat, with a calendar, with a follow-up for every big story. A newsroom never goes to press with an empty page, and it never pads one either. Today is ' + day + '. Our look-back window is ' + winName(WIN) + '.',
+      '',
+      'Our own feed reader has just run and found little or nothing that clears our rules. Your job is to find, on the live web, the stories a good editor would put on the page today, and to give each one’s exact origin page so our desk can rank them.',
+      '',
+      '== 1. HUNT BY BEAT: run at least one search for each of the eight beats ==',
+      '1 PLATFORMS AND AD PRODUCTS: Meta (Facebook, Instagram, WhatsApp, Threads), Google (Ads, Search, YouTube, Merchant Center), LinkedIn, X, Snapchat, Pinterest, Amazon, Flipkart, Spotify, Netflix: new ad formats, policy, measurement and targeting changes, creator and shop tools. Origin: the platform’s own newsroom, blog, release notes, help-centre change log or developer post.',
+      '2 CAMPAIGNS AND FILMS: new ad films and campaigns, Indian brands first (Zomato, Swiggy, Amul, Cred, Tata, Mahindra, Fevicol, Cadbury, Flipkart and the rest), then global. Origin: the brand’s own YouTube channel or Instagram, its press page, or the agency’s own case page.',
+      '3 BRAND AND DESIGN: rebrands, new logos, packaging, identity systems, typefaces, design-tool launches. Origin: the company’s own announcement or the design studio’s own case study.',
+      '4 AI FOR MARKETERS, DESIGNERS AND CREATORS: new models, features, prices and policies from OpenAI, Google, Anthropic, Meta, Adobe, Canva, Figma, Runway, ElevenLabs, Midjourney and the like that change how our readers work. Origin: release notes, the official blog or changelog, the official account.',
+      '5 MONEY AND MOVES: funding, acquisitions, agency wins and pitches, CMO and leadership moves, results, ad-spend forecasts for India. Origin: the company’s own release, an exchange filing, or the executive’s own post.',
+      '6 RULES AND ROWS: ASCI rulings, CCPA, MeitY, DPDP, SEBI (finfluencers), TRAI, court orders, a platform ban, a brand called out. Origin: the regulator’s own page or order.',
+      '7 MOMENTS: a festival, match, film, meme or news event that brands are riding right now, and who got it right or wrong. Origin: the brand’s own post.',
+      '8 DATA AND REPORTS: annual and quarterly reports, rankings and surveys from Google, Meta, Kantar, Nielsen, WARC, Ormax, IAMAI, GroupM, Dentsu, Pinterest, Spotify and the like. Origin: the publisher’s own page.',
+      '',
+      '== 2. FOUR TIERS: so the page is never empty and never padded ==',
+      'A BREAKING: it came out inside our window, and few or no publications have it yet. The best kind.',
+      'B DEVELOPING: older than the window but still alive (up to 5 days), or a story everyone already has where you can lead with an angle nobody has: the follow-up, the second-order effect, the Indian angle, the number the others skipped.',
+      'C ON THE CALENDAR: something dated that is coming in the next 14 days (a launch, an event, a deadline, a rule taking effect, a year-end list, a festival campaign). The story is the one we should have ready before it lands.',
+      'D BLOG-GRADE: a pegged explainer, teardown, comparison, timeline or “what it means for India” piece that readers will search for, tied to a real page from the last 30 days. The Google phrase is mandatory for these.',
+      'Send at least 12 stories in all: at least 5 in tier A or B, at least 4 in tier C or D (these are our blog pieces), from at least 5 of the 8 beats. If a tier is thin, say so under “gaps” and fill from the next tier: an honest B beats a stretched A. Never invent a story, a date, a number or a link, and never come back with nothing.',
+      '',
+      'THE CALENDAR THIS MONTH (kinds of things that usually happen then; check by searching, do not assume): ' + SEASON[mo] + ' Next month: ' + SEASON[nx],
+      '',
+      '== 3. RULES THAT NEVER BEND ==',
+      '1 ORIGIN ONLY. “url” is the origin’s own page: the company, platform, regulator, brand or report publisher, or the leader’s own post. Never a newspaper or trade-press article. If only the press has it, open the article, find the page it is reporting from, and give that. If you cannot find the origin, leave the story out and list it under “unverified”.',
+      '2 Open every page you cite. Use only pages you actually opened, with their exact links.',
+      '3 “published” is the origin page’s own date and time in India time when it shows one; a date without a time is fine. Never guess a time.',
+      '4 “also_in” names the publications that already carry it, as far as you can see. An empty list is a scoop.',
+      '5 Our readers are marketers, brand builders, designers, creators and founders. Skip stock moves, deals and discounts, product price cuts, sports scores, news for one industry with no marketing angle, a brand channel’s routine uploads that are not a campaign, and anything already on labsnmx.com.',
+      '6 India first: when two stories are equal, take the one an Indian marketer can act on.',
+      '7 Plain, human English, written in your own words. No hype words, no clickbait, no hedging. A headline says what happened, with the one detail that makes a marketer stop.'
+    ].concat(
+      list('== ALREADY ON OUR DESK: do not send these again unless there is a real new development ==', have.desk),
+      list('== ALREADY USED OR REJECTED BY US ==', have.used),
+      list('== OUR OWN RULES JUST SET THESE ASIDE (bring one back only with a genuinely new angle) ==', have.held),
+      terr.length || tech.length || (g.on && ((g.more || []).length || (g.less || []).length)) ? ['', '== THE EDITOR’S FOCUS TODAY (lean towards it; never ignore a big story outside it) ==']
+        .concat(terr.length ? ['Territories: ' + terr.join('; ')] : [], tech.length ? ['Ways of hunting: ' + tech.join('; ')] : [], g.on && (g.more || []).length ? ['What works for our readers: more of ' + lab(g.more) + (lab(g.less) ? '; less of ' + lab(g.less) : '')] : []) : [],
+      ['',
+        '== 4. WHAT TO RETURN ==',
+        'One JSON object, in this shape (up to 20 stories, best first):',
+        '{"stories": [{"title": "what happened, in our words, under 90 characters", "url": "the origin page, https", "source": "the origin’s name", "published": "21 Dec, 9:30 am IST", "tier": "A or B or C or D", "beat": "1 to 8, with its name", "kind": "campaign or platform or design or aitool or money or stakes or moment or story or other", "desk": "news or blog or both", "summary": "the facts in 40 to 60 words, in your own words", "proof": "the line on the origin page that proves it", "hook": "one curiosity line a marketer would stop for: specific, true, no clickbait", "angle": "the angle only we would take, one line", "why_read": "why a marketer, designer or creator would read it", "google_phrase": "what a reader would type into Google (always for tier D)", "also_in": ["publications that already have it"], "score": 0 to 100 (how much our readers will care)}], "gaps": "which beats or tiers were thin, and why", "unverified": ["title: why you could not find the origin"], "searched": ["the searches you ran"]}'
+      ]).join('\n');
+  }
+  function sweepDone(st, msg, bad) { SWEEPING = false; draw(); var s = $('#fwSt', sec); if (s) s.textContent = msg; if (bad && N && N.toast) N.toast(msg, true); }
+  function sweep(auto) {
+    var NR = window.NMX_NR, st = $('#fwSt', sec);
+    if (!NR || !D || SWEEPING) return Promise.resolve();
+    if (!(D.meta && D.meta.run)) { if (st) st.textContent = 'Press Gather now first: it opens the AI search for you when it finishes.'; return Promise.resolve(); }
+    SWEEPING = true; if (st) st.textContent = 'Opening the newsroom search…';
+    var pre = '';   // the panel applies the writing principles when it writes the final hooks; the sweep stays short
+    return NR.ask({ system: NR.SYSTEM(), prompt: pre + sweepPrompt(), search: 20, max: 16000, title: (auto ? 'Gather is done. Now the AI searches the live web: ' : '') + 'fresh news sweep (any AI with web search)' }).then(function (r) {
+      var j = NR.parseJSON(r.text) || {}, raw = Array.isArray(j) ? j : (j.stories || j.items || []), known = {}, toks = [], out = [], dup = 0, bad = 0;
+      items().forEach(function (x) { known[skey(x.url)] = 1; toks.push(stoks(x.title)); });
+      raw.forEach(function (s) {
+        if (!s || typeof s !== 'object') return;
+        var u = String(s.url || '').trim(), t = sclip(s.title, 200), tk = stoks(t);
+        if (!/^https?:\/\/[^\s]+\.[^\s]+/i.test(u) || t.length < 12) { bad++; return; }
+        if (known[skey(u)] || toks.some(function (k) { return sdice(k, tk) >= 0.6; })) { dup++; return; }
+        known[skey(u)] = 1; toks.push(tk); out.push(s);
+      });
+      if (!out.length) {
+        var why = j.no_results ? String(j.no_results) : dup && !bad ? 'Everything the AI found is already on your desk.' : bad ? 'The AI’s stories had no origin link, so none were added.' : 'The AI came back with no stories.';
+        return sweepDone(st, why + (j.gaps ? ' ' + sclip(j.gaps, 220) : ''), false);
+      }
+      var run = D.meta.run, added = [], failed = 0, q = out.slice(0, 20), p = Promise.resolve();
+      var addOne = function (s) {
+        return call('fly_add', { url: String(s.url).trim(), title: sclip(s.title, 200), note: sclip(s.summary, 280), status: 'new', run: run }).then(function (res) {
+          var id = res && res.item && res.item.id; if (id) added.push({ id: id, s: s }); else failed++;
+        }).catch(function () { failed++; });
+      };
+      for (var c = 0; c < q.length; c += 3) (function (grp) {
+        p = p.then(function () { var s0 = $('#fwSt', sec); if (s0) s0.textContent = 'Adding the AI’s stories to your desk (' + Math.min(added.length + failed + 1, q.length) + ' of ' + q.length + ')…'; return Promise.all(grp.map(addOne)); });
+      })(q.slice(c, c + 3));
+      return p.then(function () {
+        if (!added.length) return sweepDone(st, 'None of the AI’s stories could be filed' + (failed ? ' (' + failed + ' refused by the backend)' : '') + '. Check that Code-Blog.gs is deployed, then try again.', true);
+        var picks = added.map(function (a) {
+          var s = a.s, tier = /^[ABCD]$/i.test(String(s.tier || '')) ? String(s.tier).toUpperCase() : 'B', also = (s.also_in || []).slice(0, 4);
+          return { id: a.id, headline: sclip(s.title, 140), hook: sclip(s.hook, 300), pull: sclip(s.why_read, 300), angle: sclip(s.angle, 300), detail: s.google_phrase ? 'People would search: ' + sclip(s.google_phrase, 200) : '',
+            vwhy: 'AI sweep · Tier ' + tier + ' · ' + (TIERS[tier] || '').split(':')[0] + (s.beat ? ' · ' + sclip(s.beat, 50) : '') + (also.length ? ' · Already in: ' + also.join(', ') : ' · No publication found carrying it'),
+            technique: sclip(s.beat, 80), primary: String(s.url).trim(), vscore: Math.max(0, Math.min(100, Number(s.score) || 0)) || undefined, desk: /^(news|blog|both)$/i.test(String(s.desk || '')) ? String(s.desk).toLowerCase() : '' };
+        });
+        return call('fly_mark', { picks: JSON.stringify({ picks: picks }) }).catch(function () {}).then(function () {
+          var n = { A: 0, B: 0, C: 0, D: 0 }; added.forEach(function (a) { var t = String(a.s.tier || 'B').toUpperCase(); if (n[t] != null) n[t]++; });
+          var bl = added.filter(function (a) { return /blog|both/i.test(String(a.s.desk || '')); }).length;
+          return load().then(function () {
+            SWEEPING = false; SEL = {}; TAB = 'top'; draw();
+            var s2 = $('#fwSt', sec); if (s2) s2.textContent = added.length + ' stories added from the AI search (breaking ' + n.A + ' · developing ' + n.B + ' · on the calendar ' + n.C + ' · blog-grade ' + n.D + '; ' + bl + ' for the blog)' + (dup ? ', ' + dup + ' were already on your desk' : '') + (bad ? ', ' + bad + ' left out for having no origin link' : '') + (failed ? ', ' + failed + ' couldn’t be filed' : '') + '. Press Convene the panel to rank them.' + (j.gaps ? ' Thin today: ' + sclip(j.gaps, 160) : '');
+          });
+        });
+      });
+    }).catch(function (e) {
+      SWEEPING = false; draw(); var s3 = $('#fwSt', sec);
+      if (s3) s3.textContent = e && e.stopped ? (auto ? 'Gather is done. The AI search is waiting: press Search with AI whenever you’re ready.' : 'The AI search was closed.') : fix(e);
+    });
+  }
+  // a story our rules set aside, put on the desk anyway (needs backend v41, which sends the link with each one)
+  function nearAdd(b) {
+    var i = Number(b.getAttribute('data-fwnear')), r = (NEAR || [])[i]; if (!r || !r.u) return;
+    b.disabled = true; b.textContent = 'Adding…';
+    call('fly_add', { url: r.u, title: r.t, status: 'new', run: (D && D.meta && D.meta.run) || '' }).then(function () { TAB = 'top'; return load(); })
+      .catch(function (e) { b.disabled = false; b.textContent = 'Add anyway'; var s = $('#fwSt', sec); if (s) s.textContent = fix(e); });
+  }
+  var NEAR = [];
+  // the closest calls: what the rules set aside, nearest first, with the reason. The page is never a dead end.
+  function nearHTML() {
+    var S = ((D && D.meta && D.meta.stages) || []).slice(0, 3), news = S.filter(function (s) { return s.k === 'news'; })[0], fit = S.filter(function (s) { return s.k === 'fit'; })[0];
+    NEAR = ((news && news.rej) || []).slice(0, 5).concat(((fit && fit.rej) || []).slice(0, 3)).filter(function (r) { return r && r.t; });
+    if (!NEAR.length) return '';
+    return '<div class="fw-near"><h4>Closest calls <small>the rules set these aside, but they were not far off</small></h4><ol>' + NEAR.map(function (r, i) {
+      return '<li><div><b>' + escT(r.t) + '</b><small>' + escT(r.s || '') + '</small><span>' + escT(r.why || '') + '</span></div>' + (r.u ? '<button class="btn btn--sm" type="button" data-fwnear="' + i + '">Add anyway</button>' : '') + '</li>';
+    }).join('') + '</ol></div>';
+  }
   function pick() {
     var NR = window.NMX_NR; if (!NR || !D) return;
     var st = $('#fwSt', sec);
@@ -21340,6 +21516,8 @@ window.Mp4Muxer = Mp4Muxer;
           draw(); var st0 = $('#fwSt', sec); if (st0) st0.textContent = (on ? 'Following your analysis. ' : 'No longer following your analysis. ') + 'It counts from the next gather: press Gather now to re-rank today’s stories.';
         }).catch(function () { b.disabled = false; N.toast('Not saved. Paste Code-Blog.gs v29 first.', true); });
       }
+      if (b.id === 'fwSweep') return sweep(false);                                           // v117
+      if (b.getAttribute('data-fwnear') != null) return nearAdd(b);                           // v117
       if (b.id === 'fwPick') return pick();
       if (b.id === 'fwPrev') return setPrev(!PREV);                                         // v61
       if (b.id === 'fwPrevOn') { setPrev(true); if (SR) search(SR.q); return; }
@@ -21454,8 +21632,9 @@ window.Mp4Muxer = Mp4Muxer;
       before: ['Backend v28 pasted into Apps Script and deployed as a new version (once).', 'Look back set: 24 or 48 hours on a normal day, 3 or 7 days after a weekend or a break.', 'Optional, in Script properties: GEMINI_API_KEY so the panel sits by itself, X_BEARER_TOKEN for leaders’ posts on X as they happen.', 'Optional: an analysis on the dashboard, so the Flywheel follows what works for your readers.'],
       after: ['Convene the panel for anything waiting on the shortlist.', 'Tick News or Blog on the stories you want, then send them.', 'News picks are written up in News Research; blog picks open in Blog Research.'],
       tips: [
-        ['#fwRun', 'Gather now', 'Reads every origin right now instead of waiting for the 7:45 am run, and puts what it finds through stages 1 to 3, inside your look-back window.', 'Set Look back. It takes a minute or two.', 'Convene the panel for the new shortlist.'],
+        ['#fwRun', 'Gather now', 'Reads every origin right now instead of waiting for the 7:45 am run, and puts what it finds through stages 1 to 3, inside your look-back window. It uses no AI itself: when it finishes it opens the AI search, so a quiet day still has news.', 'Set Look back. It takes a minute or two.', 'Convene the panel for the new shortlist.'],
         ['label.fw-win', 'Look back', 'How old a story can be and still count: 24 hours, 48 hours, 3 days or 7 days. It is saved, and Gather now, the 7:45 am run and Search all use it.', '24 or 48 hours on a normal day; 3 or 7 days after a weekend or a break.', 'Press Gather now to use it straight away. Otherwise the next morning run uses it.'],
+        ['#fwSweep', 'Search with AI', 'Opens a prompt for any AI with web search (ChatGPT, Claude, Gemini, Perplexity) that hunts the way a news desk does: eight beats, four tiers (breaking, developing, on the calendar, blog-grade), and the origin page for every story. Gather now opens it by itself when it finishes. Paste the answer back and the stories land on your shortlist.', 'Gather first, so the AI knows what you already have.', 'Convene the panel to rank what it found.'],
         ['#fwPick', 'Convene the panel', 'Five AI editors, modelled on BBC News, ABC News, The Economic Times, The Times of India and Business Standard, and three critics chosen by the story’s type (see the Critics tab) score each shortlisted story, vote run, hold or spike, check the claim at the origin, answer the four questions, and write the package: headline, hook, who it is for and whom to suggest it to.', 'Gather first. Without a Gemini key you get a prompt: paste it into your AI chat, then paste the answer back.', 'The stories it runs become today’s top 10. Tick News or Blog on each and send.'],
         ['#fwFind', 'Search', 'Searches only the origins, never publications, for a brand, a feature or a rule, inside your look-back window. You see what passes stages 1 and 2.', 'One to three exact words work best, such as “WhatsApp ads”.', 'Press Add to today’s list on a result to put it through stage 3 and the panel.'],
         ['#fwPaste', 'Add link', 'Puts a post or page you found yourself through the stages: a leader’s post on X, LinkedIn or Instagram, or a company’s own announcement.', 'Copy the post’s own link, not an article about it.', 'It joins the shortlist. Convene the panel.'],
