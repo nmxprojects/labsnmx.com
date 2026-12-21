@@ -2,6 +2,46 @@
  "_how": "One entry per curated story. Newest first is not required; the build sorts by date. topic: Design, AI or Marketing. region: India, UK, US or Global. deep: optional link to our own post (only shown once that post is live). trending: true puts it in the Trending tab and the homepage lead.",
  "items": [
   {
+   "date": "2026-12-21",
+   "topic": "Marketing",
+   "tag": "YouTube Shorts",
+   "region": "Global",
+   "title": "Canva adds a 20,000-template remix loop to YouTube Shorts",
+   "summary": "Canva’s 16 December YouTube Shorts tie-up adds more than 20,000 vertical-video templates and lets creators publish directly from Canva. But the more interesting change sits on the Short itself: free-template videos can send viewers back to the exact design to remix. Premium or scratch-made videos carry a different Canva link, with a different destination. [1][2]",
+   "take": "We’d use the templates to speed up production, then rebuild the opening and visual system so the brand stays recognisable.",
+   "source": "Canva Newsroom",
+   "url": "https://www.canva.com/newsroom/news/youtube-shorts-canva-integration/",
+   "id": "canva-adds-a-20-000-template-remix-loop-to-youtube-shorts",
+   "brief": "Canva’s 16 December YouTube Shorts tie-up adds more than 20,000 vertical-video templates and lets creators publish directly from Canva.",
+   "full": "A viewer watching a YouTube Short can now move from inspiration to an editable Canva design without searching for the template. When a creator publishes a Short made with a free Canva template, YouTube can show an “Edit in Canva” label. Selecting it opens that exact template, ready for someone else to customise. Canva announced the integration on 16 December and added more than 20,000 templates built for Shorts. [1]\n\nThere are two different links, and the distinction matters. “Edit in Canva” appears on Shorts made from free templates and opens the original design. If the creator used a premium template or started from scratch, YouTube instead shows “Made with Canva” in the description. That link sends viewers to Canva’s Shorts template library, not to the creator’s exact design. [2]\n\nThe route back to Canva can also disappear. Canva says the link is removed if a creator downloads the video, edits it in another app and uploads it again, or uses YouTube’s editing tools after publishing. Adding sound in YouTube does not remove it. [2]\n\nFor an Indian brand team, the opportunity is a shorter path from a video someone likes to a format they can adapt. The risk is recognisability: 20,000 ready-made starting points can make production faster, but they can also make unrelated brands look alike. Use the template for structure, then give the opening, typography, colour and pacing a recognisable brand treatment. Direct publishing removes a hand-off; it does not replace creative direction.",
+   "topic_label": "Social platforms",
+   "origin": {
+    "platform": "Newsroom",
+    "name": "Canva Newsroom",
+    "handle": "",
+    "published": "16 December 2026",
+    "url": "https://www.canva.com/newsroom/news/youtube-shorts-canva-integration/"
+   },
+   "reported_by": [
+    {
+     "source": "Moneycontrol",
+     "url": "https://www.moneycontrol.com/technology/canva-brings-edit-in-canva-button-to-youtube-shorts-adds-20-000-templates-and-direct-publishing-article-14105274.html"
+    },
+    {
+     "source": "Social Samosa",
+     "url": "https://www.socialsamosa.com/news-2/canva-partners-with-youtube-enable-direct-editing-publishing-of-shorts-12913637"
+    }
+   ],
+   "added_at": "2026-12-21T07:37:46Z",
+   "saved_at": "2026-12-21T07:37:46Z",
+   "notify": true,
+   "time": "13:02",
+   "image": "/assets/home/news-canva-adds-a-20-000-template-remix-loop-to-youtube.webp",
+   "image_alt": "Canva creator holding a smartphone with a vertical video preview in a dark red workspace.",
+   "image_caption": "Canva’s YouTube Shorts integration connects vertical-video creation with templates viewers can remix.",
+   "image_tall": "/assets/home/news-canva-adds-a-20-000-template-remix-loop-to-youtube-tall.webp"
+  },
+  {
    "date": "2026-12-20",
    "topic": "Marketing",
    "tag": "Child safety",
