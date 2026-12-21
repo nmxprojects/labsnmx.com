@@ -17010,40 +17010,148 @@ window.Mp4Muxer = Mp4Muxer;
   }
 
   /* ---- packaging: per platform, written to each platform's current rules, then checked here */
+  /* ---- packaging (v119, 21 Dec 2026): written the way the blog posts are, by a person, then checked here
+     Neeraj, 17:28, on a Hinglish package for a story about the battery Aadhaar proposal: "not at all satisfied with the hook, title, body
+     caption, keyword tags... when will you understand the art of writing things humanly, attention grabbing hook, nothing AI, implement the
+     same approach we have for writing the blogs... why the keywords are not around 500 as per YouTube". The old prompt gave the model a rule
+     list and the channel's system line only (no WRITE LIKE A PERSON, no worked example) and told it "5 to 10 precise tags", so tags stopped
+     near 166 of 500 characters and every title was a "kaun ... karega?" template. */
   var PACK_RULES = [
-    'PLATFORM RULES (current, December 2026; follow them exactly):',
+    'PLATFORM FACTS (current, December 2026):',
     'YOUTUBE (Shorts and videos):',
-    '- Title: 100 characters at most; the topic and the curiosity in the first 40 to 60 (phones cut the rest). Sentence case, no ALL-CAPS words, no emoji spam. It opens the question, never gives the answer, and never promises what the video doesn’t show: YouTube’s spam policy bans titles, thumbnails and descriptions that trick viewers about what a video contains.',
-    '- Description: the first line (about 100 to 150 characters) shows in search and above “more”: the curiosity plus the main keyword, in natural words. Then 2 or 3 short lines of context, then the sources. No keyword lists.',
-    '- Hashtags: 3 to 5 that truly match (the first ones can show near the title). Never more than 15; above 60, YouTube ignores every hashtag on the video. No unrelated trending tags. #shorts isn’t needed.',
-    '- Tags: 500 characters in total. Tags matter little now (mostly misspellings and other names for the subject), so 5 to 10 precise ones.',
-    '- Shorts are judged first on viewed versus swiped away: the first frame’s text and the first spoken line matter more than any metadata.',
+    '- Title: 100 characters at most, but phones cut it near 60, so the topic and the itch sit in the first 40 to 60. Sentence case, no ALL-CAPS words, no emoji. It opens the question and never gives the answer, and never promises what the video doesn’t show (YouTube’s spam policy bans titles, thumbnails and descriptions that trick viewers).',
+    '- Description: the first line (about 100 to 150 characters) shows in search and above “more”. Then a few short lines, then the sources.',
+    '- Hashtags: 3 to 5 that truly match. Never more than 15; above 60, YouTube ignores every hashtag on the video. No unrelated trending tags. #shorts isn’t needed.',
+    '- Tags: 500 characters in total, commas included, and Neeraj wants all of that room used: aim for 460 to 495 characters, which is about 35 to 55 tags. See THE TAGS below.',
+    '- Shorts are judged first on viewed versus swiped away: the first frame’s text and the first spoken line matter more than any metadata, so the title and the first description line must match the first line of the script.',
     'INSTAGRAM (Reels):',
-    '- Hashtags: 5 at most. Instagram enforces 5 per Reel or post since December 2025, caption and comments together. Specific ones only; never #reels, #explore, #viral, #fyp, #trending.',
-    '- Keywords: Instagram search reads the words in the caption, the on-screen text, the subtitles and the alt text. Put the 2 or 3 main keywords naturally in the first line and on screen. No keyword lists, no stuffing (no word more than 3 times).',
-    '- Caption: 2,200 characters at most; about the first 125 show before “more”: the hook plus the main keyword. Then 2 to 4 short lines, then one question that makes people comment or send it to someone. No “link in bio”, no engagement bait (“comment YES”, “tag 3 friends”).',
-    '- On-screen text: the hook in 3 to 7 words in the first second; subtitles on. Cover: 3 to 5 words readable at thumbnail size, inside the centre 4:5 crop the grid shows. Alt text: one plain sentence with the main keyword. Never a TikTok or other watermark.',
-    'BOTH: Hindi words in Devanagari only if the language is Hindi; Hinglish in Roman script; brand names spelled the way the brand writes them.'
+    '- Hashtags: 5 at most (Instagram enforces 5 per Reel or post since December 2025, caption and comments together). Specific ones only; never #reels, #explore, #viral, #fyp, #trending.',
+    '- Instagram search reads the caption, the on-screen text, the subtitles and the alt text. The 2 or 3 main keywords go naturally in the first line and on screen. No keyword lists, no word more than 3 times.',
+    '- Caption: 2,200 characters at most; about the first 125 show before “more”. No “link in bio”, no engagement bait (“comment YES”, “tag 3 friends”).',
+    '- On-screen text: the hook in 3 to 7 words in the first second; subtitles on. Cover: 3 to 5 words readable at thumbnail size, inside the centre 4:5 crop the grid shows. Alt text: one plain sentence with the main keyword. Never a TikTok or other watermark.'
   ].join('\n');
+  function packCraft(lang) {
+    var IN = lang === 'hindi' || lang === 'hinglish', HI = lang === 'hindi';
+    return [
+      'HOW TO WRITE THE PACKAGE: THE SAME WAY WE WRITE THE BLOG POSTS. A person who knows the story, telling one friend what the video is about. Every field passes the swap test: if another channel could post the same line on its own video, rewrite it with this story’s own name, number or scene.',
+      'THE HOOK (title, first description line, first caption line, the words on screen) is one idea said four ways. It starts inside the viewer’s own moment or the question they never asked, in their words, and it holds back only the answer, never the subject.',
+      '1. Start where the viewer already is (' + (IN ? '“Second-hand EV leni hai? Battery kitni purani hai, ye aapko kaun batayega?”' : '“Buying a second-hand EV? Who tells you how old the battery really is?”') + '), or on the one odd fact that makes them stop (' + (IN ? '“Petrol nozzle mein na sensor hai, na battery. Phir tank full kaise pata chalta hai?”' : '“A petrol nozzle has no sensor and no battery. So how does it know the tank is full?”') + '). Name the real thing: the product, the rule, the number, the place. A topic word alone (“EV battery”, “Instagram update”) is a label, not a hook.',
+      '2. One complete sentence a stranger understands with zero context. No half-sentence teasers, no “iske peeche ki kahani”, no “jaaniye / dekhiye / samjho” at the end telling them to do something.',
+      '3. Make one honest promise and keep it: the video delivers exactly what the first line asked. Hold back the answer, not the information.',
+      '4. Say it the way people say it, not the way a platform writes it. Read it out loud: if you would not say it to a friend at a chai stall, rewrite it.',
+      'TITLE: 35 to 65 characters. Five versions, each a different way in, best one first: (a) the viewer’s own moment as a question, (b) the odd fact or contradiction, (c) the specific number, name or ₹ amount, (d) the plain search phrase people type, with the main keyword, (e) the “what this changes for you” version. Never a stock frame: “X ka sach”, “X ka raaz”, “Kya aap jaante hain…”, “Jaaniye…”, “X kaise kaam karta hai?” as the whole title with nothing specific, “Ye dekhna mat bhoolna”, “shocking”, “must watch”, “viral”, “breaking”. Never the same sentence frame in two versions (not five “… kaun … karega?”). No colon-and-subtitle titles.',
+      'DESCRIPTION, in this order, with a blank line between the parts:',
+      '- Line 1 (110 to 150 characters): the hook as one or two plain sentences with the main keyword in natural words. It must work on its own when it is all that search shows.',
+      '- Then 2 to 4 short lines, each a different thing a viewer gets: one real detail from the middle of the story (a name, a number, a place), what changes for an Indian viewer, what to check. Said as a person would say it: “Nozzle ki nok ke neeche ek pin jitna chhed hai, aur poora khel usi ka hai.” The answer to the hook is not given here.',
+      '- Then “Sources:” and one line per source, “Name: link”, origin first (the company, the regulator, the study, the official record).',
+      '- Never a recap of the video, “is video mein”, “watch till the end”, “like, share, subscribe”, a list of keywords, or a call to action.',
+      'CAPTION (Instagram): line 1 is the hook, 125 characters at most, with the main keyword. A blank line. Then 2 to 4 short lines with the one thing worth knowing and one concrete detail, in the voice of someone texting a smart friend. Close with one question people can answer in a few words from their own life, never “comment YES”, never “thoughts?”. No “link in bio”.',
+      'PINNED COMMENT: one specific question that makes the viewer guess or take a side before the answer lands (“Pehle guess karo: nozzle ko kaise pata chalta hai? Jawab video ke end mein.”). Not “Aap kya sochte ho?”. Not a list of choices.',
+      'ON-SCREEN TEXT (first second) 3 to 7 words and the COVER 3 to 5 words: the most surprising true thing, never the answer, never the title repeated word for word.',
+      'THE TAGS (YouTube, 500 characters in total, commas included; a tag with a space in it counts 2 extra, because YouTube wraps it in quotes). Tags help YouTube place the video among searches, misspellings and other names for the subject, so give it breadth, all of it true to the video:',
+      '- the main keyword exactly as people type it, and 3 to 5 close variations of it;',
+      '- 12 to 20 long search phrases a real person would type about this (' + (IN ? '“second hand ev battery kaise check kare”, “ev battery health check india”' : '“how to check ev battery health india”') + ');',
+      IN ? '- the same searches in the other script: ' + (HI ? 'Roman Hinglish spellings of the Devanagari phrases' : 'Hindi in Devanagari for the 5 to 8 strongest phrases (“पुरानी ev बैटरी कैसे चेक करें”)') + ', and the common misspellings people type (“batry”, “aadhar” as well as “aadhaar”);' : '- common misspellings and the other names people use for the subject;',
+      '- every named thing in the story: the brand, product, model, regulator, law or scheme, person, place (“MoRTH”, “BPAN”), each as the official name and the short name;',
+      '- 4 to 8 neighbouring topics a viewer of this video also searches;',
+      '- “NMX Labs” last.',
+      'COUNT as you go. Keep adding until the total reaches 460 to 495 characters, and never go over 500. Never a tag that isn’t about this video, never a trending tag for reach, no #, no duplicates.',
+      'THEN EDIT, like a human editor, before you answer: delete the first sentence of each field and see if it reads better; replace any line another channel could post; read the title and first description line out loud; check every number and name against the source; count characters in every field.'
+    ].join('\n');
+  }
+  function packGold(lang) {
+    var IN = lang === 'hindi' || lang === 'hinglish';
+    return [
+      'ONE PACKAGE THAT DOES IT (a Hinglish Short about how a petrol nozzle knows the tank is full; learn the moves, never copy the topic or the lines):',
+      'Title: “Petrol nozzle ko kaise pata chalta hai ki tank full hai?”   Other titles: “Nozzle mein na sensor, na battery. Phir ye click kaun karta hai?” · “Tank full hote hi nozzle khud band kyun ho jaata hai?” · “Petrol pump nozzle ka ek chhota sa chhed” · “Nozzle ka click: ek pin jitne chhed ka kamaal”',
+      'Description line 1: “Tank full hote hi petrol nozzle apne aap click karke band ho jaata hai. Na sensor, na battery. Phir ye hota kaise hai?”',
+      'Then: “Nozzle ki nok ke neeche ek pin jitna chhed hai, aur poora khel usi ka hai.” / “Ye Venturi effect ki wahi physics hai jo aapke roz ke kaam mein chal rahi hai, bas aap dekhte nahi.” / “Agli baar pump pe click suno. Ab aap jaante ho ki wo kaun karta hai.” then Sources: with links.',
+      'Caption: “Tank full hote hi nozzle khud band kyun ho jaata hai? Na sensor, na battery.” / “Andar ek chhota sa chhed hai, ek rubber ki jhilli aur ek spring. Bas.” / “Aapne ye click kitni baar suna hai, bina soche ki ye kaun karta hai?”',
+      'Pinned comment: “Pehle guess karo: nozzle ko kaise pata chalta hai tank bhar gaya? Jawab video ke end mein.”',
+      'Why it works: the title is the viewer’s own moment as a question, with the real object in it; line 1 gives the odd fact (no sensor, no battery) and asks the question; the detail lines add one real thing each and never recap; the caption talks like a text to a friend; the pinned comment makes people guess before the click.',
+      'THE WEAK VERSION OF A PACKAGE (never write like this): title “Second-hand EV ki battery ka past kaise pata chalega?” as the only title written five ways · line 1 “Second-hand EV khareedte waqt battery ka past kaise check hoga? EV battery Aadhaar proposal ke peeche ki kahani samjho.” (a topic label, “peeche ki kahani” and an instruction to the viewer) · “Battery replace ho, repair ho ya recycle, uski history ka sawaal important hai.” (says nothing a viewer can picture) · pinned comment “Aap sabse pehle kya check karte ho: A, B, ya C?” (a menu, not a question about their own life) · 8 tags, 166 of 500 characters.'
+    ].join('\n');
+  }
   function packPrompt(it) {
     var f = it.f, x = entry(keyOf(f.question)), d = x ? x.d : null, Lg = opt(LANGS, (d && d.lang) || it.bt.lang || 'english');
     var long = f.best_as === 'long' || f.best_as === 'both' || (d && d.format === 'long');
     return [
-      'You are the packaging editor for the NMX Labs YouTube channel and Instagram (curious viewers in India). Today is ' + today() + '. Write the packaging for one video, for each platform in its own winning style.',
+      'You are the packaging editor for the NMX Labs YouTube channel and Instagram (curious viewers in India). Today is ' + today() + '. Write the packaging for one video, for each platform in its own winning style, as a person would: hook, title, description, caption, pinned comment and tags.',
       'THE VIDEO: ' + JSON.stringify({ question: f.question, title: f.title, hook: f.hook, wow: f.wow, twist: f.twist, india: f.india, genre: genreName(f.genre), type: f.type, keywords: ((f.analysis || {}).search || {}).keywords || [], script: d ? plainVO(d.script).slice(0, 2400) : '' }),
       'Language: ' + Lg[1] + ' (' + Lg[2] + ').',
+      window.NMX_HUMAN || '',
+      packCraft(Lg[0]),
+      packGold(Lg[0]),
       PACK_RULES,
-      'First search YouTube and Instagram (6 searches) for the main keyword: what titles, first lines and captions the top results use, and what is missing. Then write ours to beat them without copying. Hold back the answer everywhere: title, description line 1, caption line 1, cover and on-screen text.',
-      'JSON format: { "keyword": { "primary": "", "secondary": ["", ""] }, "youtube_short": { "title": "", "titles_alt": ["", ""], "description": "", "hashtags": ["#…"], "tags": [""], "pinned_comment": "", "why": "" }' + (long ? ', "youtube_long": { "title": "", "description": "", "chapters": ["0:00 …"], "hashtags": ["#…"], "tags": [""], "why": "" }' : '') + ', "instagram_reel": { "caption": "", "keywords": [""], "hashtags": ["#…"], "on_screen": "", "cover": "", "alt_text": "", "why": "" }, "ranks_now": ["what the top results do, one line each"], "sources": [ { "name": "", "url": "" } ] }'
-    ].join('\n\n');
+      'First search YouTube and Instagram (6 searches) for the main keyword: what titles, first lines and captions the top results use, which exact search phrases and spellings people type (autocomplete, “People also ask”, related searches), and what is missing. Then write ours to beat them without copying. Hold back the answer everywhere: title, description line 1, caption line 1, cover and on-screen text.',
+      'JSON format: { "keyword": { "primary": "", "secondary": ["", ""] }, "youtube_short": { "title": "", "titles_alt": ["", "", "", ""], "description": "", "hashtags": ["#…"], "tags": ["" x 35 to 55, 460 to 495 characters in total], "pinned_comment": "", "why": "" }' + (long ? ', "youtube_long": { "title": "", "description": "", "chapters": ["0:00 …"], "hashtags": ["#…"], "tags": [""], "why": "" }' : '') + ', "instagram_reel": { "caption": "", "keywords": [""], "hashtags": ["#…"], "on_screen": "", "cover": "", "alt_text": "", "why": "" }, "ranks_now": ["what the top results do, one line each"], "sources": [ { "name": "", "url": "" } ] }. "why" is one plain sentence on the angle you chose, not a review of your own work.'
+    ].filter(Boolean).join('\n\n');
+  }
+  // the AI sometimes answers in plain text instead of the JSON block; read the labelled parts instead of throwing it away
+  function packFromText(txt) {
+    var P = { youtube_short: {}, instagram_reel: {} }, plat = 'youtube_short', fld = '', buf = [], got = 0;
+    var map = { title: 'title', description: 'description', caption: 'caption', hashtags: 'hashtags', tags: 'tags', 'pinned comment': 'pinned_comment', 'on screen': 'on_screen', 'on-screen': 'on_screen', cover: 'cover', 'alt text': 'alt_text', keywords: 'keywords', 'other titles': 'titles_alt', 'more titles': 'titles_alt' };
+    function flush() { if (!fld) { buf = []; return; } var t = buf.join('\n').replace(/^\n+|\n+$/g, ''); if (!t) { buf = []; return; } var o = P[plat];
+      if (fld === 'hashtags') o[fld] = (t.match(/#[^\s#,]+/g) || []);
+      else if (fld === 'tags' || fld === 'keywords') o[fld] = t.split(/[,\n]/).map(function (s) { return s.replace(/^[-•*\s]+/, '').trim(); }).filter(Boolean);
+      else if (fld === 'titles_alt') o[fld] = t.split(/\s*[·|\n]\s*|\s+\/\s+/).map(function (s) { return s.replace(/^[-•*\s"“]+|["”\s]+$/g, ''); }).filter(Boolean);
+      else o[fld] = t.replace(/^["“]|["”]$/g, '');
+      got++; buf = []; }
+    String(txt || '').replace(/\r/g, '').split('\n').forEach(function (raw) {
+      var line = raw.replace(/^[#>\s]+/, '').replace(/\*\*|__/g, '').trim(), low = line.toLowerCase().replace(/[:\-–—\s]+$/, '');
+      if (line.length < 40 && /^(youtube|yt)\b.*(short|video)?/.test(low) && !/:\s*\S/.test(line) && !/^title/.test(low)) { flush(); fld = ''; plat = 'youtube_short'; return; }
+      if (line.length < 40 && /^(instagram|reel)/.test(low) && !/:\s*\S/.test(line)) { flush(); fld = ''; plat = 'instagram_reel'; return; }
+      var m = line.match(/^(title|description|caption|hashtags|tags|pinned comment|on[ -]screen(?: text)?|cover(?: text)?|alt text|keywords|other titles|more titles)\b[^:\n]{0,24}:?\s*(.*)$/i);
+      if (m && (raw.trim() !== line || /^[\s#*_>-]*[A-Za-z ]+\s*[:\-–—]?\s*$/.test(raw) || /:/.test(line.slice(0, m[0].length - m[2].length + 1)))) {
+        flush(); var k = m[1].toLowerCase().replace(/ text$/, ''); fld = map[k] || map[k.replace('-', ' ')] || ''; if (m[2]) buf.push(m[2]); return; }
+      if (fld) buf.push(raw.replace(/^\s*[-•]\s+(?=\S)/, function (a) { return fld === 'description' || fld === 'caption' ? '' : a; }).trim());
+    }); flush();
+    P.youtube_short.titles_alt = (P.youtube_short.titles_alt || []).slice(0, 4);
+    if (!P.instagram_reel.caption && !P.instagram_reel.hashtags) delete P.instagram_reel;
+    return got >= 3 && (P.youtube_short.title || (P.instagram_reel && P.instagram_reel.caption)) ? P : null;
+  }
+  // YouTube's tag box holds 500 characters: use them. Trim from the end if over; top up from the keywords and hashtags the AI already gave.
+  function fitTags(p, kw) {
+    if (!p) return; var raw = p.tags; if (typeof raw === 'string') raw = raw.split(/[,\n]/);
+    var seen = {}, out = []; var add = function (t) { t = String(t || '').replace(/^#+/, '').replace(/\s+/g, ' ').trim(); var k = t.toLowerCase(); if (t.length < 2 || t.length > 60 || seen[k]) return false; seen[k] = 1; out.push(t); return true; };
+    (raw || []).forEach(add);
+    while (out.length > 1 && tagChars(out) > 495) out.pop();
+    if (tagChars(out) < 440) {
+      var pool = [].concat((kw && kw.primary) || [], (kw && kw.secondary) || [], p.keywords || [], (p.hashtags || []).map(function (h) { return String(h).replace(/^#+/, '').replace(/([a-z\u0900-\u097f])([A-Z])/g, '$1 $2').replace(/([A-Z]{2,})([A-Z][a-z])/g, '$1 $2'); }), 'NMX Labs');
+      pool.forEach(function (t) { var before = out.length; if (add(t) && tagChars(out) > 495) { out.pop(); delete seen[String(t).replace(/^#+/, '').replace(/\s+/g, ' ').trim().toLowerCase()]; } else if (out.length > before) p.tags_added = (p.tags_added || 0) + 1; });
+    }
+    p.tags = out;
+  }
+  function packClean(P) {
+    ['youtube_short', 'youtube_long', 'instagram_reel'].forEach(function (k) { var p = P[k]; if (!p) return;
+      ['title', 'description', 'caption', 'pinned_comment', 'on_screen', 'cover', 'alt_text'].forEach(function (f) { if (typeof p[f] === 'string') p[f] = p[f].replace(/\s*[—–]\s*/g, ', ').replace(/\u00a0/g, ' ').trim(); });
+      if (Array.isArray(p.titles_alt)) p.titles_alt = p.titles_alt.map(function (t) { return String(t).replace(/\s*[—–]\s*/g, ', '); });
+      if (k !== 'instagram_reel') fitTags(p, P.keyword); });
+    return P;
   }
   function packRun(key) {
     var NR = window.NMX_NR, it = itemsAll().filter(function (x) { return x.key === key; })[0]; if (!NR || !it) return;
     ST.packBusy = key; drawPane();
-    NR.ask({ system: SYS, prompt: packPrompt(it), search: 6, max: 7000, title: 'Packaging for YouTube and Instagram (any AI)' }).then(function (r) {
-      var j = NR.parseJSON(r.text); if (!j || !(j.youtube_short || j.instagram_reel)) throw new Error('The AI didn’t send back the packaging. Try again.');
-      j.at = new Date().toISOString(); it.f.pack = j; touchBatch(it.bt); ST.packBusy = ''; ST.dtab = 'pack'; drawPane();
-    }).catch(function (x) { ST.packBusy = ''; drawPane(); N.toast(x.message, true); });
+    NR.ask({ system: SYS, prompt: packPrompt(it), search: 6, max: 9000, title: 'Packaging for YouTube and Instagram (any AI)' }).then(function (r) {
+      var j = NR.parseJSON(r.text); if (!j || !(j.youtube_short || j.instagram_reel)) j = packFromText(r.text);
+      if (!j || !(j.youtube_short || j.instagram_reel)) throw new Error('The AI didn’t send back the packaging. Try again.');
+      j = packClean(j); j.at = new Date().toISOString(); it.f.pack = j; touchBatch(it.bt); ST.packBusy = ''; ST.dtab = 'pack'; drawPane();
+    }).catch(function (x) { ST.packBusy = ''; drawPane(); if (!x || !x.stopped) N.toast(x.message, true); });
+  }
+  // when the tags still come back short, one small follow-up asks only for more of them
+  function tagsMore(arg) {
+    var NR = window.NMX_NR, p = arg.split('|'), it = itemsAll().filter(function (x) { return x.key === p[0]; })[0], P = it && it.f.pack, pl = P && P[p[1]]; if (!NR || !pl) return;
+    var cur = (pl.tags || []).slice(), have = tagChars(cur), need = Math.max(60, 480 - have);
+    ST.packBusy = it.key; drawPane();
+    NR.ask({ system: SYS, search: 2, max: 3000, title: 'More tags for YouTube (any AI)', prompt: [
+      'YouTube tags for one NMX Labs video. The tag box holds 500 characters in total, commas included (a tag with a space inside counts 2 extra). The tags so far use ' + have + ': ' + JSON.stringify(cur),
+      'THE VIDEO: ' + JSON.stringify({ title: pl.title, question: it.f.question, main_keyword: (P.keyword || {}).primary || '', description_first_line: String(pl.description || '').split('\n')[0] }),
+      'Add about ' + need + ' more characters of NEW tags, so the total ends between 460 and 495 and never goes over 500. Use: long search phrases a real person types about this (also in Hinglish spellings and, for the strongest, in Devanagari); common misspellings; the official and short names of every brand, rule, product, person and place in the story; neighbouring topics a viewer also searches. Everything true to the video, nothing trending for reach, no #, none already listed.',
+      'JSON format: { "tags": ["", ""] }  (only the NEW tags)'
+    ].join('\n\n') }).then(function (r) {
+      var j = NR.parseJSON(r.text), add = j && (j.tags || j.new_tags); if (!add || !add.length) throw new Error('The AI didn’t send back any tags. Try again.');
+      pl.tags = cur.concat(add); fitTags(pl, P.keyword); ST.packBusy = ''; drawPane();
+    }).catch(function (x) { ST.packBusy = ''; drawPane(); if (!x || !x.stopped) N.toast(x.message, true); });
   }
   function tagChars(tags) { return (tags || []).reduce(function (a, t) { t = String(t); return a + t.length + (/\s/.test(t) ? 2 : 0); }, 0) + Math.max(0, (tags || []).length - 1); }
   function stuffed(txt) { var c = {}; String(txt || '').toLowerCase().replace(/#\S+/g, ' ').split(/[^\p{L}\p{N}]+/u).forEach(function (w) { if (w.length >= 4) c[w] = (c[w] || 0) + 1; }); return Object.keys(c).filter(function (w) { return c[w] > 3; }); }
@@ -17058,6 +17166,7 @@ window.Mp4Muxer = Mp4Muxer;
       if (k) ok(fl.toLowerCase().indexOf(k) > -1 || String(p.title || '').toLowerCase().indexOf(k) > -1, 'Main keyword in the title or first line', 'Main keyword “' + k + '” isn’t in the title or first line');
       ok(h >= 1 && h <= 5, h + ' hashtags', h > 60 ? h + ' hashtags: YouTube ignores all of them above 60' : h > 5 ? h + ' hashtags: 3 to 5 work best' : 'No hashtags', h > 60 ? 'bad' : 'warn');
       ok(tc <= 500, 'Tags ' + tc + ' of 500 characters', 'Tags ' + tc + ' characters: over YouTube’s 500', 'bad');
+      if (tc <= 500) ok(tc >= 400, 'Tags use most of the 500', 'Tags use only ' + tc + ' of 500: add more search phrases');   // v119
       ok(!stuffed(p.description).length, 'No keyword stuffing', 'Repeated too often: ' + stuffed(p.description).slice(0, 3).join(', '));
     } else {
       var hc = (p.hashtags || []).length, cap = String(p.caption || ''), gen = (p.hashtags || []).filter(function (t) { return /^#(reels?|explore|viral|fyp|foryou|trending|instagood|instadaily)$/i.test(t); });
@@ -17079,7 +17188,7 @@ window.Mp4Muxer = Mp4Muxer;
   }
   function packHTML(it) {
     var P = it.f.pack, key = it.key, busy = ST.packBusy === key;
-    if (!P) return '<div class="y2-empty"><p>No packaging yet. It reads what ranks for the main keyword on YouTube and Instagram, then writes the title, description, hashtags and tags for YouTube, and the caption, keywords, 5 hashtags, on-screen text, cover and alt text for Instagram, each checked against the platform’s current rules.</p><button class="btn btn--go" type="button" data-y2pack="' + e(key) + '"' + (busy ? ' disabled' : '') + '>' + (busy ? 'Waiting for the AI…' : 'Make the packaging (AI)') + '</button></div>';
+    if (!P) return '<div class="y2-empty"><p>No packaging yet. It is written the way our blog posts are, by a person talking to a friend: it reads what ranks for the main keyword on YouTube and Instagram, then writes the title, description, hashtags and tags for YouTube, and the caption, keywords, 5 hashtags, on-screen text, cover and alt text for Instagram, each checked against the platform’s current rules.</p><button class="btn btn--go" type="button" data-y2pack="' + e(key) + '"' + (busy ? ' disabled' : '') + '>' + (busy ? 'Waiting for the AI…' : 'Make the packaging (AI)') + '</button></div>';
     var kw = P.keyword || {}, cp = function (plat, fld, label) { return '<button class="y2-cp" type="button" data-y2cp="' + e(key + '|' + plat + '|' + fld) + '">' + (label || 'Copy') + '</button>'; };
     var field = function (plat, label, fld, val, note) { if (!val || (Array.isArray(val) && !val.length)) return ''; var txt = Array.isArray(val) ? val.join(fld === 'tags' ? ', ' : fld === 'chapters' ? '\n' : ' ') : String(val); return '<div class="y2-pf"><div class="y2-pfh"><span>' + label + (note ? ' <small>' + note + '</small>' : '') + '</span>' + cp(plat, fld) + '</div><p' + (fld === 'description' || fld === 'caption' || fld === 'chapters' ? ' class="y2-pre"' : '') + '>' + e(txt) + '</p></div>'; };
     var plats = ['youtube_short', 'youtube_long', 'instagram_reel'].filter(function (k) { return P[k]; });
@@ -17090,7 +17199,7 @@ window.Mp4Muxer = Mp4Muxer;
           field(k, 'Title', 'title', p.title, String(p.title || '').length + ' / 100') + ((p.titles_alt || []).length ? '<p class="y2-alt">Other titles: ' + p.titles_alt.map(e).join(' · ') + '</p>' : '') +
           field(k, k === 'instagram_reel' ? 'Caption' : 'Description', k === 'instagram_reel' ? 'caption' : 'description', first, (k === 'instagram_reel' ? 'first 125 show' : 'first line shows in search')) +
           field(k, 'Chapters', 'chapters', p.chapters) + field(k, 'Keywords', 'keywords', p.keywords) + field(k, 'Hashtags', 'hashtags', p.hashtags, (p.hashtags || []).length + (k === 'instagram_reel' ? ' / 5' : '')) +
-          field(k, 'Tags', 'tags', p.tags, tagChars(p.tags) + ' / 500') + field(k, 'On screen, first second', 'on_screen', p.on_screen) + field(k, 'Cover', 'cover', p.cover) + field(k, 'Alt text', 'alt_text', p.alt_text) + field(k, 'Pinned comment', 'pinned_comment', p.pinned_comment) +
+          field(k, 'Tags', 'tags', p.tags, tagChars(p.tags) + ' / 500') + (k !== 'instagram_reel' && (p.tags || []).length && tagChars(p.tags) < 440 ? '<p class="y2-small">Only ' + tagChars(p.tags) + ' of the 500 are used. <button class="link" type="button" data-y2tags="' + e(key + '|' + k) + '"' + (busy ? ' disabled' : '') + '>Add more tags (AI)</button></p>' : '') + field(k, 'On screen, first second', 'on_screen', p.on_screen) + field(k, 'Cover', 'cover', p.cover) + field(k, 'Alt text', 'alt_text', p.alt_text) + field(k, 'Pinned comment', 'pinned_comment', p.pinned_comment) +
           '<ul class="y2-chk">' + ch.map(function (c) { return '<li class="' + c[0] + '"><i>' + (c[0] === 'ok' ? '✓' : c[0] === 'bad' ? '✕' : '!') + '</i>' + e(c[1]) + '</li>'; }).join('') + '</ul>' + (p.why ? '<p class="y2-why">' + e(p.why) + '</p>' : '') + '</section>';
       }).join('') + ((P.ranks_now || []).length ? '<details class="y2-det"><summary>What ranks now</summary><ul>' + P.ranks_now.map(function (r) { return '<li>' + e(r) + '</li>'; }).join('') + '</ul></details>' : '') +
       '<p class="y2-small">Written ' + e(when(P.at)) + ' · <button class="link" type="button" data-y2pack="' + e(key) + '"' + (busy ? ' disabled' : '') + '>' + (busy ? 'Waiting…' : 'Write it again') + '</button></p></div>';
@@ -17297,6 +17406,7 @@ window.Mp4Muxer = Mp4Muxer;
     if (b.hasAttribute('data-y2clear')) { ST.f = { range: 'all', run: '', genre: '', type: '', min: 0, panel: ST.f.panel || 'all', from: '', to: '' }; ST.q = ''; draw(); return true; }
     if (b.hasAttribute('data-y2restore')) { var it2 = itemsAll().filter(function (x) { return x.key === a('data-y2restore'); })[0]; if (it2) { it2.f.restored = true; touchBatch(it2.bt); ST.view = 'ideas'; ST.sel = it2.key; draw(); N.toast('Restored. It’s back in Ideas.'); } return true; }
     if (b.hasAttribute('data-y2pack')) { packRun(a('data-y2pack')); return true; }
+    if (b.hasAttribute('data-y2tags')) { tagsMore(a('data-y2tags')); return true; }   // v119
     if (b.hasAttribute('data-y2cp')) {
       var p = a('data-y2cp').split('|'), it3 = itemsAll().filter(function (x) { return x.key === p[0]; })[0], P = it3 && it3.f.pack && it3.f.pack[p[1]]; if (!P) return true;
       var v = p[2] === '*' ? packText(p[1], P) : P[p[2]]; copy(Array.isArray(v) ? v.join(p[2] === 'tags' ? ', ' : p[2] === 'chapters' ? '\n' : ' ') : String(v || '')); return true;
@@ -17482,7 +17592,7 @@ window.Mp4Muxer = Mp4Muxer;
     sheet: sheet, wordRange: wordRange, findPrompt: findPrompt, buildPrompt: buildPrompt, clarifyPrompt: clarifyPrompt, elevenPrompt: elevenPrompt, heygenPrompt: heygenPrompt, ytPack: ytPack,
     spoilers: spoilers, problems: problems, scoreOf: scoreOf, matchAll: matchAll, toks: toks, parseFeed: parseFeed, syncNow: syncNow, refreshChannel: refreshChannel,
     lint: lint, explorePrompt: explorePrompt, prodPack: prodPack, prodHTML: prodHTML, redraw: function () { if (sec && !sec.hidden) draw(); },
-    panelOf: panelOf, packChecks: packChecks, digPrompt: digPrompt, genPrompt: genPrompt, quickPrompt: quickPrompt, packPrompt: packPrompt,
+    panelOf: panelOf, packChecks: packChecks, digPrompt: digPrompt, genPrompt: genPrompt, quickPrompt: quickPrompt, packPrompt: packPrompt, packClean: packClean, packFromText: packFromText, tagChars: tagChars,
     brief: function () {                                               // for Aanya's daily brief in the calendar
       var all = itemsAll(), td = dayKeyIN(Date.now()), pass = all.filter(function (x) { return x.st === 'pass'; }), fresh = pass.filter(function (x) { return Date.now() - new Date(x.at).getTime() < 3 * DAY && !entry(keyOf(x.f.question)); });
       fresh.sort(function (a, b) { return ((b.sc && b.sc.total) || 0) - ((a.sc && a.sc.total) || 0); });
