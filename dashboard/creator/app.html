@@ -20643,6 +20643,24 @@ window.Mp4Muxer = Mp4Muxer;
   R('.fw-sig.ai', 'background:#eceefa!important;color:#3d4785!important', FW);
   R('#fwSweep', 'white-space:nowrap', FW);
   css.push('@media (max-width:640px){html body section#v-flywheel .fw-near li{flex-direction:column;align-items:flex-start}html body section#v-flywheel .fw-near .btn{align-self:flex-start}}');
+  /* ---- v118: every set-aside story, searchable, and how a gather works */
+  R('.fw-rej', 'max-height:560px;overflow:auto;padding-right:6px', FW);
+  R('.fw-rej li', 'display:flex;gap:14px;align-items:center;justify-content:space-between;margin:8px 0;padding:12px 16px;background:#fff;border-radius:16px;line-height:1.5', FW);
+  R('.fw-rej li > div', 'min-width:0;display:grid;gap:2px', FW);
+  R('.fw-rej li b', 'font-weight:500;color:#1f2330', FW);
+  R('.fw-rej li small', 'color:#9a9fb0;font-size:12px', FW);
+  R('.fw-rej li span', 'color:#9a6316;font-size:12.5px', FW);
+  R('.fw-rej .btn', 'flex:none', FW);
+  R('.fw-on', 'font-style:normal;color:#1a7f50;font-size:12.5px;white-space:nowrap', FW);
+  R('.fw-rejchips', 'display:flex;flex-wrap:wrap;gap:8px;margin:12px 0', FW);
+  R('.fw-rejchips .chip', 'background:#fff', FW);
+  R('.fw-rejchips .chip.on', 'background:#1f2330!important;color:#fff!important', FW);
+  R('.fw-rejchips .chip small', 'opacity:.6;margin-left:4px', FW);
+  R('#fwRejQ', 'width:100%;margin-top:6px', FW);
+  R('.fw-how2', 'margin-top:18px', FW);
+  R('.fw-how2 summary', 'cursor:pointer;color:#5b66a8;font-size:13.5px;font-weight:500', FW);
+  R('.fw-how2 ol', 'margin:14px 0 0;padding-left:20px;display:grid;gap:10px;color:#3a3f52;font-size:13.5px;line-height:1.65', FW);
+  R('.fw-how2 b', 'font-weight:600;color:#1f2330', FW);
   R('.sx-art .l', 'fill:none;stroke:#3a3f55;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round');
   R('.sx-art .ln', 'fill:none;stroke:#cdd1dd;stroke-width:3;stroke-linecap:round');
   R('.sx-art .g', 'fill:#dfe3ec');
@@ -20850,8 +20868,8 @@ window.Mp4Muxer = Mp4Muxer;
   function inTab0(x, t) {
     if (t === 'top') return !!x.top && x.status !== 'skip';
     if (t === 'short') return isToday(x) && x.status !== 'skip';
-    if (t === 'li') return /linkedin\.com/.test(String(x.url || '')) && x.status !== 'skip' && (isToday(x) || x.status === 'new');   // v67
-    if (t === 'said') return x.type === 'leader' && fromOrigin(x) && x.status !== 'skip' && (isToday(x) || x.status === 'new');
+    if (t === 'li') return /linkedin\.com/.test(String(x.url || '')) && x.status !== 'skip' && (isToday(x) || (PREV && x.status === 'new'));   // v67, v118: today only unless earlier results are on
+    if (t === 'said') return x.type === 'leader' && fromOrigin(x) && x.status !== 'skip' && (isToday(x) || (PREV && x.status === 'new'));
     if (t === 'earlier') return !isToday(x) && (x.status === 'new' || x.status === 'short') && fromOrigin(x);
     if (t === 'news') return sentNews(x);
     if (t === 'blog') return sentBlog(x);
@@ -21013,6 +21031,58 @@ window.Mp4Muxer = Mp4Muxer;
           (SENT[x.status] || x.status === 'written' || x.status === 'published' ? '<select class="fw-status" aria-label="Where it is">' + [['news', 'Sent to News'], ['blog', 'Sent to Blog'], ['both', 'News and Blog'], ['research', 'In Blog Research'], ['written', 'Written'], ['published', 'Published']].map(function (o) { return '<option value="' + o[0] + '"' + (x.status === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>' : '')) +
       '</div></li>';
   }
+  // ---- v118 (21 Dec 2026): look at everything a stage set aside, reinstate it if you choose, and how a gather works ----------
+  // Neeraj (12:36): "upon clicking on the 5 filter stages, it should show all the searched topics, and if I would like to
+  // reinstate it should be my call. Role of gather is still not clear: whether it searched new news based on time period
+  // or checked the history of news we gathered already."
+  var REJQ = '', REJR = '';
+  function rejKey(w) { return String(w || '').replace(/Already shown to you on .*/i, 'Already shown to you on an earlier day').replace(/\s*\([^)]*\)/g, '').replace(/\d[\d,]*/g, 'N').trim(); }
+  function rejRows() { var d = ((D && D.meta && D.meta.stages) || []).filter(function (s) { return s.k === OPEN; })[0]; return d ? (d.rej || []) : []; }
+  function rejListHTML() {
+    var rows = rejRows(), q = REJQ.toLowerCase(), have = {}, can = /^(source|fit|news)$/.test(OPEN);
+    items().forEach(function (x) { have[skey(x.url)] = 1; });
+    var shown = rows.map(function (r, i) { return { r: r, i: i }; }).filter(function (o) { return (!REJR || rejKey(o.r.why) === REJR) && (!q || (o.r.t + ' ' + (o.r.s || '') + ' ' + o.r.why).toLowerCase().indexOf(q) > -1); });
+    return shown.length ? shown.slice(0, 400).map(function (o) {
+      var r = o.r, on = r.u && have[skey(r.u)];
+      return '<li><div><b>' + escT(r.t) + '</b><small>' + escT(r.s || '') + '</small><span>' + escT(r.why) + '</span></div>' +
+        (on ? '<em class="fw-on">On your list ✓</em>' : r.u && can ? '<button class="btn btn--sm" type="button" data-fwre="' + o.i + '">Reinstate</button>' : '') + '</li>';
+    }).join('') : '<li class="fw-none"><div><span>Nothing matches.</span></div></li>';
+  }
+  function rejHTML(d, nf) {
+    if (!d || !d.rej || !d.rej.length) return '';
+    var g = {}; d.rej.forEach(function (r) { var k = rejKey(r.why); g[k] = (g[k] || 0) + 1; });
+    var chips = Object.keys(g).sort(function (a, b) { return g[b] - g[a]; }).slice(0, 8).map(function (k) { return '<button type="button" class="chip' + (REJR === k ? ' on' : '') + '" data-fwrr="' + esc(k) + '">' + escT(k) + ' <small>' + g[k] + '</small></button>'; }).join('');
+    var canRe = /^(source|fit|news)$/.test(OPEN) && d.rej.some(function (r) { return r.u; }), part = d.n > d.rej.length;
+    return '<h4>Everything set aside here: ' + nf(d.rej.length) + (part ? ' shown of ' + nf(d.n) : '') + '</h4><p class="hint">' +
+      (canRe ? 'Your call: press <b>Reinstate</b> on any story and it goes onto today’s shortlist, as if you had pasted its link. Nothing is put back by itself.' : /^(source|fit|news)$/.test(OPEN) ? 'These stories came without their links, so they can’t be put back from here. Paste Code-Blog v42 into Apps Script, deploy it, and press Gather now: every set-aside story then keeps its link.' : 'These are on the shortlist already, with their votes and reasons.') +
+      (part && canRe ? ' The first ' + nf(d.rej.length) + ' of ' + nf(d.n) + ' are listed (the strongest first); the rest are older or weaker.' : part ? ' Only the ' + nf(d.rej.length) + ' strongest of ' + nf(d.n) + ' were kept by the backend you have deployed.' : '') + '</p>' +
+      '<input id="fwRejQ" type="search" placeholder="Search these ' + nf(d.rej.length) + ' stories…" value="' + esc(REJQ) + '"><div class="fw-rejchips">' + chips + '</div><ul class="fw-rej">' + rejListHTML() + '</ul>';
+  }
+  function reinstate(b) {
+    var r = rejRows()[Number(b.getAttribute('data-fwre'))]; if (!r || !r.u) return;
+    b.disabled = true; b.textContent = 'Adding…';
+    call('fly_add', { url: r.u, title: r.t, status: 'new', run: (D && D.meta && D.meta.run) || '' }).then(function () { return load(); }).then(function () {
+      var s = $('#fwSt', sec); if (s) s.textContent = 'Reinstated: “' + sclip(r.t, 70) + '” is on today’s shortlist. It goes to the panel with the rest.';
+    }).catch(function (e) { b.disabled = false; b.textContent = 'Reinstate'; var s = $('#fwSt', sec); if (s) s.textContent = fix(e); });
+  }
+  // what a gather actually did, in order, with this gather's own numbers
+  function howHTML() {
+    var m = (D && D.meta) || {}; if (!m.at) return '';
+    var H = m.health || [], ok = H.filter(function (h) { return h.ok; }).length, S = {}, nf = function (n) { return Number(n || 0).toLocaleString('en-IN'); };
+    (m.stages || []).forEach(function (s) { S[s.k] = s; });
+    var why = '', nw = S.news;
+    if (nw && nw.rej && nw.rej.length && nw.rej.length >= (nw.n || 0) && nw.n) {
+      var g = {}; nw.rej.forEach(function (r) { var k = /^Already shown/.test(r.why) ? 'already shown to you before' : /^Older than/.test(r.why) ? 'older than your window' : /^Too late/.test(r.why) ? 'already in 5 or more publications' : /^Already on labsnmx/.test(r.why) ? 'already on labsnmx.com' : /^Dull/.test(r.why) ? 'not exciting enough' : /^Too small/.test(r.why) ? 'too small to lead with' : 'other'; g[k] = (g[k] || 0) + 1; });
+      why = ' This time: ' + Object.keys(g).sort(function (a, b) { return g[b] - g[a]; }).map(function (k) { return g[k] + ' ' + k; }).join(', ') + '.';
+    }
+    return '<details class="fw-how2"><summary>How does a gather find new stories?</summary><ol>' +
+      '<li><b>It reads your sources; it does not search the web.</b> It opened ' + nf(H.length) + ' sources (' + nf(ok) + ' answered): platform newsrooms, company and brand channels, regulators, leaders’ posts, and the press as radar only. Each source hands over what it published most recently: ' + nf(m.found) + ' items this time, ' + nf(m.origin) + ' straight from an origin.</li>' +
+      '<li><b>Stages 1 and 2 use rules, not time.</b> Source keeps what comes from the origin (' + nf(S.source && S.source.out) + '). Fit keeps what one of our readers would act on (' + nf(S.fit && S.fit.out) + ').</li>' +
+      '<li><b>Stage 3 uses both time and history.</b> Time: the origin must have dated it inside your look-back window (' + escT(winName(Number(m.win) || WIN)) + '). History: your Flywheel log remembers every story you were ever shown, and anything shown on an earlier day, or with nearly the same title, is set aside. It also drops what is already on labsnmx.com and what five or more publications already run. ' + nf(S.news && S.news.out) + ' of ' + nf(S.news && S.news.in) + ' passed.' + escT(why) + '</li>' +
+      '<li><b>Past results.</b> With “Show earlier results” off, the tabs show only this gather. With it on, the unused picks of the last 3 days come back too.</li>' +
+      '<li><b>Blog content.</b> A gather finds news. A blog piece comes from a story you tick Blog on, or from <b>Search with AI</b>, which also hunts calendar and explainer pieces. A quiet day is why that search exists: it reads the live web, and is told what you already have so it doesn’t repeat it.</li>' +
+      '</ol></details>';
+  }
   function timeline() {
     var m = (D && D.meta) || {}, S = m.stages || [], by = {}; S.forEach(function (x) { by[x.k] = x; });
     var nf = function (n) { return n == null ? '…' : Number(n).toLocaleString('en-IN'); };
@@ -21025,11 +21095,11 @@ window.Mp4Muxer = Mp4Muxer;
     var d = by[OPEN], ex = {
       source: 'Only the origin passes: the platform’s, company’s, regulator’s or brand’s own page or video, or a leader’s own post. A newspaper’s article is read only as press radar, to tell how early we are and to find leaders’ posts it embeds; it is never a source.',
       fit: 'A story passes only if a named group of our readers would change what they do: ' + ((D && D.aud) || []).map(function (a) { return a.l; }).join(', ') + '. Telecom, banking, markets, food safety and other sector news is set aside, and so are rules for one industry’s ads.',
-      news: 'Under 48 hours old; never shown to you before (the Flywheel log remembers every story you were shown); not already on labsnmx.com; not already in five or more publications; big enough to lead with. It also checks BBC News, ABC News, The Economic Times, The Times of India and Business Standard.',
+      news: 'Published inside your look-back window (' + winName(WIN) + '); never shown to you before (the Flywheel log remembers every story you were shown); not already on labsnmx.com; not already in five or more publications; big enough to lead with. It also checks BBC News, ABC News, The Economic Times, The Times of India and Business Standard.',
       panel: PANEL_HELP, package: 'For every story the panel runs: the headline and a second one, the first line, why they’ll read, the detail others miss, the virality angle and score, the cover idea, who it is for, whom to suggest it to (notification, LinkedIn, Instagram, WhatsApp, people to tag, where they gather) and the best time. The best 10 are today’s top 10.' }[OPEN];
-    var pop = d || ex ? '<div class="fw-tlpop"><p class="hint">' + escT(ex || '') + '</p>' + (d && d.rej && d.rej.length ? '<h4>Set aside at this stage' + (d.n > d.rej.length ? ' (the ' + d.rej.length + ' strongest of ' + nf(d.n) + ')' : '') + '</h4><ul class="fw-rej">' + d.rej.map(function (r) { return '<li><b>' + escT(r.t) + '</b> <small>' + escT(r.s || '') + '</small><span>' + escT(r.why) + '</span></li>'; }).join('') + '</ul>' : '') + '</div>' : '';
+    var pop = d || ex ? '<div class="fw-tlpop"><p class="hint">' + escT(ex || '') + '</p>' + rejHTML(d, nf) + '</div>' : '';
     var lt = ((m.health || []).filter(function (h0) { return h0.id === 'leaders_trace'; })[0] || {}).note || '';
-    return '<div class="fw-tl"><div class="fw-tl-head"><b>Today’s five-stage filter</b><span>' + (m.at ? 'Gathered ' + escT(ist(m.at)) + ' · window ' + escT(winName(Number(m.win) || WIN)) + ' · ' + nf(m.found) + ' read · ' + nf(m.origin) + ' from the origin · ' + nf(m.leaders || 0) + ' leaders’ posts' + (m.xlive ? ' (X live)' : '') + (lt ? ' <small title="How the free leader search went">(' + escT(lt) + ')</small>' : '') : 'Not gathered yet') + '</span></div><ol class="fw-ms">' + ms + '</ol>' + pop + '</div>';
+    return '<div class="fw-tl"><div class="fw-tl-head"><b>Today’s five-stage filter</b><span>' + (m.at ? 'Gathered ' + escT(ist(m.at)) + ' · window ' + escT(winName(Number(m.win) || WIN)) + ' · ' + nf(m.found) + ' read · ' + nf(m.origin) + ' from the origin · ' + nf(m.leaders || 0) + ' leaders’ posts' + (m.xlive ? ' (X live)' : '') + (lt ? ' <small title="How the free leader search went">(' + escT(lt) + ')</small>' : '') : 'Not gathered yet') + '</span></div><ol class="fw-ms">' + ms + '</ol>' + pop + howHTML() + '</div>';
   }
   function leadersHTML() {
     var Ls = (D && D.leaders) || [], G = (D && D.groups) || {};
@@ -21081,6 +21151,10 @@ window.Mp4Muxer = Mp4Muxer;
       '<button class="btn" type="button" id="fwAdd">Add</button></div></div>';
   }
   function flySoftEmpty() {                                                                  // v115
+    var nS0 = count('short'), wait0 = items().filter(function (x) { return inTab(x, 'short') && !x.panel; }).length;                  // v118
+    if (TAB === 'top' && nS0) return window.NMX_SOFT.empty({ art: 'fly', title: wait0 ? 'The panel hasn’t sat yet' : 'The panel ran nothing today',
+      text: wait0 ? nS0 + (nS0 === 1 ? ' story passed' : ' stories passed') + ' our rules and wait on the Shortlist. Convene the panel and its five editors and three critics vote on them.' : 'It judged ' + nS0 + (nS0 === 1 ? ' story' : ' stories') + ' and none cleared three of five editors, a 6.5 average and the critics. Every vote and reason is on the Shortlist; what to do with each one is your call.',
+      buttons: [wait0 ? { label: 'Convene the panel', go: true, click: '#fwPick' } : { label: 'Open the Shortlist (' + nS0 + ')', go: true, click: '[data-fwtab="short"]' }, { label: 'Search with AI', click: '#fwSweep' }] });
     var m = (D && D.meta) || {}, S = (m.stages || []).slice(0, 3), set = S.reduce(function (a, s) { return a + (Number(s.n) || 0); }, 0);
     if (!m.run) return window.NMX_SOFT.empty({ art: 'fly', title: 'Not gathered yet', text: 'The morning gather runs at about 7:45 and reads every origin. Run it yourself now if you like.', buttons: [{ label: 'Gather now', go: true, click: '#fwRun' }] });
     var worst = S.slice().sort(function (a, b) { return (Number(b.n) || 0) - (Number(a.n) || 0); })[0], wider = WIN < 72 ? 72 : WIN < 168 ? 168 : 0;
@@ -21120,8 +21194,6 @@ window.Mp4Muxer = Mp4Muxer;
       var list = items().filter(function (x) { return inTab(x, TAB); }).sort(byV);
       var hid = PREV || !/^(top|short|said)$/.test(TAB) ? 0 : items().filter(function (x) { return inTab0(x, TAB) && prevWhy(x); }).length;   // v61
       if (hid) h += '<p class="hint fw-hid">' + hid + (hid === 1 ? ' story you’ve already seen or sent is' : ' stories you’ve already seen or sent are') + ' hidden. <button class="link" type="button" id="fwPrevOn">Show earlier results</button></p>';
-      if (TAB === 'top' && !list.length && nS) h += '<p class="hint" style="margin-top:12px">' + (waiting ? 'The panel hasn’t sat yet. Press <b>Convene the panel</b>: five editors and three critics vote on today’s ' + nS + ' shortlisted stories, the origins are fact-checked, and the ones they run land here with their full package. Until then, the shortlist is below.' : 'The panel ran nothing today. Every story it judged is in the Shortlist tab, with its votes and the reason it didn’t run.') + '</p>';
-      if (TAB === 'top' && !list.length) list = items().filter(function (x) { return inTab(x, 'short'); }).sort(byV);
       if (!list.length && window.NMX_SOFT && /^(top|short)$/.test(TAB) && !BUSY) h += flySoftEmpty(); else                       // v115
       h += list.length ? '<ol class="fw-list">' + list.map(function (x) { return card(x); }).join('') + '</ol>'
         : '<p class="hint" style="margin-top:12px">' + ({ top: D && D.meta && D.meta.run ? 'Nothing passed stages 1 to 3 in the last gather.' : 'Press Gather now.', short: 'Nothing on today’s shortlist yet.', said: 'No leader’s post passed the stages yet. They’re found free when the press embeds one, and live with X’s API (see the Leaders tab).', earlier: 'No unused picks from the last 3 days.', news: 'Nothing sent to News yet. Tick News on a story, then press Send to News.', blog: 'Nothing sent to Blog yet. Tick Blog on a story, then press Send to Blog.', written: 'Nothing marked written yet.', published: 'Nothing marked published yet.', skip: 'Nothing skipped.' }[TAB] || '') + '</p>';
@@ -21503,6 +21575,7 @@ window.Mp4Muxer = Mp4Muxer;
     };
     btn.addEventListener('click', open);
     nav.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b && b !== btn && sec) { sec.hidden = true; btn.setAttribute('aria-current', 'false'); } });
+    sec.addEventListener('input', function (e) { if (e.target && e.target.id === 'fwRejQ') { REJQ = e.target.value; var ul = $('.fw-rej', sec); if (ul) ul.innerHTML = rejListHTML(); } });   // v118
     sec.addEventListener('toggle', function (e) {                                                   // v62
       if (e.target && e.target.matches && e.target.matches('details.fw-hunt')) { HUNT_OPEN = e.target.open; try { localStorage.setItem('nmx-fly-hunt', HUNT_OPEN ? '1' : '0'); } catch (er) {} }
     }, true);
@@ -21529,7 +21602,9 @@ window.Mp4Muxer = Mp4Muxer;
         return deep((todo.length ? todo : vis0).slice(0, 8));
       }
       if (b.id === 'fwSendB') return send('blog');
-      if (b.hasAttribute('data-fwstage')) { var k0 = b.getAttribute('data-fwstage'); OPEN = OPEN === k0 ? '' : k0; return draw(); }   // v56: open a milestone
+      if (b.hasAttribute('data-fwrr')) { var rk = b.getAttribute('data-fwrr'); REJR = REJR === rk ? '' : rk; return draw(); }                   // v118
+      if (b.hasAttribute('data-fwre')) return reinstate(b);
+      if (b.hasAttribute('data-fwstage')) { var k0 = b.getAttribute('data-fwstage'); OPEN = OPEN === k0 ? '' : k0; REJQ = ''; REJR = ''; return draw(); }   // v56: open a milestone
       if (b.id === 'fwLAdd') {
         var nm = ($('#fwLName', sec).value || '').trim(); if (!nm) return;
         b.disabled = true;
