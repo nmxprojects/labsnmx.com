@@ -3704,7 +3704,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
         : 'Work only from what is given above. Don’t search the web.',
       '',
       'HOW TO REPLY, and this matters as much as the research:',
-      '1. Reply with ONE ```json code block and nothing before or after it. No greeting, no explanation, no notes under it, no report, no headings, no tables. Write it in the chat itself: never in a canvas, artifact, document or file, because only the chat message gets copied back. Sources and links go inside the JSON fields. Start the reply with the three backticks and the word json on the first line and end it with three backticks on the last line, so it shows as a code box with a Copy button. If this chat turned my prompt into an attached file, still answer here in the chat as a code block, never as a document or a download.',
+      '1. Reply with ONE ```json code block and nothing before or after it. No greeting, no explanation, no notes under it, no report, no headings, no tables. Write it in the chat itself: never in a canvas, artifact, document or file, because only the chat message gets copied back. Sources and links go inside the JSON fields. Start the reply with the three backticks and the word json on the first line and end it with three backticks on the last line, so it shows as a code box with a Copy button. If this chat turned my prompt into an attached file, still answer here in the chat as a code block, never as a document or a download. Never split the answer into two or more code blocks or two replies, however long it is: one block holds every item.',
       '2. It must be a single JSON object that parses as-is: double quotes on every key and string, no trailing commas, no comments, no ... placeholders, no unescaped line breaks inside a string.',
       '3. Use exactly the keys shown above, spelled the same way. Keep every key even when the value is an empty string or an empty list.',
       '4. Never reply with an empty list on its own. If nothing qualified, send the same object with "items": [] AND a filled-in "no_results" saying what you searched and why nothing cleared the bar.',
@@ -3746,7 +3746,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       box.innerHTML = '<h2>' + escT(o.title || 'Ask any AI') + '</h2>' + (note ? '<div class="warn-note">' + escT(note) + '</div>' : '') +
         '<ol class="steps"><li>Copy the prompt and paste it into an AI chat' + (o.search ? ' that can search the web' : '') + ': ChatGPT, Claude, Gemini or another. If this page is open inside an AI chat, paste it into that chat.</li>' +
         (o.attach ? '<li><b>Attach the picture to that chat</b> so the AI sees it: <a href="' + esc(o.attach) + '" download="' + esc(o.attachName || 'picture.jpg') + '" target="_blank" rel="noopener">download it</a>, then drag it into the chat with the prompt.</li>' : '') +
-        '<li>When the answer is complete, copy all of it (the chat’s copy button under the answer) and paste it below. If the AI put it in a canvas or artifact, open that and copy from there. If it shows as plain text instead of a code box, copy it anyway: it is read either way.</li></ol>' +
+        '<li>When the answer is complete, copy all of it (the chat’s copy button under the answer) and paste it below. If the AI put it in a canvas or artifact, open that and copy from there. If it shows as plain text instead of a code box, copy it anyway: it is read either way. If the AI sent two or more code blocks or replies, paste them all, one under the other: they are joined into one answer.</li></ol>' +
         '<div class="row"><button class="btn btn--go" type="button" data-pp="copy">Copy the prompt</button>' +
         '<button class="btn" type="button" data-pp="open">Copy and open ' + escT(c[1]) + '</button>' +
         '<select class="in" data-pp="chat" aria-label="AI chat to open" style="width:auto;padding:8px 10px">' + CHATS.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === c[0] ? ' selected' : '') + '>' + escT(x[1]) + '</option>'; }).join('') + '</select></div>' +
@@ -3831,7 +3831,54 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
     }
     return o2;
   }
+  // v116: every complete JSON object in the answer, in order. Code blocks first; without them, objects side by side.
+  function jsonParts(text) {
+    var blocks = [], re = /```[A-Za-z]*[ \t]*\r?\n?([\s\S]*?)```/g, m;
+    while ((m = re.exec(text))) if (/[{\[]/.test(m[1])) blocks.push(m[1]);
+    if (blocks.length < 2) {                                // no fences, or one: look for objects placed one after another
+      blocks = []; var src = text, depth = 0, start = -1, inStr = false, esc = false, ch;
+      for (var i = 0; i < src.length; i++) {
+        ch = src.charAt(i);
+        if (inStr) { if (esc) esc = false; else if (ch === '\\') esc = true; else if (ch === '"') inStr = false; continue; }
+        if (ch === '"' && depth > 0) { inStr = true; continue; }
+        if (ch === '{') { if (!depth) start = i; depth++; }
+        else if (ch === '}' && depth > 0) { depth--; if (!depth && start > -1) { blocks.push(src.slice(start, i + 1)); start = -1; } }
+      }
+    }
+    var out = [];
+    for (var k = 0; k < blocks.length; k++) {
+      var s = blocks[k], a = s.indexOf('{'), b = s.lastIndexOf('}'); if (a < 0 || b < a) return null;
+      s = s.slice(a, b + 1);
+      try { out.push(JSON.parse(s)); } catch (e) { try { out.push(JSON.parse(s.replace(/,\s*([}\]])/g, '$1'))); } catch (e2) { return null; } }
+    }
+    return out.length > 1 && out.every(function (o) { return o && typeof o === 'object' && !Array.isArray(o); }) ? out : null;
+  }
+  function joinJSON(list) {
+    var out = {};
+    list.forEach(function (o) {
+      Object.keys(o).forEach(function (k) {
+        var v = o[k], cur = out[k];
+        if (Array.isArray(v)) out[k] = Array.isArray(cur) ? cur.concat(v) : v.slice();
+        else if (v && typeof v === 'object') out[k] = cur && typeof cur === 'object' && !Array.isArray(cur) ? Object.assign({}, cur, v) : v;
+        else if (cur === undefined || cur === null || cur === '') out[k] = v;
+      });
+    });
+    Object.keys(out).forEach(function (k) {                   // one entry per id: a repeated story keeps its latest version
+      if (!Array.isArray(out[k])) return;
+      var at = {}, arr = [];
+      out[k].forEach(function (x) { var id = x && typeof x === 'object' && (x.id || x.key); if (id) { if (at[id] != null) { arr[at[id]] = x; return; } at[id] = arr.length; } arr.push(x); });
+      out[k] = arr;
+    });
+    if (Array.isArray(out.items) && out.items.length && out.no_results) out.no_results = '';
+    return out;
+  }
   function parseJSON(text) {
+    text = String(text || '').replace(/[ \t]*\[check\b[^\]\n]*\]/gi, '');
+    var parts = jsonParts(text);
+    if (parts) return joinJSON(parts);
+    return parseOneJSON(text);
+  }
+  function parseOneJSON(text) {
     text = String(text || '').replace(/[ \t]*\[check\b[^\]\n]*\]/gi, '');   // v54: placeholder notes never reach the post
     try { return parseJSON0(text); } catch (e0) {
       var a0 = text.indexOf('{'), b0 = text.lastIndexOf('}');
@@ -10417,6 +10464,7 @@ window.Mp4Muxer = Mp4Muxer;
     });
   }
   function parseJSON(t) {
+    if (window.NMX_NR && window.NMX_NR.parseJSON) return window.NMX_NR.parseJSON(t);   // v116: the main reader joins split answers
     t = String(t || ''); var re = /```(?:json)?\s*([\s\S]*?)```/g, m, last = null; while ((m = re.exec(t))) last = m[1];
     var s = last || t, a = s.indexOf('{'), b = s.lastIndexOf('}'); if (a < 0 || b < a) throw new Error('There’s no JSON in that answer.');
     s = s.slice(a, b + 1); try { return JSON.parse(s); } catch (e) { return JSON.parse(s.replace(/,\s*([}\]])/g, '$1')); }
