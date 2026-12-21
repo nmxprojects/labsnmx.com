@@ -2,6 +2,20 @@
  "updated": "2026-12-21",
  "news": [
   {
+   "id": "grok-bot-traces-celebrity-eye-movements-but-misses-the-harde",
+   "date": "2026-12-21",
+   "topic": "AI",
+   "region": "Global",
+   "title": "Grok Bot traces celebrity eye movements, but misses the hardest part",
+   "summary": "Jesús Enrique Rosas used Grok Bot to build a gaze analyser for an interview featuring Aaron Taylor-Johnson and Lily-Rose Depp. The demonstration draws lines showing where the actors appear to look, frame by frame. Even with 4K footage, Rosas says tracking rapid eye movements remains difficult. That limitation matters before brands treat AI gaze analysis as evidence. [1]",
+   "take": "We would treat AI-generated gaze lines as visual estimates, never as proof of attraction, intent or audience behaviour.",
+   "source": "Jesús Enrique Rosas, The Body Language Guy",
+   "url": "https://x.com/Knesix/status/2134045397471420545",
+   "link": "https://labsnmx.com/news/grok-bot-traces-celebrity-eye-movements-but-misses-the-harde/",
+   "added_at": "2026-12-21T08:31:21Z",
+   "image": "https://labsnmx.com/assets/home/news-grok-bot-traces-celebrity-eye-movements-but-misses.webp"
+  },
+  {
    "id": "canva-adds-a-20-000-template-remix-loop-to-youtube-shorts",
    "date": "2026-12-21",
    "topic": "Marketing",
@@ -376,18 +390,6 @@
    "source": "Spanbox",
    "url": "https://spanbox.co/blogs/figma-vs-canva",
    "link": "https://labsnmx.com/news/figma-pushes-into-marketing-assets/"
-  },
-  {
-   "id": "zepto-s-ipo-paperwork-moves-ahead",
-   "date": "2026-06-15",
-   "topic": "Marketing",
-   "region": "India",
-   "title": "Zepto’s IPO paperwork moves ahead, with rare peer data",
-   "summary": "Zepto got SEBI's approval in May and filed its updated draft prospectus on 8 June, planning an ₹8,010 crore fresh issue. The filing also gave rare side-by-side numbers: in the March quarter Zepto handled 210 million orders, against Blinkit's 274 million and Instamart's 113 million, from 1,139 dark stores, almost exactly Instamart's count.",
-   "take": "Prospectuses are the best free market research in India. Read the peer tables, not the headlines.",
-   "source": "Brand Chanakya (industry statistics)",
-   "url": "https://brandchanakya.in/india-quick-commerce-and-e-commerce-statistics/",
-   "link": "https://labsnmx.com/news/zepto-s-ipo-paperwork-moves-ahead/"
   }
  ],
  "posts": [

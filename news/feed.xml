@@ -6,9 +6,19 @@
 <atom:link href="https://labsnmx.com/news/feed.xml" rel="self" type="application/rss+xml"/>
 <description>Design, AI and marketing news, picked by NMX Labs and explained in two minutes with an honest take.</description>
 <language>en</language>
-<lastBuildDate>Mon, 21 Dec 2026 07:38:55 +0000</lastBuildDate>
+<lastBuildDate>Mon, 21 Dec 2026 08:32:36 +0000</lastBuildDate>
 <ttl>60</ttl>
 <image><url>https://labsnmx.com/og-image.png</url><title>NMX Labs News</title><link>https://labsnmx.com/news/</link></image>
+<item>
+<title>Grok Bot traces celebrity eye movements, but misses the hardest part</title>
+<link>https://labsnmx.com/news/grok-bot-traces-celebrity-eye-movements-but-misses-the-harde/</link>
+<guid isPermaLink="false">nmx-news-grok-bot-traces-celebrity-eye-movements-but-misses-the-harde</guid>
+<pubDate>Mon, 21 Dec 2026 08:32:36 +0000</pubDate>
+<dc:creator>NMX Labs</dc:creator>
+<category>AI</category>
+<description>Jesús Enrique Rosas used Grok Bot to build a gaze analyser for an interview featuring Aaron Taylor-Johnson and Lily-Rose Depp. The demonstration draws lines showing where the actors appear to look, frame by frame. Even with 4K footage, Rosas says tracking rapid eye movements remains difficult. That limitation matters before brands treat AI gaze analysis as evidence.</description>
+<content:encoded><![CDATA[<p>Jesús Enrique Rosas used Grok Bot to build a gaze analyser for an interview featuring Aaron Taylor-Johnson and Lily-Rose Depp. The demonstration draws lines showing where the actors appear to look, frame by frame. Even with 4K footage, Rosas says tracking rapid eye movements remains difficult. That limitation matters before brands treat AI gaze analysis as evidence.</p><p>A line drawn from someone&#x27;s eye can look like hard evidence. But the Grok Bot gaze analyser built by body-language analyst Jesús Enrique Rosas comes with a warning: the line is an estimate, not a reliable record of every glance.</p><p>Rosas used Grok Bot to create a tool that traces where a person appears to be looking in video. His demonstration uses an interview with Aaron Taylor-Johnson and Lily-Rose Depp for Werwulf. He says that even with a 4K source video, the AI struggles to identify eye orientation accurately in every frame. Rapid eye movements, known as saccades, are particularly difficult to detect.</p><p>The clip attracted substantial attention, but the replies also expose the risk. Some viewers questioned whether the lines followed the actors&#x27; actual gaze. Others called the tracking inaccurate. A report published on 20 December described the project as a user-built experiment, not an official xAI product launch.</p><p>That distinction matters to marketers. Gaze analysis can make video review easier to discuss, but a visual trace should not be used to claim attraction, intent or audience response without proper validation. A line on a screen can look more certain than the system producing it. Treat this as an experimental visualisation tool, not a measurement product.</p><p><a href="https://x.com/Knesix/status/2134045397471420545">Source: Jesús Enrique Rosas, The Body Language Guy</a></p>]]></content:encoded>
+</item>
 <item>
 <title>Canva adds a 20,000-template remix loop to YouTube Shorts</title>
 <link>https://labsnmx.com/news/canva-adds-a-20-000-template-remix-loop-to-youtube-shorts/</link>
