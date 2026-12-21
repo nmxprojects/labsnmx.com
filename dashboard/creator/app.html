@@ -17084,7 +17084,8 @@ window.Mp4Muxer = Mp4Muxer;
       packGold(Lg[0]),
       PACK_RULES,
       'First search YouTube and Instagram (6 searches) for the main keyword: what titles, first lines and captions the top results use, which exact search phrases and spellings people type (autocomplete, “People also ask”, related searches), and what is missing. Then write ours to beat them without copying. Hold back the answer everywhere: title, description line 1, caption line 1, cover and on-screen text.',
-      'JSON format: { "keyword": { "primary": "", "secondary": ["", ""] }, "youtube_short": { "title": "", "titles_alt": ["", "", "", ""], "description": "", "hashtags": ["#…"], "tags": ["" x 35 to 55, 460 to 495 characters in total], "pinned_comment": "", "why": "" }' + (long ? ', "youtube_long": { "title": "", "description": "", "chapters": ["0:00 …"], "hashtags": ["#…"], "tags": [""], "why": "" }' : '') + ', "instagram_reel": { "caption": "", "keywords": [""], "hashtags": ["#…"], "on_screen": "", "cover": "", "alt_text": "", "why": "" }, "ranks_now": ["what the top results do, one line each"], "sources": [ { "name": "", "url": "" } ] }. "why" is one plain sentence on the angle you chose, not a review of your own work.'
+      packTonePrompt(it, Lg[0]),
+      packSpecPrompt(long)
     ].filter(Boolean).join('\n\n');
   }
   // the AI sometimes answers in plain text instead of the JSON block; read the labelled parts instead of throwing it away
@@ -17123,6 +17124,7 @@ window.Mp4Muxer = Mp4Muxer;
     p.tags = out;
   }
   function packClean(P) {
+    packNormalize(P);
     ['youtube_short', 'youtube_long', 'instagram_reel'].forEach(function (k) { var p = P[k]; if (!p) return;
       ['title', 'description', 'caption', 'pinned_comment', 'on_screen', 'cover', 'alt_text'].forEach(function (f) { if (typeof p[f] === 'string') p[f] = p[f].replace(/\s*[—–]\s*/g, ', ').replace(/\u00a0/g, ' ').trim(); });
       if (Array.isArray(p.titles_alt)) p.titles_alt = p.titles_alt.map(function (t) { return String(t).replace(/\s*[—–]\s*/g, ', '); });
@@ -17135,7 +17137,7 @@ window.Mp4Muxer = Mp4Muxer;
     NR.ask({ system: SYS, prompt: packPrompt(it), search: 6, max: 9000, title: 'Packaging for YouTube and Instagram (any AI)' }).then(function (r) {
       var j = NR.parseJSON(r.text); if (!j || !(j.youtube_short || j.instagram_reel)) j = packFromText(r.text);
       if (!j || !(j.youtube_short || j.instagram_reel)) throw new Error('The AI didn’t send back the packaging. Try again.');
-      j = packClean(j); j.at = new Date().toISOString(); it.f.pack = j; touchBatch(it.bt); ST.packBusy = ''; ST.dtab = 'pack'; drawPane();
+      j = packClean(j); j.tone = packTone(it)[0]; j.lang = (opt(LANGS, (entry(keyOf(it.f.question)) || { d: {} }).d.lang || it.bt.lang || 'english'))[0]; j.at = new Date().toISOString(); it.f.pack = j; touchBatch(it.bt); ST.packBusy = ''; ST.dtab = 'pack'; drawPane();
     }).catch(function (x) { ST.packBusy = ''; drawPane(); if (!x || !x.stopped) N.toast(x.message, true); });
   }
   // when the tags still come back short, one small follow-up asks only for more of them
@@ -17186,23 +17188,169 @@ window.Mp4Muxer = Mp4Muxer;
     if (plat === 'instagram_reel') return [p.caption, (p.hashtags || []).join(' ')].filter(Boolean).join('\n\n') + (p.alt_text ? '\n\nALT TEXT: ' + p.alt_text : '') + (p.on_screen ? '\nON SCREEN: ' + p.on_screen : '') + (p.cover ? '\nCOVER: ' + p.cover : '');
     return 'TITLE: ' + (p.title || '') + '\n\nDESCRIPTION:\n' + (p.description || '') + ((p.chapters || []).length ? '\n\n' + p.chapters.join('\n') : '') + ((p.hashtags || []).length ? '\n\n' + p.hashtags.join(' ') : '') + ((p.tags || []).length ? '\n\nTAGS: ' + p.tags.join(', ') : '') + (p.pinned_comment ? '\n\nPINNED COMMENT: ' + p.pinned_comment : '');
   }
+  /* ---- v120 (21 Dec 2026, 17:51): one framework for every packaging field, a tone picked before the prompt, boxes with one copy per job.
+     Neeraj: "who gives like this to copy... a single copy for at least body caption including hashtags, title and keywords copied separately,
+     separate boxes for easier access. Why does Instagram not have keywords, aren't you having a framework and feeding the AI prompt accordingly...
+     I want tone options before giving the prompt, each tone to have a specific style of writing." */
+  var PACK_TONES = [
+    ['curious', 'Curious friend', 'Starts in the viewer’s own moment and asks the question they never asked.',
+      'CURIOUS FRIEND: a friend who just noticed something and has to tell you. Second person (aap / you) in every field. The title and the first caption line may be a question; everything after is plain statements. Warm, light, no forced jokes, no exclamation marks.',
+      ['Petrol nozzle ko kaise pata chalta hai ki tank full hai?', 'Har baar tank full hote hi wo click. Kabhi socha, nozzle ko kaise pata chala?', 'Pehle guess karo: nozzle ke andar sensor hai ya nahi?'],
+      ['How does a petrol nozzle know your tank is full?', 'Every fill-up ends with that click. Ever wondered how the nozzle knew?', 'Guess first: is there a sensor inside the nozzle or not?']],
+    ['witty', 'Witty', 'Dry humour that comes out of the facts. One playful turn per field.',
+      'WITTY: dry, quick, a little cheeky; the joke always comes from a true fact in the video, at most one playful turn per field, everyday Indian references (the pump attendant, the Sunday car wash, the WhatsApp uncle). Never “bro”, “lol”, meme slang, roasting a real person, or a joke that hides the subject. Statements more than questions.',
+      ['Na chip, na battery, phir bhi nozzle aapse pehle jaanta hai tank full hai', 'Nozzle ke paas na chip hai, na battery. Phir bhi tank full hone ka pata aapse pehle chal jaata hai.', 'Sach batao, click ke baad bhi ek baar aur dabate ho na?'],
+      ['No chip, no battery, and the nozzle still knows before you do', 'A petrol nozzle has no chip and no battery. It still knows your tank is full before you do.', 'Be honest: do you squeeze once more after the click?']],
+    ['straight', 'Straight talk', 'Names what everyone believes, then says it is wrong. Short and sure.',
+      'STRAIGHT TALK (myth-buster): open by naming what most people believe, then say plainly that it isn’t so. Short declarative sentences, no question titles, no hedging, no “maybe”. Confident, never rude. Hold back the real answer, not the fact that the belief is wrong.',
+      ['Petrol nozzle mein koi sensor nahi hota', 'Sab sochte hain nozzle mein sensor hai. Hai hi nahi. Toh tank full ka pata kaise chalta hai?', 'Aapko bhi lagta tha andar sensor hai? Kisne bataya tha?'],
+      ['There is no sensor in a petrol nozzle', 'Most people think the nozzle has a sensor. It doesn’t. So how does it know the tank is full?', 'Did you think there was a sensor too? Who told you?']],
+    ['news', 'Crisp news', 'What changed, for whom, from when. Numbers and dates first.',
+      'CRISP NEWS: what changed, who it affects and from when, in that order; the number, date or rule name in the first 40 characters; neutral, present tense, no teasing words (“raaz”, “sach”, “shocking”). A question only if it is the viewer’s practical one (“Aapki car pe lagega?”). Say “draft” or “proposed” when it isn’t final.',
+      ['Instagram ab ek Reel pe sirf 5 hashtags lene dega', 'Instagram ne ek post pe hashtags 5 tak kar diye hain, caption aur comments milake. 30 hashtags wale din gaye.', 'Aap abhi ek Reel pe kitne hashtags lagate ho?'],
+      ['Instagram now allows only 5 hashtags a Reel', 'Instagram now caps hashtags at 5 a post, caption and comments together. The 30-hashtag days are over.', 'How many hashtags do you put on a Reel right now?']],
+    ['kissa', 'Desi kissa', 'Told like a story: a character, a little drama, the fact as the twist.',
+      'DESI KISSA: told the way an elder or a friend tells a story: a character by role (“ek engineer”, “ek pump wala”), past tense, one small moment of drama, warmth; the twist is held back. The title can read like the start of a story. Every fact still comes from the video: the story shape is style, never invention.',
+      ['Ek engineer, ek chhota sa chhed, aur nozzle ka wo click', 'Pehle pump wala khud dekhta tha ki tank kab bharega. Phir kisi ne nozzle mein ek chhota sa badlaav kiya…', 'Aapke pump wale bhaiya click ke baad kya karte hain?'],
+      ['An engineer, a tiny hole, and that click at the pump', 'Pump attendants once had to watch the tank to stop in time. Then someone changed one small thing in the nozzle…', 'What does your pump attendant do after the click?']],
+    ['useful', 'Save-worthy', 'Practical: what the viewer should do or check. Built to be saved.',
+      'SAVE-WORTHY (practical): what the viewer should do, check or avoid, in imperative mood; the body lines are 2 to 4 concrete steps or checks, one per line, starting with a verb; no fluff, no story. The caption ends by asking them to save it for a named moment (“next time you’re at the pump”), not “save this post”.',
+      ['Tank full ke click ke baad ye mat karna', 'Click ke baad ek baar aur dabane ki aadat hai? Agli baar pump pe ye yaad rakhna.', 'Aap click ke baad top-up karte ho ya ruk jaate ho?'],
+      ['Don’t do this after the nozzle clicks', 'Do you squeeze once more after the click? Remember this at the pump next time.', 'After the click, do you top up or stop?']]
+  ];
+  var TONE_FROM_SCRIPT = { witty: 'witty', explain: 'curious', suspense: 'curious', myth: 'straight', doc: 'news', kissa: 'kissa' };
+  var PTKEY = 'nmx-yt-pack-tone';
+  function packTone(it) {
+    var t = (it && it.f.pack && it.f.pack.tone) || '', saved = ''; try { saved = localStorage.getItem(PTKEY) || ''; } catch (x) {}
+    if (ST.packTone && ST.packTone[it.key]) t = ST.packTone[it.key];
+    if (!t) { var x2 = it && entry(keyOf(it.f.question)); t = (x2 && x2.d && TONE_FROM_SCRIPT[x2.d.tone]) || saved || 'curious'; }
+    return PACK_TONES.filter(function (r) { return r[0] === t; })[0] || PACK_TONES[0];
+  }
+  function packTonePrompt(it, lang) {
+    var T = packTone(it), IN = lang === 'hindi' || lang === 'hinglish', ex = IN ? T[4] : T[5];
+    return ['THE TONE FOR EVERY FIELD (chosen by Neeraj; it decides how every line sounds, the rules above decide what it says):', T[3],
+      'How this tone sounds (a different topic; copy the shape, never the words): title “' + ex[0] + '” · first caption line “' + ex[1] + '” · pinned comment “' + ex[2] + '”.',
+      'All five titles stay in this tone, each a different way in. The other tones are not used.'].join('\n');
+  }
+
+  /* the framework: every field the package has, what it must hold, and the JSON the AI must return. The prompt, the checks and the
+     boxes are all made from this one list, so a field can't be asked for in one place and forgotten in another. */
+  var PACK_SPEC = {
+    keyword: [['primary', 'text', 'the main search phrase, as people type it, 2 to 5 words'], ['secondary', 'list', '3 to 5 other search phrases for the same video', 3, 5]],
+    youtube_short: [['title', 'text', 'the title, 35 to 65 characters, in the tone'], ['titles_alt', 'list', '4 more titles, each a different way in, same tone', 4, 4],
+      ['description', 'text', 'line 1 hook with the main keyword (110 to 150 characters), a blank line, 2 to 4 short detail lines, a blank line, “Sources:” with one “Name: link” per line. No hashtags inside it'],
+      ['hashtags', 'list', '3 to 5 hashtags that truly match, each starting with #', 3, 5], ['tags', 'list', '35 to 55 tags, 460 to 495 characters in total', 30, 60],
+      ['pinned_comment', 'text', 'one question that makes the viewer guess or take a side, in the tone']],
+    youtube_long: [['title', 'text', 'the title, 40 to 70 characters'], ['description', 'text', 'as for the Short, longer detail lines allowed. No hashtags inside it'], ['chapters', 'list', '“0:00 …” one per chapter', 3, 12],
+      ['hashtags', 'list', '3 to 5 hashtags', 3, 5], ['tags', 'list', '35 to 55 tags, 460 to 495 characters', 30, 60]],
+    instagram_reel: [['caption', 'text', 'hook line (125 characters at most, with the main keyword), a blank line, 2 to 4 short lines, the closing question. No hashtags inside it'],
+      ['hashtags', 'list', '3 to 5 specific hashtags, each starting with #', 3, 5], ['keywords', 'list', '3 to 5 phrases people type in Instagram search; the first is the main keyword. Put them naturally in the caption’s first line and on screen too', 3, 5],
+      ['on_screen', 'text', 'the hook on screen in the first second, 3 to 7 words'], ['cover', 'text', 'cover text, 3 to 5 words, not the title repeated'], ['alt_text', 'text', 'one plain sentence describing the Reel, with the main keyword']]
+  };
+  var PACK_NAMES = { primary: 'Main keyword', secondary: 'Other keywords', title: 'Title', titles_alt: 'Other titles', description: 'Description', hashtags: 'Hashtags', tags: 'Tags', pinned_comment: 'Pinned comment', chapters: 'Chapters', caption: 'Caption', keywords: 'Keywords', on_screen: 'On screen', cover: 'Cover', alt_text: 'Alt text' };
+  function packSpecPrompt(long) {
+    var plats = ['keyword', 'youtube_short'].concat(long ? ['youtube_long'] : [], ['instagram_reel']), js = {}, lines = ['EVERY FIELD, EVERY TIME (the Creator checks each one; a missing or empty field is sent back to you):'];
+    plats.forEach(function (k) { js[k] = {}; PACK_SPEC[k].forEach(function (f) { js[k][f[0]] = f[1] === 'list' ? ['…'] : '…'; lines.push('- ' + k + '.' + f[0] + ': ' + f[2] + '.'); }); if (k !== 'keyword') { js[k].why = '…'; } });
+    js.ranks_now = ['what the top results do, one line each']; js.sources = [{ name: '…', url: '…' }];
+    lines.push('- why: one plain sentence on the angle you chose, not a review of your own work.');
+    lines.push('JSON format (every key filled, nothing left as "" or []): ' + JSON.stringify(js));
+    return lines.join('\n');
+  }
+  // hashtags written inside a caption or description go into the hashtags list, so the copy never doubles them
+  function pullTags(txt, list) {
+    var lines = String(txt || '').replace(/\s+$/, '').split('\n'), got = [];
+    while (lines.length && /^\s*(#[^\s#]+\s*)+$/.test(lines[lines.length - 1])) got = (lines.pop().match(/#[^\s#]+/g) || []).concat(got);
+    while (lines.length && !lines[lines.length - 1].trim()) lines.pop();
+    var seen = {}; (list || []).concat(got).forEach(function (h) { seen[String(h).toLowerCase()] = h; });
+    return [lines.join('\n'), Object.keys(seen).map(function (k) { return seen[k]; })];
+  }
+  function hashOK(list) { var s = {}; return (list || []).map(function (h) { h = String(h || '').replace(/\s+/g, '').replace(/^#*/, '#'); return h.length > 1 ? h : ''; }).filter(function (h) { var k = h.toLowerCase(); if (!h || s[k]) return false; s[k] = 1; return true; }); }
+  function packNormalize(P) {
+    P.keyword = P.keyword || {}; if (typeof P.keyword.secondary === 'string') P.keyword.secondary = P.keyword.secondary.split(/,\s*/);
+    var kw = [P.keyword.primary].concat(P.keyword.secondary || []).filter(Boolean);
+    ['youtube_short', 'youtube_long', 'instagram_reel'].forEach(function (k) {
+      var p = P[k]; if (!p) return; var body = k === 'instagram_reel' ? 'caption' : 'description';
+      ['hashtags', 'tags', 'keywords', 'titles_alt', 'chapters'].forEach(function (f) { if (typeof p[f] === 'string') p[f] = p[f].split(f === 'chapters' ? /\n/ : f === 'hashtags' ? /[\s,]+/ : /,\s*|\n/).filter(Boolean); });
+      if (p[body]) { var r = pullTags(p[body], p.hashtags); p[body] = r[0]; p.hashtags = r[1]; }
+      p.hashtags = hashOK(p.hashtags).slice(0, k === 'instagram_reel' ? 5 : 15);
+    });
+    var ig = P.instagram_reel, yt = P.youtube_short;
+    if (ig) {                                                         // facts the AI already gave elsewhere fill a gap; nothing is made up
+      var k0 = (ig.keywords || []).filter(Boolean); kw.concat((yt && yt.tags) || []).forEach(function (t) { if (k0.length < 3 && k0.map(String).map(function (s) { return s.toLowerCase(); }).indexOf(String(t).toLowerCase()) < 0) k0.push(t); }); ig.keywords = k0.slice(0, 5);
+      if (!(ig.hashtags || []).length && yt) ig.hashtags = (yt.hashtags || []).slice(0, 5);
+    }
+    if (yt && !(yt.hashtags || []).length && ig) yt.hashtags = (ig.hashtags || []).slice();
+    var miss = [];
+    ['keyword', 'youtube_short', 'youtube_long', 'instagram_reel'].forEach(function (k) { if (!P[k] || (k === 'youtube_long' && !P.youtube_long)) { if (k === 'youtube_short' || k === 'instagram_reel') miss.push([k, '*']); return; }
+      PACK_SPEC[k].forEach(function (f) { var v = P[k][f[0]], n = Array.isArray(v) ? v.filter(Boolean).length : String(v || '').trim() ? 1 : 0; if (!n || (f[1] === 'list' && f[3] && n < Math.min(f[3], 3))) miss.push([k, f[0]]); }); });
+    P.missing = miss.filter(function (m) { return !(m[1] === 'titles_alt' && P[m[0]] && (P[m[0]].titles_alt || []).length); });
+    return P;
+  }
+  function fillMissing(key) {
+    var NR = window.NMX_NR, it = itemsAll().filter(function (x) { return x.key === key; })[0], P = it && it.f.pack; if (!NR || !P || !(P.missing || []).length) return;
+    var Lg = opt(LANGS, (P.lang) || it.bt.lang || 'english'), want = {};
+    P.missing.forEach(function (m) { var sp = PACK_SPEC[m[0]] || []; want[m[0]] = want[m[0]] || {}; sp.forEach(function (f) { if (m[1] === '*' || m[1] === f[0]) want[m[0]][f[0]] = f[1] === 'list' ? ['…'] : '…'; }); });
+    ST.packBusy = key; drawPane();
+    NR.ask({ system: SYS, search: 2, max: 4000, title: 'Fill the missing packaging (any AI)', prompt: [
+      'The packaging for this NMX Labs video is missing some fields. Write ONLY those, to the same rules and in the same tone as the rest.',
+      'Language: ' + Lg[1] + ' (' + Lg[2] + ').', packTonePrompt(it, Lg[0]),
+      'THE PACKAGE SO FAR: ' + JSON.stringify({ keyword: P.keyword, youtube_short: P.youtube_short && { title: P.youtube_short.title, description: P.youtube_short.description }, instagram_reel: P.instagram_reel && { caption: P.instagram_reel.caption } }),
+      'WHAT EACH MISSING FIELD MUST HOLD:\n' + P.missing.map(function (m) { return (PACK_SPEC[m[0]] || []).filter(function (f) { return m[1] === '*' || m[1] === f[0]; }).map(function (f) { return '- ' + m[0] + '.' + f[0] + ': ' + f[2] + '.'; }).join('\n'); }).join('\n'),
+      'JSON format (only these keys, every one filled): ' + JSON.stringify(want)
+    ].join('\n\n') }).then(function (r) {
+      var j = NR.parseJSON(r.text); if (!j) throw new Error('The AI didn’t send back the missing parts. Try again.');
+      Object.keys(want).forEach(function (k) { if (!j[k]) return; P[k] = P[k] || {}; Object.keys(j[k]).forEach(function (f) { var v = j[k][f]; if (v && (!Array.isArray(v) || v.length)) P[k][f] = v; }); });
+      packClean(P); ST.packBusy = ''; touchBatch(it.bt); drawPane();
+    }).catch(function (x) { ST.packBusy = ''; drawPane(); if (!x || !x.stopped) N.toast(x.message, true); });
+  }
+
+  /* ---- copying: one copy per job */
+  function packCopyVal(plat, p, fld) {
+    var tagLine = (p.hashtags || []).join(' ');
+    if (fld === 'body') return plat === 'instagram_reel' ? [p.caption, tagLine].filter(Boolean).join('\n\n')
+      : [p.description, (p.chapters || []).join('\n'), tagLine].filter(Boolean).join('\n\n');
+    if (/^alt:\d+$/.test(fld)) return (p.titles_alt || [])[+fld.split(':')[1]] || '';
+    if (fld === 'kw') return [p.primary].concat(p.secondary || []).filter(Boolean).join(', ');
+    if (fld === '*') return packText(plat, p);
+    var v = p[fld]; return Array.isArray(v) ? v.join(fld === 'tags' || fld === 'keywords' ? ', ' : fld === 'chapters' ? '\n' : ' ') : String(v || '');
+  }
+  function toneChips(it, busy) {
+    var T = packTone(it);
+    return '<div class="y2-tone"><div class="y2-toneh"><b>Tone for the title, description and captions</b><small>Each tone writes differently. Pick before the AI writes.</small></div><div class="y2-tonechips">' +
+      PACK_TONES.map(function (t) { return '<button type="button" class="y2-tc' + (t[0] === T[0] ? ' on' : '') + '" data-y2ptone="' + e(it.key + '|' + t[0]) + '"' + (busy ? ' disabled' : '') + '><b>' + e(t[1]) + '</b><small>' + e(t[2]) + '</small></button>'; }).join('') + '</div>' +
+      '<p class="y2-toneex">Sounds like: “' + e(T[4][1]) + '”</p></div>';
+  }
   function packHTML(it) {
-    var P = it.f.pack, key = it.key, busy = ST.packBusy === key;
-    if (!P) return '<div class="y2-empty"><p>No packaging yet. It is written the way our blog posts are, by a person talking to a friend: it reads what ranks for the main keyword on YouTube and Instagram, then writes the title, description, hashtags and tags for YouTube, and the caption, keywords, 5 hashtags, on-screen text, cover and alt text for Instagram, each checked against the platform’s current rules.</p><button class="btn btn--go" type="button" data-y2pack="' + e(key) + '"' + (busy ? ' disabled' : '') + '>' + (busy ? 'Waiting for the AI…' : 'Make the packaging (AI)') + '</button></div>';
+    var P = it.f.pack, key = it.key, busy = ST.packBusy === key, T = packTone(it);
+    var go = function (label) { return '<button class="btn btn--go" type="button" data-y2pack="' + e(key) + '"' + (busy ? ' disabled' : '') + '>' + (busy ? 'Waiting for the AI…' : label) + '</button>'; };
+    if (!P) return '<div class="y2-pack">' + toneChips(it, busy) + '<div class="y2-empty"><p>No packaging yet. It reads what ranks for the main keyword on YouTube and Instagram, then writes every field in the ' + e(T[1].toLowerCase()) + ' tone: titles, description and hashtags, tags, pinned comment, and the Instagram caption, keywords, hashtags, on-screen text, cover and alt text.</p>' + go('Write the packaging in this tone (AI)') + '</div></div>';
     var kw = P.keyword || {}, cp = function (plat, fld, label) { return '<button class="y2-cp" type="button" data-y2cp="' + e(key + '|' + plat + '|' + fld) + '">' + (label || 'Copy') + '</button>'; };
-    var field = function (plat, label, fld, val, note) { if (!val || (Array.isArray(val) && !val.length)) return ''; var txt = Array.isArray(val) ? val.join(fld === 'tags' ? ', ' : fld === 'chapters' ? '\n' : ' ') : String(val); return '<div class="y2-pf"><div class="y2-pfh"><span>' + label + (note ? ' <small>' + note + '</small>' : '') + '</span>' + cp(plat, fld) + '</div><p' + (fld === 'description' || fld === 'caption' || fld === 'chapters' ? ' class="y2-pre"' : '') + '>' + e(txt) + '</p></div>'; };
-    var plats = ['youtube_short', 'youtube_long', 'instagram_reel'].filter(function (k) { return P[k]; });
-    return '<div class="y2-pack">' + (kw.primary ? '<p class="y2-kw">Main keyword <b>' + e(kw.primary) + '</b>' + (kw.secondary || []).map(function (s) { return '<span>' + e(s) + '</span>'; }).join('') + '</p>' : '') +
-      plats.map(function (k) {
-        var p = P[k], ch = packChecks(k, p, kw), first = String(p.description || p.caption || '');
-        return '<section class="y2-plat y2-plat--' + PLAT[k][1] + '"><header><b>' + PLAT[k][0] + '</b>' + cp(k, '*', 'Copy all') + '</header>' +
-          field(k, 'Title', 'title', p.title, String(p.title || '').length + ' / 100') + ((p.titles_alt || []).length ? '<p class="y2-alt">Other titles: ' + p.titles_alt.map(e).join(' · ') + '</p>' : '') +
-          field(k, k === 'instagram_reel' ? 'Caption' : 'Description', k === 'instagram_reel' ? 'caption' : 'description', first, (k === 'instagram_reel' ? 'first 125 show' : 'first line shows in search')) +
-          field(k, 'Chapters', 'chapters', p.chapters) + field(k, 'Keywords', 'keywords', p.keywords) + field(k, 'Hashtags', 'hashtags', p.hashtags, (p.hashtags || []).length + (k === 'instagram_reel' ? ' / 5' : '')) +
-          field(k, 'Tags', 'tags', p.tags, tagChars(p.tags) + ' / 500') + (k !== 'instagram_reel' && (p.tags || []).length && tagChars(p.tags) < 440 ? '<p class="y2-small">Only ' + tagChars(p.tags) + ' of the 500 are used. <button class="link" type="button" data-y2tags="' + e(key + '|' + k) + '"' + (busy ? ' disabled' : '') + '>Add more tags (AI)</button></p>' : '') + field(k, 'On screen, first second', 'on_screen', p.on_screen) + field(k, 'Cover', 'cover', p.cover) + field(k, 'Alt text', 'alt_text', p.alt_text) + field(k, 'Pinned comment', 'pinned_comment', p.pinned_comment) +
-          '<ul class="y2-chk">' + ch.map(function (c) { return '<li class="' + c[0] + '"><i>' + (c[0] === 'ok' ? '✓' : c[0] === 'bad' ? '✕' : '!') + '</i>' + e(c[1]) + '</li>'; }).join('') + '</ul>' + (p.why ? '<p class="y2-why">' + e(p.why) + '</p>' : '') + '</section>';
-      }).join('') + ((P.ranks_now || []).length ? '<details class="y2-det"><summary>What ranks now</summary><ul>' + P.ranks_now.map(function (r) { return '<li>' + e(r) + '</li>'; }).join('') + '</ul></details>' : '') +
-      '<p class="y2-small">Written ' + e(when(P.at)) + ' · <button class="link" type="button" data-y2pack="' + e(key) + '"' + (busy ? ' disabled' : '') + '>' + (busy ? 'Waiting…' : 'Write it again') + '</button></p></div>';
+    var box = function (plat, label, note, fld, inner, cpl, wide) { return '<div class="y2-box' + (wide ? ' w' : '') + '"><div class="y2-boxh"><span>' + label + (note ? ' <small>' + note + '</small>' : '') + '</span>' + (fld ? cp(plat, fld, cpl) : '') + '</div>' + inner + '</div>'; };
+    var pre = function (t) { return '<p class="y2-pre">' + e(t || '') + '</p>'; }, tagsHTML = function (l) { return (l || []).length ? '<p class="y2-hash">' + l.map(e).join(' ') + '</p>' : '<p class="y2-none">None yet</p>'; };
+    var chips = function (l) { return (l || []).length ? '<p class="y2-chips">' + l.map(function (t) { return '<span>' + e(t) + '</span>'; }).join('') + '</p>' : '<p class="y2-none">None yet</p>'; };
+    var plats = ['youtube_short', 'youtube_long', 'instagram_reel'].filter(function (k) { return P[k]; }), miss = P.missing || [];
+    var head = toneChips(it, busy) + '<div class="y2-packbar"><span>Written ' + e(when(P.at)) + (P.tone ? ' in the <b>' + e((PACK_TONES.filter(function (t) { return t[0] === P.tone; })[0] || T)[1]) + '</b> tone' : '') + '</span>' + go(P.tone && P.tone !== T[0] ? 'Write it again as ' + T[1] : 'Write it again') + '</div>' +
+      (miss.length ? '<div class="y2-miss"><b>Missing:</b> ' + miss.map(function (m) { return e((PLAT[m[0]] ? PLAT[m[0]][0] + ' ' : '') + (m[1] === '*' ? 'everything' : (PACK_NAMES[m[1]] || m[1]).toLowerCase())); }).join(', ') + ' <button class="btn btn--sm" type="button" data-y2fill="' + e(key) + '"' + (busy ? ' disabled' : '') + '>Fill what’s missing (AI)</button></div>' : '');
+    var kwBox = function (plat) { var IG = plat === 'instagram_reel', l = IG ? (P[plat].keywords || []) : [kw.primary].concat(kw.secondary || []).filter(Boolean);
+      return box(IG ? plat : 'keyword', 'Keywords', l.length + (IG ? ' for Instagram search' : ' for search'), IG ? 'keywords' : 'kw', chips(l), 'Copy keywords'); };
+    return '<div class="y2-pack">' + head + plats.map(function (k) {
+      var p = P[k], ch = packChecks(k, p, kw), IG = k === 'instagram_reel', tc = tagChars(p.tags), b = '';
+      if (!IG) {
+        b += box(k, 'Title', String(p.title || '').length + ' / 100', 'title', '<p class="y2-bigt">' + e(p.title || '') + '</p>' + ((p.titles_alt || []).length ? '<ol class="y2-alts">' + p.titles_alt.map(function (t, i) { return '<li><span>' + e(t) + '</span>' + cp(k, 'alt:' + i) + '</li>'; }).join('') + '</ol>' : ''), 'Copy title', true);
+        b += box(k, 'Description and hashtags', 'first line shows in search · one copy, ready to paste', 'body', pre(p.description) + ((p.chapters || []).length ? pre(p.chapters.join('\n')) : '') + tagsHTML(p.hashtags), 'Copy description + hashtags', true);
+        b += box(k, 'Tags', tc + ' / 500', 'tags', '<p class="y2-tags">' + e((p.tags || []).join(', ')) + '</p>' + ((p.tags || []).length && tc < 440 ? '<p class="y2-small">Only ' + tc + ' of the 500 are used. <button class="link" type="button" data-y2tags="' + e(key + '|' + k) + '"' + (busy ? ' disabled' : '') + '>Add more tags (AI)</button></p>' : ''), 'Copy tags');
+        b += kwBox(k);
+        if (k === 'youtube_short') b += box(k, 'Pinned comment', '', 'pinned_comment', '<p>' + e(p.pinned_comment || '') + '</p>', 'Copy', true);
+      } else {
+        b += box(k, 'Caption and hashtags', 'first 125 characters show · one copy, ready to paste', 'body', pre(p.caption) + tagsHTML(p.hashtags), 'Copy caption + hashtags', true);
+        b += kwBox(k);
+        b += box(k, 'On screen, first second', '', 'on_screen', '<p class="y2-bigt">' + e(p.on_screen || '') + '</p>');
+        b += box(k, 'Cover text', '', 'cover', '<p class="y2-bigt">' + e(p.cover || '') + '</p>');
+        b += box(k, 'Alt text', '', 'alt_text', '<p>' + e(p.alt_text || '') + '</p>');
+      }
+      return '<section class="y2-plat y2-plat--' + PLAT[k][1] + '"><header><b>' + PLAT[k][0] + '</b></header><div class="y2-boxes">' + b + '</div>' +
+        '<details class="y2-chkd"><summary>Checks: ' + ch.filter(function (c) { return c[0] === 'ok'; }).length + ' of ' + ch.length + ' fine' + (ch.some(function (c) { return c[0] !== 'ok'; }) ? ' · ' + ch.filter(function (c) { return c[0] !== 'ok'; }).length + ' to look at' : '') + '</summary><ul class="y2-chk">' + ch.map(function (c) { return '<li class="' + c[0] + '"><i>' + (c[0] === 'ok' ? '✓' : c[0] === 'bad' ? '✕' : '!') + '</i>' + e(c[1]) + '</li>'; }).join('') + '</ul>' + (p.why ? '<p class="y2-why">' + e(p.why) + '</p>' : '') + '</details></section>';
+    }).join('') + ((P.ranks_now || []).length ? '<details class="y2-det"><summary>What ranks now</summary><ul>' + P.ranks_now.map(function (r) { return '<li>' + e(r) + '</li>'; }).join('') + '</ul></details>' : '') + '</div>';
   }
 
   /* ---- the page */
@@ -17407,9 +17555,11 @@ window.Mp4Muxer = Mp4Muxer;
     if (b.hasAttribute('data-y2restore')) { var it2 = itemsAll().filter(function (x) { return x.key === a('data-y2restore'); })[0]; if (it2) { it2.f.restored = true; touchBatch(it2.bt); ST.view = 'ideas'; ST.sel = it2.key; draw(); N.toast('Restored. It’s back in Ideas.'); } return true; }
     if (b.hasAttribute('data-y2pack')) { packRun(a('data-y2pack')); return true; }
     if (b.hasAttribute('data-y2tags')) { tagsMore(a('data-y2tags')); return true; }   // v119
+    if (b.hasAttribute('data-y2fill')) { fillMissing(a('data-y2fill')); return true; }   // v120
+    if (b.hasAttribute('data-y2ptone')) { var tq = a('data-y2ptone').split('|'); ST.packTone = ST.packTone || {}; ST.packTone[tq[0]] = tq[1]; try { localStorage.setItem(PTKEY, tq[1]); } catch (x) {} drawPane(); return true; }
     if (b.hasAttribute('data-y2cp')) {
       var p = a('data-y2cp').split('|'), it3 = itemsAll().filter(function (x) { return x.key === p[0]; })[0], P = it3 && it3.f.pack && it3.f.pack[p[1]]; if (!P) return true;
-      var v = p[2] === '*' ? packText(p[1], P) : P[p[2]]; copy(Array.isArray(v) ? v.join(p[2] === 'tags' ? ', ' : p[2] === 'chapters' ? '\n' : ' ') : String(v || '')); return true;
+      copy(packCopyVal(p[1], P, p[2])); N.toast(p[2] === 'body' ? (p[1] === 'instagram_reel' ? 'Caption and hashtags copied' : 'Description and hashtags copied') : 'Copied'); return true;   // v120
     }
     if (b.id === 'ytFind') { runEngine(); return true; }
     // v113: delete one idea, a selection, a whole run, or everything in Rejected
@@ -17567,6 +17717,17 @@ window.Mp4Muxer = Mp4Muxer;
     '#v-ytideas .y2-pill{display:inline-flex;gap:4px;align-items:center;font-size:11.5px;font-weight:500;padding:2px 8px;border-radius:999px}#v-ytideas .y2-pill.p{background:var(--gs);color:var(--g)}#v-ytideas .y2-pill.f{background:var(--rs);color:var(--r)}',
     '#v-ytideas .y2-gates p{margin:6px 0 6px;font-size:14px;line-height:1.5}#v-ytideas .y2-by{display:block;font-size:11.5px;color:var(--fa);line-height:1.45}',
     '#v-ytideas .y2-warn{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px}#v-ytideas .y2-warn li{display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.45;padding:10px 12px;border-radius:12px;background:var(--as);border:1px solid #f4e2bb;color:#7a5414}#v-ytideas .y2-warn li .ic{margin-top:2px;color:var(--a)}',
+    '#v-ytideas .y2-tone{background:#fff;border-radius:20px;padding:16px 18px}#v-ytideas .y2-toneh{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin-bottom:12px}#v-ytideas .y2-toneh b{font-weight:600;font-size:14px}#v-ytideas .y2-toneh small{color:var(--mu);font-size:12.5px}',
+    '#v-ytideas .y2-tonechips{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}#v-ytideas .y2-tc{text-align:left;border:1px solid #e6e8f0;background:#f6f7fa;border-radius:14px;padding:10px 12px;cursor:pointer;font:inherit;color:var(--ink);display:grid;gap:3px}#v-ytideas .y2-tc b{font-weight:600;font-size:13px}#v-ytideas .y2-tc small{font-size:11.5px;color:var(--mu);line-height:1.4}#v-ytideas .y2-tc.on{background:#1f2330;border-color:#1f2330;color:#fff}#v-ytideas .y2-tc.on small{color:#c9cbe0}',
+    '#v-ytideas .y2-toneex{margin:12px 0 0;font-size:13px;color:#4a4d68;font-style:italic}',
+    '#v-ytideas .y2-packbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--mu)}#v-ytideas .y2-miss{background:#fff4e5;color:#7a4b00;border-radius:14px;padding:10px 14px;font-size:13px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}',
+    '#v-ytideas .y2-boxes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#v-ytideas .y2-box{background:#fff;border-radius:16px;padding:14px 16px;min-width:0}#v-ytideas .y2-box.w{grid-column:1/-1}',
+    '#v-ytideas .y2-boxh{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12px;color:var(--mu);margin-bottom:8px}#v-ytideas .y2-boxh small{margin-left:6px;color:var(--fa)}#v-ytideas .y2-box p{margin:6px 0 0;font-size:14px;line-height:1.55;word-break:break-word}#v-ytideas .y2-box .y2-bigt{font-size:16px;font-weight:500;margin:0}',
+    '#v-ytideas .y2-alts{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:6px}#v-ytideas .y2-alts li{display:flex;justify-content:space-between;gap:10px;align-items:center;background:#f6f7fa;border-radius:12px;padding:8px 12px;font-size:13.5px}',
+    '#v-ytideas .y2-hash{color:#3b4a9e}#v-ytideas .y2-tags{font-size:13px!important;color:#3a3f52}#v-ytideas .y2-chips{display:flex;flex-wrap:wrap;gap:6px}#v-ytideas .y2-chips span{background:#f1f2f7;border-radius:999px;padding:3px 10px;font-size:12.5px}#v-ytideas .y2-none{color:#b2541a!important;font-size:13px!important}',
+    '#v-ytideas .y2-box .y2-cp{flex:none;background:#1f2330!important;color:#fff!important;border:0!important;padding:5px 12px!important}#v-ytideas .y2-alts .y2-cp{background:#fff!important;color:var(--ink)!important}',
+    '#v-ytideas .y2-chkd summary{cursor:pointer;font-size:12.5px;color:var(--mu);margin-top:12px}#v-ytideas .y2-plat header{margin-bottom:12px}',
+    '@media (max-width:720px){#v-ytideas .y2-boxes{grid-template-columns:1fr}}',
     '#v-ytideas .y2-pack{display:flex;flex-direction:column;gap:14px}#v-ytideas .y2-kw{font-size:13px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0}#v-ytideas .y2-kw b{font-weight:600}#v-ytideas .y2-kw span{background:#f1f2f7;border-radius:999px;padding:2px 9px;font-size:12px}',
     '#v-ytideas .y2-plat{border-radius:18px;padding:14px 16px;background:#fff;border:1px solid var(--ln)}#v-ytideas .y2-plat header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}#v-ytideas .y2-plat header b{font-weight:600;font-size:15px}',
     '#v-ytideas .y2-plat--yt header b::before{content:"▶";color:#ff3b30;margin-right:8px;font-size:12px}#v-ytideas .y2-plat--ig header b::before{content:"◎";color:#d62976;margin-right:8px}',
@@ -17592,7 +17753,7 @@ window.Mp4Muxer = Mp4Muxer;
     sheet: sheet, wordRange: wordRange, findPrompt: findPrompt, buildPrompt: buildPrompt, clarifyPrompt: clarifyPrompt, elevenPrompt: elevenPrompt, heygenPrompt: heygenPrompt, ytPack: ytPack,
     spoilers: spoilers, problems: problems, scoreOf: scoreOf, matchAll: matchAll, toks: toks, parseFeed: parseFeed, syncNow: syncNow, refreshChannel: refreshChannel,
     lint: lint, explorePrompt: explorePrompt, prodPack: prodPack, prodHTML: prodHTML, redraw: function () { if (sec && !sec.hidden) draw(); },
-    panelOf: panelOf, packChecks: packChecks, digPrompt: digPrompt, genPrompt: genPrompt, quickPrompt: quickPrompt, packPrompt: packPrompt, packClean: packClean, packFromText: packFromText, tagChars: tagChars,
+    panelOf: panelOf, packChecks: packChecks, digPrompt: digPrompt, genPrompt: genPrompt, quickPrompt: quickPrompt, packPrompt: packPrompt, packClean: packClean, packFromText: packFromText, tagChars: tagChars, packNormalize: packNormalize, packCopyVal: packCopyVal, PACK_TONES: PACK_TONES, PACK_SPEC: PACK_SPEC,
     brief: function () {                                               // for Aanya's daily brief in the calendar
       var all = itemsAll(), td = dayKeyIN(Date.now()), pass = all.filter(function (x) { return x.st === 'pass'; }), fresh = pass.filter(function (x) { return Date.now() - new Date(x.at).getTime() < 3 * DAY && !entry(keyOf(x.f.question)); });
       fresh.sort(function (a, b) { return ((b.sc && b.sc.total) || 0) - ((a.sc && a.sc.total) || 0); });
