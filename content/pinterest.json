@@ -1,6 +1,6 @@
 {
  "_how": "Written by scripts/build_v10.py from the public Pinterest feed of https://in.pinterest.com/nmxlabs/. Edit nothing here; it refreshes daily.",
- "updated": "2026-12-21",
+ "updated": "2026-12-22",
  "profile": "https://in.pinterest.com/nmxlabs/",
  "pins": [
   {
@@ -20,6 +20,12 @@
    "link": "https://www.pinterest.com/pin/1034490976949322271/",
    "img": "https://i.pinimg.com/564x/18/24/12/1824125696d9fd250f3358d804dbf16e.jpg",
    "date": "2026-12-18"
+  },
+  {
+   "title": "@canva 4 video models reveal its bigger AI bet Canva has put four third-party video models inside Dream Lab, alongside image and audio tools",
+   "link": "https://www.pinterest.com/pin/1034490976949265960/",
+   "img": "https://i.pinimg.com/564x/19/73/73/197373af4e9a658405376957274a3eac.jpg",
+   "date": "2026-12-16"
   },
   {
    "title": "@samsung and @intel bring AI courses to Indian youth Samsung and Intel are putting nine beginner AI courses on Galaxy Book product pages, wi",
@@ -139,12 +145,6 @@
    "title": "#brandstrategy #explore #creativeagency #digitalmarketing",
    "link": "https://www.pinterest.com/pin/1034490976948694124/",
    "img": "https://i.pinimg.com/564x/dc/75/3b/dc753b53bf698711f7406dfbf07aa9a7.jpg",
-   "date": "2026-11-26"
-  },
-  {
-   "title": "design that stops the scroll. marketing that closes the deal. (the alien? that's our creative director on a monday. he's very expressive.) w",
-   "link": "https://www.pinterest.com/pin/1034490976948694123/",
-   "img": "https://i.pinimg.com/564x/f5/64/25/f56425cdd65540d8102707c1f40f5f32.jpg",
    "date": "2026-11-26"
   }
  ]

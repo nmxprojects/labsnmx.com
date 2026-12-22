@@ -1,6 +1,21 @@
 {
- "updated": "2026-12-21",
+ "updated": "2026-12-22",
  "news": [
+  {
+   "id": "claude-5-6-brings-editable-3d-builds-but-only-to-paid-plans",
+   "date": "2026-12-22",
+   "topic": "AI",
+   "region": "Global",
+   "title": "Claude 5.6 brings editable 3D builds, but only to paid plans",
+   "summary": "Anthropic’s Claude Opus 5.6 and Sonnet 5.6 arrived on 21 December with 3D Builds, a beta tool for editable models from instructions. [1][2] It is limited to Pro, Max and Ultra, while Sonnet 5.6 becomes the Free plan’s default. [1][2] Opus scored 91.4% on BenchCAD 2.1, up from 65.3% for 5.5. [1] Designers now have a new prototyping route to…",
+   "take": "We’d treat 3D Builds as a concepting tool, then keep CAD checks and physical testing with the team.",
+   "source": "Anthropic News",
+   "url": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
+   "link": "https://labsnmx.com/news/claude-5-6-brings-editable-3d-builds-but-only-to-paid-plans/",
+   "added_at": "2026-12-22T06:37:05Z",
+   "notify": true,
+   "image": "https://labsnmx.com/assets/home/news-claude-5-6-brings-editable-3d-builds-but-only-to-p.webp"
+  },
   {
    "id": "grok-bot-traces-celebrity-eye-movements-but-misses-the-harde",
    "date": "2026-12-21",
@@ -378,18 +393,6 @@
    "source": "Brand Chanakya (industry statistics)",
    "url": "https://brandchanakya.in/india-quick-commerce-and-e-commerce-statistics/",
    "link": "https://labsnmx.com/news/flipkart-minutes-passes-1-000-fulfilment-centres/"
-  },
-  {
-   "id": "figma-pushes-into-marketing-assets",
-   "date": "2026-06-30",
-   "topic": "AI",
-   "region": "Global",
-   "title": "Figma Buzz pushes Figma into marketing assets",
-   "summary": "Figma Buzz, launched at Config 2025 alongside Make and Sites, lets brand designers lock templates, styles and assets so marketers can make on-brand social posts, ads and event materials themselves, even thousands at once from a spreadsheet. It comes with Figma's content seat, from $8 a month, putting Figma up against Canva and Adobe Express.",
-   "take": "If your brand system lives in Figma, Buzz may replace much Canva work. If it lives in Canva, stay.",
-   "source": "Spanbox",
-   "url": "https://spanbox.co/blogs/figma-vs-canva",
-   "link": "https://labsnmx.com/news/figma-pushes-into-marketing-assets/"
   }
  ],
  "posts": [
