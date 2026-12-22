@@ -1091,6 +1091,10 @@ def main():
     try:                                                                # v36: one footer on every page, always
         import sync_chrome; sync_chrome.main()
     except Exception as e: print('footer sync skipped:', e)
+    try:                                                                # v124: the Creator's phone app (APK), only when its files have changed
+        import build_phone; build_phone.build(); CHANGED.extend(build_phone.WRITTEN)
+        for note in build_phone.NOTES: print('phone app: ' + note)
+    except Exception as e: print('phone app skipped: ' + str(e))
     print(f'{today}: {len(published)} posts live, {len(CHANGED)} files updated.')
 
 if __name__ == '__main__':

@@ -56,10 +56,11 @@ const base = {
   body: clip(c.body, 200),
   url: c.url || 'https://labsnmx.com/',
   image: /^https:\/\//.test(c.image) ? c.image : (/^https:\/\//.test(clip(env.IMAGE, 500)) ? clip(env.IMAGE, 500) : undefined),   // v15: the picture passed to a manual or instant send
-  tag: `${c.type}-${c.id}`,
+  tag: c.tag || `${c.type}-${c.id}`,
+  kind: c.kind || undefined, ref: c.ref || undefined,             // v43: alerts to your own phone
   campaign: c.id,
 };
-const ttl = c.type === 'test' ? 3600 : 2 * 24 * 3600;            // undelivered notifications expire after 2 days
+const ttl = Number(c.ttl) || (c.type === 'test' ? 3600 : 2 * 24 * 3600);            // undelivered notifications expire after 2 days
 const delivered = [], expired = [], failed = [];
 const queue = subs.slice();
 
@@ -68,7 +69,7 @@ async function worker() {
     const s = queue.shift();
     const payload = JSON.stringify({ ...base, sid: s.id });
     try {
-      await webpush.sendNotification({ endpoint: s.endpoint, keys: s.keys }, payload, { TTL: ttl, urgency: 'normal', timeout: 15000 });
+      await webpush.sendNotification({ endpoint: s.endpoint, keys: s.keys }, payload, { TTL: ttl, urgency: c.urgency === 'high' ? 'high' : 'normal', timeout: 15000 });
       delivered.push(s.id);
     } catch (e) {
       const code = e.statusCode || 0;

@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#eef0f4" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#101114" media="(prefers-color-scheme:dark)">
+<title>NMX Creator</title><link rel="icon" href="/dashboard/creator/phone/icons/icon-192.png"><link rel="apple-touch-icon" href="/dashboard/creator/phone/icons/apple-touch-icon.png"><link rel="manifest" href="/dashboard/creator/phone/manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Creator">
+<style>
+@font-face{font-family:"Liliana";src:url("/assets/liliana.woff2") format("woff2");font-display:swap}
+:root{color-scheme:light dark;--bg:#eef0f4;--card:#fff;--soft:#f3f4f8;--ink:#1d1f27;--mut:#737788;--line:#e6e8ef;--act:#5b66a8;--actsoft:#eceef8;--red:#d9573f;--redsoft:#fcefec;--green:#2f8f63;--greensoft:#e9f6ef;--amb:#a8731a;--ambsoft:#fcf4e4;--onact:#fff;--off:#c3c6d2}
+@media (prefers-color-scheme:dark){:root{--bg:#101114;--card:#1b1d22;--soft:#24262d;--ink:#eceef4;--mut:#9a9fb0;--line:#2b2e36;--act:#8d98dc;--actsoft:#262a3f;--red:#f08a74;--redsoft:#38221e;--green:#6fcb9d;--greensoft:#1a3126;--amb:#e0b061;--ambsoft:#352a17;--onact:#12131a;--off:#4b4f5c}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,Roboto,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,textarea{font:inherit;color:inherit}button{border:0;background:none;padding:0;cursor:pointer}a{color:inherit;text-decoration:none}[hidden]{display:none!important}
+main{padding:calc(18px + env(safe-area-inset-top)) 16px calc(104px + env(safe-area-inset-bottom));max-width:640px;margin:auto}
+h1{font:400 32px/1.1 Liliana,Inter,Roboto,sans-serif;margin:6px 0 2px;letter-spacing:-.4px}.sub{color:var(--mut);font-size:13.5px;margin:0 0 14px}
+.card{background:var(--card);border-radius:22px;padding:16px 16px 14px;margin:0 0 10px;animation:in .28s ease backwards}@keyframes in{from{opacity:0;transform:translateY(6px)}}@media (prefers-reduced-motion:reduce){.card{animation:none}}
+.seg{display:flex;gap:6px;overflow-x:auto;margin:0 -16px 12px;padding:0 16px;scrollbar-width:none}.seg::-webkit-scrollbar{display:none}
+.seg button{flex:none;background:var(--card);border-radius:99px;padding:9px 15px;font-size:13.5px;color:var(--mut);min-height:40px}.seg button.on{background:var(--ink);color:var(--bg)}
+.meta{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--mut);margin-bottom:6px;flex-wrap:wrap}.tag{border-radius:99px;padding:3px 9px;font-size:12px;background:var(--actsoft);color:var(--act)}.tag.now{background:var(--redsoft);color:var(--red)}.tag.press{background:var(--ambsoft);color:var(--amb)}.tag.ok{background:var(--greensoft);color:var(--green)}
+.card h2{font-size:17px;line-height:1.32;font-weight:600;margin:0 0 5px;letter-spacing:-.1px}.why{color:var(--mut);font-size:13.5px;margin:0 0 12px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.b{background:var(--soft);border-radius:99px;padding:0 15px;min-height:42px;font-size:13.5px;display:inline-flex;align-items:center;gap:7px}.b.p{background:var(--act);color:#fff}@media (prefers-color-scheme:dark){.b.p{color:#12131a}}.b.on{background:var(--greensoft);color:var(--green)}.b:active,.seg button:active{transform:scale(.97)}
+.stat{display:flex;gap:14px;align-items:center;width:100%;text-align:left}.stat b{font-size:26px;font-weight:500;letter-spacing:-.5px}.stat span{color:var(--mut);font-size:13px;line-height:1.35}
+.empty{text-align:center;padding:34px 20px}.empty b{display:block;font-size:17px;font-weight:600;margin:0 0 4px}.empty p{color:var(--mut);margin:0}
+nav{position:fixed;inset:auto 0 0;background:var(--card);border-radius:24px 24px 0 0;display:flex;padding:8px 8px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(30,34,60,.07);z-index:5}nav button{flex:1;display:grid;justify-items:center;gap:3px;font-size:11.5px;color:var(--mut);min-height:50px;align-content:center;position:relative}nav button.on{color:var(--act)}nav i{position:absolute;top:4px;left:calc(50% + 8px);background:var(--red);width:8px;height:8px;border-radius:9px}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.b svg{width:17px;height:17px}
+.day{font-size:13px;color:var(--mut);margin:16px 4px 8px}.slot{display:grid;grid-template-columns:64px 1fr auto;gap:10px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}.slot:first-child{border:0}.slot time{color:var(--mut);font-size:13px}.slot b{font-weight:500;display:block}.slot small{color:var(--mut);display:block;font-size:12.5px}
+label.sw{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--line)}label.sw:first-of-type{border:0}label.sw small{display:block;color:var(--mut);font-size:12.5px}label.sw input{appearance:none;flex:none;width:46px;height:28px;border-radius:99px;background:var(--line);position:relative;transition:.2s;margin:0}label.sw input:after{content:"";position:absolute;width:22px;height:22px;border-radius:50%;background:#fff;top:3px;left:3px;transition:.2s}label.sw input:checked{background:var(--act)}label.sw input:checked:after{left:21px}
+input[type=text],input[type=date],input[type=time],textarea{background:var(--soft);border:0;border-radius:16px;padding:12px 14px;width:100%;outline:2px solid transparent;font-size:16px}input:focus,textarea:focus{outline-color:var(--act)}textarea{resize:vertical;min-height:74px}
+#code{text-align:center;letter-spacing:6px;font-size:24px;text-transform:uppercase;padding:16px 8px}
+.sheet{position:fixed;inset:0;background:rgba(20,22,34,.35);z-index:9;display:flex;align-items:flex-end}.sheet>div{background:var(--card);border-radius:26px 26px 0 0;width:100%;max-height:84vh;overflow:auto;padding:20px 18px calc(24px + env(safe-area-inset-bottom));animation:in .22s ease}.sheet h3{margin:0 0 8px;font-size:19px;font-weight:600}.sheet li{margin:0 0 10px}.sheet ul{padding:0;list-style:none;margin:12px 0}
+#toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:11px 17px;border-radius:99px;font-size:13.5px;z-index:20;max-width:88vw;text-align:center}
+.top{display:flex;justify-content:space-between;align-items:flex-start}.ib{width:44px;height:44px;border-radius:50%;background:var(--card);display:grid;place-items:center}.spin svg{animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(1turn)}}
+.cp-bk{position:fixed;inset:0;z-index:2147482000;background:transparent}.cp{position:absolute;width:328px;max-width:calc(100vw - 24px);background:var(--card);border-radius:26px;padding:16px;box-shadow:0 18px 60px rgba(30,34,60,.18),0 2px 8px rgba(30,34,60,.06);color:var(--ink);font-size:14px;animation:cpin .16s ease}
+@keyframes cpin{from{opacity:0;transform:translateY(-6px)}}@media (prefers-reduced-motion:reduce){.cp{animation:none}}
+.cp button{border:0;background:none;font:inherit;color:inherit;cursor:pointer;padding:0;margin:0;min-width:0}.cp button:focus-visible,.cp select:focus-visible{outline:2px solid var(--act);outline-offset:2px}.cp button:disabled{cursor:default}
+.cp-q{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.cp-q button{background:var(--soft);border-radius:999px;padding:0 12px;min-height:32px;font-size:12.8px;color:var(--ink)}.cp-q button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.cp-h{display:flex;align-items:center;justify-content:space-between;margin:0 0 6px}.cp-h>button{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--soft)}.cp-h>button:disabled{opacity:.35}.cp-h svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cp-h label{margin:0}.cp-h select{appearance:none;border:0;background:none;font:inherit;font-size:15.5px;font-weight:500;text-align:center;text-align-last:center;color:var(--ink);padding:7px 10px;border-radius:12px;cursor:pointer;width:auto;min-height:38px}
+.cp-g{display:grid;grid-template-columns:repeat(7,1fr);row-gap:2px}.cp-w{text-align:center;font-size:12px;color:var(--mut);padding:6px 0}
+.cp-g button{height:40px;position:relative;font-size:14px;display:grid;place-items:center}.cp-g button i{font-style:normal;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;position:relative;z-index:1}
+.cp-g button:not(:disabled):not(.s):not(.e):hover i{background:var(--soft)}.cp-g button:disabled{color:var(--off)}.cp-g .t i{box-shadow:inset 0 0 0 1.5px var(--act)}
+.cp-g .m,.cp-g .s,.cp-g .e{background:var(--actsoft)}.cp-g .s{border-radius:20px 0 0 20px}.cp-g .e{border-radius:0 20px 20px 0}.cp-g .s.e,.cp-g .e:nth-child(7n+1),.cp-g .s:nth-child(7n){background:none}.cp-g .s i,.cp-g .e i{background:var(--act);color:var(--onact);box-shadow:none}
+.cp-g .m:nth-child(7n+1){border-radius:20px 0 0 20px}.cp-g .m:nth-child(7n){border-radius:0 20px 20px 0}
+.cp-f{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0 0;color:var(--mut);font-size:13.5px}.cp .cp-ok{background:var(--act);color:var(--onact);border-radius:999px;min-height:42px;padding:0 24px;font-size:14px}.cp .cp-ok:disabled{opacity:.4}
+.cp-bk.low{background:rgba(20,22,34,.35);display:flex;align-items:flex-end}.cp-bk.low .cp{position:static;width:100%;max-width:none;border-radius:26px 26px 0 0;padding:18px 16px calc(20px + env(safe-area-inset-bottom));animation-name:cpup}@keyframes cpup{from{transform:translateY(24px);opacity:0}}
+.low .cp-q{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px 14px;padding:0 16px}.low .cp-q button{flex:none;min-height:38px;font-size:13.5px}.low .cp-h>button{width:44px;height:44px}.low .cp-g button{height:46px}.low .cp-g button i{width:42px;height:42px}.low .cp-g .s,.low .cp-g .m:nth-child(7n+1){border-radius:23px 0 0 23px}.low .cp-g .e,.low .cp-g .m:nth-child(7n){border-radius:0 23px 23px 0}.low .cp-g .s.e{border-radius:23px}.low .cp-h select{font-size:16px}.low .cp .cp-ok{min-height:46px}
+.dr-c svg{width:16px;height:16px;vertical-align:-3px;margin-right:6px}
+</style>
+</head>
+<body>
+<main id="m"></main>
+<nav id="n" hidden></nav>
+<div id="s"></div><div id="toast" role="status" hidden></div>
+<script>/* v124: ONE CALENDAR FOR A DATE RANGE. Neeraj, 23 Dec: "date range should be in single calender window rather selecting from two
+   individual buttons". One window: tap the first day, tap the last day, press Show. Quick spans sit on top. Used by the Scoop desk,
+   the Flywheel, What's working, Prompts and answers, the calendar list, YouTube ideas, Post analysis, News Research and the phone app
+   (the same file is pasted into dashboard/creator/phone/index.html when it is built). */
+(function () {
+  'use strict';
+  var D = document, box = null, S = null, MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'], WD = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
+  function ist(t) { return new Date(t + 198e5).toISOString().slice(0, 10); }
+  function day(n) { return ist(Date.now() + (n || 0) * 864e5); }
+  function add(d, n) { var x = new Date(d + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); }
+  function mAdd(m, n) { var x = new Date(m + '-01T00:00:00Z'); x.setUTCMonth(x.getUTCMonth() + n); return x.toISOString().slice(0, 7); }
+  function mEnd(m) { return add(mAdd(m, 1) + '-01', -1); }
+  function dow(d) { return (new Date(d + 'T00:00:00Z').getUTCDay() + 6) % 7; }
+  function days(a, b) { return Math.round((Date.parse(b) - Date.parse(a)) / 864e5) + 1; }
+  function dm(d, m, y) { return Number(d.slice(8)) + (m ? ' ' + MON[+d.slice(5, 7) - 1].slice(0, 3) : '') + (y ? ' ' + d.slice(0, 4) : ''); }
+  function label(a, b) {                                            // Today · 16 Dec · 16 to 23 Dec · 28 Nov to 3 Dec · 28 Dec 2025 to 4 Jan 2026
+    if (!a) return 'Pick dates'; b = b || a; var y = a.slice(0, 4) !== b.slice(0, 4) || b.slice(0, 4) !== day(0).slice(0, 4);
+    if (a === b) return a === day(0) ? 'Today' : a === day(-1) ? 'Yesterday' : a === day(1) ? 'Tomorrow' : dm(a, 1, y);
+    return dm(a, a.slice(0, 7) !== b.slice(0, 7) || y, a.slice(0, 4) !== b.slice(0, 4)) + ' to ' + dm(b, 1, y);
+  }
+  function spans(future) {
+    var t = day(0), m = t.slice(0, 7), mon = add(t, -dow(t));
+    return future ? [['Today', t, t], ['Tomorrow', add(t, 1), add(t, 1)], ['This week', mon, add(mon, 6)], ['Next 7 days', t, add(t, 6)], ['Next week', add(mon, 7), add(mon, 13)], ['This month', m + '-01', mEnd(m)], ['Last 7 days', add(t, -6), t]]
+      : [['Today', t, t], ['Yesterday', add(t, -1), add(t, -1)], ['Last 7 days', add(t, -6), t], ['Last 30 days', add(t, -29), t], ['This month', m + '-01', t], ['Last month', mAdd(m, -1) + '-01', mEnd(mAdd(m, -1))]];
+  }
+  function range() { var a = S.a, b = S.b || S.h || S.a; if (!a) return ['', '']; return a <= b ? [a, b] : [b, a]; }
+  function off(d) { return (S.max && d > S.max) || (S.min && d < S.min); }
+  function cls(d) { var r = range(), c = ''; if (r[0] && d >= r[0] && d <= r[1]) c = d === r[0] && d === r[1] ? ' s e' : d === r[0] ? ' s' : d === r[1] ? ' e' : ' m'; return c + (d === day(0) ? ' t' : ''); }
+  function months() { var L = [], a = S.min ? S.min.slice(0, 7) : mAdd(day(0).slice(0, 7), -24), b = S.max ? S.max.slice(0, 7) : mAdd(day(0).slice(0, 7), 12); if (S.m < a) a = S.m; if (S.m > b) b = S.m; for (var m = b; m >= a; m = mAdd(m, -1)) L.push(m); return L; }
+  function grid() {
+    var first = S.m + '-01', pad = dow(first), n = Number(mEnd(S.m).slice(8)), h = WD.map(function (w) { return '<span class="cp-w" aria-hidden="true">' + w + '</span>'; }).join(''), i, d;
+    for (i = 0; i < pad; i++) h += '<span></span>';
+    for (i = 1; i <= n; i++) { d = S.m + '-' + ('0' + i).slice(-2); h += '<button type="button" data-cpd="' + d + '" class="' + cls(d).trim() + '"' + (off(d) ? ' disabled' : '') + ' tabindex="' + (d === S.f ? 0 : -1) + '" aria-label="' + i + ' ' + MON[+S.m.slice(5) - 1] + ' ' + S.m.slice(0, 4) + '"><i>' + i + '</i></button>'; }
+    for (i = pad + n; i < 42; i++) h += '<span></span>';
+    return h;
+  }
+  function note() { var r = range(); return !S.a ? 'Tap the first day' : !S.b ? 'Now tap the last day' : label(r[0], r[1]) + (r[0] === r[1] ? '' : ', ' + days(r[0], r[1]) + ' days'); }
+  function draw(focus) {
+    var on = range(), L = spans(S.future), low = S.min && mAdd(S.m, -1) < S.min.slice(0, 7), high = S.max && mAdd(S.m, 1) > S.max.slice(0, 7);
+    box.querySelector('.cp').innerHTML = '<div class="cp-q">' + L.map(function (x, i) { return '<button type="button" data-cpq="' + i + '" aria-pressed="' + (!!S.b && on[0] === x[1] && on[1] === x[2]) + '">' + x[0] + '</button>'; }).join('') + '</div>' +
+      '<div class="cp-h"><button type="button" data-cpm="-1" aria-label="Month before"' + (low ? ' disabled' : '') + '><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg></button><label><select data-cps aria-label="Month">' + months().map(function (m) { return '<option value="' + m + '"' + (m === S.m ? ' selected' : '') + '>' + MON[+m.slice(5) - 1] + ' ' + m.slice(0, 4) + '</option>'; }).join('') + '</select></label><button type="button" data-cpm="1" aria-label="Month after"' + (high ? ' disabled' : '') + '><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg></button></div>' +
+      '<div class="cp-g" role="group" aria-label="Days">' + grid() + '</div>' +
+      '<div class="cp-f"><span role="status">' + note() + '</span><button type="button" class="cp-ok" data-cpok' + (S.a ? '' : ' disabled') + '>Show</button></div>';
+    if (focus) { var b = box.querySelector('[data-cpd="' + S.f + '"]'); if (b) b.focus({ preventScroll: true }); }
+  }
+  function paint() { [].forEach.call(box.querySelectorAll('[data-cpd]'), function (b) { b.className = cls(b.getAttribute('data-cpd')).trim(); }); box.querySelector('.cp-f span').textContent = note(); }
+  function tap(d) { if (!S.a || S.b) { S.a = d; S.b = ''; } else S.b = d; S.h = ''; S.f = d; draw(true); }
+  function go(d) { while (S.min && d < S.min) d = S.min; if (S.max && d > S.max) d = S.max; S.f = d; S.m = d.slice(0, 7); if (S.a && !S.b) S.h = d; draw(true); }
+  function ok() { if (!S.a) return; var r = range(), f = S.done; shut(); f(r[0], r[1]); }
+  function shut() { if (!box) return; var at = S.at; box.remove(); box = null; S = null; window.removeEventListener('resize', place); if (at && at.isConnected) at.focus({ preventScroll: true }); }
+  function place() {
+    if (!box || !S) return; var p = box.querySelector('.cp'), small = window.innerWidth < 640; box.classList.toggle('low', small); if (small || !S.at || !S.at.isConnected) { p.style.left = p.style.top = ''; if (!small) { p.style.left = Math.max(12, (window.innerWidth - p.offsetWidth) / 2) + 'px'; p.style.top = '80px'; } return; }
+    var r = S.at.getBoundingClientRect(), w = p.offsetWidth, h = p.offsetHeight, x = Math.min(Math.max(12, r.left + r.width / 2 - w / 2), window.innerWidth - w - 12), y = r.bottom + 8; if (y + h > window.innerHeight - 12) y = r.top - h - 8 > 12 ? r.top - h - 8 : Math.max(12, window.innerHeight - h - 12);
+    p.style.left = Math.round(x) + 'px'; p.style.top = Math.round(y) + 'px';
+  }
+  /* o: { at: the button pressed, from, to, min, max (today unless future), future, done(from, to) } */
+  function open(o) {
+    shut(); var t = day(0), a = o.from || '', b = o.to || a;
+    S = { at: o.at, a: a, b: b, h: '', min: o.min || '', max: o.max !== undefined ? o.max : o.future ? '' : t, future: !!o.future, done: o.done || function () {} };
+    if (S.max && S.b > S.max) S.b = S.max; S.f = S.b || (S.max && t > S.max ? S.max : t); S.m = S.f.slice(0, 7);
+    box = D.createElement('div'); box.className = 'cp-bk'; box.innerHTML = '<div class="cp" role="dialog" aria-modal="true" aria-label="Pick dates"></div>';
+    ((o.at && o.at.closest && o.at.closest('dialog[open]')) || D.body).appendChild(box); draw(); place(); draw(true);
+    box.addEventListener('click', function (ev) {
+      ev.stopPropagation(); if (ev.target === box) return shut(); var c = ev.target.closest('button'); if (!c || c.disabled) return;
+      if (c.hasAttribute('data-cpd')) return tap(c.getAttribute('data-cpd')); if (c.hasAttribute('data-cpok')) return ok();
+      if (c.hasAttribute('data-cpm')) { S.m = mAdd(S.m, Number(c.getAttribute('data-cpm'))); if (S.f.slice(0, 7) !== S.m) S.f = S.m + '-01'; draw(); var n = box.querySelector('[data-cpm="' + c.getAttribute('data-cpm') + '"]'); if (n && !n.disabled) n.focus({ preventScroll: true }); return; }
+      if (c.hasAttribute('data-cpq')) { var x = spans(S.future)[c.getAttribute('data-cpq')]; S.a = x[1]; S.b = x[2]; return ok(); }
+    });
+    box.addEventListener('mouseover', function (ev) { var c = ev.target.closest && ev.target.closest('[data-cpd]'); if (c && S && S.a && !S.b && !c.disabled) { S.h = c.getAttribute('data-cpd'); paint(); } });
+    box.addEventListener('change', function (ev) { ev.stopPropagation(); if (ev.target.hasAttribute('data-cps')) { S.m = ev.target.value; S.f = S.m + '-01'; draw(); box.querySelector('[data-cps]').focus({ preventScroll: true }); } });
+    box.addEventListener('keydown', function (ev) {
+      var k = ev.key, d = ev.target.getAttribute && ev.target.getAttribute('data-cpd'); if (k === 'Escape') { ev.preventDefault(); ev.stopPropagation(); return shut(); }
+      if (k === 'Tab') { var F = [].filter.call(box.querySelectorAll('button:not([disabled]),select'), function (x) { return x.tabIndex >= 0; }), i = F.indexOf(ev.target); if (ev.shiftKey ? i <= 0 : i === F.length - 1) { ev.preventDefault(); F[ev.shiftKey ? F.length - 1 : 0].focus(); } return; }
+      if (!d) return; var n = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[k], to = n ? add(d, n) : k === 'PageUp' ? mAdd(d.slice(0, 7), -1) + '-01' : k === 'PageDown' ? mAdd(d.slice(0, 7), 1) + '-01' : k === 'Home' ? add(d, -dow(d)) : k === 'End' ? add(d, 6 - dow(d)) : ''; if (to) { ev.preventDefault(); go(to); }
+    });
+    window.addEventListener('resize', place);
+  }
+  window.NMX_PICK = { open: open, close: shut, label: label, spans: spans, day: day, add: add, isOpen: function () { return !!box; } };
+})();
+</script>
+<script>
+(function () {
+  'use strict';
+  var A = window.NMXPhone || null, $ = function (s) { return document.querySelector(s); }, LS = { get: function (k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (x) { return null; } }, set: function (k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (x) {} } };
+  var nat = function (f, a) { try { return A && A[f] ? (a === undefined ? A[f]() : A[f](a)) : null; } catch (x) { return null; } }, J = function (t) { try { return JSON.parse(t); } catch (x) { return null; } };
+  var BACK = 'https://script.google.com/macros/s/AKfycbyYTYcTqs6n_QhlNHhGYyjB_G1P4mqzAb0B1fURwsxkSEqJNQv5_p6UXCLPbcLWQkE/exec';
+  var PK = window.NMX_PICK, ST = { tab: 'scoop', rng: 'today', from: '', to: '', cf: '', ct: '', f: 'all', cal: 'today', D: J(nat('cached')) || LS.get('nmx-ph-data'), busy: false, err: '' };
+  // v124: outside the Android app this page installs from the browser and gets the same instant alerts through web push
+  var WEB = { ok: !A && 'serviceWorker' in navigator, reg: null, sub: null, ask: null, app: null, home: !A && (window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true), ios: /iPhone|iPad/.test(navigator.userAgent) };
+  function webSub() { if (!WEB.reg || !WEB.reg.pushManager) return Promise.resolve(null); return WEB.reg.pushManager.getSubscription().then(function (s) { WEB.sub = s; return s; }).catch(function () { return null; }); }
+  function vapid() { var k = LS.get('nmx-ph-vapid'); if (k && k.length > 80) return Promise.resolve(k); return fetch('/assets/nmx.js').then(function (r) { return r.text(); }).then(function (x) { var m = /VAPID_PUBLIC_KEY:\s*'([\w-]{80,})'/.exec(x); if (!m) throw new Error('The site’s alert key is missing.'); LS.set('nmx-ph-vapid', m[1]); return m[1]; }); }
+  function bytes(k) { var s = atob((k + '==='.slice((k.length + 3) % 4)).replace(/-/g, '+').replace(/_/g, '/')), a = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a; }
+  function webAlerts() {
+    if (!WEB.reg || !WEB.reg.pushManager || !window.Notification) return toast(WEB.ios && !WEB.home ? 'On iPhone, add it to your home screen first' : 'This browser can’t show alerts. Use Chrome.');
+    Notification.requestPermission().then(function (p) { if (p !== 'granted') { draw(); return toast('Alerts are blocked for this site in your browser’s settings'); } return vapid().then(function (k) { return WEB.reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes(k) }); }).then(function (s) { WEB.sub = s; draw(); toast('Alerts are on'); return sync(true); }); }).catch(function (x) { toast(x.message || 'Couldn’t turn alerts on. Try again.'); });
+  }
+  if (WEB.ok) {
+    navigator.serviceWorker.register('/dashboard/creator/phone/sw.js', { scope: '/dashboard/creator/phone/' }).then(function (r) { WEB.reg = r; return webSub(); }).then(function (s) { if (tok()) { draw(); if (s) sync(true); } }).catch(function () {});
+    navigator.serviceWorker.addEventListener('message', function (ev) { if (ev.data === 'sync') sync(true); });
+    fetch('/dashboard/creator/phone/app.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { WEB.app = j && j.version ? j : null; if (WEB.app && tok() && ST.tab === 'you') draw(); }).catch(function () {});
+  }
+  window.addEventListener('beforeinstallprompt', function (ev) { ev.preventDefault(); WEB.ask = ev; draw(); });
+  window.addEventListener('appinstalled', function () { WEB.ask = null; WEB.home = true; toast('Installed. Look for the black nmx icon.'); draw(); });
+  function installCard() {
+    if (A || WEB.home) return '';
+    return '<div class="card"><h2>Put it on your home screen</h2><p class="why">' + (WEB.ios ? 'In Safari, tap Share, then Add to Home Screen. Open it from there to get alerts.' : WEB.ask ? 'It opens like an app, with its own icon, and works without a connection.' : 'In Chrome, open the ⋮ menu and choose Add to Home screen, then Install.') + '</p>' + (WEB.ask ? '<button class="b p" data-a="install">Install</button>' : '') + '</div>';
+  }
+  var tok = function () { return A ? nat('token') || '' : LS.get('nmx-ph-token') || ''; };
+  var P = Object.assign({ scoop: true, press: true, fly: true, cal: true, brief: true, briefAt: '09:00', nudge: 30 }, J(nat('prefs')) || LS.get('nmx-ph-prefs') || {});
+  var I = { bolt: '<path d="M13 3 5 14h6l-1 7 8-11h-6z"/>', wheel: '<circle cx="12" cy="12" r="8.5"/><path d="m15 9-2 5-4 1 2-5z"/>', cal: '<rect x="4" y="5" width="16" height="15" rx="4"/><path d="M4 10h16M9 3v4M15 3v4"/>', you: '<circle cx="12" cy="9" r="3.6"/><path d="M5 20c1-4 4-5.5 7-5.5s6 1.5 7 5.5"/>', pen: '<path d="m5 19 1-4L16 5l3 3L9 18z"/>', save: '<path d="M7 4h10v16l-5-4-5 4z"/>', x: '<path d="M7 7l10 10M17 7 7 17"/>', re: '<path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6"/>', out: '<path d="M9 5H5v14h14v-4M13 5h6v6M19 5l-9 9"/>' };
+  var ic = function (n) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + I[n] + '</svg>'; }, e = function (t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var ist = function (ms) { return new Date(ms + 198e5).toISOString().slice(0, 10); }, day = function (n) { return ist(Date.now() + n * 864e5); };
+  var tm = function (ms) { return new Date(ms).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }).replace(':00', ''); };
+  var ago = function (ms) { var m = Math.max(0, Math.round((Date.now() - ms) / 6e4)); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 && ist(ms) === day(0) ? Math.round(m / 60) + ' h ago' : (ist(ms) === day(-1) ? 'yesterday, ' : nice(ist(ms)) + ', ') + tm(ms); };
+  var nice = function (d) { return d === day(0) ? 'Today' : d === day(1) ? 'Tomorrow' : d === day(-1) ? 'Yesterday' : new Date(d + 'T12:00:00+05:30').toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' }); };
+  var tt; function toast(t) { var o = $('#toast'); o.textContent = t; o.hidden = false; clearTimeout(tt); tt = setTimeout(function () { o.hidden = true; }, 2600); }
+  function post(a, p) {
+    var b = new URLSearchParams(Object.assign({ action: a }, p || {})), c = new AbortController(), t = setTimeout(function () { c.abort(); }, 45000);
+    return fetch(BACK, { method: 'POST', body: b, signal: c.signal, redirect: 'follow' }).then(function (r) { return r.text(); }).then(function (x) { var j = J(x); if (!j) throw new Error('The backend didn’t answer properly. Try again.'); if (!j.ok) { if (j.error === 'unpaired') { drop(); throw new Error('This phone was disconnected in the Creator.'); } throw new Error(/Unknown action/.test(j.error) ? 'Your backend is older than this app. Deploy Code-Blog v43.' : j.error); } return j; }, function () { throw new Error(navigator.onLine === false ? 'You’re offline. Showing what was saved.' : 'Couldn’t reach the backend. Try again.'); }).finally(function () { clearTimeout(t); });
+  }
+  function range() { return ST.rng === 'today' ? [day(0), day(0)] : ST.rng === 'yest' ? [day(-1), day(-1)] : ST.rng === 'week' ? [day(-6), day(0)] : [ST.from || day(0), ST.to || day(0)]; }
+  function sync(quiet) {
+    if (!tok() || ST.busy) return Promise.resolve(); ST.busy = true; if (!quiet) draw(); var r = range(), wide = ST.rng === 'today' ? [day(-1), day(0)] : r;
+    var inf = J(nat('info')) || {}, q = { token: tok(), from: wide[0], to: wide[1], set: JSON.stringify(P), ver: inf.ver || 'web' }; if (inf.endpoint) { q.endpoint = inf.endpoint; q.p256dh = inf.p256dh; q.auth = inf.auth; } else if (WEB.sub) { var sj = WEB.sub.toJSON(); q.endpoint = sj.endpoint; q.p256dh = (sj.keys || {}).p256dh || ''; q.auth = (sj.keys || {}).auth || ''; }
+    return post('phone_sync', q).then(function (j) { j.got = Date.now(); j.rng = wide; ST.D = j; ST.err = ''; LS.set('nmx-ph-data', j); if (r[1] === day(0)) nat('saved', JSON.stringify(j)); }, function (x) { ST.err = x.message; if (!quiet) toast(x.message); }).then(function () { ST.busy = false; draw(); });
+  }
+  function drop() { nat('leave'); if (WEB.sub) { WEB.sub.unsubscribe().catch(function () {}); WEB.sub = null; } LS.set('nmx-ph-token', null); LS.set('nmx-ph-data', null); ST.D = null; draw(); }
+
+  /* ---- screens */
+  function head(t, s) { return '<div class="top"><div><h1>' + t + '</h1><p class="sub">' + s + '</p></div><button class="ib' + (ST.busy ? ' spin' : '') + '" data-a="sync" aria-label="Check now">' + ic('re') + '</button></div>'; }
+  function seg(k, cur, L) { return '<div class="seg" role="tablist">' + L.map(function (x) { return '<button role="tab" aria-selected="' + (cur === x[0]) + '" class="' + (cur === x[0] ? 'on' : '') + '" data-a="' + k + '" data-v="' + x[0] + '">' + (x[0] === 'pick' ? '<span class="dr-c">' + ic('cal') + '</span>' : '') + e(x[1]) + '</button>'; }).join('') + '</div>'; }
+  function inRange(t) { var r = range(), d = ist(t); return d >= r[0] && d <= r[1]; }
+  function scoops() {
+    var D = ST.D || {}, all = (D.scoops || []).filter(function (x) { return inRange(x.seen); }), L = all.filter(function (x) { return x.state !== 'skip' && (ST.f === 'all' || (ST.f === 'now' ? x.level === 'now' : ST.f === 'press' ? x.level === 'press' : x.state === 'saved')); });
+    var W = D.week || {}, w = D.watch || {}, live = w.last && Date.now() - w.last < 25 * 6e4;
+    var pick = ST.rng === 'pick' ? PK.label(range()[0], range()[1]) : 'Pick dates';
+    return head('Scoops', live ? 'Sources checked ' + ago(w.last) + '.' : w.last ? 'The watch last ran ' + ago(w.last) + '.' : 'Straight from the source, as it breaks.') +
+      seg('rng', ST.rng, [['today', 'Today'], ['yest', 'Yesterday'], ['week', '7 days'], ['pick', pick]]) +
+      (W.stories ? '<button class="card stat" data-a="score"><b>' + (W.enough ? W.toldPct + '%' : W.told + '/' + W.stories) + '</b><span>of this week’s ' + W.stories + ' big stories on your beats reached you' + (W.lead > 0 ? '.<br>Typical lead on the press: ' + W.lead + ' min' : '') + '</span></button>' : '') +
+      seg('f', ST.f, [['all', 'All ' + all.filter(function (x) { return x.state !== 'skip'; }).length], ['now', 'Strong'], ['press', 'In the press'], ['saved', 'Saved']]) +
+      (L.length ? L.map(function (x) {
+        return '<article class="card"><div class="meta"><span class="tag ' + e(x.level) + '">' + ({ now: 'Scoop', press: 'In the press' }[x.level] || 'Worth a look') + '</span>' + e(ago(x.seen)) + ' · ' + e(String(x.source).replace(/\s*\([^)]*\)/g, '')) + '</div><h2>' + e(x.title) + '</h2><p class="why">' + e(String(x.why).split(' · ').slice(0, 2).join('. ')) + '</p>' +
+          '<div class="row"><button class="b p" data-a="write" data-v="' + e(x.id) + '">' + ic('pen') + 'Write it</button><button class="b" data-a="open" data-v="' + e(x.url) + '">' + ic('out') + 'Source</button><button class="b' + (x.state === 'saved' ? ' on' : '') + '" data-a="mark" data-s="' + (x.state === 'saved' ? 'new' : 'saved') + '" data-v="' + e(x.id) + '" aria-label="Save">' + ic('save') + '</button><button class="b" data-a="mark" data-s="skip" data-v="' + e(x.id) + '" aria-label="Not for us">' + ic('x') + '</button></div></article>';
+      }).join('') : '<div class="card empty"><b>' + (ST.busy ? 'Checking…' : ST.f === 'saved' ? 'Nothing saved here' : 'Quiet so far') + '</b><p>' + (ST.busy ? 'One moment.' : !D.got ? 'Pull the latest with the button above.' : ST.rng === 'today' ? 'When something breaks on your beats, it lands here and your phone buzzes.' : 'No stories in these dates.') + '</p>' + (ST.rng === 'today' && ST.f === 'all' && !ST.busy && (function () { ST.yn = (D.scoops || []).filter(function (x) { return ist(x.seen) === day(-1) && x.state !== 'skip'; }).length; return ST.yn; })() ? '<button class="b" style="margin-top:14px" data-a="rng" data-v="yest">See yesterday’s ' + ST.yn + '</button>' : '') + '</div>');
+  }
+  function fly() {
+    var F = (ST.D || {}).fly || {}, L = F.items || [];
+    return head('Flywheel', F.run ? 'Gathered ' + ago(F.run) + (F.voted ? '. The panel picked ' + F.voted + '.' : '. The panel hasn’t voted yet.') : 'The morning gather brings the day’s best stories.') +
+      (L.length ? L.map(function (x) { return '<article class="card" data-a="open" data-v="' + e(x.url) + '"><div class="meta">' + (x.top ? '<span class="tag">No. ' + x.top + '</span>' : '') + (/news|both/.test(x.status) ? '<span class="tag ok">Sent to News</span>' : x.status === 'blog' ? '<span class="tag ok">Sent to Blog</span>' : '') + e(x.source) + ' · ' + e(ago(x.at)) + '</div><h2>' + e(x.title) + '</h2>' + (x.hook ? '<p class="why">' + e(x.hook) + '</p>' : '') + '</article>'; }).join('') + '<button class="b p" data-a="open" data-v="https://labsnmx.com/dashboard/creator/#flywheel">Open the Flywheel in the Creator</button>' : '<div class="card empty"><b>Nothing gathered yet</b><p>It runs at 7:45 every morning.</p></div>');
+  }
+  var CH = { news: 'News', blog: 'Blog post', short: 'YouTube Short', long: 'YouTube video', reel: 'Instagram Reel', igpost: 'Instagram post', linkedin: 'LinkedIn post' }, SS = { done: ['Live', 'ok'], due: ['Now', 'now'], late: ['Late', 'now'], missed: ['Missed', 'press'], unknown: ['Not marked', 'press'], skipped: ['Skipped', ''], planned: ['', ''] };
+  function cal() {
+    var C = (ST.D || {}).cal || {}, a = ST.cal === 'yest' ? day(-1) : ST.cal === 'tom' ? day(1) : day(0), b = ST.cal === 'week' ? day(6) : a, by = {}; if (ST.cal === 'pick') { a = ST.cf || day(0); b = ST.ct || a; }
+    (C.slots || []).forEach(function (s) { if (s.day >= a && s.day <= b) (by[s.day] = by[s.day] || []).push(s); }); var ds = Object.keys(by).sort();
+    return head('Calendar', C.at ? 'As of ' + ago(C.at) + '.' : 'Open the content calendar in the Creator once to fill this in.') + seg('cal', ST.cal, [['yest', 'Yesterday'], ['today', 'Today'], ['tom', 'Tomorrow'], ['week', 'Next 7 days'], ['pick', ST.cal === 'pick' ? PK.label(a, b) : 'Pick dates']]) +
+      (ds.length ? ds.map(function (d) { return '<div class="day">' + nice(d) + '</div><div class="card">' + by[d].sort(function (x, y) { return x.time < y.time ? -1 : 1; }).map(function (s) { var t = SS[s.status] || ['', '']; return '<div class="slot"><time>' + e(tm(Date.parse(d + 'T' + s.time + ':00+05:30'))) + '</time><div><b>' + e(CH[s.ch] || s.ch) + '</b>' + (s.what ? '<small>' + e(s.what) + (s.ready === false ? ' · no script yet' : '') + '</small>' : '') + '</div>' + (t[0] ? '<span class="tag ' + t[1] + '">' + t[0] + '</span>' : '') + '</div>'; }).join('') + '</div>'; }).join('') : '<div class="card empty"><b>Nothing planned</b><p>' + (C.at ? 'A free day.' : 'The Creator sends the plan here each time you open it.') + '</p></div>');
+  }
+  function you() {
+    var N = J(nat('info')) || {}, sw = function (k, t, s) { return '<label class="sw"><span>' + t + '<small>' + s + '</small></span><input type="checkbox" data-p="' + k + '"' + (P[k] ? ' checked' : '') + '></label>'; };
+    return head('You', A ? 'Connected' + (N.push === 'ok' ? '. Alerts arrive the moment they’re sent.' : '. Alerts arrive at the 15-minute check until push connects.') : WEB.sub ? 'Connected. Alerts are on for this phone.' : 'Connected. Turn on alerts below.') +
+      installCard() +
+      (!A && !WEB.sub ? '<div class="card"><h2>Turn on alerts</h2><p class="why">' + (window.Notification && Notification.permission === 'denied' ? 'They’re blocked for this site. Open your browser’s site settings, allow notifications, then come back here.' : WEB.ios && !WEB.home ? 'On iPhone, add it to your home screen first, then open it from there.' : 'A scoop reaches you the moment it’s sent, even with this closed.') + '</p>' + (window.Notification && Notification.permission === 'denied' || WEB.ios && !WEB.home ? '' : '<button class="b p" data-a="walerts">Turn on alerts</button>') + '</div>' : '') +
+      (!A && WEB.app && /Android/i.test(navigator.userAgent) ? '<div class="card"><h2>The Android app is ready</h2><p class="why">It adds calendar reminders that work without a connection, and Share › NMX Creator from other apps.</p><a class="b p" href="/dashboard/creator/phone/nmx-creator.apk" download="nmx-creator.apk">Download, ' + Math.round((WEB.app.size || 0) / 1024) + ' KB</a></div>' : '') +
+      (A && !N.notif ? '<div class="card"><h2>Notifications are off</h2><p class="why">Android needs your yes before this app can alert you.</p><button class="b p" data-a="notif">Turn on notifications</button></div>' : '') +
+      (A && N.notif && !N.battery ? '<div class="card"><h2>Let alerts through at night</h2><p class="why">Some phones put quiet apps to sleep. Allow this one to run in the background so a 3 am scoop reaches you.</p><button class="b p" data-a="battery">Allow in the background</button></div>' : '') +
+      '<div class="card"><h2>Catch something</h2><p class="why">A thought, a line or a link. It’s waiting on the Creator’s Today screen. ' + (A ? ' You can also use Share › NMX Creator from Instagram, YouTube or Chrome.' : '') + '</p><textarea id="ct" placeholder="What did you see?"></textarea><div class="row" style="margin-top:10px"><button class="b p" data-a="catch">Keep it</button></div></div>' +
+      '<div class="card">' + sw('scoop', 'Scoops', 'The moment a strong one breaks') + sw('press', 'In the press', 'A big story we missed at the source') + (!A ? '<p class="sub" style="margin:10px 0 0">The morning plan and the nudge before each post come with the Android app.</p></div>' : sw('fly', 'Flywheel', 'When the morning’s stories are ready') + sw('cal', 'Before each post', P.nudge + ' minutes before it’s due') + sw('brief', 'Morning plan', 'The day’s posts, once') +
+      '<label class="sw"><span>Morning plan at</span><input type="time" id="ba" value="' + e(P.briefAt) + '" style="appearance:auto;width:118px;height:44px;border-radius:14px;background:var(--soft)"></label></div>') +
+      '<div class="row">' + (A || WEB.sub ? '<button class="b" data-a="test">Send a test alert</button>' : '') + '<button class="b" data-a="open" data-v="https://labsnmx.com/dashboard/creator/">Open the Creator</button><button class="b" data-a="leave">Disconnect</button></div><p class="sub" style="margin-top:14px">' + e(A ? 'App ' + (N.ver || '') + ' · Android ' + (N.os || '') : 'Web version') + '</p>';
+  }
+  function pair() {
+    return '<h1>NMX Creator</h1><p class="sub">Scoops, the Flywheel and your calendar, in your pocket.</p><div class="card"><h2>Connect this phone</h2><p class="why">In the Creator, open <b>Scoop desk › Phone app</b> and press <b>Get a code</b>. It works once, for 15 minutes.</p><input type="text" id="code" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD2345" aria-label="Code"><div class="row" style="margin-top:12px"><button class="b p" data-a="pair">' + (ST.busy ? 'Connecting…' : 'Connect') + '</button><button class="b" data-a="open" data-v="https://labsnmx.com/dashboard/creator/#scoop">Open the Creator</button></div></div>' + (ST.err ? '<p class="sub" style="color:var(--red)">' + e(ST.err) + '</p>' : '');
+  }
+  function draw() {
+    var on = !!tok(), n = $('#n'); n.hidden = !on; var y = window.scrollY, foc = document.activeElement && document.activeElement.id, val = foc && $('#' + foc) ? $('#' + foc).value : '';
+    $('#m').innerHTML = !on ? pair() : { scoop: scoops, fly: fly, cal: cal, you: you }[ST.tab]();
+    if (foc && $('#' + foc)) { $('#' + foc).value = val; $('#' + foc).focus(); } window.scrollTo(0, y); if (!on) return;
+    var fresh = ((ST.D || {}).scoops || []).some(function (x) { return x.level === 'now' && x.seen > (LS.get('nmx-ph-seen') || 0) && x.state === 'new'; });
+    n.innerHTML = [['scoop', 'Scoops', 'bolt'], ['fly', 'Flywheel', 'wheel'], ['cal', 'Calendar', 'cal'], ['you', 'You', 'you']].map(function (t) { return '<button data-a="tab" data-v="' + t[0] + '" class="' + (ST.tab === t[0] ? 'on' : '') + '"' + (ST.tab === t[0] ? ' aria-current="page"' : '') + '>' + ic(t[2]) + t[1] + (t[0] === 'scoop' && fresh && ST.tab !== 'scoop' ? '<i></i>' : '') + '</button>'; }).join('');
+    if (ST.tab === 'scoop' && ST.D && ST.D.scoops && ST.D.scoops[0]) LS.set('nmx-ph-seen', Math.max.apply(null, ST.D.scoops.map(function (x) { return x.seen; })));
+  }
+  function sheet(h) { $('#s').innerHTML = h ? '<div class="sheet" data-a="shut"><div role="dialog" aria-modal="true">' + h + '</div></div>' : ''; }
+  function whyLine(t) { return String(t || '').split(' · ').map(function (w) { return w.trim(); }).filter(function (w) { return w.length > 12; }).slice(0, 2).map(function (w) { return w.charAt(0).toUpperCase() + w.slice(1).replace(/\.$/, '') + '.'; }).join(' '); }
+  function dates(k, at) {                                             // v124: first day and last day in one calendar
+    var cal = k === 'cal', r = cal ? [ST.cf || day(0), ST.ct || day(6)] : range();
+    PK.open({ at: at, from: r[0], to: r[1], future: cal, done: function (x, y) { if (cal) { ST.cf = x; ST.ct = y; ST.cal = 'pick'; draw(); } else { ST.from = x; ST.to = y; ST.rng = 'pick'; draw(); sync(); } } });
+  }
+  document.addEventListener('change', function (ev) { var t = ev.target; if (t.dataset && t.dataset.p) P[t.dataset.p] = t.checked; else if (t.id === 'ba') P.briefAt = t.value || '09:00'; else return; nat('setPrefs', JSON.stringify(P)); LS.set('nmx-ph-prefs', P); sync(true); });
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-a]'); if (!b) return; var a = b.dataset.a, v = b.dataset.v; if (a === 'shut' && b.classList.contains('sheet') && ev.target !== b) return;
+    if (a === 'tab') { ST.tab = v; window.scrollTo(0, 0); draw(); }
+    if (a === 'sync') sync(); if (a === 'shut') sheet('');
+    if (a === 'f') { ST.f = v; draw(); }
+    if (a === 'rng') { if (v === 'pick') return dates('rng', b); ST.rng = v; draw(); sync(true); }
+    if (a === 'cal') { if (v === 'pick') return dates('cal', b); ST.cal = v; draw(); }
+    if (a === 'open') { A ? nat('open', v) : window.open(v, '_blank', 'noopener'); }
+    if (a === 'write') { var u = 'https://labsnmx.com/dashboard/creator/#scoop=' + v; A ? nat('open', u) : window.open(u, '_blank', 'noopener'); }
+    if (a === 'mark') { var it = ((ST.D || {}).scoops || []).filter(function (q) { return q.id === v; })[0], was = it && it.state; if (!it) return; it.state = b.dataset.s; draw(); nat('buzz'); post('phone_mark', { token: tok(), id: v, state: b.dataset.s }).then(function () { LS.set('nmx-ph-data', ST.D); if (b.dataset.s === 'skip') toast('Put aside'); }, function (er) { it.state = was; draw(); toast(er.message); }); }
+    if (a === 'score') { var W = ST.D.week; sheet('<h3>' + W.told + ' of ' + W.stories + ' reached you</h3><p class="why">A story counts once two outlets on our beats run it. ' + (W.caught === 1 ? 'One was' : W.caught ? W.caught + ' were' : 'None were') + ' caught at the source' + (W.lead > 0 ? ', typically ' + W.lead + ' minutes before the press' : '') + '.</p>' + (W.missed.length ? '<b>Not caught at the source</b><ul>' + W.missed.map(function (m) { return '<li><a data-a="open" data-v="' + e(m.url) + '">' + e(m.title) + '</a><br><small style="color:var(--mut)">' + e(m.names) + (m.late ? ' · we were ' + m.late + ' min behind' : '') + '</small></li>'; }).join('') + '</ul>' : '') + '<button class="b" data-a="shut">Close</button>'); }
+    if (a === 'install' && WEB.ask) { WEB.ask.prompt(); WEB.ask.userChoice.then(function () { WEB.ask = null; draw(); }); } if (a === 'walerts') webAlerts();
+    if (a === 'notif') nat('askNotif'); if (a === 'battery') nat('askBattery');
+    if (a === 'test') post('phone_test', { token: tok() }).then(function (r) { toast(r.devices ? 'On its way. It takes about a minute.' : 'Sent.'); }, function (er) { toast(er.message); });
+    if (a === 'leave') { sheet('<h3>Disconnect this phone?</h3><p class="why">Alerts stop. You can connect again with a new code.</p><div class="row"><button class="b p" data-a="bye">Disconnect</button><button class="b" data-a="shut">Keep it</button></div>'); }
+    if (a === 'bye') { sheet(''); post('phone_leave', { token: tok() }).catch(function () {}); drop(); }
+    if (a === 'catch') { var c = $('#ct').value.trim(); if (!c) return toast('Write something first'); post('phone_catch', { token: tok(), text: c }).then(function () { $('#ct').value = ''; toast('Kept. It’s on the Creator’s Today screen.'); }, function (er) { toast(er.message); }); }
+    if (a === 'pair') go($('#code').value);
+  });
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' && ev.target.id === 'code') go(ev.target.value); if (ev.key === 'Escape') sheet(''); });
+  function go(c) {
+    c = String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); if (c.length !== 8) return toast('The code has 8 letters and numbers'); if (ST.busy) return; ST.busy = true; ST.err = ''; draw(); var N = J(nat('info')) || {};
+    post('phone_pair', { code: c, name: N.model || (/iPhone/.test(navigator.userAgent) ? 'iPhone' : 'Phone browser'), kind: A ? 'app' : 'browser', ver: N.ver || 'web' }).then(function (r) { if (A) nat('setToken', JSON.stringify({ token: r.token, vapid: r.vapid })); else { LS.set('nmx-ph-token', r.token); if (r.vapid) LS.set('nmx-ph-vapid', r.vapid); } ST.busy = false; toast('Connected'); if (!A && !WEB.sub) ST.tab = 'you'; draw(); if (A && !N.notif) nat('askNotif'); return sync(); }, function (er) { ST.busy = false; ST.err = er.message; draw(); });
+  }
+  // from the app: a push arrived, a link was shared, a code came in by link, or the screen woke up
+  window.NMXPhoneEvent = function (t, v) { if (t === 'sync' || t === 'resume') sync(true); if (t === 'state') draw(); if (t === 'tab') { ST.tab = v; ST.rng = 'today'; ST.f = 'all'; draw(); sync(true); } if (t === 'code' && !tok()) go(v); if (t === 'shared' && tok()) { ST.tab = 'you'; draw(); $('#ct').value = v; post('phone_catch', { token: tok(), text: v }).then(function () { $('#ct').value = ''; toast('Kept for the Creator'); }, function (er) { toast(er.message + ' Press Keep it to try again.'); }); } };
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && (!ST.D || Date.now() - (ST.D.got || 0) > 6e4)) sync(true); }); setInterval(function () { if (!document.hidden) sync(true); }, 3e5);
+  draw(); var m = /[?&#]c=([\w-]{8,9})/.exec(location.href); if (m && !tok()) { try { history.replaceState(null, '', location.pathname); } catch (x) {} go(m[1]); } else sync(true); nat('ready');
+})();
+</script>
+</body>
+</html>

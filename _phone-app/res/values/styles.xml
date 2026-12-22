@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="page">#EEF0F4</color><color name="icon_bg">#000000</color><color name="accent">#5B66A8</color><bool name="light">true</bool>
+    <style name="App" parent="@android:style/Theme.DeviceDefault.Light.NoActionBar">
+        <item name="android:windowBackground">@color/page</item><item name="android:statusBarColor">@color/page</item><item name="android:navigationBarColor">@color/page</item>
+        <item name="android:windowLightStatusBar">@bool/light</item><item name="android:colorAccent">@color/accent</item>
+    </style>
+</resources>
