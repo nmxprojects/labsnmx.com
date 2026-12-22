@@ -2,6 +2,53 @@
  "_how": "One entry per curated story. Newest first is not required; the build sorts by date. topic: Design, AI or Marketing. region: India, UK, US or Global. deep: optional link to our own post (only shown once that post is live). trending: true puts it in the Trending tab and the homepage lead.",
  "items": [
   {
+   "date": "2026-12-22",
+   "topic": "AI",
+   "tag": "3D design",
+   "region": "Global",
+   "title": "Claude 5.6 brings editable 3D builds, but only to paid plans",
+   "summary": "Anthropic’s Claude Opus 5.6 and Sonnet 5.6 arrived on 21 December with 3D Builds, a beta tool for editable models from instructions. [1][2] It is limited to Pro, Max and Ultra, while Sonnet 5.6 becomes the Free plan’s default. [1][2] Opus scored 91.4% on BenchCAD 2.1, up from 65.3% for 5.5. [1] Designers now have a new prototyping route to…",
+   "take": "We’d treat 3D Builds as a concepting tool, then keep CAD checks and physical testing with the team.",
+   "source": "Anthropic News",
+   "url": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
+   "id": "claude-5-6-brings-editable-3d-builds-but-only-to-paid-plans",
+   "brief": "Anthropic’s Claude Opus 5. 6 and Sonnet 5. 6 arrived on 21 December with 3D Builds, a beta tool for editable models from instructions.",
+   "full": "Claude 3D Builds is the most tangible design change in the release. In beta, a user can describe an object or share a photo, sketch or CAD file, then refine the model through a conversation. Claude can simulate movement, estimate where a part might bend, and prepare files for 3D-printing software or another CAD programme. Designs use more of a plan’s allowance than an ordinary chat. [2]\n\nThat gives product teams a way to explore an early form before a full CAD pass. But Anthropic warns that weight-bearing or safety-related parts still need real-world testing. A simulated stress test is an early estimate, not engineering approval. [2]\n\nThe model scores need a careful read. Opus 5.6 reached 91.4% on BenchCAD 2.1 with tools, against 65.3% for Opus 5.5; Sonnet 5.6 scored 82.0%. These are Anthropic’s own benchmark results, not independent proof that every exported design will be production-ready. [1]\n\nThere is an access split. Sonnet 5.6 is now Claude’s default model on the Free plan, while 3D Builds beta is limited to Pro, Max and Ultra. For Indian studios, the practical test is whether exported files fit an existing CAD and printing workflow, and whether the time saved justifies the paid-plan usage. [1][2]",
+   "topic_label": "AI tools for creatives",
+   "origin": {
+    "platform": "Newsroom",
+    "name": "Anthropic News",
+    "handle": "",
+    "published": "21 December 2026. Publication time not displayed.",
+    "url": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6"
+   },
+   "reported_by": [
+    {
+     "source": "CodeRabbit",
+     "url": "https://www.coderabbit.ai/blog/claude-opus-sonnet-5-6-code-review"
+    },
+    {
+     "source": "TechCrunch",
+     "url": "https://techcrunch.com/2026/12/21/anthropic-releases-new-sonnet-and-opus-models-with-enhanced-3d-skills/"
+    },
+    {
+     "source": "The Verge",
+     "url": "https://www.theverge.com/ai-artificial-intelligence/1060317/claude-opus-sonnet-5-6-ai-restrictions"
+    },
+    {
+     "source": "VentureBeat",
+     "url": "https://venturebeat.com/technology/anthropic-launches-claude-opus-5-6-and-sonnet-5-6-at-flat-api-prices-debuts-claude-3d-builds-and-new-multi-agent-constitution"
+    }
+   ],
+   "added_at": "2026-12-22T06:37:05Z",
+   "saved_at": "2026-12-22T06:37:05Z",
+   "notify": true,
+   "time": "11:38",
+   "image": "/assets/home/news-claude-5-6-brings-editable-3d-builds-but-only-to-p.webp",
+   "image_alt": "Claude 5.6 brings editable 3D builds, but only to paid plans",
+   "image_tall": "/assets/home/news-claude-5-6-brings-editable-3d-builds-but-only-to-p-tall.webp"
+  },
+  {
    "date": "2026-12-21",
    "topic": "AI",
    "tag": "Grok Bot",
