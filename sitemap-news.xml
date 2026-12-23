@@ -1,6 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
   <url>
+    <loc>https://labsnmx.com/news/swiggy-recognises-sponsored-listing-ad-revenue-on-user-engag/</loc>
+    <news:news>
+      <news:publication><news:name>NMX Labs</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-23T09:13:13+00:00</news:publication_date>
+      <news:title>Swiggy recognises sponsored-listing ad revenue on user engagement</news:title>
+    </news:news>
+  </url>
+  <url>
     <loc>https://labsnmx.com/news/claude-5-6-brings-editable-3d-builds-but-only-to-paid-plans/</loc>
     <news:news>
       <news:publication><news:name>NMX Labs</news:name><news:language>en</news:language></news:publication>

@@ -1,6 +1,20 @@
 {
- "updated": "2026-12-22",
+ "updated": "2026-12-23",
  "news": [
+  {
+   "id": "swiggy-recognises-sponsored-listing-ad-revenue-on-user-engag",
+   "date": "2026-12-23",
+   "topic": "Marketing",
+   "region": "India",
+   "title": "Swiggy recognises sponsored-listing ad revenue on user engagement",
+   "summary": "Swiggy’s FY2026 annual report describes sponsored-listing fees from partner merchants and brands as advertising revenue, recognised when consumers engage through clicks and impressions or under contracted campaign periods. An ad charge and a completed food order are different events, so restaurant teams need to judge campaigns against sales and margin, not impressions alone.",
+   "take": "We would compare sponsored-listing charges with completed orders and contribution margin before calling the spend profitable.",
+   "source": "Swiggy Limited Annual Report FY2026",
+   "url": "https://www.swiggy.com/corporate/investor-relations/reports-and-publications/",
+   "link": "https://labsnmx.com/news/swiggy-recognises-sponsored-listing-ad-revenue-on-user-engag/",
+   "added_at": "2026-12-23T08:43:37Z",
+   "image": "https://labsnmx.com/assets/home/news-swiggy-recognises-sponsored-listing-ad-revenue-on-.webp"
+  },
   {
    "id": "claude-5-6-brings-editable-3d-builds-but-only-to-paid-plans",
    "date": "2026-12-22",
@@ -381,18 +395,6 @@
    "source": "Analysis Atlas",
    "url": "https://analysis-atlas.com/research/quick-commerce-instant-delivery-market/",
    "link": "https://labsnmx.com/news/blinkit-s-lead-keeps-widening/"
-  },
-  {
-   "id": "flipkart-minutes-passes-1-000-fulfilment-centres",
-   "date": "2026-07-15",
-   "topic": "Marketing",
-   "region": "India",
-   "title": "Flipkart Minutes passes 1,000 fulfilment centres",
-   "summary": "Flipkart's quick-commerce arm crossed 1,000 micro-fulfilment centres across more than 130 cities and 8,000 pin codes in June, under two years after its August 2024 launch. It is adding about 100 a month, mostly in tier-2 and tier-3 towns, and aims for 1,500 by the end of 2026. Blinkit still runs more than twice as many.",
-   "take": "Expect electronics and non-grocery categories to be where Flipkart picks its fights.",
-   "source": "Brand Chanakya (industry statistics)",
-   "url": "https://brandchanakya.in/india-quick-commerce-and-e-commerce-statistics/",
-   "link": "https://labsnmx.com/news/flipkart-minutes-passes-1-000-fulfilment-centres/"
   }
  ],
  "posts": [

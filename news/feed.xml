@@ -6,9 +6,19 @@
 <atom:link href="https://labsnmx.com/news/feed.xml" rel="self" type="application/rss+xml"/>
 <description>Design, AI and marketing news, picked by NMX Labs and explained in two minutes with an honest take.</description>
 <language>en</language>
-<lastBuildDate>Wed, 23 Dec 2026 09:11:54 +0000</lastBuildDate>
+<lastBuildDate>Wed, 23 Dec 2026 09:13:13 +0000</lastBuildDate>
 <ttl>60</ttl>
 <image><url>https://labsnmx.com/og-image.png</url><title>NMX Labs News</title><link>https://labsnmx.com/news/</link></image>
+<item>
+<title>Swiggy recognises sponsored-listing ad revenue on user engagement</title>
+<link>https://labsnmx.com/news/swiggy-recognises-sponsored-listing-ad-revenue-on-user-engag/</link>
+<guid isPermaLink="false">nmx-news-swiggy-recognises-sponsored-listing-ad-revenue-on-user-engag</guid>
+<pubDate>Wed, 23 Dec 2026 09:13:13 +0000</pubDate>
+<dc:creator>NMX Labs</dc:creator>
+<category>Marketing</category>
+<description>Swiggy’s FY2026 annual report describes sponsored-listing fees from partner merchants and brands as advertising revenue, recognised when consumers engage through clicks and impressions or under contracted campaign periods. An ad charge and a completed food order are different events, so restaurant teams need to judge campaigns against sales and margin, not impressions alone.</description>
+<content:encoded><![CDATA[<p>Swiggy’s FY2026 annual report describes sponsored-listing fees from partner merchants and brands as advertising revenue, recognised when consumers engage through clicks and impressions or under contracted campaign periods. An ad charge and a completed food order are different events, so restaurant teams need to judge campaigns against sales and margin, not impressions alone.</p><p>Swiggy&#x27;s FY2026 annual report separates order-facilitation income from advertising revenue. Its standalone financial-statement note says advertising revenue comes from sponsored-listing fees paid by partner merchants and brands. It is recognised when consumers engage with a listing through clicks, impressions or, in some contracts, a time-based online-ad placement. The company presents that advertising revenue on a gross basis. [Swiggy&#x27;s investor-relations reports page](https://www.swiggy.com/corporate/investor-relations/reports-and-publications/) lists the FY2026 annual report; the detailed wording is available in a [hosted copy of the report](https://financialfilings.com/filings/swiggy-limited/annual-report/2026/57358888/).</p><p>That accounting distinction matters for Chadha&#x27;s argument because it describes the event that generates advertising revenue for Swiggy. It does not say that an advertiser receives a completed order every time an advertisement is clicked or displayed, and it does not establish that organic visibility is deliberately lowered when a restaurant stops spending.</p><p>For a restaurant owner, clicks and impressions are delivery measures. Orders, cancellations, discounts and contribution margin show whether those exposures created profitable sales. We would compare the ad report with the partner payout and actual order data before calling a campaign successful. The annual report provides a revenue-recognition lens, not an answer about unpaid ranking behaviour.</p><p><a href="https://www.swiggy.com/corporate/investor-relations/reports-and-publications/">Source: Swiggy Limited Annual Report FY2026</a></p>]]></content:encoded>
+</item>
 <item>
 <title>Claude 5.6 brings editable 3D builds, but only to paid plans</title>
 <link>https://labsnmx.com/news/claude-5-6-brings-editable-3d-builds-but-only-to-paid-plans/</link>
