@@ -50,6 +50,8 @@ final class Plan {
         }
     }
 
+    static String liveName(String kind) { return "video".equals(kind) ? "YouTube video" : name(kind); }
+
     /** Calendar reminders from now on, soonest first. */
     static List<Item> reminders(JSONObject data, JSONObject prefs, long now) {
         List<Item> out = new ArrayList<Item>();
@@ -93,6 +95,13 @@ final class Plan {
             boolean press = "press".equals(s.optString("level"));
             if (!prefs.optBoolean(press ? "press" : "scoop", true)) continue;
             out.add(new Item(s.optString("id"), press ? "press" : "scoop", now, (press ? "In the press: " : "Scoop: ") + s.optString("title"), s.optString("source") + (press ? " · trace the origin" : ""), "scoop", s.optString("url")));
+        }
+        JSONArray w = data == null ? null : data.optJSONArray("live");                                             // v126: ours, just published
+        for (int i = 0, k = 0; w != null && i < w.length() && k < 3; i++) {
+            JSONObject s = w.optJSONObject(i);
+            if (s == null || !prefs.optBoolean("live", true) || now - s.optLong("at") > 2 * 3600000L || shown.contains(s.optString("id"))) continue;
+            out.add(new Item(s.optString("id"), "live", now, "Your " + liveName(s.optString("kind")) + " is live", s.optString("title"), "cal", s.optString("url")));
+            k++;
         }
         JSONObject f = data == null ? null : data.optJSONObject("fly");
         if (f != null && prefs.optBoolean("fly", true)) {

@@ -108,6 +108,9 @@ public class Main extends Activity {
         @JavascriptInterface public void setPrefs(String j) { Store.set(c, "prefs", j); Alarm.next(c); }
         @JavascriptInterface public void saved(String j) { try { Sync.keep(c, new JSONObject(j)); } catch (Exception e) { /* the job will */ } }
         @JavascriptInterface public void open(String u) { Main.this.open(u); }
+        @JavascriptInterface public void share(final String t) {
+            runOnUiThread(new Runnable() { public void run() { try { startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, t), null)); } catch (Exception e) { /* nothing to share with */ } } });
+        }
         @JavascriptInterface public void buzz() { try { c.getSystemService(Vibrator.class).vibrate(VibrationEffect.createOneShot(12, 70)); } catch (Exception e) { /* silent phone */ } }
         @JavascriptInterface public void ready() { runOnUiThread(new Runnable() { public void run() { ready = true; List<String[]> l = new ArrayList<String[]>(wait); wait.clear(); for (String[] w : l) event(w[0], w[1]); } }); }
         @JavascriptInterface public void askNotif() {

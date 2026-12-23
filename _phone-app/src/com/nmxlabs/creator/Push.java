@@ -45,7 +45,11 @@ public class Push extends BroadcastReceiver {
             if (raw != null) {
                 JSONObject m = new JSONObject(new String(Crypt.open(raw, Store.get(c, "priv"), Store.get(c, "pub"), Store.get(c, "auth")), "UTF-8"));
                 String kind = m.optString("kind"), ref = m.optString("ref");
-                if (Store.claim(c, ref.length() > 0 ? ref : m.optString("campaign")))
+                if ("live".equals(kind)) {                             // v126: something of ours went live; several at once come as "id,id"
+                    boolean first = false;
+                    for (String one : ref.split(",")) if (Store.claim(c, one)) first = true;
+                    if (first) Note.show(c, ref, "live", m.optString("title", "NMX Creator"), m.optString("body"), "cal", ref.indexOf(',') > 0 ? "" : m.optString("url"));
+                } else if (Store.claim(c, ref.length() > 0 ? ref : m.optString("campaign")))
                     Note.show(c, ref, "press".equals(kind) ? "press" : "scoop", m.optString("title", "NMX Creator"), m.optString("body"), "scoop", "");
             }
         } catch (Exception e) { /* unreadable: the sync below still finds the story */ }

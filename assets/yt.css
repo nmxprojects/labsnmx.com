@@ -1,0 +1,83 @@
+/* NMX Labs on YouTube (v126, 23 Dec 2026): the channel on /videos/, in YouTube's own manner: its type,
+   its greys, black and grey pills, filter chips, rounded 9:16 and 16:9 pictures in a real grid. The red icon is YouTube's,
+   unaltered (#FF0033), used the way brand.youtube asks: the icon with /@nmxlabs, and calls to action in plain text.
+   Type: YouTube sets its site in Roboto. To try Open Sans instead, change --yt-font below; the file is already here. */
+@font-face{font-family:'Roboto';src:url('/assets/fonts/roboto-latin.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Roboto';src:url('/assets/fonts/roboto-latin-ext.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+1EF2-1EFF,U+20A0-20AB,U+20AD-20C1}
+@font-face{font-family:'Open Sans';src:url('/assets/fonts/open-sans-latin.woff2') format('woff2');font-weight:300 800;font-style:normal;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F,U+20AC,U+2122}
+.yt{--yt-font:'Roboto';--yt-bg:#fff;--yt-ink:#0f0f0f;--yt-mut:#606060;--yt-line:rgba(0,0,0,.1);--yt-chip:rgba(0,0,0,.05);--yt-chip2:rgba(0,0,0,.1);--yt-on:#0f0f0f;--yt-onink:#fff;--yt-focus:#065fd4;
+  font-family:var(--yt-font),Arial,sans-serif;color:var(--yt-ink);background:var(--yt-bg);border-radius:28px;padding:28px;letter-spacing:0;text-align:left;-webkit-font-smoothing:antialiased;box-sizing:border-box}
+:root[data-theme="dark"] .yt{--yt-bg:#0f0f0f;--yt-ink:#f1f1f1;--yt-mut:#aaa;--yt-line:rgba(255,255,255,.2);--yt-chip:rgba(255,255,255,.1);--yt-chip2:rgba(255,255,255,.2);--yt-on:#f1f1f1;--yt-onink:#0f0f0f;--yt-focus:#3ea6ff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .yt-page{--yt-bg:#0f0f0f;--yt-ink:#f1f1f1;--yt-mut:#aaa;--yt-line:rgba(255,255,255,.2);--yt-chip:rgba(255,255,255,.1);--yt-chip2:rgba(255,255,255,.2);--yt-on:#f1f1f1;--yt-onink:#0f0f0f;--yt-focus:#3ea6ff}}
+.yt *,.yt *::before,.yt *::after,.yt-dlg *{box-sizing:border-box}
+.yt a{color:inherit;text-decoration:none}.yt ul{list-style:none;margin:0;padding:0}.yt [hidden]{display:none!important}
+.yt :focus-visible,.yt-dlg :focus-visible{outline:2px solid var(--yt-focus,#3ea6ff);outline-offset:3px}
+.yt-page{margin:8px 0 56px}
+
+/* the channel */
+.yt-head{display:flex;align-items:center;gap:20px}
+.yt-av{flex:none;width:88px;height:88px;border-radius:50%;overflow:hidden;background:var(--yt-chip)}.yt-av img{display:block;width:100%;height:100%;object-fit:cover}
+.yt-id{flex:1;min-width:0}
+.yt .yt-id h2{font-family:inherit;font-weight:700;font-size:clamp(24px,2.7vw,34px);line-height:1.15;letter-spacing:-.01em;margin:0;color:inherit}
+.yt .yt-id p{margin:6px 0 0;font-size:14px;line-height:20px;color:var(--yt-mut);max-width:none}
+.yt .yt-hd{display:flex;flex-wrap:wrap;align-items:center;gap:2px 7px}.yt-hd svg{width:23px;height:16px;flex:none}.yt-hd b{font-weight:500;color:var(--yt-ink)}
+.yt-cta{display:flex;gap:8px;flex:none}
+.yt .yt-b{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;border:0;border-radius:20px;background:var(--yt-chip);color:var(--yt-ink);font:500 14px/40px var(--yt-font),Arial,sans-serif;white-space:nowrap;cursor:pointer;transition:background .15s}
+.yt .yt-b:hover{background:var(--yt-chip2)}.yt .yt-b svg{width:23px;height:16px;flex:none}
+.yt .yt-b--on{background:var(--yt-on);color:var(--yt-onink)}.yt .yt-b--on:hover{background:var(--yt-on);opacity:.86}
+
+/* filter chips, one line */
+.yt-bar{display:flex;align-items:center;gap:12px;margin:22px 0 16px}
+.yt-chips{display:flex;gap:12px;flex-wrap:wrap}
+.yt .yt-c{height:32px;padding:0 12px;border:0;border-radius:8px;background:var(--yt-chip);color:var(--yt-ink);font:500 14px/32px var(--yt-font),Arial,sans-serif;cursor:pointer;transition:background .15s}
+.yt .yt-c:hover{background:var(--yt-chip2)}.yt .yt-c[aria-pressed="true"],.yt .yt-c[aria-selected="true"]{background:var(--yt-on);color:var(--yt-onink)}
+.yt .yt-all{margin-left:auto;font-weight:500;font-size:14px;line-height:36px;padding:0 16px;border-radius:18px;color:var(--yt-focus);white-space:nowrap}.yt .yt-all:hover{background:rgba(6,95,212,.12)}
+.yt .yt-h3{display:flex;align-items:center;gap:10px;font-family:inherit;font-weight:700;font-size:20px;line-height:28px;letter-spacing:0;margin:26px 0 14px;color:inherit}
+
+/* the grids */
+.yt-shorts{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:24px 12px}
+.yt-page .yt-shorts{grid-template-columns:repeat(5,minmax(0,1fr))}
+.yt-long{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 16px}
+.yt-long[data-n="1"],.yt-long[data-n="2"],.yt-long[data-n="4"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+.yt-v{position:relative;display:block}
+.yt-v::before{content:'';position:absolute;inset:-7px;border-radius:18px;background:var(--yt-chip);opacity:0;transform:scale(.985);transition:opacity .18s,transform .18s}
+.yt-v>*{position:relative}
+.yt-pic{display:block;position:relative;border-radius:12px;overflow:hidden;background:var(--yt-chip);aspect-ratio:9/16}.yt-long .yt-pic{aspect-ratio:16/9}
+.yt-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:0;display:block}
+.yt-t{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:10px;font-weight:500;font-size:15px;line-height:21px;color:var(--yt-ink);text-wrap:pretty}
+.yt-long .yt-t{font-size:16px;line-height:22px}
+.yt-m{display:block;margin-top:4px;font-size:13px;line-height:18px;color:var(--yt-mut)}
+@media (hover:hover){.yt-v:hover::before{opacity:1;transform:none}}
+.yt-more{display:flex;align-items:center;gap:16px;margin-top:24px}.yt-more::before,.yt-more::after{content:'';flex:1;height:1px;background:var(--yt-line)}
+.yt .yt-more .yt-b{border-radius:18px;height:36px;line-height:36px;min-width:180px}
+
+/* the player: a Short or a video in place, with the way to YouTube beside it */
+.yt-dlg{--yt-font:'Roboto';border:0;padding:0;margin:auto;width:100vw;height:100dvh;max-width:none;max-height:none;background:rgba(15,15,15,.97);color:#f1f1f1;font-family:var(--yt-font),Arial,sans-serif;overflow:hidden}
+.yt-dlg::backdrop{background:transparent}
+.yt-dlg[open]{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:28px;padding:24px}
+.yt-stage{grid-column:2;height:min(calc(100dvh - 48px),860px);aspect-ratio:9/16;border-radius:14px;overflow:hidden;background:#000}
+.yt-dlg.wide[open]{grid-template-columns:minmax(0,1fr);justify-items:center;align-content:center;gap:18px}
+.yt-dlg.wide .yt-stage{grid-column:1;height:auto;width:min(1120px,calc(100vw - 220px),calc((100dvh - 210px)*16/9));aspect-ratio:16/9}
+.yt-stage iframe{display:block;width:100%;height:100%;border:0}
+.yt-side{grid-column:3;align-self:end;max-width:320px;padding-bottom:12px}
+.yt-side p{margin:0;font-weight:500;font-size:18px;line-height:26px;text-wrap:pretty}.yt-side small{display:block;margin:8px 0 18px;font-size:14px;line-height:20px;color:#aaa}
+.yt-dlg.wide .yt-side{grid-column:1;max-width:none;width:min(1120px,calc(100vw - 220px),calc((100dvh - 210px)*16/9));display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 20px;align-items:center;align-self:start;padding:0}.yt-dlg.wide .yt-side small{margin:0}.yt-dlg.wide .yt-side a{grid-column:2;grid-row:1/3}
+.yt-dlg a,.yt-dlg button{font-family:inherit}
+.yt-side a{white-space:nowrap;display:inline-flex;align-items:center;gap:9px;height:40px;padding:0 16px;border-radius:20px;background:#f1f1f1;color:#0f0f0f;font-weight:500;font-size:14px;text-decoration:none}.yt-side a:hover{background:#fff}.yt-side a svg{width:23px;height:16px}
+.yt-dlg button{display:grid;place-items:center;width:52px;height:52px;border:0;border-radius:50%;background:rgba(255,255,255,.1);color:#f1f1f1;cursor:pointer;transition:background .15s}.yt-dlg button:hover{background:rgba(255,255,255,.2)}.yt-dlg button:disabled{opacity:.3;cursor:default}
+.yt-dlg button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.yt-dlg .yt-x{position:absolute;left:20px;top:20px;z-index:2}
+.yt-nav{position:absolute;right:24px;top:50%;transform:translateY(-50%);display:grid;gap:14px;z-index:2}
+
+@media (max-width:1100px){.yt-shorts{grid-template-columns:repeat(4,minmax(0,1fr))}.yt-page .yt-shorts{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:820px){
+  .yt{padding:20px 16px;border-radius:22px}.yt-head{flex-wrap:wrap;gap:14px}.yt-av{width:64px;height:64px}.yt-id{flex:1 1 200px}.yt .yt-id .yt-about{display:none}
+  .yt-cta{width:100%}.yt .yt-cta .yt-b{flex:1}.yt-shorts,.yt-page .yt-shorts{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 8px}
+  .yt-long,.yt-long[data-n]{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px}.yt-bar{margin:18px 0 14px;gap:8px}.yt-chips{gap:8px}.yt .yt-all{padding:0 8px}
+  .yt-dlg[open]{display:flex;flex-direction:column;justify-content:center;gap:0;padding:0;background:#0f0f0f}.yt-stage{width:auto;height:min(calc(100dvh - 176px),177.7vw);max-width:100vw;border-radius:0}.yt-dlg.wide[open]{gap:0}.yt-dlg.wide .yt-stage{width:100vw}
+  .yt-dlg.wide .yt-side{display:block;width:100%;padding:14px 132px 18px 16px}.yt-dlg.wide .yt-side small{margin:4px 0 12px}
+  .yt-side{align-self:stretch;max-width:none;padding:14px 132px 18px 16px}.yt-side p{font-size:15px;line-height:21px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.yt-side small{margin:4px 0 12px;font-size:13px}
+  .yt-nav{top:auto;bottom:22px;right:14px;transform:none;grid-auto-flow:column;gap:10px}.yt-dlg button{width:46px;height:46px}.yt-dlg .yt-x{left:12px;top:12px;background:rgba(15,15,15,.7)}
+}
+@media (max-width:560px){.yt-shorts,.yt-page .yt-shorts{grid-template-columns:repeat(2,minmax(0,1fr))}.yt-long,.yt-long[data-n]{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){.yt *,.yt *::before,.yt-dlg *{transition:none!important}}

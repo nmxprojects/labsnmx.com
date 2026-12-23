@@ -41,6 +41,7 @@ v15 (Content Blog Creator v10):
 import datetime as dt, html, json, os, re
 IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
 PUSH = []            # v15: notifications to send after this build (see push_jobs)
+WENT = []            # v126: every story that goes live in this build, so the backend (and your own phone) hears at once
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = 'https://labsnmx.com'
@@ -110,6 +111,7 @@ def stamp_live(today, now_hm):
             x['live_at'] = at_nine(x['date'])                            # already on the site before v15
         else:
             x['live_at'] = now; fresh.append(x)
+            x.setdefault('id', re.sub(r'[^a-z0-9]+', '-', x['title'].lower()).strip('-')[:60]); WENT.append(x)
         changed = True
     for x in fresh:
         if x.get('push') == 'instant' and not x.get('pushed_at'):
@@ -121,16 +123,19 @@ def stamp_live(today, now_hm):
             open(p, 'w', encoding='utf-8').write(txt); WRITTEN.append('content/news.json')
 
 def push_jobs():
-    """v15: one notification per story marked "push": "instant", the moment it goes live."""
+    """v127 (23 Dec 2026): every story that goes live. push_news.py waits until it is on the site and tells the backend, and the
+    backend alerts the subscribers (Code-Blog v45: every story, unless it says "notify": false). The words and the picture are
+    only used from here when the backend is older than that. Before, a story was told only when its box was ticked."""
     jobs = []
-    for x in PUSH:
-        img = (SITE + x['image']) if str(x.get('image') or '').startswith('/') else ''
-        jobs.append({'title': clip(x.get('push_title') or x['title'], 90), 'message': clip(x.get('push_text') or x.get('take') or x.get('summary'), 200),
-                     'url': f'{SITE}/news/#{x["id"]}', 'image': img, 'audience': 'all' if x.get('push_audience') == 'all' else 'blog', 'ids': [x['id']]})
+    for x in WENT:
+        img = str(x.get('image_wide') or x.get('image') or ''); img = SITE + img if img.startswith('/') else ''
+        jobs.append({'title': clip(x.get('push_title') or x['title'], 90), 'message': clip(strip_marks(x.get('push_text') or x.get('take') or x.get('summary') or ''), 200),
+                     'url': f'{SITE}/news/#{x["id"]}', 'image': img, 'audience': 'all' if x.get('push_audience') == 'all' else 'blog', 'ids': [x['id']]}
+                    | ({'quiet': True} if x.get('notify') is False else {}) | ({'hourly': True} if x.get('notify') is True else {}))
     out = os.environ.get('GITHUB_OUTPUT')
     if out:
         with open(out, 'a', encoding='utf-8') as f: f.write('push_news=' + json.dumps(jobs, ensure_ascii=True) + '\n')
-    for j in jobs: print(f'Instant notification queued ({j["audience"]}): {j["title"]}')
+    for j in jobs: print(f'Going live{" (no alert, as chosen)" if j.get("quiet") else ", subscribers are told"}: {j["title"]}')
     return jobs
 
 # v62 (10 Dec 2026): a story taken off the site stays off. content/news.json keeps "removed" (story id -> UTC time), written
@@ -232,15 +237,16 @@ def add_bar(s, bar, rel):
     return s[:m.end()] + '<!--WIRE-BAR-->' + bar + '<!--/WIRE-BAR-->\n' + s[m.end():]
 
 # ------------------------------------------------------------------ homepage: "The wire" bento carousel
-def load_slides(today):
-    """v7: graphic slides for the homepage carousel (content/home-carousel.json), live between their start and end dates."""
+def load_slides(today, pictures=False):
+    """v7: your own offers and launches (content/home-carousel.json), live between their start and end dates. v127: a headline is enough; the
+    homepage shows words only, so a picture is asked for only where one is shown (pictures=True)."""
     p = os.path.join(ROOT, 'content', 'home-carousel.json')
     if not os.path.exists(p): return []
     try: slides = json.load(open(p, encoding='utf-8')).get('slides', [])
     except Exception as e: print('home-carousel.json not read: ' + str(e)); return []
     ok = []
     for x in slides:
-        if not x.get('image') or x.get('active') is False: continue
+        if x.get('active') is False or not x.get('image' if pictures else 'title'): continue
         if x.get('start') and x['start'] > today: continue
         if x.get('end') and x['end'] < today: continue
         ok.append(x)
@@ -273,9 +279,11 @@ def brief_of(x, n=BRIEF_WORDS):
     as many complete sentences as fit, and only if even the first will not fit does it trim mid-sentence."""
     s = strip_marks(x.get('brief') or x.get('summary') or x.get('take') or '')
     if not s: return ''
+    own = ' '.join(str(x.get(k) or '') for k in ('title', 'summary', 'full'))
+    s = re.sub(r'(\d)\.\s+(\d)', lambda m: m.group(1) + '.' + m.group(2) if m.group(1) + '.' + m.group(2) in own else m.group(0), s)     # v128
     if len(s.split()) <= n: return s
     out, used = [], 0
-    for sent in re.findall(r'[^.!?]+(?:[.!?]+|$)', s):
+    for sent in re.findall(r'\S.*?(?:[.!?]+(?=\s|$)|$)', s, flags=re.S):
         w = len(sent.split())
         if used + w > n: break
         out.append(sent.strip()); used += w
@@ -328,7 +336,7 @@ def home_news_html(items, posts, bar, today=None, now=None):   # bar: built for 
     now = now or dt.datetime.now(dt.timezone.utc)
     picked, in_window = wire_window(items, now)
     cards = [brief_card(x, now) for x in picked]
-    for x in load_slides(today or (items[0]['date'] if items else '9999-12-31')):   # v7: graphic slides keep their places
+    for x in load_slides(today or (items[0]['date'] if items else '9999-12-31'), pictures=True):   # v7: graphic slides keep their places
         cards.insert(max(0, min(len(cards), int(x.get('position') or 99) - 1)), slide_html(x))
     kick = f'Last {WIRE_HOURS} hours' if in_window else 'Latest stories'
     sub = (f'Every story the desk published in the last {WIRE_HOURS} hours, in {BRIEF_WORDS} words or fewer.'
@@ -1227,6 +1235,80 @@ TABBAR_HTML = ('<nav class="m-tabbar" aria-label="Mobile"><!--tabbar v95-->\n'
     '  </nav>')
 
 
+# ------------------------------------------------------------------ v128 (23 Dec 2026): "Latest news" on the homepage
+# One story with its picture, its title on the black the picture ends in, and under it up to four more in dark glass boxes that
+# together are as wide as the picture: headline, a line or two about it, "Read next". assets/home-news.css and home-news.js. The
+# section carries its own markers and is put right under the hero, so nothing has to be edited in index.html. "Your own box" from
+# the Creator (Homepage news) takes one of the four places between its dates.
+HOME_NEWS_BOXES = 4
+
+
+def home_pic(x):
+    """The picture for the big one. The tall one made for phones is the largest, with its subject on top and black below."""
+    for k in ('image_tall', 'image_wide', 'image'):
+        f = str(x.get(k) or '')
+        if f.startswith('/') and os.path.exists(os.path.join(ROOT, f.lstrip('/'))): return f
+    return ''
+
+
+def home_text(x, most=240):
+    """What the story is about, for a small box: its own brief, whole. Never cut at a comma: "retailers in the US, Australia and India"
+    would turn into something untrue. A brief that was cut off with "…" is replaced by the full sentence it came from, when that fits."""
+    s = brief_of(x)
+    if not s.endswith('…'): return s
+    for sent in re.findall(r'\S.*?(?:[.!?]+[”"’\']?(?=\s|$)|$)', strip_marks(x.get('summary') or ''), flags=re.S):
+        if sent[:40] == s[:40]: return sent.strip() if len(sent) <= most else s
+    return s
+
+
+def home_news_item(x):
+    return {'id': x['id'], 'href': story_path(x) if SAFE_ID.match(str(x.get('id') or '')) else '/news/#' + x['id'], 'title': x['title'], 'text': home_text(x),
+            'label': x.get('topic_label') or x.get('topic') or 'News', 'iso': iso_z(live_dt_news(x)), 'when': when_label(x).split(',')[0].replace(' IST', '')}
+
+
+def home_when(e): return f'<time datetime="{e["iso"]}">{esc(e["when"])}</time>' if e['iso'] else f'<small>{esc(e["when"])}</small>'
+
+
+def home_box(e):
+    return (f'<li{" class=\"own\"" if e.get("own") else ""}><a href="{esc(e["href"])}" data-id="{esc(e["id"])}"><b>{esc(e["title"])}</b>' + (f'<span class="ln-x">{esc(e["text"])}</span>' if e['text'] else '')
+            + f'<span class="ln-n"><i>{"See more" if e.get("own") else "Read next"}</i>{home_when(e)}</span></a></li>')
+
+
+def home_latest(items, today):
+    big = next((x for x in items[:6] if home_pic(x)), items[0] if items else None)
+    if not big or len(items) < 3: return ''
+    h = home_news_item(big); pic = home_pic(big); rows = [home_news_item(x) for x in items[:HOME_NEWS_BOXES + 1] if x is not big][:HOME_NEWS_BOXES]
+    try: slides = load_slides(today)
+    except Exception: slides = []
+    for s in slides[:2]:                                                   # an offer or a launch made in the Creator, between its dates
+        rows.insert(max(0, min(len(rows), int(s.get('position') or 99) - 1)), {'own': True, 'id': 'slide-' + re.sub(r'[^a-z0-9-]+', '-', str(s.get('id') or 'x').lower())[:40], 'href': s.get('link') or '/news/', 'title': s['title'], 'text': str(s.get('alt') or '').strip(), 'iso': '', 'when': s.get('kicker') or 'From us'})
+    stack = ' stack' if home_boxes() == 'stack' else ''
+    return (f'<!--HOME-LATEST v128--><section class="ln{stack}" id="latest-news" aria-labelledby="ln-h"><link rel="stylesheet" href="/assets/home-news.css?v=128">'
+            + (f'<div class="ln-amb" aria-hidden="true"><img src="{esc(pic)}" alt="" loading="lazy" decoding="async"></div>' if pic else '')
+            + '<div class="ln-top"><h2 id="ln-h">Latest news</h2><a href="/news/">All news</a></div>'
+            f'<a class="ln-hero" href="{esc(h["href"])}" data-id="{esc(h["id"])}">' + (f'<img src="{esc(pic)}" alt="{esc(big.get("image_alt") or "")}" width="1080" height="1440" loading="lazy" decoding="async">' if pic else '')
+            + f'<span class="ln-t"><span class="ln-k">{home_when(h)}<span>{esc(h["label"])}</span></span><b>{esc(h["title"])}</b></span></a>'
+            '<ul class="ln-more">' + ''.join(home_box(e) for e in rows[:HOME_NEWS_BOXES]) + '</ul>'
+            '<script src="/assets/home-news.js?v=128" defer></script></section><!--/HOME-LATEST-->')
+
+
+def home_boxes():
+    """The four boxes stand side by side ("row") or one under another ("stack"), as chosen in the Creator."""
+    try: return json.load(open(os.path.join(ROOT, 'content', 'home-carousel.json'), encoding='utf-8')).get('boxes') or 'row'
+    except Exception: return 'row'
+
+
+def put_home_latest(items, today):
+    p = os.path.join(ROOT, 'index.html')
+    if not os.path.exists(p): return
+    s = rd('index.html'); sec = home_latest(items, today)
+    out = re.sub(r'<!--HOME-LATEST[^>]*-->.*?<!--/HOME-LATEST-->\s*', '', s, flags=re.S)
+    if sec:
+        if '<!--HOME-BLOG-ORBIT-->' not in out: print('v126: no place found for Latest news on the homepage'); return
+        out = out.replace('<!--HOME-BLOG-ORBIT-->', sec + '\n\n<!--HOME-BLOG-ORBIT-->', 1)
+    if out != s: wr('index.html', out)
+
+
 def home_tabbar():
     p = os.path.join(ROOT, 'index.html')
     if not os.path.exists(p): return
@@ -1238,10 +1320,21 @@ def home_tabbar():
     if out != s: wr('index.html', out)
 
 
+def alert_of(x):
+    """v127: the words chosen for the alert in the Creator, when they differ from the story's own."""
+    a = {k: v for k, v in (('title', clip(x.get('push_title') or '', 90)), ('text', clip(x.get('push_text') or '', 200))) if v}
+    if x.get('push_audience') == 'all': a['to'] = 'all'
+    return a
+
+
 def latest_json(items, posts):
     return json.dumps({'updated': items[0]['date'] if items else '', 'news': [{k: x.get(k, '') for k in ('id', 'date', 'topic', 'region', 'title', 'summary', 'take', 'source', 'url')} | {'link': f'{SITE}/news/{x["id"]}/'}
-                                | ({'added_at': x['added_at']} if x.get('added_at') else {}) | ({'notify': True} if x.get('notify') else {})   # v11: for news notifications
-                                | ({'image': SITE + x['image']} if str(x.get('image') or '').startswith('/') else {}) for x in items[:30]],
+                                | ({'added_at': x['added_at']} if x.get('added_at') else {}) | ({'notify': x['notify']} if isinstance(x.get('notify'), bool) else {})   # v11: for news notifications; v127: false = tell nobody
+                                | ({'alert': alert_of(x)} if alert_of(x) else {})
+                                | ({'live_at': x['live_at']} if x.get('live_at') else {}) | ({'label': x['topic_label']} if x.get('topic_label') else {})          # v126: the homepage and the Creator's alerts read these
+                                | ({'wide': SITE + x['image_wide']} if str(x.get('image_wide') or '').startswith('/') else {})
+                                | ({'image': SITE + x['image']} if str(x.get('image') or '').startswith('/') else {})
+                                | ({'brief': home_text(x)} | ({'tall': SITE + home_pic(x)} if home_pic(x) else {}) if i < 8 else {}) for i, x in enumerate(items[:30])],                 # v128: for the homepage's big picture and its boxes
                        'posts': [{'title': p['title'], 'url': f'{SITE}/blog/{p["slug"]}/', 'date': p['date'], 'category': p['category_label']} for p in posts[:12]]},
                       ensure_ascii=False, indent=1) + '\n'
 
@@ -1291,6 +1384,8 @@ def build(today, posts, now_hm='23:59', live_run=False):
         except Exception as e: print('v94 story pages skipped: ' + str(e))
     wr('news/latest.json', latest_json(items, posts))
     if items: wr('news/feed.xml', news_feed_xml(items))        # v29: full-text RSS for readers and AI crawlers
+    try: put_home_latest(items, today)                                 # v127: Latest news under the hero
+    except Exception as e: print('v126 latest news on the homepage skipped: ' + str(e))
     try: home_tabbar()                                                 # v95: news60 in the phone tab bar
     except Exception as e: print('v95 tab bar skipped: ' + str(e))
     # v29: the homepage no longer carries the wire. The builder above is left in place

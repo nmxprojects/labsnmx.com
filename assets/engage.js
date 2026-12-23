@@ -641,7 +641,7 @@
     bellBtn.classList.toggle('is-blocked', blocked);
     bellBtn.classList.toggle('has-label', !on && !blocked);
     bellBtn.innerHTML = (blocked ? I.bellOff : I.bell) + '<span class="nx-bell-label">Follow</span><span class="nx-dot" aria-hidden="true"></span>';
-    bellBtn.setAttribute('aria-label', on ? 'Notifications are on' : blocked ? 'Notifications are blocked: see how to fix it' : 'Follow: get new posts as notifications');
+    bellBtn.setAttribute('aria-label', on ? 'Notifications are on' : blocked ? 'Notifications are blocked: see how to fix it' : 'Follow: get news, posts and videos as notifications');
     $$('.nx-endcard').forEach(function (c) { if (on) c.remove(); });
   }
   function b64u(s) {
@@ -832,13 +832,13 @@
   }
 
   /* =========================================================== notifications: the Follow panel */
+  /* v127: news has its own box. Whoever chose posts gets news too (every story now sends an alert), until they untick it: "nonews" remembers that. */
+  function topicOn(sel, k) { var t = String(sel || 'blog,youtube').split(','); return k === 'news' ? t.indexOf('news') > -1 || (t.indexOf('blog') > -1 && t.indexOf('nonews') < 0) : t.indexOf(k) > -1; }
   function topicsHtml(sel) {
-    var on = String(sel || 'blog,youtube').split(',');
-    return '<fieldset class="nx-topics"><legend>Notify me about</legend>' +
-      '<label><input type="checkbox" value="blog"' + (on.indexOf('blog') > -1 ? ' checked' : '') + '> New posts and lessons</label>' +
-      '<label><input type="checkbox" value="youtube"' + (on.indexOf('youtube') > -1 ? ' checked' : '') + '> New YouTube videos</label></fieldset>';
+    return '<fieldset class="nx-topics"><legend>Notify me about</legend>' + [['news', 'News stories'], ['blog', 'New posts and lessons'], ['youtube', 'New YouTube videos']].map(function (x) {
+      return '<label><input type="checkbox" value="' + x[0] + '"' + (topicOn(sel, x[0]) ? ' checked' : '') + '> ' + x[1] + '</label>'; }).join('') + '</fieldset>';
   }
-  function pickedTopics() { return $$('.nx-topics input:checked', panel).map(function (i) { return i.value; }).join(','); }
+  function pickedTopics() { var t = $$('.nx-topics input:checked', panel).map(function (i) { return i.value; }); if (t.length && t.indexOf('news') < 0) t.push('nonews'); return t.join(','); }
   function footHtml() {
     var n = savedList().length, bits = [];
     bits.push('<a href="/saved/" data-no-track>Saved posts' + (n ? ' (' + n + ')' : '') + '</a>');
@@ -908,14 +908,14 @@
         '<p class="nx-fine">Needs iOS 16.4 or later. Apple sends website notifications only to Home Screen apps and doesn’t let any website add itself, so this one step is yours.</p></div>' + footHtml();
     } else if (st && perm === 'granted') {
       html = head('Notifications are on', false) + '<div class="nx-body">' +
-        '<p>You’ll get one notification for each new post or video you picked below.</p>' + topicsHtml(st.topics) +
+        '<p>You’ll hear about what you pick here, the moment it’s live.</p>' + topicsHtml(st.topics) +
         '<div class="nx-actions"><button type="button" class="nx-btn nx-btn--ghost" data-nx-off>Turn off notifications</button>' +
         '<button type="button" class="nx-link" data-nx-guide>Not seeing them?</button></div>' +
         '<p class="nx-status" role="status"></p></div>' + footHtml();
     } else {
       html = head(arg === 'welcome' ? 'One tap to finish' : 'Follow NMX Labs', true) + '<div class="nx-body">' +
-        (arg === 'welcome' ? '<p>You’re in the NMX Labs app. Turn on notifications and we’ll ping you when a new post, lesson or video is out.</p>'
-          : '<p>A short notification when we publish a post, a lesson or a YouTube video. No email needed, and you can switch it off in one tap.</p>') +
+        (arg === 'welcome' ? '<p>You’re in the NMX Labs app. Turn on notifications and we’ll ping you the moment a news story, a post or a video is out.</p>'
+          : '<p>A short notification the moment a news story, a post or a video is out. No email needed, and you can switch it off in one tap.</p>') +
         topicsHtml('blog,youtube') +
         '<div class="nx-actions"><button type="button" class="nx-btn" data-nx-on data-nx-focus>' + I.bell + 'Turn on notifications</button></div>' +
         '<p class="nx-status" role="status"></p></div>' + footHtml();
@@ -926,7 +926,7 @@
     if (pt) pt.addEventListener('click', function () { closePanel(); pointAtShare(); logEvent('ios_point'); });
     if (on) on.addEventListener('click', function () {
       var topics = pickedTopics();
-      if (!topics) { status.textContent = 'Pick at least one: posts or YouTube videos.'; return; }
+      if (!topics) { status.textContent = 'Pick at least one.'; return; }
       enable(topics, 'follow');
     });
     if (gd) gd.addEventListener('click', function () { openPanel('guide', 'system'); });

@@ -10,7 +10,7 @@ BT="$(ls -d "$SDK"/build-tools/*/ | grep -E '/[0-9.]+/$' | sort -V | tail -1)"; 
 [ -n "${PUSH_API_KEY:-}" ] || { echo "REASON: the PUSH_API_KEY secret is missing (the one reader notifications use)"; exit 1; }
 command -v javac >/dev/null || { [ -n "${JAVA_HOME_17_X64:-}" ] && export JAVA_HOME="$JAVA_HOME_17_X64" PATH="$JAVA_HOME_17_X64/bin:$PATH"; }
 echo "Using $BT, $JAR and $(javac -version 2>&1)"
-CODE="$(( ($(date +%s) - 1767225600) / 60 ))"; NAME="$(TZ=Asia/Kolkata date +%Y.%m.%d)"        # minutes since 1 January 2026, so a newer build always installs over an older one
+CODE="$(( ($(date +%s) - 1767225600) / 60 ))"; NAME="$(TZ=Asia/Kolkata date +%Y.%m.%d.%H%M)"        # minutes since 1 January 2026, so a newer build always installs over an older one
 W="$(mktemp -d)"; trap 'rm -rf "$W"' EXIT; OUT="../dashboard/creator/phone/nmx-creator.apk"
 mkdir -p "$W/assets" "$W/gen" "$W/classes" "$W/dex"
 cp ../dashboard/creator/phone/index.html "$W/assets/index.html"
