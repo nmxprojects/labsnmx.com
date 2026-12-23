@@ -9,7 +9,7 @@
    "published": "2026-12-23T07:31:52+00:00",
    "updated": "2026-12-23T08:15:51+00:00",
    "description": "NORAD Santa Tracker par @USAMilitaryChannel Christmas Eve ko Santa ki location kaise dikhati hai? Is 3D globe mein CesiumJS aur Bing Maps ka role hai.\n\nCesiumJS 3D terrain aur globe render karta hai, jabki Bing Maps satellite imagery provide karta hai.\n\nSanta ka sleigh model alag se add hota hai, aur NORAD se milne wala location data uski position update karta hai.\n\nChristmas Eve par 1,000 se zyada volunteers duniya bhar se aane wali calls ka jawab dete hain. Aap phone karke bhi Santa ki location pooch sakte hain.\n\n**Sources:**\nCesium: https://cesium.com/norad-tracks-santa\n\nMicrosoft Bing Maps",
-   "views": 0,
+   "views": 1,
    "thumb": "https://i4.ytimg.com/vi/7QiMnAYJLYo/hqdefault.jpg",
    "short": true
   },
