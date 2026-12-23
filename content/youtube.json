@@ -1,29 +1,19 @@
 {
  "_how": "Written by scripts/build_youtube.py from the public feed of https://www.youtube.com/channel/UC-Y-8OmJ7tm285GW8VNRBwQ. Edit nothing here; it refreshes on every build.",
  "channel": "https://www.youtube.com/channel/UC-Y-8OmJ7tm285GW8VNRBwQ",
- "checked": "2026-12-23",
+ "checked": "2026-12-24",
  "videos": [
   {
    "id": "oH78pAgkvBY",
    "title": "Santa Claus ko US Military kyun track karti hai?",
    "published": "2026-12-23T13:48:43+00:00",
-   "updated": "2026-12-23T13:56:48+00:00",
+   "updated": "2026-12-23T20:47:40+00:00",
    "description": "NORAD Santa Tracker par US Military Christmas Eve ko Santa ki location kaise dikhati hai? Is 3D globe mein CesiumJS aur Bing Maps ka role hai.\n\nCesiumJS 3D terrain aur globe render karta hai, jabki Bing Maps satellite imagery provide karta hai.\n\nSanta ka sleigh model alag se add hota hai, aur NORAD se milne wala location data uski position update karta hai.\n\nChristmas Eve par 1,000 se zyada volunteers duniya bhar se aane wali calls ka jawab dete hain. Aap phone karke bhi Santa ki location pooch sakte hain.\n\n**Sources:**\nCesium: https://cesium.com/norad-tracks-santa\n\nMicrosoft Bing Maps: https:",
    "views": 3,
    "thumb": "https://i4.ytimg.com/vi/oH78pAgkvBY/hqdefault.jpg",
    "short": true,
-   "picday": "2026-12-23",
+   "picday": "2026-12-24",
    "pic": "/assets/yt/oH78pAgkvBY.webp"
-  },
-  {
-   "id": "7QiMnAYJLYo",
-   "title": "NORAD Santa Tracker: Santa ko military kyun track karti hai?",
-   "published": "2026-12-23T07:31:52+00:00",
-   "updated": "2026-12-23T08:15:51+00:00",
-   "description": "NORAD Santa Tracker par @USAMilitaryChannel Christmas Eve ko Santa ki location kaise dikhati hai? Is 3D globe mein CesiumJS aur Bing Maps ka role hai.\n\nCesiumJS 3D terrain aur globe render karta hai, jabki Bing Maps satellite imagery provide karta hai.\n\nSanta ka sleigh model alag se add hota hai, aur NORAD se milne wala location data uski position update karta hai.\n\nChristmas Eve par 1,000 se zyada volunteers duniya bhar se aane wali calls ka jawab dete hain. Aap phone karke bhi Santa ki location pooch sakte hain.\n\n**Sources:**\nCesium: https://cesium.com/norad-tracks-santa\n\nMicrosoft Bing Maps",
-   "views": 1,
-   "thumb": "https://i4.ytimg.com/vi/7QiMnAYJLYo/hqdefault.jpg",
-   "short": true
   },
   {
    "id": "ixSg75K3U2M",
@@ -34,7 +24,7 @@
    "views": 1318,
    "thumb": "https://i2.ytimg.com/vi/ixSg75K3U2M/hqdefault.jpg",
    "short": true,
-   "picday": "2026-12-23",
+   "picday": "2026-12-24",
    "pic": "/assets/yt/ixSg75K3U2M.webp"
   },
   {
@@ -46,7 +36,7 @@
    "views": 23,
    "thumb": "https://i1.ytimg.com/vi/dpcYJbAJQhk/hqdefault.jpg",
    "short": true,
-   "picday": "2026-12-23",
+   "picday": "2026-12-24",
    "pic": "/assets/yt/dpcYJbAJQhk.webp"
   },
   {
@@ -58,7 +48,7 @@
    "views": 237,
    "thumb": "https://i2.ytimg.com/vi/Q6JSobuc_r4/hqdefault.jpg",
    "short": true,
-   "picday": "2026-12-23",
+   "picday": "2026-12-24",
    "pic": "/assets/yt/Q6JSobuc_r4.webp"
   },
   {
@@ -67,10 +57,10 @@
    "published": "2026-12-17T13:24:40+00:00",
    "updated": "2026-12-22T16:44:17+00:00",
    "description": "Why would a glue brand choose two elephants for its logo?\n\nBecause @fevicolpidilite8121 needed one symbol to do two jobs.\n\nIt had to be easily recognisable in the Indian context while communicating the strength of its adhesive.\n\nThe idea was brought to life by Datta Sawant of O&M, as documented in @PidiliteIndia's annual report.\n\nTwo elephants. One brand promise. A clever piece of Indian brand identity that has stayed recognisable for decades.\n\nThe next time you see the Fevicol logo, look beyond the elephants. There is a branding decision hiding in plain sight.\n\nWhich Indian brand logo should ",
-   "views": 176,
+   "views": 177,
    "thumb": "https://i2.ytimg.com/vi/mkTuwBykjFM/hqdefault.jpg",
    "short": true,
-   "picday": "2026-12-23",
+   "picday": "2026-12-24",
    "pic": "/assets/yt/mkTuwBykjFM.webp"
   },
   {
@@ -82,7 +72,7 @@
    "views": 189,
    "thumb": "https://i3.ytimg.com/vi/670GxiGR31M/hqdefault.jpg",
    "short": true,
-   "picday": "2026-12-23",
+   "picday": "2026-12-24",
    "pic": "/assets/yt/670GxiGR31M.webp"
   },
   {
@@ -91,10 +81,10 @@
    "published": "2026-12-16T12:31:11+00:00",
    "updated": "2026-12-19T21:13:22+00:00",
    "description": "Why does the Coca-Cola bottle have those unmistakable curves?\n\nThe answer starts with a branding problem.\n\nIn 1915, as copycat soda brands crowded the market, Coca-Cola's bottlers challenged glassmakers to create a bottle that people could recognise by touch in the dark, or even when lying broken on the ground.\n\nThe winning design from Root Glass Company drew inspiration from the distinctive ribs of a cacao pod. Patented in 1915 and selected for production in 1916, the contour bottle turned a packaging challenge into an iconic brand asset.\n\nThis is the story behind the Coke bottle's shape, its",
-   "views": 1396,
+   "views": 1401,
    "thumb": "https://i2.ytimg.com/vi/e4ZvIX7rEpY/hqdefault.jpg",
    "short": true,
-   "picday": "2026-12-23",
+   "picday": "2026-12-24",
    "pic": "/assets/yt/e4ZvIX7rEpY.webp"
   },
   {
@@ -106,7 +96,7 @@
    "views": 566,
    "thumb": "https://i4.ytimg.com/vi/OdQG2ew-mRk/hqdefault.jpg",
    "short": true,
-   "picday": "2026-12-23",
+   "picday": "2026-12-24",
    "pic": "/assets/yt/OdQG2ew-mRk.webp"
   },
   {
@@ -118,7 +108,7 @@
    "views": 128,
    "thumb": "https://i3.ytimg.com/vi/jqUmzVtcZx4/hqdefault.jpg",
    "short": true,
-   "picday": "2026-12-23",
+   "picday": "2026-12-24",
    "pic": "/assets/yt/jqUmzVtcZx4.webp"
   },
   {
@@ -138,7 +128,7 @@
    "published": "2026-11-20T15:55:58+00:00",
    "updated": "2026-12-21T16:29:26+00:00",
    "description": "What if GTA 6 took place in India?\n\nWelcome to GTA VI India Edition, a fan-made cinematic concept imagining the world of Grand Theft Auto VI with an Indian twist.\n\nFrom chaotic Indian streets and iconic street-food stalls to supercars, crazy traffic, police encounters and the unmistakable Vice City-inspired neon atmosphere, this is what an Indian version of GTA 6 could look like.\n\nImagine cruising through the streets, dodging traffic, exploring the city and getting into trouble, GTA style.\n\nThis isn't official GTA VI gameplay. It's our creative take on what Grand Theft Auto 6 India Edition cou",
-   "views": 469,
+   "views": 471,
    "thumb": "https://i1.ytimg.com/vi/0R9bKuaG_5M/hqdefault.jpg",
    "short": false,
    "pic": "/assets/yt/0R9bKuaG_5M.webp"
@@ -149,7 +139,7 @@
    "published": "2026-09-22T06:30:21+00:00",
    "updated": "2026-11-30T09:22:41+00:00",
    "description": "What if Tata’s next affordable EV wasn’t another SUV?\n\nMeet our vision of the **Tata Aeris EV**. \n\nWith the new Aeris set to replace the Tigor, speculation around an all-electric version has already started. And that got us thinking — what could Tata’s next compact electric sedan actually look like?\n\nSo we imagined it.\n\nA cleaner electric front fascia.  \nA sharper, more aerodynamic notchback silhouette.  \nConnected LED lighting.  \nA modernised cabin.  \nAnd the familiar Tata.ev design language — reimagined for a new generation.\n\nThe production Aeris is expected to debut on September 25, 2026, w",
-   "views": 113192,
+   "views": 113216,
    "thumb": "https://i3.ytimg.com/vi/nPFwzH24R68/hqdefault.jpg",
    "short": true,
    "pic": "/assets/yt/nPFwzH24R68.webp"
@@ -160,7 +150,7 @@
    "published": "2026-09-09T13:01:22+00:00",
    "updated": "2026-11-30T22:50:06+00:00",
    "description": "A new compact electric SUV could be joining Hyundai’s growing EV lineup in India. The @hyundaiindia is expected to bring a futuristic design, next-generation technology and a more compact footprint for Indian roads.\n\nWith a potential 2026 launch, the #HE1i could enter a highly competitive space alongside the #Tata Nexon EV, #Mahindra XUV 3XO EV and Kia Syros EV.\n\nBattery, range, price and final production name are still unconfirmed — but this could be one of Hyundai’s most interesting upcoming EVs for India.\n\nWould you wait for the Hyundai HE1i or buy an EV today?\n\nFollow/subscribe for more AI",
-   "views": 58043,
+   "views": 58150,
    "thumb": "https://i3.ytimg.com/vi/BWPItNVZx8c/hqdefault.jpg",
    "short": true,
    "pic": "/assets/yt/BWPItNVZx8c.webp"
