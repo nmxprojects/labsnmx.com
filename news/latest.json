@@ -13,7 +13,12 @@
    "url": "https://www.swiggy.com/corporate/investor-relations/reports-and-publications/",
    "link": "https://labsnmx.com/news/swiggy-recognises-sponsored-listing-ad-revenue-on-user-engag/",
    "added_at": "2026-12-23T08:43:37Z",
-   "image": "https://labsnmx.com/assets/home/news-swiggy-recognises-sponsored-listing-ad-revenue-on-.webp"
+   "live_at": "2026-12-23T09:13:13Z",
+   "label": "Advertising",
+   "wide": "https://labsnmx.com/assets/home/news-swiggy-recognises-sponsored-listing-ad-revenue-on-user-engag-wide.jpg",
+   "image": "https://labsnmx.com/assets/home/news-swiggy-recognises-sponsored-listing-ad-revenue-on-.webp",
+   "brief": "Swiggy’s FY2026 annual report describes sponsored-listing fees from partner merchants and brands as advertising revenue, recognised when consumers engage through clicks and impressions or under contracted campaign periods.",
+   "tall": "https://labsnmx.com/assets/home/news-swiggy-recognises-sponsored-listing-ad-revenue-on--tall.webp"
   },
   {
    "id": "claude-5-6-brings-editable-3d-builds-but-only-to-paid-plans",
@@ -28,7 +33,12 @@
    "link": "https://labsnmx.com/news/claude-5-6-brings-editable-3d-builds-but-only-to-paid-plans/",
    "added_at": "2026-12-22T06:37:05Z",
    "notify": true,
-   "image": "https://labsnmx.com/assets/home/news-claude-5-6-brings-editable-3d-builds-but-only-to-p.webp"
+   "live_at": "2026-12-22T06:39:42Z",
+   "label": "AI tools for creatives",
+   "wide": "https://labsnmx.com/assets/home/news-claude-5-6-brings-editable-3d-builds-but-only-to-paid-plans-wide.jpg",
+   "image": "https://labsnmx.com/assets/home/news-claude-5-6-brings-editable-3d-builds-but-only-to-p.webp",
+   "brief": "Anthropic’s Claude Opus 5.6 and Sonnet 5.6 arrived on 21 December with 3D Builds, a beta tool for editable models from instructions.",
+   "tall": "https://labsnmx.com/assets/home/news-claude-5-6-brings-editable-3d-builds-but-only-to-p-tall.webp"
   },
   {
    "id": "grok-bot-traces-celebrity-eye-movements-but-misses-the-harde",
@@ -42,7 +52,12 @@
    "url": "https://x.com/Knesix/status/2134045397471420545",
    "link": "https://labsnmx.com/news/grok-bot-traces-celebrity-eye-movements-but-misses-the-harde/",
    "added_at": "2026-12-21T08:31:21Z",
-   "image": "https://labsnmx.com/assets/home/news-grok-bot-traces-celebrity-eye-movements-but-misses.webp"
+   "live_at": "2026-12-21T08:32:36Z",
+   "label": "AI tools for creatives",
+   "wide": "https://labsnmx.com/assets/home/news-grok-bot-traces-celebrity-eye-movements-but-misses-the-harde-wide.jpg",
+   "image": "https://labsnmx.com/assets/home/news-grok-bot-traces-celebrity-eye-movements-but-misses.webp",
+   "brief": "Jesús Enrique Rosas used Grok Bot to build a gaze analyser for an interview featuring Aaron Taylor-Johnson and Lily-Rose Depp.",
+   "tall": "https://labsnmx.com/assets/home/news-grok-bot-traces-celebrity-eye-movements-but-misses-tall.webp"
   },
   {
    "id": "canva-adds-a-20-000-template-remix-loop-to-youtube-shorts",
@@ -57,7 +72,12 @@
    "link": "https://labsnmx.com/news/canva-adds-a-20-000-template-remix-loop-to-youtube-shorts/",
    "added_at": "2026-12-21T07:37:46Z",
    "notify": true,
-   "image": "https://labsnmx.com/assets/home/news-canva-adds-a-20-000-template-remix-loop-to-youtube.webp"
+   "live_at": "2026-12-21T07:38:55Z",
+   "label": "Social platforms",
+   "wide": "https://labsnmx.com/assets/home/news-canva-adds-a-20-000-template-remix-loop-to-youtube-shorts-wide.jpg",
+   "image": "https://labsnmx.com/assets/home/news-canva-adds-a-20-000-template-remix-loop-to-youtube.webp",
+   "brief": "Canva’s 16 December YouTube Shorts tie-up adds more than 20,000 vertical-video templates and lets creators publish directly from Canva.",
+   "tall": "https://labsnmx.com/assets/home/news-canva-adds-a-20-000-template-remix-loop-to-youtube-tall.webp"
   },
   {
    "id": "ncpcr-s-teen-ad-rules-begin-with-proving-a-user-s-age",
@@ -71,7 +91,12 @@
    "url": "https://ncpcr.gov.in/public/viewPdf/17975890186b25081ac891f_draft-guidelines-social-media-gaming.pdf",
    "link": "https://labsnmx.com/news/ncpcr-s-teen-ad-rules-begin-with-proving-a-user-s-age/",
    "added_at": "2026-12-20T15:15:17Z",
-   "image": "https://labsnmx.com/assets/home/news-ncpcr-s-teen-ad-rules-begin-with-proving-a-user-s-.webp"
+   "live_at": "2026-12-20T15:16:05Z",
+   "label": "Rules, privacy and regulation",
+   "wide": "https://labsnmx.com/assets/home/news-ncpcr-s-teen-ad-rules-begin-with-proving-a-user-s-age-wide.jpg",
+   "image": "https://labsnmx.com/assets/home/news-ncpcr-s-teen-ad-rules-begin-with-proving-a-user-s-.webp",
+   "brief": "India’s NCPCR wants platforms to verify age using more than a birth-date declaration, then switch off personalised ads and algorithmic feeds for users under 18.",
+   "tall": "https://labsnmx.com/assets/home/news-ncpcr-s-teen-ad-rules-begin-with-proving-a-user-s--tall.webp"
   },
   {
    "id": "adobe-wants-brands-ready-for-ai-shoppers",
@@ -85,7 +110,12 @@
    "url": "https://news.adobe.com/news/2026/12/adobe-unveils-new-tools",
    "link": "https://labsnmx.com/news/adobe-wants-brands-ready-for-ai-shoppers/",
    "added_at": "2026-12-18T07:07:14Z",
-   "image": "https://labsnmx.com/assets/home/news-adobe-wants-brands-ready-for-ai-shoppers.webp"
+   "live_at": "2026-12-18T07:09:36Z",
+   "label": "E-commerce and D2C",
+   "wide": "https://labsnmx.com/assets/home/news-adobe-wants-brands-ready-for-ai-shoppers-wide.jpg",
+   "image": "https://labsnmx.com/assets/home/news-adobe-wants-brands-ready-for-ai-shoppers.webp",
+   "brief": "Adobe says one in ten retail pages visited by an AI agent hit an error, as did one in eight agent searches.",
+   "tall": "https://labsnmx.com/assets/home/news-adobe-wants-brands-ready-for-ai-shoppers-tall.webp"
   },
   {
    "id": "canva-s-4-video-models-reveal-its-bigger-ai-bet",
@@ -99,7 +129,12 @@
    "url": "https://www.canva.com/newsroom/news/dream-lab-video-generation/",
    "link": "https://labsnmx.com/news/canva-s-4-video-models-reveal-its-bigger-ai-bet/",
    "added_at": "2026-12-16T05:07:57Z",
-   "image": "https://labsnmx.com/assets/home/news-canva-s-4-video-models-reveal-its-bigger-ai-bet.webp"
+   "live_at": "2026-12-16T05:08:50Z",
+   "label": "AI tools for creatives",
+   "wide": "https://labsnmx.com/assets/home/news-canva-s-4-video-models-reveal-its-bigger-ai-bet-wide.jpg",
+   "image": "https://labsnmx.com/assets/home/news-canva-s-4-video-models-reveal-its-bigger-ai-bet.webp",
+   "brief": "Canva has put four third-party video models inside Dream Lab, alongside image and audio tools, so a brand team can test one shot in Kling, Seedance and MiniMax before editing the chosen take in Canva.",
+   "tall": "https://labsnmx.com/assets/home/news-canva-s-4-video-models-reveal-its-bigger-ai-bet-tall.webp"
   },
   {
    "id": "samsung-and-intel-bring-ai-courses-to-indian-youth",
@@ -114,7 +149,11 @@
    "link": "https://labsnmx.com/news/samsung-and-intel-bring-ai-courses-to-indian-youth/",
    "added_at": "2026-12-15T07:00:26Z",
    "notify": true,
-   "image": "https://labsnmx.com/assets/home/news-samsung-and-intel-bring-ai-courses-to-indian-youth.webp"
+   "live_at": "2026-12-15T07:23:12Z",
+   "wide": "https://labsnmx.com/assets/home/news-samsung-and-intel-bring-ai-courses-to-indian-youth-wide.jpg",
+   "image": "https://labsnmx.com/assets/home/news-samsung-and-intel-bring-ai-courses-to-indian-youth.webp",
+   "brief": "Samsung and Intel are putting nine beginner AI courses on Galaxy Book product pages, with learning in English and 23 Indian languages.",
+   "tall": "https://labsnmx.com/assets/home/news-samsung-and-intel-bring-ai-courses-to-indian-youth-tall.webp"
   },
   {
    "id": "apple-gives-health-an-ai-makeover-in-ios-27-3",
@@ -128,6 +167,8 @@
    "url": "https://www.apple.com/in/newsroom/2026/12/the-redesigned-apple-health-app-is-now-available/",
    "link": "https://labsnmx.com/news/apple-gives-health-an-ai-makeover-in-ios-27-3/",
    "added_at": "2026-12-15T07:00:26Z",
+   "live_at": "2026-12-15T07:01:38Z",
+   "wide": "https://labsnmx.com/assets/home/news-apple-gives-health-an-ai-makeover-in-ios-27-3-wide.jpg",
    "image": "https://labsnmx.com/assets/home/news-apple-gives-health-an-ai-makeover-in-ios-27-3.webp"
   },
   {
@@ -142,6 +183,8 @@
    "url": "https://blog.google/company-news/inside-google/message-ceo/gemini-agent-expansion/",
    "link": "https://labsnmx.com/news/gemini-agent-goes-global-for-businesses-with-openai-models-d/",
    "added_at": "2026-12-09T16:02:32Z",
+   "live_at": "2026-12-15T05:10:59Z",
+   "wide": "https://labsnmx.com/assets/home/news-gemini-agent-goes-global-for-businesses-with-openai-models-d-wide.jpg",
    "image": "https://labsnmx.com/assets/home/news-gemini-agent-goes-global-for-businesses-with-opena.webp"
   },
   {
@@ -156,6 +199,9 @@
    "url": "https://developers.google.com/search/blog/2026/12/search-generative-ai-insights",
    "link": "https://labsnmx.com/news/google-starts-showing-clicks-from-ai-overviews-and-ai-mode-i/",
    "added_at": "2026-12-02T11:55:01Z",
+   "live_at": "2026-12-15T06:07:08Z",
+   "label": "AI search and answers",
+   "wide": "https://labsnmx.com/assets/home/news-google-starts-showing-clicks-from-ai-overviews-and-ai-mode-i-wide.jpg",
    "image": "https://labsnmx.com/assets/home/news-google-starts-showing-clicks-from-ai-overviews-and.webp"
   },
   {
@@ -170,6 +216,11 @@
    "url": "https://support.google.com/youtube/answer/14110396?hl=en-GB&co=GENIE.Platform%3DAndroid",
    "link": "https://labsnmx.com/news/ask-youtube-expands-into-select-live-streams-for-real-time-v/",
    "added_at": "2026-12-02T13:12:44Z",
+   "alert": {
+    "to": "all"
+   },
+   "live_at": "2026-12-02T13:13:33Z",
+   "label": "AI search and answers",
    "image": "https://labsnmx.com/assets/home/news-ask-youtube-expands-into-select-live-streams-for-r.webp"
   },
   {
@@ -183,7 +234,9 @@
    "source": "Google Search Help",
    "url": "https://support.google.com/websearch/answer/16833721",
    "link": "https://labsnmx.com/news/google-s-help-page-now-lists-india-for-ai-mode-checkout/",
-   "added_at": "2026-12-02T11:55:01Z"
+   "added_at": "2026-12-02T11:55:01Z",
+   "live_at": "2026-12-02T12:18:04Z",
+   "label": "E-commerce and D2C"
   },
   {
    "id": "youtube-lets-viewers-question-a-live-stream-without-leaving-",
@@ -198,6 +251,7 @@
    "link": "https://labsnmx.com/news/youtube-lets-viewers-question-a-live-stream-without-leaving-/",
    "added_at": "2026-12-02T04:39:36Z",
    "notify": true,
+   "live_at": "2026-12-02T04:41:09Z",
    "image": "https://labsnmx.com/assets/home/news-youtube-lets-viewers-question-a-live-stream-withou.webp"
   },
   {
@@ -212,6 +266,8 @@
    "url": "https://dev.to/docker/docker-rebrand-2026-new-logo-colors-and-strategy-explained-10g2",
    "link": "https://labsnmx.com/news/docker-drops-the-box-carrying-whale-for-run-on-trust/",
    "added_at": "2026-12-15T06:06:00Z",
+   "live_at": "2026-12-15T06:07:08Z",
+   "wide": "https://labsnmx.com/assets/home/news-docker-drops-the-box-carrying-whale-for-run-on-trust-wide.jpg",
    "image": "https://labsnmx.com/assets/home/news-docker-drops-the-box-carrying-whale-for-run-on-tru.webp"
   },
   {
@@ -226,6 +282,8 @@
    "url": "https://www.designweek.co.uk/the-outline-futurebrand-relaunch-gta-vi-heist-kits-and-a-dalek-23-11-2026/",
    "link": "https://labsnmx.com/news/gta-vi-lands-and-so-does-an-influencer-kit-with-bite/",
    "added_at": "2026-12-15T06:06:00Z",
+   "live_at": "2026-12-15T06:07:08Z",
+   "wide": "https://labsnmx.com/assets/home/news-gta-vi-lands-and-so-does-an-influencer-kit-with-bite-wide.jpg",
    "image": "https://labsnmx.com/assets/home/news-gta-vi-lands-and-so-does-an-influencer-kit-with-bi.webp"
   },
   {
@@ -238,7 +296,8 @@
    "take": "Own one asset so completely it becomes the brand. Maker’s Mark wax is bourbon’s Tiffany blue.",
    "source": "Creative Boom",
    "url": "https://www.creativeboom.com/branding/",
-   "link": "https://labsnmx.com/news/maker-s-mark-gets-a-new-identity-dipped-in-red-wax/"
+   "link": "https://labsnmx.com/news/maker-s-mark-gets-a-new-identity-dipped-in-red-wax/",
+   "live_at": "2026-11-19T03:30:00Z"
   },
   {
    "id": "futurebrand-says-the-finished-brand-is-over",
@@ -250,7 +309,8 @@
    "take": "Half agency positioning, half true. If AI makes your ads, your guidelines need rules for judgement.",
    "source": "Design Week",
    "url": "https://www.designweek.co.uk/the-outline-futurebrand-relaunch-gta-vi-heist-kits-and-a-dalek-23-11-2026/",
-   "link": "https://labsnmx.com/news/futurebrand-says-the-finished-brand-is-over/"
+   "link": "https://labsnmx.com/news/futurebrand-says-the-finished-brand-is-over/",
+   "live_at": "2026-11-18T03:30:00Z"
   },
   {
    "id": "koto-gives-giffgaff-a-signpost-led-rebrand",
@@ -262,7 +322,8 @@
    "take": "Telecom branding is usually tariffs in a trench coat. A clear point of view costs less than discounts.",
    "source": "Creative Boom",
    "url": "https://www.creativeboom.com/graphic-design/",
-   "link": "https://labsnmx.com/news/koto-gives-giffgaff-a-signpost-led-rebrand/"
+   "link": "https://labsnmx.com/news/koto-gives-giffgaff-a-signpost-led-rebrand/",
+   "live_at": "2026-11-11T03:30:00Z"
   },
   {
    "id": "adobe-max-2026-your-ai-assistant-can-now-use-photoshop",
@@ -274,7 +335,8 @@
    "take": "Not another generator: Adobe let other AIs run its apps. That changes who owns the creative workflow.",
    "source": "Digital Trends",
    "url": "https://www.digitaltrends.com/computing/adobe-max-2026-firefly-creative-cloud-ai/",
-   "link": "https://labsnmx.com/news/adobe-max-2026-your-ai-assistant-can-now-use-photoshop/"
+   "link": "https://labsnmx.com/news/adobe-max-2026-your-ai-assistant-can-now-use-photoshop/",
+   "live_at": "2026-11-10T03:30:00Z"
   },
   {
    "id": "google-starts-its-november-2026-core-update",
@@ -286,7 +348,8 @@
    "take": "Don't rewrite your site mid-rollout. Measure a clean week after it ends, then decide.",
    "source": "Search Engine Journal",
    "url": "https://www.searchenginejournal.com/google-november-2026-core-update/596614/",
-   "link": "https://labsnmx.com/news/google-starts-its-november-2026-core-update/"
+   "link": "https://labsnmx.com/news/google-starts-its-november-2026-core-update/",
+   "live_at": "2026-11-10T03:30:00Z"
   },
   {
    "id": "christmas-ad-season-opens-with-stop-motion-and-cartoons",
@@ -298,7 +361,8 @@
    "take": "In a feed full of smooth AI video, visible handwork is the flex. People notice the effort.",
    "source": "Creative Bloq",
    "url": "https://www.creativebloq.com/news/the-john-lewis-christmas-advert-is-getting-a-mauling",
-   "link": "https://labsnmx.com/news/christmas-ad-season-opens-with-stop-motion-and-cartoons/"
+   "link": "https://labsnmx.com/news/christmas-ad-season-opens-with-stop-motion-and-cartoons/",
+   "live_at": "2026-11-05T03:30:00Z"
   },
   {
    "id": "koto-every-electric-car-brand-looks-the-same",
@@ -310,7 +374,8 @@
    "take": "Blanding has reached the car park. When a category looks alike, personality is the cheapest advantage.",
    "source": "Creative Boom",
    "url": "https://www.creativeboom.com/branding/",
-   "link": "https://labsnmx.com/news/koto-every-electric-car-brand-looks-the-same/"
+   "link": "https://labsnmx.com/news/koto-every-electric-car-brand-looks-the-same/",
+   "live_at": "2026-11-03T03:30:00Z"
   },
   {
    "id": "john-lewis-s-christmas-ad-hated-online-loved-by-the-testers",
@@ -322,7 +387,8 @@
    "take": "Social media is not your customer. The loudest reaction and the most effective ad often differ.",
    "source": "Creative Bloq",
    "url": "https://www.creativebloq.com/news/the-john-lewis-christmas-advert-is-getting-a-mauling",
-   "link": "https://labsnmx.com/news/john-lewis-s-christmas-ad-hated-online-loved-by-the-testers/"
+   "link": "https://labsnmx.com/news/john-lewis-s-christmas-ad-hated-online-loved-by-the-testers/",
+   "live_at": "2026-11-03T03:30:00Z"
   },
   {
    "id": "how-how-becomes-how-how-with-a-website-built-for-ai-search",
@@ -334,7 +400,8 @@
    "take": "When a branding studio builds its site for AI readers, take the hint: be quotable by machines.",
    "source": "Creative Boom",
    "url": "https://www.creativeboom.com/news/london-and-la-studio-howhow-launches-a-new-name-visual-identity-and-website/",
-   "link": "https://labsnmx.com/news/how-how-becomes-how-how-with-a-website-built-for-ai-search/"
+   "link": "https://labsnmx.com/news/how-how-becomes-how-how-with-a-website-built-for-ai-search/",
+   "live_at": "2026-11-02T03:30:00Z"
   },
   {
    "id": "affinity-finally-comes-to-ipad-free",
@@ -346,7 +413,8 @@
    "take": "The cheapest serious design kit just went portable. Freelancers paying for three subscriptions should do the maths.",
    "source": "Creative Boom",
    "url": "https://www.creativeboom.com/",
-   "link": "https://labsnmx.com/news/affinity-finally-comes-to-ipad-free/"
+   "link": "https://labsnmx.com/news/affinity-finally-comes-to-ipad-free/",
+   "live_at": "2026-11-02T03:30:00Z"
   },
   {
    "id": "figma-brings-code-layers-and-config-to-india",
@@ -358,7 +426,8 @@
    "take": "Design files are turning into working software. Learn enough code to read what the canvas makes.",
    "source": "Figma Newsroom",
    "url": "https://www.figma.com/newsroom/",
-   "link": "https://labsnmx.com/news/figma-brings-code-layers-and-config-to-india/"
+   "link": "https://labsnmx.com/news/figma-brings-code-layers-and-config-to-india/",
+   "live_at": "2026-10-15T03:30:00Z"
   },
   {
    "id": "google-s-september-spam-update-finishes-after-14-days",
@@ -370,7 +439,8 @@
    "take": "Spam updates hit scaled, thin and copied content. If your blog is reworded AI summaries, take note.",
    "source": "Optimixed",
    "url": "https://www.optimixed.com/article/google-begins-rolling-out-november-2026-core-update-globally-f7c26e",
-   "link": "https://labsnmx.com/news/google-s-september-spam-update-finishes-after-14-days/"
+   "link": "https://labsnmx.com/news/google-s-september-spam-update-finishes-after-14-days/",
+   "live_at": "2026-10-08T03:30:00Z"
   },
   {
    "id": "canva-lowers-its-growth-forecast-as-ai-costs-bite",
@@ -382,7 +452,8 @@
    "take": "Even the design-for-everyone giant finds AI expensive to give away. Expect credit limits across your tools.",
    "source": "Wikipedia, citing Fortune",
    "url": "https://en.wikipedia.org/wiki/Canva",
-   "link": "https://labsnmx.com/news/canva-lowers-its-growth-forecast-as-ai-costs-bite/"
+   "link": "https://labsnmx.com/news/canva-lowers-its-growth-forecast-as-ai-costs-bite/",
+   "live_at": "2026-08-20T03:30:00Z"
   },
   {
    "id": "blinkit-s-lead-keeps-widening",
@@ -394,7 +465,8 @@
    "take": "Scale is turning into range, and range into habit. Challengers need a reason to be opened beyond speed.",
    "source": "Analysis Atlas",
    "url": "https://analysis-atlas.com/research/quick-commerce-instant-delivery-market/",
-   "link": "https://labsnmx.com/news/blinkit-s-lead-keeps-widening/"
+   "link": "https://labsnmx.com/news/blinkit-s-lead-keeps-widening/",
+   "live_at": "2026-07-15T03:30:00Z"
   }
  ],
  "posts": [
