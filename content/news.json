@@ -2,6 +2,42 @@
  "_how": "One entry per curated story. Newest first is not required; the build sorts by date. topic: Design, AI or Marketing. region: India, UK, US or Global. deep: optional link to our own post (only shown once that post is live). trending: true puts it in the Trending tab and the homepage lead.",
  "items": [
   {
+   "date": "2026-12-23",
+   "topic": "Marketing",
+   "tag": "Ad revenue",
+   "region": "India",
+   "title": "Swiggy recognises sponsored-listing ad revenue on user engagement",
+   "summary": "Swiggy’s FY2026 annual report describes sponsored-listing fees from partner merchants and brands as advertising revenue, recognised when consumers engage through clicks and impressions or under contracted campaign periods. An ad charge and a completed food order are different events, so restaurant teams need to judge campaigns against sales and margin, not impressions alone.",
+   "take": "We would compare sponsored-listing charges with completed orders and contribution margin before calling the spend profitable.",
+   "source": "Swiggy Limited Annual Report FY2026",
+   "url": "https://www.swiggy.com/corporate/investor-relations/reports-and-publications/",
+   "id": "swiggy-recognises-sponsored-listing-ad-revenue-on-user-engag",
+   "brief": "Swiggy’s FY2026 annual report describes sponsored-listing fees from partner merchants and brands as advertising revenue, recognised when consumers engage through clicks and impressions or under contracted campaign periods.",
+   "full": "Swiggy's FY2026 annual report separates order-facilitation income from advertising revenue. Its standalone financial-statement note says advertising revenue comes from sponsored-listing fees paid by partner merchants and brands. It is recognised when consumers engage with a listing through clicks, impressions or, in some contracts, a time-based online-ad placement. The company presents that advertising revenue on a gross basis. [Swiggy's investor-relations reports page](https://www.swiggy.com/corporate/investor-relations/reports-and-publications/) lists the FY2026 annual report; the detailed wording is available in a [hosted copy of the report](https://financialfilings.com/filings/swiggy-limited/annual-report/2026/57358888/).\n\nThat accounting distinction matters for Chadha's argument because it describes the event that generates advertising revenue for Swiggy. It does not say that an advertiser receives a completed order every time an advertisement is clicked or displayed, and it does not establish that organic visibility is deliberately lowered when a restaurant stops spending.\n\nFor a restaurant owner, clicks and impressions are delivery measures. Orders, cancellations, discounts and contribution margin show whether those exposures created profitable sales. We would compare the ad report with the partner payout and actual order data before calling a campaign successful. The annual report provides a revenue-recognition lens, not an answer about unpaid ranking behaviour.",
+   "topic_label": "Advertising",
+   "origin": {
+    "platform": "Filing",
+    "name": "Swiggy Limited Annual Report FY2026",
+    "handle": "",
+    "published": "FY2026 annual report; the official investor-relations page lists the report, while the hosted copy is dated 24 July 2026",
+    "url": "https://www.swiggy.com/corporate/investor-relations/reports-and-publications/"
+   },
+   "reported_by": [
+    {
+     "source": "FinancialFilings, hosted copy of Swiggy Limited Annual Report FY2026",
+     "url": "https://financialfilings.com/filings/swiggy-limited/annual-report/2026/57358888/"
+    }
+   ],
+   "added_at": "2026-12-23T08:43:37Z",
+   "saved_at": "2026-12-23T08:43:37Z",
+   "time": "15:33",
+   "image": "/assets/home/news-swiggy-recognises-sponsored-listing-ad-revenue-on-.webp",
+   "image_alt": "Founder portrait and Swiggy delivery bag beside separate advertising and restaurant order paperwork.",
+   "image_credit": "NMX Labs",
+   "image_caption": "Swiggy recognises sponsored-listing advertising revenue through consumer engagement, while completed orders remain a separate measure.",
+   "image_tall": "/assets/home/news-swiggy-recognises-sponsored-listing-ad-revenue-on--tall.webp"
+  },
+  {
    "date": "2026-12-22",
    "topic": "AI",
    "tag": "3D design",
