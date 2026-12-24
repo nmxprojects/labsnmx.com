@@ -1,6 +1,6 @@
 {
  "_how": "Readers per post over the last 30 days, refreshed by the daily build. Counts only: no personal data.",
- "updated": "2026-12-23",
+ "updated": "2026-12-24",
  "window_days": 30,
  "items": [
   {
@@ -10,8 +10,8 @@
   },
   {
    "slug": "openai-skydive-usage-limits-the-cost-of-idle-listening",
-   "readers": 24,
-   "views": 28
+   "readers": 27,
+   "views": 31
   },
   {
    "slug": "ten-minute-food-zepto-cafe-swiggy-bolt-blinkit-bistro",
@@ -59,11 +59,6 @@
    "views": 20
   },
   {
-   "slug": "latest-adobe-ai-updates-november-2026",
-   "readers": 7,
-   "views": 19
-  },
-  {
    "slug": "canva-figma-adobe-ai-design-war",
    "readers": 7,
    "views": 8
@@ -72,6 +67,11 @@
    "slug": "amul-topical-ads-moment-marketing",
    "readers": 7,
    "views": 7
+  },
+  {
+   "slug": "latest-adobe-ai-updates-november-2026",
+   "readers": 6,
+   "views": 17
   },
   {
    "slug": "campa-cola-comeback-price-war",
@@ -94,14 +94,14 @@
    "views": 9
   },
   {
-   "slug": "zomato-to-eternal-house-of-brands",
-   "readers": 5,
-   "views": 5
-  },
-  {
    "slug": "ultraviolette-sells-ev-design-its-779-crore-plant-now-has-to",
    "readers": 4,
    "views": 8
+  },
+  {
+   "slug": "one-indian-brand-two-ai-search-scores-and-a-44-point-gap",
+   "readers": 4,
+   "views": 6
   }
  ],
  "youtube": "https://www.youtube.com/channel/UC-Y-8OmJ7tm285GW8VNRBwQ"
