@@ -1,4 +1,4 @@
-/* Videos on the homepage (v128): fans the covers out around the one in front and plays them from the glass bar: previous, play,
+/* Videos on the homepage (v130): fans the covers out around the one in front and plays them from the glass bar: previous, play,
    pause, next, seek, sound. YouTube's own player (youtube-nocookie) loads only after a press on play and stays in place from one
    video to the next. Without this file the covers are a plain row of links to YouTube. */
 (function () {
@@ -78,10 +78,10 @@
     var c = mod(cur + step); to += step; if (c === cur && !step) { glide(); return; }
     cur = c; leave(); paint(); glide(); if (!quiet) say.textContent = V[cur].t;
   }
-  function pick(i) { var d = mod(i - cur); if (d > n / 2) d -= n; go(d); }
+  function pick(i) { after = false; var d = mod(i - cur); if (d > n / 2) d -= n; go(d); }
 
   /* ---- YouTube's player, over the front cover */
-  var P = null, ready = false, want = false, id = '', state = -1, screen = null, tap = 0, guard = 0, clock = 0, muted = false, sliding = false, held = false, dead = false, at0 = 0, turn = 0;
+  var P = null, ready = false, want = false, id = '', state = -1, screen = null, tap = 0, guard = 0, clock = 0, muted = false, sliding = false, held = false, dead = false, at0 = 0, turn = 0, after = false, skips = 0;
   function flag() { var on = want && (state === 1 || state === 3); box.classList.toggle('playing', on && !sliding || want && sliding); box.classList.toggle('wait', want && !dead && state !== 1); playB.setAttribute('aria-label', want ? 'Pause' : 'Play'); box.classList.toggle('muted', muted); snd.setAttribute('aria-label', muted ? 'Turn sound on' : 'Turn sound off'); snd.setAttribute('aria-pressed', String(!muted)); }
   function clockTxt(s) { s = Math.max(0, Math.round(s || 0)); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }
   function line(msg) {
@@ -102,7 +102,9 @@
     var was = window.onYouTubeIframeAPIReady; window.onYouTubeIframeAPIReady = function () { if (was) try { was(); } catch (e) {} ok(); };
     if (D.getElementById('ytApi')) return; var s = D.createElement('script'); s.id = 'ytApi'; s.src = 'https://www.youtube.com/iframe_api'; s.async = true; s.onerror = function () { s.remove(); no(); }; D.head.appendChild(s);
   }
-  function fail() { want = false; clearTimeout(guard); run(false); if (!ready) { turn++; if (screen) screen.remove(); screen = P = null; } else if (screen) screen.classList.remove('on'); flag(); line('It didn’t start here. <a href="' + V[cur].a.href + '" target="_blank" rel="noopener">Watch on YouTube</a>'); }
+  function fail() {
+    if (after && ready && skips < 3) { skips++; go(1, true); return; }              /* it came up by itself and can't be played (taken down, say): on to the next */
+    after = false; want = false; clearTimeout(guard); run(false); if (!ready) { turn++; if (screen) screen.remove(); screen = P = null; } else if (screen) screen.classList.remove('on'); flag(); line('It didn’t start here. <a href="' + V[cur].a.href + '" target="_blank" rel="noopener">Watch on YouTube</a>'); }
   /* a phone may refuse to start with sound until the video itself is tapped: then it starts without, and the sound button turns it on */
   function watch(ms, then) { clearTimeout(guard); guard = setTimeout(function () { if (want && state !== 1 && !sliding) then(); }, ms); }
   function quiet() { if (!P || !ready) return; if (state === 3) return watch(2500, quiet); muted = true; try { P.mute(); P.playVideo(); } catch (e) {} flag(); watch(3500, function () { if (screen) screen.classList.add('on'); box.classList.remove('wait'); }); }
@@ -129,16 +131,16 @@
   function heard(s) {
     if (sliding || id !== V[cur].id) { if (s === 1 && P && ready) P.pauseVideo(); return; }
     state = s;
-    if (s === 1) { want = true; clearTimeout(guard); screen.classList.add('on'); run(true); bar(); }
+    if (s === 1) { want = true; after = false; skips = 0; clearTimeout(guard); screen.classList.add('on'); run(true); bar(); }
     if (s === 2) { if (performance.now() - at0 < 900 || held) return; want = false; run(false); bar(); }        /* the last video's own pause can arrive late */
-    if (s === 0) { run(false); want = true; go(1, true); return; }                /* the next one follows, like in any player */
+    if (s === 0) { run(false); want = true; after = true; go(1, true); return; }                /* the next one follows, like in any player */
     flag();
   }
   function stop() { want = false; clearTimeout(guard); if (P && ready) try { P.pauseVideo(); } catch (e) {} state = state === 1 || state === 3 ? 2 : state; run(false); flag(); }
   function toggle() { if (want) stop(); else if (sliding) { want = true; flag(); } else start(); }
 
   /* ---- the bar */
-  prev.addEventListener('click', function () { go(-1); }); next.addEventListener('click', function () { go(1); }); playB.addEventListener('click', toggle);
+  prev.addEventListener('click', function () { after = false; go(-1); }); next.addEventListener('click', function () { after = false; go(1); }); playB.addEventListener('click', function () { after = false; toggle(); });
   snd.addEventListener('click', function () { muted = !muted; if (P && ready) try { if (muted) P.mute(); else { P.unMute(); if (P.getVolume() < 5) P.setVolume(100); if (want) P.playVideo(); } } catch (e) {} flag(); });
   seek.addEventListener('input', function () { held = true; var k = seek.value / 1000; seek.style.setProperty('--at', k); if (P && ready) P.seekTo(k * dur(), false); });
   seek.addEventListener('change', function () { var k = seek.value / 1000; held = false; if (P && ready) P.seekTo(k * dur(), true); bar(); });
@@ -170,4 +172,16 @@
   window.addEventListener('resize', resize); if (window.ResizeObserver) new ResizeObserver(resize).observe(flow);
 
   box.classList.add('js'); measure(); rw = flow.clientWidth; draw(); paint(); flag();
+
+  /* ---- in step with the channel (v130): a video taken down on YouTube leaves the row on the spot, a renamed one gets its new title (assets/yt-sync.js asks) */
+  function takeOff(k) {
+    if (n < 2 || k < 0) return; var was = V[cur], mine = k === cur; if (mine) { var on = want; stop(); leave(); want = on && ready; }
+    els[k].remove(); els.splice(k, 1); V.splice(k, 1); n--; if (raf) { cancelAnimationFrame(raf); raf = 0; } vel = 0;
+    cur = mine ? mod(k) : V.indexOf(was); pos = to = cur; V.forEach(function (v) { v.on = -1; }); measure(); draw(); paint(); if (mine) landed(); else { sliding = false; fit(); }
+  }
+  window.addEventListener('nmx-yt', function (e) {
+    var j = e.detail || {}, t = j.titles || {};
+    (j.gone || []).forEach(function (x) { takeOff(V.map(function (v) { return v.id; }).indexOf(x)); });
+    V.forEach(function (v) { if (t[v.id] && t[v.id] !== v.t) { v.t = t[v.id]; v.li.querySelector('.vs-t').textContent = v.t; } }); if (V[cur]) ttl.textContent = ttl.title = V[cur].t;
+  });
 })();

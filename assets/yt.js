@@ -1,4 +1,4 @@
-/* NMX Labs on YouTube (v126): chips, "show more", friendly dates, and a player that opens a Short or a video on our own page
+/* NMX Labs on YouTube (v126, v130): chips, "show more", friendly dates, and a player that opens a Short or a video on our own page
    (youtube-nocookie, only after a tap). Without this file every tile is still a plain link to YouTube. */
 (function () {
   'use strict';
@@ -71,6 +71,19 @@
     st.innerHTML = ''; st.appendChild(f); dlg.querySelector('.yt-side p').textContent = t; dlg.querySelector('.yt-side small').textContent = (a.querySelector('.yt-m') || {}).textContent || ''; dlg.querySelector('.yt-side a').href = a.href;
     dlg.querySelector('[data-go="-1"]').disabled = at === 0; dlg.querySelector('[data-go="1"]').disabled = at === L.length - 1;
   }
+  /* in step with the channel (v130): a video taken down on YouTube leaves the grid, a renamed one gets its new title */
+  window.addEventListener('nmx-yt', function (e) {
+    var j = e.detail || {}, t = j.titles || {};
+    each(boxes, function (box) {
+      each(j.gone || [], function (id) {
+        each(box.querySelectorAll('a[data-yt="' + id + '"]'), function (a) {
+          var li = a.closest('li'), ul = a.closest('ul'), n = box.querySelector('.yt-hd'), one = a.hasAttribute('data-short'); if (!li || !ul) return; li.remove(); fold(ul);
+          if (n) each(n.querySelectorAll('span'), function (s) { s.textContent = s.textContent.replace(one ? /(\d+)( Shorts?)/ : /(\d+)( videos?)/, function (m, k, w) { k = Math.max(0, k - 1); return k + (one ? ' Short' : ' video') + (k === 1 ? '' : 's'); }); });
+        });
+      });
+      each(box.querySelectorAll('a[data-yt]'), function (a) { var id = a.getAttribute('data-yt'), h = a.querySelector('.yt-t'); if (t[id] && h && h.textContent !== t[id]) h.textContent = t[id]; });
+    });
+  });
   function play(box, a) {
     if (!dlg) build(); back = a; var ul = a.closest('ul'); L = Array.prototype.filter.call(ul.querySelectorAll('a[data-yt]'), function (x) { return x.offsetParent !== null; }); at = L.indexOf(a);
     D.documentElement.style.overflow = 'hidden'; dlg.showModal(); show(); dlg.querySelector('.yt-x').focus({ preventScroll: true });

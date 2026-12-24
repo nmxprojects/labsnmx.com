@@ -20,6 +20,10 @@ Each video's own picture is kept here as a small WebP (assets/yt/<id>.webp), tal
 v127 (23 Dec 2026): the homepage section is a player: covers in glass frames that fan out around the one in front, his Subscribe
 Now graphic above them and one glass bar below (previous, play, pause, next, seek, sound, YouTube, all videos), in a grey and white
 tint. assets/yt-home.css and yt-home.js. /videos/ keeps the grid (yt.css, yt.js).
+
+v130 (24 Dec 2026): in step with the channel. A video that was deleted, hidden or renamed on YouTube is taken off (or renamed)
+at the next build, whatever its age: our own backend compares the two lists every 5 minutes, starts the build and says here what
+changed (action=yt). Until the build is live, assets/yt-sync.js takes it off the page. No Subscribe graphic any more.
 """
 import os, re, json, html, datetime as dt
 import urllib.request, urllib.error
@@ -166,6 +170,25 @@ def pictures(vids, today):
         if re.fullmatch(r'[\w-]{11}\.webp', n) and n not in keep: os.remove(os.path.join(ROOT, PICS, n))
 
 
+def missing(v, feed):
+    """v129: True when a video is newer than the oldest one in the channel's feed and still isn't in it. That only happens when it was taken down."""
+    first = min((x.get('published') or '9' for x in feed), default='9')
+    return (v.get('published') or '') > first and v.get('id') not in {x['id'] for x in feed}
+
+
+def backend_says(have):
+    """v130: what our own backend saw on the channel: (ids that are gone, {id: new title}). Nothing when it can't be asked."""
+    try:
+        m = re.search(r"BACKEND_URL:\s*'(https://script\.google\.com/macros/s/[\w-]+/exec)'", rd('assets/nmx.js'))
+        j = json.loads(get(m.group(1) + '?action=yt', 30)) if m else {}
+        if not j.get('ok'): return set(), {}
+        off = {x for x in j.get('gone') or [] if isinstance(x, str) and re.fullmatch(r'[\w-]{11}', x) and x in have}
+        if len(off) > max(3, len(have) // 2): off = {x for x in off if gone(x)}          # half the channel at once: YouTube is asked about each one again
+        names = {k: ' '.join(str(v).split())[:200] for k, v in (j.get('titles') or {}).items() if k in have and str(v).strip()}
+        return off, names
+    except Exception: return set(), {}
+
+
 def refresh(today, fetch=True):
     """Updates content/youtube.json from the feed. Returns the list to show (the saved one if YouTube can't be read)."""
     old = saved(); was = json.dumps(old.get('videos'), sort_keys=True); have = {v['id']: v for v in old.get('videos', []) if isinstance(v, dict) and v.get('id')}
@@ -173,8 +196,9 @@ def refresh(today, fetch=True):
     try: feed = parse(get(FEED))
     except Exception as e:
         NOTES.append('YouTube feed not read (' + str(e)[:120] + '); the last saved list is shown.'); return old.get('videos', [])
-    merged = dict(have)
+    merged = dict(have); off, names = backend_says(have)
     for v in feed:
+        if v['id'] in off or (v['id'] not in have and gone(v['id'])): continue                                    # v130: taken down, but the feed still lists it for a while
         prev = have.get(v['id'], {})
         x = dict(prev); x.update({k: val for k, val in v.items() if val is not None})
         if x.get('short') is None:
@@ -182,10 +206,12 @@ def refresh(today, fetch=True):
             if s is None and re.search(r'#shorts?\b', (v['title'] + ' ' + v['description']).lower()): s = True
             if s is not None: x['short'] = s
         merged[v['id']] = x
-    in_feed = {v['id'] for v in feed}
-    if old.get('checked') != today:                                     # once a day: drop older ones that were deleted or made private
-        for vid in [k for k in merged if k not in in_feed]:
-            if gone(vid): merged.pop(vid, None); NOTES.append(f'YouTube video {vid} is no longer public; taken off the site.')
+    for vid in off:
+        if merged.pop(vid, None): NOTES.append(f'YouTube video {vid} was taken down or hidden; taken off the site.')
+    for vid, t in names.items():
+        if vid in merged and vid not in {v['id'] for v in feed}: merged[vid]['title'] = t
+    for vid in [k for k in merged if k not in {v['id'] for v in feed}]:  # deleted or made private: a recent one is looked up at once (v129), older ones once a day
+        if (old.get('checked') != today or missing(merged[vid], feed)) and gone(vid): merged.pop(vid, None); NOTES.append(f'YouTube video {vid} is no longer public; taken off the site.')
     vids = sorted(merged.values(), key=lambda v: v.get('published') or '', reverse=True)[:KEEP]
     try: pictures(vids, today)
     except Exception as e: NOTES.append('YouTube pictures not checked: ' + str(e)[:120])
@@ -198,11 +224,14 @@ def refresh(today, fetch=True):
 
 
 def due():
-    """For the 30-minute check: a reason when the feed has a video the site doesn't show yet."""
+    """For the 30-minute check: a reason when the feed has a video the site doesn't show yet, or the site shows one that was taken down."""
     have = {v.get('id') for v in saved().get('videos', []) if isinstance(v, dict)}
     try: feed = parse(get(FEED, 10))
     except Exception: return []
-    new = [v for v in feed if v['id'] not in have]
+    new = [v for v in feed if v['id'] not in have and not gone(v['id'])]                                          # v130: a deleted one can stay in the feed for a while
+    if not new:
+        off = [v for v in saved().get('videos', []) if isinstance(v, dict) and v.get('id') and missing(v, feed) and gone(v['id'])]
+        if off: return [f'YouTube: “{str(off[0].get("title"))[:60]}” was taken down']
     return [f'YouTube: “{new[0]["title"][:60]}”' + (f' and {len(new) - 1} more' if len(new) > 1 else '')] if new else []
 
 
@@ -229,9 +258,9 @@ def _ld(v):
 ICON = ('<svg viewBox="0 0 256 180" aria-hidden="true"><path fill="#f03" d="M250.346 28.075A32.18 32.18 0 0 0 227.69 5.418C207.824 0 127.87 0 127.87 0S47.912.164 28.046 5.582A32.18 32.18 0 0 0 5.39 28.24'
         'c-6.009 35.298-8.34 89.084.165 122.97a32.18 32.18 0 0 0 22.656 22.657c19.866 5.418 99.822 5.418 99.822 5.418s79.955 0 99.82-5.418a32.18 32.18 0 0 0 22.657-22.657c6.338-35.348 8.291-89.1-.164-123.134"/>'
         '<path fill="#fff" d="m102.421 128.06l66.328-38.418l-66.328-38.418z"/></svg>')
-VER = '128'
+VER = '130'
 CSS = f'<link rel="stylesheet" href="/assets/yt.css?v={VER}">'
-JS = f'<script src="/assets/yt.js?v={VER}" defer></script>'
+JS = f'<script src="/assets/yt.js?v={VER}" defer></script><script src="/assets/yt-sync.js?v={VER}" defer></script>'
 
 
 def _views(n):
@@ -311,6 +340,13 @@ def _cover(v, i):
             f'<span class="vs-cap"><span class="vs-t">{esc(v.get("title"))}</span><span class="vs-m">{meta}</span></span></a></li>')
 
 
+def home_tone():
+    """The look chosen in the Creator (Homepage news): flip, match or dark. The same choice as scripts/build_news.py, so both blocks agree."""
+    try: v = json.load(open(os.path.join(ROOT, 'content', 'home-carousel.json'), encoding='utf-8')).get('tone')
+    except Exception: v = None
+    return v if v in ('flip', 'match', 'dark') else 'flip'
+
+
 def home_section(vids):
     if not vids: return ''
     L = home_pick(vids); v = L[0]
@@ -318,18 +354,19 @@ def home_section(vids):
     play = _ic('<path d="M8 5.4v13.2L18.6 12z"/>', ' class="pl"') + _ic('<path d="M7.2 5.6h2.4v12.8H7.2zM14.4 5.6h2.4v12.8h-2.4z"/>', ' class="pa"')
     grid = _ic('<path d="M5 5h4.6v4.6H5zM14.4 5H19v4.6h-4.6zM5 14.4h4.6V19H5zM14.4 14.4H19V19h-4.6z"/>')
     spk = '<path d="M4 9.6v4.8h3.2l4.6 3.9V5.7L7.2 9.6z"/>'
-    sound = _ic(spk + '<path class="ln" d="M15.2 9.2a4 4 0 0 1 0 5.6M17.9 6.6a7.7 7.7 0 0 1 0 10.8"/>', ' class="on"') + _ic(spk + '<path class="ln" d="m15.6 9.6 4.8 4.8M20.4 9.6l-4.8 4.8"/>', ' class="off"')
-    return (f'<!--YT-HOME--><section class="vs" id="videos" aria-labelledby="vsH"><link rel="stylesheet" href="/assets/yt-home.css?v={VER}"><div class="vs-amb" aria-hidden="true"></div>'
+    sound = _ic(spk + '<path class="wv" d="M15.2 9.2a4 4 0 0 1 0 5.6M17.9 6.6a7.7 7.7 0 0 1 0 10.8"/>', ' class="on"') + _ic(spk + '<path class="wv" d="m15.6 9.6 4.8 4.8M20.4 9.6l-4.8 4.8"/>', ' class="off"')
+    return (f'<!--YT-HOME--><section class="vs" id="videos" data-tone="{home_tone()}" aria-labelledby="vsH"><link rel="stylesheet" href="/assets/yt-home.css?v={VER}"><div class="vs-amb" aria-hidden="true"></div>'
             f'<h2 id="vsH" class="vs-sr">Our videos</h2>'
-            f'<a class="vs-duo" href="{HANDLE_URL}" target="_blank" rel="noopener" aria-label="NMX Labs on YouTube" data-pixel-event="youtube" data-pixel-source="home_logos"><img class="nmx" src="/assets/nmx-logo-white.png" alt="" width="520" height="96" loading="lazy" decoding="async"><i></i><img class="yt" src="/assets/youtube-logo-dark.svg" alt="" width="512" height="113" loading="lazy" decoding="async"></a>'
-            f'<a class="vs-sub" href="{HANDLE_URL}?sub_confirmation=1" target="_blank" rel="noopener" data-pixel-event="youtube" data-pixel-source="home_subscribe"><img src="/assets/subscribe-now-dark.webp" alt="Subscribe now on YouTube" width="515" height="326" loading="lazy" decoding="async"></a>'
+            f'<a class="vs-duo" href="{HANDLE_URL}" target="_blank" rel="noopener" aria-label="NMX Labs on YouTube" data-pixel-event="youtube" data-pixel-source="home_logos">'
+            '<img class="nmx dk" src="/assets/nmx-logo-white.png" alt="" width="520" height="96" loading="lazy" decoding="async"><img class="nmx lt" src="/assets/logo.png" alt="" width="760" height="141" loading="lazy" decoding="async"><i></i>'
+            '<img class="yt dk" src="/assets/youtube-logo-dark.svg" alt="" width="512" height="113" loading="lazy" decoding="async"><img class="yt lt" src="/assets/youtube-logo-light.svg" alt="" width="512" height="113" loading="lazy" decoding="async"></a>'
             '<div class="vs-flow"><ul>' + ''.join(_cover(x, i) for i, x in enumerate(L)) + '</ul></div>'
             f'<p class="vs-line">{ABOUT} <a href="/videos/#youtube">All videos</a></p>'
             '<div class="vs-bar" role="group" aria-label="Video player">'
             f'<div class="vs-keys"><button type="button" class="vs-k vs-prev" aria-label="Previous video" title="Previous">{back}</button><button type="button" class="vs-k vs-play" aria-label="Play" title="Play or pause">{play}</button><button type="button" class="vs-k vs-next" aria-label="Next video" title="Next">{fwd}</button></div>'
             f'<div class="vs-now"><img class="vs-th" src="{esc(_pic(v))}" alt="" width="48" height="48" loading="lazy" decoding="async"><p class="vs-tx"><b>{esc(v.get("title"))}</b><span></span></p><span class="vs-eq" aria-hidden="true">{"<i></i>" * 11}</span><input type="range" class="vs-seek" min="0" max="1000" value="0" aria-label="Place in the video" disabled></div>'
             f'<div class="vs-keys"><a class="vs-k vs-yt" href="{esc(_url(v))}" target="_blank" rel="noopener" aria-label="Watch on YouTube" title="Watch on YouTube" data-pixel-event="youtube" data-pixel-source="home_watch">{ICON.replace("<svg ", "<svg class=\"yt\" ", 1)}</a><a class="vs-k vs-all" href="/videos/#youtube" aria-label="All videos" title="All videos">{grid}</a><button type="button" class="vs-k vs-snd" aria-label="Turn sound off" aria-pressed="true" title="Sound">{sound}</button></div></div>'
-            f'<p class="vs-sr vs-say" aria-live="polite"></p><script src="/assets/yt-home.js?v={VER}" defer></script></section><!--/YT-HOME-->')
+            f'<p class="vs-sr vs-say" aria-live="polite"></p><script src="/assets/yt-home.js?v={VER}" defer></script><script src="/assets/yt-sync.js?v={VER}" defer></script></section><!--/YT-HOME-->')
 
 
 def put_page(vids):

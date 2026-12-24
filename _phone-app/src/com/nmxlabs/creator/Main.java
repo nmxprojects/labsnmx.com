@@ -5,6 +5,7 @@ import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -12,7 +13,11 @@ import android.os.PowerManager;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.provider.Settings;
+import android.speech.RecognitionListener;
+import android.speech.RecognizerIntent;
+import android.speech.SpeechRecognizer;
 import android.webkit.JavascriptInterface;
+import android.webkit.ValueCallback;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
@@ -30,6 +35,8 @@ public class Main extends Activity {
     private WebView web;
     private boolean ready;
     private final List<String[]> wait = new ArrayList<String[]>();
+    private SpeechRecognizer ears;
+    private String tongue = "en-IN";
 
     @SuppressLint({ "SetJavaScriptEnabled", "AddJavascriptInterface" })
     @Override protected void onCreate(Bundle b) {
@@ -60,10 +67,48 @@ public class Main extends Activity {
     }
     @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); take(i); }
     @Override protected void onResume() { super.onResume(); web.onResume(); event("resume", ""); }
-    @Override protected void onPause() { web.onPause(); super.onPause(); }
-    @Override protected void onDestroy() { if (live.get() == this) live.clear(); web.destroy(); super.onDestroy(); }
-    @Override public void onBackPressed() { moveTaskToBack(true); }
-    @Override public void onRequestPermissionsResult(int n, String[] p, int[] r) { super.onRequestPermissionsResult(n, p, r); event("state", ""); }
+    @Override protected void onPause() { if (ears != null) { deaf("aborted"); } web.onPause(); super.onPause(); }
+    @Override protected void onDestroy() { if (live.get() == this) live.clear(); shut(); web.destroy(); super.onDestroy(); }
+    /** Back closes the chat or a window of the page first; only then the app. */
+    @Override public void onBackPressed() {
+        if (!ready) { moveTaskToBack(true); return; }
+        web.evaluateJavascript("!!(window.NMXPhoneBack&&NMXPhoneBack())", new ValueCallback<String>() { @Override public void onReceiveValue(String v) { if (!"true".equals(v)) moveTaskToBack(true); } });
+    }
+    @Override public void onRequestPermissionsResult(int n, String[] p, int[] r) {
+        super.onRequestPermissionsResult(n, p, r);
+        if (n == 2) { if (r.length > 0 && r[0] == PackageManager.PERMISSION_GRANTED) hear(tongue); else deaf("not-allowed"); return; }
+        event("state", "");
+    }
+
+    /* Speaking to Aanya (v130). Android's own speech service listens; the words go to the page as they come. Nothing is recorded or kept here. */
+    private void hear(String lang) {
+        tongue = lang;
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) { requestPermissions(new String[] { Manifest.permission.RECORD_AUDIO }, 2); return; }
+        if (!SpeechRecognizer.isRecognitionAvailable(this)) { deaf("none"); return; }
+        shut();
+        ears = SpeechRecognizer.createSpeechRecognizer(this);
+        ears.setRecognitionListener(new RecognitionListener() {
+            @Override public void onReadyForSpeech(Bundle b) { event("ear", "on"); }
+            @Override public void onBeginningOfSpeech() { }
+            @Override public void onRmsChanged(float f) { }
+            @Override public void onBufferReceived(byte[] b) { }
+            @Override public void onEndOfSpeech() { }
+            @Override public void onEvent(int t, Bundle b) { }
+            @Override public void onPartialResults(Bundle b) { String s = first(b); if (s.length() > 0) event("heard", s); }
+            @Override public void onResults(Bundle b) { String s = first(b); shut(); event("said", s); }
+            @Override public void onError(int e) {
+                deaf(e == SpeechRecognizer.ERROR_NO_MATCH || e == SpeechRecognizer.ERROR_SPEECH_TIMEOUT ? "no-speech" : e == SpeechRecognizer.ERROR_NETWORK || e == SpeechRecognizer.ERROR_NETWORK_TIMEOUT || e == SpeechRecognizer.ERROR_SERVER ? "network"
+                    : e == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS ? "not-allowed" : e == SpeechRecognizer.ERROR_AUDIO ? "audio-capture" : e == SpeechRecognizer.ERROR_RECOGNIZER_BUSY ? "busy" : e == 12 || e == 13 ? "language" : "aborted");      // 12, 13: this phone has no speech in that language
+            }
+        });
+        try {
+            ears.startListening(new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                .putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang).putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true).putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1));
+        } catch (Exception e) { deaf("none"); }
+    }
+    private static String first(Bundle b) { ArrayList<String> l = b == null ? null : b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION); return l == null || l.isEmpty() || l.get(0) == null ? "" : l.get(0); }
+    private void deaf(String why) { shut(); event("deaf", why); }
+    private void shut() { if (ears != null) { try { ears.destroy(); } catch (Exception e) { /* already gone */ } ears = null; } }
 
     private void take(Intent i) {
         if (i == null) return;
@@ -112,6 +157,9 @@ public class Main extends Activity {
             runOnUiThread(new Runnable() { public void run() { try { startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, t), null)); } catch (Exception e) { /* nothing to share with */ } } });
         }
         @JavascriptInterface public void buzz() { try { c.getSystemService(Vibrator.class).vibrate(VibrationEffect.createOneShot(12, 70)); } catch (Exception e) { /* silent phone */ } }
+        @JavascriptInterface public boolean canHear() { return SpeechRecognizer.isRecognitionAvailable(c); }
+        @JavascriptInterface public void listen(final String lang) { runOnUiThread(new Runnable() { public void run() { hear("hi-IN".equals(lang) ? "hi-IN" : "en-IN"); } }); }
+        @JavascriptInterface public void hush(final String how) { runOnUiThread(new Runnable() { public void run() { if (ears == null) return; if ("drop".equals(how)) deaf("aborted"); else ears.stopListening(); } }); }
         @JavascriptInterface public void ready() { runOnUiThread(new Runnable() { public void run() { ready = true; List<String[]> l = new ArrayList<String[]>(wait); wait.clear(); for (String[] w : l) event(w[0], w[1]); } }); }
         @JavascriptInterface public void askNotif() {
             runOnUiThread(new Runnable() { public void run() {

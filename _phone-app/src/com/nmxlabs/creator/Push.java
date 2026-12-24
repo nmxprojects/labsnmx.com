@@ -50,7 +50,7 @@ public class Push extends BroadcastReceiver {
                     for (String one : ref.split(",")) if (Store.claim(c, one)) first = true;
                     if (first) Note.show(c, ref, "live", m.optString("title", "NMX Creator"), m.optString("body"), "cal", ref.indexOf(',') > 0 ? "" : m.optString("url"));
                 } else if (Store.claim(c, ref.length() > 0 ? ref : m.optString("campaign")))
-                    Note.show(c, ref, "press".equals(kind) ? "press" : "scoop", m.optString("title", "NMX Creator"), m.optString("body"), "scoop", "");
+                    Note.show(c, ref, "todo".equals(kind) ? "calendar" : "press".equals(kind) ? "press" : "scoop", m.optString("title", "NMX Creator"), m.optString("body"), "todo".equals(kind) ? "cal" : "scoop", "");
             }
         } catch (Exception e) { /* unreadable: the sync below still finds the story */ }
         Sync.now(c);

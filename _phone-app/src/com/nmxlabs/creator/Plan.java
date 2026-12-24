@@ -62,7 +62,7 @@ final class Plan {
         for (int d = 0; d < 7; d++) {
             String day = day(now + d * 86400000L);
             StringBuilder list = new StringBuilder();
-            int n = 0;
+            int n = 0, k = 0;
             for (int i = 0; i < slots.length(); i++) {
                 JSONObject s = slots.optJSONObject(i);
                 if (s == null || !day.equals(s.optString("day"))) continue;
@@ -70,8 +70,14 @@ final class Plan {
                 if ("done".equals(st) || "skipped".equals(st)) continue;
                 long t = at(day, s.optString("time"));
                 if (t == 0) continue;
-                n++;
-                if (list.length() < 150) list.append(list.length() > 0 ? ", " : "").append(clock(t)).append(' ').append(name(s.optString("ch")));
+                boolean todo = "todo".equals(s.optString("ch"));                                       // v130: what he asked Aanya to remind him of
+                String job = s.optString("what").length() > 0 ? s.optString("what") : "something to do";
+                if (todo) k++; else n++;
+                if (list.length() < 150) list.append(list.length() > 0 ? ", " : "").append(clock(t)).append(' ').append(todo ? (job.length() > 40 ? job.substring(0, 39).trim() + "…" : job) : name(s.optString("ch")));
+                if (todo) {
+                    if (t - 15 * 60000L > now) out.add(new Item(s.optString("id") + "@" + t, "calendar", t - 15 * 60000L, "At " + clock(t) + ": " + job, "You asked Aanya to remind you.", "cal", ""));      // the same name the server's push uses, so it is shown once
+                    continue;
+                }
                 if (prefs.optBoolean("cal", true) && t - early > now) {
                     String what = s.optString("what");
                     out.add(new Item("due|" + s.optString("id"), "calendar", t - early, "At " + clock(t) + ": your " + name(s.optString("ch")),
@@ -79,7 +85,7 @@ final class Plan {
                 }
             }
             long b = at(day, prefs.optString("briefAt", "09:00"));
-            if (n > 0 && prefs.optBoolean("brief", true) && b > now) out.add(new Item("brief|" + day, "calendar", b, "Today: " + n + " to publish", list.toString(), "cal", ""));
+            if (n + k > 0 && prefs.optBoolean("brief", true) && b > now) out.add(new Item("brief|" + day, "calendar", b, "Today: " + (n > 0 ? n + " to publish" : "") + (n > 0 && k > 0 ? ", " : "") + (k > 0 ? k + " to do" : ""), list.toString(), "cal", ""));
         }
         Collections.sort(out, new Comparator<Item>() { public int compare(Item a, Item b) { return Long.compare(a.at, b.at); } });
         return out;

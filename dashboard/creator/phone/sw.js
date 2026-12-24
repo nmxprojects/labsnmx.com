@@ -1,7 +1,7 @@
-/* v124, v126: the Creator on a phone, installed from the browser. Shows scoop and "it's live" alerts the moment they are sent and keeps the page for when
+/* v124, v126, v130: the Creator on a phone, installed from the browser. Shows scoop and "it's live" alerts the moment they are sent and keeps the page for when
    there is no connection. Only for /dashboard/creator/phone/; the site's own service worker (/sw.js) is separate and unchanged. */
 'use strict';
-const V = 'nmx-ph-126', PAGE = '/dashboard/creator/phone/', I = PAGE + 'icons/';
+const V = 'nmx-ph-130', PAGE = '/dashboard/creator/phone/', I = PAGE + 'icons/';
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(V).then(function (c) { return c.addAll([PAGE, I + 'icon-192.png', I + 'badge-96.png']); }).catch(function () {}).then(function () { return self.skipWaiting(); })); });
 self.addEventListener('activate', function (e) { e.waitUntil(caches.keys().then(function (k) { return Promise.all(k.filter(function (x) { return x.indexOf('nmx-ph-') === 0 && x !== V; }).map(function (x) { return caches.delete(x); })); }).then(function () { return self.clients.claim(); })); });
 self.addEventListener('fetch', function (e) {                           // the page only: the newest copy, or the saved one without a connection
@@ -11,7 +11,7 @@ self.addEventListener('fetch', function (e) {                           // the p
 self.addEventListener('push', function (e) {
   let d = {}; try { d = e.data.json(); } catch (x) {}
   e.waitUntil(Promise.all([
-    self.registration.showNotification(d.title || 'NMX Creator', { body: d.body || '', tag: d.ref || d.tag || 'nmx-creator', icon: I + 'icon-192.png', badge: I + 'badge-96.png', vibrate: [60, 40, 60], data: { ref: d.ref || '', live: d.kind === 'live' && String(d.ref || '').indexOf(',') < 0 ? d.url || '' : '' }, actions: d.kind === 'live' ? [] : d.ref ? [{ action: 'write', title: 'Write it' }] : [] }),
+    self.registration.showNotification(d.title || 'NMX Creator', { body: d.body || '', tag: d.ref || d.tag || 'nmx-creator', icon: I + 'icon-192.png', badge: I + 'badge-96.png', vibrate: [60, 40, 60], data: { ref: d.ref || '', live: d.kind === 'live' && String(d.ref || '').indexOf(',') < 0 ? d.url || '' : '' }, actions: d.kind === 'live' || d.kind === 'todo' ? [] : d.ref ? [{ action: 'write', title: 'Write it' }] : [] }),
     self.clients.matchAll({ type: 'window' }).then(function (L) { L.forEach(function (c) { c.postMessage('sync'); }); })
   ]));
 });

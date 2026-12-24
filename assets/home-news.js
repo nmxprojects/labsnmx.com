@@ -1,4 +1,4 @@
-/* Latest news on the homepage (v128): friendly times, and a story that went live after this page was built becomes the big one by
+/* Latest news on the homepage (v130): friendly times, and a story that went live after this page was built becomes the big one by
    itself (from /news/latest.json); the one before it moves into the first box. Without this file the block is still complete. */
 (function () {
   'use strict';
@@ -17,8 +17,9 @@
   function when(x) { var w = x.live_at || x.added_at || '', t = el('time', '', ago(w) || x.date || ''); t.setAttribute('datetime', w); return t; }
   function pic(x) { return path(x.tall || x.wide || x.image); }
   function small(x) {
-    var li = el('li'), a = link(el('a'), x), n = el('span', 'ln-n'); a.appendChild(el('b', '', x.title)); if (x.brief) a.appendChild(el('span', 'ln-x', x.brief));
-    n.appendChild(el('i', '', 'Read next')); n.appendChild(when(x)); a.appendChild(n); li.appendChild(a); return li;
+    var li = el('li'), a = link(el('a'), x), c = el('span', 'ln-c'), n = el('span', 'ln-n'), src = path(x.image || x.wide || x.tall), im = src ? el('img', 'ln-i') : el('span', 'ln-i', x.label || x.topic || 'News');
+    if (src) { im.alt = ''; im.width = 640; im.height = 400; im.decoding = 'async'; im.src = src; } a.appendChild(im); c.appendChild(el('b', '', x.title));
+    n.appendChild(el('i', '', 'Read more')); n.lastChild.setAttribute('aria-hidden', 'true'); n.appendChild(when(x)); c.appendChild(n); a.appendChild(c); li.appendChild(a); return li;
   }
   function draw(news) {
     var big = news.slice(0, 6).filter(pic)[0] || news[0], own = [], k = [].slice.call(list.children), i, src = pic(big);

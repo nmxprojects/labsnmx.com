@@ -1,0 +1,91 @@
+/* The homepage and the Clients page in dark (v130, 24 Dec 2026). Every other page has had a dark theme since the start; these two have
+   their own styles and never got one, so somebody who chose dark on the blog came back to a light homepage. scripts/build_theme.py
+   puts the theme button into their menus and loads this file. The theme is always written on <html data-theme>, also when it comes
+   from the phone's or the computer's own setting, so one set of rules is enough. Same colours as assets/site.css. Everything turns
+   over (paper, ink, buttons); photographs, videos and brand colours stay as they are. */
+
+/* the button, as on the other pages (assets/site.css) */
+.theme-toggle{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ink);display:grid;place-items:center;cursor:pointer;flex-shrink:0;padding:0}
+.theme-toggle:hover{border-color:var(--ink)}
+.theme-toggle svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.theme-toggle .i-moon,:root[data-theme="dark"] .theme-toggle .i-sun{display:none}
+:root[data-theme="dark"] .theme-toggle .i-moon{display:block}
+.theme-toggle:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
+@media (min-width:861px){#siteNav .nav-links{margin-inline:auto}#siteNav .nav-cta+.theme-toggle{margin-left:-8px}}
+@media (max-width:860px){#siteNav{gap:8px}#siteNav .theme-toggle{width:44px;height:44px;border-radius:13px;background:var(--surface,#fff);margin-left:auto}#siteNav .theme-toggle+.nav-book{margin-left:0}}
+@media (max-width:345px){#siteNav :is(.theme-toggle,.nav-book,.nav-burger){width:38px;height:38px}#siteNav{gap:5px}}
+
+:root[data-theme="dark"]{--bg:#121211;--ink:#f1eee7;--muted:#a7a49c;--line:rgba(241,238,231,.13);--line-soft:rgba(241,238,231,.08);--card-cream:#2a2722;--surface:#1b1a18;--navy:#c9d2ff;color-scheme:dark}
+:root[data-theme="dark"] ::selection{background:var(--ink);color:#121211}
+
+/* menu, logos, buttons */
+:root[data-theme="dark"] .site-nav{background:rgba(18,18,17,.72)}
+:root[data-theme="dark"] .site-nav.scrolled{background:rgba(18,18,17,.92)}
+:root[data-theme="dark"] .nav-logo img,:root[data-theme="dark"] .footer-brand img,:root[data-theme="dark"] .brandmark .logo-img,:root[data-theme="dark"] #navLogo,:root[data-theme="dark"] #loaderLogo{filter:brightness(0) invert(1)}
+:root[data-theme="dark"] .btn-primary,:root[data-theme="dark"] .svx-btn:not(.svx-btn--ghost),:root[data-theme="dark"] .bo-btn,:root[data-theme="dark"] .cart-fab,:root[data-theme="dark"] .nav-book,:root[data-theme="dark"] .mobile-menu a.btn-primary{color:#121211!important}
+:root[data-theme="dark"] .btn-primary svg:not([stroke]){fill:#121211}
+:root[data-theme="dark"] .btn-primary:hover,:root[data-theme="dark"] .bo-btn:hover,:root[data-theme="dark"] .cart-fab:hover{background:#fff}
+:root[data-theme="dark"] .btn-ghost{background:transparent}
+:root[data-theme="dark"] .cursor-ring{border-color:rgba(241,238,231,.4)}
+:root[data-theme="dark"] .cursor-ring.is-active{background:rgba(241,238,231,.08)}
+:root[data-theme="dark"] .trend-track b{color:#111110}
+
+/* white panels */
+:root[data-theme="dark"] :is(.about-cell,.contact-card,.bo-hero,.pinx-panel,.cart-item,.m-cta-pill){background:var(--surface);border-color:var(--line)}
+:root[data-theme="dark"] .m-cta-pill{box-shadow:none}
+:root[data-theme="dark"] :is(.field input,.field select,.field textarea,.cart-brief textarea):focus{background:var(--bg)}
+:root[data-theme="dark"] :is(.modal-close,.cart-item-remove):hover{background:rgba(241,238,231,.14)}
+:root[data-theme="dark"] .modal-close{background:rgba(241,238,231,.08)}
+:root[data-theme="dark"] :is(.modal,.cart-drawer){background:#1b1a18}
+:root[data-theme="dark"] :is(.modal-overlay,.cart-overlay){background:rgba(0,0,0,.62)}
+
+/* from the blog, most read: the colour of a card becomes a thin edge on top, as on the blog */
+:root[data-theme="dark"] .bo-rings span{border-color:rgba(241,238,231,.1)}
+:root[data-theme="dark"] .bo-o img{box-shadow:0 0 0 4px var(--surface),0 12px 26px -12px rgba(0,0,0,.7)}
+:root[data-theme="dark"] .bo-pill{background:var(--ink);color:#121211}
+:root[data-theme="dark"] .bo-tip{color:#121211}
+:root[data-theme="dark"] .bo-kick{color:#ff8a65}
+:root[data-theme="dark"] :is(.bo-sub,.svx-sub,.sv-head p,.bo-hook){color:#c9c6be}
+:root[data-theme="dark"] .bo-c a{background:#1d1c19;box-shadow:inset 0 3px 0 var(--tint,transparent)}
+:root[data-theme="dark"] .bo-c--lead a{background:#1d1c19;box-shadow:none}
+:root[data-theme="dark"] .bo-top{color:var(--tint,#c9c6be)}:root[data-theme="dark"] .bo-c--lead .bo-top,:root[data-theme="dark"] .bo-meta{color:#a7a49c}
+:root[data-theme="dark"] .bo-c:not(.bo-c--lead) .bo-thumb{background:#25231f}
+
+/* services, brands */
+:root[data-theme="dark"] :is(.svx-n,.svx-desc,.svx-unit,.brands-h,.pinx .pin-note){color:#a7a49c}
+:root[data-theme="dark"] .svx-row:hover,:root[data-theme="dark"] .svx-row:focus-visible{background:rgba(241,238,231,.06)}
+:root[data-theme="dark"] .svx-row--hero,:root[data-theme="dark"] .svx-row--hero:hover,:root[data-theme="dark"] .svx-row--hero:focus-visible{background:var(--ink);color:#121211;box-shadow:none}
+:root[data-theme="dark"] .svx-row--hero :is(.svx-n,.svx-desc,.svx-unit){color:#56534b}
+:root[data-theme="dark"] .svx-trust svg{color:#111110}
+:root[data-theme="dark"] :is(.brand-logo,.client-logo){filter:grayscale(1) brightness(0) invert(1);opacity:.62}
+:root[data-theme="dark"] :is(.brand-logo,.client-logo):hover{filter:grayscale(1) brightness(0) invert(1);opacity:1}
+:root[data-theme="dark"] .sv-t--brand{--sv-fg:#121211}
+:root[data-theme="dark"] :is(.sv-t--social,.sv-t--bundle){--sv-fg:#111110}
+:root[data-theme="dark"] .sv-t--campaign{--sv-bg:var(--surface)}
+:root[data-theme="dark"] .sv-list span{border-color:rgba(18,18,17,.24)}
+:root[data-theme="dark"] .pinx-grid a{background:#25231f}
+
+/* the services as cards (older layout) */
+:root[data-theme="dark"] .card--2{--glass:rgba(40,38,34,.72);--glass-bd:rgba(255,255,255,.14)}
+:root[data-theme="dark"] .card--4{--glass:rgba(48,45,40,.72);--glass-bd:rgba(255,255,255,.14)}
+
+/* the phone's homepage */
+:root[data-theme="dark"] .m-slide{background:var(--ink);color:#121211}
+:root[data-theme="dark"] .m-slide p{color:#4a4740}
+:root[data-theme="dark"] .m-slide h2 em{color:#c93a12}
+:root[data-theme="dark"] .m-slide-glow{opacity:.5}
+:root[data-theme="dark"] .m-card:is(.c-yellow,.c-pink){color:#111110}
+:root[data-theme="dark"] .m-card.c-ink{color:#121211}
+:root[data-theme="dark"] .m-tabbar::before{background:rgba(27,26,24,.9)}
+:root[data-theme="dark"] .m-tab{color:#a7a49c}:root[data-theme="dark"] .m-tab.active,:root[data-theme="dark"] .m-tab-n60 .m-tab-l{color:var(--ink)}
+@media (max-width:860px){:root[data-theme="dark"] .site-nav,:root[data-theme="dark"] .site-nav.scrolled{background:var(--bg)}:root[data-theme="dark"] .nav-burger{background:var(--surface)}}
+
+/* the Clients page: the flight through the work */
+.nav .theme-toggle{width:38px;height:38px;margin-left:-6px}
+@media (max-width:860px){.nav .nav-links{gap:10px}.nav .theme-toggle{margin-left:0}}
+body:has(.theme-toggle:hover) .cur.wide{width:52px;height:52px;background:transparent}body:has(.theme-toggle:hover) .cur.wide b{opacity:0}      /* its big round pointer would hide the sun and the moon */
+:root[data-theme="dark"] .world::after{background:radial-gradient(ellipse at 50% 50%,transparent 42%,rgba(18,18,17,.72) 100%)}
+:root[data-theme="dark"] .cur{border-color:rgba(241,238,231,.45)}
+:root[data-theme="dark"] .world .card{background:#1b1a18;box-shadow:0 30px 60px -28px rgba(0,0,0,.8),0 2px 8px rgba(0,0,0,.4)}
+:root[data-theme="dark"] .nav-cta:hover{color:#121211}
+@media (max-width:767px){:root[data-theme="dark"] .hud::before{background:linear-gradient(transparent 0,rgba(18,18,17,.86) 40%,var(--bg) 82%)}:root[data-theme="dark"] .world::after{background:radial-gradient(ellipse at 50% 46%,transparent 34%,rgba(18,18,17,.8) 100%)}}
