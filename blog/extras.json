@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-16",
+ "updated": "2026-12-24",
  "posts": {
   "whatsapp-scheduled-messages-feature-latest-updates": {
    "hook": "WhatsApp messages can now arrive two weeks after you hit send, even with your phone off. What else quietly changed?"
@@ -212,6 +212,17 @@
    ],
    "saved_at": "2026-12-16T06:57:52Z",
    "hook": "Skydive can spend your shared ChatGPT allowance while the microphone listens to silence, long before its cursor moves or clicks."
+  },
+  "the-office-secret-santa-problem-starts-with-a-name": {
+   "tags": [
+    "Zepto",
+    "Secret Santa",
+    "Quick commerce",
+    "Gifting",
+    "Product experience"
+   ],
+   "saved_at": "2026-12-24T06:54:25Z",
+   "hook": "A Gurugram employee drew a colleague she barely knew. Zepto’s Secret Santa gives people a way to share a few useful clues before the gift is bought."
   }
  }
 }

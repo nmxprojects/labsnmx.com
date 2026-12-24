@@ -1,5 +1,42 @@
 [
  {
+  "slug": "the-office-secret-santa-problem-starts-with-a-name",
+  "status": "published",
+  "date": "2026-12-24",
+  "modified": "2026-12-24",
+  "track": "studio",
+  "category": "brand-stories",
+  "category_label": "Brand stories",
+  "author": "aanya",
+  "author_name": "Aanya Sharma",
+  "read_min": 11,
+  "title": "The office Secret Santa problem starts with a name",
+  "dek": "A Gurugram employee drew a colleague she barely knew and turned to Reddit for gift ideas. Zepto’s Secret Santa gives people a way to share preferences before the gift is chosen, which makes the exchange easier to organise. The interesting part is how a small wishlist can help strangers choose something thoughtful.",
+  "image": "the-office-secret-santa-problem-starts-with-a-name",
+  "image_alt": "A bowl of Secret Santa chits beside a phone, wrapped gift and preference card in an Indian office.",
+  "has_amp": false,
+  "popular": false,
+  "takeaways": [
+   "A Gurugram employee asked for gift ideas after drawing a colleague she did not know, with a budget of under ₹1,000. [1]",
+   "Zepto's 2025 Secret Santa interface included group budgets, shuffle and reveal dates, product wishlists and preference hints. [5]",
+   "Zepto's official December 2026 post again promotes group creation, shared wishlists and gifts sent to people in different locations. [3]",
+   "The reported 100,000 groups created shortly after the 2025 launch are a sign of participation, not proof of orders, sales or gift satisfaction. [6]"
+  ],
+  "regions": [
+   "in"
+  ],
+  "hook": "A Gurugram employee drew a colleague she barely knew. Zepto’s Secret Santa gives people a way to share a few useful clues before the gift is bought.",
+  "tags": [
+   "Zepto",
+   "Secret Santa",
+   "Quick commerce",
+   "Gifting",
+   "Product experience"
+  ],
+  "article_type": "NewsArticle",
+  "saved_at": "2026-12-24T06:54:25Z"
+ },
+ {
   "slug": "openai-skydive-usage-limits-the-cost-of-idle-listening",
   "status": "published",
   "date": "2026-12-16",
