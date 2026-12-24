@@ -1,7 +1,7 @@
 {
  "_how": "Written by scripts/build_youtube.py from the public feed of https://www.youtube.com/channel/UC-Y-8OmJ7tm285GW8VNRBwQ. Edit nothing here; it refreshes on every build.",
  "channel": "https://www.youtube.com/channel/UC-Y-8OmJ7tm285GW8VNRBwQ",
- "checked": "2026-12-24",
+ "checked": "2026-12-25",
  "videos": [
   {
    "id": "oH78pAgkvBY",
@@ -9,10 +9,10 @@
    "published": "2026-12-23T13:48:43+00:00",
    "updated": "2026-12-23T20:47:40+00:00",
    "description": "NORAD Santa Tracker par US Military Christmas Eve ko Santa ki location kaise dikhati hai? Is 3D globe mein CesiumJS aur Bing Maps ka role hai.\n\nCesiumJS 3D terrain aur globe render karta hai, jabki Bing Maps satellite imagery provide karta hai.\n\nSanta ka sleigh model alag se add hota hai, aur NORAD se milne wala location data uski position update karta hai.\n\nChristmas Eve par 1,000 se zyada volunteers duniya bhar se aane wali calls ka jawab dete hain. Aap phone karke bhi Santa ki location pooch sakte hain.\n\n**Sources:**\nCesium: https://cesium.com/norad-tracks-santa\n\nMicrosoft Bing Maps: https:",
-   "views": 4,
+   "views": 10,
    "thumb": "https://i4.ytimg.com/vi/oH78pAgkvBY/hqdefault.jpg",
    "short": true,
-   "picday": "2026-12-24",
+   "picday": "2026-12-25",
    "pic": "/assets/yt/oH78pAgkvBY.webp"
   },
   {
@@ -21,10 +21,10 @@
    "published": "2026-12-21T12:18:56+00:00",
    "updated": "2026-12-23T11:28:09+00:00",
    "description": "Used EV ki battery pehle badli gayi ho, toh uski history kaise milegi? EV battery Aadhaar ka proposal isi sawaal ko address karta hai.\n\nMoRTH ke draft mein har covered traction battery pack ke liye alag BPAN propose hai.\nEk vehicle mein multiple packs hon, toh har pack ka apna number hoga.\nPehla phase 1 April 2028 se propose hai. Abhi final rule nahi hai.\n\nSources:\nMoRTH, Draft G.S.R. 1055(E): https://egazette.gov.in/WriteReadData/2026/278683.pdf\nAutocar Professional: https://www.autocarpro.in/news/centre-proposes-unique-digital-id-for-electric-vehicle-batteries-to-be-phased-in-from-april-2028",
-   "views": 1318,
+   "views": 1325,
    "thumb": "https://i2.ytimg.com/vi/ixSg75K3U2M/hqdefault.jpg",
    "short": true,
-   "picday": "2026-12-24",
+   "picday": "2026-12-25",
    "pic": "/assets/yt/ixSg75K3U2M.webp"
   },
   {
@@ -33,10 +33,10 @@
    "published": "2026-12-19T11:03:39+00:00",
    "updated": "2026-12-19T11:22:12+00:00",
    "description": "@Apple ke mein logo bite kyun hai? Is chhote se design detail ke peeche kya story hai?\n\nSteve Jobs ne designer ko ek simple instruction diya tha. Par logo ki kahani mein ek unexpected twist bhi hai.\n\n1977 mein Apple II ke launch ke liye designer Rob Janoff ko ek nayi brand identity banani thi. Unke saamne challenge sirf ek apple draw karna nahi tha. Har chhoti design decision ka ek reason tha.\n\nIs Apple logo history mein jaaniye designer ka original thinking, Steve Jobs ka brief aur woh computer connection jiski story kaafi interesting hai.\n\nSources:\nRob Janoff: https://www.robjanoff.com/apple",
-   "views": 23,
+   "views": 29,
    "thumb": "https://i1.ytimg.com/vi/dpcYJbAJQhk/hqdefault.jpg",
    "short": true,
-   "picday": "2026-12-24",
+   "picday": "2026-12-25",
    "pic": "/assets/yt/dpcYJbAJQhk.webp"
   },
   {
@@ -48,7 +48,7 @@
    "views": 237,
    "thumb": "https://i2.ytimg.com/vi/Q6JSobuc_r4/hqdefault.jpg",
    "short": true,
-   "picday": "2026-12-24",
+   "picday": "2026-12-25",
    "pic": "/assets/yt/Q6JSobuc_r4.webp"
   },
   {
@@ -57,10 +57,10 @@
    "published": "2026-12-17T13:24:40+00:00",
    "updated": "2026-12-22T16:44:17+00:00",
    "description": "Why would a glue brand choose two elephants for its logo?\n\nBecause @fevicolpidilite8121 needed one symbol to do two jobs.\n\nIt had to be easily recognisable in the Indian context while communicating the strength of its adhesive.\n\nThe idea was brought to life by Datta Sawant of O&M, as documented in @PidiliteIndia's annual report.\n\nTwo elephants. One brand promise. A clever piece of Indian brand identity that has stayed recognisable for decades.\n\nThe next time you see the Fevicol logo, look beyond the elephants. There is a branding decision hiding in plain sight.\n\nWhich Indian brand logo should ",
-   "views": 177,
+   "views": 183,
    "thumb": "https://i2.ytimg.com/vi/mkTuwBykjFM/hqdefault.jpg",
    "short": true,
-   "picday": "2026-12-24",
+   "picday": "2026-12-25",
    "pic": "/assets/yt/mkTuwBykjFM.webp"
   },
   {
@@ -72,7 +72,7 @@
    "views": 189,
    "thumb": "https://i3.ytimg.com/vi/670GxiGR31M/hqdefault.jpg",
    "short": true,
-   "picday": "2026-12-24",
+   "picday": "2026-12-25",
    "pic": "/assets/yt/670GxiGR31M.webp"
   },
   {
@@ -84,7 +84,7 @@
    "views": 1402,
    "thumb": "https://i2.ytimg.com/vi/e4ZvIX7rEpY/hqdefault.jpg",
    "short": true,
-   "picday": "2026-12-24",
+   "picday": "2026-12-25",
    "pic": "/assets/yt/e4ZvIX7rEpY.webp"
   },
   {
@@ -96,7 +96,7 @@
    "views": 568,
    "thumb": "https://i4.ytimg.com/vi/OdQG2ew-mRk/hqdefault.jpg",
    "short": true,
-   "picday": "2026-12-24",
+   "picday": "2026-12-25",
    "pic": "/assets/yt/OdQG2ew-mRk.webp"
   },
   {
@@ -105,7 +105,7 @@
    "published": "2026-12-14T12:44:38+00:00",
    "updated": "2026-12-17T21:30:00+00:00",
    "description": "Can an Electric Car Survive a Flood? 🌧️⚡\n\nAn EV runs on hundreds of volts of electricity. So what happens when heavy rain, waterlogging or flooding enters the picture?\n\nThe answer isn't simply waterproofing.\n\nElectric vehicles use multiple layers of protection:\n- Electrical Isolation: Keeps high-voltage systems separated from the vehicle body.\n- Insulation Monitoring: Helps detect electrical faults and isolation issues.\n- Battery Protection: Sealed battery enclosures help prevent water ingress.\n- Automatic Safety Systems: Contactors can disconnect the high-voltage battery when a fault is detec",
-   "views": 128,
+   "views": 130,
    "thumb": "https://i3.ytimg.com/vi/jqUmzVtcZx4/hqdefault.jpg",
    "short": true,
    "picday": "2026-12-24",
@@ -128,7 +128,7 @@
    "published": "2026-11-20T15:55:58+00:00",
    "updated": "2026-12-21T16:29:26+00:00",
    "description": "What if GTA 6 took place in India?\n\nWelcome to GTA VI India Edition, a fan-made cinematic concept imagining the world of Grand Theft Auto VI with an Indian twist.\n\nFrom chaotic Indian streets and iconic street-food stalls to supercars, crazy traffic, police encounters and the unmistakable Vice City-inspired neon atmosphere, this is what an Indian version of GTA 6 could look like.\n\nImagine cruising through the streets, dodging traffic, exploring the city and getting into trouble, GTA style.\n\nThis isn't official GTA VI gameplay. It's our creative take on what Grand Theft Auto 6 India Edition cou",
-   "views": 474,
+   "views": 476,
    "thumb": "https://i1.ytimg.com/vi/0R9bKuaG_5M/hqdefault.jpg",
    "short": false,
    "pic": "/assets/yt/0R9bKuaG_5M.webp"
@@ -139,7 +139,7 @@
    "published": "2026-09-22T06:30:21+00:00",
    "updated": "2026-11-30T09:22:41+00:00",
    "description": "What if Tata’s next affordable EV wasn’t another SUV?\n\nMeet our vision of the **Tata Aeris EV**. \n\nWith the new Aeris set to replace the Tigor, speculation around an all-electric version has already started. And that got us thinking — what could Tata’s next compact electric sedan actually look like?\n\nSo we imagined it.\n\nA cleaner electric front fascia.  \nA sharper, more aerodynamic notchback silhouette.  \nConnected LED lighting.  \nA modernised cabin.  \nAnd the familiar Tata.ev design language — reimagined for a new generation.\n\nThe production Aeris is expected to debut on September 25, 2026, w",
-   "views": 113232,
+   "views": 113249,
    "thumb": "https://i3.ytimg.com/vi/nPFwzH24R68/hqdefault.jpg",
    "short": true,
    "pic": "/assets/yt/nPFwzH24R68.webp"
@@ -150,7 +150,7 @@
    "published": "2026-09-09T13:01:22+00:00",
    "updated": "2026-11-30T22:50:06+00:00",
    "description": "A new compact electric SUV could be joining Hyundai’s growing EV lineup in India. The @hyundaiindia is expected to bring a futuristic design, next-generation technology and a more compact footprint for Indian roads.\n\nWith a potential 2026 launch, the #HE1i could enter a highly competitive space alongside the #Tata Nexon EV, #Mahindra XUV 3XO EV and Kia Syros EV.\n\nBattery, range, price and final production name are still unconfirmed — but this could be one of Hyundai’s most interesting upcoming EVs for India.\n\nWould you wait for the Hyundai HE1i or buy an EV today?\n\nFollow/subscribe for more AI",
-   "views": 58187,
+   "views": 58308,
    "thumb": "https://i3.ytimg.com/vi/BWPItNVZx8c/hqdefault.jpg",
    "short": true,
    "pic": "/assets/yt/BWPItNVZx8c.webp"
