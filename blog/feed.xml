@@ -6,7 +6,17 @@
   <atom:link href="https://labsnmx.com/blog/feed.xml" rel="self" type="application/rss+xml"/>
   <description>AI and creative tools, advertising, branding and platform growth for Indian brands, from NMX Labs, Gurugram.</description>
   <language>en-IN</language>
-  <lastBuildDate>Wed, 16 Dec 2026 09:00:00 +0530</lastBuildDate>
+  <lastBuildDate>Thu, 24 Dec 2026 09:00:00 +0530</lastBuildDate>
+  <item>
+    <title>The office Secret Santa problem starts with a name</title>
+    <link>https://labsnmx.com/blog/the-office-secret-santa-problem-starts-with-a-name/</link>
+    <enclosure url="https://labsnmx.com/assets/blog/the-office-secret-santa-problem-starts-with-a-name.jpg" length="145585" type="image/jpeg"/>
+    <author>nmxprojects@gmail.com (Aanya Sharma)</author>
+    <guid isPermaLink="true">https://labsnmx.com/blog/the-office-secret-santa-problem-starts-with-a-name/</guid>
+    <category>Brand stories</category>
+    <pubDate>Thu, 24 Dec 2026 09:00:00 +0530</pubDate>
+    <description>A Gurugram employee drew a colleague she barely knew and turned to Reddit for gift ideas. Zepto’s Secret Santa gives people a way to share preferences before the gift is chosen, which makes the exchange easier to organise. The interesting part is how a small wishlist can help strangers choose something thoughtful.</description>
+  </item>
   <item>
     <title>OpenAI Skydive usage limits: the cost of idle listening</title>
     <link>https://labsnmx.com/blog/openai-skydive-usage-limits-the-cost-of-idle-listening/</link>
@@ -296,16 +306,6 @@
     <category>Brand stories</category>
     <pubDate>Mon, 16 Nov 2026 09:00:00 +0530</pubDate>
     <description>In March 1966 a hoarding in Bombay showed a little girl dressed as a jockey and a single pun. More than 4,000 ads later, the format has barely changed. Here’s why it still works and how to borrow it without embarrassing your brand.</description>
-  </item>
-  <item>
-    <title>Why CRED made Rahul Dravid smash a car mirror: the against-type casting playbook</title>
-    <link>https://labsnmx.com/blog/cred-against-type-celebrity-ads/</link>
-    <enclosure url="https://labsnmx.com/assets/blog/cred-against-type-celebrity-ads.jpg" length="41633" type="image/jpeg"/>
-    <author>nmxprojects@gmail.com (Aanya)</author>
-    <guid isPermaLink="true">https://labsnmx.com/blog/cred-against-type-celebrity-ads/</guid>
-    <category>Brand stories</category>
-    <pubDate>Mon, 16 Nov 2026 09:00:00 +0530</pubDate>
-    <description>In April 2021, CRED took the calmest man in Indian cricket and had him scream at traffic. The ad became the most talked-about of that IPL. Here’s the psychology behind casting against type, its risks, and how a brand without a celebrity budget can borrow it.</description>
   </item>
 </channel>
 </rss>

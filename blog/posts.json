@@ -1,7 +1,32 @@
 {
- "updated": "2026-12-16",
+ "updated": "2026-12-24",
  "site": "https://labsnmx.com",
  "posts": [
+  {
+   "slug": "the-office-secret-santa-problem-starts-with-a-name",
+   "title": "The office Secret Santa problem starts with a name",
+   "url": "https://labsnmx.com/blog/the-office-secret-santa-problem-starts-with-a-name/",
+   "date": "2026-12-24",
+   "dek": "A Gurugram employee drew a colleague she barely knew and turned to Reddit for gift ideas. Zepto’s Secret Santa gives people a way to share preferences before the gift is chosen, which makes the exchange easier to organise. The interesting part is how a small wishlist can help strangers choose something thoughtful.",
+   "takeaways": [
+    "A Gurugram employee asked for gift ideas after drawing a colleague she did not know, with a budget of under ₹1,000. [1]",
+    "Zepto's 2025 Secret Santa interface included group budgets, shuffle and reveal dates, product wishlists and preference hints. [5]",
+    "Zepto's official December 2026 post again promotes group creation, shared wishlists and gifts sent to people in different locations. [3]",
+    "The reported 100,000 groups created shortly after the 2025 launch are a sign of participation, not proof of orders, sales or gift satisfaction. [6]"
+   ],
+   "category": "Brand stories",
+   "track": "studio",
+   "author": "Aanya Sharma",
+   "read_min": 11,
+   "image": "https://labsnmx.com/assets/blog/the-office-secret-santa-problem-starts-with-a-name.jpg",
+   "thumb": "https://labsnmx.com/assets/blog/the-office-secret-santa-problem-starts-with-a-name.jpg",
+   "thumb_small": "https://labsnmx.com/assets/blog/the-office-secret-santa-problem-starts-with-a-name-640.webp",
+   "regions": [
+    "in"
+   ],
+   "most_read": 0,
+   "live_at": "2026-12-24T06:55:01Z"
+  },
   {
    "slug": "openai-skydive-usage-limits-the-cost-of-idle-listening",
    "title": "OpenAI Skydive usage limits: the cost of idle listening",
@@ -1008,32 +1033,6 @@
    ],
    "most_read": 0,
    "live_at": "2026-09-17T03:30:00Z"
-  },
-  {
-   "slug": "ai-product-photography-d2c",
-   "title": "AI product photography for D2C brands: what to generate, and what you still need to shoot",
-   "url": "https://labsnmx.com/blog/ai-product-photography-d2c/",
-   "date": "2026-09-10",
-   "dek": "AI can put your product on a beach, a marble counter or a Diwali table in minutes. It can’t be trusted to draw the product itself. Here’s how we split the work.",
-   "takeaways": [
-    "Shoot the product once, properly: clean packshots on plain backgrounds are the raw material for everything AI does later.",
-    "Generate scenes, backgrounds and props, never the product, label or logo.",
-    "Composite the real packshot into the generated scene and match light and shadow by hand.",
-    "Run every image through a zoomed-in check for label text, shape, hands and reflections before it goes live."
-   ],
-   "category": "AI design",
-   "track": "studio",
-   "author": "Aanya",
-   "read_min": 4,
-   "image": "https://labsnmx.com/assets/blog/ai-product-photography-d2c.jpg",
-   "thumb": "https://labsnmx.com/assets/blog/ai-product-photography-d2c.jpg",
-   "thumb_small": "https://labsnmx.com/assets/blog/ai-product-photography-d2c-640.webp",
-   "regions": [
-    "in",
-    "global"
-   ],
-   "most_read": 0,
-   "live_at": "2026-09-10T03:30:00Z"
   }
  ]
 }
