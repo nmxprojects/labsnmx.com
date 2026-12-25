@@ -6,7 +6,7 @@ Each entry: title, link, date, author, topic, the summary we wrote for it and it
 
 ## The office Secret Santa problem starts with a name
 https://labsnmx.com/blog/the-office-secret-santa-problem-starts-with-a-name/
-Published 24 December 2026 · Aanya Sharma · Brand stories · 11 min read
+Published 24 December 2026 · Aanya Sharma · Brand stories · 9 min read
 
 A Gurugram employee drew a colleague she barely knew and turned to Reddit for gift ideas. Zepto’s Secret Santa gives people a way to share preferences before the gift is chosen, which makes the exchange easier to organise. The interesting part is how a small wishlist can help strangers choose something thoughtful.
 - A Gurugram employee asked for gift ideas after drawing a colleague she did not know, with a budget of under ₹1,000. [1]
