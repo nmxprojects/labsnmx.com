@@ -310,6 +310,13 @@ def build_hub(lessons):
 <nav class="course-cards" aria-label="Short courses">{cards}</nav>
 {''.join(secs)}</main>
 '''
+    try:                                                                # v135: the 3D studio with the premium courses; if anything is missing, the page above stays
+        import studio_v135 as st
+        if st.data() and os.path.exists(os.path.join(ROOT, 'assets', 'studio.js')):
+            body3, desc3, ld3 = st.hub(sys.modules[__name__], lessons, cs)
+            wr('learn/index.html', page('/learn/', 'Learn design, video and AI by making things | NMX Labs', desc3, body3.replace('%%SECTIONS%%', ''.join(secs)), ld3, '/learn/', f'{SITE}/assets/studio/still-home.jpg',
+               extra_css=st.head_hub(), extra_js=st.JS_HUB)); return
+    except Exception as e: print('Learn studio skipped: ' + str(e))
     ld = [{'@context': 'https://schema.org', '@type': 'ItemList', 'name': 'NMX Labs short courses', 'description': desc, 'url': SITE + '/learn/',
            'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'item': {'@type': 'Course', 'name': c['title'], 'description': c.get('desc', ''), 'url': f"{SITE}/learn/{c['slug']}/",
                                 'provider': {'@type': 'Organization', 'name': 'NMX Labs', 'url': SITE + '/'}}} for i, c in enumerate(cs)]}]
@@ -434,6 +441,11 @@ def build(today=None):
     for x in lessons: build_lesson(x, lessons)
     if lessons: build_hub(lessons)
     for c in courses(): build_course(c, lessons)                     # v6: a landing page per course
+    try:                                                                # v135: a page per premium course, and the pass in the privacy policy
+        import studio_v135 as st
+        st.courses(sys.modules[__name__], today)
+        if st.privacy(): WRITTEN.append('privacy-policy.html')
+    except Exception as e: print('Premium courses skipped: ' + str(e))
     build_play(lessons, extra)
     return lessons
 
@@ -444,6 +456,9 @@ def urls(today=None):
     except SystemExit: return []
     out = [('/learn/', max([x['modified'] for x in lessons] or [today])), ('/play/', today)]
     out += [(f"/learn/{c['slug']}/", max(x['modified'] for x in lessons if x['course'] == c['slug'])) for c in courses() if any(x['course'] == c['slug'] for x in lessons)]
+    try:
+        import studio_v135 as st; out += st.urls()                      # v135
+    except Exception as e: print('Premium course addresses skipped: ' + str(e))
     return out + [(f"/learn/{x['slug']}/", x['modified']) for x in lessons]
 
 if __name__ == '__main__':

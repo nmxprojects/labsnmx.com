@@ -165,6 +165,11 @@ IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
 NOW_HM = '23:59'      # v15: India time of this run (HH:MM); '23:59' when previewing a day with --today
 TIME_RE = re.compile(r'^([01]\d|2[0-3]):[0-5]\d$')
 
+def _premium():                                                             # v135: names and addresses of the premium courses in Learn
+    try: return [(f"/learn/{c['slug']}/", c['title']) for c in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'premium_v135.json'), encoding='utf-8'))]
+    except Exception: return []
+PREMIUM_LINKS = _premium()
+
 def is_due(p, today, now_hm=None):
     """v15: dated before today, or today and its time (if any) has come."""
     now_hm = now_hm or NOW_HM
@@ -753,6 +758,7 @@ def build_html_sitemap(published, live_cats):
         + ''.join(f'<li><a href="/blog/category/{c}/">{CATEGORIES[c][0]}</a></li>' for c in CATEGORIES if c in live_cats)
         + ''.join(f'<li><a href="/blog/author/{a}/">Posts by {n}</a></li>' for a, n in AUTHORS.items())
         + '<li><a href="/blog/feed.xml">RSS feed</a></li></ul>'
+        + '<h2>Premium courses</h2><ul>' + ''.join(f'<li><a href="{u}">{esc(t)}</a></li>' for u, t in PREMIUM_LINKS) + '</ul>'
         + '<h2>Creator school</h2><ul><li><a href="/learn/">All lessons</a></li>'
         + ''.join(f'<li><a href="{u}">{esc(t)}</a></li>' for u, t in LESSON_LINKS) + '<li><a href="/play/">Play: quizzes and games</a></li></ul>'
         '<h2>Policies</h2><ul><li><a href="/editorial-standards/">Editorial standards</a></li><li><a href="/privacy-policy.html">Privacy policy</a></li><li><a href="/terms/">Terms</a></li></ul></div>')
@@ -775,7 +781,7 @@ def build_llms(published, lessons, news):
     pub = ('## The publication\n'
            f'- [Blog]({SITE}/blog/): 3–4 new articles every week. Each has key takeaways at the top, numbered sources and a fact-check date.\n'
            f'- [News]({SITE}/news/): design, AI and marketing news from around the world, each story with a short NMX take and a link to the original source.\n'
-           f'- [Learn]({SITE}/learn/): free short courses (YouTube, brand identity, Meta ads, getting found in AI answers).\n'
+           f'- [Learn]({SITE}/learn/): free short courses (YouTube, brand identity, Meta ads, getting found in AI answers), and premium courses that open with a free studio pass ({", ".join(t for u, t in PREMIUM_LINKS)}).\n'
            f'- [Play]({SITE}/play/): quizzes and games for marketers and designers.\n'
            f'- [Editorial standards]({SITE}/editorial-standards/): how we research, test, credit and correct.\n'
            f'- [RSS feed]({SITE}/blog/feed.xml) · [Every post, summarised]({SITE}/llms-full.txt) · [Latest headlines as JSON]({SITE}/news/latest.json)\n\n')

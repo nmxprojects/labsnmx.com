@@ -2053,7 +2053,7 @@
     try { history.replaceState(null, '', p === 'overview' ? location.pathname : '#' + p); localStorage.setItem('nmx-dash-pane', p); } catch (e) {}
     var cur = document.querySelector('.dx-nav [aria-current="page"]'); if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: 'nearest', inline: 'center' });
     if (scroll !== false) window.scrollTo({ top: 0, behavior: REDUCED ? 'auto' : 'smooth' });
-    if (p === 'leads') loadProposals();
+    if (p === 'leads') { loadProposals(); loadLearners(); }
     if (p === 'audience') loadRg();                                                                        // v132
     if (MODEL && MODEL.trend) { if (p === 'subscribers') drawGrowth(MODEL); if (p === 'overview') drawTrend(MODEL); }   // drawn at the width they now have
   }
@@ -2260,6 +2260,26 @@
     var pts = vals.map(function (v, i) { return (i * W / (n - 1)).toFixed(1) + ',' + (H - 3 - (H - 6) * v / max).toFixed(1); });
     return '<svg class="dx-spark" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true"><path d="M' + pts.join(' L') + ' L' + W + ',' + H + ' L0,' + H + ' Z" fill="' + color + '" opacity=".14"/><path d="M' + pts.join(' L') + '" fill="none" stroke="' + color + '" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>';
   }
+
+  /* ================================================================ v35 (25 Dec 2026): learners with a studio pass
+     From the Learners tab of the Sheet (Code-Blog v50). Contact only the people with a yes under "May contact"; the others agreed to get access, no more. */
+  var LRN = null, LRN_AT = 0, LRN_B = 0;
+  function loadLearners(force) {
+    var box = $('learners'), sub = $('learnersSub'); if (!box || LRN_B || (!force && LRN && Date.now() - LRN_AT < 5 * 60000)) return; LRN_B = 1; if (!LRN) box.innerHTML = '<tr><td colspan="8">Loading…</td></tr>';
+    var say = function (t) { box.innerHTML = '<tr><td colspan="8">' + esc(t) + '</td></tr>'; $('learnersCsv').hidden = true; };
+    api({ op: 'learners' }).then(function (j) {
+      LRN_B = 0; if (!j || !j.ok || !j.list) return say(/unknown/i.test((j && j.error) || '') || !j ? 'This list needs Code-Blog v50 in Apps Script.' : j.error || 'The backend didn’t answer.');
+      LRN = j; LRN_AT = Date.now(); var all = Object.keys(j.lessons || {}).reduce(function (a, k) { return a + j.lessons[k]; }, 0);
+      sub.textContent = j.total ? j.total + (j.total === 1 ? ' person' : ' people') + ', ' + j.week + ' in the last seven days. ' + j.may + ' said you may contact them about offers; write only to those.' : 'Nobody yet. New people appear here and on your phone.';
+      box.innerHTML = j.list.length ? j.list.slice(0, 200).map(function (r) { return '<tr><td>' + when(r.at / 1000) + '</td><td>' + esc(r.name) + '</td><td><a href="mailto:' + esc(r.email) + '">' + esc(r.email) + '</a></td><td><a href="tel:' + esc(r.phone.replace(/\s/g, '')) + '">' + esc(r.phone) + '</a></td><td>' + (r.may ? 'Yes' : 'No') + '</td><td>' + (r.courses.length ? esc(r.courses.join(', ').replace(/-/g, ' ')) : 'None yet') + '</td><td>' + r.done + ' of ' + all + '</td><td>' + esc(r.from) + '</td></tr>'; }).join('') : '<tr><td colspan="8">Nobody yet.</td></tr>';
+      $('learnersCsv').hidden = !j.list.length;
+    }, function () { LRN_B = 0; if (!LRN) say('The backend didn’t answer. Try again in a minute.'); });
+  }
+  if ($('learnersCsv')) $('learnersCsv').addEventListener('click', function () {
+    var q = function (v) { v = String(v == null ? '' : v); if (/^[=+\-@]/.test(v) && !/^\+\d[\d ]*$/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
+    var rows = [['Joined', 'Name', 'Email', 'Phone', 'May contact', 'Courses opened', 'Lessons done', 'Last seen', 'Source']].concat(LRN.list.map(function (r) { return [new Date(r.at).toISOString().slice(0, 10), r.name, r.email, r.phone, r.may ? 'Yes' : 'No', r.courses.join('; '), r.done, new Date(r.seen).toISOString().slice(0, 10), r.from]; }));
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map(function (r) { return r.map(q).join(','); }).join('\r\n')], { type: 'text/csv' })); a.download = 'nmx-learners.csv'; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
+  });
 
   /* ================================================================ v19: today at a glance and leads by period */
   function inRange(at) { if (!RAW) return true; var t = typeof at === 'number' ? at * 1000 : Date.parse(at), RG = range(Date.now()); return t >= RG.start && t <= RG.end; }

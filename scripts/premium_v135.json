@@ -1,0 +1,187 @@
+[
+ {
+  "slug": "3d-websites",
+  "room": "web",
+  "title": "3D websites with Claude 5.6 and Astra 6.3",
+  "short": "Make a page people can pick up and turn",
+  "dek": "Build a page where visitors can turn the product, change its colour and see the price move. You write the brief, Claude 5.6 or GPT-6.3 Astra writes the code, and you decide what is good enough to publish.",
+  "make": "A working product page with one 3D object people can move",
+  "need": "A computer, and Claude or ChatGPT. Sonnet 5.6 comes with Claude’s free plan; GPT-6.3 Astra needs a paid ChatGPT plan.",
+  "who": "Designers, freelancers and shop owners. No coding needed, but you should be comfortable copying files.",
+  "lessons": [
+   {
+    "t": "Pick the one thing people can move",
+    "d": "Most 3D sites fail because everything moves. Choose one object and one question it answers.",
+    "m": 6
+   },
+   {
+    "t": "Write a brief both models can follow",
+    "d": "The brief decides more than the model does. A template you can fill in ten minutes.",
+    "m": 8
+   },
+   {
+    "t": "Build the first version",
+    "d": "Run the brief in Claude, in ChatGPT, or in both. What to look at first, and what to ignore.",
+    "m": 8
+   },
+   {
+    "t": "Make it work on a phone",
+    "d": "Your page will be opened on a mid-range phone with a thumb in the way. Six checks and the prompts that fix them.",
+    "m": 8
+   },
+   {
+    "t": "Put it online and price the work",
+    "d": "Free ways to publish, what the models cost, and what to charge a client.",
+    "m": 7
+   }
+  ],
+  "min": 37
+ },
+ {
+  "slug": "reels-and-product-ads",
+  "room": "reel",
+  "title": "Reels and product ads",
+  "short": "Four shots, fifteen seconds, one idea",
+  "dek": "Plan a reel in four shots, make the shots with your phone or an AI video model, and cut a product ad that people watch to the end.",
+  "make": "A finished 15-second product reel, and a storyboard you can reuse",
+  "need": "A phone. An AI video tool is optional.",
+  "who": "Small brands, creators and designers who make their own content.",
+  "lessons": [
+   {
+    "t": "One reel, one idea",
+    "d": "The first three seconds decide the rest. How to find the idea worth opening with.",
+    "m": 6
+   },
+   {
+    "t": "Plan it in four shots",
+    "d": "Wide, close, low, top. The storyboard that makes shooting and editing quick.",
+    "m": 7
+   },
+   {
+    "t": "Make the shots",
+    "d": "Phone or AI model: when to use which, and how to keep the product looking like the product.",
+    "m": 8
+   },
+   {
+    "t": "Cut it, with sound",
+    "d": "Fifteen seconds, five decisions: length, rhythm, sound, words and where they sit.",
+    "m": 7
+   },
+   {
+    "t": "Post it, then read the numbers",
+    "d": "What to look at after a day and after a week, and what to change next time.",
+    "m": 6
+   }
+  ],
+  "min": 34
+ },
+ {
+  "slug": "talking-head-shorts",
+  "room": "talk",
+  "title": "Talking-head shorts",
+  "short": "Edit your A-roll without losing yourself in it",
+  "dek": "Record yourself once, cut the pauses without sounding like a robot, hide the cuts with B-roll, and let Claude Code do the slow parts of the edit.",
+  "make": "One finished vertical short from a raw recording, and an edit you can repeat",
+  "need": "A phone or camera. For lesson four, a computer with Claude Code.",
+  "who": "Anyone who talks to a camera: founders, teachers, creators, sales teams.",
+  "lessons": [
+   {
+    "t": "Record A-roll that is easy to cut",
+    "d": "Ten minutes of care while recording saves an hour of editing.",
+    "m": 7
+   },
+   {
+    "t": "Cut the pauses, keep the breath",
+    "d": "Software can remove every silence. That’s exactly why so many shorts are tiring to watch.",
+    "m": 7
+   },
+   {
+    "t": "Hide the cut",
+    "d": "B-roll, a small zoom or a graphic. When to use which, and how to choose what to show.",
+    "m": 7
+   },
+   {
+    "t": "Let Claude Code do the slow parts",
+    "d": "Transcript, cuts, captions and graphics from a folder on your computer. You keep the decisions.",
+    "m": 10
+   },
+   {
+    "t": "Captions, sound and export",
+    "d": "The last ten per cent, and the part people notice first.",
+    "m": 6
+   }
+  ],
+  "min": 37
+ },
+ {
+  "slug": "agent-workflows",
+  "room": "agent",
+  "title": "Agents for your weekly work",
+  "short": "Hand over the routine, keep the last word",
+  "dek": "Choose a job you repeat every week, write it down once, connect the apps it needs, and let an AI agent prepare it on a schedule. You approve what goes out.",
+  "make": "One weekly job that is waiting for you, prepared, when you sit down",
+  "need": "A paid plan with Claude or ChatGPT for schedules. The apps you already use.",
+  "who": "Freelancers, small teams and studio owners. No coding.",
+  "lessons": [
+   {
+    "t": "Choose the right job",
+    "d": "Not everything should be handed over. A two-minute test for each task on your list.",
+    "m": 6
+   },
+   {
+    "t": "Write the job down once",
+    "d": "A one-page instruction that works on a Monday when you’re not there.",
+    "m": 8
+   },
+   {
+    "t": "Connect the apps, and set the limits",
+    "d": "Read, write, ask, never. The four settings that decide how much can go wrong.",
+    "m": 8
+   },
+   {
+    "t": "Put it on a schedule",
+    "d": "Every Monday at eight, whether you remember or not. And what happens when a step needs your yes.",
+    "m": 7
+   },
+   {
+    "t": "Check it, count it, or switch it off",
+    "d": "A log, a monthly look and an honest sum. Does the agent really save time?",
+    "m": 6
+   }
+  ],
+  "min": 35
+ },
+ {
+  "slug": "3d-builds",
+  "room": "build",
+  "title": "Real objects with Claude 3D Builds",
+  "short": "From a sentence to something in your hand",
+  "dek": "Describe an object, fix it on screen, test it, and get it printed. For packaging samples, shop displays, gifts and the small part nobody sells.",
+  "make": "One printed object that fits what it’s for",
+  "need": "Claude Pro, Max or Ultra, because 3D Builds is in beta on those plans. A ruler. A printer is optional.",
+  "who": "Designers, makers, shop owners. No CAD experience.",
+  "lessons": [
+   {
+    "t": "What 3D Builds is good for",
+    "d": "New since 21 December 2026, and still in beta. What to ask it for, and what to leave alone.",
+    "m": 6
+   },
+   {
+    "t": "Measure, then describe",
+    "d": "Two minutes with a ruler decide whether it fits. A template for the first message.",
+    "m": 7
+   },
+   {
+    "t": "Fix it on screen, then test it",
+    "d": "Change one thing at a time, look underneath, and ask what would break.",
+    "m": 7
+   },
+   {
+    "t": "Get it made",
+    "d": "Which file to export, how to print without a printer, and a small test before the big one.",
+    "m": 7
+   }
+  ],
+  "min": 27
+ }
+]

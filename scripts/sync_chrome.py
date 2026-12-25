@@ -13,6 +13,14 @@ CSS_LINK = '<link rel="stylesheet" href="/assets/footer.css?v=40">'
 NAV_CSS = '<link rel="stylesheet" href="/assets/nav.css?v=41">'
 
 
+# v135: the premium courses, for the Learn menu
+def _premium():
+    try:
+        import json as _j
+        return [(f"/learn/{c['slug']}/", {'web': '3D websites with AI', 'reel': 'Reels and product ads', 'talk': 'Talking-head shorts', 'agent': 'Agents for weekly work', 'build': 'Claude 3D Builds'}.get(c['room'], c['title'])) for c in _j.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'premium_v135.json'), encoding='utf-8'))]
+    except Exception: return []
+PREMIUM = _premium()
+
 def partial():
     return open(os.path.join(ROOT, 'scripts', 'partials', 'footer.html'), encoding='utf-8').read().strip()
 
@@ -72,8 +80,9 @@ def nav_html():
         col('Explore news', [('/news/', 'Marketing news today'), ('/blog/category/design-news/', 'Design news explained'), ('/videos/', 'Videos')], True),
         col('Stay updated', [('/blog/#subHIdx', 'New posts by email'), ('/news/feed.xml', 'News RSS feed'), ('/blog/feed.xml', 'Blog RSS feed')])])
     learn = panel('/learn/', 'Learn', [
-        col('Explore Learn', [('/learn/', 'All free courses'), ('/learn/creator-school/', 'YouTube for beginners'), ('/learn/meta-ads-small-budgets/', 'Meta ads on small budgets'),
+        col('Explore Learn', [('/learn/', 'The 3D studio'), ('/learn/#all', 'All courses'), ('/learn/creator-school/', 'YouTube for beginners'), ('/learn/meta-ads-small-budgets/', 'Meta ads on small budgets'),
                               ('/learn/brand-identity-weekend/', 'Brand identity in a weekend'), ('/learn/found-in-ai-answers/', 'Get cited in AI answers')], True),
+        *([col('Premium courses', PREMIUM)] if PREMIUM else []),          # v135
         col('Play', [('/play/', 'Quizzes and mind games')])])
     services = panel('/services/', 'Services', [
         col('Explore services', [('/services/', 'All services'), ('/services/#branding', 'Branding & identity'), ('/services/#social', 'Social media creative'),

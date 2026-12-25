@@ -1257,6 +1257,7 @@
   <div class="dx-grid">
     <div class="ad-card c-5 dx-propcard" id="propCard"><div class="dx-cardhead"><div><h2>Proposals</h2><p class="ad-sub">From the Proposals tab of your Sheet. Follow-ups due today come first.</p></div></div><div id="propBox"></div></div>
     <div class="ad-card c-7" id="leadsCard"><h2>Leads from the site assistant</h2><p class="ad-sub">Each one was also emailed to you.</p><div class="ad-scroll"><table class="ad-table"><thead><tr><th>When</th><th>Name</th><th>Contact</th><th>Message</th><th>Source</th></tr></thead><tbody id="leads"></tbody></table></div></div>
+    <div class="ad-card c-12" id="learnersCard"><div class="dx-cardhead"><div><h2>Learners with a studio pass</h2><p class="ad-sub" id="learnersSub">People who signed up for the premium courses in Learn.</p></div><button type="button" class="ad-btn" id="learnersCsv" hidden>Download the list</button></div><div class="ad-scroll"><table class="ad-table"><thead><tr><th>Joined</th><th>Name</th><th>Email</th><th>Phone</th><th>May contact</th><th>Courses opened</th><th>Lessons done</th><th>Source</th></tr></thead><tbody id="learners"></tbody></table></div></div>
     <div class="ad-card c-12" id="asksCard"><h2>What visitors ask the assistant</h2><p class="ad-sub" id="askSub"></p><div class="ad-scroll"><table class="ad-table"><thead><tr><th>When</th><th>Question</th><th>Page</th></tr></thead><tbody id="asks"></tbody></table></div></div>
   </div>
   </section>
@@ -1332,6 +1333,6 @@ m.addEventListener('click',function(e){if(e.target.closest('a'))set(false);});
 document.addEventListener('keydown',function(e){if(e.key==='Escape')set(false);});})();
 </script>
 <script src="/dashboard/gate.js?v=1" defer></script>
-<script src="/dashboard/dashboard.js?v=34" defer></script>
+<script src="/dashboard/dashboard.js?v=35" defer></script>
 </body>
 </html>
