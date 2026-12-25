@@ -267,9 +267,42 @@ WIRE_HOURS  = 24          # v28: the rolling window the homepage shows
 WIRE_MIN    = 6           # if fewer stories than this broke in the window, fall back to the newest ones
 WIRE_MAX    = 12
 
+def no_codes(s):
+    """v134: an AI chat's own reference codes, which it leaves behind when an answer is copied."""
+    s = re.sub(r'[\ue000-\uf8ff]', '', str(s or ''))
+    s = re.sub(r'\s*:contentReference\[oaicite:\d+\](\{[^}]*\})?', '', s)
+    s = re.sub(r'\s*(?:file)?cite(?:turn\d+[a-z]+\d+)+', '', s)
+    return re.sub(r'\s*\u3010[^\u3011]{1,60}\u3011', '', s)
+
+def rich(s):
+    """v134: the same text for a story's own page, where [words](address) becomes a real link."""
+    out, at, s = '', 0, no_codes(s)
+    for m in re.finditer(r'\[([^\[\]\n]{1,140})\]\((https?://[^)\s]+)\)', s):
+        a, b = s[at:m.start()], esc(m.group(1)); at = m.end()
+        a = strip_marks('\x01' + a + '\x01'); out += esc(a).replace('\x01', '') + '<a href="' + esc(m.group(2)) + '" target="_blank" rel="noopener">' + b + '</a>'
+    tail = strip_marks('\x01' + s[at:]).replace('\x01', '')
+    return out + esc(tail)
+
+def story_sources(x):
+    """v134: every source the desk used, not only the first: the origin, the pages linked in the text, the independent reports."""
+    L, seen = [], set()
+    key = lambda u: re.sub(r'^https?://(www\.)?', '', str(u)).split('#')[0].split('?ref_src')[0].rstrip('/').lower()
+    def add(name, u):
+        u = str(u or '').strip()
+        if u.startswith('http') and key(u) not in seen: seen.add(key(u)); L.append((strip_marks(name) or re.sub(r'^https?://(www\.)?', '', u).split('/')[0], u))
+    add(x.get('source') or source_name(x), x.get('url')); first = list(L)
+    for t, u in re.findall(r'\[([^\[\]\n]{1,140})\]\((https?://[^)\s]+)\)', str(x.get('summary') or '') + ' ' + str(x.get('full') or '')): add(t, u)
+    for y in x.get('reported_by') or []:
+        if isinstance(y, dict): add(y.get('source'), y.get('url'))
+    a = lambda n, u: '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(n) + '</a>'
+    more = L[len(first):][:4]
+    return ('<p class="ns-src">Source: ' + a(*first[0]) + ('. Also read: ' + ', '.join(a(n, u) for n, u in more) if more else '') + '</p>\n') if first else ''
+
 def strip_marks(s):
     """Citation markers ([2.1.3], [3-9]) belong on the news page, never in a 30-word brief."""
-    s = re.sub(r'\[[0-9][0-9.,\s\u2013-]*\]', '', str(s or ''))
+    s = no_codes(s)
+    s = re.sub(r'\[([^\[\]\n]{1,140})\]\((https?://[^)\s]+)\)', r'\1', s)      # v134: a link's words, never its raw brackets
+    s = re.sub(r'\[[0-9][0-9.,\s\u2013-]*\]', '', s)
     s = re.sub(r'\s+([.,;:!?])', r'\1', s)             # the marker took its space with it
     return re.sub(r'\s+', ' ', s).strip()
 
@@ -881,10 +914,17 @@ def _pil():
         from PIL import Image; return Image
 
 
+SHARE_FROM = {'youtube-lets-viewers-question-a-live-stream-without-leaving-': 'ask-youtube-expands-into-select-live-streams-for-real-time-v'}      # v134: both about Ask YouTube
+try: from content_v134 import AI_LINE
+except Exception: AI_LINE = 'AI tools help us with research and first drafts. We check the facts against their sources before anything goes live.'
+
 def wide_pic(x):
     """v101: a 1200 x 675 (16:9) copy of the story's tall picture, from its top (where the subject is), for Google and shares."""
     try:
         src = str(x.get('image_tall') or '')
+        if not src and str(x.get('image') or '').startswith('/assets/home/news-'):                                        # v134: the tall picture is there, the story just doesn't name it
+            t = re.sub(r'(\.\w+)$', r'-tall\1', str(x['image']))
+            if os.path.exists(os.path.join(ROOT, t.lstrip('/'))): src = t
         if not src.startswith('/assets/home/news-'): return ''
         rel = 'assets/home/news-' + x['id'] + '-wide.jpg'
         out, f = os.path.join(ROOT, rel), os.path.join(ROOT, src.lstrip('/'))
@@ -918,7 +958,8 @@ def news_article_ld(x):
     pics = list(dict.fromkeys(SITE + p for p in pics if p.startswith('/')))
     if pics: d['image'] = pics
     if x.get('url'):
-        d['citation'] = {'@type': 'CreativeWork', 'name': x.get('source') or 'Source', 'url': x['url']}
+        _c = re.findall(r'href="([^"]+)"[^>]*>([^<]*)</a>', story_sources(x))
+        d['citation'] = [{'@type': 'CreativeWork', 'name': html.unescape(n), 'url': html.unescape(u)} for u, n in _c] or {'@type': 'CreativeWork', 'name': x.get('source') or 'Source', 'url': x['url']}      # v134: every source
     if x.get('region'):
         d['contentLocation'] = {'@type': 'Place', 'name': x['region']}
     return d
@@ -1026,7 +1067,8 @@ STORY_CSS = """<style id="ns-css">
 .ns-fig figcaption{margin-top:8px;font-size:12.5px;color:var(--muted,#6f6d67)}
 .ns-lede{font-size:19px;line-height:1.55;font-weight:500;margin:0 0 18px}
 .ns-a p.ns-p{font-size:17px;line-height:1.7;margin:0 0 16px}
-.ns-src{margin:22px 0 0;font-size:15px}.ns-src a{font-weight:500}
+.ns-ai{margin:10px 0 0;font-size:13px;line-height:1.55;color:var(--muted,#6f6d67)}.ns-a p.ns-p a{font-weight:500}
+.ns-src{margin:22px 0 0;font-size:15px;line-height:1.6}.ns-src a{font-weight:500}
 .ns-go{display:flex;flex-wrap:wrap;gap:10px;margin:26px 0 0}
 .ns-btn{display:inline-flex;align-items:center;height:46px;padding:0 20px;border-radius:999px;background:#111110;color:#fff!important;text-decoration:none;font-weight:500;font-size:15px}
 .ns-btn--soft{background:rgba(17,17,16,.06);color:var(--ink,#111110)!important}
@@ -1080,6 +1122,9 @@ def story_page(x, items, tpl):
     tall = str(x.get('image_tall') or '')
     img = str(x.get('image_wide') or '') or (tall if tall.startswith('/assets/home/news-') else str(x.get('image') or ''))   # v101: 1200 x 675 first
     og = (SITE + img) if img.startswith('/') else SITE + '/og-image.png'
+    if not x.get('image_wide') and SHARE_FROM.get(x['id']):                                                              # v134: a small picture shares the wide one of the story it belongs with
+        w = '/assets/home/news-' + SHARE_FROM[x['id']] + '-wide.jpg'
+        if os.path.exists(os.path.join(ROOT, w.lstrip('/'))): og = SITE + w
     pub = live_dt_news(x).isoformat()
     s = tpl
     sub = lambda pat, rep: re.sub(pat, lambda m: rep, s, count=1, flags=re.S)
@@ -1135,8 +1180,8 @@ def story_page(x, items, tpl):
             + '<p class="ns-by"><span class="ns-tag">' + esc(x.get('topic_label') or x.get('topic') or 'News') + '</span>' + lab(x) + 'By <a class="ns-author" rel="author" href="' + news_author(x)[1] + '">' + esc(news_author(x)[0]) + '</a>, NMX Labs \u00b7 <time data-rel datetime="' + when_iso(x) + '">' + esc(when_label(x)) + '</time></p>\n'
             + ('<p class="ns-dev" data-exp="' + (x.get('label_exp') or {}).get('developing', '') + '">This story is still developing. We add to it as ' + esc(source_name(x)) + ' shares more.</p>\n' if x.get('developing') else '')
             + fig + '\n<p class="ns-lede">' + esc(strip_marks(x['summary'])) + '</p>\n'
-            + ''.join('<p class="ns-p">' + esc(strip_marks(t)) + '</p>\n' for t in long)
-            + ('<p class="ns-src">Source: <a href="' + esc(x['url']) + '" target="_blank" rel="noopener">' + esc(x.get('source') or source_name(x)) + '</a></p>\n' if x.get('url') else '')
+            + ''.join('<p class="ns-p">' + rich(t) + '</p>\n' for t in long)
+            + story_sources(x) + '<p class="ns-ai">' + AI_LINE + ' <a href="/editorial-standards/">How we work</a>.</p>\n'      # v134
             + ('<section class="ns-earlier"><h2>Earlier on this story</h2><ul>' + ''.join('<li><a href="' + story_path(y) + '"><time>' + esc(when_label(y)) + '</time>' + esc(y['title']) + '</a></li>' for y in earlier) + '</ul></section>\n' if earlier else '')
             + '<p class="ns-go"><a class="ns-btn ns-btn--n60" href="/news/?story=' + esc(x['id']) + '">More stories in news60</a>'
             + ('<a class="ns-btn ns-btn--soft" href="' + esc(x['deep']) + '">Our full article on this</a>' if x.get('deep') else '')

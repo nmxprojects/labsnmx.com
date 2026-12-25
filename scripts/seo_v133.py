@@ -297,8 +297,12 @@ def aged(txt, pub, mod, today):
     return keep[:8]
 
 
-OWN_LINK = re.compile(r'(sharer|/intent/|/share\b|shareArticle|wa\.me/|api\.whatsapp|pinterest\.[a-z.]+/pin/create|t\.me/share|google\.[a-z.]+/search|_nmxlabs|@nmxlabs|/nmx-?labs|nmxlabs\.)', re.I)          # share buttons and our own accounts are no sources
+OWN_LINK = re.compile(r'(sharer|/intent/|/share\b|shareArticle|wa\.me/|api\.whatsapp|pinterest\.[a-z.]+/pin/create|t\.me/share|//(?:www\.)?google\.[a-z.]+/search|_nmxlabs|@nmxlabs|/nmx-?labs|nmxlabs\.)', re.I)          # share buttons and our own accounts are no sources
 QWORD = re.compile(r'^(how|what|why|when|where|which|who|can|do|does|did|is|are|should|will|kya|kaise|kyun|kitna)\b', re.I)
+
+
+# v134: words a reader should never see: a note to the writer, an AI chat's reference code, a link in raw brackets
+LEFT = re.compile(r'\[[^\[\]]{0,30}\bplaceholder\b[^\]]*\]|\[(?:insert|add|todo|tbc|tbd|replace)\b[^\]]{0,200}\]|(?:file)?cite(?:turn\d+[a-z]+\d+)|contentReference\[|\u3010[^\u3011]{1,60}\u3011|\]\(https?://|\bAs an AI (?:language )?model\b', re.I)
 
 
 def _iso(x):
@@ -313,6 +317,8 @@ def audit(today):
         for u in re.findall(r'<loc>([^<]+)</loc>', open(f, encoding='utf-8').read()):
             maps.setdefault(html.unescape(u).replace(SITE, ''), set()).add(os.path.basename(f))
     rows, inn, broken, sentences = [], {}, {}, {}
+    ours = set(PRICE.findall(rd('services/index.html'))) if os.path.exists(os.path.join(ROOT, 'services/index.html')) else set()
+    ours = {x if isinstance(x, str) else x[0] for x in ours}; ours |= {x.rstrip(',') for x in ours}
     exists = lambda p: os.path.exists(os.path.join(ROOT, p.lstrip('/')))
     for rel in pages():
         s = rd(rel)
@@ -360,13 +366,17 @@ def audit(today):
         if not ldok: r['ld'] = 0
         if k in ('post', 'news', 'lesson'):
             r.update(q=sum(1 for h in heads if h.endswith('?') or QWORD.match(h)), fq=faq, h=len(heads), pub=pub.isoformat() if pub else '', mod=mod.isoformat() if mod else '', by=who,
-                     src=len({re.sub(r'^https?://(www\.)?', '', x).split('/')[0] for x in re.findall(r'<a\b[^>]*?href="(https?://[^"]+)"', main + (re.search(r'class="notes.*?(?=id="comments"|</article>|</main>)', s, re.S) or re.match('', '')).group(0)) if SITE not in x and not OWN_LINK.search(x)}),
+                     src=len({re.sub(r'^https?://(www\.)?', '', x).split('/')[0] for x in re.findall(r'<a\b[^>]*?href="(https?://[^"]+)"', main + (re.search(r'class="(?:notes|ns-src).*?(?=id="comments"|</article>|</main>)', s, re.S) or re.match('', '')).group(0)) if SITE not in x and not OWN_LINK.search(x)}),
                      pics=len(re.findall(r'<img\b', main)))
             if 'max-image-preview:large' not in rob: r['big'] = 0
             if k in ('post', 'news') and not any(t in ('Article', 'NewsArticle', 'BlogPosting') for t in types): r['art'] = 0
             top = ' '.join(re.findall(r'<p class="[^"]*\bdek\b[^"]*">.*?</p>|<section class="takeaways".*?</section>', s, re.S)) if k != 'news' else ''            # the summary and the takeaways age like the rest
             f = aged(_text(top) + '\n' + txt, pub, mod, today) if k != 'news' else []                       # a news story is a record of its day
+            if f: f = [y for y in f if not (y[0] == 'price' and re.search(r'\b(our|we)\b', y[2], re.I) and y[1] in ours)]      # v134: our own price, the same on the Services page
             if f: r['old'] = f
+            if 'notes-method' in s: r['meth'] = 1
+            m = LEFT.search(_text(main))
+            if m: r['left'] = _text(main)[max(0, m.start() - 20):m.end() + 60].replace('\n', ' ').strip()[:160]
             if k != 'news':
                 for p in txt.split('\n'):
                     p = re.sub(r'\s+', ' ', p).strip()

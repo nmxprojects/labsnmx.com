@@ -212,6 +212,10 @@ def build_lesson(x, lessons):
     navl = '<nav class="lesson-nav" aria-label="Lessons">' + \
         (f'<a class="prev" href="/learn/{prev["slug"]}/"><small>Lesson {prev["n"]}</small><b>{esc(prev["short"])}</b></a>' if prev else '<span></span>') + \
         (f'<a class="next" href="/learn/{nxt["slug"]}/"><small>Next: lesson {nxt["n"]}</small><b>{esc(nxt["short"])}</b></a>' if nxt else f'<a class="next" href="/play/#{cs.get("quiz", "daily")}"><small>You’ve finished {esc(cs["title"])}</small><b>Test yourself on Play</b></a>') + '</nav>\n'
+    prose = rd(os.path.join('content', 'learn', x['slug'] + '.html')); srcs, ai = '', ''
+    try:                                                                # v134: where the facts come from, and how AI was used
+        import content_v134 as c4; srcs, ai = c4.lesson_sources(x, prose), ' ' + c4.AI_HTML
+    except Exception as e: print('lesson sources skipped for ' + x['slug'] + ': ' + str(e))
     body = f'''<main class="wrap">
 <article id="article" data-lesson="{x['slug']}">
 <header class="article-head">
@@ -230,8 +234,8 @@ def build_lesson(x, lessons):
   </div>
 </header>
 {hero}<div class="prose">
-{rd(os.path.join('content', 'learn', x['slug'] + '.html'))}
-{quiz_html}<p class="notes-meta">Spotted an error, or want a lesson on something else? Email <a href="mailto:nmxprojects@gmail.com">nmxprojects@gmail.com</a>. How we research and correct: <a href="/editorial-standards/">editorial standards</a>.</p>
+{prose}
+{quiz_html}{srcs}<p class="notes-meta">Spotted an error, or want a lesson on something else? Email <a href="mailto:nmxprojects@gmail.com">nmxprojects@gmail.com</a>. How we research and correct: <a href="/editorial-standards/">editorial standards</a>.{ai}</p>
 </div>
 {navl}</article>
 </main>

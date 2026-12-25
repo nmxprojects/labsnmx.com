@@ -150,6 +150,12 @@ except Exception as _e:
     seo_v133 = None
     print('Search tidy-up skipped: ' + str(_e))
 
+try:
+    import content_v134    # v134: what the 61 checks found, put right on every build
+except Exception as _e:
+    content_v134 = None
+    print('::warning::content_v134.py missing or broken: ' + str(_e))
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = 'https://labsnmx.com'
 MANIFEST = os.path.join(ROOT, 'content', 'posts.json')
@@ -961,6 +967,9 @@ def main():
     if removals and (a.due or a.check):
         try: skip = removals.pending_slugs()
         except Exception: skip = set()
+    if content_v134 and not (a.due or a.check):                        # v134: corrected sentences, while the old wording is still there
+        try: content_v134.fix_content()
+        except Exception as e: print('v134 corrections skipped: ' + str(e))
     posts = load(skip=skip)
     if a.due:                                                          # v15: the 30-minute check
         reasons = []
@@ -1069,6 +1078,11 @@ def main():
     if seo_v133:                                                       # v133: before the feeds and sitemaps too
         try: seo_v133.tidy()
         except Exception as e: print('v133 titles skipped: ' + str(e))
+    if content_v134:                                                   # v134: shorter titles and descriptions, how AI was used, share pictures
+        try: content_v134.finish()
+        except Exception as e: print('v134 titles skipped: ' + str(e))
+        CHANGED.extend(content_v134.WRITTEN)
+        for note in content_v134.NOTES: print('v134: ' + note)
     build_feed(published)
     if build_v10:                                                      # v10: blog/pinterest.xml for Pinterest's Auto-publish
         try: print('blog/pinterest.xml: %d Pins' % build_v10.pinterest_feed(published))
