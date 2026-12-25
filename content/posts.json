@@ -9,7 +9,7 @@
   "category_label": "Brand stories",
   "author": "aanya",
   "author_name": "Aanya Sharma",
-  "read_min": 11,
+  "read_min": 9,
   "title": "The office Secret Santa problem starts with a name",
   "dek": "A Gurugram employee drew a colleague she barely knew and turned to Reddit for gift ideas. Zepto’s Secret Santa gives people a way to share preferences before the gift is chosen, which makes the exchange easier to organise. The interesting part is how a small wishlist can help strangers choose something thoughtful.",
   "image": "the-office-secret-santa-problem-starts-with-a-name",
@@ -34,8 +34,9 @@
    "Product experience"
   ],
   "article_type": "NewsArticle",
-  "saved_at": "2026-12-24T06:54:25Z",
-  "live_at": "2026-12-24T06:55:01Z"
+  "saved_at": "2026-12-25T02:52:57Z",
+  "live_at": "2026-12-24T06:55:01Z",
+  "send": "Send it to whoever runs the Secret Santa at your office."
  },
  {
   "slug": "openai-skydive-usage-limits-the-cost-of-idle-listening",
