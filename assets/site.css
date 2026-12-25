@@ -1325,3 +1325,10 @@ body{font-kerning:normal;text-rendering:optimizeLegibility}
 :root[data-theme="dark"] .prose .table-scroll table th{background:rgba(241,238,231,.05);color:rgba(241,238,231,.75)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .prose .table-scroll table{background:rgba(20,20,19,.55)}:root:not([data-theme="light"]) .prose .table-scroll table th,:root:not([data-theme="light"]) .prose .table-scroll table td{border-color:rgba(241,238,231,.1)}:root:not([data-theme="light"]) .prose .table-scroll table th{background:rgba(241,238,231,.05);color:rgba(241,238,231,.75)}}
 @media (max-width:640px){.prose .table-scroll{padding:6px;border-radius:16px;margin:22px -4px}.prose .table-scroll table th,.prose .table-scroll table td{padding:10px 12px;font-size:14px;min-width:96px}}
+
+/* v136: the blog's name, set as large as the page allows; "Latest" steps back so the two don't compete */
+main .page-head--blog{padding:46px 0 26px}
+main .page-head--blog h1{font-weight:400;-webkit-text-stroke:0;font-size:clamp(40px,6.300vw,84px);line-height:1.02;letter-spacing:-.035em;max-width:none;text-wrap:balance}
+main .page-head--blog p{margin-top:20px;max-width:64ch;font-size:17px;line-height:1.6}
+main .bb--latest .bb-head h2{font-size:clamp(26px,2.600vw,36px)}
+@media (max-width:640px){main .page-head--blog{padding:32px 0 20px}main .page-head--blog p{margin-top:14px;font-size:16px}}

@@ -165,6 +165,12 @@ IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
 NOW_HM = '23:59'      # v15: India time of this run (HH:MM); '23:59' when previewing a day with --today
 TIME_RE = re.compile(r'^([01]\d|2[0-3]):[0-5]\d$')
 
+try:
+    import blog_v136    # v136: the blog's heading, intro and page title
+except Exception as _e:
+    blog_v136 = None
+    print('::warning::blog_v136.py missing or broken: ' + str(_e))
+
 def _premium():                                                             # v135: names and addresses of the premium courses in Learn
     try: return [(f"/learn/{c['slug']}/", c['title']) for c in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'premium_v135.json'), encoding='utf-8'))]
     except Exception: return []
@@ -1089,6 +1095,11 @@ def main():
         except Exception as e: print('v134 titles skipped: ' + str(e))
         CHANGED.extend(content_v134.WRITTEN)
         for note in content_v134.NOTES: print('v134: ' + note)
+    if blog_v136:                                                      # v136: what the blog is called
+        try: blog_v136.title()
+        except Exception as e: print('v136 blog title skipped: ' + str(e))
+        CHANGED.extend(blog_v136.WRITTEN)
+        for note in blog_v136.NOTES: print('v136: ' + note)
     build_feed(published)
     if build_v10:                                                      # v10: blog/pinterest.xml for Pinterest's Auto-publish
         try: print('blog/pinterest.xml: %d Pins' % build_v10.pinterest_feed(published))
