@@ -5,7 +5,7 @@
 ## The publication
 - [Blog](https://labsnmx.com/blog/): 3–4 new articles every week. Each has key takeaways at the top, numbered sources and a fact-check date.
 - [News](https://labsnmx.com/news/): design, AI and marketing news from around the world, each story with a short NMX take and a link to the original source.
-- [Learn](https://labsnmx.com/learn/): free short courses (YouTube, brand identity, Meta ads, getting found in AI answers).
+- [Learn](https://labsnmx.com/learn/): free short courses (YouTube, brand identity, Meta ads, getting found in AI answers), and premium courses that open with a free studio pass (3D websites with Claude 5.6 and Astra 6.3, Reels and product ads, Talking-head shorts, Agents for your weekly work, Real objects with Claude 3D Builds).
 - [Play](https://labsnmx.com/play/): quizzes and games for marketers and designers.
 - [Editorial standards](https://labsnmx.com/editorial-standards/): how we research, test, credit and correct.
 - [RSS feed](https://labsnmx.com/blog/feed.xml) · [Every post, summarised](https://labsnmx.com/llms-full.txt) · [Latest headlines as JSON](https://labsnmx.com/news/latest.json)
