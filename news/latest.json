@@ -1,6 +1,25 @@
 {
- "updated": "2026-12-23",
+ "updated": "2026-12-25",
  "news": [
+  {
+   "id": "dutch-court-bans-sales-of-meta-camera-glasses-over-secret-fi",
+   "date": "2026-12-25",
+   "topic": "Marketing",
+   "region": "Global",
+   "title": "Dutch court bans sales of Meta camera glasses over secret filming risk",
+   "summary": "A court in Amsterdam has ordered Meta to stop selling its camera glasses in the Netherlands immediately, because people can be filmed without noticing. Meta also can’t use recordings of Dutch residents to train its AI. Daily fines of €100,000 start on 18 January, so brands planning glasses-shot content should think about consent now.",
+   "take": "We’d treat anyone caught by a creator’s glasses as someone whose permission we need.",
+   "source": "Rechtbank Amsterdam",
+   "url": "https://www.rechtspraak.nl/organisatie-en-contact/organisatie/rechtbanken/rechtbank-amsterdam/nieuws/2026/12/verkoop-meta-bril-in-nederland-verboden",
+   "link": "https://labsnmx.com/news/dutch-court-bans-sales-of-meta-camera-glasses-over-secret-fi/",
+   "added_at": "2026-12-25T04:12:44Z",
+   "live_at": "2026-12-25T04:13:31Z",
+   "label": "Rules, privacy and regulation",
+   "wide": "https://labsnmx.com/assets/home/news-dutch-court-bans-sales-of-meta-camera-glasses-over-secret-fi-wide.jpg",
+   "image": "https://labsnmx.com/assets/home/news-dutch-court-bans-sales-of-meta-camera-glasses-over.webp",
+   "brief": "A court in Amsterdam has ordered Meta to stop selling its camera glasses in the Netherlands immediately, because people can be filmed without noticing.",
+   "tall": "https://labsnmx.com/assets/home/news-dutch-court-bans-sales-of-meta-camera-glasses-over-tall.webp"
+  },
   {
    "id": "swiggy-recognises-sponsored-listing-ad-revenue-on-user-engag",
    "date": "2026-12-23",
@@ -151,9 +170,7 @@
    "notify": true,
    "live_at": "2026-12-15T07:23:12Z",
    "wide": "https://labsnmx.com/assets/home/news-samsung-and-intel-bring-ai-courses-to-indian-youth-wide.jpg",
-   "image": "https://labsnmx.com/assets/home/news-samsung-and-intel-bring-ai-courses-to-indian-youth.webp",
-   "brief": "Samsung and Intel are putting nine beginner AI courses on Galaxy Book product pages, with learning in English and 23 Indian languages.",
-   "tall": "https://labsnmx.com/assets/home/news-samsung-and-intel-bring-ai-courses-to-indian-youth-tall.webp"
+   "image": "https://labsnmx.com/assets/home/news-samsung-and-intel-bring-ai-courses-to-indian-youth.webp"
   },
   {
    "id": "apple-gives-health-an-ai-makeover-in-ios-27-3",
@@ -454,19 +471,6 @@
    "url": "https://en.wikipedia.org/wiki/Canva",
    "link": "https://labsnmx.com/news/canva-lowers-its-growth-forecast-as-ai-costs-bite/",
    "live_at": "2026-08-20T03:30:00Z"
-  },
-  {
-   "id": "blinkit-s-lead-keeps-widening",
-   "date": "2026-07-15",
-   "topic": "Marketing",
-   "region": "India",
-   "title": "Blinkit’s lead keeps widening",
-   "summary": "Blinkit handled 331 million orders in the April–June 2026 quarter, over 36 lakh a day and nearly three times Instamart's 115 million, and ended it with 2,443 dark stores. It also made an adjusted EBITDA profit of ₹102 crore. Its parent Eternal now says Blinkit is nearly as big as Zepto and Instamart combined.",
-   "take": "Scale is turning into range, and range into habit. Challengers need a reason to be opened beyond speed.",
-   "source": "Analysis Atlas",
-   "url": "https://analysis-atlas.com/research/quick-commerce-instant-delivery-market/",
-   "link": "https://labsnmx.com/news/blinkit-s-lead-keeps-widening/",
-   "live_at": "2026-07-15T03:30:00Z"
   }
  ],
  "posts": [

@@ -6,9 +6,19 @@
 <atom:link href="https://labsnmx.com/news/feed.xml" rel="self" type="application/rss+xml"/>
 <description>Design, AI and marketing news, picked by NMX Labs and explained in two minutes with an honest take.</description>
 <language>en</language>
-<lastBuildDate>Fri, 25 Dec 2026 02:53:31 +0000</lastBuildDate>
+<lastBuildDate>Fri, 25 Dec 2026 04:13:32 +0000</lastBuildDate>
 <ttl>60</ttl>
 <image><url>https://labsnmx.com/og-image.png</url><title>NMX Labs News</title><link>https://labsnmx.com/news/</link></image>
+<item>
+<title>Dutch court bans sales of Meta camera glasses over secret filming risk</title>
+<link>https://labsnmx.com/news/dutch-court-bans-sales-of-meta-camera-glasses-over-secret-fi/</link>
+<guid isPermaLink="false">nmx-news-dutch-court-bans-sales-of-meta-camera-glasses-over-secret-fi</guid>
+<pubDate>Fri, 25 Dec 2026 04:13:31 +0000</pubDate>
+<dc:creator>NMX Labs</dc:creator>
+<category>Marketing</category>
+<description>A court in Amsterdam has ordered Meta to stop selling its camera glasses in the Netherlands immediately, because people can be filmed without noticing. Meta also can’t use recordings of Dutch residents to train its AI. Daily fines of €100,000 start on 18 January, so brands planning glasses-shot content should think about consent now.</description>
+<content:encoded><![CDATA[<p>A court in Amsterdam has ordered Meta to stop selling its camera glasses in the Netherlands immediately, because people can be filmed without noticing. Meta also can’t use recordings of Dutch residents to train its AI. Daily fines of €100,000 start on 18 January, so brands planning glasses-shot content should think about consent now.</p><p>The court found that the discreet design and a weak recording light make it easy to film people unnoticed. It also pointed to media reports of hundreds of women secretly filmed with camera glasses, with footage shared in a Telegram group of more than 30,000 members.</p><p>It said Meta broke the GDPR, Europe’s privacy law, in how it handled data captured by the glasses, including uploads to Instagram and Facebook and use of its AI assistant. Penalties are capped at €10 million. The claims brought by two foundations against Luxottica, the eyewear maker, were dismissed.</p><p>The cases came from the Dutch consumer group Consumentenbond and the foundations Offlimits and Firewall. The consumer group says Meta must show by 17 January how it will bring glasses already sold in line with the law. Meta disagrees with the ruling and plans to appeal.</p><p>The order covers the Netherlands only. But the reasoning is about strangers who never agreed to be recorded, and that question travels. If you shoot creator content on smart glasses in India, ask the people in frame first.</p><p><a href="https://www.rechtspraak.nl/organisatie-en-contact/organisatie/rechtbanken/rechtbank-amsterdam/nieuws/2026/12/verkoop-meta-bril-in-nederland-verboden">Source: Rechtbank Amsterdam</a></p>]]></content:encoded>
+</item>
 <item>
 <title>Swiggy recognises sponsored-listing ad revenue on user engagement</title>
 <link>https://labsnmx.com/news/swiggy-recognises-sponsored-listing-ad-revenue-on-user-engag/</link>
