@@ -194,8 +194,9 @@
     function chOf(r) { var x = SX[r[3]]; return x ? x.ch || '' : ''; }
     var CHS = {}; function chBucket(k) { return CHS[k] || (CHS[k] = { ses: {}, prev: {}, people: {}, days: zero() }); } CH_PINNED.forEach(chBucket);
     var RD_P = {};
+    var GS = {}, AUTO = {}, LV = lvNew();                                                          // v131
     function visitOk(r, skipCh) {
-      return !(F.dev && D(r[9]) !== F.dev) && !(F.br && D(r[10]) !== F.br) && !(F.co && D(r[12]) !== F.co) &&
+      return !(NOAUTO && looksAuto(SX[r[3]])) && !(F.dev && D(r[9]) !== F.dev) && !(F.br && D(r[10]) !== F.br) && !(F.co && D(r[12]) !== F.co) &&
         !(F.src && srcOf(r) !== F.src) && !(F.sec && section(D(r[4])) !== F.sec) && !(F.ts && tsOf(r) !== F.ts) && (skipCh || !(F.ch && chOf(r) !== F.ch));
     }
     function subOk(r) {
@@ -212,14 +213,17 @@
       var ms = r[0] * 1000, type = D(r[1]), vid = D(r[2]);
       if (vid && !(vid in V.firstSeen)) V.firstSeen[vid] = ms;
       if (type === 'push_click') { var c = D(r[13]); clicks[c] = (clicks[c] || 0) + 1; if (ms >= start && ms <= end) taps++; else if (ms >= prevStart && ms <= prevEnd) prevTaps++; return; }
+      if (type === 'pageview' && ms >= start && ms <= end && looksAuto(SX[r[3]])) AUTO[r[3]] = 1;
       if (type === 'pageview' && ms >= prevStart && ms <= end && visitOk(r, true)) {                // v10: channel cards ignore their own filter
         var cc = chOf(r); if (cc) { var cs = chBucket(cc); if (ms < start) { if (ms <= prevEnd) cs.prev[r[3]] = 1; } else { if (!cs.ses[r[3]]) { cs.ses[r[3]] = 1; var cd = dk(ms); if (cd in cs.days) cs.days[cd]++; } cs.people[r[2]] = 1; } }
       }
       if (!visitOk(r)) return;
+      if (ms >= prevStart && ms <= prevEnd) lvAdd(LV.prev, type, D(r[4]), D(r[13]), D(r[8]), vid || r[3], r[3]);
       if (ms < start) { if (ms >= prevStart && ms <= prevEnd && type === 'pageview') { V.prevPv++; if (vid) V.prevUniq[vid] = 1; if (D(r[3])) V.prevSes[D(r[3])] = 1; } return; }
       if (ms > end) return;
+      lvAdd(LV, type, D(r[4]), D(r[13]), D(r[8]), vid || r[3], r[3]);
       if (type === 'pageview') {
-        var day = dk(ms), p = D(r[4]); V.pv++; if (day in V.views) V.views[day]++;
+        GS[r[3]] = 1; var day = dk(ms), p = D(r[4]); V.pv++; if (day in V.views) V.views[day]++;
         if (vid && D(r[3])) { var rp = RD_P[r[2]] || (RD_P[r[2]] = { ses: {}, days: {}, pv: 0, last: 0, r: r }); rp.ses[r[3]] = 1; rp.days[day] = 1; rp.pv++; if (r[0] >= rp.last) { rp.last = r[0]; rp.r = r; } }
         if (vid) { if (!(vid in V.uniq)) { V.uniq[vid] = 1; bump(V.dev, D(r[9])); bump(V.co, D(r[12])); } dayPeople[day + '|' + vid] = day; }
         if (D(r[3]) && !V.ses[D(r[3])]) { var tc = tsOf(r); V.ts[tc] = (V.ts[tc] || 0) + 1; if (!F.ts || F.ts === tc) bump(V.tsDet, (F.ts ? '' : tc + ' · ') + (tsDetOf(r) || (tc === 'Direct' ? 'typed, bookmarked or shared in an app' : 'not recorded'))); }
@@ -324,7 +328,7 @@
       bars: { pBrowser: top(P.br), pDevice: top(P.dev), pCountry: top(P.co), pTopics: [['New posts and lessons', P.blog], ['YouTube videos', P.yt]],
         vPages: top(V.pages, 10), vRefs: top(V.refs), vUtm: top(V.utm), vDevice: top(V.dev, 5), vCountry: top(V.co),
         tsVisits: tsRows(V.ts), tsDetail: top(V.tsDet, 10), tsSubs: tsRows(P.ts), tsEmail: tsRows(emTs) },
-      ts: V.ts, tsTotal: sesN,
+      ts: V.ts, tsTotal: sesN, gsc: gscOf(GS, AUTO), lv: LV,
       recent: recent, recentSub: (ALLP ? 'Everyone subscribed now: ' : 'Subscribed ' + rangeName(RG) + ': ') + num(P.withEmail) + ' of ' + num(P.scoped) + ' also joined the email list; ' + num(P.installed) + ' installed the app.',
       asks: ev.ask || 0, active: P.active
     };
@@ -753,8 +757,8 @@
         if (r[0] < s.a) s.a = r[0]; if (r[0] > s.b) s.b = r[0];
         if (t === 'pageview') {
           s.pv++;
-          if (!s.page) { s.page = D(r[4]); s.tc = D(r[14]) || 'Unknown'; s.td = relabelTraffic(s.tc, D(r[15])); s.br = D(r[10]); s.ch = channelOf(s.tc, s.td, s.br); s.paid = /Meta ads|paid|Google Ads|Microsoft Ads/.test(s.td); }
-        } else if (t === 'page_end') s.secs += parseInt(D(r[13]), 10) || 0;
+          if (!s.page) { s.page = D(r[4]); s.tc = D(r[14]) || 'Unknown'; s.td = relabelTraffic(s.tc, D(r[15])); s.br = D(r[10]); s.ch = channelOf(s.tc, s.td, s.br); s.paid = /Meta ads|paid|Google Ads|Microsoft Ads/.test(s.td); s.dev = D(r[9]); s.os = D(r[11]); s.co = D(r[12]); }
+        } else if (t === 'page_end') { var q9 = D(r[13]).split('|'); s.secs += parseInt(q9[0], 10) || 0; s.depth = Math.max(s.depth || 0, parseInt(q9[1], 10) || 0); }
         else if (t === 'push_subscribe' || (t === 'email_subscribe' && !/^already/.test(D(r[13])))) s.sub = 1;
       }
       if (D(vid)) {
@@ -767,6 +771,11 @@
     RAW._s = S; RAW._j = J;
   }
   function sesTime(s) { return s ? (s.secs || (s.b - s.a)) : 0; }
+  /* v131 (25 Dec 2026): Neeraj asked why Search Console gives so few clicks when this page shows people reading. Two answers live here:
+     where each visit really came from (Google is one of many), and visits that behave like a robot: one page, a few seconds, hardly any
+     scrolling, a desktop on Linux or in one of the countries where servers sit. They rarely come through a Google result, so Search Console seldom shows them; here you choose whether to count them. */
+  var NOAUTO = false; try { NOAUTO = localStorage.getItem('nmx-dash-noauto') === '1'; } catch (e) {}
+  function looksAuto(s) { return !!s && s.pv === 1 && !s.sub && (s.secs || 0) <= 6 && s.b - s.a <= 20 && (s.depth || 0) < 30 && s.dev === 'Desktop' && (/linux/i.test(s.os || '') || /^(US|SG|IE|CN|NL|FI|SE|HK|United States.*|Singapore|Ireland|China|Netherlands|Finland|Sweden|Hong Kong.*)$/i.test(s.co || '')); }
   function dur(sec) {
     sec = Math.round(sec || 0); if (sec < 60) return sec + 's';
     if (sec < 3600) return Math.floor(sec / 60) + 'm' + (sec % 60 >= 10 ? ' ' + (sec % 60) + 's' : '');
@@ -978,7 +987,55 @@
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && cur) hide(); });
   })();
 
+  /* v131: why Search Console shows fewer */
+  function gscOf(GS, AUTO) {
+    var S = RAW._s, o = { n: 0, g: 0, app: 0, by: {}, auto: Object.keys(AUTO).length, off: NOAUTO };
+    Object.keys(GS).forEach(function (k) {
+      var s = S[k]; if (!s) return; o.n++; if (s.ch === 'google') { if (/^google app/i.test(s.td)) o.app++; else o.g++; return; }
+      var nm = s.ch ? chInfo(s.ch).name : s.tc === 'Direct' || !s.td ? 'typed, saved or opened from a chat' : /^Installed app/.test(s.td) ? 'your installed app' : /^Inside the site/.test(s.td) ? 'an earlier visit' : s.td.split(' · ')[0]; o.by[nm] = (o.by[nm] || 0) + 1;
+    }); return o;
+  }
+  /* v131: people read and leave without a heart, he said. What they do after reading, in one card: how many opened a post, a story or a
+     lesson, how many reached its end, gave a heart, sent it on, tapped Follow, and how many visits the sent links brought back. */
+  var LVK = ['read', 'end', 'heart', 'send', 'fol', 'back'];
+  function lvNew(inner) { var o = { by: {} }; LVK.forEach(function (k) { o[k] = {}; }); o.n = { heart: 0, send: 0, fol: 0 }; if (!inner) o.prev = lvNew(1); return o; }
+  function lvAdd(o, type, page, det, camp, who, ses) {
+    var a = String(det || '').split('|'), k = '', p = String(page || '').split(/[?#]/)[0];
+    if (type === 'pageview') { if (camp === 'share') o.back[ses] = 1; k = /^\/(blog|learn)\/(?!category\/|author\/)[^\/]+\/$|^\/news\//.test(p) ? 'read' : ''; }
+    else if (type === 'after_seen') { k = 'end'; p = a[0] || p; } else if (type === 'endcard_seen') k = 'end'; else if (type === 'news_end') { k = 'end'; p = '/news/'; }
+    else if (type === 'heart') { k = 'heart'; p = a[0] || p; } else if (type === 'n60_like') { k = 'heart'; p = '/news/' + a[0] + '/'; }
+    else if (type === 'share') { k = 'send'; p = a[1] || p; } else if (type === 'n60_share') { k = 'send'; p = '/news/' + a[0] + '/'; }
+    else if (type === 'follow_tap' || type === 'follow_click') k = 'fol';
+    if (!k) return; o[k][who] = 1; if (k in o.n) o.n[k]++;
+    var b = o.by[p] || (o.by[p] = { read: {}, end: {}, heart: 0, send: 0, fol: 0 }); if (k === 'read' || k === 'end') b[k][who] = 1; else b[k]++;
+  }
+  function drawLv(m) {
+    var box = $('lv'); if (!box) return; var x = m.lv; if (!x) { box.hidden = true; return; } box.hidden = false;
+    var c = function (o) { return Object.keys(o).length; }, read = c(x.read), P = x.prev, pr = c(P.read), per = function (n) { var v = read ? n / read * 100 : 0; return (v && v < 10 ? Math.round(v * 10) / 10 : Math.round(v)) + ' of every 100'; };
+    var cell = function (n, was, name, sub) { var d = F.period !== 'all' && pr ? n - was : 0; return '<div><b>' + num(n) + (d ? '<em class="' + (d > 0 ? 'up' : 'down') + '">' + (d > 0 ? '+' : '−') + num(Math.abs(d)) + '</em>' : '') + '</b><strong>' + name + '</strong><span>' + sub + '</span></div>'; };
+    var rows = Object.keys(x.by).map(function (p) { var b = x.by[p]; return { p: p, r: c(b.read), e: c(b.end), h: b.heart, s: b.send, f: b.fol }; }).filter(function (b) { return b.h || b.s || b.f || b.r > 2; })
+      .sort(function (a, b) { return (b.h + b.s * 2 + b.f * 2) - (a.h + a.s * 2 + a.f * 2) || b.r - a.r; }).slice(0, 8), any = x.n.heart + x.n.send + x.n.fol;
+    box.innerHTML = '<h2>Hearts, sends and follows</h2><p class="ad-sub">What people did after reading a post, a news story or a lesson.</p><div class="lv-n">' +
+      cell(read, pr, 'read something', 'people who opened a post, a story or a lesson') + cell(c(x.end), c(P.end), 'reached the end', per(c(x.end)) + ' readers') + cell(x.n.heart, P.n.heart, x.n.heart === 1 ? 'heart' : 'hearts', per(c(x.heart)) + ' readers gave one') +
+      cell(x.n.send, P.n.send, x.n.send === 1 ? 'send' : 'sends', per(c(x.send)) + ' readers sent one on') + cell(c(x.back), c(P.back), 'came from a sent link', x.n.send ? (Math.round(c(x.back) / x.n.send * 10) / 10) + ' for each send' : 'visits, not people') + cell(x.n.fol, P.n.fol, 'follow taps', per(c(x.fol)) + ' readers') + '</div>' +
+      (rows.length ? '<ul class="lv-t"><li class="lv-h" aria-hidden="true"><span>Page</span><i>Readers</i><i>Finished</i><i>Hearts</i><i>Sends</i><i>Follows</i></li>' + rows.map(function (b) {
+        var v = function (n, w) { return '<i data-w="' + w + '"' + (n ? '' : ' class="z"') + '>' + num(n) + '</i>'; };
+        return '<li><a href="' + esc(b.p) + '" target="_blank" rel="noopener">' + esc(pageName(b.p)) + '</a>' + v(b.r, b.r === 1 ? 'reader' : 'readers') + v(b.e, 'finished') + v(b.h, b.h === 1 ? 'heart' : 'hearts') + v(b.s, b.s === 1 ? 'send' : 'sends') + v(b.f, b.f === 1 ? 'follow' : 'follows') + '</li>'; }).join('') + '</ul>' : '') +
+      (any ? '' : '<p class="ad-note" style="margin:14px 0 0">Nothing in this period yet. Hearts from the end of a post, sends and follows are counted from the day the v131 site went up.</p>');
+  }
+  function drawGsc(m) {
+    var box = $('gsc'); if (!box) return; var x = m.gsc; if (!x || !x.n && !x.auto) { box.hidden = true; return; } box.hidden = false;
+    var other = x.n - x.g, L = Object.keys(x.by).map(function (k) { return [k, x.by[k]]; }).concat(x.app ? [['the Google app', x.app]] : []).sort(function (a, b) { return b[1] - a[1]; }), more = L.slice(6).reduce(function (a, r) { return a + r[1]; }, 0), one = function (n, a, b) { return n === 1 ? a : b; };
+    box.innerHTML = '<h2>Why Search Console shows fewer</h2><p class="ad-sub">It counts one thing only: people who clicked a result on Google. Everyone else who reads you is counted here, and never there.</p>' +
+      '<div class="gsc-b" role="img" aria-label="' + num(x.g) + ' of ' + num(x.n) + ' visits came from Google Search"><i class="g" style="flex:' + (x.g || 0.0001) + '"></i><i style="flex:' + (other || 0.0001) + '"></i></div>' +
+      '<div class="gsc-n"><div><b>' + num(x.g) + '</b><span>' + one(x.g, 'visit came', 'visits came') + ' from Google Search. Search Console’s clicks can only come from here.</span></div><div><b>' + num(other) + '</b><span>came another way' + (L.length ? ': ' + L.slice(0, 6).map(function (r) { return esc(r[0]) + ' ' + num(r[1]); }).join(', ') + (more ? ', others ' + num(more) : '') : '') + '.</span></div></div>' +
+      '<ul class="gsc-l"><li>Its days are not our days. The 24-hour view follows your clock, a few hours behind. Every other view follows California, where midnight is 1:30 pm here, or 12:30 pm in their summer. The newest numbers can still change.</li><li>It leaves rare searches out of its list, so the queries never add up to the total.</li>' +
+      (x.app ? '<li>Visits from the Google app often sit under Discover or News in Search Console, not under Search results.</li>' : '') +
+      (x.auto ? '<li>Some visits are robots, not people, and they rarely come through a Google result. ' + num(x.auto) + one(x.auto, ' visit here looks', ' visits here look') + ' like one: one page, a few seconds, no scrolling, a desktop where servers sit. <button type="button" class="ad-btn" id="gscAuto">' + (x.off ? 'Count ' + one(x.auto, 'it', 'them') + ' again' : 'Leave ' + one(x.auto, 'it', 'them') + ' out') + '</button>' + (x.off ? ' <small>Left out of every number on this dashboard now.</small>' : '') + '</li>' : '') + '</ul>';
+  }
+  document.addEventListener('click', function (e) { if (!e.target.closest || !e.target.closest('#gscAuto')) return; NOAUTO = !NOAUTO; try { localStorage.setItem('nmx-dash-noauto', NOAUTO ? '1' : '0'); } catch (x) {} render(); });
   function drawChannels(m) {
+    drawGsc(m); drawLv(m);
     var box = $('chs'); if (!box) return;
     if (!m.ch) { box.innerHTML = '<p class="ad-empty">Shows up with Code-Blog.gs v5 or later.</p>'; return; }
     var tot = m.tsTotal || 0;
@@ -1067,12 +1124,14 @@
     game_end: 'Finished a game', lesson_done: 'Finished the lesson', ask: 'Asked the assistant', assistant_open: 'Opened the assistant', lead: 'Sent an enquiry',
     endcard_seen: 'Reached the end of the post', push_click: 'Tapped a notification', app_installed: 'Installed the app', app_open: 'Opened the installed app',
     push_check_yes: 'Confirmed notifications arrive', push_check_no: 'Said a test notification didn’t show', push_guide: 'Opened the fix-it steps',
-    signup_shown: 'Saw the email sign-up card', signup_dismiss: 'Said “Not now” to the email card', n60_card_shown: 'Saw the news60 full-page card', n60_card_close: 'Closed the news60 card', n60_card_skip: 'Swiped past the news60 card', n60_like: 'Liked a news60 story', n60_share: 'Shared a news60 story' };   // v31
+    signup_shown: 'Saw the email sign-up card', signup_dismiss: 'Said “Not now” to the email card', n60_card_shown: 'Saw the news60 full-page card', n60_card_close: 'Closed the news60 card', n60_card_skip: 'Swiped past the news60 card', n60_like: 'Liked a news60 story', n60_share: 'Shared a news60 story',   // v31
+    heart: 'Gave it a heart', after_seen: 'Reached the end', after_bar: 'Saw the heart and Send bar', line_open: 'Tapped a highlighted line', follow_shown: 'Was offered a place to follow', follow_tap: 'Tapped Follow', follow_no: 'Closed the follow offer', news_end: 'Read to the last news60 story' };   // v131
   var VIA = { read_prompt: 'the coffee pop-up while reading', end_card: 'the “Get the next post” card at the end of a post', follow: 'the Follow button', bell: 'the Follow button',
     custom: 'a Follow link on the page', api: 'a Follow link on the page', social_card: 'the follow pop-up' };
   function evText(t, det) {
-    var p = String(det || '').split('|'), name = { whatsapp: 'WhatsApp', linkedin: 'LinkedIn', x: 'X', facebook: 'Facebook', pinterest: 'Pinterest', email: 'email', copy: 'Copy link', device: 'the phone’s share menu', instagram: 'Instagram', youtube: 'YouTube' };
-    if (t === 'follow_click') return 'Tapped Follow on ' + (name[p[0]] || p[0]);
+    var p = String(det || '').split('|'), name = { whatsapp: 'WhatsApp', linkedin: 'LinkedIn', x: 'X', facebook: 'Facebook', pinterest: 'Pinterest', email: 'email', copy: 'Copy link', device: 'the phone’s share menu', instagram: 'Instagram', youtube: 'YouTube', google: 'Google', picture: 'a picture for Status or a Story', line_whatsapp: 'WhatsApp, one line of it', line_copy: 'Copy, one line of it', line_picture: 'a picture of one line' };   // v131
+    if (t === 'follow_click' || t === 'follow_tap') return 'Tapped Follow on ' + (name[p[0]] || p[0]);
+    if (t === 'follow_shown') return 'Was offered ' + (name[p[0]] || p[0]) + (p[1] === 'heart' ? ' after a heart' : p[1] === 'send' || p[1] === 'share' ? ' after sending it on' : '');
     if (t === 'share') return 'Shared it via ' + (name[p[0]] || p[0]);
     if (t === 'prompt_shown') return /social_card/.test(p[0]) ? 'Saw the follow pop-up' : 'Saw the reading pop-up';
     if (t === 'push_subscribe') return 'Turned on notifications' + (p[1] ? ' from ' + (VIA[p[1]] || p[1]) : '');

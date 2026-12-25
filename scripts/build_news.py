@@ -831,10 +831,10 @@ def news_page(items, posts, now=None):
              + '<p class="nb-empty" id="nbEmpty" hidden>Nothing under that filter right now. Try <b>All</b>.</p>\n'
              + ('<aside class="nw-blog nb-blog"><h3>From our blog</h3><ul>' + ''.join(blog) + '</ul></aside>\n' if blog else '')
              + LABEL_JS + '\n' + NB_JS + '\n'
-             + '<script src="/assets/news-cards.js?v=7" defer></script>\n<script src="/assets/news-reel.js?v=7" defer></script>\n'                       # v60: cards that move; a story opens beside the news
+             + '<script src="/assets/news-cards.js?v=7" defer></script>\n<script src="/assets/news-reel.js?v=131" defer></script>\n'                       # v60: cards that move; a story opens beside the news
              + ('<script src="/assets/social-embeds.js" defer></script>\n' if 'class="sx ' in cards else ''))
     s = between(s, '<!--NEWS-FRONT-->', '<!--/NEWS-FRONT-->', front)
-    s = re.sub(r'href="/assets/news\.css(?:\?v=\d+)?"', 'href="/assets/news.css?v=97"', s)          # v61: a new look shows at once
+    s = re.sub(r'href="/assets/news\.css(?:\?v=\d+)?"', 'href="/assets/news.css?v=131"', s)          # v61: a new look shows at once
     if NEWS_NOINDEX:                                                   # v62: out of Google's index while AdSense reviews the site
         s = re.sub(r'<meta name="robots" content="[^"]*">', '<meta name="robots" content="noindex, follow">', s, count=1)
     else:                                                              # v94: open to search
@@ -1146,7 +1146,7 @@ def story_page(x, items, tpl):
                + '</ul></aside>\n' if more else '')
             + '</div>\n</main>')
     s = re.sub(r'<main class="wrap">.*?</main>', lambda m: main, s, count=1, flags=re.S)
-    s = s.replace('</body>', LABEL_JS + '\n</body>', 1)                       # v98: labels come off on time
+    s = s.replace('</body>', LABEL_JS + '\n<script src="/assets/after.js" defer></script>\n</body>', 1)   # v98: labels come off on time; v131: a heart, and ways to send it on
     return s
 
 

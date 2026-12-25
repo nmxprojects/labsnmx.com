@@ -1,4 +1,6 @@
-/* NMX Labs article likes, v34: an SVG heart that fills, the count inside the button, and a burst on like.
+/* NMX Labs article likes. v131 (25 Dec 2026): the block sits where the reading ends (assets/after.js moves it there), says plainly what a
+   heart is for, tells the page when one is given (nmx:heart), and shows the count from five hearts up.
+   v34: an SVG heart that fills, the count inside the button, and a burst on like.
    v33:
    Instant local response; server writes run asynchronously. A cached count paints
    immediately on repeat visits, then silently refreshes from Apps Script. */
@@ -32,6 +34,8 @@
     var label = box.querySelector('.like-btn-label');
     var heading = box.querySelector('.likes-h');
     var headText = heading ? heading.textContent : '';
+    if (/earn its keep/i.test(headText)) headText = 'Was this worth your time?';   // v131: older posts carry the first wording
+    var FEW = 5;                                                                    // v131: "1" beside a heart puts people off; five and more is company
     if (!slug || !btn || !say) return;
     // Remove the old inline dash/count placeholder from v29 markup, if present.
     var legacyCount = btn.querySelector('[data-like-n], .like-n');
@@ -82,7 +86,7 @@
       var th = toolbar.querySelector('.nx-like-toolbar-heart');                 // v36: the same filled heart as the button
       if (th && !th.querySelector('svg')) th.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="lh-fill" d="' + HEART + '"/></svg>';
       toolbar.hidden = false;
-      if (count !== null) {
+      if (count !== null && count >= FEW) {
         if (n) n.textContent = String(count);
         if (text) text.textContent = count === 1 ? 'like' : 'likes';
         toolbar.setAttribute('aria-label', count + (count === 1 ? ' like. Jump to the like button.' : ' likes. Jump to the like button.'));
@@ -99,18 +103,20 @@
       btn.setAttribute('aria-label', liked ? 'Unlike this article' : 'Like this article');
       btn.classList.toggle('is-liked', liked);
       btn.disabled = false;
-      if (label) label.textContent = liked ? 'Loved it' : 'Give it a heart';
-      if (countEl) countEl.textContent = count !== null && count > 0 ? '\u00b7 ' + count : '';
-      if (heading) { heading.hidden = false; heading.textContent = liked ? 'Thanks for the heart.' : headText; }   // v34: no layout jump
+      if (label) label.textContent = liked ? 'Thank you' : 'Give it a heart';
+      if (countEl) countEl.textContent = count !== null && count >= FEW ? '\u00b7 ' + count : '';
+      if (heading) { heading.hidden = false; heading.textContent = liked ? 'Good. We’ll write more like this.' : headText; }   // v34: no layout jump
       if (liked) {
         say.textContent = syncError
           ? 'Your heart is saved here. The tally is still catching up.'
-          : 'A heart! The writers are doing a tiny victory lap.';
+          : 'It tells us what to write next.';
       } else {
-        say.textContent = 'No pressure. Our editorial egos are surprisingly resilient.';
+        say.textContent = 'It tells us what to write next.';
       }
       toolbarPaint();
+      try { document.dispatchEvent(new CustomEvent('nmx:heart', { detail: { on: liked, tap: tapped } })); } catch (e) {}
     }
+    var tapped = false;
 
     window.NMX_LIKES_REFRESH_TOOLBAR = toolbarPaint;
 
@@ -129,7 +135,7 @@
     function saveCount(n) {
       count = validCount(n);
       if (count !== null) writeStore(countKey, count);
-      if (countEl) countEl.textContent = count !== null && count > 0 ? '\u00b7 ' + count : '';
+      if (countEl) countEl.textContent = count !== null && count >= FEW ? '\u00b7 ' + count : '';
       toolbarPaint();
     }
 
@@ -200,7 +206,7 @@
       window.setTimeout(function () { btn.classList.remove('is-pop'); }, 460);
       if (nextLiked) burst();
       syncError = false;
-      paint();
+      tapped = true; paint(); tapped = false;
 
       // Never wait for Apps Script to update the interface.
       postDesiredState(nextLiked);
@@ -212,6 +218,11 @@
     loadCount();
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
-  else init();
+  function start() {
+    init();
+    if (window.NMX_AFTER || document.querySelector('script[src*="/assets/after.js"]')) return;   // v131: the end of the post
+    var s = document.createElement('script'); s.src = '/assets/after.js'; document.body.appendChild(s);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
+  else start();
 })();

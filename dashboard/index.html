@@ -58,6 +58,12 @@
   .ad-card{border:1px solid var(--line);background:var(--surface);border-radius:22px;padding:clamp(18px,3vw,26px);min-width:0}
   .ad-card h2{font-size:17px;font-weight:700;letter-spacing:-.01em;margin-bottom:4px}
   .ad-card h3{font-size:14px;font-weight:700;margin:18px 0 8px}
+  /* v131: why Search Console shows fewer */
+  .gsc-b{display:flex;gap:3px;height:14px;margin:2px 0 16px}.gsc-b i{background:var(--line);border-radius:7px;min-width:7px}.gsc-b i.g{background:var(--orange)}
+  .gsc-n{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px 34px}.gsc-n div{display:flex;gap:14px;align-items:baseline}.gsc-n b{font-size:30px;font-weight:500;letter-spacing:-.02em;line-height:1}.gsc-n span{font-size:14px;line-height:1.5}
+  .lv-n{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:18px 22px;margin:4px 0 18px}.lv-n b{display:flex;align-items:baseline;gap:8px;font-size:30px;font-weight:500;letter-spacing:-.02em;line-height:1}.lv-n em{font:500 12.5px/1 inherit;font-style:normal;letter-spacing:0;color:var(--muted);font-size:12.5px}.lv-n em.up{color:#1c7a4b}[data-theme="dark"] .lv-n em.up{color:#6fd39f}.lv-n strong{display:block;margin:9px 0 2px;font-size:14px;font-weight:600}.lv-n span{display:block;font-size:12.5px;line-height:1.45;color:var(--muted)}.lv-t{list-style:none;margin:0;padding:0;font-size:14px}.lv-t li{display:grid;grid-template-columns:minmax(0,1fr) repeat(5,78px);gap:8px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}.lv-t .lv-h{border:0;padding:0 0 9px;font-size:12px;color:var(--muted)}.lv-t i{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}.lv-t i.z{color:var(--muted)}.lv-t a{color:inherit;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lv-t a:hover{text-decoration:underline}
+  @media (max-width:1100px){.lv-n{grid-template-columns:repeat(3,minmax(0,1fr))}}@media (max-width:640px){.lv-n{grid-template-columns:repeat(2,minmax(0,1fr))}.lv-t .lv-h,.lv-t i.z{display:none}.lv-t li{display:flex;flex-wrap:wrap;gap:3px 12px}.lv-t a{flex:1 0 100%;white-space:normal;line-height:1.35}.lv-t i{font-size:12.5px;color:var(--muted)}.lv-t i::after{content:" " attr(data-w)}}
+  .gsc-l{margin:18px 0 0;padding-left:18px;display:grid;gap:7px;font-size:13.5px;line-height:1.55;color:var(--muted);max-width:86ch}.gsc-l .ad-btn{padding:7px 12px;margin-left:4px}
   .ad-card .ad-sub{color:var(--muted);font-size:13px;margin-bottom:16px}
   .ad-grid{display:grid;gap:16px;margin-top:16px}
   .ad-g2{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -1103,6 +1109,8 @@
     <div class="ad-card c-8"><h2>Where visits come from</h2><p class="ad-sub" id="tsSub">Each visit is counted once, under the source it arrived from.</p>
       <div class="ad-stack" id="tsStack"></div><ul class="ad-bars" id="tsVisits"></ul></div>
     <div class="ad-card c-4"><h2 id="tsDetailH">Top sources</h2><p class="ad-sub" id="tsDetailSub">Tap a traffic source on the left to see what’s inside it.</p><ul class="ad-bars" id="tsDetail"></ul></div>
+    <div class="ad-card c-12 gsc" id="gsc" hidden></div>
+    <div class="ad-card c-12 lv" id="lv" hidden></div>
     <div class="dx-h c-12"><h2>What they read and on what</h2></div>
     <div class="ad-card c-4"><h2>Top pages</h2><ul class="ad-bars" id="vPages"></ul></div>
     <div class="ad-card c-4"><h2>Where they came from</h2><ul class="ad-bars" id="vRefs"></ul><h3>Campaigns (UTM)</h3><ul class="ad-bars" id="vUtm"></ul></div>
@@ -1310,6 +1318,6 @@ m.addEventListener('click',function(e){if(e.target.closest('a'))set(false);});
 document.addEventListener('keydown',function(e){if(e.key==='Escape')set(false);});})();
 </script>
 <script src="/dashboard/gate.js?v=1" defer></script>
-<script src="/dashboard/dashboard.js?v=31" defer></script>
+<script src="/dashboard/dashboard.js?v=33" defer></script>
 </body>
 </html>

@@ -75,6 +75,8 @@
         mount(box, { id: slug, questions: data, next: nextA ? { href: nextA.getAttribute('href'), label: 'Next lesson' } : { href: '/play/', label: 'Play the games' }, onDone: function () { markDone('quiz'); } });
       } catch (e) { box.hidden = true; }
     }
+    // v131: lessons get the heart and the ways to send them on, like the posts
+    if (!window.NMX_AFTER && !$('script[src*="/assets/after.js"]')) { var af = doc.createElement('script'); af.src = '/assets/after.js'; doc.body.appendChild(af); }
     // reading progress in the "Lesson 3 of 10" bar
     var bar = $('.lesson-step .bar i'), prose = $('#article .prose');
     if (bar && prose) {

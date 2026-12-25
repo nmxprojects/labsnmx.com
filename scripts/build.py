@@ -446,9 +446,36 @@ def rail_for(p, published):
     rest = [q for q in published if q['slug'] != p['slug'] and q['category'] != p['category']]
     return (same[:4] + rest)[:10]
 
+def mend(s):
+    """v131: three old breaks on older posts, visible on the page. A paragraph sat inside the tag of "Image credits", so readers saw
+    id="image-credits" as words; and a highlight that began inside a link's address, so the link led nowhere."""
+    if '<h3 <p' in s and '\nid="image-credits" class="notes-h">' in s:
+        s = s.replace('<h3 <p', '<p', 1).replace('\nid="image-credits" class="notes-h">', '\n<h3 id="image-credits" class="notes-h">', 1)
+    s = re.sub(r'href="([^"<>]*)<mark class=" target="_blank" rel="noopener">([^"<>]*)" target="_blank" rel="noopener">([^<]*)</mark></a>',
+               r'href="\1\2" target="_blank" rel="noopener">\3</a>', s)
+    def link(m):
+        words = m[4] if 'Sources' in s[max(0, m.start() - 60):m.start()] else f'<mark class="hl">{m[4]}</mark>'   # a source needs no highlight
+        return f'href="{m[1]}{m[2]}"{m[3]}>{words}</a>'
+    return re.sub(r'href="([^"<>]*)<mark class="hl">([^"<>]*)"([^>]*)>([^<]*)</mark></a>', link, s)
+
+_SEND = None
+def send_line(p):
+    """v131: who this post is worth sending to, in one line. New posts bring their own ("send" in content/posts.json, written with the post);
+    older ones are in scripts/send_lines.json. assets/after.js shows it where the reading ends."""
+    global _SEND
+    if _SEND is None:
+        try: _SEND = json.loads(rd('scripts/send_lines.json'))
+        except Exception: _SEND = {}
+    return re.sub(r'\s+', ' ', str(p.get('send') or _SEND.get(p['slug']) or '')).strip()[:140]
+
 def build_post(p, published):
     path = f'blog/{p["slug"]}/index.html'
-    s = rd(path)
+    s = mend(rd(path))
+    say = send_line(p)
+    s = re.sub(r'[ \t]*<meta name="nmx:send"[^>]*>\n?', '', s)
+    if say: s = s.replace('</head>', f'<meta name="nmx:send" content="{esc(say)}">\n</head>', 1)
+    s = s.replace('<p class="likes-h">Did this earn its keep?</p>', '<p class="likes-h">Was this worth your time?</p>') \
+         .replace('No pressure. Our editorial egos are surprisingly resilient.', 'It tells us what to write next.')
     pub, mod = published_iso(p), modified_iso(p)                      # v20: the real publish time, India time
     s = re.sub(r'("datePublished":\s*")[^"]+', lambda m: m.group(1) + pub, s)
     s = re.sub(r'("dateModified":\s*")[^"]+', lambda m: m.group(1) + mod, s)

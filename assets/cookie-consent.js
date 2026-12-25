@@ -4,6 +4,8 @@
    Pixel on or off through Google Consent Mode and the Pixel's own consent call.
    A short snippet in each page's <head> sets everything to "denied" before those scripts load,
    so nothing is stored until someone says yes.
+   v131 (25 Dec 2026): it covered a third of a phone's screen on the first visit, over the opening of every story. The same facts now take
+   three lines, and "Accept all" and "Only what's needed" are the same size, side by side.
    Reopen the choices from anywhere with a link to #cookie-settings, any element carrying
    data-cookie-settings, or window.nmxCookieSettings(). */
 (function () {
@@ -83,7 +85,9 @@
       'html[data-theme="dark"] .nmx-cc button{background:#2a2924;color:#f3f1ea;border-color:#45433a}',
       'html[data-theme="dark"] .nmx-cc button.nmx-cc__link{background:none;border:0;color:#bdb9ad}',
       'html[data-theme="dark"] .nmx-cc__opts{border-top-color:#3a382f}',
-      '@media (max-width:520px){.nmx-cc{padding:8px}.nmx-cc__in{padding:16px}.nmx-cc__row button{flex:1 1 auto}}'
+      '.nmx-cc--ask .nmx-cc__in{width:min(560px,100%);padding:14px 16px}.nmx-cc--ask p{margin-bottom:10px;line-height:1.45}',
+      '.nmx-cc--ask .nmx-cc__row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px}.nmx-cc--ask .nmx-cc__row button{padding:10px 4px;min-height:40px;white-space:nowrap}.nmx-cc--ask .nmx-cc__row button.nmx-cc__link{padding:10px 6px}',
+      '@media (max-width:520px){.nmx-cc{padding:8px}.nmx-cc__in{padding:16px}.nmx-cc__row button{flex:1 1 auto}.nmx-cc--ask .nmx-cc__in{padding:12px 14px}.nmx-cc--ask p{font-size:13px}.nmx-cc--ask .nmx-cc__row button{font-size:13px}}'
     ].join('');
     (document.head || document.documentElement).appendChild(s);
   }
@@ -92,14 +96,16 @@
     close(); css();
     var c = existing || read() || { analytics: false, ads: false };
     box = document.createElement('div');
-    box.className = 'nmx-cc';
+    box.className = existing ? 'nmx-cc' : 'nmx-cc nmx-cc--ask';
     box.setAttribute('role', 'dialog');
     box.setAttribute('aria-live', 'polite');
     box.setAttribute('aria-label', 'Cookies');
     box.innerHTML =
       '<div class="nmx-cc__in">' +
-        '<h2>' + (existing ? 'Your cookie choices' : 'Cookies, briefly') + '</h2>' +
-        '<p>We need a few cookies to run the site. We would also like to measure which posts people read, and to show ads that pay for the writing. Those two are yours to decide, and you can change your mind any time from the footer. <a href="/privacy-policy.html#cookies">Our privacy policy</a> has the detail.</p>' +
+        (existing ? '<h2>Your cookie choices</h2>' : '') +
+        (existing
+          ? '<p>We need a few cookies to run the site. We would also like to measure which posts people read, and to show ads that pay for the writing. Those two are yours to decide, and you can change your mind any time from the footer. <a href="/privacy-policy.html#cookies">Our privacy policy</a> has the detail.</p>'
+          : '<p>The site needs a few cookies. May we also use some to see which posts get read, and for the ads that pay for the writing? You can change this any time from the footer. <a href="/privacy-policy.html#cookies">Privacy policy</a></p>') +
         '<div class="nmx-cc__opts" hidden>' +
           '<label class="nmx-cc__opt nmx-cc__opt--fixed"><input type="checkbox" checked disabled><span><b>Needed to run the site</b>Your theme, your region, saved posts and anything you asked us to remember. Always on.</span></label>' +
           '<label class="nmx-cc__opt"><input type="checkbox" data-k="analytics"' + (c.analytics ? ' checked' : '') + '><span><b>Measuring what gets read</b>Google Analytics, so we know which posts are worth writing more of.</span></label>' +
@@ -120,7 +126,7 @@
       if (a === 'all') return save(true, true);
       if (a === 'none') return save(false, false);
       if (a === 'choose') {
-        opts.hidden = false;
+        opts.hidden = false; box.classList.remove('nmx-cc--ask');
         box.querySelector('[data-a="choose"]').hidden = true;
         box.querySelector('[data-a="all"]').classList.remove('nmx-cc__go');
         box.querySelector('[data-a="save"]').hidden = false;
