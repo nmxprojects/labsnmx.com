@@ -391,6 +391,18 @@ def sitemaps(published, today):
     files['sitemap-news.xml'] = head + ' xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">\n' + '\n'.join(news) + ('\n' if news else '') + '</urlset>\n'
     # Videos page: one <video:video> per YouTube video.
     vids = []
+    try:                                                                 # v133: our own channel first; until now only the three videos from elsewhere were listed
+        import build_youtube
+        for v in (build_youtube.saved().get('videos') or [])[:200]:
+            if not isinstance(v, dict) or not v.get('id') or not v.get('title'): continue
+            wide = v.get('pic', '') if v.get('pic', '').startswith('/') and os.path.exists(os.path.join(ROOT, v['pic'].lstrip('/'))) else ''
+            about = re.sub(r'\s+', ' ', re.split(r'\n\s*\**(?:Sources?|Source links?)\b', v.get('description') or '')[0]).strip()[:600]
+            vids.append(f'    <video:video>\n      <video:thumbnail_loc>{esc(SITE + wide if wide else "https://i.ytimg.com/vi/" + v["id"] + "/hqdefault.jpg")}</video:thumbnail_loc>\n'
+                        f'      <video:title>{esc(v["title"])}</video:title>\n      <video:description>{esc(about or v["title"])}</video:description>\n'
+                        f'      <video:player_loc>https://www.youtube.com/embed/{esc(v["id"])}</video:player_loc>\n'
+                        + (f'      <video:publication_date>{esc(v["published"])}</video:publication_date>\n' if v.get('published') else '')
+                        + f'      <video:uploader info="{SITE}/videos/">NMX Labs</video:uploader>\n    </video:video>\n')
+    except Exception as e: NOTES.append('own videos not in the video sitemap: ' + str(e))
     for v in YT['videos']:
         if v.get('show_from') and v['show_from'] > today: continue
         vids.append(f'    <video:video>\n      <video:thumbnail_loc>https://i.ytimg.com/vi/{esc(v["id"])}/hqdefault.jpg</video:thumbnail_loc>\n'

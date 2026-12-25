@@ -831,7 +831,7 @@ def news_page(items, posts, now=None):
              + '<p class="nb-empty" id="nbEmpty" hidden>Nothing under that filter right now. Try <b>All</b>.</p>\n'
              + ('<aside class="nw-blog nb-blog"><h3>From our blog</h3><ul>' + ''.join(blog) + '</ul></aside>\n' if blog else '')
              + LABEL_JS + '\n' + NB_JS + '\n'
-             + '<script src="/assets/news-cards.js?v=7" defer></script>\n<script src="/assets/news-reel.js?v=131" defer></script>\n'                       # v60: cards that move; a story opens beside the news
+             + '<script src="/assets/news-cards.js?v=7" defer></script>\n<script src="/assets/news-reel.js?v=133" defer></script>\n'                       # v60: cards that move; a story opens beside the news
              + ('<script src="/assets/social-embeds.js" defer></script>\n' if 'class="sx ' in cards else ''))
     s = between(s, '<!--NEWS-FRONT-->', '<!--/NEWS-FRONT-->', front)
     s = re.sub(r'href="/assets/news\.css(?:\?v=\d+)?"', 'href="/assets/news.css?v=131"', s)          # v61: a new look shows at once
@@ -1096,6 +1096,7 @@ def story_page(x, items, tpl):
             + '\n<meta property="article:section" content="' + esc(x.get('topic') or 'News') + '">')
     s = re.sub(r'<script type="application/ld\+json"[^>]*>.*?</script>\s*', '', s, flags=re.S)      # the front page's list data
     s = re.sub(r'\s*<link rel="stylesheet" href="/assets/news\.css[^"]*">', '', s, count=1)
+    s = re.sub(r'<link rel="preload" as="image" data-n60 [^>]*>\n?', '', s)      # v133: the front page asks for its first picture early; a story has its own
     s = re.sub(r'[ \t]*<script async\s+src="https://pagead2\.googlesyndication\.com/pagead/js/adsbygoogle\.js[^"]*"[^>]*></script>\n?', '', s)   # no ads on news
     s = s.replace('</head>', STORY_MARK + '\n<script type="application/ld+json">\n' + json.dumps(story_ld(x, items), ensure_ascii=False, indent=1)
                   + '\n</script>\n' + STORY_CSS + '\n</head>', 1)
@@ -1296,7 +1297,7 @@ def home_latest(items, today):
     return (f'<!--HOME-LATEST v130--><section class="ln{stack}" id="latest-news" data-tone="{home_tone()}" aria-labelledby="ln-h"><link rel="stylesheet" href="/assets/home-news.css?v=130">'
             + (f'<div class="ln-amb" aria-hidden="true"><img src="{esc(pic)}" alt="" loading="lazy" decoding="async"></div>' if pic else '')
             + '<div class="ln-top"><h2 id="ln-h">Latest news</h2><a href="/news/">All news</a></div>'
-            f'<a class="ln-hero" href="{esc(h["href"])}" data-id="{esc(h["id"])}">' + (f'<img src="{esc(pic)}" alt="{esc(big.get("image_alt") or "")}" width="1080" height="1440" loading="lazy" decoding="async">' if pic else '')
+            f'<a class="ln-hero" href="{esc(h["href"])}" data-id="{esc(h["id"])}">' + (f'<img src="{esc(pic)}" alt="{esc(big.get("image_alt") or "")}" width="1080" height="1440" fetchpriority="high" decoding="async">' if pic else '')
             + f'<span class="ln-t"><span class="ln-k">{home_when(h)}<span>{esc(h["label"])}</span></span><b>{esc(h["title"])}</b></span></a>'
             '<ul class="ln-more">' + ''.join(home_box(e) for e in rows[:HOME_NEWS_BOXES]) + '</ul>'
             '<script src="/assets/home-news.js?v=130" defer></script></section><!--/HOME-LATEST-->')

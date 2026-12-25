@@ -113,15 +113,17 @@
     var tag = tagSlug(qs.get('tag') || hashTag || '');
     if (!blogPage._hc) { blogPage._hc = 1; window.addEventListener('hashchange', function () { if (/^#tag=/.test(location.hash) || !location.hash) location.reload(); }); }
     var archive = $('ul.post-list.bento', main) || $('ul.post-list', main);
-    if (tag) return tagView(posts, tag, archive);
+    if (tag) { $$('[data-built]', main).forEach(function (x) { x.style.display = 'none'; }); return tagView(posts, tag, archive); }      // v133
     var list = posts.slice(0, 7);
     if (list.length < 3) return;
-    var sec = doc.createElement('section'); sec.className = 'bb bb--latest'; sec.setAttribute('aria-labelledby', 'bbLatestH');
+    var made = $('.bb--latest[data-built]', main), same = made && made.getAttribute('data-built') === list.map(function (p) { return p.slug; }).join(' ');      // v133: the build writes these cards into the page, so nothing jumps
+    var sec = made || doc.createElement('section'); if (!made) sec.className = 'bb bb--latest'; sec.setAttribute('aria-labelledby', 'bbLatestH');
     var kinds = ['lead', 'card', 'card', 'card', 'card', 'card', 'wide'];
-    sec.innerHTML = '<div class="bb-head"><h2 id="bbLatestH">Latest</h2><p>The newest posts from the studio, newest first.</p></div>' +
+    if (!same) sec.innerHTML = '<div class="bb-head"><h2 id="bbLatestH">Latest</h2><p>The newest posts from the studio, newest first.</p></div>' +
       '<ul class="bb-grid bb-grid--latest">' + list.map(function (p, i) { return card(p, kinds[i] || 'card', i); }).join('') +
       '<li class="bb-t bb-t--more" style="--i:7"><a href="#bbArchive"><span class="bb-body"><span class="bb-n">' + posts.length + (posts.length >= 40 ? '+' : '') + '</span>' +
       '<span class="bb-title">Every post, searchable by topic</span><span class="bb-hook">Jump to the full archive below.</span></span></a></li></ul>';
+    if (made) { tidyArchive(); bindClicks(sec, 'blog_latest'); var ms = $('.bb-stories[data-built]', main); if (ms) bindClicks(ms, 'blog_stories'); else addRail(sec, 'blog'); return; }
     // place it before the first listing on the page
     var anchors = ['.mr', '.pick', '.filters', 'ul.post-list', '.bento-h', '.feature'].map(function (s) { return $(s, main); }).filter(Boolean);
     anchors.sort(function (a, b) { return a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1; });
@@ -130,9 +132,12 @@
     // most read comes second, then the picks
     var after = sec;
     ['.mr', '.pick'].forEach(function (s) { var el = $(s, main); if (el && el !== sec && el.parentNode) { after.parentNode.insertBefore(el, after.nextSibling); after = el; } });
+    tidyArchive(); bindClicks(sec, 'blog_latest'); reveal(sec);
+    addRail(sec, 'blog');
     // the archive: a heading, and the posts already shown above hidden until a filter is used
-    if (archive) {
-      var prev = archive.previousElementSibling;
+    function tidyArchive() {
+      if (!archive) return;
+      var prev = archive.previousElementSibling; if (prev && prev.classList.contains('filters') && made) prev = prev.previousElementSibling;      // v133: heading, filters, list
       var hasHead = prev && /^H[23]$/.test(prev.tagName) && prev.classList.contains('bento-h');
       var anchorEl = hasHead ? prev : archive;
       if (!$('#bbArchive')) { var mark = doc.createElement('span'); mark.id = 'bbArchive'; mark.className = 'bb-anchor'; anchorEl.parentNode.insertBefore(mark, anchorEl); }
@@ -145,8 +150,6 @@
       var unhide = function () { if (items.some(function (li) { return li.hidden; })) archive.classList.add('bb-filtering'); else archive.classList.remove('bb-filtering'); };
       if (window.MutationObserver) new MutationObserver(unhide).observe(archive, { subtree: true, attributes: true, attributeFilter: ['hidden'] });
     }
-    bindClicks(sec, 'blog_latest'); reveal(sec);
-    addRail(sec, 'blog');
   }
   function addHook(li, slug) {
     if (!slug || $('.bt-hook', li)) return;

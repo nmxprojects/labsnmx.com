@@ -248,6 +248,7 @@ def _ld(v):
     o = {'@context': 'https://schema.org', '@type': 'VideoObject', 'name': v.get('title', ''), 'description': (v.get('description') or v.get('title', ''))[:300],
          'thumbnailUrl': f'https://i.ytimg.com/vi/{v["id"]}/hqdefault.jpg', 'uploadDate': v.get('published') or '',
          'embedUrl': f'https://www.youtube.com/embed/{v["id"]}', 'url': _url(v),
+         'creator': {'@type': 'Organization', 'name': 'NMX Labs', 'url': SITE + '/', 'sameAs': [CHANNEL_URL]},                     # v132: Google reads it since September 2026
          'publisher': {'@type': 'Organization', 'name': 'NMX Labs', 'url': SITE + '/'}}
     if isinstance(v.get('views'), int):
         o['interactionStatistic'] = {'@type': 'InteractionCounter', 'interactionType': {'@type': 'WatchAction'}, 'userInteractionCount': v['views']}
@@ -258,7 +259,7 @@ def _ld(v):
 ICON = ('<svg viewBox="0 0 256 180" aria-hidden="true"><path fill="#f03" d="M250.346 28.075A32.18 32.18 0 0 0 227.69 5.418C207.824 0 127.87 0 127.87 0S47.912.164 28.046 5.582A32.18 32.18 0 0 0 5.39 28.24'
         'c-6.009 35.298-8.34 89.084.165 122.97a32.18 32.18 0 0 0 22.656 22.657c19.866 5.418 99.822 5.418 99.822 5.418s79.955 0 99.82-5.418a32.18 32.18 0 0 0 22.657-22.657c6.338-35.348 8.291-89.1-.164-123.134"/>'
         '<path fill="#fff" d="m102.421 128.06l66.328-38.418l-66.328-38.418z"/></svg>')
-VER = '130'
+VER = '132'
 CSS = f'<link rel="stylesheet" href="/assets/yt.css?v={VER}">'
 JS = f'<script src="/assets/yt.js?v={VER}" defer></script><script src="/assets/yt-sync.js?v={VER}" defer></script>'
 

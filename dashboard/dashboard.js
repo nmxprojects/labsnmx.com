@@ -194,7 +194,7 @@
     function chOf(r) { var x = SX[r[3]]; return x ? x.ch || '' : ''; }
     var CHS = {}; function chBucket(k) { return CHS[k] || (CHS[k] = { ses: {}, prev: {}, people: {}, days: zero() }); } CH_PINNED.forEach(chBucket);
     var RD_P = {};
-    var GS = {}, AUTO = {}, LV = lvNew();                                                          // v131
+    var GS = {}, AUTO = {}, LV = lvNew(), VW = vwNew();                                            // v131, v132
     function visitOk(r, skipCh) {
       return !(NOAUTO && looksAuto(SX[r[3]])) && !(F.dev && D(r[9]) !== F.dev) && !(F.br && D(r[10]) !== F.br) && !(F.co && D(r[12]) !== F.co) &&
         !(F.src && srcOf(r) !== F.src) && !(F.sec && section(D(r[4])) !== F.sec) && !(F.ts && tsOf(r) !== F.ts) && (skipCh || !(F.ch && chOf(r) !== F.ch));
@@ -218,10 +218,11 @@
         var cc = chOf(r); if (cc) { var cs = chBucket(cc); if (ms < start) { if (ms <= prevEnd) cs.prev[r[3]] = 1; } else { if (!cs.ses[r[3]]) { cs.ses[r[3]] = 1; var cd = dk(ms); if (cd in cs.days) cs.days[cd]++; } cs.people[r[2]] = 1; } }
       }
       if (!visitOk(r)) return;
-      if (ms >= prevStart && ms <= prevEnd) lvAdd(LV.prev, type, D(r[4]), D(r[13]), D(r[8]), vid || r[3], r[3]);
+      if (ms >= prevStart && ms <= prevEnd) { lvAdd(LV.prev, type, D(r[4]), D(r[13]), D(r[8]), vid || r[3], r[3]); if (type.indexOf('video_') === 0) vwAdd(VW.prev, type, D(r[13]), vid || r[3], ms); }
+      if (type.indexOf('video_') === 0 && (!VW.first || ms < VW.first)) VW.first = ms;
       if (ms < start) { if (ms >= prevStart && ms <= prevEnd && type === 'pageview') { V.prevPv++; if (vid) V.prevUniq[vid] = 1; if (D(r[3])) V.prevSes[D(r[3])] = 1; } return; }
       if (ms > end) return;
-      lvAdd(LV, type, D(r[4]), D(r[13]), D(r[8]), vid || r[3], r[3]);
+      lvAdd(LV, type, D(r[4]), D(r[13]), D(r[8]), vid || r[3], r[3]); if (type.indexOf('video_') === 0) vwAdd(VW, type, D(r[13]), vid || r[3], ms);
       if (type === 'pageview') {
         GS[r[3]] = 1; var day = dk(ms), p = D(r[4]); V.pv++; if (day in V.views) V.views[day]++;
         if (vid && D(r[3])) { var rp = RD_P[r[2]] || (RD_P[r[2]] = { ses: {}, days: {}, pv: 0, last: 0, r: r }); rp.ses[r[3]] = 1; rp.days[day] = 1; rp.pv++; if (r[0] >= rp.last) { rp.last = r[0]; rp.r = r; } }
@@ -328,7 +329,7 @@
       bars: { pBrowser: top(P.br), pDevice: top(P.dev), pCountry: top(P.co), pTopics: [['New posts and lessons', P.blog], ['YouTube videos', P.yt]],
         vPages: top(V.pages, 10), vRefs: top(V.refs), vUtm: top(V.utm), vDevice: top(V.dev, 5), vCountry: top(V.co),
         tsVisits: tsRows(V.ts), tsDetail: top(V.tsDet, 10), tsSubs: tsRows(P.ts), tsEmail: tsRows(emTs) },
-      ts: V.ts, tsTotal: sesN, gsc: gscOf(GS, AUTO), lv: LV,
+      ts: V.ts, tsTotal: sesN, gsc: gscOf(GS, AUTO), lv: LV, vw: VW,
       recent: recent, recentSub: (ALLP ? 'Everyone subscribed now: ' : 'Subscribed ' + rangeName(RG) + ': ') + num(P.withEmail) + ' of ' + num(P.scoped) + ' also joined the email list; ' + num(P.installed) + ' installed the app.',
       asks: ev.ask || 0, active: P.active
     };
@@ -1023,6 +1024,87 @@
         return '<li><a href="' + esc(b.p) + '" target="_blank" rel="noopener">' + esc(pageName(b.p)) + '</a>' + v(b.r, b.r === 1 ? 'reader' : 'readers') + v(b.e, 'finished') + v(b.h, b.h === 1 ? 'heart' : 'hearts') + v(b.s, b.s === 1 ? 'send' : 'sends') + v(b.f, b.f === 1 ? 'follow' : 'follows') + '</li>'; }).join('') + '</ul>' : '') +
       (any ? '' : '<p class="ad-note" style="margin:14px 0 0">Nothing in this period yet. Hearts from the end of a post, sends and follows are counted from the day the v131 site went up.</p>');
   }
+  /* v132: "how we can take more info of website visitors, which can help us retarget/send notifications". People sorted by what they do here, worked out by
+     the backend (groups_) from the visit log, without names. A group can be written to; three messages can go by themselves, each off until switched on. */
+  var RG = null, RG_AT = 0, RG_ERR = '', RG_B = 0;
+  var RG_SELF = { finish: ['Finish what they started', 'The day after somebody stops halfway through a post. It opens where they stopped.'], back: ['Come back', 'After ten quiet days: the most-read post since they were last here.'], more: ['One more on this', 'At the weekend, after two finished posts on a topic: the best one on it they haven’t read.'] };
+  function loadRg(force) {
+    if (RG_B || (!force && RG && Date.now() - RG_AT < 10 * 60000)) return; RG_B = 1; if (!RG) drawRg();
+    api({ op: 'groups', fresh: force ? '1' : '' }).then(function (j) {
+      RG_B = 0; if (j && j.ok && j.list) { RG = j; RG_AT = Date.now(); RG_ERR = ''; } else RG_ERR = /unknown/i.test((j && j.error) || '') ? 'old' : (j && j.error) || 'The backend didn’t answer.'; drawRg();
+    }, function () { RG_B = 0; RG_ERR = 'The backend didn’t answer.'; drawRg(); });
+  }
+  function rgHour(h) { return (h % 12 || 12) + (h < 12 ? ' am' : ' pm'); }
+  function drawRg() {
+    var box = $('rg'); if (!box) return; box.hidden = false;
+    var head = '<h2>Groups you can write to</h2><p class="ad-sub">Your readers of the last 90 days, sorted by what they did. A notification reaches only those who said yes to them; the rest are counted here and left alone.</p>';
+    if (!RG) { box.innerHTML = head + '<p class="ad-note" style="margin:0">' + (RG_ERR === 'old' ? 'This needs Code-Blog v49 in Apps Script. Paste it, deploy a new version, then reload.' : RG_ERR ? esc(RG_ERR) : 'Sorting your readers…') + '</p>'; return; }
+    var one = function (n, a, b) { return n === 1 ? a : b; }, au = RG.auto || {}, cf = au.cfg || {}, plan = RG.plan || [];
+    var row = function (g) { return '<li><div><b>' + esc(g.name) + '</b><small>' + esc(g.what) + '</small></div><i' + (g.n ? '' : ' class="z"') + '><b>' + num(g.n) + '</b> ' + one(g.n, 'person', 'people') + '</i><i' + (g.push ? '' : ' class="z"') + '><b>' + num(g.push) + '</b> can be notified</i><button class="ad-btn" type="button" data-rgw="' + esc(g.k) + '"' + (g.push ? '' : ' disabled') + '>Write to them</button></li>'; };
+    box.innerHTML = head + '<ul class="rg-l">' + (RG.list || []).map(row).join('') + '</ul>' +
+      ((RG.topics || []).length ? '<h3>By what they read</h3><p class="ad-sub" style="margin-bottom:0">Read a topic more than once in two months, or picked it. The second number can be notified.</p><div class="rg-t">' + RG.topics.map(function (g) { return '<button type="button" data-rgw="' + esc(g.k) + '"' + (g.push ? '' : ' disabled') + '>' + esc(g.name) + '<span>' + num(g.n) + ' / ' + num(g.push) + '</span></button>'; }).join('') + '</div>' : '') +
+      ((RG.roles || []).some(function (g) { return g.n; }) ? '<h3>By what they do</h3><p class="ad-sub" style="margin-bottom:0">They told us at the end of a story. The second number can be notified.</p><div class="rg-t">' + RG.roles.map(function (g) { return '<button type="button" data-rgr="' + esc(g.k) + '"' + (g.push ? '' : ' disabled') + '>' + esc(g.name) + '<span>' + num(g.n) + ' / ' + num(g.push) + '</span></button>'; }).join('') + '</div>' : '') +
+      '<h3>Messages that go by themselves</h3><p class="ad-sub" style="margin-bottom:4px">Off until you switch one on. Nobody gets more than one in four days, and after two without a visit they stop for that person.</p>' +
+      '<ul class="rg-a">' + ['finish', 'back', 'more'].map(function (k) {
+        var P = plan.filter(function (x) { return x.kind === k; }), n = P.reduce(function (a, x) { return a + x.n; }, 0), t = RG_SELF[k], first = P[0];
+        return '<li><button class="rg-sw" type="button" role="switch" aria-checked="' + (cf[k] === true) + '" data-rgs="' + k + '" aria-label="' + esc(t[0]) + '"></button><div><b>' + t[0] + '</b><small>' + t[1] + '</small></div>' +
+          '<div class="rg-p"><em>' + (n ? (cf[k] ? 'Next time: ' : 'Would go to ') + num(n) + one(n, ' person', ' people') + (cf[k] ? '' : ' today') + (P.length > 1 ? ', for example' : '') : k === 'more' && !P.length ? 'Worked out on Saturdays and Sundays' : 'Nobody right now') + '</em>' + (first ? '<b>' + esc(first.title) + '</b>' + esc(first.body) : '') + '</div></li>';
+      }).join('') + '</ul>' +
+      '<div class="rg-w"><label for="rgAt">They go out around</label><select id="rgAt">' + Array.apply(null, { length: 13 }).map(function (x, i) { var h = i + 9; return '<option value="' + h + '"' + ((cf.at || 19) === h ? ' selected' : '') + '>' + rgHour(h) + '</option>'; }).join('') + '</select><span class="ad-note" style="margin:0" id="rgSay" role="status">' + (au.ready === false ? 'Sending needs GitHub connected in the backend first.' : '') + '</span></div>' +
+      ((au.sent || []).length ? '<ul class="rg-s">' + au.sent.map(function (x) { return '<li><b>' + esc(x.title) + '</b> ' + esc(when(x.at)) + ', ' + num(x.got || x.to) + ' ' + (x.got ? 'delivered' : 'sent') + (x.taps != null ? ', ' + num(x.taps) + one(x.taps, ' tap', ' taps') : '') + '</li>'; }).join('') + '</ul>' : '') +
+      '<details><summary>Showing them an ad on Instagram or Facebook</summary><p>Your Meta pixel already notes who came (every page), who stayed to read (EngagedReader) and who read far down (DeepRead). In Ads Manager open Audiences, Create audience, Custom audience, Website, pick one of those and look back up to 180 days. Meta’s own advice is to wait until such an audience has several hundred people: ' + num(RG.people) + ' ' + one(RG.people, 'person', 'people') + ' read here in the last 90 days, and only those with a Meta account count.</p></details>';
+  }
+  document.addEventListener('click', function (e) {
+    var w = e.target.closest && e.target.closest('[data-rgw]'), s = e.target.closest && e.target.closest('[data-rgs]');
+    if (w && RG) {
+      var g = RG.list.concat(RG.topics || []).filter(function (x) { return x.k === w.getAttribute('data-rgw'); })[0]; if (!g) return; var f = $('send'), v = 'grp:' + g.k;
+      if (![].some.call(f.audience.options, function (o) { return o.value === v; })) { var o = document.createElement('option'); o.value = v; o.textContent = 'Read about ' + g.name; $('grpOpt').appendChild(o); }
+      f.audience.value = v; if (g.sug) { f.title.value = g.sug.title; f.message.value = g.sug.message; f.url.value = g.sug.url; }
+      setPane('publish'); if (MODE !== 'push') setMode('push'); f.dispatchEvent(new Event('input')); $('sendStatus').textContent = 'For ' + num(g.push) + (g.push === 1 ? ' person' : ' people') + ' in “' + g.name + '”. The text is a suggestion; change it before you send.';
+      setTimeout(function () { f.scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth', block: 'center' }); f.title.focus({ preventScroll: true }); }, 80); return;
+    }
+    var rl = e.target.closest && e.target.closest('[data-rgr]');
+    if (rl) { var fr = $('send'); fr.audience.value = rl.getAttribute('data-rgr'); setPane('publish'); if (MODE !== 'push') setMode('push'); fr.dispatchEvent(new Event('input')); $('sendStatus').textContent = 'For ' + rl.firstChild.textContent.toLowerCase() + '.'; setTimeout(function () { fr.scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth', block: 'center' }); fr.title.focus({ preventScroll: true }); }, 80); return; }
+    if (s) { var on = s.getAttribute('aria-checked') !== 'true', c = {}; c[s.getAttribute('data-rgs')] = on; s.setAttribute('aria-checked', String(on)); rgSave(c, s); }
+  });
+  document.addEventListener('change', function (e) { if (e.target && e.target.id === 'rgAt') rgSave({ at: Number(e.target.value) }, e.target); });
+  function rgSave(c, el) {
+    el.disabled = true; api({ op: 'nudge_set', cfg: JSON.stringify(c) }).then(function (j) { if (!j || !j.ok) throw new Error((j && j.error) || 'Not saved'); var tp = (RG.auto || {}).sent; RG.auto = j.auto; if (tp && tp.length) RG.auto.sent = tp; drawRg(); $('rgSay').textContent = 'Saved.'; }, function () { throw new Error('The backend didn’t answer, nothing was changed.'); })
+      .catch(function (er) { drawRg(); $('rgSay').textContent = er.message; });
+  }
+
+  /* v132: "how many people viewed the YouTube videos on homepage or video section and which video". The two players write what happens into the visit
+     log: video_play (id|page|tap, next or open), video_time (id|page|seconds|furthest %), video_out (over to YouTube), video_seen (the player was on screen). */
+  var VT = null, VT_AT = 0;
+  function loadVids() { if (VT && Date.now() - VT_AT < 10 * 60000) return Promise.resolve(VT); return fetch('/content/youtube.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { VT = {}; VT_AT = Date.now(); ((j && j.videos) || []).forEach(function (v) { VT[v.id] = v; }); return VT; }).catch(function () { VT = VT || {}; return VT; }); }
+  function vwNew(inner) { var o = { seen: {}, who: {}, n: 0, out: 0, by: {}, at: { home: 0, videos: 0 }, first: 0 }; if (!inner) o.prev = vwNew(1); return o; }
+  function vwAdd(o, type, det, who, ms) {
+    var a = String(det || '').split('|'), id = a[0], at = a[1] === 'home' ? 'home' : 'videos';
+    if (type === 'video_seen') { o.seen[who] = 1; return; } if (!/^[\w-]{11}$/.test(id)) return;
+    var b = o.by[id] || (o.by[id] = { home: 0, videos: 0, who: {}, sec: {}, far: {}, out: 0, last: 0 });
+    if (type === 'video_play') { o.n++; o.at[at]++; b[at]++; b.who[who] = 1; o.who[who] = 1; o.seen[who] = 1; b.last = Math.max(b.last, ms); }
+    else if (type === 'video_time') { b.sec[who] = (b.sec[who] || 0) + Math.min(3600, Number(a[2]) || 0); b.far[who] = Math.max(b.far[who] || 0, Math.min(100, Number(a[3]) || 0)); }
+    else if (type === 'video_out') { o.out++; b.out++; }
+  }
+  function mid(l) { l = l.filter(function (x) { return x != null; }).sort(function (a, b) { return a - b; }); return l.length ? l[Math.floor((l.length - 1) / 2)] : 0; }
+  function drawVw(m) {
+    var box = $('vw'); if (!box) return; var x = m.vw; if (!x) { box.hidden = true; return; } box.hidden = false;
+    if (!VT) loadVids().then(function () { if (MODEL && MODEL.vw) drawVw(MODEL); });
+    var K = Object.keys, P = x.prev, ppl = K(x.who).length, was = K(P.who).length, secs = [], one = function (n, a, b) { return n === 1 ? a : b; };
+    K(x.by).forEach(function (id) { var b = x.by[id]; K(b.sec).forEach(function (w) { secs.push(b.sec[w]); }); });
+    var cell = function (n, d, name, sub) { return '<div><b>' + n + (d ? '<em class="' + (d > 0 ? 'up' : 'down') + '">' + (d > 0 ? '+' : '−') + num(Math.abs(d)) + '</em>' : '') + '</b><strong>' + name + '</strong><span>' + sub + '</span></div>'; }, chg = function (a, b) { return F.period !== 'all' && (P.n || P.out) ? a - b : 0; };
+    var seen = K(x.seen).length, rows = K(x.by).map(function (id) { var b = x.by[id], v = (VT || {})[id]; return { id: id, b: b, t: v ? v.title : VT ? 'A video that isn’t on the channel any more' : 'Loading its title…', pic: v && v.pic, yt: v && typeof v.views === 'number' ? v.views : null, n: b.home + b.videos, p: K(b.who).length, s: mid(K(b.sec).map(function (w) { return b.sec[w]; })), f: mid(K(b.far).map(function (w) { return b.far[w]; })), end: K(b.far).filter(function (w) { return b.far[w] >= 95; }).length }; })
+      .filter(function (r) { return r.n || r.b.out; }).sort(function (a, b) { return b.p - a.p || b.n - a.n || b.b.last - a.b.last; });
+    box.innerHTML = '<h2>YouTube videos watched here</h2><p class="ad-sub">On the homepage and in Videos, without leaving the site. YouTube’s own numbers are in the Creator, under Post analysis.</p>' +
+      (rows.length ? '<div class="lv-n vw-n">' + cell(num(ppl), chg(ppl, was), one(ppl, 'person watched', 'people watched'), seen ? num(ppl) + ' of the ' + num(seen) + ' who had the player on screen' : 'someone who pressed play') +
+        cell(num(x.n), chg(x.n, P.n), one(x.n, 'video played', 'videos played'), num(x.at.home) + ' on the homepage, ' + num(x.at.videos) + ' in Videos') +
+        cell(secs.length ? dur(mid(secs)) : '–', 0, 'watched, typically', 'of one video, by one person') + cell(num(x.out), chg(x.out, P.out), 'went on to YouTube', 'taps on Watch on YouTube') + '</div>' +
+        '<ul class="lv-t vw-t"><li class="lv-h" aria-hidden="true"><span>Video</span><i>Homepage</i><i>Videos page</i><i>People</i><i>Watched</i><i>To the end</i><i>To YouTube</i></li>' + rows.slice(0, 25).map(function (r) {
+          var v = function (n, w, z) { return '<i data-w="' + w + '"' + (z ? ' class="z"' : '') + '>' + n + '</i>'; }, u = 'https://www.youtube.com/' + ((VT || {})[r.id] && VT[r.id].short === false ? 'watch?v=' : 'shorts/') + r.id;
+          return '<li><a href="' + esc(u) + '" target="_blank" rel="noopener" title="' + esc(r.t) + '"><img src="' + esc(r.pic || 'https://i.ytimg.com/vi/' + r.id + '/default.jpg') + '" alt="" width="34" height="44" loading="lazy" onerror="this.removeAttribute(\'src\')"><span>' + esc(r.t) + '</span></a>' + v(num(r.b.home), 'on the homepage', !r.b.home) + v(num(r.b.videos), 'in Videos', !r.b.videos) + v(num(r.p), one(r.p, 'person', 'people')) +
+            v(r.s ? dur(r.s) + (r.f ? '<small>' + r.f + '% of it</small>' : '') : '–', 'watched', !r.s) + v(num(r.end), 'to the end', !r.end) + v(num(r.b.out), 'to YouTube', !r.b.out) + '</li>'; }).join('') + '</ul>'
+        : '<p class="ad-note" style="margin:0">' + (x.first ? 'Nobody pressed play in this period.' + (seen ? ' ' + num(seen) + one(seen, ' person', ' people') + ' had the player on screen.' : '') : 'Nothing yet. Plays are counted from the day this update went up; what was played before it was never recorded.') + '</p>');
+  }
   function drawGsc(m) {
     var box = $('gsc'); if (!box) return; var x = m.gsc; if (!x || !x.n && !x.auto) { box.hidden = true; return; } box.hidden = false;
     var other = x.n - x.g, L = Object.keys(x.by).map(function (k) { return [k, x.by[k]]; }).concat(x.app ? [['the Google app', x.app]] : []).sort(function (a, b) { return b[1] - a[1]; }), more = L.slice(6).reduce(function (a, r) { return a + r[1]; }, 0), one = function (n, a, b) { return n === 1 ? a : b; };
@@ -1035,7 +1117,7 @@
   }
   document.addEventListener('click', function (e) { if (!e.target.closest || !e.target.closest('#gscAuto')) return; NOAUTO = !NOAUTO; try { localStorage.setItem('nmx-dash-noauto', NOAUTO ? '1' : '0'); } catch (x) {} render(); });
   function drawChannels(m) {
-    drawGsc(m); drawLv(m);
+    drawGsc(m); drawLv(m); drawVw(m);
     var box = $('chs'); if (!box) return;
     if (!m.ch) { box.innerHTML = '<p class="ad-empty">Shows up with Code-Blog.gs v5 or later.</p>'; return; }
     var tot = m.tsTotal || 0;
@@ -1125,12 +1207,17 @@
     endcard_seen: 'Reached the end of the post', push_click: 'Tapped a notification', app_installed: 'Installed the app', app_open: 'Opened the installed app',
     push_check_yes: 'Confirmed notifications arrive', push_check_no: 'Said a test notification didn’t show', push_guide: 'Opened the fix-it steps',
     signup_shown: 'Saw the email sign-up card', signup_dismiss: 'Said “Not now” to the email card', n60_card_shown: 'Saw the news60 full-page card', n60_card_close: 'Closed the news60 card', n60_card_skip: 'Swiped past the news60 card', n60_like: 'Liked a news60 story', n60_share: 'Shared a news60 story',   // v31
-    heart: 'Gave it a heart', after_seen: 'Reached the end', after_bar: 'Saw the heart and Send bar', line_open: 'Tapped a highlighted line', follow_shown: 'Was offered a place to follow', follow_tap: 'Tapped Follow', follow_no: 'Closed the follow offer', news_end: 'Read to the last news60 story' };   // v131
+    video_play: 'Played a video', video_time: 'Watched a video', video_out: 'Went on to YouTube', video_seen: 'Had the video player on screen', heart: 'Gave it a heart', after_seen: 'Reached the end', after_bar: 'Saw the heart and Send bar', line_open: 'Tapped a highlighted line', follow_shown: 'Was offered a place to follow', follow_tap: 'Tapped Follow', follow_no: 'Closed the follow offer', news_end: 'Read to the last news60 story',   // v131
+    resume: 'Went on reading where they had stopped', role_told: 'Said what they do' };   // v132
   var VIA = { read_prompt: 'the coffee pop-up while reading', end_card: 'the “Get the next post” card at the end of a post', follow: 'the Follow button', bell: 'the Follow button',
     custom: 'a Follow link on the page', api: 'a Follow link on the page', social_card: 'the follow pop-up' };
   function evText(t, det) {
     var p = String(det || '').split('|'), name = { whatsapp: 'WhatsApp', linkedin: 'LinkedIn', x: 'X', facebook: 'Facebook', pinterest: 'Pinterest', email: 'email', copy: 'Copy link', device: 'the phone’s share menu', instagram: 'Instagram', youtube: 'YouTube', google: 'Google', picture: 'a picture for Status or a Story', line_whatsapp: 'WhatsApp, one line of it', line_copy: 'Copy, one line of it', line_picture: 'a picture of one line' };   // v131
+    if (t === 'follow_tap' && p[0] === 'bell') return 'Tapped to get notifications'; if (t === 'role_told') return p[0] === 'agency' ? 'Said they work at an agency' : /^(founder|marketer|designer|creator|student)$/.test(p[0]) ? 'Said they are a ' + p[0] : 'Said they do something else';   // v132
+    if (t === 'follow_shown' && /^(bell|role)$/.test(p[0])) return p[0] === 'bell' ? 'Was offered notifications' : 'Was asked what they do';
+    if (t === 'resume') return p[0] === 'note' ? 'Came back from a message to where they had stopped' : 'Went on reading where they had stopped';
     if (t === 'follow_click' || t === 'follow_tap') return 'Tapped Follow on ' + (name[p[0]] || p[0]);
+    if (/^video_(play|time|out)$/.test(t)) { var vt = (VT || {})[p[0]], vn = vt ? '“' + vt.title + '”' : 'a video', pl = p[1] === 'home' ? ' on the homepage' : ' in Videos'; if (!VT) loadVids(); return t === 'video_play' ? 'Played ' + vn + pl + (p[2] === 'next' ? ', it followed by itself' : '') : t === 'video_out' ? 'Went on to YouTube for ' + vn : 'Watched ' + vn + ' for ' + dur(Number(p[2]) || 0) + (Number(p[3]) ? ', up to ' + p[3] + '% of it' : ''); }
     if (t === 'follow_shown') return 'Was offered ' + (name[p[0]] || p[0]) + (p[1] === 'heart' ? ' after a heart' : p[1] === 'send' || p[1] === 'share' ? ' after sending it on' : '');
     if (t === 'share') return 'Shared it via ' + (name[p[0]] || p[0]);
     if (t === 'prompt_shown') return /social_card/.test(p[0]) ? 'Saw the follow pop-up' : 'Saw the reading pop-up';
@@ -1477,6 +1564,7 @@
   }
   ['input', 'change'].forEach(function (ev) { form.addEventListener(ev, preview); });
   function activeFor(a) {
+    if (/^grp:/.test(a)) { var gr = RG && RG.list.concat(RG.topics || []).filter(function (x) { return 'grp:' + x.k === a; })[0]; return gr ? gr.push : 'the readers in this group'; }      // v132
     if (/^(topic|region|role):/.test(a)) return 'the readers who picked this';   // v9: worked out by the backend at send time
     if (!RAW) return a === 'all' ? STATS.push.active : STATS.push.topics[a];
     return persons(RAW.push).filter(function (r) { return RAW.dict[r[2]] === 'Active' && (a === 'all' || RAW.dict[r[3]].split(',').indexOf(a) > -1); }).length;
@@ -1966,6 +2054,7 @@
     var cur = document.querySelector('.dx-nav [aria-current="page"]'); if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: 'nearest', inline: 'center' });
     if (scroll !== false) window.scrollTo({ top: 0, behavior: REDUCED ? 'auto' : 'smooth' });
     if (p === 'leads') loadProposals();
+    if (p === 'audience') loadRg();                                                                        // v132
     if (MODEL && MODEL.trend) { if (p === 'subscribers') drawGrowth(MODEL); if (p === 'overview') drawTrend(MODEL); }   // drawn at the width they now have
   }
   document.addEventListener('click', function (e) {

@@ -61,7 +61,7 @@
   function slide(c) {
     var img = q(c, '.nb-media .nb-fig img'), tile = q(c, '.nb-media .nb-tile'), take = q(c, '.nb-take');
     var src = img ? (img.getAttribute('data-tall') || img.getAttribute('src')) : '', tall = !!(img && img.getAttribute('data-tall'));
-    var pic = img ? '<img src="' + esc(src) + '" alt="' + esc(img.getAttribute('alt') || '') + '" decoding="async">' : (tile ? tile.outerHTML : '');
+    var pic = img ? '<img data-src="' + esc(src) + '" alt="' + esc(img.getAttribute('alt') || '') + '" decoding="async">' : (tile ? tile.outerHTML : '');
     return '<section class="nr-card nb-card--' + tone(c) + (img ? ' nr-photo' + (tall ? ' nr-tall' : '') : '') + '" data-id="' + esc(c.id) + '">' +
       '<div class="nr-pic">' + pic + '</div>' +                                                      // v93: no second news60 label
       '<div class="nr-txt"><h2>' + esc(text(q(c, 'h3'))) + '</h2>' +
@@ -91,15 +91,19 @@
   }
   function posOf(i) { for (var k = 0; k < slides.length; k++) if (slides[k].k === 'story' && slides[k].i === i) return k; return 0; }
   function goStory(i, instant) { go(posOf(i), instant); }
+  function near(p) {                                             // v133: this picture first, then the three after it; the rest wait until they are close
+    for (var k = p; k <= p + 3; k++) load(k, k === p); load(p - 1);
+  }
+  function load(k, first) { var s = track.children[k], im = s && s.querySelector('.nr-pic>img[data-src]'); if (!im) return; if (first) im.setAttribute('fetchpriority', 'high'); im.src = im.getAttribute('data-src'); im.removeAttribute('data-src'); }
   function go(p, instant) {
-    var s = track.children[p]; if (!s) return;
+    var s = track.children[p]; if (!s) return; near(p);
     pos = p; cur = slides[p] && slides[p].k === 'story' ? slides[p].i : cur;
     track.scrollTo({ left: s.offsetLeft, behavior: instant ? 'auto' : 'smooth' });
   }
   var st = 0, lastPos = 0;
   function onScroll() {
     var w = track.clientWidth || 1; pos = Math.round(track.scrollLeft / w);
-    var x = slides[pos]; if (x && x.k === 'story') cur = x.i;
+    var x = slides[pos]; if (x && x.k === 'story') cur = x.i; near(pos);
     clearTimeout(st); st = setTimeout(settled, 180);
   }
   function settled() {                                           // a swipe has come to rest on a slide
@@ -144,7 +148,8 @@
   }
 
   /* the full story slides up from the bottom (v90) */
-  function openSheet(i) {
+  // v133: a story opened by the page's own address (a notification, a shared link) adds no step of its own, so one press on Back leaves the page.
+  function openSheet(i, how) {
     var c = list[i]; if (!c || !window.NMXNews) return;
     sheet.setAttribute('data-tone', tone(c));
     stopListen();
@@ -154,7 +159,7 @@
     var fi = sheet.querySelector('.nb-fig img[data-tall]');                                     // v94: the full story shows the picture's subject
     if (fi) { fi.src = fi.getAttribute('data-tall'); fi.classList.add('is-tall'); fi.removeAttribute('loading'); }
     sheet.hidden = false; sheet.scrollTop = 0; void sheet.offsetWidth; sheet.classList.add('is-on');
-    if (!sheetOpen) { try { history.pushState({ nr: 1 }, ''); } catch (e) {} }
+    if (!sheetOpen) { try { if (how === 'link') history.replaceState({ nr: 1 }, ''); else if (how !== 'address') history.pushState({ nr: 1 }, ''); } catch (e) {} }
     sheetOpen = true; setUrl(c.id);
     try { NMXNews.embeds(sheet); } catch (e) {}
   }
@@ -421,13 +426,13 @@
     window.addEventListener('popstate', onPop);
     window.addEventListener('hashchange', function () {                // a link to a story on this same page
       var id = decodeURIComponent(location.hash.slice(1)), i = list.findIndex(function (c) { return c.id === id; });
-      if (i > -1) { goStory(i, true); cur = i; openSheet(i); }
+      if (i > -1) { goStory(i, true); cur = i; openSheet(i, 'link'); }
     });
     window.addEventListener('resize', onResize);
     syncChips();
     var m = /[?&]story=([^&#]+)/.exec(location.search), want = m ? decodeURIComponent(m[1]) : (location.hash ? decodeURIComponent(location.hash.slice(1)) : '');
     fill(want);
-    if (want && list[cur] && list[cur].id === want) openSheet(cur);
+    if (want && list[cur] && list[cur].id === want) openSheet(cur, 'address');
   }
   function onPop() { if (sheetOpen) closeSheet(true); }
   var rt = 0; function onResize() { clearTimeout(rt); rt = setTimeout(function () { if (!root) return; var p = pos; fitAll(); go(p, true); }, 120); }

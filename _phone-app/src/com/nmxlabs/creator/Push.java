@@ -49,8 +49,11 @@ public class Push extends BroadcastReceiver {
                     boolean first = false;
                     for (String one : ref.split(",")) if (Store.claim(c, one)) first = true;
                     if (first) Note.show(c, ref, "live", m.optString("title", "NMX Creator"), m.optString("body"), "cal", ref.indexOf(',') > 0 ? "" : m.optString("url"));
-                } else if (Store.claim(c, ref.length() > 0 ? ref : m.optString("campaign")))
-                    Note.show(c, ref, "todo".equals(kind) ? "calendar" : "press".equals(kind) ? "press" : "scoop", m.optString("title", "NMX Creator"), m.optString("body"), "todo".equals(kind) ? "cal" : "scoop", "");
+                } else if (Store.claim(c, ref.length() > 0 ? ref : m.optString("campaign"))) {
+                    boolean review = "review".equals(kind);            // v133: stories or topics that wait for a yes or no; a tap opens that list
+                    String channel = review || "todo".equals(kind) ? "calendar" : "press".equals(kind) ? "press" : "scoop";
+                    Note.show(c, ref, channel, m.optString("title", "NMX Creator"), m.optString("body"), review ? "rev" : "todo".equals(kind) ? "cal" : "scoop", "");
+                }
             }
         } catch (Exception e) { /* unreadable: the sync below still finds the story */ }
         Sync.now(c);

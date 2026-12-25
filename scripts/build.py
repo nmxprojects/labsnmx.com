@@ -144,6 +144,12 @@ except Exception as _e:
     clean_v97 = None
     print('Tidy step skipped: ' + str(_e))
 
+try:
+    import seo_v133    # v133: titles and descriptions that fit, and dashboard/site-check.json for the Creator's Google desk
+except Exception as _e:
+    seo_v133 = None
+    print('Search tidy-up skipped: ' + str(_e))
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = 'https://labsnmx.com'
 MANIFEST = os.path.join(ROOT, 'content', 'posts.json')
@@ -1060,6 +1066,9 @@ def main():
     if clean_v97:                                                      # v97: before the feeds and sitemaps are written
         try: clean_v97.run(); CHANGED.extend(clean_v97.WRITTEN)
         except Exception as e: print('v97 tidy not run: ' + str(e))
+    if seo_v133:                                                       # v133: before the feeds and sitemaps too
+        try: seo_v133.tidy()
+        except Exception as e: print('v133 titles skipped: ' + str(e))
     build_feed(published)
     if build_v10:                                                      # v10: blog/pinterest.xml for Pinterest's Auto-publish
         try: print('blog/pinterest.xml: %d Pins' % build_v10.pinterest_feed(published))
@@ -1076,6 +1085,9 @@ def main():
         try: build_v9.page_404()
         except Exception as e: print('404 page not refreshed: ' + str(e))
     build_public_json(published)
+    if seo_v133:                                                       # v133: the newest posts and the first news picture, in the page itself
+        try: seo_v133.first_screen()
+        except Exception as e: print('v133 first screen skipped: ' + str(e))
     build_llms(published, lessons, news)
     if dash_v73:                                                       # v73: names the dashboard uses for pages and phones
         try: print('dashboard/pages.json: %d pages' % dash_v73.build(today, fetch=bool(os.environ.get('GITHUB_ACTIONS')) and not a.today)); CHANGED.extend(dash_v73.WRITTEN)
@@ -1118,6 +1130,11 @@ def main():
     try:                                                                # v36: one footer on every page, always
         import sync_chrome; sync_chrome.main()
     except Exception as e: print('footer sync skipped:', e)
+    if seo_v133:                                                       # v133: the finished pages, as the Creator's Google desk reads them
+        try: seo_v133.audit(today)
+        except Exception as e: print('v133 site check skipped: ' + str(e))
+        CHANGED.extend(seo_v133.WRITTEN)
+        for note in seo_v133.NOTES: print('v133: ' + note)
     try:                                                                # v124: the Creator's phone app (APK), only when its files have changed
         import build_phone; build_phone.build(); CHANGED.extend(build_phone.WRITTEN)
         for note in build_phone.NOTES: print('phone app: ' + note)

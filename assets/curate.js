@@ -247,7 +247,7 @@
       }
     });
     $('[data-pf-clear]', back).addEventListener('click', function () {
-      var had = PREFS.consent; store('nmx-prefs', null); PREFS = {};
+      var had = PREFS.consent || PREFS.role; store('nmx-prefs', null); PREFS = {};
       if (had && READY) post({ action: 'profile', kind: 'delete', vid: read('nmx-vid') || '' }).catch(function () {});
       $('.pf-status', back).textContent = 'Cleared. Nothing about your choices is kept any more.'; f.reset(); f.region.value = 'auto';
       track('PersonaliseClear', {});
@@ -293,6 +293,11 @@
     if (lastFocus && lastFocus.focus) lastFocus.focus();
   }
   window.nmxPersonalise = openSheet;
+  // v132: one tap at the end of a story ("What do you do?"). Kept on this device; the role alone goes to us, with this browser's own number and nothing else.
+  window.nmxRole = function (r) {
+    if (!ROLES.some(function (x) { return x[0] === r; })) return; PREFS.role = r; store('nmx-prefs', JSON.stringify(PREFS));
+    if (READY && !NO_TRACK && !BOT && read('nmx-vid')) beacon({ action: 'profile', kind: 'role', vid: read('nmx-vid'), role: r, push_id: (readJSON('nmx-push', null) || {}).id || '' });
+  };
   doc.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-personalise]'); if (b) { e.preventDefault(); openSheet(b.getAttribute('data-personalise') || 'button'); } });
   // The blog's filters tidy the address bar as the page loads, so read the address the reader actually opened.
   var NAV = ''; try { NAV = (performance.getEntriesByType('navigation')[0] || {}).name || ''; } catch (e) {}

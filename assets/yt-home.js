@@ -91,10 +91,12 @@
   }
   function now() { try { return P.getCurrentTime() || 0; } catch (e) { return 0; } }
   function dur() { try { return P.getDuration() || 0; } catch (e) { return 0; } }
-  function bar() { var d = dur(), k = d && id === V[cur].id ? Math.min(1, now() / d) : 0; if (!held) { seek.value = Math.round(k * 1000); seek.style.setProperty('--at', k.toFixed(4)); } seek.disabled = !(d && id === V[cur].id); seek.setAttribute('aria-valuetext', clockTxt(now()) + ' of ' + clockTxt(d)); line(); }
+  /* what gets watched here, for the dashboard (yt-sync.js keeps the count) */
+  var eye = null; function E() { return eye || (eye = window.NMX_VIEW ? window.NMX_VIEW('home') : null) || { start: Object, tick: Object, hold: Object, rest: Object, out: Object, seen: Object }; }
+  function bar() { var d = dur(), k = d && id === V[cur].id ? Math.min(1, now() / d) : 0; if (!held) { seek.value = Math.round(k * 1000); seek.style.setProperty('--at', k.toFixed(4)); } seek.disabled = !(d && id === V[cur].id); seek.setAttribute('aria-valuetext', clockTxt(now()) + ' of ' + clockTxt(d)); line(); if (state === 1 && d && id === V[cur].id) E().tick(now(), d); }
   function run(on) { clearInterval(clock); if (on) clock = setInterval(bar, 250); }
   function fit() { if (!screen) return; var v = V[cur], w = v.wide ? G.ww : G.pw, h = v.wide ? G.wh : G.tall; screen.style.width = w + 'px'; screen.style.height = h + 'px'; screen.style.transform = 'translate(-50%,calc(-50% - ' + G.cap / 2 + 'px + ' + G.pad / 4 + 'px))'; }
-  function leave() { sliding = true; if (screen) screen.classList.remove('on'); run(false); seek.value = 0; seek.style.setProperty('--at', 0); seek.disabled = true; if (P && ready) { try { P.pauseVideo(); } catch (e) {} } state = -1; flag(); }
+  function leave() { sliding = true; E().rest(); if (screen) screen.classList.remove('on'); run(false); seek.value = 0; seek.style.setProperty('--at', 0); seek.disabled = true; if (P && ready) { try { P.pauseVideo(); } catch (e) {} } state = -1; flag(); }
   function landed() { sliding = false; fit(); if (want) start(); else flag(); }
 
   function api(ok, no) {
@@ -131,12 +133,13 @@
   function heard(s) {
     if (sliding || id !== V[cur].id) { if (s === 1 && P && ready) P.pauseVideo(); return; }
     state = s;
+    if (s === 1) E().start(id, after ? 'next' : 'tap'); else if (s === 3) E().hold(); else if (s === 0) { E().tick(1, 1); E().rest(); } else if (s === 2) E().rest();
     if (s === 1) { want = true; after = false; skips = 0; clearTimeout(guard); screen.classList.add('on'); run(true); bar(); }
     if (s === 2) { if (performance.now() - at0 < 900 || held) return; want = false; run(false); bar(); }        /* the last video's own pause can arrive late */
     if (s === 0) { run(false); want = true; after = true; go(1, true); return; }                /* the next one follows, like in any player */
     flag();
   }
-  function stop() { want = false; clearTimeout(guard); if (P && ready) try { P.pauseVideo(); } catch (e) {} state = state === 1 || state === 3 ? 2 : state; run(false); flag(); }
+  function stop() { want = false; E().rest(); clearTimeout(guard); if (P && ready) try { P.pauseVideo(); } catch (e) {} state = state === 1 || state === 3 ? 2 : state; run(false); flag(); }
   function toggle() { if (want) stop(); else if (sliding) { want = true; flag(); } else start(); }
 
   /* ---- the bar */
@@ -170,6 +173,9 @@
   if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { if (!e[0].isIntersecting && want) stop(); }, { threshold: .08 }).observe(flow);
   var rw = 0; function resize() { if (flow.clientWidth === rw) return; rw = flow.clientWidth; measure(); draw(); fit(); }
   window.addEventListener('resize', resize); if (window.ResizeObserver) new ResizeObserver(resize).observe(flow);
+
+  ytL.addEventListener('click', function () { E().out(V[cur].id); });
+  window.addEventListener('load', function () { E().seen(flow); });
 
   box.classList.add('js'); measure(); rw = flow.clientWidth; draw(); paint(); flag();
 

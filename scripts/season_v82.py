@@ -45,11 +45,31 @@ def cast():
     d = os.path.join(ROOT, 'assets', 'mascots')
     if not os.path.isdir(d): return
     names = sorted(f for f in os.listdir(d) if f.lower().endswith(('.webp', '.png')) and not f.startswith('_'))
-    txt = json.dumps({'cast': ['/assets/mascots/' + f for f in names]}, indent=1) + '\n'
+    small = small_cast(d, names)                                             # v133
+    txt = json.dumps({'cast': ['/assets/mascots/' + (small.get(f) or f) for f in names]}, indent=1) + '\n'
     p = os.path.join(d, 'cast.json')
     if not os.path.exists(p) or open(p, encoding='utf-8').read() != txt:
         open(p, 'w', encoding='utf-8').write(txt); WRITTEN.append('assets/mascots/cast.json')
     NOTES.append('%d characters in the newsletter cast' % len(names))
+
+
+def small_cast(d, names):
+    """v133: the drawings are 1.6 to 2 MB each and stand about 200 pixels high, so readers get a copy of about 50 KB (assets/mascots/small/).
+    A new drawing gets its copy with the next build; without Pillow the drawing itself is used."""
+    out, sd = {}, os.path.join(d, 'small'); os.makedirs(sd, exist_ok=True)
+    for f in names:
+        src, dst = os.path.join(d, f), os.path.join(sd, os.path.splitext(f)[0] + '.webp')
+        if not os.path.exists(dst):
+            try:
+                from PIL import Image
+                with Image.open(src) as im:
+                    im = im.convert('RGBA'); im.thumbnail((640, 640), Image.LANCZOS); im.save(dst, 'WEBP', quality=84, method=6); WRITTEN.append('assets/mascots/small/' + os.path.basename(dst))
+            except Exception as e: NOTES.append('%s keeps its full size: %s' % (f, e)); continue
+        out[f] = 'small/' + os.path.basename(dst)
+    keep = {os.path.basename(x) for x in out.values()}
+    for f in os.listdir(sd):
+        if f not in keep: os.remove(os.path.join(sd, f))
+    return out
 
 
 def build(today):

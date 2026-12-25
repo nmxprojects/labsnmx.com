@@ -61,14 +61,36 @@
     D.body.appendChild(dlg);
     dlg.addEventListener('click', function (e) { var g = e.target.closest('[data-go]'); if (g) return step(+g.getAttribute('data-go')); if (e.target === dlg || e.target.closest('.yt-x')) dlg.close(); });
     dlg.addEventListener('keydown', function (e) { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); step(e.key === 'ArrowDown' ? 1 : -1); } });
-    dlg.addEventListener('close', function () { dlg.querySelector('.yt-stage').innerHTML = ''; D.documentElement.style.overflow = ''; if (back) back.focus({ preventScroll: true }); });
+    dlg.querySelector('.yt-side a').addEventListener('click', function () { E().out(L[at].getAttribute('data-yt')); });
+    dlg.addEventListener('close', function () { quit(); dlg.querySelector('.yt-stage').innerHTML = ''; D.documentElement.style.overflow = ''; if (back) back.focus({ preventScroll: true }); });
   }
+  /* what gets watched here, for the dashboard (yt-sync.js keeps the count). YouTube's own small script says when the picture really plays; if
+     it can't load, the video plays all the same and only the start is counted */
+  var eye = null, P = null, clock = 0, late = 0, seat = 0;
+  function E() { return eye || (eye = window.NMX_VIEW ? window.NMX_VIEW('videos') : null) || { start: Object, tick: Object, hold: Object, rest: Object, out: Object, seen: Object }; }
+  function quit() { clearInterval(clock); clearTimeout(late); E().rest(); P = null; seat++; }
+  function api(ok) {
+    if (window.YT && window.YT.Player) return ok(); var was = window.onYouTubeIframeAPIReady; window.onYouTubeIframeAPIReady = function () { if (was) try { was(); } catch (e) {} ok(); };
+    if (D.getElementById('ytApi')) return; var s = D.createElement('script'); s.id = 'ytApi'; s.src = 'https://www.youtube.com/iframe_api'; s.async = true; s.onerror = function () { s.remove(); }; D.head.appendChild(s);
+  }
+  function listen(f, id) {
+    var mine = ++seat, on = false; function look() { try { E().tick(P.getCurrentTime() || 0, P.getDuration() || 0); } catch (e) {} }
+    late = setTimeout(function () { if (mine === seat && !on) { on = true; E().start(id, 'open'); E().hold(); } }, 6000);
+    api(function () {
+      if (mine !== seat) return;
+      try { P = new window.YT.Player(f, { events: { onStateChange: function (e) {
+        if (mine !== seat) return; var s = e.data;
+        if (s === 1) { on = true; E().start(id, 'tap'); clearInterval(clock); clock = setInterval(look, 500); } else { clearInterval(clock); if (s === 3) E().hold(); else if (s === 0) { E().tick(1, 1); E().rest(); } else if (s === 2) { look(); E().rest(); } }
+      } } }); } catch (e) {}
+    });
+  }
+  window.addEventListener('load', function () { E().seen(boxes[0].querySelector('a[data-yt]')); });
   function step(n) { if (at + n < 0 || at + n >= L.length) return; at += n; show(); }
   function show() {
-    var a = L[at], id = a.getAttribute('data-yt'), wide = !a.hasAttribute('data-short'), t = a.querySelector('.yt-t').textContent, f = D.createElement('iframe'), st = dlg.querySelector('.yt-stage');
+    quit(); var a = L[at], id = a.getAttribute('data-yt'), wide = !a.hasAttribute('data-short'), t = a.querySelector('.yt-t').textContent, f = D.createElement('iframe'), st = dlg.querySelector('.yt-stage');
     dlg.classList.toggle('wide', wide); f.title = t; f.referrerPolicy = 'strict-origin-when-cross-origin'; f.allowFullscreen = true;
-    f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share'; f.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&playsinline=1&rel=0';
-    st.innerHTML = ''; st.appendChild(f); dlg.querySelector('.yt-side p').textContent = t; dlg.querySelector('.yt-side small').textContent = (a.querySelector('.yt-m') || {}).textContent || ''; dlg.querySelector('.yt-side a').href = a.href;
+    f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share'; f.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&playsinline=1&rel=0&enablejsapi=1&origin=' + encodeURIComponent(location.origin);
+    st.innerHTML = ''; st.appendChild(f); listen(f, id); dlg.querySelector('.yt-side p').textContent = t; dlg.querySelector('.yt-side small').textContent = (a.querySelector('.yt-m') || {}).textContent || ''; dlg.querySelector('.yt-side a').href = a.href;
     dlg.querySelector('[data-go="-1"]').disabled = at === 0; dlg.querySelector('[data-go="1"]').disabled = at === L.length - 1;
   }
   /* in step with the channel (v130): a video taken down on YouTube leaves the grid, a renamed one gets its new title */
