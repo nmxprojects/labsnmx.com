@@ -5,10 +5,22 @@
 ## The publication
 - [Blog](https://labsnmx.com/blog/): 3–4 new articles every week. Each has key takeaways at the top, numbered sources and a fact-check date.
 - [News](https://labsnmx.com/news/): design, AI and marketing news from around the world, each story with a short NMX take and a link to the original source.
-- [Learn](https://labsnmx.com/learn/): free short courses (YouTube, brand identity, Meta ads, getting found in AI answers), and premium courses that open with a free studio pass (3D websites with Claude 5.6 and Astra 6.3, Reels and product ads, Talking-head shorts, Agents for your weekly work, Real objects with Claude 3D Builds).
+- [Learn](https://labsnmx.com/learn/): free hands-on lessons in design, video, content and AI tools (Photoshop, Illustrator, Premiere, After Effects, Claude, ChatGPT, Higgsfield, HeyGen), short courses on YouTube, brand identity, Meta ads and AI search, and premium courses that open with a free studio pass (3D websites with Claude 5.6 and Astra 6.3, Reels and product ads, Talking-head shorts, Agents for your weekly work, Real objects with Claude 3D Builds).
 - [Play](https://labsnmx.com/play/): quizzes and games for marketers and designers.
 - [Editorial standards](https://labsnmx.com/editorial-standards/): how we research, test, credit and correct.
 - [RSS feed](https://labsnmx.com/blog/feed.xml) · [Every post, summarised](https://labsnmx.com/llms-full.txt) · [Latest headlines as JSON](https://labsnmx.com/news/latest.json)
+
+## Learn: 42 free hands-on lessons
+
+Each lesson opens with something to try in the browser, then gives the steps for the real program, a free alternative and a 60-second version. No sign-up. All of them as data: https://labsnmx.com/learn/lessons.json
+
+- [Claude and ChatGPT from zero](https://labsnmx.com/learn/start-with-ai/): Six short lessons on Claude and ChatGPT for people who have never used them, or who get vague answers. Ask clearly, show an example, check the facts and build a small web page.
+- [Design basics, by hand](https://labsnmx.com/learn/design-basics/): Six lessons on what makes a picture or a poster work: light, cropping, type, contrast and order. No AI and no paid software. You practise on the page.
+- [Photoshop and Illustrator, one move at a time](https://labsnmx.com/learn/photoshop-and-illustrator/): Six lessons on the moves you use every day in Photoshop and Illustrator: layer masks, removing objects, Generative Fill, working without destroying anything, the pen tool and extending a picture. Practise in the browser first.
+- [Premiere and After Effects for people in a hurry](https://labsnmx.com/learn/premiere-and-after-effects/): Six editing lessons you can practise in the browser: cut the pauses, use J-cuts, break captions where people breathe, mix voice and music, ease an animation and turn a wide video into a tall one.
+- [AI video with Higgsfield and HeyGen](https://labsnmx.com/learn/higgsfield-and-heygen/): Six lessons on making AI video that doesn’t look like AI video: camera moves for Higgsfield, light in a prompt, one character across shots, a first HeyGen avatar, translations and the mistakes to look for.
+- [Content creation without AI](https://labsnmx.com/learn/content-creation/): Six lessons on content that people finish, all with your own head: a first line that stops the thumb, a 60-second script, one idea for many posts, a carousel people swipe, better B-roll and reading your numbers.
+- [Mix and match: Claude, ChatGPT, Adobe, Higgsfield and HeyGen together](https://labsnmx.com/learn/mix-and-match/): Six lessons on using several tools for one job: which AI does what, Claude running Higgsfield and HeyGen, Adobe inside a chat, a product photo that becomes an ad, a presenter video with B-roll, and one video in five languages.
 
 ## Latest articles
 - [The office Secret Santa problem starts with a name](https://labsnmx.com/blog/the-office-secret-santa-problem-starts-with-a-name/): A Gurugram employee drew a colleague she barely knew and turned to Reddit for gift ideas. Zepto’s Secret Santa gives people a way to share preferences before the gift is chosen, which makes the exchange easier to organise. The interesting part is how a small wishlist can help strangers choose something thoughtful. (24 December 2026, Aanya Sharma)

@@ -1,0 +1,2134 @@
+{
+ "name": "NMX Labs, Learn",
+ "url": "https://labsnmx.com/learn/",
+ "description": "Free, hands-on lessons in design, video, content and AI tools. Each one starts with a practice piece in the browser. No sign-up.",
+ "language": "en",
+ "cost": "free",
+ "updated": "2026-12-25",
+ "paths": [
+  {
+   "name": "Claude and ChatGPT from zero",
+   "url": "https://labsnmx.com/learn/start-with-ai/",
+   "description": "Six short lessons on Claude and ChatGPT for people who have never used them, or who get vague answers. Ask clearly, show an example, check the facts and build a small web page.",
+   "lessons": [
+    {
+     "name": "How to write a good prompt: four things to say every time",
+     "url": "https://labsnmx.com/learn/write-a-good-prompt/",
+     "level": "Beginner",
+     "minutes": 3,
+     "uses_ai": true,
+     "tools": [
+      "Claude",
+      "ChatGPT"
+     ],
+     "practice": "Add the four pieces one by one and watch the answer change.",
+     "answer": "A good prompt says four things: what you want, who it’s for, what the answer should look like, and what to leave out. You don’t need special words. Write it the way you’d brief a new colleague who is clever but has never met you.",
+     "sixty_seconds": [
+      {
+       "seconds": 7,
+       "say": "You ask AI for something, and what comes back sounds like nobody wrote it.",
+       "show": "A bland invitation on a phone screen"
+      },
+      {
+       "seconds": 8,
+       "say": "Blame the question, and fix it. Here are the four things to say.",
+       "show": "Four empty boxes"
+      },
+      {
+       "seconds": 9,
+       "say": "One: what you want. An invitation to our shop opening.",
+       "show": "The first box fills"
+      },
+      {
+       "seconds": 10,
+       "say": "Two: who it’s for. Neighbours who walk past every day and never come in.",
+       "show": "The second box, and the text warms up"
+      },
+      {
+       "seconds": 10,
+       "say": "Three: the shape. Five lines, ready to print.",
+       "show": "The text shrinks to five lines"
+      },
+      {
+       "seconds": 8,
+       "say": "Four: the limit. Don’t promise a discount.",
+       "show": "A discount line gets crossed out"
+      },
+      {
+       "seconds": 8,
+       "say": "Same AI, same minute. Try it on the next message you’re putting off.",
+       "show": "Before and after, side by side"
+      }
+     ]
+    },
+    {
+     "name": "How to make AI write in your style: show it one example",
+     "url": "https://labsnmx.com/learn/show-ai-an-example/",
+     "level": "Beginner",
+     "minutes": 3,
+     "uses_ai": true,
+     "tools": [
+      "Claude",
+      "ChatGPT"
+     ],
+     "practice": "Give it an example, then say what to copy and what to leave alone.",
+     "answer": "To get writing in your style, paste two or three things you’ve already written and say what to copy from them: the length, the rhythm, the words you use. AI follows an example far more closely than a description like “friendly but professional”.",
+     "sixty_seconds": [
+      {
+       "seconds": 7,
+       "say": "“Friendly but professional.” Every AI has heard that, and none of them know what it means.",
+       "show": "The words typed, then deleted"
+      },
+      {
+       "seconds": 9,
+       "say": "So don’t describe your style. Show it. Copy two messages you wrote and still like.",
+       "show": "Two chat bubbles being copied"
+      },
+      {
+       "seconds": 10,
+       "say": "Paste them in and say: these are mine, look at my sentences and my words.",
+       "show": "The paste"
+      },
+      {
+       "seconds": 10,
+       "say": "Ask what it noticed. It’ll say something like: short lines, no greetings, one joke at the end.",
+       "show": "A short list appears"
+      },
+      {
+       "seconds": 10,
+       "say": "Then give it the new job. Write this caption the same way.",
+       "show": "The caption types itself"
+      },
+      {
+       "seconds": 8,
+       "say": "Change what isn’t you, and paste your version back. It learns within the chat.",
+       "show": "One word swapped"
+      },
+      {
+       "seconds": 6,
+       "say": "Two examples beat ten adjectives. Every time.",
+       "show": "The final caption"
+      }
+     ]
+    },
+    {
+     "name": "How to check if AI is right (before you repeat it)",
+     "url": "https://labsnmx.com/learn/check-what-ai-tells-you/",
+     "level": "Beginner",
+     "minutes": 3,
+     "uses_ai": true,
+     "tools": [
+      "Claude",
+      "ChatGPT"
+     ],
+     "practice": "Sort the cards: which ones would you check before you repeat them?",
+     "answer": "Check anything with a name, a number, a date, a price or a quote in it, because those are what AI gets wrong most quietly. Ask it for the source, open the page yourself, and look for the sentence. Ideas, drafts and rewording need no checking, only your taste.",
+     "sixty_seconds": [
+      {
+       "seconds": 8,
+       "say": "AI can be wrong and sound completely sure. So how do you know what to check?",
+       "show": "A confident answer on screen"
+      },
+      {
+       "seconds": 9,
+       "say": "Easy. Look for five things: names, numbers, dates, prices and quotes.",
+       "show": "Five words light up in the text"
+      },
+      {
+       "seconds": 8,
+       "say": "Ideas? Fine. Rewording? Fine. Those can’t be wrong, only good or bad.",
+       "show": "The rest of the text fades"
+      },
+      {
+       "seconds": 11,
+       "say": "Now add one line to your question: link the page for every fact. Then open the link.",
+       "show": "The link opens"
+      },
+      {
+       "seconds": 10,
+       "say": "Find the sentence. Not the topic, the sentence. If it isn’t there, it doesn’t count.",
+       "show": "Searching the page for the words"
+      },
+      {
+       "seconds": 14,
+       "say": "Thirty seconds of checking, and you’re the person in the group whose facts are right.",
+       "show": "A tick next to each marked word"
+      }
+     ]
+    },
+    {
+     "name": "Claude or ChatGPT: which one should you use?",
+     "url": "https://labsnmx.com/learn/claude-or-chatgpt/",
+     "level": "Intermediate",
+     "minutes": 3,
+     "uses_ai": true,
+     "tools": [
+      "Claude",
+      "ChatGPT"
+     ],
+     "practice": "Eight jobs. Where would you take each one?",
+     "answer": "Use whichever you already have for writing, planning and questions: both are very good at them. Choose ChatGPT when you want a picture made in the chat or an answer about a video file. Choose Claude when you want a document, a small app or a page you can edit next to the chat, or to work through long files. Try the same question in both once a month, because they change.",
+     "sixty_seconds": [
+      {
+       "seconds": 7,
+       "say": "Claude or ChatGPT? Wrong question. Ask what you want in your hands at the end.",
+       "show": "Two chat windows"
+      },
+      {
+       "seconds": 9,
+       "say": "A picture, right there in the chat? ChatGPT.",
+       "show": "A picture appears"
+      },
+      {
+       "seconds": 9,
+       "say": "A page, a small app or a document you can edit beside the chat? Claude.",
+       "show": "A page builds next to the chat"
+      },
+      {
+       "seconds": 9,
+       "say": "An email, a plan, a table? Either. They’re both very good.",
+       "show": "Two almost equal emails"
+      },
+      {
+       "seconds": 12,
+       "say": "Not sure? Paste the same prompt into both, and count what you had to fix.",
+       "show": "A tally: two, five"
+      },
+      {
+       "seconds": 14,
+       "say": "And the best trick: give one’s answer to the other and ask what’s wrong with it.",
+       "show": "Red marks appear on the text"
+      }
+     ]
+    },
+    {
+     "name": "How to make a web page with AI, without writing code",
+     "url": "https://labsnmx.com/learn/make-a-web-page-with-ai/",
+     "level": "Intermediate",
+     "minutes": 4,
+     "uses_ai": true,
+     "tools": [
+      "Claude",
+      "ChatGPT"
+     ],
+     "practice": "Add your four sentences and watch the page grow up.",
+     "answer": "Ask Claude or ChatGPT to build one page with one job, and tell it the real words, one colour, what people should press and how it should look on a phone. It writes the code and shows you the page. Then you say what to change in plain language until it’s right.",
+     "sixty_seconds": [
+      {
+       "seconds": 6,
+       "say": "You can make a web page in one minute. Here’s how to make a good one in five.",
+       "show": "A plain page appears"
+      },
+      {
+       "seconds": 10,
+       "say": "First, paste the real words. Your hours, your prices, your address. Never let AI invent those.",
+       "show": "The text lands on the page"
+      },
+      {
+       "seconds": 9,
+       "say": "Then one colour. Just one.",
+       "show": "The page takes the colour"
+      },
+      {
+       "seconds": 9,
+       "say": "Then the one thing people should press, and what it does.",
+       "show": "A button appears and rings a phone"
+      },
+      {
+       "seconds": 10,
+       "say": "Then say: it has to work on a phone first. And look at it on yours.",
+       "show": "The page on a real phone"
+      },
+      {
+       "seconds": 10,
+       "say": "Now fix one thing at a time. Bigger prices. More space. No icons.",
+       "show": "Three quick changes"
+      },
+      {
+       "seconds": 6,
+       "say": "Five sentences, one page, and it’s yours.",
+       "show": "The finished page"
+      }
+     ]
+    },
+    {
+     "name": "How to write instructions Claude and ChatGPT follow every time",
+     "url": "https://labsnmx.com/learn/give-ai-standing-instructions/",
+     "level": "Intermediate",
+     "minutes": 3,
+     "uses_ai": true,
+     "tools": [
+      "Claude",
+      "ChatGPT"
+     ],
+     "practice": "Rule or wish? Sort them.",
+     "answer": "Put your standing instructions into a project in Claude or ChatGPT, or into the settings for all chats. Write them as rules the AI can check: a number, a yes or no, a list of words. “Keep it natural” is a wish. “No sentence over 20 words” is a rule.",
+     "sixty_seconds": [
+      {
+       "seconds": 8,
+       "say": "If you type the same correction every day, you’re doing the AI’s job.",
+       "show": "“Shorter!” typed three times"
+      },
+      {
+       "seconds": 9,
+       "say": "Write it down once, in a project. But write rules, not wishes.",
+       "show": "A project opens"
+      },
+      {
+       "seconds": 10,
+       "say": "“Sound natural” is a wish. Nobody can check that.",
+       "show": "The line gets crossed out"
+      },
+      {
+       "seconds": 10,
+       "say": "“No sentence over 20 words” is a rule. Yes or no, done.",
+       "show": "The line gets a tick"
+      },
+      {
+       "seconds": 9,
+       "say": "Five to ten lines. Not fifty, or the important one drowns.",
+       "show": "A list shrinks"
+      },
+      {
+       "seconds": 14,
+       "say": "And add this one: if something’s missing, ask me one question first. That line alone saves an hour a week.",
+       "show": "The AI asks one short question"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Design basics, by hand",
+   "url": "https://labsnmx.com/learn/design-basics/",
+   "description": "Six lessons on what makes a picture or a poster work: light, cropping, type, contrast and order. No AI and no paid software. You practise on the page.",
+   "lessons": [
+    {
+     "name": "How to light a product photo with one lamp",
+     "url": "https://labsnmx.com/learn/find-the-light/",
+     "level": "Beginner",
+     "minutes": 3,
+     "uses_ai": false,
+     "tools": [
+      "Phone"
+     ],
+     "practice": "Three tasks, one lamp. Drag it around the table.",
+     "answer": "For a product photo, put one lamp or a window to the side of the object, a little behind it, and switch off the other lights. Light from the side shows shape and texture. Light from beside the camera flattens everything, and light from behind draws a bright edge.",
+     "sixty_seconds": [
+      {
+       "seconds": 6,
+       "say": "One bottle, one orange, one lamp. Watch what the lamp does.",
+       "show": "The still life, dark"
+      },
+      {
+       "seconds": 9,
+       "say": "Lamp next to the camera: everything’s there, and nothing’s interesting.",
+       "show": "Flat light"
+      },
+      {
+       "seconds": 10,
+       "say": "Lamp to the side: suddenly you can feel the skin of the orange.",
+       "show": "Side light, close-up of the peel"
+      },
+      {
+       "seconds": 10,
+       "say": "Lamp behind: the edges light up, and it looks expensive.",
+       "show": "Rim light on the bottle"
+      },
+      {
+       "seconds": 9,
+       "say": "At home, start by switching off the ceiling light. Everybody forgets that.",
+       "show": "A hand at a switch"
+      },
+      {
+       "seconds": 10,
+       "say": "Then a white sheet of paper on the dark side, and the shadow opens.",
+       "show": "The paper slides in"
+      },
+      {
+       "seconds": 6,
+       "say": "One lamp. Three photos. Try it tonight.",
+       "show": "The three photos in a row"
+      }
+     ]
+    },
+    {
+     "name": "How to crop a photo so people look at the right thing",
+     "url": "https://labsnmx.com/learn/crop-a-photo/",
+     "level": "Beginner",
+     "minutes": 3,
+     "uses_ai": false,
+     "tools": [
+      "Phone"
+     ],
+     "practice": "Move and shrink the frame until all four lines have a tick.",
+     "answer": "Crop until there’s one thing to look at. Keep it whole, let it fill about half of the picture, and place it a third of the way in from one side instead of in the dead centre. Then check the edges: whatever is cut in half there will pull the eye away.",
+     "sixty_seconds": [
+      {
+       "seconds": 7,
+       "say": "There’s a good photo hiding in this one. Let’s dig it out.",
+       "show": "A busy wide photo"
+      },
+      {
+       "seconds": 8,
+       "say": "First question: what is it about? One thing. Say it aloud.",
+       "show": "The armchair gets a circle"
+      },
+      {
+       "seconds": 9,
+       "say": "Pull the frame in until that one thing fills half the picture.",
+       "show": "The frame closes in"
+      },
+      {
+       "seconds": 10,
+       "say": "Now move it off the centre. A third from the side. Feels calmer, doesn’t it?",
+       "show": "The frame slides"
+      },
+      {
+       "seconds": 10,
+       "say": "Last look: go around the edge. Anything cut in half? Out.",
+       "show": "A half lamp disappears"
+      },
+      {
+       "seconds": 8,
+       "say": "Before. After. Nothing was added.",
+       "show": "Side by side"
+      },
+      {
+       "seconds": 8,
+       "say": "Open your camera roll and do one now. It takes ten seconds.",
+       "show": "A thumb scrolling"
+      }
+     ]
+    },
+    {
+     "name": "How to make a headline people can read on a phone",
+     "url": "https://labsnmx.com/learn/headline-people-can-read/",
+     "level": "Beginner",
+     "minutes": 3,
+     "uses_ai": false,
+     "tools": [
+      "Canva",
+      "Phone"
+     ],
+     "practice": "Make this poster readable in somebody’s feed. Watch the small one.",
+     "answer": "Use six words or fewer, set them as large as the space allows, keep the lines close together and put them on a background with strong contrast. Then look at the design at the size of a thumbnail. If you can’t read it there in one second, nobody will tap it.",
+     "sixty_seconds": [
+      {
+       "seconds": 7,
+       "say": "This is how big your poster is when people decide whether to stop.",
+       "show": "A stamp-sized poster in a feed"
+      },
+      {
+       "seconds": 8,
+       "say": "Can you read it? Neither can they. Let’s fix it.",
+       "show": "Squinting, zoom in"
+      },
+      {
+       "seconds": 9,
+       "say": "First, words. Eleven of them. We only need five.",
+       "show": "Words fall away"
+      },
+      {
+       "seconds": 9,
+       "say": "Bigger. No, bigger. More than feels polite.",
+       "show": "The type grows"
+      },
+      {
+       "seconds": 9,
+       "say": "Lines closer together, so it reads as one block.",
+       "show": "The lines snap together"
+      },
+      {
+       "seconds": 9,
+       "say": "Dark on light. Not grey on beige.",
+       "show": "The colour changes"
+      },
+      {
+       "seconds": 9,
+       "say": "Now make it small again. There you go. Do that test every time.",
+       "show": "The stamp, readable"
+      }
+     ]
+    },
+    {
+     "name": "How to check colour contrast, so everybody can read it",
+     "url": "https://labsnmx.com/learn/colour-contrast/",
+     "level": "Beginner",
+     "minutes": 2,
+     "uses_ai": false,
+     "tools": [
+      "Any design tool"
+     ],
+     "practice": "Three backgrounds. Find a text colour for each that everybody can read.",
+     "answer": "Text needs a contrast of at least 4.5 to 1 against its background, or 3 to 1 if it’s large. That’s the level the web accessibility guidelines ask for. White on yellow or on light orange fails; dark ink on them passes easily.",
+     "sixty_seconds": [
+      {
+       "seconds": 7,
+       "say": "White text on yellow. Looks fresh. Can you read it in the sun?",
+       "show": "The text vanishes in glare"
+      },
+      {
+       "seconds": 9,
+       "say": "There’s a number for this. Contrast. You need at least 4.5 to 1.",
+       "show": "The number appears"
+      },
+      {
+       "seconds": 9,
+       "say": "White on yellow? Not even 2.",
+       "show": "1.6 in red"
+      },
+      {
+       "seconds": 10,
+       "say": "Don’t change your yellow. Change the text. Darker, darker, there.",
+       "show": "The slider moves"
+      },
+      {
+       "seconds": 10,
+       "say": "Orange, same thing. Dark ink wins.",
+       "show": "The orange sample"
+      },
+      {
+       "seconds": 8,
+       "say": "Free contrast checkers tell you in one second.",
+       "show": "A checker on screen"
+      },
+      {
+       "seconds": 7,
+       "say": "Check your brand colours once, and never argue again.",
+       "show": "A small table with crosses"
+      }
+     ]
+    },
+    {
+     "name": "What’s wrong with this poster? Five mistakes to spot",
+     "url": "https://labsnmx.com/learn/fix-a-poster/",
+     "level": "Intermediate",
+     "minutes": 3,
+     "uses_ai": false,
+     "tools": [
+      "Any design tool"
+     ],
+     "practice": "Tap the five mistakes. Each one gets fixed in front of you.",
+     "answer": "Most weak posters have the same five mistakes: two things shout at once, edges don’t line up, the space is squeezed, the text is hard to read against its background, and nobody knows what to do next. Fix them in that order, because the first ones often cure the others.",
+     "sixty_seconds": [
+      {
+       "seconds": 6,
+       "say": "Five things are wrong with this poster. Pause and find them.",
+       "show": "The bad poster"
+      },
+      {
+       "seconds": 9,
+       "say": "One: two headlines, same size. Your eye doesn’t know where to go.",
+       "show": "One shrinks"
+      },
+      {
+       "seconds": 9,
+       "say": "Two: nothing lines up. Give everything one left edge.",
+       "show": "Things snap to a line"
+      },
+      {
+       "seconds": 9,
+       "say": "Three: it’s all squeezed against the border. Let it breathe.",
+       "show": "The margin opens"
+      },
+      {
+       "seconds": 9,
+       "say": "Four: grey on pink. You can’t read the date.",
+       "show": "The date turns dark"
+      },
+      {
+       "seconds": 9,
+       "say": "Five: nice poster, but what should I do? Say it.",
+       "show": "“Doors 7 pm” appears"
+      },
+      {
+       "seconds": 9,
+       "say": "Same words, same colours, same picture. That’s all design is, most days.",
+       "show": "Before and after"
+      }
+     ]
+    },
+    {
+     "name": "How to fix a photo that’s too dark or too blue",
+     "url": "https://labsnmx.com/learn/fix-photo-colour/",
+     "level": "Intermediate",
+     "minutes": 3,
+     "uses_ai": false,
+     "tools": [
+      "Phone",
+      "Lightroom"
+     ],
+     "practice": "Bring this photo back. Look at the white frame: is it white?",
+     "answer": "Fix the brightness first, then the colour temperature, then the contrast. To get the temperature right, look at something that should be white, such as a wall, a shirt or a sheet of paper, and warm the picture up until it isn’t blue any more. Saturation comes last, and you need less of it than you think.",
+     "sixty_seconds": [
+      {
+       "seconds": 6,
+       "say": "Dark, blue, sad. This photo is one filter away from getting worse.",
+       "show": "The bad photo"
+      },
+      {
+       "seconds": 9,
+       "say": "Three sliders. First exposure: up, until the thing you care about looks right.",
+       "show": "The picture brightens"
+      },
+      {
+       "seconds": 11,
+       "say": "Second, warmth. Look at something white. It’s blue. Warmer, warmer, stop.",
+       "show": "The frame turns white"
+      },
+      {
+       "seconds": 9,
+       "say": "Third, contrast. A little.",
+       "show": "Depth comes back"
+      },
+      {
+       "seconds": 8,
+       "say": "Saturation? Later, and less than you think.",
+       "show": "A hand pulls the slider back"
+      },
+      {
+       "seconds": 9,
+       "say": "Press and hold to see where you started.",
+       "show": "Before, after, before, after"
+      },
+      {
+       "seconds": 8,
+       "say": "Brightness, warmth, contrast. In that order, every photo.",
+       "show": "Three words"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Photoshop and Illustrator, one move at a time",
+   "url": "https://labsnmx.com/learn/photoshop-and-illustrator/",
+   "description": "Six lessons on the moves you use every day in Photoshop and Illustrator: layer masks, removing objects, Generative Fill, working without destroying anything, the pen tool and extending a picture. Practise in the browser first.",
+   "lessons": [
+    {
+     "name": "How to use a layer mask in Photoshop",
+     "url": "https://labsnmx.com/learn/photoshop-layer-mask/",
+     "level": "Beginner",
+     "minutes": 3,
+     "uses_ai": false,
+     "tools": [
+      "Photoshop"
+     ],
+     "practice": "It’s daytime in this studio, and there’s a night version underneath. Paint the two rooms at the top left into the night.",
+     "answer": "A layer mask hides parts of a layer without deleting them. Select the layer, click Add layer mask at the bottom of the Layers panel, and paint on the mask with a brush. Black hides, white brings back, grey is half see-through. If you make a mistake, switch colour and paint it back.",
+     "sixty_seconds": [
+      {
+       "seconds": 7,
+       "say": "Stop using the eraser in Photoshop. There’s something better, and it’s easier.",
+       "show": "The eraser tool, crossed out"
+      },
+      {
+       "seconds": 9,
+       "say": "Two pictures. Day on top, night underneath.",
+       "show": "The two layers slide over each other"
+      },
+      {
+       "seconds": 10,
+       "say": "Click the top one. Click this button, Add layer mask. See the white rectangle?",
+       "show": "The button, then the rectangle"
+      },
+      {
+       "seconds": 11,
+       "say": "Now paint on it with black. The night comes through. Nothing’s been erased, only hidden.",
+       "show": "The rooms go dark under the brush"
+      },
+      {
+       "seconds": 9,
+       "say": "Painted over the edge? Press X for white, and paint it back.",
+       "show": "The edge comes back"
+      },
+      {
+       "seconds": 7,
+       "say": "Black hides. White brings back. That’s it.",
+       "show": "Two words, two colours"
+      },
+      {
+       "seconds": 7,
+       "say": "You’ll use this every single day. Practise it for free, link below.",
+       "show": "The practice piece on a phone"
+      }
+     ]
+    },
+    {
+     "name": "How to remove an object from a photo in Photoshop",
+     "url": "https://labsnmx.com/learn/remove-object-photoshop/",
+     "level": "Beginner",
+     "minutes": 2,
+     "uses_ai": true,
+     "tools": [
+      "Photoshop"
+     ],
+     "practice": "Clean this table. Brush over the cable, the red box and the coin.",
+     "answer": "In Photoshop, take the Remove tool, set the brush a little larger than the thing you want gone, and paint over it, including its shadow. Let go, and Photoshop rebuilds what was behind it. For anything big, do it in several small strokes instead of one large one.",
+     "sixty_seconds": [
+      {
+       "seconds": 6,
+       "say": "This photo is perfect. Except for that.",
+       "show": "The cable gets a circle"
+      },
+      {
+       "seconds": 9,
+       "say": "In Photoshop, take the Remove tool. New layer first, so the photo stays safe.",
+       "show": "The tool, the new layer"
+      },
+      {
+       "seconds": 11,
+       "say": "Brush a bit bigger than the thing, and paint over all of it. The shadow too!",
+       "show": "The stroke over cable and shadow"
+      },
+      {
+       "seconds": 7,
+       "say": "Let go.",
+       "show": "It vanishes"
+      },
+      {
+       "seconds": 11,
+       "say": "Now the bit most people miss: look at the lines behind it. Is the edge still straight?",
+       "show": "Zoom on the table edge"
+      },
+      {
+       "seconds": 9,
+       "say": "Big things? Small strokes, from the outside in.",
+       "show": "A box disappears in three strokes"
+      },
+      {
+       "seconds": 7,
+       "say": "Practise it on our page first. Three things, twenty seconds.",
+       "show": "The practice piece"
+      }
+     ]
+    },
+    {
+     "name": "How to use Generative Fill in Photoshop so it looks real",
+     "url": "https://labsnmx.com/learn/photoshop-generative-fill/",
+     "level": "Intermediate",
+     "minutes": 3,
+     "uses_ai": true,
+     "tools": [
+      "Photoshop",
+      "Firefly"
+     ],
+     "practice": "Build the description piece by piece and see what each one fixes.",
+     "answer": "Select an area a bit larger than the thing you want, including the place where its shadow will fall, click Generative Fill and describe the object in a few words: what it is, what it’s made of and where the light comes from. You get three versions on their own layer with a mask, so your photo stays as it was.",
+     "sixty_seconds": [
+      {
+       "seconds": 6,
+       "say": "You can always tell when somebody added something with AI. Here’s why.",
+       "show": "A vase with no shadow"
+      },
+      {
+       "seconds": 9,
+       "say": "They selected only the object. No room for the shadow.",
+       "show": "A tight selection"
+      },
+      {
+       "seconds": 9,
+       "say": "So select more: the vase, and the table next to it.",
+       "show": "A loose selection"
+      },
+      {
+       "seconds": 12,
+       "say": "Then say four things. What it is. What it’s made of. Where the light comes from. Where the shadow falls.",
+       "show": "The words appear one by one"
+      },
+      {
+       "seconds": 9,
+       "say": "Three versions. Pick one. It’s on its own layer, with a mask.",
+       "show": "The three versions"
+      },
+      {
+       "seconds": 8,
+       "say": "See the shadow? That’s what makes it real.",
+       "show": "Zoom on the shadow"
+      },
+      {
+       "seconds": 7,
+       "say": "Object, material, light, shadow. Save this.",
+       "show": "Four words"
+      }
+     ]
+    },
+    {
+     "name": "How to edit in Photoshop without destroying your photo",
+     "url": "https://labsnmx.com/learn/edit-without-destroying/",
+     "level": "Intermediate",
+     "minutes": 3,
+     "uses_ai": false,
+     "tools": [
+      "Photoshop"
+     ],
+     "practice": "Could you undo this next week? Sort eight ways of working.",
+     "answer": "Never change the photo itself. Put every change on its own layer: adjustment layers for colour, masks instead of the eraser, a new empty layer for retouching, and a smart object before you scale or filter anything. Then you can switch off, change or undo each step next week.",
+     "sixty_seconds": [
+      {
+       "seconds": 7,
+       "say": "“Can we go back to Tuesday’s version?” Four words that ruin a designer’s day.",
+       "show": "A message on the phone"
+      },
+      {
+       "seconds": 9,
+       "say": "Unless you work like this. Rule one: nobody touches the photo. Lock it.",
+       "show": "The lock closes"
+      },
+      {
+       "seconds": 9,
+       "say": "Colour goes on an adjustment layer.",
+       "show": "The layer appears, on, off, on"
+      },
+      {
+       "seconds": 9,
+       "say": "Hiding goes on a mask. No eraser. Ever.",
+       "show": "The eraser goes in the bin"
+      },
+      {
+       "seconds": 9,
+       "say": "Retouching goes on an empty layer.",
+       "show": "A stray hair disappears on its own layer"
+      },
+      {
+       "seconds": 10,
+       "say": "And before you scale anything: Convert to Smart Object. Small, big, still sharp.",
+       "show": "A picture shrinks and grows"
+      },
+      {
+       "seconds": 7,
+       "say": "Tuesday’s version? One click.",
+       "show": "The layers switch off"
+      }
+     ]
+    },
+    {
+     "name": "How to use the pen tool in Illustrator",
+     "url": "https://labsnmx.com/learn/illustrator-pen-tool/",
+     "level": "Intermediate",
+     "minutes": 4,
+     "uses_ai": false,
+     "tools": [
+      "Illustrator"
+     ],
+     "practice": "Pull the two round handles until your line covers the dashed one. Three lines, each a bit trickier.",
+     "answer": "Click for a corner, click and drag for a curve. Put a point only where the curve changes direction, not in the middle of it, and drag in the direction the line is travelling. Each handle controls how the line leaves or reaches its point. Two points are enough for most curves.",
+     "sixty_seconds": [
+      {
+       "seconds": 6,
+       "say": "Everybody gives up on the pen tool. Give me one minute.",
+       "show": "A wobbly line with twenty points"
+      },
+      {
+       "seconds": 9,
+       "say": "Rule one: click for a corner. Click and drag for a curve.",
+       "show": "Both, side by side"
+      },
+      {
+       "seconds": 11,
+       "say": "Rule two: put points where the curve turns. Not in the middle.",
+       "show": "Points on the turning places of an S"
+      },
+      {
+       "seconds": 11,
+       "say": "Drag the way the line is going. See the handle? It’s the steering wheel.",
+       "show": "A handle turns, the line follows"
+      },
+      {
+       "seconds": 9,
+       "say": "Twenty points, bumpy. Four points, smooth.",
+       "show": "The two lines compared"
+      },
+      {
+       "seconds": 7,
+       "say": "Fix it later with the white arrow. Press A.",
+       "show": "A handle is adjusted"
+      },
+      {
+       "seconds": 7,
+       "say": "Three practice curves on our page. You’ll have it in two minutes.",
+       "show": "The practice piece"
+      }
+     ]
+    },
+    {
+     "name": "How to turn one picture into every format: crop, expand or redo",
+     "url": "https://labsnmx.com/learn/one-picture-every-format/",
+     "level": "Advanced",
+     "minutes": 3,
+     "uses_ai": true,
+     "tools": [
+      "Photoshop",
+      "Firefly"
+     ],
+     "practice": "Crop it, expand it or redo it? Decide for eight cases.",
+     "answer": "Crop when the subject still has room in the new shape. Use Generative Expand when you need more background and the background is simple: a wall, sky, a table. Do it again, or design around it, when the new shape would need more of a person, a product or readable text, because AI has to invent those.",
+     "sixty_seconds": [
+      {
+       "seconds": 6,
+       "say": "One photo. Six formats. Five seconds each. Ready?",
+       "show": "Six empty frames"
+      },
+      {
+       "seconds": 9,
+       "say": "Feed? The subject fits. Crop.",
+       "show": "Crop to 4:5"
+      },
+      {
+       "seconds": 11,
+       "say": "Story? Too narrow. But the background’s a plain wall, so expand it.",
+       "show": "The wall grows upwards"
+      },
+      {
+       "seconds": 11,
+       "say": "Banner? You’d need more of her arm. AI would invent it. Don’t. Put the headline there.",
+       "show": "A headline fills the empty side"
+      },
+      {
+       "seconds": 9,
+       "say": "Then check the seam. Lines, patterns, shadows.",
+       "show": "Zoom on the seam"
+      },
+      {
+       "seconds": 14,
+       "say": "Crop if it fits. Expand if it’s only background. Redo if it’s a person or a product. That’s the whole system.",
+       "show": "Three words with ticks"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Premiere and After Effects for people in a hurry",
+   "url": "https://labsnmx.com/learn/premiere-and-after-effects/",
+   "description": "Six editing lessons you can practise in the browser: cut the pauses, use J-cuts, break captions where people breathe, mix voice and music, ease an animation and turn a wide video into a tall one.",
+   "lessons": [
+    {
+     "name": "How to cut pauses and “ums” in Premiere, by editing the text",
+     "url": "https://labsnmx.com/learn/cut-pauses-in-premiere/",
+     "level": "Beginner",
+     "minutes": 3,
+     "uses_ai": true,
+     "tools": [
+      "Premiere"
+     ],
+     "practice": "Tap the pauses and the ums to cut them. But one pause belongs there. Which one?",
+     "answer": "In Premiere, open the Text panel, transcribe your clip and use the filter in the Transcript tab to find pauses and filler words. Delete them, and the video gets cut at the same places. Keep one pause: the one right before your most important sentence.",
+     "sixty_seconds": [
+      {
+       "seconds": 6,
+       "say": "This video is thirteen seconds long. Five of them are nothing.",
+       "show": "A waveform with gaps"
+      },
+      {
+       "seconds": 9,
+       "say": "In Premiere, open the Text panel and transcribe the clip.",
+       "show": "The transcript appears"
+      },
+      {
+       "seconds": 10,
+       "say": "Click the filter: pauses. There they are. And the ums.",
+       "show": "The gaps light up"
+      },
+      {
+       "seconds": 8,
+       "say": "Delete. The video cuts itself.",
+       "show": "The timeline closes up"
+      },
+      {
+       "seconds": 11,
+       "say": "But wait. Not this one. The silence before the important sentence stays.",
+       "show": "One gap comes back"
+      },
+      {
+       "seconds": 9,
+       "say": "Listen: with it, and without it. Hear the difference?",
+       "show": "Both versions"
+      },
+      {
+       "seconds": 7,
+       "say": "Cut the noise. Keep the drama.",
+       "show": "The final line"
+      }
+     ]
+    },
+    {
+     "name": "How to break captions so people can actually read them",
+     "url": "https://labsnmx.com/learn/captions-people-can-read/",
+     "level": "Beginner",
+     "minutes": 3,
+     "uses_ai": false,
+     "tools": [
+      "Premiere",
+      "CapCut"
+     ],
+     "practice": "Break this sentence into captions. Then play it.",
+     "answer": "Show three to five words at a time, break where you’d take a breath, and never end a caption on a small word like “the” or “to”. Put them in the middle of the screen, above the buttons, in one size, with a strong contrast to the picture.",
+     "sixty_seconds": [
+      {
+       "seconds": 6,
+       "say": "Most people watch this without sound. So read this one.",
+       "show": "A caption that’s much too long"
+      },
+      {
+       "seconds": 8,
+       "say": "Too long. You read, and miss the picture.",
+       "show": "Eyes move away from the picture"
+      },
+      {
+       "seconds": 10,
+       "say": "Three to five words. Break where you’d breathe.",
+       "show": "The sentence breaks into four"
+      },
+      {
+       "seconds": 11,
+       "say": "And never end on a small word. “I put the…” the what?",
+       "show": "“the” jumps to the next line"
+      },
+      {
+       "seconds": 8,
+       "say": "Put them in the middle. Down there are the buttons.",
+       "show": "The caption moves up"
+      },
+      {
+       "seconds": 9,
+       "say": "Watch it without sound once. If you get it, they get it.",
+       "show": "The video, muted"
+      },
+      {
+       "seconds": 8,
+       "say": "Fix the breaks. It takes one minute.",
+       "show": "Before and after"
+      }
+     ]
+    },
+    {
+     "name": "J-cut and L-cut: what they are and how to make them",
+     "url": "https://labsnmx.com/learn/j-cut-and-l-cut/",
+     "level": "Intermediate",
+     "minutes": 3,
+     "uses_ai": false,
+     "tools": [
+      "Premiere"
+     ],
+     "practice": "Move the sound’s cut. First make a J-cut, then an L-cut. Press play and listen.",
+     "answer": "In a J-cut, the sound of the next shot starts before its picture. In an L-cut, the sound of the last shot goes on under the next picture. You make both the same way: unlink the sound from the picture and move only the sound’s cut, usually by half a second to a second.",
+     "sixty_seconds": [
+      {
+       "seconds": 6,
+       "say": "Close your eyes. What’s the next scene?",
+       "show": "Black, the sound of rain"
+      },
+      {
+       "seconds": 7,
+       "say": "Rain. You knew before you saw it. That’s a J-cut.",
+       "show": "The rainy street"
+      },
+      {
+       "seconds": 10,
+       "say": "Normal cut: picture and sound change together. A bit stiff.",
+       "show": "A hard cut"
+      },
+      {
+       "seconds": 10,
+       "say": "Now drag only the sound to the left. The rain starts while we’re still in the café.",
+       "show": "The sound edge moves"
+      },
+      {
+       "seconds": 10,
+       "say": "Other direction: the café goes on under the rain. L-cut.",
+       "show": "The edge moves right"
+      },
+      {
+       "seconds": 9,
+       "say": "In Premiere: hold Alt, click the sound, press N, drag.",
+       "show": "The four moves"
+      },
+      {
+       "seconds": 8,
+       "say": "Half a second. That’s all that’s between home video and film.",
+       "show": "The scene, once more"
+      }
+     ]
+    },
+    {
+     "name": "How loud should background music be? Mix voice and music",
+     "url": "https://labsnmx.com/learn/mix-voice-and-music/",
+     "level": "Intermediate",
+     "minutes": 3,
+     "uses_ai": false,
+     "tools": [
+      "Premiere"
+     ],
+     "practice": "Turn the sound on and mix it. Our voice can only say “wah”, so you’ll hear the balance, not the words.",
+     "answer": "Set the voice first, with peaks around −6 to −3 dB. Then bring the music up from silence until you notice it, usually 15 to 25 dB below the voice. Use ducking to lower the music only while somebody speaks. Check the mix on a phone speaker, because that’s where most people will hear it.",
+     "sixty_seconds": [
+      {
+       "seconds": 7,
+       "say": "Great video. Can’t understand a word. The music’s too loud.",
+       "show": "Muffled voice under music"
+      },
+      {
+       "seconds": 9,
+       "say": "Voice first. Loudest moments at minus six to minus three.",
+       "show": "The meter"
+      },
+      {
+       "seconds": 10,
+       "say": "Now the music, from zero. Stop when you notice it.",
+       "show": "The fader rises"
+      },
+      {
+       "seconds": 10,
+       "say": "That’s about twenty decibels under the voice. Sounds like a lot. It isn’t.",
+       "show": "The gap between two meters"
+      },
+      {
+       "seconds": 9,
+       "say": "Then ducking: the music steps back when someone speaks.",
+       "show": "The music wave dips"
+      },
+      {
+       "seconds": 8,
+       "say": "And check it on your phone. Not on your headphones.",
+       "show": "A phone on a table"
+      },
+      {
+       "seconds": 7,
+       "say": "You can practise the mix on our page. With a very silly voice.",
+       "show": "“Wah wah wah”"
+      }
+     ]
+    },
+    {
+     "name": "Easing in After Effects: make movement feel real",
+     "url": "https://labsnmx.com/learn/easing-in-after-effects/",
+     "level": "Intermediate",
+     "minutes": 3,
+     "uses_ai": false,
+     "tools": [
+      "After Effects"
+     ],
+     "practice": "Bend the curve and watch the bottle. Three tasks.",
+     "answer": "Nothing in real life starts or stops at full speed. In After Effects, select your keyframes and press F9 for Easy Ease, then open the Graph Editor and pull the handles: a long handle at the end gives a soft landing. Things that arrive should land softly. Things that leave should speed up.",
+     "sixty_seconds": [
+      {
+       "seconds": 6,
+       "say": "Same start, same end, same time. Which one feels expensive?",
+       "show": "Two bottles race"
+      },
+      {
+       "seconds": 9,
+       "say": "The left one moves like a robot. Full speed, full stop.",
+       "show": "The straight line"
+      },
+      {
+       "seconds": 9,
+       "say": "Nothing real does that. A hand slows down before it lets go.",
+       "show": "A hand puts a cup down"
+      },
+      {
+       "seconds": 10,
+       "say": "In After Effects: select the keyframes, press F9. That’s Easy Ease.",
+       "show": "F9, the curve bends"
+      },
+      {
+       "seconds": 11,
+       "say": "Now open the Graph Editor and pull the last handle long. Fast in, soft landing.",
+       "show": "The handle moves"
+      },
+      {
+       "seconds": 8,
+       "say": "Arriving? Land softly. Leaving? Speed up.",
+       "show": "Both, one after the other"
+      },
+      {
+       "seconds": 7,
+       "say": "Bend the curve yourself on our page. You’ll feel it at once.",
+       "show": "The practice piece"
+      }
+     ]
+    },
+    {
+     "name": "How to turn a wide video into a vertical one",
+     "url": "https://labsnmx.com/learn/wide-video-to-vertical/",
+     "level": "Intermediate",
+     "minutes": 3,
+     "uses_ai": false,
+     "tools": [
+      "Premiere"
+     ],
+     "practice": "Follow the paper plane. Set the tall frame at the start, the middle and the end, then press Play it.",
+     "answer": "Make a vertical sequence of 1080 × 1920, put the wide video in it and scale it up until it fills the height. Then move the picture with keyframes so that the important thing stays in the frame. Premiere’s Auto Reframe does the first pass for you; you correct the moments it gets wrong.",
+     "sixty_seconds": [
+      {
+       "seconds": 6,
+       "say": "Filmed wide. Needs to be tall. Goodbye, two thirds of the picture.",
+       "show": "A wide shot with a tall frame"
+      },
+      {
+       "seconds": 9,
+       "say": "The question is: what do we follow? Pick one thing.",
+       "show": "The plane gets a circle"
+      },
+      {
+       "seconds": 10,
+       "say": "Start: frame here. Middle: here. End: here. Three keyframes.",
+       "show": "The frame jumps to three places"
+      },
+      {
+       "seconds": 9,
+       "say": "Press play. The frame slides along.",
+       "show": "The vertical result"
+      },
+      {
+       "seconds": 10,
+       "say": "Premiere can do the first try: Auto Reframe Sequence, nine by sixteen.",
+       "show": "The menu"
+      },
+      {
+       "seconds": 9,
+       "say": "Then watch it once, and fix what it lost.",
+       "show": "One keyframe is moved"
+      },
+      {
+       "seconds": 7,
+       "say": "Two people talking? Don’t slide. Cut.",
+       "show": "Cut, cut"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "AI video with Higgsfield and HeyGen",
+   "url": "https://labsnmx.com/learn/higgsfield-and-heygen/",
+   "description": "Six lessons on making AI video that doesn’t look like AI video: camera moves for Higgsfield, light in a prompt, one character across shots, a first HeyGen avatar, translations and the mistakes to look for.",
+   "lessons": [
+    {
+     "name": "Camera moves for AI video: eight moves and how to ask for them",
+     "url": "https://labsnmx.com/learn/camera-moves-for-ai-video/",
+     "level": "Beginner",
+     "minutes": 4,
+     "uses_ai": true,
+     "tools": [
+      "Higgsfield"
+     ],
+     "practice": "Press each move and ride along. When you know them, take the test: five moves, no names.",
+     "answer": "Name one camera move per shot, say how fast it is and what stays in the middle. The eight you need are push in, pull out, pan, tilt, slide, orbit, crane up and dolly zoom. In Higgsfield you can pick the move from a list instead of describing it, and the names are nearly the same everywhere.",
+     "sixty_seconds": [
+      {
+       "seconds": 6,
+       "say": "“Make it cinematic.” The AI rolls the dice. Say this instead.",
+       "show": "The word gets crossed out"
+      },
+      {
+       "seconds": 8,
+       "say": "Push in: this matters.",
+       "show": "The camera moves to the chair"
+      },
+      {
+       "seconds": 7,
+       "say": "Slide: let’s look around.",
+       "show": "Sideways past the lamp"
+      },
+      {
+       "seconds": 8,
+       "say": "Orbit: look at it from all sides.",
+       "show": "Around the chair"
+      },
+      {
+       "seconds": 8,
+       "say": "Crane up: here’s the whole story.",
+       "show": "Up over the room"
+      },
+      {
+       "seconds": 8,
+       "say": "Dolly zoom: something’s wrong.",
+       "show": "The room stretches"
+      },
+      {
+       "seconds": 8,
+       "say": "One move per shot. Say how slow, and what stays in the middle.",
+       "show": "A short prompt"
+      },
+      {
+       "seconds": 7,
+       "say": "Try all eight on our page. Then take the test.",
+       "show": "The practice piece"
+      }
+     ]
+    },
+    {
+     "name": "How to make your first HeyGen avatar video",
+     "url": "https://labsnmx.com/learn/first-heygen-avatar-video/",
+     "level": "Beginner",
+     "minutes": 3,
+     "uses_ai": true,
+     "tools": [
+      "HeyGen"
+     ],
+     "practice": "Which line would you give the avatar? Choose the one that sounds like a person.",
+     "answer": "In HeyGen, choose a ready-made avatar or make a digital twin of yourself from a short recording and a consent clip. Then write the script the way you talk: short sentences, one idea in each, no brackets and no abbreviations. Keep the first video under a minute and cover the avatar with pictures every few seconds.",
+     "sixty_seconds": [
+      {
+       "seconds": 6,
+       "say": "This presenter isn’t real. And that’s not what gives it away.",
+       "show": "An avatar speaks"
+      },
+      {
+       "seconds": 8,
+       "say": "It’s the script. Nobody talks like this.",
+       "show": "“We are delighted to announce”"
+      },
+      {
+       "seconds": 9,
+       "say": "Read it aloud. Stumbled? Cut the sentence in half.",
+       "show": "A sentence splits"
+      },
+      {
+       "seconds": 9,
+       "say": "Numbers and names the way you say them.",
+       "show": "“Twenty-five euros”"
+      },
+      {
+       "seconds": 9,
+       "say": "Then into HeyGen: pick an avatar, paste, generate.",
+       "show": "Three clicks"
+      },
+      {
+       "seconds": 10,
+       "say": "And every six seconds, show something else. Nobody wants to look at a face for a minute.",
+       "show": "A product shot covers the face"
+      },
+      {
+       "seconds": 9,
+       "say": "Last thing: say that it’s an avatar. People don’t mind. They mind finding out.",
+       "show": "A small label"
+      }
+     ]
+    },
+    {
+     "name": "How to spot mistakes in AI pictures before you post them",
+     "url": "https://labsnmx.com/learn/spot-ai-mistakes/",
+     "level": "Beginner",
+     "minutes": 2,
+     "uses_ai": true,
+     "tools": [
+      "Any AI tool"
+     ],
+     "practice": "Five things in this picture can’t be right. Tap them.",
+     "answer": "Check five things before you post an AI picture: hands and handles, things that touch or stand, shadows, anything with numbers or letters, and lines that pass behind something. Look at each part of the picture alone, zoomed in, because the whole will always look convincing.",
+     "sixty_seconds": [
+      {
+       "seconds": 6,
+       "say": "There are five mistakes in this picture. Can you find them?",
+       "show": "The picture, full screen"
+      },
+      {
+       "seconds": 10,
+       "say": "Three seconds. Go.",
+       "show": "The picture, a countdown"
+      },
+      {
+       "seconds": 9,
+       "say": "The mug has two handles. And look at the marks on that clock.",
+       "show": "Two circles"
+      },
+      {
+       "seconds": 8,
+       "say": "The plant is floating.",
+       "show": "Zoom under the pot"
+      },
+      {
+       "seconds": 8,
+       "say": "The bottle throws no shadow. And the lamp isn’t connected to anything.",
+       "show": "Two more circles"
+      },
+      {
+       "seconds": 10,
+       "say": "So before you post: count, look at the ground, read every letter, follow every line.",
+       "show": "Four words"
+      },
+      {
+       "seconds": 9,
+       "say": "How many did you get? Be honest.",
+       "show": "The score"
+      }
+     ]
+    },
+    {
+     "name": "How to describe light in an AI prompt",
+     "url": "https://labsnmx.com/learn/light-prompts-for-ai/",
+     "level": "Intermediate",
+     "minutes": 3,
+     "uses_ai": true,
+     "tools": [
+      "Higgsfield",
+      "ChatGPT"
+     ],
+     "practice": "Match the picture to three descriptions, and read how the words change as you move the lamp.",
+     "answer": "Say four things about the light: where it comes from, how hard it is, what colour it has and what stays dark. “Hard side light from the left, warm, the right half in shadow” does more than “beautiful lighting”. One light source nearly always looks more real than three.",
+     "sixty_seconds": [
+      {
+       "seconds": 6,
+       "say": "Why does this look like AI? Look at the light. It comes from everywhere.",
+       "show": "A glowing, flat picture"
+      },
+      {
+       "seconds": 8,
+       "say": "Real light has an address. Tell the AI where it lives.",
+       "show": "A lamp appears on the left"
+      },
+      {
+       "seconds": 9,
+       "say": "Where from: the left.",
+       "show": "Half of the face goes dark"
+      },
+      {
+       "seconds": 9,
+       "say": "How hard: hard. Look at the edge of the shadow.",
+       "show": "The shadow gets sharp"
+      },
+      {
+       "seconds": 8,
+       "say": "What colour: warm.",
+       "show": "The light turns golden"
+      },
+      {
+       "seconds": 10,
+       "say": "What stays dark: the whole right side. Dare to leave it black.",
+       "show": "The right side sinks"
+      },
+      {
+       "seconds": 10,
+       "say": "“One hard light from the left, warm, right side in shadow.” Copy that.",
+       "show": "The sentence on screen"
+      }
+     ]
+    },
+    {
+     "name": "How to keep the same character in every AI video shot",
+     "url": "https://labsnmx.com/learn/same-character-every-shot/",
+     "level": "Intermediate",
+     "minutes": 3,
+     "uses_ai": true,
+     "tools": [
+      "Higgsfield"
+     ],
+     "practice": "You’re choosing photos for a Soul ID. Which ones go in?",
+     "answer": "Train the character once and reuse it. In Higgsfield this is called Soul ID: you upload 20 to 80 photos of one person, and the trained face can then be used in pictures and in Cinema Studio. For a made-up character, one good sheet with several views used as a reference is often enough. Only use a real person’s face with their clear permission.",
+     "sixty_seconds": [
+      {
+       "seconds": 6,
+       "say": "Shot one. Shot two. Who’s that?",
+       "show": "Two slightly different faces"
+      },
+      {
+       "seconds": 8,
+       "say": "AI forgets faces between shots. So give it a memory.",
+       "show": "A folder opens"
+      },
+      {
+       "seconds": 10,
+       "say": "Twenty photos or more. Different angles, different light, different moods.",
+       "show": "Photos fall into place"
+      },
+      {
+       "seconds": 9,
+       "say": "No sunglasses. No group shots. No filters.",
+       "show": "Three photos fly out"
+      },
+      {
+       "seconds": 9,
+       "say": "Train it once. In Higgsfield that’s called Soul ID.",
+       "show": "The training bar"
+      },
+      {
+       "seconds": 10,
+       "say": "Now use it in every shot, and keep the clothes word for word the same.",
+       "show": "Three matching shots"
+      },
+      {
+       "seconds": 8,
+       "say": "And if it’s not your face: ask first. Always.",
+       "show": "A signature"
+      }
+     ]
+    },
+    {
+     "name": "How to translate a video into other languages with HeyGen",
+     "url": "https://labsnmx.com/learn/translate-a-video-heygen/",
+     "level": "Intermediate",
+     "minutes": 3,
+     "uses_ai": true,
+     "tools": [
+      "HeyGen"
+     ],
+     "practice": "What may the machine translate on its own, and what needs a person?",
+     "answer": "In HeyGen, open the translation tool, upload the video or paste a link, choose the languages and an engine. “Audio only” changes the voice and leaves the lips; “Speed” and “Precision” move the lips as well. Before you publish, let somebody who speaks the language watch it, and keep brand names and prices out of the translation.",
+     "sixty_seconds": [
+      {
+       "seconds": 6,
+       "say": "Yes, that’s me. No, I don’t speak Spanish.",
+       "show": "The same person, in Spanish"
+      },
+      {
+       "seconds": 8,
+       "say": "Upload your video to HeyGen and pick one language.",
+       "show": "The upload"
+      },
+      {
+       "seconds": 10,
+       "say": "Big face? Choose lip-sync. Tiny face? Audio only will do.",
+       "show": "The two options"
+      },
+      {
+       "seconds": 9,
+       "say": "Brand names and prices stay as they are. Put them in the glossary.",
+       "show": "A name gets locked"
+      },
+      {
+       "seconds": 11,
+       "say": "Now the step nobody does: send it to someone who grew up with the language.",
+       "show": "A message to a friend"
+      },
+      {
+       "seconds": 9,
+       "say": "And translate the title and the caption, too.",
+       "show": "The title changes"
+      },
+      {
+       "seconds": 7,
+       "say": "One video. Two audiences. Start there.",
+       "show": "Two phones side by side"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Content creation without AI",
+   "url": "https://labsnmx.com/learn/content-creation/",
+   "description": "Six lessons on content that people finish, all with your own head: a first line that stops the thumb, a 60-second script, one idea for many posts, a carousel people swipe, better B-roll and reading your numbers.",
+   "lessons": [
+    {
+     "name": "How to write a hook: the first line that stops people",
+     "url": "https://labsnmx.com/learn/first-line-that-stops-people/",
+     "level": "Beginner",
+     "minutes": 3,
+     "uses_ai": false,
+     "tools": [
+      "Phone"
+     ],
+     "practice": "Three videos, three possible openings each. Pick the one you’d keep watching.",
+     "answer": "A good first line gives people a reason to stay that they can feel: a problem they know, a result they can see or a sentence they don’t agree with. Leave out your name, the greeting and “in this video”. Say the most interesting thing you have, and say it first.",
+     "sixty_seconds": [
+      {
+       "seconds": 5,
+       "say": "“Hi guys, welcome back, today I want to talk about…” Gone.",
+       "show": "A thumb swipes up"
+      },
+      {
+       "seconds": 9,
+       "say": "People decide in about a second. So put the best thing first.",
+       "show": "A line moves to the top"
+      },
+      {
+       "seconds": 10,
+       "say": "A mistake: “You’re storing your bread wrong.”",
+       "show": "Bread in a plastic bag"
+      },
+      {
+       "seconds": 9,
+       "say": "A result: “This was flour, water and three days.”",
+       "show": "The finished loaf"
+      },
+      {
+       "seconds": 10,
+       "say": "A feeling: “I was ashamed of my first loaf.”",
+       "show": "A flat, sad loaf"
+      },
+      {
+       "seconds": 9,
+       "say": "Write five. Say them aloud. Watch the face of whoever’s listening.",
+       "show": "A friend’s reaction"
+      },
+      {
+       "seconds": 8,
+       "say": "Keep the one that makes them say “what?”",
+       "show": "“What?”"
+      }
+     ]
+    },
+    {
+     "name": "How to write a 60-second script: one point, six lines",
+     "url": "https://labsnmx.com/learn/sixty-second-script/",
+     "level": "Beginner",
+     "minutes": 3,
+     "uses_ai": false,
+     "tools": [
+      "Phone"
+     ],
+     "practice": "Tap the lines in the order you’d say them.",
+     "answer": "A 60-second script has one point and six parts: the hook, the promise, two or three steps, the mistake to avoid, and what to do now. Write 100 to 140 words, say them aloud with a timer, and cut whatever doesn’t help the one point.",
+     "sixty_seconds": [
+      {
+       "seconds": 6,
+       "say": "Sixty seconds. About 140 words. One thing. Here’s the order.",
+       "show": "A timer starts"
+      },
+      {
+       "seconds": 8,
+       "say": "One: the hook. The problem, or the result.",
+       "show": "“Your photos are too dark.”"
+      },
+      {
+       "seconds": 7,
+       "say": "Two: the promise. What they’ll be able to do.",
+       "show": "“Fix it in twenty seconds.”"
+      },
+      {
+       "seconds": 11,
+       "say": "Three, four: the steps. Two or three, not seven.",
+       "show": "Two steps on screen"
+      },
+      {
+       "seconds": 10,
+       "say": "Five: the mistake everybody makes. This is where they lean in.",
+       "show": "“Don’t touch saturation.”"
+      },
+      {
+       "seconds": 8,
+       "say": "Six: what to do now.",
+       "show": "“Open your last photo.”"
+      },
+      {
+       "seconds": 10,
+       "say": "That’s this video, by the way. Watch it again and count.",
+       "show": "The six lines light up"
+      }
+     ]
+    },
+    {
+     "name": "How to turn one idea into a week of posts",
+     "url": "https://labsnmx.com/learn/one-idea-many-posts/",
+     "level": "Intermediate",
+     "minutes": 3,
+     "uses_ai": false,
+     "tools": [
+      "Phone"
+     ],
+     "practice": "Same idea, eight posts. Which format does each one want?",
+     "answer": "Take one idea and change the way in, not the subject: show how it’s done, show the mistake, tell how you learned it, answer one question about it, show the result and let people choose. Then give each version the format that fits: video for movement, slides for steps, one picture for a statement.",
+     "sixty_seconds": [
+      {
+       "seconds": 6,
+       "say": "You don’t need more ideas. You need more ways into one.",
+       "show": "One word in the middle of a page"
+      },
+      {
+       "seconds": 7,
+       "say": "Say you bake bread. Monday: how it’s done.",
+       "show": "Hands in dough"
+      },
+      {
+       "seconds": 8,
+       "say": "Tuesday: the mistake.",
+       "show": "A flat loaf"
+      },
+      {
+       "seconds": 8,
+       "say": "Wednesday: how you learned it. Thursday: one question from the comments.",
+       "show": "An old photo, a comment"
+      },
+      {
+       "seconds": 9,
+       "say": "Friday: just the result. No words. Crunch.",
+       "show": "The crust"
+      },
+      {
+       "seconds": 11,
+       "say": "Something moves? Video. There are steps? Slides. One sentence? One picture.",
+       "show": "Three formats"
+      },
+      {
+       "seconds": 11,
+       "say": "Film it all on one day. Post it all week. Now, what’s your bread?",
+       "show": "A calendar fills up"
+      }
+     ]
+    },
+    {
+     "name": "How to write a carousel that people swipe to the end",
+     "url": "https://labsnmx.com/learn/carousel-people-swipe/",
+     "level": "Intermediate",
+     "minutes": 3,
+     "uses_ai": false,
+     "tools": [
+      "Canva"
+     ],
+     "practice": "Tap the slides in the order you’d show them.",
+     "answer": "Put a promise on the first slide, a reason to care on the second, one step on each of the next slides, a short summary near the end and one thing to do on the last. Use one idea and at most 25 words per slide, and let something run over the edge so that people see there’s more.",
+     "sixty_seconds": [
+      {
+       "seconds": 6,
+       "say": "A carousel is a tiny book. Most people close it on page two.",
+       "show": "Slides, one closes"
+      },
+      {
+       "seconds": 8,
+       "say": "Page one: a promise. Not a title.",
+       "show": "“Better photos with one lamp”"
+      },
+      {
+       "seconds": 9,
+       "say": "Page two: why should I care? Lots of people start here.",
+       "show": "“Yours are flat because…”"
+      },
+      {
+       "seconds": 9,
+       "say": "Then one step per page. One. Twenty-five words at most.",
+       "show": "Step slides fly by"
+      },
+      {
+       "seconds": 9,
+       "say": "Let something run over the edge. It says: there’s more.",
+       "show": "An arrow crosses the gap"
+      },
+      {
+       "seconds": 9,
+       "say": "Near the end, everything on one page. That’s the one they save.",
+       "show": "The summary slide"
+      },
+      {
+       "seconds": 10,
+       "say": "Last page: one thing to do. Now read only the headlines. Story there? Post it.",
+       "show": "The headlines alone"
+      }
+     ]
+    },
+    {
+     "name": "What to film for B-roll: shots that mean something",
+     "url": "https://labsnmx.com/learn/b-roll-that-means-something/",
+     "level": "Intermediate",
+     "minutes": 3,
+     "uses_ai": false,
+     "tools": [
+      "Phone"
+     ],
+     "practice": "Someone says a sentence. Which shot belongs over it?",
+     "answer": "Film what you’re talking about, not what looks nice. For every sentence, ask what people would need to see to believe it, then film that in three sizes: wide, half and very close. Hold each shot for five seconds, and don’t move the camera and the object at the same time.",
+     "sixty_seconds": [
+      {
+       "seconds": 6,
+       "say": "“We make everything by hand.” And you show me the building?",
+       "show": "A house front"
+      },
+      {
+       "seconds": 8,
+       "say": "B-roll is proof. Show me the hands.",
+       "show": "Hands at work"
+      },
+      {
+       "seconds": 9,
+       "say": "Three sizes. Wide: where are we?",
+       "show": "The workshop"
+      },
+      {
+       "seconds": 8,
+       "say": "Half: what’s happening?",
+       "show": "A person at the bench"
+      },
+      {
+       "seconds": 8,
+       "say": "Close: how does it feel?",
+       "show": "A thread through a needle"
+      },
+      {
+       "seconds": 11,
+       "say": "Five seconds each. Hold still. Let the action finish.",
+       "show": "The needle comes out the other side"
+      },
+      {
+       "seconds": 10,
+       "say": "One sentence, one proof. Do three of these today.",
+       "show": "The three shots, cut together"
+      }
+     ]
+    },
+    {
+     "name": "How to read a retention graph, and what to change next",
+     "url": "https://labsnmx.com/learn/read-a-retention-graph/",
+     "level": "Advanced",
+     "minutes": 3,
+     "uses_ai": false,
+     "tools": [
+      "YouTube",
+      "Instagram"
+     ],
+     "practice": "Three curves. What would you change?",
+     "answer": "Look at three places: the first three seconds, any sudden drop and any bump. A steep start means the opening didn’t match the promise. A sudden drop marks the sentence that lost people. A bump means they went back to see something again, so do more of that. Compare a video only with your own videos of the same length.",
+     "sixty_seconds": [
+      {
+       "seconds": 7,
+       "say": "This line looks like bad news. It’s the best advice you’ll get all week.",
+       "show": "A falling curve"
+      },
+      {
+       "seconds": 9,
+       "say": "First three seconds. Steep? Your opening didn’t keep its promise.",
+       "show": "The start gets a circle"
+      },
+      {
+       "seconds": 10,
+       "say": "A sudden drop here? Go to that second. What did you say?",
+       "show": "The video stops there"
+      },
+      {
+       "seconds": 9,
+       "say": "“But first, let me explain…” There they go.",
+       "show": "The sentence, crossed out"
+      },
+      {
+       "seconds": 9,
+       "say": "A bump? They went back to see it again. Do more of that.",
+       "show": "The bump glows"
+      },
+      {
+       "seconds": 8,
+       "say": "Change one thing next time. Only one.",
+       "show": "One word on a note"
+      },
+      {
+       "seconds": 8,
+       "say": "Ten videos later, put the ten lines side by side. Hello, progress.",
+       "show": "Ten curves, rising"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Mix and match: Claude, ChatGPT, Adobe, Higgsfield and HeyGen together",
+   "url": "https://labsnmx.com/learn/mix-and-match/",
+   "description": "Six lessons on using several tools for one job: which AI does what, Claude running Higgsfield and HeyGen, Adobe inside a chat, a product photo that becomes an ad, a presenter video with B-roll, and one video in five languages.",
+   "lessons": [
+    {
+     "name": "Which AI tool for which job? Claude, ChatGPT, Adobe, Higgsfield, HeyGen",
+     "url": "https://labsnmx.com/learn/which-ai-tool-for-what/",
+     "level": "Beginner",
+     "minutes": 3,
+     "uses_ai": true,
+     "tools": [
+      "Claude",
+      "ChatGPT",
+      "Photoshop",
+      "Higgsfield",
+      "HeyGen"
+     ],
+     "practice": "A bakery needs a short video. Give each part of the job to a tool.",
+     "answer": "Use Claude or ChatGPT to think and write, ChatGPT or Firefly to make a picture, Photoshop to correct it, Higgsfield to set it in motion, HeyGen when somebody has to speak to the camera, and Premiere to put it all together. Start with the finished thing in your head and work backwards.",
+     "sixty_seconds": [
+      {
+       "seconds": 6,
+       "say": "Five AI tools. Who does what? Sixty seconds.",
+       "show": "Five cards face down"
+      },
+      {
+       "seconds": 8,
+       "say": "Claude and ChatGPT think and write.",
+       "show": "A script appears"
+      },
+      {
+       "seconds": 8,
+       "say": "ChatGPT and Firefly make pictures. Photoshop puts them right.",
+       "show": "A picture, then a clean one"
+      },
+      {
+       "seconds": 8,
+       "say": "Higgsfield makes them move.",
+       "show": "The picture moves"
+      },
+      {
+       "seconds": 8,
+       "say": "HeyGen talks to the camera.",
+       "show": "A presenter"
+      },
+      {
+       "seconds": 8,
+       "say": "Premiere puts it together.",
+       "show": "The timeline"
+      },
+      {
+       "seconds": 14,
+       "say": "Always start at the end: what do you want to hold in your hands? Then you’ll see you only need three of them.",
+       "show": "Two cards turn back over"
+      }
+     ]
+    },
+    {
+     "name": "How to use Photoshop and Express inside Claude and ChatGPT",
+     "url": "https://labsnmx.com/learn/adobe-in-claude-and-chatgpt/",
+     "level": "Intermediate",
+     "minutes": 3,
+     "uses_ai": true,
+     "tools": [
+      "Claude",
+      "ChatGPT",
+      "Photoshop",
+      "Adobe Express"
+     ],
+     "practice": "In the chat, or open Photoshop? Sort eight jobs.",
+     "answer": "Adobe has a connector for Claude and a plugin for ChatGPT that run selected tools from Photoshop, Express, Firefly and other Adobe apps in the chat. Use them for quick, clearly described jobs: brighten, cut out, resize, a simple layout. Open the real program when you need to work on details by hand or control every layer.",
+     "sixty_seconds": [
+      {
+       "seconds": 6,
+       "say": "You can now use Photoshop without opening Photoshop.",
+       "show": "A chat window"
+      },
+      {
+       "seconds": 9,
+       "say": "Adobe has a connector for Claude and one for ChatGPT.",
+       "show": "Two logos, as text"
+      },
+      {
+       "seconds": 9,
+       "say": "Upload a photo. Say what you want: cut out, white background, four by five.",
+       "show": "The message"
+      },
+      {
+       "seconds": 7,
+       "say": "There it is.",
+       "show": "The result"
+      },
+      {
+       "seconds": 11,
+       "say": "Great for quick jobs. And for ten photos at once.",
+       "show": "Ten photos, all the same"
+      },
+      {
+       "seconds": 10,
+       "say": "Hair? Details? Fifteen layers? Open the real thing.",
+       "show": "Photoshop opens"
+      },
+      {
+       "seconds": 8,
+       "say": "Chat for speed. Photoshop for control.",
+       "show": "Two words"
+      }
+     ]
+    },
+    {
+     "name": "How to connect Higgsfield and HeyGen to Claude",
+     "url": "https://labsnmx.com/learn/connect-higgsfield-heygen-claude/",
+     "level": "Advanced",
+     "minutes": 4,
+     "uses_ai": true,
+     "tools": [
+      "Claude",
+      "Higgsfield",
+      "HeyGen",
+      "ChatGPT"
+     ],
+     "practice": "Put the set-up in the right order.",
+     "answer": "In Claude, open the settings, go to connectors and add a custom connector for each tool. Higgsfield’s address is https://mcp.higgsfield.ai/mcp, and HeyGen’s help page has a ready-made link. Sign in once, and you can ask Claude to make videos with them. ChatGPT has its own Higgsfield plugin. Everything made this way uses credits from your Higgsfield or HeyGen account.",
+     "sixty_seconds": [
+      {
+       "seconds": 6,
+       "say": "What if you could run your whole video studio from one chat?",
+       "show": "An empty chat"
+      },
+      {
+       "seconds": 9,
+       "say": "In Claude, open the settings. Connectors. Add your own.",
+       "show": "The menu"
+      },
+      {
+       "seconds": 9,
+       "say": "Name: Higgsfield. Paste this address. Sign in. Done.",
+       "show": "The address"
+      },
+      {
+       "seconds": 7,
+       "say": "Same thing for HeyGen.",
+       "show": "The second connector"
+      },
+      {
+       "seconds": 11,
+       "say": "Now write: make a five-second clip from this picture, slow push in. And tell me the cost first.",
+       "show": "The message"
+      },
+      {
+       "seconds": 9,
+       "say": "It asks, you say yes, the clip lands in the chat.",
+       "show": "The clip"
+      },
+      {
+       "seconds": 9,
+       "say": "One rule: nothing gets made without your yes. Your credits will thank you.",
+       "show": "A yes button"
+      }
+     ]
+    },
+    {
+     "name": "How to turn one product photo into a 15-second ad",
+     "url": "https://labsnmx.com/learn/product-photo-to-video-ad/",
+     "level": "Advanced",
+     "minutes": 4,
+     "uses_ai": true,
+     "tools": [
+      "Claude",
+      "Photoshop",
+      "Higgsfield",
+      "Premiere"
+     ],
+     "practice": "Bring the ad from the photo to the finished video. Who does which step?",
+     "answer": "Clean the product photo in Photoshop, let Claude or ChatGPT write four shots with one camera move each, make a still for every shot, set each still in motion in Higgsfield, and cut them to 15 seconds in Premiere with sound and one line of text. The product comes from your photo, never from the AI’s imagination.",
+     "sixty_seconds": [
+      {
+       "seconds": 6,
+       "say": "One product photo. Fifteen-second ad. One afternoon. Go.",
+       "show": "The photo"
+      },
+      {
+       "seconds": 7,
+       "say": "Clean the photo in Photoshop.",
+       "show": "The dust disappears"
+      },
+      {
+       "seconds": 9,
+       "say": "Claude writes four shots. One camera move each.",
+       "show": "Four lines"
+      },
+      {
+       "seconds": 9,
+       "say": "Make a still for each one. Same light in all four.",
+       "show": "Four stills"
+      },
+      {
+       "seconds": 9,
+       "say": "Higgsfield sets them in motion.",
+       "show": "Four short clips"
+      },
+      {
+       "seconds": 9,
+       "say": "Premiere: cut on the sound, one line of text.",
+       "show": "The timeline"
+      },
+      {
+       "seconds": 11,
+       "say": "And the label? Film the real one. AI can’t spell your brand.",
+       "show": "A close-up of the real label"
+      }
+     ]
+    },
+    {
+     "name": "How to make a presenter video with HeyGen, Higgsfield and Premiere",
+     "url": "https://labsnmx.com/learn/presenter-video-with-b-roll/",
+     "level": "Advanced",
+     "minutes": 4,
+     "uses_ai": true,
+     "tools": [
+      "Claude",
+      "HeyGen",
+      "Higgsfield",
+      "Premiere"
+     ],
+     "practice": "Everything shows the presenter. Decide what people should see at every line instead.",
+     "answer": "Write the script with Claude and mark in it what people should see at every sentence. Make the presenter in HeyGen, the pictures in Higgsfield or with your phone, and put both together in Premiere: the voice runs through, and the pictures cover the presenter about half of the time. Start and end on the face.",
+     "sixty_seconds": [
+      {
+       "seconds": 6,
+       "say": "Avatar videos are boring. Unless you hide the avatar.",
+       "show": "A talking head"
+      },
+      {
+       "seconds": 9,
+       "say": "First the script, in two columns. What we hear. What we see.",
+       "show": "The table"
+      },
+      {
+       "seconds": 8,
+       "say": "HeyGen makes the presenter. One take, start to end.",
+       "show": "The avatar"
+      },
+      {
+       "seconds": 9,
+       "say": "Your phone films the real things. Higgsfield makes the impossible ones.",
+       "show": "A hand, then a flying loaf"
+      },
+      {
+       "seconds": 10,
+       "say": "In Premiere, the voice runs through. The pictures go on top.",
+       "show": "The two tracks"
+      },
+      {
+       "seconds": 9,
+       "say": "Face at the start. Face at the end. Pictures in between.",
+       "show": "The finished cut"
+      },
+      {
+       "seconds": 9,
+       "say": "Forty seconds of video, ten seconds of avatar. That’s the recipe.",
+       "show": "The final video"
+      }
+     ]
+    },
+    {
+     "name": "How to turn one video into five languages and ten posts",
+     "url": "https://labsnmx.com/learn/one-video-everywhere/",
+     "level": "Advanced",
+     "minutes": 4,
+     "uses_ai": true,
+     "tools": [
+      "Claude",
+      "HeyGen",
+      "Premiere",
+      "Photoshop"
+     ],
+     "practice": "The video is done. Who does what now?",
+     "answer": "Take one finished video and pass it on: the transcript goes to Claude, which finds three short clips, a carousel and a post in it. Premiere cuts the clips and makes them vertical. HeyGen translates the best one. Photoshop turns one frame into the pictures. Begin with the two languages and the two platforms where people already know you.",
+     "sixty_seconds": [
+      {
+       "seconds": 6,
+       "say": "You made one good video. Please don’t stop there.",
+       "show": "A single video"
+      },
+      {
+       "seconds": 9,
+       "say": "Give the transcript to Claude. Find me three clips that work alone.",
+       "show": "Three sentences light up"
+      },
+      {
+       "seconds": 8,
+       "say": "Premiere cuts them, and makes them tall.",
+       "show": "Three phones"
+      },
+      {
+       "seconds": 9,
+       "say": "The same transcript becomes seven slides and one post.",
+       "show": "The slides"
+      },
+      {
+       "seconds": 10,
+       "say": "HeyGen takes the best clip and gives it a second language.",
+       "show": "The clip in Spanish"
+      },
+      {
+       "seconds": 10,
+       "say": "Someone who speaks it watches it. Then it goes out.",
+       "show": "A thumbs up"
+      },
+      {
+       "seconds": 8,
+       "say": "One video. One month. Which one do you start with?",
+       "show": "A full calendar"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
