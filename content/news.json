@@ -2,6 +2,44 @@
  "_how": "One entry per curated story. Newest first is not required; the build sorts by date. topic: Design, AI or Marketing. region: India, UK, US or Global. deep: optional link to our own post (only shown once that post is live). trending: true puts it in the Trending tab and the homepage lead.",
  "items": [
   {
+   "date": "2026-12-25",
+   "topic": "Marketing",
+   "tag": "Privacy",
+   "region": "Global",
+   "title": "Dutch court bans sales of Meta camera glasses over secret filming risk",
+   "summary": "A court in Amsterdam has ordered Meta to stop selling its camera glasses in the Netherlands immediately, because people can be filmed without noticing. Meta also can’t use recordings of Dutch residents to train its AI. Daily fines of €100,000 start on 18 January, so brands planning glasses-shot content should think about consent now.",
+   "take": "We’d treat anyone caught by a creator’s glasses as someone whose permission we need.",
+   "source": "Rechtbank Amsterdam",
+   "url": "https://www.rechtspraak.nl/organisatie-en-contact/organisatie/rechtbanken/rechtbank-amsterdam/nieuws/2026/12/verkoop-meta-bril-in-nederland-verboden",
+   "id": "dutch-court-bans-sales-of-meta-camera-glasses-over-secret-fi",
+   "brief": "A court in Amsterdam has ordered Meta to stop selling its camera glasses in the Netherlands immediately, because people can be filmed without noticing.",
+   "full": "The court found that the discreet design and a weak recording light make it easy to film people unnoticed. It also pointed to media reports of hundreds of women secretly filmed with camera glasses, with footage shared in a Telegram group of more than 30,000 members.\n\nIt said Meta broke the GDPR, Europe’s privacy law, in how it handled data captured by the glasses, including uploads to Instagram and Facebook and use of its AI assistant. Penalties are capped at €10 million. The claims brought by two foundations against Luxottica, the eyewear maker, were dismissed.\n\nThe cases came from the Dutch consumer group Consumentenbond and the foundations Offlimits and Firewall. The consumer group says Meta must show by 17 January how it will bring glasses already sold in line with the law. Meta disagrees with the ruling and plans to appeal.\n\nThe order covers the Netherlands only. But the reasoning is about strangers who never agreed to be recorded, and that question travels. If you shoot creator content on smart glasses in India, ask the people in frame first.",
+   "topic_label": "Rules, privacy and regulation",
+   "region_label": "Europe",
+   "origin": {
+    "platform": "Press release",
+    "name": "Rechtbank Amsterdam",
+    "handle": "",
+    "published": "24 December 2026, 12:00 Amsterdam time",
+    "url": "https://www.rechtspraak.nl/organisatie-en-contact/organisatie/rechtbanken/rechtbank-amsterdam/nieuws/2026/12/verkoop-meta-bril-in-nederland-verboden"
+   },
+   "reported_by": [
+    {
+     "source": "afaqs!",
+     "url": "https://www.afaqs.com/news/brands/meta-ordered-to-halt-smart-glasses-sales-in-the-netherlands-12946439"
+    }
+   ],
+   "trending": true,
+   "added_at": "2026-12-25T04:12:44Z",
+   "saved_at": "2026-12-25T04:12:44Z",
+   "time": "09:39",
+   "image": "/assets/home/news-dutch-court-bans-sales-of-meta-camera-glasses-over.webp",
+   "image_alt": "Camera-equipped smart glasses on a dark surface inside a Dutch courtroom",
+   "image_credit": "NMX Labs",
+   "image_caption": "The Dutch court ruling puts the privacy risks of camera-equipped smart glasses under scrutiny.",
+   "image_tall": "/assets/home/news-dutch-court-bans-sales-of-meta-camera-glasses-over-tall.webp"
+  },
+  {
    "date": "2026-12-23",
    "topic": "Marketing",
    "tag": "Ad revenue",
