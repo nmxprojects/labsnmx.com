@@ -1,0 +1,840 @@
+{
+ "order": 4,
+ "slug": "premiere-and-after-effects",
+ "title": "Premiere and After Effects for people in a hurry",
+ "short": "Cuts, sound, captions, motion",
+ "wall": "#8FA886",
+ "lessons": [
+  {
+   "slug": "cut-pauses-in-premiere",
+   "title": "How to cut pauses and “ums” in Premiere, by editing the text",
+   "short": "Cut the ums and pauses",
+   "level": 1,
+   "ai": true,
+   "tools": [
+    "Premiere"
+   ],
+   "min": 3,
+   "date": "2026-12-25",
+   "steps": [
+    "Put your recording into a sequence.",
+    "Open Window > Text and choose Transcript. Let Premiere transcribe it.",
+    "Click the filter icon and choose pauses, then filler words. You can set how long a pause has to be.",
+    "Listen to the first few before you delete them all. A breath after a joke isn’t a mistake.",
+    "Read the transcript once like a text. Delete whole sentences that say the same thing twice.",
+    "Watch the result without looking at the panel. Does anybody sound out of breath? Give them 0.2 seconds back."
+   ],
+   "fix": [
+    [
+     "The voice clicks at the cuts",
+     "Add a very short audio crossfade, two or three frames."
+    ],
+    [
+     "The picture jumps",
+     "Cover it with a second shot, or zoom in by a tenth at the cut."
+    ],
+    [
+     "The transcript got names wrong",
+     "Correct them in the transcript before you make captions from it."
+    ]
+   ],
+   "sixty": [
+    [
+     6,
+     "This video is thirteen seconds long. Five of them are nothing.",
+     "A waveform with gaps"
+    ],
+    [
+     9,
+     "In Premiere, open the Text panel and transcribe the clip.",
+     "The transcript appears"
+    ],
+    [
+     10,
+     "Click the filter: pauses. There they are. And the ums.",
+     "The gaps light up"
+    ],
+    [
+     8,
+     "Delete. The video cuts itself.",
+     "The timeline closes up"
+    ],
+    [
+     11,
+     "But wait. Not this one. The silence before the important sentence stays.",
+     "One gap comes back"
+    ],
+    [
+     9,
+     "Listen: with it, and without it. Hear the difference?",
+     "Both versions"
+    ],
+    [
+     7,
+     "Cut the noise. Keep the drama.",
+     "The final line"
+    ]
+   ],
+   "quiz": [
+    {
+     "q": "Which pause do you keep?",
+     "o": [
+      "The one before the important sentence",
+      "The longest one",
+      "None"
+     ],
+     "a": 0,
+     "why": "Silence tells people that something is coming."
+    },
+    {
+     "q": "The picture jumps at the cut. What helps?",
+     "o": [
+      "A second shot over it",
+      "A louder voice",
+      "A slower cut"
+     ],
+     "a": 0,
+     "why": "If the eye is busy, it doesn’t notice the jump."
+    }
+   ],
+   "src": [
+    [
+     "Adobe, detect and delete pauses in transcripts",
+     "https://helpx.adobe.com/premiere/desktop/edit-projects/edit-video-using-text-based-editing/detect-and-delete-pauses-in-transcripts.html"
+    ],
+    [
+     "Adobe, text-based editing",
+     "https://helpx.adobe.com/premiere/desktop/edit-projects/edit-video-using-text-based-editing/overview-of-text-based-editing.html"
+    ]
+   ],
+   "dek": "Editing used to mean staring at a waveform. Now you delete a word in the transcript, and the video follows.",
+   "ans": "In Premiere, open the Text panel, transcribe your clip and use the filter in the Transcript tab to find pauses and filler words. Delete them, and the video gets cut at the same places. Keep one pause: the one right before your most important sentence.",
+   "goal": "Tap the pauses and the ums to cut them. But one pause belongs there. Which one?",
+   "win": "Shorter, tighter, and the one good silence is still in it. That’s editing.",
+   "do": "Now do it in Premiere",
+   "free": "CapCut and Descript edit by text as well, partly on free plans. DaVinci Resolve’s free version cuts by hand just as well.",
+   "more": "Try a paper edit: copy the transcript, move the sentences around on the page until the story works, and only then cut. You’ll edit the thought, not the film.",
+   "lab": {
+    "type": "cut",
+    "cfg": {
+     "words": [
+      {
+       "um": 1,
+       "w": "So",
+       "d": 0.5
+      },
+      {
+       "um": 1,
+       "w": "um",
+       "d": 0.6
+      },
+      "Everybody",
+      "asks",
+      "me",
+      "how",
+      {
+       "p": 1,
+       "d": 0.9
+      },
+      "we",
+      "keep",
+      "our",
+      "bread",
+      "fresh.",
+      {
+       "p": 1,
+       "d": 1.2
+      },
+      "We",
+      {
+       "um": 1,
+       "w": "like",
+       "d": 0.4
+      },
+      "tried",
+      "boxes,",
+      "bags",
+      "and",
+      {
+       "um": 1,
+       "w": "uh",
+       "d": 0.5
+      },
+      "cloths.",
+      {
+       "p": 1,
+       "d": 1.1
+      },
+      "And",
+      "the",
+      "answer",
+      "is",
+      {
+       "p": 1,
+       "d": 0.8,
+       "keep": 1
+      },
+      "we",
+      "don’t.",
+      "We",
+      "bake",
+      "twice",
+      "a",
+      "day."
+     ],
+     "keep": "Listen again: the answer needs that little silence before it. Tap it to bring it back."
+    }
+   },
+   "see": [
+    [
+     "Talking-head shorts",
+     "/learn/talking-head-shorts/",
+     true
+    ],
+    [
+     "Your first edit: free editors that work in India, and cuts that keep people watching",
+     "/learn/first-edit-free-editors/",
+     false
+    ]
+   ]
+  },
+  {
+   "slug": "captions-people-can-read",
+   "title": "How to break captions so people can actually read them",
+   "short": "Captions that breathe",
+   "level": 1,
+   "ai": false,
+   "tools": [
+    "Premiere",
+    "CapCut"
+   ],
+   "min": 3,
+   "date": "2026-12-25",
+   "steps": [
+    "Let the program write the captions, then read all of them once. Names and numbers are where it slips.",
+    "Set the maximum length low, so you get short lines. In CapCut, choose a style with few words.",
+    "Go through the breaks and move every “the”, “to”, “and”, “a” to the next caption.",
+    "Place them around the middle. At the bottom of a reel they sit under the buttons.",
+    "One font, one size, one colour. Highlight a single word only if it matters.",
+    "Watch it without sound. Did you understand everything?"
+   ],
+   "fix": [
+    [
+     "They come too late",
+     "Move them two or three frames earlier. Reading takes a moment longer than hearing."
+    ],
+    [
+     "They cover the face",
+     "Move them down a little, but keep the bottom third free."
+    ],
+    [
+     "White text disappears on white",
+     "Add a dark box behind it or a soft shadow, not a thick outline."
+    ]
+   ],
+   "sixty": [
+    [
+     6,
+     "Most people watch this without sound. So read this one.",
+     "A caption that’s much too long"
+    ],
+    [
+     8,
+     "Too long. You read, and miss the picture.",
+     "Eyes move away from the picture"
+    ],
+    [
+     10,
+     "Three to five words. Break where you’d breathe.",
+     "The sentence breaks into four"
+    ],
+    [
+     11,
+     "And never end on a small word. “I put the…” the what?",
+     "“the” jumps to the next line"
+    ],
+    [
+     8,
+     "Put them in the middle. Down there are the buttons.",
+     "The caption moves up"
+    ],
+    [
+     9,
+     "Watch it without sound once. If you get it, they get it.",
+     "The video, muted"
+    ],
+    [
+     8,
+     "Fix the breaks. It takes one minute.",
+     "Before and after"
+    ]
+   ],
+   "quiz": [
+    {
+     "q": "Which is the better break?",
+     "o": [
+      "“I put the lamp / behind the bottle”",
+      "“I put the / lamp behind the / bottle”",
+      "“I put the lamp behind the bottle” in one line, small"
+     ],
+     "a": 0,
+     "why": "Each caption is a piece of thought."
+    },
+    {
+     "q": "Where do captions go on a reel?",
+     "o": [
+      "Around the middle",
+      "At the very bottom",
+      "At the very top"
+     ],
+     "a": 0,
+     "why": "The bottom belongs to the buttons and the caption text."
+    }
+   ],
+   "src": [
+    [
+     "Adobe, captions overview",
+     "https://helpx.adobe.com/premiere/desktop/add-text-images/insert-captions/about-captions.html"
+    ]
+   ],
+   "dek": "Auto-captions get the words right and the breaks wrong. Fix the breaks, and your video feels twice as good.",
+   "ans": "Show three to five words at a time, break where you’d take a breath, and never end a caption on a small word like “the” or “to”. Put them in the middle of the screen, above the buttons, in one size, with a strong contrast to the picture.",
+   "goal": "Break this sentence into captions. Then play it.",
+   "win": "Read it aloud once more. It breathes in the right places, doesn’t it?",
+   "do": "Now do it in Premiere or CapCut",
+   "free": "CapCut, Instagram’s Edits app and YouTube write captions for free, with some limits by region and plan.",
+   "more": "Write the captions before you film. If a sentence can’t be broken nicely, it’s too long to say, too.",
+   "lab": {
+    "type": "caption",
+    "cfg": {
+     "words": [
+      "Put",
+      "the",
+      "lamp",
+      "behind",
+      "the",
+      "bottle",
+      "and",
+      "the",
+      "edges",
+      "start",
+      "to",
+      "glow"
+     ],
+     "img": "/assets/studio/still-reel-800.webp"
+    }
+   },
+   "see": [
+    [
+     "Talking-head shorts",
+     "/learn/talking-head-shorts/",
+     true
+    ]
+   ]
+  },
+  {
+   "slug": "j-cut-and-l-cut",
+   "title": "J-cut and L-cut: what they are and how to make them",
+   "short": "J-cuts and L-cuts",
+   "level": 2,
+   "ai": false,
+   "tools": [
+    "Premiere"
+   ],
+   "min": 3,
+   "date": "2026-12-25",
+   "steps": [
+    "Put two shots next to each other in the timeline.",
+    "Hold Alt (Mac: Option) and click the sound at the cut, so only the sound is selected.",
+    "Take the Rolling Edit tool (N) and drag the sound’s cut to the left. That’s a J-cut.",
+    "Drag it to the right instead, and it’s an L-cut.",
+    "Play it with your eyes closed. Then with the sound off. Then together.",
+    "Half a second is a good start. Dialogue can take more."
+   ],
+   "fix": [
+    [
+     "You hear both sounds at once",
+     "Put them on two tracks and fade one out while the other comes in."
+    ],
+    [
+     "The lips no longer match",
+     "You moved the sound itself, not its cut. Undo and use the rolling edit."
+    ],
+    [
+     "You can’t drag it any further",
+     "There’s no more recording there. Film a few seconds longer next time."
+    ]
+   ],
+   "sixty": [
+    [
+     6,
+     "Close your eyes. What’s the next scene?",
+     "Black, the sound of rain"
+    ],
+    [
+     7,
+     "Rain. You knew before you saw it. That’s a J-cut.",
+     "The rainy street"
+    ],
+    [
+     10,
+     "Normal cut: picture and sound change together. A bit stiff.",
+     "A hard cut"
+    ],
+    [
+     10,
+     "Now drag only the sound to the left. The rain starts while we’re still in the café.",
+     "The sound edge moves"
+    ],
+    [
+     10,
+     "Other direction: the café goes on under the rain. L-cut.",
+     "The edge moves right"
+    ],
+    [
+     9,
+     "In Premiere: hold Alt, click the sound, press N, drag.",
+     "The four moves"
+    ],
+    [
+     8,
+     "Half a second. That’s all that’s between home video and film.",
+     "The scene, once more"
+    ]
+   ],
+   "quiz": [
+    {
+     "q": "What happens in a J-cut?",
+     "o": [
+      "You hear the next shot before you see it",
+      "You see it before you hear it",
+      "The picture jumps"
+     ],
+     "a": 0,
+     "why": "The shape of the clips in the timeline looks like the letter J."
+    },
+    {
+     "q": "Which cut keeps a voice going over other pictures?",
+     "o": [
+      "L-cut",
+      "J-cut",
+      "Jump cut"
+     ],
+     "a": 0,
+     "why": "The old sound runs on under the new picture."
+    }
+   ],
+   "src": [
+    [
+     "Adobe, perform rolling edits",
+     "https://helpx.adobe.com/premiere/desktop/edit-projects/trim-clips/perform-rolling-edits.html"
+    ]
+   ],
+   "dek": "Watch any film and listen for the next scene. You’ll hear it before you see it. That one trick makes your edit feel professional.",
+   "ans": "In a J-cut, the sound of the next shot starts before its picture. In an L-cut, the sound of the last shot goes on under the next picture. You make both the same way: unlink the sound from the picture and move only the sound’s cut, usually by half a second to a second.",
+   "goal": "Move the sound’s cut. First make a J-cut, then an L-cut. Press play and listen.",
+   "win": "You’ve made both. From tonight you’ll hear them in every film.",
+   "do": "Now do it in Premiere",
+   "free": "DaVinci Resolve, CapCut on the computer and iMovie can all separate the sound from the picture.",
+   "more": "Use a J-cut to pull people into a place: rain, a café, a machine, one second before you show it. Use an L-cut in interviews: the voice goes on while we see what it’s talking about.",
+   "lab": {
+    "type": "jcut",
+    "cfg": {
+     "a": [
+      "The café",
+      "Cups and voices"
+     ],
+     "b": [
+      "The street",
+      "Rain"
+     ],
+     "say": [
+      "J-cut: let us hear the rain while we’re still in the café.",
+      "L-cut: let the café go on while we already see the street."
+     ]
+    }
+   }
+  },
+  {
+   "slug": "mix-voice-and-music",
+   "title": "How loud should background music be? Mix voice and music",
+   "short": "Voice and music",
+   "level": 2,
+   "ai": false,
+   "tools": [
+    "Premiere"
+   ],
+   "min": 3,
+   "date": "2026-12-25",
+   "steps": [
+    "Mute the music. Set the voice so that its loudest moments reach −6 to −3 dB.",
+    "Bring the music in from silence. Stop when you notice it. Then go down a little.",
+    "Open the Essential Sound panel. Mark the voice as Dialogue and the music as Music.",
+    "For the music, switch on Ducking and let it react to dialogue. Click Generate Keyframes.",
+    "Listen on your phone, at half volume, in a noisy room.",
+    "No words missed? Export."
+   ],
+   "fix": [
+    [
+     "The voice sounds thin",
+     "You may be too far from the microphone. No slider replaces half a metre."
+    ],
+    [
+     "The music pumps up and down",
+     "The ducking is too fast. Give it a longer fade."
+    ],
+    [
+     "It’s loud on your laptop and quiet on the phone",
+     "Check with the loudness meter and compare with a video you like."
+    ]
+   ],
+   "sixty": [
+    [
+     7,
+     "Great video. Can’t understand a word. The music’s too loud.",
+     "Muffled voice under music"
+    ],
+    [
+     9,
+     "Voice first. Loudest moments at minus six to minus three.",
+     "The meter"
+    ],
+    [
+     10,
+     "Now the music, from zero. Stop when you notice it.",
+     "The fader rises"
+    ],
+    [
+     10,
+     "That’s about twenty decibels under the voice. Sounds like a lot. It isn’t.",
+     "The gap between two meters"
+    ],
+    [
+     9,
+     "Then ducking: the music steps back when someone speaks.",
+     "The music wave dips"
+    ],
+    [
+     8,
+     "And check it on your phone. Not on your headphones.",
+     "A phone on a table"
+    ],
+    [
+     7,
+     "You can practise the mix on our page. With a very silly voice.",
+     "“Wah wah wah”"
+    ]
+   ],
+   "quiz": [
+    {
+     "q": "What do you set first?",
+     "o": [
+      "The voice",
+      "The music",
+      "The effects"
+     ],
+     "a": 0,
+     "why": "Everything else is measured against the voice."
+    },
+    {
+     "q": "How far below the voice does the music sit?",
+     "o": [
+      "15 to 25 dB",
+      "3 dB",
+      "The same level"
+     ],
+     "a": 0,
+     "why": "You notice it, and it never gets in the way."
+    }
+   ],
+   "src": [
+    [
+     "Adobe, automatically duck audio",
+     "https://helpx.adobe.com/premiere/desktop/add-audio-effects/adjust-volume-and-levels/automatically-duck-audio.html"
+    ],
+    [
+     "Adobe, Essential Sound panel",
+     "https://helpx.adobe.com/premiere/desktop/add-audio-effects/adjust-volume-and-levels/audio-editing-with-essential-sound-panel.html"
+    ]
+   ],
+   "dek": "You’ve heard this video before: great pictures, and you can’t understand a word. Here’s the number that fixes it.",
+   "ans": "Set the voice first, with peaks around −6 to −3 dB. Then bring the music up from silence until you notice it, usually 15 to 25 dB below the voice. Use ducking to lower the music only while somebody speaks. Check the mix on a phone speaker, because that’s where most people will hear it.",
+   "goal": "Turn the sound on and mix it. Our voice can only say “wah”, so you’ll hear the balance, not the words.",
+   "win": "That’s a clean mix, and you did it by ear.",
+   "do": "Now do it in Premiere",
+   "free": "CapCut and DaVinci Resolve have volume keyframes. Two of them before a sentence and two after it do the same as ducking, by hand.",
+   "more": "Cut to the music, but mix for the voice. Let the last word end, wait half a second, then let the music come up. That small gap feels like cinema.",
+   "lab": {
+    "type": "mixer",
+    "cfg": {}
+   },
+   "see": [
+    [
+     "Light and sound on a budget: what to fix before you buy a camera",
+     "/learn/light-and-sound-on-a-budget/",
+     false
+    ]
+   ]
+  },
+  {
+   "slug": "easing-in-after-effects",
+   "title": "Easing in After Effects: make movement feel real",
+   "short": "Movement that feels real",
+   "level": 2,
+   "ai": false,
+   "tools": [
+    "After Effects"
+   ],
+   "min": 3,
+   "date": "2026-12-25",
+   "steps": [
+    "Press P on a layer for Position. Set a keyframe at 0 seconds and another at 1 second, with the layer somewhere else.",
+    "Play it. Stiff, isn’t it?",
+    "Select both keyframes and press F9. Better already.",
+    "Click the Graph Editor button in the timeline and choose the speed graph.",
+    "Pull the handle of the last keyframe to the left, to about 80 percent. The layer now arrives quickly and settles slowly.",
+    "Shorten the whole move to about 0.6 seconds. With good easing, things can be faster."
+   ],
+   "fix": [
+    [
+     "It feels slow",
+     "It’s too long, not too soft. Make it shorter."
+    ],
+    [
+     "Everything moves the same way",
+     "Give big things more time than small ones, and start them two or three frames apart."
+    ],
+    [
+     "It overshoots strangely",
+     "The handle went past the end. On the value graph, keep it level."
+    ]
+   ],
+   "sixty": [
+    [
+     6,
+     "Same start, same end, same time. Which one feels expensive?",
+     "Two bottles race"
+    ],
+    [
+     9,
+     "The left one moves like a robot. Full speed, full stop.",
+     "The straight line"
+    ],
+    [
+     9,
+     "Nothing real does that. A hand slows down before it lets go.",
+     "A hand puts a cup down"
+    ],
+    [
+     10,
+     "In After Effects: select the keyframes, press F9. That’s Easy Ease.",
+     "F9, the curve bends"
+    ],
+    [
+     11,
+     "Now open the Graph Editor and pull the last handle long. Fast in, soft landing.",
+     "The handle moves"
+    ],
+    [
+     8,
+     "Arriving? Land softly. Leaving? Speed up.",
+     "Both, one after the other"
+    ],
+    [
+     7,
+     "Bend the curve yourself on our page. You’ll feel it at once.",
+     "The practice piece"
+    ]
+   ],
+   "quiz": [
+    {
+     "q": "Something slides into the picture. How should it move?",
+     "o": [
+      "Fast at first, then a soft landing",
+      "Slow, then suddenly stop",
+      "At one speed"
+     ],
+     "a": 0,
+     "why": "It arrives, so it settles."
+    },
+    {
+     "q": "What does F9 do?",
+     "o": [
+      "Easy Ease on the selected keyframes",
+      "Renders the video",
+      "Opens the Graph Editor"
+     ],
+     "a": 0,
+     "why": "It bends the straight line into a soft curve."
+    }
+   ],
+   "src": [
+    [
+     "Adobe, keyframe interpolation",
+     "https://helpx.adobe.com/after-effects/desktop/animate-in-after-effects/animation-keyframes/keyframe-interpolation.html"
+    ],
+    [
+     "Adobe, speed between keyframes",
+     "https://helpx.adobe.com/after-effects/desktop/animate-in-after-effects/speed-between-keyframes/speed.html"
+    ]
+   ],
+   "dek": "Two keyframes make something move. The curve between them decides whether it feels like a robot or like a hand.",
+   "ans": "Nothing in real life starts or stops at full speed. In After Effects, select your keyframes and press F9 for Easy Ease, then open the Graph Editor and pull the handles: a long handle at the end gives a soft landing. Things that arrive should land softly. Things that leave should speed up.",
+   "goal": "Bend the curve and watch the bottle. Three tasks.",
+   "win": "You can read a speed curve now. Most people who use After Effects can’t.",
+   "do": "Now do it in After Effects",
+   "free": "Try it in Figma’s prototype mode or CapCut’s speed curves. The idea is the same everywhere.",
+   "more": "Collect three curves you like and use only those: one for arriving, one for leaving, one for moving across the screen. That’s how a brand gets its own way of moving.",
+   "lab": {
+    "type": "ease",
+    "cfg": {
+     "img": "/assets/learn/lab/bottle.webp",
+     "tasks": [
+      {
+       "say": "Let it land softly: pull the upper handle to the left.",
+       "done": "Quick start, soft landing. Use this for everything that comes into the picture.",
+       "is": "land"
+      },
+      {
+       "say": "Now let it start softly as well: pull the lower handle to the right.",
+       "done": "That’s Easy Ease, the one you get with F9.",
+       "is": "both"
+      },
+      {
+       "say": "It’s leaving. Slow start, then full speed: pull the upper handle down.",
+       "done": "It’s gone before you can miss it. Good for everything that leaves the picture.",
+       "is": "leave"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "slug": "wide-video-to-vertical",
+   "title": "How to turn a wide video into a vertical one",
+   "short": "Wide video, tall phone",
+   "level": 2,
+   "ai": false,
+   "tools": [
+    "Premiere"
+   ],
+   "min": 3,
+   "date": "2026-12-25",
+   "steps": [
+    "Right-click your sequence and choose Auto Reframe Sequence. Pick 9:16.",
+    "Watch it once and note where it loses the subject.",
+    "At those moments, open Effect Controls and set Position keyframes yourself.",
+    "Put a keyframe a little before the action, not on it. The camera should be there first.",
+    "If two people talk at opposite ends, cut between them instead of sliding back and forth.",
+    "Put the captions back in. They were made for a wide picture."
+   ],
+   "fix": [
+    [
+     "The frame wobbles",
+     "Too many keyframes. Delete all but the ones where something changes."
+    ],
+    [
+     "The picture is blurry",
+     "You enlarged HD. Film in 4K when you know you’ll need both shapes."
+    ],
+    [
+     "The group doesn’t fit",
+     "Use a split screen: one half on top, one below."
+    ]
+   ],
+   "sixty": [
+    [
+     6,
+     "Filmed wide. Needs to be tall. Goodbye, two thirds of the picture.",
+     "A wide shot with a tall frame"
+    ],
+    [
+     9,
+     "The question is: what do we follow? Pick one thing.",
+     "The plane gets a circle"
+    ],
+    [
+     10,
+     "Start: frame here. Middle: here. End: here. Three keyframes.",
+     "The frame jumps to three places"
+    ],
+    [
+     9,
+     "Press play. The frame slides along.",
+     "The vertical result"
+    ],
+    [
+     10,
+     "Premiere can do the first try: Auto Reframe Sequence, nine by sixteen.",
+     "The menu"
+    ],
+    [
+     9,
+     "Then watch it once, and fix what it lost.",
+     "One keyframe is moved"
+    ],
+    [
+     7,
+     "Two people talking? Don’t slide. Cut.",
+     "Cut, cut"
+    ]
+   ],
+   "quiz": [
+    {
+     "q": "Where does the keyframe go?",
+     "o": [
+      "A little before the action",
+      "Exactly on it",
+      "After it"
+     ],
+     "a": 0,
+     "why": "The frame should be waiting when it happens."
+    },
+    {
+     "q": "Two people talk at opposite ends. What do you do?",
+     "o": [
+      "Cut between them",
+      "Slide back and forth",
+      "Make both tiny"
+     ],
+     "a": 0,
+     "why": "Sliding makes people seasick."
+    }
+   ],
+   "src": [
+    [
+     "Adobe, Auto Reframe",
+     "https://helpx.adobe.com/premiere/desktop/add-video-effects/commonly-used-effects/auto-reframe-overview.html"
+    ],
+    [
+     "Adobe, about keyframes",
+     "https://helpx.adobe.com/premiere/desktop/add-video-effects/control-effects-and-transitions-using-keyframes/about-keyframes.html"
+    ]
+   ],
+   "dek": "You filmed it wide, and now it has to fit a phone. Two thirds of the picture have to go. You decide which.",
+   "ans": "Make a vertical sequence of 1080 × 1920, put the wide video in it and scale it up until it fills the height. Then move the picture with keyframes so that the important thing stays in the frame. Premiere’s Auto Reframe does the first pass for you; you correct the moments it gets wrong.",
+   "goal": "Follow the paper plane. Set the tall frame at the start, the middle and the end, then press Play it.",
+   "win": "Three keyframes, and the plane never leaves the frame. That’s all the program does, too.",
+   "do": "Now do it in Premiere",
+   "free": "CapCut has an auto reframe too. In any editor you can do it with position keyframes.",
+   "more": "Film for both from the start. Keep the action in the middle third, leave some air above, and tape two strips on your screen to mark the tall frame.",
+   "lab": {
+    "type": "reframe",
+    "cfg": {
+     "img": "/assets/studio/still-library.webp"
+    }
+   },
+   "see": [
+    [
+     "Shorts and long videos: how to make them help each other",
+     "/learn/shorts-and-long-form/",
+     false
+    ]
+   ]
+  }
+ ],
+ "desc": "Six editing lessons you can practise in the browser: cut the pauses, use J-cuts, break captions where people breathe, mix voice and music, ease an animation and turn a wide video into a tall one.",
+ "seo_title": "Learn Premiere Pro and After Effects free, practise in the browser",
+ "seo_desc": "Free video editing lessons with practice in the browser: text-based editing, J-cuts, captions, audio levels, easing in After Effects and vertical video.",
+ "who": "You can practise here without any program. The steps are for Premiere and After Effects, and we name a free tool for each one."
+}

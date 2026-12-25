@@ -1,0 +1,1043 @@
+{
+ "order": 6,
+ "slug": "content-creation",
+ "title": "Content creation without AI",
+ "short": "Ideas, first lines, scripts, slides, numbers",
+ "wall": "#EAD9B9",
+ "lessons": [
+  {
+   "slug": "first-line-that-stops-people",
+   "title": "How to write a hook: the first line that stops people",
+   "short": "The first line",
+   "level": 1,
+   "ai": false,
+   "tools": [
+    "Phone"
+   ],
+   "min": 3,
+   "date": "2026-12-25",
+   "steps": [
+    "Write down what your next video is about, in one sentence.",
+    "Cross out the first half. The good part usually starts later.",
+    "Write five openings: a mistake, a number, a result, a question they’ve asked themselves, a sentence people will argue with.",
+    "Say each one aloud to somebody, and watch their face. Not their words.",
+    "Film the best two. The rest of the video stays the same.",
+    "Look at the numbers after three days. How many were still there at three seconds?"
+   ],
+   "fix": [
+    [
+     "It sounds like clickbait",
+     "It is, if the video doesn’t keep the promise. Promise less, or deliver more."
+    ],
+    [
+     "You always start the same way",
+     "Collect first lines you stopped at yourself. Copy the idea, not the words."
+    ],
+    [
+     "You don’t know what’s interesting",
+     "Ask what people ask you at parties about your job. There it is."
+    ]
+   ],
+   "sixty": [
+    [
+     5,
+     "“Hi guys, welcome back, today I want to talk about…” Gone.",
+     "A thumb swipes up"
+    ],
+    [
+     9,
+     "People decide in about a second. So put the best thing first.",
+     "A line moves to the top"
+    ],
+    [
+     10,
+     "A mistake: “You’re storing your bread wrong.”",
+     "Bread in a plastic bag"
+    ],
+    [
+     9,
+     "A result: “This was flour, water and three days.”",
+     "The finished loaf"
+    ],
+    [
+     10,
+     "A feeling: “I was ashamed of my first loaf.”",
+     "A flat, sad loaf"
+    ],
+    [
+     9,
+     "Write five. Say them aloud. Watch the face of whoever’s listening.",
+     "A friend’s reaction"
+    ],
+    [
+     8,
+     "Keep the one that makes them say “what?”",
+     "“What?”"
+    ]
+   ],
+   "quiz": [
+    {
+     "q": "What do you cut first?",
+     "o": [
+      "The greeting",
+      "The ending",
+      "The music"
+     ],
+     "a": 0,
+     "why": "It’s the only part everybody sees, and it says nothing."
+    },
+    {
+     "q": "When is a strong hook wrong?",
+     "o": [
+      "When the video doesn’t keep its promise",
+      "When it’s short",
+      "When it’s a question"
+     ],
+     "a": 0,
+     "why": "People forgive a slow start sooner than a broken promise."
+    }
+   ],
+   "src": [],
+   "dek": "People don’t leave because your video is bad. They leave before they find out. The first line decides.",
+   "ans": "A good first line gives people a reason to stay that they can feel: a problem they know, a result they can see or a sentence they don’t agree with. Leave out your name, the greeting and “in this video”. Say the most interesting thing you have, and say it first.",
+   "goal": "Three videos, three possible openings each. Pick the one you’d keep watching.",
+   "win": "Three out of three. Notice what they had in common? You were in them.",
+   "do": "Now write yours",
+   "free": "All you need is a note on your phone.",
+   "more": "Your first picture is a first line, too. If you’re talking about bread, start with the crack of the crust, not with your face.",
+   "lab": {
+    "type": "pick",
+    "cfg": {
+     "rounds": [
+      {
+       "q": "A video about storing bread:",
+       "o": [
+        {
+         "t": "Hi guys, welcome back to my channel, today we’re talking about bread.",
+         "k": 0,
+         "why": "Seven seconds in which nothing happens. They’re gone."
+        },
+        {
+         "t": "You’re storing your bread wrong.",
+         "k": 2,
+         "why": "It’s about you, and you want to know whether it’s true."
+        },
+        {
+         "t": "Bread has been an important food for thousands of years.",
+         "k": 1,
+         "why": "True, and nobody asked."
+        }
+       ]
+      },
+      {
+       "q": "A video about a small flat:",
+       "o": [
+        {
+         "t": "Five interior design tips for small spaces.",
+         "k": 1,
+         "why": "Clear, but you’ve seen that title a hundred times."
+        },
+        {
+         "t": "Interior design is my passion.",
+         "k": 0,
+         "why": "Nice for you. What’s in it for them?"
+        },
+        {
+         "t": "This room is nine square metres. Look where the bed is.",
+         "k": 2,
+         "why": "A number and a small riddle. You have to look."
+        }
+       ]
+      },
+      {
+       "q": "A video about learning guitar:",
+       "o": [
+        {
+         "t": "I couldn’t play a single song after a year. Then I stopped practising scales.",
+         "k": 2,
+         "why": "A failure and a turn. You want the next sentence."
+        },
+        {
+         "t": "Learning an instrument takes a lot of patience and discipline.",
+         "k": 0,
+         "why": "Now it sounds like homework."
+        },
+        {
+         "t": "In this video I’ll show you how I learned to play the guitar.",
+         "k": 1,
+         "why": "It’s about you. Turn it round, so that it’s about them."
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "see": [
+    [
+     "The recipe for a good video: hook, promise, payoff",
+     "/learn/recipe-for-a-good-video/",
+     false
+    ],
+    [
+     "Titles and thumbnails that earn the click without lying",
+     "/learn/titles-and-thumbnails/",
+     false
+    ]
+   ]
+  },
+  {
+   "slug": "sixty-second-script",
+   "title": "How to write a 60-second script: one point, six lines",
+   "short": "A 60-second script",
+   "level": 1,
+   "ai": false,
+   "tools": [
+    "Phone"
+   ],
+   "min": 3,
+   "date": "2026-12-25",
+   "steps": [
+    "Finish this sentence: “After this video, you can …” One thing.",
+    "Write the six lines, one short sentence each.",
+    "Next to every line, write what people see. If you can’t think of anything, the line may be too abstract.",
+    "Read it aloud with a timer. Over sixty? Cut a step, not the pauses.",
+    "Film line by line. Nobody has to say it all in one go.",
+    "End on the action, not on “thanks for watching”."
+   ],
+   "fix": [
+    [
+     "It’s two minutes long",
+     "You have two points. Make two videos."
+    ],
+    [
+     "It sounds stiff",
+     "You wrote it. Tell it to a friend, record that on your phone, and write down what you said."
+    ],
+    [
+     "The middle is boring",
+     "Move the mistake up. People love mistakes."
+    ]
+   ],
+   "sixty": [
+    [
+     6,
+     "Sixty seconds. About 140 words. One thing. Here’s the order.",
+     "A timer starts"
+    ],
+    [
+     8,
+     "One: the hook. The problem, or the result.",
+     "“Your photos are too dark.”"
+    ],
+    [
+     7,
+     "Two: the promise. What they’ll be able to do.",
+     "“Fix it in twenty seconds.”"
+    ],
+    [
+     11,
+     "Three, four: the steps. Two or three, not seven.",
+     "Two steps on screen"
+    ],
+    [
+     10,
+     "Five: the mistake everybody makes. This is where they lean in.",
+     "“Don’t touch saturation.”"
+    ],
+    [
+     8,
+     "Six: what to do now.",
+     "“Open your last photo.”"
+    ],
+    [
+     10,
+     "That’s this video, by the way. Watch it again and count.",
+     "The six lines light up"
+    ]
+   ],
+   "quiz": [
+    {
+     "q": "How many words fit into 60 seconds?",
+     "o": [
+      "About 140",
+      "About 400",
+      "About 60"
+     ],
+     "a": 0,
+     "why": "People speak roughly 2.3 words a second."
+    },
+    {
+     "q": "Your script is two minutes long. Why?",
+     "o": [
+      "It has two points",
+      "You speak too slowly",
+      "It needs music"
+     ],
+     "a": 0,
+     "why": "One video, one point."
+    }
+   ],
+   "src": [],
+   "dek": "Sixty seconds is about 140 words. That’s enough for exactly one thing, if you know the order.",
+   "ans": "A 60-second script has one point and six parts: the hook, the promise, two or three steps, the mistake to avoid, and what to do now. Write 100 to 140 words, say them aloud with a timer, and cut whatever doesn’t help the one point.",
+   "goal": "Tap the lines in the order you’d say them.",
+   "win": "That’s the skeleton of almost every good tutorial you’ve ever watched. Ours are built like this too.",
+   "do": "Now write yours",
+   "free": "Every lesson on this site has a 60-second version. Open one and use it as a template.",
+   "more": "Write the last line so that it leads back to the first one. Then the video runs into itself, and some people watch it twice without noticing.",
+   "lab": {
+    "type": "order",
+    "cfg": {
+     "items": [
+      {
+       "slot": "The hook",
+       "t": "Your photos are too dark, and it’s not the camera.",
+       "hint": "What makes somebody stop? A problem they know.",
+       "why": "The problem first."
+      },
+      {
+       "slot": "The promise",
+       "t": "You can fix it in twenty seconds.",
+       "hint": "Now they want to know what they’ll get.",
+       "why": "Now they know why they should stay."
+      },
+      {
+       "slot": "Step one",
+       "t": "Tap on the darkest part of the picture.",
+       "hint": "What do you do first?",
+       "why": "One thing to do, one thing to see."
+      },
+      {
+       "slot": "Step two",
+       "t": "Then slide the little sun up.",
+       "hint": "And after the tap?",
+       "why": "Two steps are enough for a minute."
+      },
+      {
+       "slot": "The mistake",
+       "t": "Don’t touch the saturation. That’s how skin turns orange.",
+       "hint": "What does everybody do wrong at this point?",
+       "why": "This is where people lean in."
+      },
+      {
+       "slot": "What to do now",
+       "t": "Open your last photo and try it.",
+       "hint": "How does it end? With something to do.",
+       "why": "No “thanks for watching”. Something to do."
+      }
+     ]
+    }
+   },
+   "see": [
+    [
+     "How to shoot educational videos people actually finish",
+     "/learn/shooting-educational-videos/",
+     false
+    ]
+   ]
+  },
+  {
+   "slug": "one-idea-many-posts",
+   "title": "How to turn one idea into a week of posts",
+   "short": "One idea, one week",
+   "level": 2,
+   "ai": false,
+   "tools": [
+    "Phone"
+   ],
+   "min": 3,
+   "date": "2026-12-25",
+   "steps": [
+    "Write the idea in one sentence in the middle of a page.",
+    "Around it, write: how, mistake, story, question, result, choice, opinion.",
+    "Note one line for each. Leave out the ones that feel forced.",
+    "Give every line a format: does something move? Video. Are there steps? Slides. Is it one sentence? One picture.",
+    "Film everything on one day, in the same light.",
+    "Spread it over the week, and answer comments with the next post."
+   ],
+   "fix": [
+    [
+     "Everything looks the same",
+     "Change the first picture each time. Nobody notices the rest."
+    ],
+    [
+     "You’re bored of the subject",
+     "Your audience has seen it once. You’ve seen it fifty times."
+    ],
+    [
+     "One of the seven did much better",
+     "Good. Make seven more of that one."
+    ]
+   ],
+   "sixty": [
+    [
+     6,
+     "You don’t need more ideas. You need more ways into one.",
+     "One word in the middle of a page"
+    ],
+    [
+     7,
+     "Say you bake bread. Monday: how it’s done.",
+     "Hands in dough"
+    ],
+    [
+     8,
+     "Tuesday: the mistake.",
+     "A flat loaf"
+    ],
+    [
+     8,
+     "Wednesday: how you learned it. Thursday: one question from the comments.",
+     "An old photo, a comment"
+    ],
+    [
+     9,
+     "Friday: just the result. No words. Crunch.",
+     "The crust"
+    ],
+    [
+     11,
+     "Something moves? Video. There are steps? Slides. One sentence? One picture.",
+     "Three formats"
+    ],
+    [
+     11,
+     "Film it all on one day. Post it all week. Now, what’s your bread?",
+     "A calendar fills up"
+    ]
+   ],
+   "quiz": [
+    {
+     "q": "The post explains five steps. Which format?",
+     "o": [
+      "Slides",
+      "One picture",
+      "A long video"
+     ],
+     "a": 0,
+     "why": "People want to stop at a step and go back."
+    },
+    {
+     "q": "One post did much better than the rest. What next?",
+     "o": [
+      "Make more of that one",
+      "Post the others again",
+      "Change the subject"
+     ],
+     "a": 0,
+     "why": "Your audience has just told you what it wants."
+    }
+   ],
+   "src": [],
+   "dek": "You don’t need seven ideas for seven days. You need one good one and seven ways in.",
+   "ans": "Take one idea and change the way in, not the subject: show how it’s done, show the mistake, tell how you learned it, answer one question about it, show the result and let people choose. Then give each version the format that fits: video for movement, slides for steps, one picture for a statement.",
+   "goal": "Same idea, eight posts. Which format does each one want?",
+   "win": "That’s more than a week of content from one thing you already know.",
+   "do": "Now do it with your idea",
+   "free": "Paper and pen are the best tool for this.",
+   "more": "Keep a list of the questions people ask under your posts. Each question is a ready-made idea in the words your audience really uses.",
+   "lab": {
+    "type": "sort",
+    "cfg": {
+     "trays": [
+      "Video",
+      "Slides",
+      "One picture"
+     ],
+     "cards": [
+      {
+       "t": "How to fold the dough",
+       "a": 0,
+       "why": "It moves. You have to see the hands."
+      },
+      {
+       "t": "Five signs that your bread is ready",
+       "a": 1,
+       "why": "Five steps people want to save and look at again."
+      },
+      {
+       "t": "“Good bread takes three days. So do we.”",
+       "a": 2,
+       "why": "One sentence. Let it stand alone."
+      },
+      {
+       "t": "The sound of the crust when you cut it",
+       "a": 0,
+       "why": "You can’t hear a slide."
+      },
+      {
+       "t": "Which flour for what: a small table",
+       "a": 1,
+       "why": "Information people come back to. Slides get saved."
+      },
+      {
+       "t": "The loaf, finished, in the morning light",
+       "a": 2,
+       "why": "Say nothing. Show it."
+      },
+      {
+       "t": "How I ruined my first ten loaves",
+       "a": [
+        0,
+        1
+       ],
+       "why": "A story. It works to the camera, and it works as slides with old photos."
+      },
+      {
+       "t": "Rye or wheat? You decide",
+       "a": [
+        2,
+        1
+       ],
+       "why": "One picture with both loaves, and the comments do the rest."
+      }
+     ],
+     "end": "One idea, eight posts, and you haven’t repeated yourself once."
+    }
+   },
+   "see": [
+    [
+     "One idea, ten ads: creative variety on a small budget",
+     "/learn/one-idea-ten-ads/",
+     false
+    ]
+   ]
+  },
+  {
+   "slug": "carousel-people-swipe",
+   "title": "How to write a carousel that people swipe to the end",
+   "short": "A carousel to the end",
+   "level": 2,
+   "ai": false,
+   "tools": [
+    "Canva"
+   ],
+   "min": 3,
+   "date": "2026-12-25",
+   "steps": [
+    "Write the first slide last. Start with the steps.",
+    "One step per slide: a short headline, one sentence, one picture.",
+    "Cut every slide to 25 words.",
+    "Slide two answers “why should I care?” Many people start there, because Instagram may show them the second slide first.",
+    "Let a line, a picture or an arrow run from one slide into the next.",
+    "Read only the headlines, one after another. Do they tell the story alone?"
+   ],
+   "fix": [
+    [
+     "People leave on slide three",
+     "Slide three is probably an introduction. Take it out."
+    ],
+    [
+     "Too much text",
+     "Make it two slides. Nobody counts slides, everybody counts words."
+    ],
+    [
+     "Nobody saves it",
+     "Add a summary slide. That’s the one people save."
+    ]
+   ],
+   "sixty": [
+    [
+     6,
+     "A carousel is a tiny book. Most people close it on page two.",
+     "Slides, one closes"
+    ],
+    [
+     8,
+     "Page one: a promise. Not a title.",
+     "“Better photos with one lamp”"
+    ],
+    [
+     9,
+     "Page two: why should I care? Lots of people start here.",
+     "“Yours are flat because…”"
+    ],
+    [
+     9,
+     "Then one step per page. One. Twenty-five words at most.",
+     "Step slides fly by"
+    ],
+    [
+     9,
+     "Let something run over the edge. It says: there’s more.",
+     "An arrow crosses the gap"
+    ],
+    [
+     9,
+     "Near the end, everything on one page. That’s the one they save.",
+     "The summary slide"
+    ],
+    [
+     10,
+     "Last page: one thing to do. Now read only the headlines. Story there? Post it.",
+     "The headlines alone"
+    ]
+   ],
+   "quiz": [
+    {
+     "q": "Which slide do people save?",
+     "o": [
+      "The summary",
+      "The first one",
+      "The one with your logo"
+     ],
+     "a": 0,
+     "why": "It’s the page they’ll need again."
+    },
+    {
+     "q": "How do people see there’s more to come?",
+     "o": [
+      "Something runs over the edge",
+      "A small “swipe” button",
+      "A longer first slide"
+     ],
+     "a": 0,
+     "why": "The eye follows a line that’s cut off."
+    }
+   ],
+   "src": [],
+   "dek": "A carousel is a very small book. Every page has one job: make people turn to the next one.",
+   "ans": "Put a promise on the first slide, a reason to care on the second, one step on each of the next slides, a short summary near the end and one thing to do on the last. Use one idea and at most 25 words per slide, and let something run over the edge so that people see there’s more.",
+   "goal": "Tap the slides in the order you’d show them.",
+   "win": "Seven slides, one thread. You could make it this afternoon.",
+   "do": "Now build yours",
+   "free": "Canva’s free plan, Figma or even your phone’s notes app and a screenshot.",
+   "more": "Turn the summary slide into a story and link to the carousel. And for LinkedIn, save the same slides as a PDF: there they’re shown as a document people can flip through.",
+   "lab": {
+    "type": "order",
+    "cfg": {
+     "items": [
+      {
+       "slot": "Slide 1",
+       "t": "Better food photos with the lamp you already have",
+       "hint": "The first slide promises something.",
+       "why": "A promise, not a title."
+      },
+      {
+       "slot": "Slide 2",
+       "t": "Yours look flat because the light comes from the front",
+       "hint": "Why should they care? Name the problem.",
+       "why": "Many people start here. It has to work on its own."
+      },
+      {
+       "slot": "Slide 3",
+       "t": "First: switch off the ceiling light",
+       "hint": "The first step.",
+       "why": "One step, one slide."
+      },
+      {
+       "slot": "Slide 4",
+       "t": "Second: lamp to the side, as low as the plate",
+       "hint": "Off goes one light. Where does the other one go?",
+       "why": "And already there’s a shadow."
+      },
+      {
+       "slot": "Slide 5",
+       "t": "Third: white paper on the dark side",
+       "hint": "What softens the shadow?",
+       "why": "That’s all it takes."
+      },
+      {
+       "slot": "Slide 6",
+       "t": "All three on one page, to save",
+       "hint": "Near the end, help them remember.",
+       "why": "This is the one they save."
+      },
+      {
+       "slot": "Slide 7",
+       "t": "Try it tonight and send me your plate",
+       "hint": "And what should they do now?",
+       "why": "One thing to do. Done."
+      }
+     ]
+    }
+   }
+  },
+  {
+   "slug": "b-roll-that-means-something",
+   "title": "What to film for B-roll: shots that mean something",
+   "short": "B-roll with a meaning",
+   "level": 2,
+   "ai": false,
+   "tools": [
+    "Phone"
+   ],
+   "min": 3,
+   "date": "2026-12-25",
+   "steps": [
+    "Take one sentence from your next video.",
+    "Ask: what would make someone believe this?",
+    "Film it wide, so we know where we are.",
+    "Film it half, so we see what’s being done.",
+    "Film it very close, so we feel it: fingers, steam, a thread.",
+    "Five seconds each, elbows against your body, and let the action finish."
+   ],
+   "fix": [
+    [
+     "It shakes",
+     "Lean on something, or put the phone on a glass and don’t touch it."
+    ],
+    [
+     "It looks random",
+     "One shot has no sentence. Take it out."
+    ],
+    [
+     "You never have enough",
+     "After every conversation, film five close-ups of whatever was on the table."
+    ]
+   ],
+   "sixty": [
+    [
+     6,
+     "“We make everything by hand.” And you show me the building?",
+     "A house front"
+    ],
+    [
+     8,
+     "B-roll is proof. Show me the hands.",
+     "Hands at work"
+    ],
+    [
+     9,
+     "Three sizes. Wide: where are we?",
+     "The workshop"
+    ],
+    [
+     8,
+     "Half: what’s happening?",
+     "A person at the bench"
+    ],
+    [
+     8,
+     "Close: how does it feel?",
+     "A thread through a needle"
+    ],
+    [
+     11,
+     "Five seconds each. Hold still. Let the action finish.",
+     "The needle comes out the other side"
+    ],
+    [
+     10,
+     "One sentence, one proof. Do three of these today.",
+     "The three shots, cut together"
+    ]
+   ],
+   "quiz": [
+    {
+     "q": "Which shot belongs over “it’s all made by hand”?",
+     "o": [
+      "A close-up of the hands",
+      "The front of the building",
+      "The logo"
+     ],
+     "a": 0,
+     "why": "It proves the sentence."
+    },
+    {
+     "q": "How long do you hold a shot?",
+     "o": [
+      "About five seconds",
+      "One second",
+      "Half a minute"
+     ],
+     "a": 0,
+     "why": "You need room to cut at the beginning and the end."
+    }
+   ],
+   "src": [],
+   "dek": "You can say anything in a video. B-roll is where you prove it.",
+   "ans": "Film what you’re talking about, not what looks nice. For every sentence, ask what people would need to see to believe it, then film that in three sizes: wide, half and very close. Hold each shot for five seconds, and don’t move the camera and the object at the same time.",
+   "goal": "Someone says a sentence. Which shot belongs over it?",
+   "win": "You choose shots like an editor: by what they prove.",
+   "do": "Now film three shots",
+   "free": "Your phone, the light from a window, ten minutes.",
+   "more": "Record thirty seconds of plain sound at every place: the shop, the street, the machine. Under your B-roll it’s worth more than any music.",
+   "lab": {
+    "type": "pick",
+    "cfg": {
+     "rounds": [
+      {
+       "q": "“Everything here is made by hand.”",
+       "o": [
+        {
+         "t": "The front of the building",
+         "k": 0,
+         "why": "It says where you are, not that anything is made by hand."
+        },
+        {
+         "t": "A drone shot over the town",
+         "k": 1,
+         "why": "Beautiful, and it proves nothing."
+        },
+        {
+         "t": "A thumb pressing a seam, very close",
+         "k": 2,
+         "why": "There’s the hand. Now I believe you."
+        }
+       ]
+      },
+      {
+       "q": "“In winter we start at four in the morning.”",
+       "o": [
+        {
+         "t": "A clock on the wall",
+         "k": 1,
+         "why": "Correct, but it’s a sign, not a feeling."
+        },
+        {
+         "t": "One lit window in a dark street",
+         "k": 2,
+         "why": "Cold, dark, one light. I’m already tired for you."
+        },
+        {
+         "t": "The team smiling at the camera",
+         "k": 0,
+         "why": "Nice people. But it could be noon."
+        }
+       ]
+      },
+      {
+       "q": "“I nearly gave up last year.”",
+       "o": [
+        {
+         "t": "The empty shop, chairs on the tables",
+         "k": 2,
+         "why": "You don’t have to explain it. We see it."
+        },
+        {
+         "t": "A sunset",
+         "k": 1,
+         "why": "Everybody’s sunset. Not your year."
+        },
+        {
+         "t": "The new logo, spinning",
+         "k": 0,
+         "why": "Just when we wanted to feel something."
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "see": [
+    [
+     "You don’t need an iPhone: shoot your first video on the phone you already have",
+     "/learn/you-dont-need-an-iphone/",
+     false
+    ]
+   ]
+  },
+  {
+   "slug": "read-a-retention-graph",
+   "title": "How to read a retention graph, and what to change next",
+   "short": "What the graph tells you",
+   "level": 3,
+   "ai": false,
+   "tools": [
+    "YouTube",
+    "Instagram"
+   ],
+   "min": 3,
+   "date": "2026-12-25",
+   "steps": [
+    "Open your last video that didn’t do well. Yes, that one.",
+    "Find the retention curve in YouTube Studio or in Instagram’s insights.",
+    "Play the video next to it, and stop at every drop. What was on screen?",
+    "Write one sentence per drop: “Here I explained something they already knew.”",
+    "Change one thing in the next video. One, or you won’t know what helped.",
+    "After ten videos, look at the ten curves next to each other."
+   ],
+   "fix": [
+    [
+     "Every curve falls",
+     "They all do. The question is how fast."
+    ],
+    [
+     "The numbers are too small to mean anything",
+     "Under a few hundred views, trust your eyes and a friend."
+    ],
+    [
+     "A high curve and few views",
+     "People like it, but nobody clicks. Change the title or the first picture, not the video."
+    ]
+   ],
+   "sixty": [
+    [
+     7,
+     "This line looks like bad news. It’s the best advice you’ll get all week.",
+     "A falling curve"
+    ],
+    [
+     9,
+     "First three seconds. Steep? Your opening didn’t keep its promise.",
+     "The start gets a circle"
+    ],
+    [
+     10,
+     "A sudden drop here? Go to that second. What did you say?",
+     "The video stops there"
+    ],
+    [
+     9,
+     "“But first, let me explain…” There they go.",
+     "The sentence, crossed out"
+    ],
+    [
+     9,
+     "A bump? They went back to see it again. Do more of that.",
+     "The bump glows"
+    ],
+    [
+     8,
+     "Change one thing next time. Only one.",
+     "One word on a note"
+    ],
+    [
+     8,
+     "Ten videos later, put the ten lines side by side. Hello, progress.",
+     "Ten curves, rising"
+    ]
+   ],
+   "quiz": [
+    {
+     "q": "What does a bump in the curve mean?",
+     "o": [
+      "People watched that part again",
+      "The video stopped",
+      "Bots"
+     ],
+     "a": 0,
+     "why": "They scrolled back, so it was worth it."
+    },
+    {
+     "q": "Many people stay, but few click. What do you change?",
+     "o": [
+      "The title and the first picture",
+      "The length",
+      "The ending"
+     ],
+     "a": 0,
+     "why": "The video is fine. The door isn’t."
+    }
+   ],
+   "src": [],
+   "dek": "Read the curve like a map. It shows you the exact moments when people got bored, and what to change next time.",
+   "ans": "Look at three places: the first three seconds, any sudden drop and any bump. A steep start means the opening didn’t match the promise. A sudden drop marks the sentence that lost people. A bump means they went back to see something again, so do more of that. Compare a video only with your own videos of the same length.",
+   "goal": "Three curves. What would you change?",
+   "win": "You read the map. Now it’s useful, and it doesn’t hurt any more.",
+   "do": "Now read your own",
+   "free": "Both are included in the apps for free.",
+   "more": "Look for the place where the line goes flat. Everybody who’s still there will stay to the end. That’s where to put the thing you want them to do.",
+   "lab": {
+    "type": "pick",
+    "cfg": {
+     "curve": "How many people are still watching. We drew these three curves for practice.",
+     "rounds": [
+      {
+       "q": "What would you change here?",
+       "shape": [
+        1,
+        0.52,
+        0.42,
+        0.39,
+        0.37,
+        0.35,
+        0.34,
+        0.33
+       ],
+       "o": [
+        {
+         "t": "The opening",
+         "k": 2,
+         "why": "Half of them leave in the first seconds. After that almost everybody stays, so the rest is good."
+        },
+        {
+         "t": "The ending",
+         "k": 0,
+         "why": "The end is almost flat. Whoever gets there, stays."
+        },
+        {
+         "t": "Everything",
+         "k": 1,
+         "why": "Most of this video works. Look where the line falls."
+        }
+       ]
+      },
+      {
+       "q": "And here? There’s a cliff in the middle.",
+       "shape": [
+        1,
+        0.88,
+        0.84,
+        0.81,
+        0.42,
+        0.39,
+        0.37,
+        0.35
+       ],
+       "o": [
+        {
+         "t": "Make the video shorter everywhere",
+         "k": 1,
+         "why": "The first half holds people very well. Don’t cut there."
+        },
+        {
+         "t": "Go to that second and look at what I said",
+         "k": 2,
+         "why": "Something happened there: a long explanation, an advert, “but first”. Take it out."
+        },
+        {
+         "t": "Choose another title",
+         "k": 0,
+         "why": "The title did its job. They came and they stayed, until that moment."
+        }
+       ]
+      },
+      {
+       "q": "This one has a bump. What does it tell you?",
+       "shape": [
+        1,
+        0.82,
+        0.74,
+        0.69,
+        0.84,
+        0.66,
+        0.61,
+        0.57
+       ],
+       "o": [
+        {
+         "t": "The numbers are wrong",
+         "k": 0,
+         "why": "They’re right. People went back."
+        },
+        {
+         "t": "People got lost there",
+         "k": 1,
+         "why": "Sometimes. But when they get lost they usually leave, and here they stayed."
+        },
+        {
+         "t": "They watched that part twice. Do more of it",
+         "k": 2,
+         "why": "Exactly. That moment is your next video."
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "see": [
+    [
+     "Reading YouTube Analytics: five numbers and a 30-minute weekly routine",
+     "/learn/youtube-analytics-weekly-routine/",
+     false
+    ]
+   ]
+  }
+ ],
+ "desc": "Six lessons on content that people finish, all with your own head: a first line that stops the thumb, a 60-second script, one idea for many posts, a carousel people swipe, better B-roll and reading your numbers.",
+ "seo_title": "Learn content creation for beginners, free and interactive",
+ "seo_desc": "Free content creation lessons for beginners: hooks, a 60-second script, carousels, B-roll, repurposing and reading a retention graph. Practise each one on the page.",
+ "who": "You need a phone and something you know about. That’s really all."
+}

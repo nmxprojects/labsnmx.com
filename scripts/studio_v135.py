@@ -104,8 +104,7 @@ def hub(BL, lessons, courses):
 <section class="st-step st-step--home" data-view="home"><header class="st-hero">
 <p class="crumbs"><a href="/">Home</a> / Learn</p>
 <h1>Learn by making things</h1>
-<p>Six rooms with a course in each. Drag the building to look around, scroll to walk in, and try things out before you read a word.</p>
-<div class="st-cta"><a class="btn" href="#pass">Get your studio pass</a><a class="btn btn--ghost" href="#room-library">Free courses</a></div>
+%%HERO%%
 </header></section>{STILL}
 {''.join(steps)}
 <section class="st-step st-step--gate" data-view="gate" id="pass" aria-labelledby="h-pass"><div class="st-card">
@@ -118,9 +117,9 @@ def hub(BL, lessons, courses):
 <script type="application/json" data-courses>{json.dumps(books, ensure_ascii=False).replace('</', '<\\/')}</script>
 </div>
 <div class="wrap all" id="all">
-<section class="pre-list" aria-labelledby="h-pre"><div class="course-head"><h2 id="h-pre">Premium courses</h2><p>New for December 2026. They open with your studio pass.</p></div>
+%%PATHS%%<section class="pre-list" aria-labelledby="h-pre"><div class="course-head"><h2 id="h-pre">Premium courses</h2><p>New for December 2026. They open with your studio pass.</p></div>
 <ul class="pre-cards">{''.join(f'<li><a href="/learn/{c["slug"]}/">{PIC(c["room"], "")}<span class="pc-k">{PRE}<span>{len(c["lessons"])} lessons, {c["min"]} min</span></span><h3>{esc(c["title"])}</h3><p>{esc(c["short"])}</p></a></li>' for c in ps)}</ul></section>
-<div class="learn-head learn-head--free"><div class="course-head"><h2>Free courses</h2><p>{n_free} short lessons with a quiz each. No sign-up, and your progress stays in this browser.</p></div>
+<div class="learn-head learn-head--free"><div class="course-head"><h2>More to read</h2><p>{n_free} written lessons on YouTube, brand identity, Meta ads and AI search, with a quiz each. No sign-up, and your progress stays in this browser.</p></div>
 <div class="progress-card" aria-live="polite"><p>Your progress</p><p class="big"><span class="num">0</span><span> of {n_free} lessons done</span></p><div class="bar" aria-hidden="true"><i></i></div><a class="btn" href="/learn/{lessons[0]['slug']}/">Start with lesson 1</a><p class="meta">{esc(lessons[0]['title'])}</p></div></div>
 %%SECTIONS%%</div>
 </main>
@@ -130,7 +129,19 @@ def hub(BL, lessons, courses):
     items = [crs(c, f"/learn/{c['slug']}/", False, c['dek']) for c in ps] + [crs(c, f"/learn/{c['slug']}/", True, c.get('desc', '')) for c in fr]
     ld = [{'@context': 'https://schema.org', '@type': 'ItemList', 'name': 'NMX Labs courses', 'description': desc, 'url': SITE + '/learn/', 'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'item': x} for i, x in enumerate(items)]},
           {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [{'@type': 'ListItem', 'position': 1, 'name': 'Home', 'item': SITE + '/'}, {'@type': 'ListItem', 'position': 2, 'name': 'Learn', 'item': SITE + '/learn/'}]}]
-    return body, desc, ld
+    return body.replace('%%HERO%%', HERO), desc, ld
+
+HERO = '''<p>Six rooms with a course in each. Drag the building to look around, scroll to walk in, and try things out before you read a word.</p>
+<div class="st-cta"><a class="btn" href="#pass">Get your studio pass</a><a class="btn btn--ghost" href="#room-library">Free courses</a></div>'''
+def with_paths(sc, ts, body, ld):
+    """v137: puts the free paths into the Learn page: the first line and buttons at the top, their section, and the structured data"""
+    n = sum(len(t['lessons']) for t in ts); items, faq = sc.hub_ld(ts)
+    hero = f'''<p>{n} free lessons in design, video, content and AI, plus five premium courses. Try each one out right here, before you read a word.</p>
+<div class="st-cta"><a class="btn" href="#start">Start your first lesson</a><a class="btn btn--ghost" href="#paths">See all paths</a></div>'''
+    body = body.replace(HERO, hero).replace('%%PATHS%%', sc.hub(ts))
+    desc = f"Learn design, video, content and AI tools by doing: {n} free lessons on Photoshop, Premiere, Claude, ChatGPT, Higgsfield and HeyGen. No sign-up."
+    L = items + [x['item'] for x in ld[0]['itemListElement']]; ld[0]['itemListElement'] = [{'@type': 'ListItem', 'position': i + 1, 'item': x} for i, x in enumerate(L)]; ld[0]['description'] = desc
+    return body, desc, ld + [faq]
 
 # the still picture that stands there until the 3D is ready: tall or wide, day or evening, chosen before anything is drawn
 STILL = ("<script>(function(){var R=document.querySelector('[data-studio]'),v=R.querySelector('.st-view'),h=R.querySelector('.st-hero'),b=v.getBoundingClientRect(),t=document.documentElement.getAttribute('data-theme'),d=t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches;"

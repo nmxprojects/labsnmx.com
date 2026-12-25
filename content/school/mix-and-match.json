@@ -1,0 +1,1129 @@
+{
+ "order": 7,
+ "slug": "mix-and-match",
+ "title": "Mix and match: Claude, ChatGPT, Adobe, Higgsfield and HeyGen together",
+ "short": "Which tool, when, and how they hand over",
+ "wall": "#000F52",
+ "lessons": [
+  {
+   "slug": "which-ai-tool-for-what",
+   "title": "Which AI tool for which job? Claude, ChatGPT, Adobe, Higgsfield, HeyGen",
+   "short": "Which tool for what?",
+   "level": 1,
+   "ai": true,
+   "tools": [
+    "Claude",
+    "ChatGPT",
+    "Photoshop",
+    "Higgsfield",
+    "HeyGen"
+   ],
+   "min": 3,
+   "date": "2026-12-25",
+   "steps": [
+    "Write down what should exist at the end: “A 20-second vertical video with a voice.”",
+    "List the parts: idea, words, pictures, movement, person, edit.",
+    "Write one tool next to each. If two could do it, take the one you know.",
+    "Cross out every part you can do faster with your phone.",
+    "Start with the part that everything else depends on. Nearly always the words.",
+    "Do the cheap things first. Moving pictures cost credits, words don’t."
+   ],
+   "fix": [
+    [
+     "You’re paying for six subscriptions",
+     "You need two at a time. Pause the rest."
+    ],
+    [
+     "You start with the tool",
+     "Start with the finished thing. Then many tools turn out to be unnecessary."
+    ],
+    [
+     "It looks like five different videos",
+     "Use one light sentence and one set of colours in every tool."
+    ]
+   ],
+   "sixty": [
+    [
+     6,
+     "Five AI tools. Who does what? Sixty seconds.",
+     "Five cards face down"
+    ],
+    [
+     8,
+     "Claude and ChatGPT think and write.",
+     "A script appears"
+    ],
+    [
+     8,
+     "ChatGPT and Firefly make pictures. Photoshop puts them right.",
+     "A picture, then a clean one"
+    ],
+    [
+     8,
+     "Higgsfield makes them move.",
+     "The picture moves"
+    ],
+    [
+     8,
+     "HeyGen talks to the camera.",
+     "A presenter"
+    ],
+    [
+     8,
+     "Premiere puts it together.",
+     "The timeline"
+    ],
+    [
+     14,
+     "Always start at the end: what do you want to hold in your hands? Then you’ll see you only need three of them.",
+     "Two cards turn back over"
+    ]
+   ],
+   "quiz": [
+    {
+     "q": "What do you start with?",
+     "o": [
+      "The finished thing",
+      "The newest tool",
+      "The music"
+     ],
+     "a": 0,
+     "why": "Working backwards shows you what you don’t need."
+    },
+    {
+     "q": "Which part do you do first?",
+     "o": [
+      "The words",
+      "The moving pictures",
+      "The music"
+     ],
+     "a": 0,
+     "why": "Changing a sentence is free. Changing a video isn’t."
+    }
+   ],
+   "src": [
+    [
+     "OpenAI, GPT-6 Astra",
+     "https://openai.com/index/gpt-6-astra/"
+    ],
+    [
+     "Adobe for Claude",
+     "https://developer.adobe.com/adobe-for-creativity/"
+    ]
+   ],
+   "dek": "Five tools, five jobs. Once you know who does what, the rest is handing things over.",
+   "ans": "Use Claude or ChatGPT to think and write, ChatGPT or Firefly to make a picture, Photoshop to correct it, Higgsfield to set it in motion, HeyGen when somebody has to speak to the camera, and Premiere to put it all together. Start with the finished thing in your head and work backwards.",
+   "goal": "A bakery needs a short video. Give each part of the job to a tool.",
+   "win": "That’s a production plan. You’ve just been the producer.",
+   "do": "Now plan a real one",
+   "free": "Words: the free plans of Claude and ChatGPT. Pictures: a few a day for free. Edit: DaVinci Resolve or CapCut. You can go a long way like that.",
+   "more": "Make a one-page sheet for your brand: three colours, one typeface, one light sentence, five words you use and five you don’t. Give it to every tool. It’s the glue.",
+   "lab": {
+    "type": "flow",
+    "cfg": {
+     "brief": "The job: a 20-second video for a bakery. A baker’s photo, a moving loaf, a presenter who says when it opens.",
+     "tools": [
+      [
+       "Claude or ChatGPT",
+       "think and write"
+      ],
+      [
+       "Photoshop",
+       "puts pictures right"
+      ],
+      [
+       "Higgsfield",
+       "makes pictures move"
+      ],
+      [
+       "HeyGen",
+       "a person who speaks"
+      ],
+      [
+       "Premiere",
+       "puts it together"
+      ]
+     ],
+     "jobs": [
+      {
+       "job": "The idea and the words",
+       "ask": "First, somebody has to write it. Who?",
+       "ok": [
+        0
+       ],
+       "why": "Words first. They’re free to change.",
+       "hint": "What’s needed is text. Who writes?"
+      },
+      {
+       "job": "Take the bin out of the photo",
+       "ask": "There’s a bin in the baker’s photo. Who removes it?",
+       "ok": [
+        1
+       ],
+       "why": "A stroke with the Remove tool, and it’s gone.",
+       "hint": "Something in a still picture has to go."
+      },
+      {
+       "job": "Steam rises from the loaf",
+       "ask": "The photo of the loaf should come alive. Who does that?",
+       "ok": [
+        2
+       ],
+       "why": "One picture, one slow camera move, a bit of steam.",
+       "hint": "A still picture has to start moving."
+      },
+      {
+       "job": "“We open at seven.”",
+       "ask": "Somebody has to say it to the camera, and the baker’s too shy.",
+       "ok": [
+        3
+       ],
+       "why": "An avatar says it. And you’ll say that it’s an avatar.",
+       "hint": "You need a face and a voice."
+      },
+      {
+       "job": "Cut, music, captions",
+       "ask": "Now there are four pieces. Who puts them together?",
+       "ok": [
+        4
+       ],
+       "why": "Here it becomes a film.",
+       "hint": "That’s editing."
+      }
+     ]
+    }
+   },
+   "see": [
+    [
+     "Agents for your weekly work",
+     "/learn/agent-workflows/",
+     true
+    ]
+   ]
+  },
+  {
+   "slug": "adobe-in-claude-and-chatgpt",
+   "title": "How to use Photoshop and Express inside Claude and ChatGPT",
+   "short": "Adobe in the chat",
+   "level": 2,
+   "ai": true,
+   "tools": [
+    "Claude",
+    "ChatGPT",
+    "Photoshop",
+    "Adobe Express"
+   ],
+   "min": 3,
+   "date": "2026-12-25",
+   "steps": [
+    "In Claude, open the connectors and add Adobe. In ChatGPT, look for Adobe among the plugins.",
+    "Sign in with your Adobe account when it asks.",
+    "Upload a photo and say exactly what should change: “Brighten the shadows, keep the sky, cut it to 4:5.”",
+    "Look at the result at full size, not at the preview.",
+    "Not quite right? Say what’s off, or open the file in Photoshop and finish it there.",
+    "Ask for the same thing for ten photos. That’s where it really pays off."
+   ],
+   "fix": [
+    [
+     "It changed more than you wanted",
+     "Say what must stay: “Change only the background. Don’t touch the product.”"
+    ],
+    [
+     "The cut-out has a hard edge",
+     "That’s a job for a mask in Photoshop. You know how."
+    ],
+    [
+     "The colours are different on your phone",
+     "Export as sRGB."
+    ]
+   ],
+   "sixty": [
+    [
+     6,
+     "You can now use Photoshop without opening Photoshop.",
+     "A chat window"
+    ],
+    [
+     9,
+     "Adobe has a connector for Claude and one for ChatGPT.",
+     "Two logos, as text"
+    ],
+    [
+     9,
+     "Upload a photo. Say what you want: cut out, white background, four by five.",
+     "The message"
+    ],
+    [
+     7,
+     "There it is.",
+     "The result"
+    ],
+    [
+     11,
+     "Great for quick jobs. And for ten photos at once.",
+     "Ten photos, all the same"
+    ],
+    [
+     10,
+     "Hair? Details? Fifteen layers? Open the real thing.",
+     "Photoshop opens"
+    ],
+    [
+     8,
+     "Chat for speed. Photoshop for control.",
+     "Two words"
+    ]
+   ],
+   "quiz": [
+    {
+     "q": "Which job belongs in the chat?",
+     "o": [
+      "Ten photos, same crop",
+      "Retouching a portrait",
+      "A 40-layer composition"
+     ],
+     "a": 0,
+     "why": "Clear, simple, repeated: that’s where it shines."
+    },
+    {
+     "q": "It changed the product, too. What do you write?",
+     "o": [
+      "“Only change the background”",
+      "“Try again”",
+      "“Better”"
+     ],
+     "a": 0,
+     "why": "Say what has to stay as it is."
+    }
+   ],
+   "src": [
+    [
+     "Adobe for Claude",
+     "https://developer.adobe.com/adobe-for-creativity/"
+    ],
+    [
+     "Adobe, the connector for Claude",
+     "https://blog.adobe.com/en/publish/2026/04/28/adobe-for-creativity-connector"
+    ]
+   ],
+   "dek": "“Make this brighter and cut out the background.” You type it, and Adobe’s tools do it, without you opening Photoshop.",
+   "ans": "Adobe has a connector for Claude and a plugin for ChatGPT that run selected tools from Photoshop, Express, Firefly and other Adobe apps in the chat. Use them for quick, clearly described jobs: brighten, cut out, resize, a simple layout. Open the real program when you need to work on details by hand or control every layer.",
+   "goal": "In the chat, or open Photoshop? Sort eight jobs.",
+   "win": "You know where the chat ends and the craft begins.",
+   "do": "Now try it",
+   "free": "Adobe’s tools in ChatGPT started out free to use. What’s included changes, so check the current page.",
+   "more": "Combine it with a small list: “Here are 12 product photos. Same brightness, same crop, white background, and name the files after the products.” Ten minutes of typing or two hours of clicking.",
+   "lab": {
+    "type": "sort",
+    "cfg": {
+     "trays": [
+      "In the chat",
+      "Open Photoshop"
+     ],
+     "cards": [
+      {
+       "t": "Same crop for twelve product photos",
+       "a": 0,
+       "why": "Say it once, get twelve. This is where it saves you an hour."
+      },
+      {
+       "t": "Cut out curly hair for a magazine cover",
+       "a": 1,
+       "why": "Every strand counts. You need a mask and a small brush."
+      },
+      {
+       "t": "Cut a bag out for a price list",
+       "a": 0,
+       "why": "Clear edges, small picture. Perfect for the chat."
+      },
+      {
+       "t": "Brighten a photo that’s too dark",
+       "a": 0,
+       "why": "One sentence. Look at it at full size afterwards."
+      },
+      {
+       "t": "Merge five photos into one scene",
+       "a": 1,
+       "why": "Layers, masks, shadows. That’s handwork."
+      },
+      {
+       "t": "Turn a design into a story format",
+       "a": 0,
+       "why": "A clear task with a clear size."
+      },
+      {
+       "t": "Retouch a portrait without making it look like plastic",
+       "a": 1,
+       "why": "It’s about knowing where to stop, and that’s you."
+      },
+      {
+       "t": "Change one word in a layout with forty layers",
+       "a": 1,
+       "why": "Open the file, change the word, done. The chat doesn’t know your layers."
+      }
+     ],
+     "end": "Quick and clear goes into the chat. Fine and fiddly stays with you."
+    }
+   }
+  },
+  {
+   "slug": "connect-higgsfield-heygen-claude",
+   "title": "How to connect Higgsfield and HeyGen to Claude",
+   "short": "Claude runs the studio",
+   "level": 3,
+   "ai": true,
+   "tools": [
+    "Claude",
+    "Higgsfield",
+    "HeyGen",
+    "ChatGPT"
+   ],
+   "min": 4,
+   "date": "2026-12-25",
+   "steps": [
+    "Have your Higgsfield and HeyGen accounts ready. Higgsfield’s help page asks for an active subscription; HeyGen’s says it works on the free plan too.",
+    "In Claude, open Connectors in the settings and choose to add a custom connector. On the free plan you can add one of your own.",
+    "Name it Higgsfield, paste https://mcp.higgsfield.ai/mcp and sign in.",
+    "Do the same for HeyGen, with the link from HeyGen’s own help page.",
+    "Test it with something small: “Use Higgsfield to make one 5-second clip from this picture: slow push in. Tell me what it costs before you start.”",
+    "Add one rule to your project: “Never start a paid generation without telling me the cost and waiting for my yes.”"
+   ],
+   "fix": [
+    [
+     "Claude says it can’t make videos",
+     "The connector isn’t switched on in this chat. Check the menu where you add files and tools."
+    ],
+    [
+     "Your picture doesn’t arrive",
+     "Upload it to Higgsfield first and tell Claude which one to use."
+    ],
+    [
+     "Credits are gone quickly",
+     "Ask for one test clip at the lowest quality first. Only the winner gets made in full."
+    ]
+   ],
+   "sixty": [
+    [
+     6,
+     "What if you could run your whole video studio from one chat?",
+     "An empty chat"
+    ],
+    [
+     9,
+     "In Claude, open the settings. Connectors. Add your own.",
+     "The menu"
+    ],
+    [
+     9,
+     "Name: Higgsfield. Paste this address. Sign in. Done.",
+     "The address"
+    ],
+    [
+     7,
+     "Same thing for HeyGen.",
+     "The second connector"
+    ],
+    [
+     11,
+     "Now write: make a five-second clip from this picture, slow push in. And tell me the cost first.",
+     "The message"
+    ],
+    [
+     9,
+     "It asks, you say yes, the clip lands in the chat.",
+     "The clip"
+    ],
+    [
+     9,
+     "One rule: nothing gets made without your yes. Your credits will thank you.",
+     "A yes button"
+    ]
+   ],
+   "quiz": [
+    {
+     "q": "Who pays for a video made through Claude?",
+     "o": [
+      "Your Higgsfield or HeyGen account",
+      "Claude",
+      "Nobody"
+     ],
+     "a": 0,
+     "why": "The connection is free, the generation isn’t."
+    },
+    {
+     "q": "Which rule should you add first?",
+     "o": [
+      "Tell me the cost and wait for my yes",
+      "Always use the best quality",
+      "Make three versions"
+     ],
+     "a": 0,
+     "why": "It’s the one that protects your credits."
+    }
+   ],
+   "src": [
+    [
+     "Higgsfield, connect to Claude or ChatGPT",
+     "https://higgsfield.ai/creator-hub/help-center/integrations/how-do-i-connect-higgsfield-to-ai-agent"
+    ],
+    [
+     "HeyGen, HeyGen MCP and how to use it",
+     "https://help.heygen.com/en/articles/18991499-what-is-heygen-computer-heygen-mcp-and-how-to-use-it"
+    ],
+    [
+     "Claude, use connectors",
+     "https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities"
+    ]
+   ],
+   "dek": "You write one message. Claude writes the script, Higgsfield makes the shots, HeyGen makes the presenter, and it all comes back into one chat.",
+   "ans": "In Claude, open the settings, go to connectors and add a custom connector for each tool. Higgsfield’s address is https://mcp.higgsfield.ai/mcp, and HeyGen’s help page has a ready-made link. Sign in once, and you can ask Claude to make videos with them. ChatGPT has its own Higgsfield plugin. Everything made this way uses credits from your Higgsfield or HeyGen account.",
+   "goal": "Put the set-up in the right order.",
+   "win": "That’s the whole set-up. Ten minutes once, and then it’s there in every chat.",
+   "do": "Now connect them",
+   "free": "The connection itself costs nothing. The videos do.",
+   "more": "Now ask for the whole job: “Read this product page. Write three 15-second ideas. When I pick one, make the stills, then the clips, one at a time, and show me the cost each time.” You’re directing now, not operating.",
+   "lab": {
+    "type": "order",
+    "cfg": {
+     "items": [
+      {
+       "slot": "1",
+       "t": "Have your Higgsfield and HeyGen accounts ready",
+       "hint": "What do you need before you can connect anything?",
+       "why": "The videos are made there, with your credits."
+      },
+      {
+       "slot": "2",
+       "t": "In Claude, open Connectors and add a custom one",
+       "hint": "Where in Claude do tools get added?",
+       "why": "Two clicks into the settings."
+      },
+      {
+       "slot": "3",
+       "t": "Give it a name and paste the tool’s address",
+       "hint": "Claude wants to know where the tool lives.",
+       "why": "Copy it from the tool’s own help page."
+      },
+      {
+       "slot": "4",
+       "t": "Sign in to the tool in the window that opens",
+       "hint": "It has to know whose account it is.",
+       "why": "Your password stays with the tool. Claude never sees it."
+      },
+      {
+       "slot": "5",
+       "t": "Write the rule: “Tell me the cost and wait for my yes”",
+       "hint": "Before anything gets made: protect your credits.",
+       "why": "The most valuable sentence in this lesson."
+      },
+      {
+       "slot": "6",
+       "t": "Ask for one five-second test clip",
+       "hint": "Start small.",
+       "why": "If that works, everything works."
+      }
+     ]
+    }
+   },
+   "see": [
+    [
+     "Agents for your weekly work",
+     "/learn/agent-workflows/",
+     true
+    ]
+   ]
+  },
+  {
+   "slug": "product-photo-to-video-ad",
+   "title": "How to turn one product photo into a 15-second ad",
+   "short": "One photo, one ad",
+   "level": 3,
+   "ai": true,
+   "tools": [
+    "Claude",
+    "Photoshop",
+    "Higgsfield",
+    "Premiere"
+   ],
+   "min": 4,
+   "date": "2026-12-25",
+   "steps": [
+    "Photograph the product in good side light. This is the one step no tool can replace.",
+    "Clean it in Photoshop: dust, cable, background.",
+    "Ask Claude: “Four shots for a 15-second vertical ad for this product. One camera move each. The last shot shows the whole product.”",
+    "Make a still for each shot, with your product photo attached. Check the label in every one.",
+    "In Higgsfield, set each still in motion. Three to four seconds, one move.",
+    "In Premiere: cut on the sound, add one line of text, keep the last shot a little longer."
+   ],
+   "fix": [
+    [
+     "The label turned into nonsense",
+     "Film the real label for that shot. Two seconds with your phone are enough."
+    ],
+    [
+     "The product changes shape",
+     "The move is too big. Use a push in, not an orbit."
+    ],
+    [
+     "It looks like four different ads",
+     "Use the same light sentence for all four stills."
+    ]
+   ],
+   "sixty": [
+    [
+     6,
+     "One product photo. Fifteen-second ad. One afternoon. Go.",
+     "The photo"
+    ],
+    [
+     7,
+     "Clean the photo in Photoshop.",
+     "The dust disappears"
+    ],
+    [
+     9,
+     "Claude writes four shots. One camera move each.",
+     "Four lines"
+    ],
+    [
+     9,
+     "Make a still for each one. Same light in all four.",
+     "Four stills"
+    ],
+    [
+     9,
+     "Higgsfield sets them in motion.",
+     "Four short clips"
+    ],
+    [
+     9,
+     "Premiere: cut on the sound, one line of text.",
+     "The timeline"
+    ],
+    [
+     11,
+     "And the label? Film the real one. AI can’t spell your brand.",
+     "A close-up of the real label"
+    ]
+   ],
+   "quiz": [
+    {
+     "q": "Where does the product in your ad come from?",
+     "o": [
+      "From your own photo",
+      "From the AI",
+      "From a stock photo"
+     ],
+     "a": 0,
+     "why": "People will hold it in their hands. It has to be true."
+    },
+    {
+     "q": "The label is nonsense in a clip. What’s quickest?",
+     "o": [
+      "Film the real label",
+      "Generate again",
+      "Blur it"
+     ],
+     "a": 0,
+     "why": "Two seconds with a phone."
+    }
+   ],
+   "src": [
+    [
+     "Higgsfield, help centre",
+     "https://higgsfield.ai/creator-hub/help-center/integrations/what-is-higgsfield-mcp"
+    ]
+   ],
+   "dek": "One honest photo of the product, four short shots, one line of text. Made in an afternoon.",
+   "ans": "Clean the product photo in Photoshop, let Claude or ChatGPT write four shots with one camera move each, make a still for every shot, set each still in motion in Higgsfield, and cut them to 15 seconds in Premiere with sound and one line of text. The product comes from your photo, never from the AI’s imagination.",
+   "goal": "Bring the ad from the photo to the finished video. Who does which step?",
+   "win": "Six steps, four tools, one ad. You could start this tonight.",
+   "do": "Now make it",
+   "free": "Phone, Photopea, the free plans of Claude or ChatGPT, a few free video credits and CapCut will get you a first version.",
+   "more": "Make three versions with a different first shot and the same rest. Run them against each other. Our premium course on reels and product ads shows you how to read the result.",
+   "lab": {
+    "type": "flow",
+    "cfg": {
+     "brief": "The job: one photo of a bottle becomes a 15-second ad.",
+     "tools": [
+      [
+       "Your phone",
+       "the real thing"
+      ],
+      [
+       "Claude or ChatGPT",
+       "think and write"
+      ],
+      [
+       "Photoshop",
+       "puts pictures right"
+      ],
+      [
+       "Higgsfield",
+       "makes pictures move"
+      ],
+      [
+       "Premiere",
+       "puts it together"
+      ]
+     ],
+     "jobs": [
+      {
+       "job": "The photo of the bottle",
+       "ask": "It starts with one honest picture of the product. Where does it come from?",
+       "ok": [
+        0
+       ],
+       "why": "It has to be the real bottle. Everything else is built on it.",
+       "hint": "AI has never seen your bottle."
+      },
+      {
+       "job": "Dust and cable gone",
+       "ask": "There’s dust on the label and a cable on the table.",
+       "ok": [
+        2
+       ],
+       "why": "Two minutes now save an hour later.",
+       "hint": "A still picture needs cleaning."
+      },
+      {
+       "job": "Four shots, in writing",
+       "ask": "What happens in these 15 seconds? Somebody has to plan it.",
+       "ok": [
+        1
+       ],
+       "why": "Four shots, one camera move each, the whole product at the end.",
+       "hint": "It’s a plan, so it’s text."
+      },
+      {
+       "job": "Four stills start to move",
+       "ask": "You have four stills. Now they should come alive.",
+       "ok": [
+        3
+       ],
+       "why": "One move per shot. Nothing else.",
+       "hint": "Who does camera moves?"
+      },
+      {
+       "job": "The label, very close",
+       "ask": "In one clip the label has turned into nonsense. What’s the quickest way out?",
+       "ok": [
+        0
+       ],
+       "why": "Two seconds with your phone. AI can’t spell your brand.",
+       "hint": "Generating it again costs credits and luck. What can’t get the label wrong?"
+      },
+      {
+       "job": "Cut, sound, one line of text",
+       "ask": "And now all of it together.",
+       "ok": [
+        4
+       ],
+       "why": "Cut on the sound, and hold the last shot a little longer.",
+       "hint": "That’s editing."
+      }
+     ]
+    }
+   },
+   "see": [
+    [
+     "Reels and product ads",
+     "/learn/reels-and-product-ads/",
+     true
+    ],
+    [
+     "One idea, ten ads: creative variety on a small budget",
+     "/learn/one-idea-ten-ads/",
+     false
+    ]
+   ]
+  },
+  {
+   "slug": "presenter-video-with-b-roll",
+   "title": "How to make a presenter video with HeyGen, Higgsfield and Premiere",
+   "short": "Presenter plus B-roll",
+   "level": 3,
+   "ai": true,
+   "tools": [
+    "Claude",
+    "HeyGen",
+    "Higgsfield",
+    "Premiere"
+   ],
+   "min": 4,
+   "date": "2026-12-25",
+   "steps": [
+    "Write 120 words with Claude and ask for two columns: what we hear, what we see.",
+    "Read it aloud and shorten it.",
+    "Make the presenter in HeyGen. Head and shoulders, plain background.",
+    "List the pictures you need. Film the real ones, make the impossible ones in Higgsfield.",
+    "In Premiere, lay the presenter down once, from start to end.",
+    "Put the pictures on the track above. First and last sentence: the face. In between: change every three to six seconds.",
+    "Add captions, quiet music and the label that says it’s AI."
+   ],
+   "fix": [
+    [
+     "It feels long",
+     "Take out every sentence that already has a picture saying the same thing."
+    ],
+    [
+     "The voice and the pictures feel separate",
+     "Start the picture a moment before the word it belongs to."
+    ],
+    [
+     "People only comment on the avatar",
+     "Show it less. Ten seconds out of forty are enough."
+    ]
+   ],
+   "sixty": [
+    [
+     6,
+     "Avatar videos are boring. Unless you hide the avatar.",
+     "A talking head"
+    ],
+    [
+     9,
+     "First the script, in two columns. What we hear. What we see.",
+     "The table"
+    ],
+    [
+     8,
+     "HeyGen makes the presenter. One take, start to end.",
+     "The avatar"
+    ],
+    [
+     9,
+     "Your phone films the real things. Higgsfield makes the impossible ones.",
+     "A hand, then a flying loaf"
+    ],
+    [
+     10,
+     "In Premiere, the voice runs through. The pictures go on top.",
+     "The two tracks"
+    ],
+    [
+     9,
+     "Face at the start. Face at the end. Pictures in between.",
+     "The finished cut"
+    ],
+    [
+     9,
+     "Forty seconds of video, ten seconds of avatar. That’s the recipe.",
+     "The final video"
+    ]
+   ],
+   "quiz": [
+    {
+     "q": "How much of the video shows the presenter?",
+     "o": [
+      "Less than half",
+      "All of it",
+      "Nothing"
+     ],
+     "a": 0,
+     "why": "The face builds trust, the pictures keep people watching."
+    },
+    {
+     "q": "Where does the script say what we see?",
+     "o": [
+      "In a second column",
+      "Nowhere",
+      "At the end"
+     ],
+     "a": 0,
+     "why": "If a line has no picture, you notice it before you film."
+    }
+   ],
+   "src": [
+    [
+     "HeyGen, digital twin filming guide",
+     "https://help.heygen.com/en/articles/18966997-create-your-best-digital-twin-avatar-6-filming-guide-tips"
+    ]
+   ],
+   "dek": "An avatar alone is a talking stamp. With the right pictures over it, it’s a film.",
+   "ans": "Write the script with Claude and mark in it what people should see at every sentence. Make the presenter in HeyGen, the pictures in Higgsfield or with your phone, and put both together in Premiere: the voice runs through, and the pictures cover the presenter about half of the time. Start and end on the face.",
+   "goal": "Everything shows the presenter. Decide what people should see at every line instead.",
+   "win": "Now you know why some avatar videos work: you hardly notice the avatar.",
+   "do": "Now make it",
+   "free": "HeyGen’s free plan for a short presenter, your phone for the pictures and CapCut for the edit.",
+   "more": "Keep the same avatar, the same frame and the same light for a whole series, and change only the pictures. After five episodes, people recognise you before you’ve said a word.",
+   "lab": {
+    "type": "cover",
+    "cfg": {
+     "lines": [
+      {
+       "t": "Your sourdough isn’t dead. It’s hungry.",
+       "s": 3
+      },
+      {
+       "t": "This is mine, after two weeks in the fridge.",
+       "s": 4,
+       "real": 1
+      },
+      {
+       "t": "Down there, millions of tiny creatures are waiting for breakfast.",
+       "s": 5,
+       "dream": 1
+      },
+      {
+       "t": "Give them flour and water, the same amount of each.",
+       "s": 5,
+       "real": 1
+      },
+      {
+       "t": "Now wait. And don’t look every five minutes.",
+       "s": 4
+      },
+      {
+       "t": "After four hours it looks like this.",
+       "s": 4,
+       "real": 1
+      },
+      {
+       "t": "Inside, it’s a city full of bubbles.",
+       "s": 4,
+       "dream": 1
+      },
+      {
+       "t": "So don’t throw it away. Feed it.",
+       "s": 3
+      }
+     ],
+     "opts": [
+      [
+       "f",
+       "Presenter",
+       "Made with HeyGen"
+      ],
+      [
+       "r",
+       "Phone shot",
+       "Filmed with your phone"
+      ],
+      [
+       "d",
+       "Higgsfield shot",
+       "Generated with Higgsfield"
+      ]
+     ]
+    }
+   },
+   "see": [
+    [
+     "Talking-head shorts",
+     "/learn/talking-head-shorts/",
+     true
+    ]
+   ]
+  },
+  {
+   "slug": "one-video-everywhere",
+   "title": "How to turn one video into five languages and ten posts",
+   "short": "One video, everywhere",
+   "level": 3,
+   "ai": true,
+   "tools": [
+    "Claude",
+    "HeyGen",
+    "Premiere",
+    "Photoshop"
+   ],
+   "min": 4,
+   "date": "2026-12-25",
+   "steps": [
+    "Take the one that did best, not the newest one.",
+    "Export the transcript from Premiere and give it to Claude: “Find three moments under 40 seconds that make sense on their own. Give me the exact first and last words.”",
+    "Cut those three in Premiere and use Auto Reframe for the tall version.",
+    "Ask Claude for a seven-slide carousel and one LinkedIn post from the same transcript, only with things that are in it.",
+    "Translate the strongest clip in HeyGen, into one language first.",
+    "Let a native speaker look at it.",
+    "Put everything in a calendar. Not all on one day."
+   ],
+   "fix": [
+    [
+     "The clips make no sense alone",
+     "The first sentence starts with “and that’s why”. Choose another one, or record a new first line."
+    ],
+    [
+     "The posts all sound the same",
+     "Give Claude an example of each platform, written by you."
+    ],
+    [
+     "You lose track",
+     "One folder per video, one sheet with everything that came out of it."
+    ]
+   ],
+   "sixty": [
+    [
+     6,
+     "You made one good video. Please don’t stop there.",
+     "A single video"
+    ],
+    [
+     9,
+     "Give the transcript to Claude. Find me three clips that work alone.",
+     "Three sentences light up"
+    ],
+    [
+     8,
+     "Premiere cuts them, and makes them tall.",
+     "Three phones"
+    ],
+    [
+     9,
+     "The same transcript becomes seven slides and one post.",
+     "The slides"
+    ],
+    [
+     10,
+     "HeyGen takes the best clip and gives it a second language.",
+     "The clip in Spanish"
+    ],
+    [
+     10,
+     "Someone who speaks it watches it. Then it goes out.",
+     "A thumbs up"
+    ],
+    [
+     8,
+     "One video. One month. Which one do you start with?",
+     "A full calendar"
+    ]
+   ],
+   "quiz": [
+    {
+     "q": "Which video do you start with?",
+     "o": [
+      "The one that did best",
+      "The newest one",
+      "The longest one"
+     ],
+     "a": 0,
+     "why": "It has already shown that people like it."
+    },
+    {
+     "q": "What do you ask Claude for first?",
+     "o": [
+      "Moments that make sense on their own",
+      "A summary",
+      "Hashtags"
+     ],
+     "a": 0,
+     "why": "A clip that needs explaining isn’t a clip."
+    }
+   ],
+   "src": [
+    [
+     "HeyGen, get started with video translation",
+     "https://help.heygen.com/en/articles/10029081-how-to-get-started-with-video-translation"
+    ],
+    [
+     "Adobe, text-based editing",
+     "https://helpx.adobe.com/premiere/desktop/edit-projects/edit-video-using-text-based-editing/overview-of-text-based-editing.html"
+    ]
+   ],
+   "dek": "You made one good video. Most people stop here. Don’t. The second half of the work takes a tenth of the time.",
+   "ans": "Take one finished video and pass it on: the transcript goes to Claude, which finds three short clips, a carousel and a post in it. Premiere cuts the clips and makes them vertical. HeyGen translates the best one. Photoshop turns one frame into the pictures. Begin with the two languages and the two platforms where people already know you.",
+   "goal": "The video is done. Who does what now?",
+   "win": "One video has just become a month of content.",
+   "do": "Now do it with your best video",
+   "free": "With CapCut, a free chat plan and HeyGen’s free minutes you can do a small version of all of this.",
+   "more": "After a month, look at which language and which format did best, and make the next video for them from the start.",
+   "lab": {
+    "type": "flow",
+    "cfg": {
+     "brief": "You have one finished video, eight minutes long. By tonight it should be everywhere.",
+     "tools": [
+      [
+       "Claude or ChatGPT",
+       "think and write"
+      ],
+      [
+       "Premiere",
+       "cuts and reframes"
+      ],
+      [
+       "HeyGen",
+       "other languages"
+      ],
+      [
+       "Photoshop",
+       "still pictures"
+      ],
+      [
+       "A person",
+       "who speaks the language"
+      ]
+     ],
+     "jobs": [
+      {
+       "job": "Find the three best moments",
+       "ask": "Somebody has to read the whole transcript and find what works alone.",
+       "ok": [
+        0
+       ],
+       "why": "Ask for the exact first and last words of each one.",
+       "hint": "Reading eight minutes of text: who’s quick at that?"
+      },
+      {
+       "job": "Three tall clips",
+       "ask": "Three pieces, cut out and made vertical.",
+       "ok": [
+        1
+       ],
+       "why": "Auto Reframe does the first pass, you fix the rest.",
+       "hint": "Cutting and reframing."
+      },
+      {
+       "job": "Seven slides and a post, in words",
+       "ask": "The same transcript should become slides and a post.",
+       "ok": [
+        0
+       ],
+       "why": "Only with things that are really in the video.",
+       "hint": "It’s writing again."
+      },
+      {
+       "job": "The cover picture",
+       "ask": "One frame of the video becomes a thumbnail.",
+       "ok": [
+        3
+       ],
+       "why": "Clean it, crop it, one short line of text.",
+       "hint": "A still picture."
+      },
+      {
+       "job": "The best clip in Spanish",
+       "ask": "Same voice, same face, another language.",
+       "ok": [
+        2
+       ],
+       "why": "One clip, one language first.",
+       "hint": "Who makes the lips fit another language?"
+      },
+      {
+       "job": "The last look",
+       "ask": "It’s ready to post. Is it?",
+       "ok": [
+        4
+       ],
+       "why": "The one step you shouldn’t give to a machine.",
+       "hint": "Another AI? Ask someone who grew up with the language."
+      }
+     ]
+    }
+   },
+   "see": [
+    [
+     "Agents for your weekly work",
+     "/learn/agent-workflows/",
+     true
+    ]
+   ]
+  }
+ ],
+ "desc": "Six lessons on using several tools for one job: which AI does what, Claude running Higgsfield and HeyGen, Adobe inside a chat, a product photo that becomes an ad, a presenter video with B-roll, and one video in five languages.",
+ "seo_title": "How to combine Claude, ChatGPT, Adobe, Higgsfield and HeyGen",
+ "seo_desc": "Free lessons on combining AI tools: which one does what, connecting Higgsfield and HeyGen to Claude, Adobe in the chat, a product ad, a presenter video and five languages.",
+ "who": "You’ve tried one or two of these tools. If not, take the first lesson here, then come back to the others later."
+}

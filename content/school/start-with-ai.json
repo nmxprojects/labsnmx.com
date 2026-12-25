@@ -1,0 +1,994 @@
+{
+ "order": 1,
+ "slug": "start-with-ai",
+ "title": "Claude and ChatGPT from zero",
+ "short": "Ask well, check well, build something small",
+ "wall": "#7C8FD9",
+ "lessons": [
+  {
+   "slug": "write-a-good-prompt",
+   "title": "How to write a good prompt: four things to say every time",
+   "short": "Write a good prompt",
+   "level": 1,
+   "ai": true,
+   "tools": [
+    "Claude",
+    "ChatGPT"
+   ],
+   "min": 3,
+   "date": "2026-12-25",
+   "steps": [
+    "Open Claude or ChatGPT and start a new chat.",
+    "Type what you want in one plain sentence. “Write an invitation to our shop opening.”",
+    "Add who will read it. “For neighbours who walk past every day and have never come in.”",
+    "Add the shape. “Five lines, no exclamation marks, ready to print.”",
+    "Add one limit. “Don’t promise a discount.”",
+    "Read the answer and say what’s off, as you would to a person. “Too formal. Make it sound like a note on the door.”"
+   ],
+   "fix": [
+    [
+     "The answer is too long",
+     "Give a number: “80 words” works better than “short”."
+    ],
+    [
+     "It sounds like an advert",
+     "Say what it should sound like instead: a note to a friend, a shop sign, a school letter."
+    ],
+    [
+     "It made something up",
+     "You left a gap, and it filled it. Give it the facts, or say “if you don’t know, ask me”."
+    ]
+   ],
+   "sixty": [
+    [
+     7,
+     "You ask AI for something, and what comes back sounds like nobody wrote it.",
+     "A bland invitation on a phone screen"
+    ],
+    [
+     8,
+     "Blame the question, and fix it. Here are the four things to say.",
+     "Four empty boxes"
+    ],
+    [
+     9,
+     "One: what you want. An invitation to our shop opening.",
+     "The first box fills"
+    ],
+    [
+     10,
+     "Two: who it’s for. Neighbours who walk past every day and never come in.",
+     "The second box, and the text warms up"
+    ],
+    [
+     10,
+     "Three: the shape. Five lines, ready to print.",
+     "The text shrinks to five lines"
+    ],
+    [
+     8,
+     "Four: the limit. Don’t promise a discount.",
+     "A discount line gets crossed out"
+    ],
+    [
+     8,
+     "Same AI, same minute. Try it on the next message you’re putting off.",
+     "Before and after, side by side"
+    ]
+   ],
+   "quiz": [
+    {
+     "q": "Which line helps an AI most?",
+     "o": [
+      "For neighbours who walk past every day",
+      "Make it amazing",
+      "Please use your best writing"
+     ],
+     "a": 0,
+     "why": "It tells the AI who will read it. “Amazing” means nothing it can act on."
+    },
+    {
+     "q": "The answer is too long. What do you say?",
+     "o": [
+      "“80 words”",
+      "“Shorter please, thanks”",
+      "Start a new chat"
+     ],
+     "a": 0,
+     "why": "A number is something it can hit. “Shorter” is a matter of taste."
+    }
+   ],
+   "src": [
+    [
+     "Claude help centre",
+     "https://support.claude.com/"
+    ],
+    [
+     "OpenAI, GPT-6 Astra",
+     "https://openai.com/index/gpt-6-astra/"
+    ]
+   ],
+   "dek": "A vague question gets a vague answer. Say who it’s for, what you want back and where the limits are, and the same AI suddenly sounds like it knows you.",
+   "ans": "A good prompt says four things: what you want, who it’s for, what the answer should look like, and what to leave out. You don’t need special words. Write it the way you’d brief a new colleague who is clever but has never met you.",
+   "goal": "Add the four pieces one by one and watch the answer change.",
+   "win": "You’ve just written a prompt that most people never get to. The four pieces are the same for every job.",
+   "do": "Now do it in Claude or ChatGPT",
+   "free": "Both have a free plan, and this lesson works on it.",
+   "more": "Put your four lines in a note on your phone with blanks in them. Next time you only fill in the blanks. When a prompt works well twice, keep it.",
+   "lab": {
+    "type": "prompt",
+    "cfg": {
+     "base": "Write an invitation.",
+     "parts": [
+      {
+       "t": "What exactly",
+       "add": "It’s for the opening of our bakery: Saturday at ten, 12 Mill Street.",
+       "why": "Now it has facts, so it doesn’t have to fill the page with enthusiasm."
+      },
+      {
+       "t": "Who it’s for",
+       "add": "It’s for neighbours who walk past every day and have never come in.",
+       "why": "See how it starts talking to somebody?"
+      },
+      {
+       "t": "What it looks like",
+       "add": "Four short lines, ready to print.",
+       "why": "A shape is easier to follow than “keep it short”."
+      },
+      {
+       "t": "What to leave out",
+       "add": "No exclamation marks, and don’t promise a discount.",
+       "why": "If you don’t say it, it guesses. And it guesses generously."
+      }
+     ],
+     "lines": [
+      {
+       "on": 0,
+       "a": "We are thrilled to announce our grand opening! Join us for an unforgettable celebration!",
+       "b": "Our bakery opens on Saturday at ten."
+      },
+      {
+       "on": 1,
+       "a": "Whether you’re a valued customer or a new friend, everyone is welcome!",
+       "b": "You’ve walked past the paper on our windows since spring."
+      },
+      {
+       "on": 2,
+       "a": "Our passionate team has worked tirelessly to create a truly special experience for all your senses, from our carefully chosen selection to our warm and inviting atmosphere.",
+       "b": "This time, come in. 12 Mill Street, the green door."
+      },
+      {
+       "on": 3,
+       "a": "Enjoy amazing discounts and exclusive surprises all day long!!!",
+       "b": "The first loaf is ready at ten, and there’s coffee."
+      }
+     ]
+    }
+   }
+  },
+  {
+   "slug": "show-ai-an-example",
+   "title": "How to make AI write in your style: show it one example",
+   "short": "Show it an example",
+   "level": 1,
+   "ai": true,
+   "tools": [
+    "Claude",
+    "ChatGPT"
+   ],
+   "min": 3,
+   "date": "2026-12-25",
+   "steps": [
+    "Find two messages or captions you wrote and still like.",
+    "Paste them and say: “These are mine. Look at how long the sentences are and which words I use.”",
+    "Ask it to tell you what it noticed. Correct it if it’s wrong.",
+    "Now give it the new job: “Write the caption for this photo the same way.”",
+    "Change what isn’t you, and paste your version back: “This is how I’d say it.” The next one will be closer."
+   ],
+   "fix": [
+    [
+     "It copies the topic, not the style",
+     "Say it: “Copy the rhythm, not the subject.”"
+    ],
+    [
+     "It still sounds stiff",
+     "Your examples may be stiff. Use messages you sent to a friend."
+    ],
+    [
+     "You have to do it again in every chat",
+     "Save the examples once in a project (Claude) or a project or custom GPT (ChatGPT), and start your chats there."
+    ]
+   ],
+   "sixty": [
+    [
+     7,
+     "“Friendly but professional.” Every AI has heard that, and none of them know what it means.",
+     "The words typed, then deleted"
+    ],
+    [
+     9,
+     "So don’t describe your style. Show it. Copy two messages you wrote and still like.",
+     "Two chat bubbles being copied"
+    ],
+    [
+     10,
+     "Paste them in and say: these are mine, look at my sentences and my words.",
+     "The paste"
+    ],
+    [
+     10,
+     "Ask what it noticed. It’ll say something like: short lines, no greetings, one joke at the end.",
+     "A short list appears"
+    ],
+    [
+     10,
+     "Then give it the new job. Write this caption the same way.",
+     "The caption types itself"
+    ],
+    [
+     8,
+     "Change what isn’t you, and paste your version back. It learns within the chat.",
+     "One word swapped"
+    ],
+    [
+     6,
+     "Two examples beat ten adjectives. Every time.",
+     "The final caption"
+    ]
+   ],
+   "quiz": [
+    {
+     "q": "What works best?",
+     "o": [
+      "Pasting two texts you wrote",
+      "Writing “be creative”",
+      "Asking for ten versions"
+     ],
+     "a": 0,
+     "why": "An example shows length, rhythm and words at once."
+    },
+    {
+     "q": "It copied the subject of your example. What do you add?",
+     "o": [
+      "“Copy the rhythm, not the subject”",
+      "“No, wrong”",
+      "A longer example"
+     ],
+     "a": 0,
+     "why": "Name the one thing to copy, and it leaves the rest."
+    }
+   ],
+   "src": [
+    [
+     "Claude help centre",
+     "https://support.claude.com/"
+    ]
+   ],
+   "dek": "Describing your style is hard. Pasting one thing you like is easy, and it works better.",
+   "ans": "To get writing in your style, paste two or three things you’ve already written and say what to copy from them: the length, the rhythm, the words you use. AI follows an example far more closely than a description like “friendly but professional”.",
+   "goal": "Give it an example, then say what to copy and what to leave alone.",
+   "win": "One example did what ten adjectives couldn’t. That’s the trick professionals use every day.",
+   "do": "Now do it with your own writing",
+   "free": "Works on the free plans of both.",
+   "more": "Do the same with pictures. Attach one you like and name the one thing to copy: only the light, only the colours, only the angle.",
+   "lab": {
+    "type": "prompt",
+    "cfg": {
+     "base": "Write a caption for the photo of our new walnut bread.",
+     "parts": [
+      {
+       "t": "Show two of yours",
+       "add": "These two are mine: “Rye again. It’s what Tuesdays are for.” and “Burnt the first batch. Ate it anyway.”",
+       "why": "Two short lines, and it already knows your humour."
+      },
+      {
+       "t": "Say what to copy",
+       "add": "Copy the length and the dry tone.",
+       "why": "Without this it has to guess what you like about them."
+      },
+      {
+       "t": "Say what to leave alone",
+       "add": "Don’t copy the subjects: no rye, nothing burnt.",
+       "why": "Otherwise it borrows your old jokes."
+      },
+      {
+       "t": "Add one true detail",
+       "add": "The walnuts come from my aunt’s garden.",
+       "why": "No AI could have made that up. That’s why people will stop there."
+      }
+     ],
+     "lines": [
+      {
+       "on": 0,
+       "a": "Introducing our delicious new walnut bread, crafted with love and the finest ingredients.",
+       "b": "Walnut bread. Finally."
+      },
+      {
+       "on": 1,
+       "a": "Every bite is a journey of flavour and texture that will delight the whole family.",
+       "b": "It took nine tries."
+      },
+      {
+       "on": 2,
+       "a": "Perfect for breakfast, lunch, dinner and everything in between.",
+       "b": "We’re not talking about number six."
+      },
+      {
+       "on": 3,
+       "a": "Come and taste the difference today! #bread #bakery #yummy",
+       "b": "My aunt wants her walnuts back."
+      }
+     ]
+    }
+   }
+  },
+  {
+   "slug": "check-what-ai-tells-you",
+   "title": "How to check if AI is right (before you repeat it)",
+   "short": "Check what AI tells you",
+   "level": 1,
+   "ai": true,
+   "tools": [
+    "Claude",
+    "ChatGPT"
+   ],
+   "min": 3,
+   "date": "2026-12-25",
+   "steps": [
+    "Ask a question where the answer matters to you, and add: “Search the web and link the page for every fact.”",
+    "Go through the answer and mark every name, number, date, price and quote.",
+    "Open the links behind those. Is the sentence really on that page?",
+    "If a link is missing or says something else, tell it: “I can’t find this on the page. Where is it from?”",
+    "For anything about health, money or the law, ask a person who does it for a living."
+   ],
+   "fix": [
+    [
+     "The link goes to the homepage",
+     "That’s not a source. Ask for the exact page, or look it up yourself."
+    ],
+    [
+     "It apologises and changes its answer",
+     "That doesn’t make the new answer right. Check that one too."
+    ],
+    [
+     "Two sources disagree",
+     "Take the one closest to the event: the company, the law, the study. Not the blog about it."
+    ]
+   ],
+   "sixty": [
+    [
+     8,
+     "AI can be wrong and sound completely sure. So how do you know what to check?",
+     "A confident answer on screen"
+    ],
+    [
+     9,
+     "Easy. Look for five things: names, numbers, dates, prices and quotes.",
+     "Five words light up in the text"
+    ],
+    [
+     8,
+     "Ideas? Fine. Rewording? Fine. Those can’t be wrong, only good or bad.",
+     "The rest of the text fades"
+    ],
+    [
+     11,
+     "Now add one line to your question: link the page for every fact. Then open the link.",
+     "The link opens"
+    ],
+    [
+     10,
+     "Find the sentence. Not the topic, the sentence. If it isn’t there, it doesn’t count.",
+     "Searching the page for the words"
+    ],
+    [
+     14,
+     "Thirty seconds of checking, and you’re the person in the group whose facts are right.",
+     "A tick next to each marked word"
+    ]
+   ],
+   "quiz": [
+    {
+     "q": "Which sentence needs checking?",
+     "o": [
+      "“The festival has 40,000 visitors”",
+      "“Here are three ideas for a title”",
+      "“This version sounds warmer”"
+     ],
+     "a": 0,
+     "why": "It has a number in it. The others are suggestions."
+    },
+    {
+     "q": "The AI gives you a link. What now?",
+     "o": [
+      "Open it and find the sentence",
+      "Trust it, there’s a link",
+      "Ask another AI"
+     ],
+     "a": 0,
+     "why": "A link proves nothing until the sentence is on the page."
+    }
+   ],
+   "src": [
+    [
+     "OpenAI, GPT-6 Astra",
+     "https://openai.com/index/gpt-6-astra/"
+    ],
+    [
+     "Claude help centre",
+     "https://support.claude.com/"
+    ]
+   ],
+   "dek": "AI says true things and wrong things in the same calm voice. You only need to know which kind of sentence to check.",
+   "ans": "Check anything with a name, a number, a date, a price or a quote in it, because those are what AI gets wrong most quietly. Ask it for the source, open the page yourself, and look for the sentence. Ideas, drafts and rewording need no checking, only your taste.",
+   "goal": "Sort the cards: which ones would you check before you repeat them?",
+   "win": "You’ll never have to wonder again which sentence to check.",
+   "do": "Now do it with a real answer",
+   "free": "Web search is part of both free plans, with limits.",
+   "more": "Turn it round. Paste your own text and ask: “List every claim in here that a reader could check, and what you’d need to prove it.” It’s a very good proofreader of facts.",
+   "lab": {
+    "type": "sort",
+    "cfg": {
+     "trays": [
+      "Check it first",
+      "Fine as it is"
+     ],
+     "cards": [
+      {
+       "t": "“The Eiffel Tower is repainted every seven years.”",
+       "a": 0,
+       "why": "There’s a number in it. Whether it’s true or not, you look it up before you say it."
+      },
+      {
+       "t": "“Here are three titles for your talk.”",
+       "a": 1,
+       "why": "Ideas can be good or bad, but not wrong. Trust your taste."
+      },
+      {
+       "t": "“As Marie Curie once said …”",
+       "a": 0,
+       "why": "Quotes are among the things AI invents most convincingly. Find the original."
+      },
+      {
+       "t": "“I’ve made your paragraph shorter.”",
+       "a": 1,
+       "why": "It’s your own text. Read it once and see whether the meaning survived."
+      },
+      {
+       "t": "“The plan costs 12 dollars a month.”",
+       "a": 0,
+       "why": "Prices change all the time. The price page is the only source that counts."
+      },
+      {
+       "t": "“You could start with the ending.”",
+       "a": 1,
+       "why": "A suggestion. Try it out."
+      },
+      {
+       "t": "“You can take both tablets together.”",
+       "a": 0,
+       "why": "Always. And not on a website: ask a pharmacist or a doctor."
+      },
+      {
+       "t": "“The law changed in March.”",
+       "a": 0,
+       "why": "A date and a law. Look for the official page, not for an article about it."
+      }
+     ],
+     "end": "Names, numbers, dates, prices, quotes: those are the ones."
+    }
+   },
+   "see": [
+    [
+     "Proof, structure and freshness: why AI trusts some pages",
+     "/learn/proof-structure-freshness/",
+     false
+    ]
+   ]
+  },
+  {
+   "slug": "claude-or-chatgpt",
+   "title": "Claude or ChatGPT: which one should you use?",
+   "short": "Claude or ChatGPT?",
+   "level": 2,
+   "ai": true,
+   "tools": [
+    "Claude",
+    "ChatGPT"
+   ],
+   "min": 3,
+   "date": "2026-12-25",
+   "steps": [
+    "Pick one job you do every week: a reply, a plan, a table.",
+    "Write one good prompt for it, with the four pieces from the first lesson.",
+    "Paste exactly the same prompt into both.",
+    "Compare three things: did it follow the limits, what did you have to fix, and how long did that take?",
+    "Use the winner for that job. Repeat for the next one."
+   ],
+   "fix": [
+    [
+     "Both answers are bad",
+     "The prompt is missing something. Usually who it’s for."
+    ],
+    [
+     "You’re paying for two and using one",
+     "Cancel one for a month. You can always come back."
+    ],
+    [
+     "A friend says the other one is better",
+     "At their job, maybe. Test it on yours."
+    ]
+   ],
+   "sixty": [
+    [
+     7,
+     "Claude or ChatGPT? Wrong question. Ask what you want in your hands at the end.",
+     "Two chat windows"
+    ],
+    [
+     9,
+     "A picture, right there in the chat? ChatGPT.",
+     "A picture appears"
+    ],
+    [
+     9,
+     "A page, a small app or a document you can edit beside the chat? Claude.",
+     "A page builds next to the chat"
+    ],
+    [
+     9,
+     "An email, a plan, a table? Either. They’re both very good.",
+     "Two almost equal emails"
+    ],
+    [
+     12,
+     "Not sure? Paste the same prompt into both, and count what you had to fix.",
+     "A tally: two, five"
+    ],
+    [
+     14,
+     "And the best trick: give one’s answer to the other and ask what’s wrong with it.",
+     "Red marks appear on the text"
+    ]
+   ],
+   "quiz": [
+    {
+     "q": "You want a picture in the chat. Where?",
+     "o": [
+      "ChatGPT",
+      "Claude",
+      "Neither can"
+     ],
+     "a": 0,
+     "why": "ChatGPT makes pictures itself. Claude can do it through a connected tool."
+    },
+    {
+     "q": "What’s the fairest test?",
+     "o": [
+      "The same prompt in both",
+      "Asking friends",
+      "Reading rankings"
+     ],
+     "a": 0,
+     "why": "Only your own job tells you which one suits it."
+    }
+   ],
+   "src": [
+    [
+     "OpenAI, introducing GPT-6.3 Astra",
+     "https://openai.com/index/introducing-gpt-6-3-astra/"
+    ],
+    [
+     "Anthropic, Claude Opus 5.6 and Sonnet 5.6",
+     "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6"
+    ]
+   ],
+   "dek": "Everybody asks which one is better. Ask what you want to hold in your hands at the end, and the answer is easy.",
+   "ans": "Use whichever you already have for writing, planning and questions: both are very good at them. Choose ChatGPT when you want a picture made in the chat or an answer about a video file. Choose Claude when you want a document, a small app or a page you can edit next to the chat, or to work through long files. Try the same question in both once a month, because they change.",
+   "goal": "Eight jobs. Where would you take each one?",
+   "win": "Now you choose by the job, not by the logo.",
+   "do": "Now find out for yourself",
+   "free": "Claude’s free plan includes Sonnet 5.6. GPT-6.3 Astra, the newest model in ChatGPT, came to paid plans first in December 2026; the free plan answers with other models.",
+   "more": "Let them check each other. Paste the first one’s answer into the second and ask: “What’s wrong or missing here?” They’re much tougher on somebody else’s work than on their own.",
+   "lab": {
+    "type": "sort",
+    "cfg": {
+     "trays": [
+      "Claude",
+      "ChatGPT",
+      "Either one"
+     ],
+     "cards": [
+      {
+       "t": "A picture of a fox in a raincoat, made in the chat",
+       "a": 1,
+       "why": "ChatGPT makes pictures itself. Claude needs a connected tool for that."
+      },
+      {
+       "t": "A friendly reply to an unfriendly email",
+       "a": 2,
+       "why": "Both are very good at it. Use the one that’s open."
+      },
+      {
+       "t": "A long report I want to edit beside the chat",
+       "a": [
+        0,
+        2
+       ],
+       "why": "Claude puts it in a document next to the conversation, and you both work on it."
+      },
+      {
+       "t": "“What happens at 2:10 in this video file?”",
+       "a": 1,
+       "why": "ChatGPT’s newest model, Astra, can watch and listen. At the end of 2026 it’s on the paid plans."
+      },
+      {
+       "t": "Dinner for seven days from what’s in the fridge",
+       "a": 2,
+       "why": "Either. The list of what’s in the fridge matters more than the AI."
+      },
+      {
+       "t": "A small calculator my customers can use",
+       "a": [
+        0,
+        2
+       ],
+       "why": "Claude builds it next to the chat and can publish it as a page. ChatGPT can do it as well, on plans that include Sites."
+      },
+      {
+       "t": "Explain this clause in plain words",
+       "a": 2,
+       "why": "Both explain well. Before you sign, ask a lawyer."
+      },
+      {
+       "t": "Find the mistakes in what the other one wrote",
+       "a": 2,
+       "why": "Whichever didn’t write it. They’re stricter with someone else’s work."
+      }
+     ],
+     "end": "More often than you’d think, the answer was “either”."
+    }
+   }
+  },
+  {
+   "slug": "make-a-web-page-with-ai",
+   "title": "How to make a web page with AI, without writing code",
+   "short": "Make a web page with AI",
+   "level": 2,
+   "ai": true,
+   "tools": [
+    "Claude",
+    "ChatGPT"
+   ],
+   "min": 4,
+   "date": "2026-12-25",
+   "steps": [
+    "Pick a page with one job: a menu, an event, a price list, your links.",
+    "Paste the real words first. An AI that invents your opening hours will cost you more time than it saves.",
+    "Say: “Build this as one web page. One colour: #0B6E4F. The main button says ‘Book a table’ and calls this number. It has to work on a phone first.”",
+    "Look at it on your own phone, not only on the computer.",
+    "Change one thing at a time: “Bigger prices.” “More space above the button.”",
+    "Publish. In Claude, publish the artifact. In ChatGPT, Sites can host the page for you on plans that include it."
+   ],
+   "fix": [
+    [
+     "It looks like every other AI page",
+     "Take things away: “No icons, no gradient, no three boxes in a row. One photo, big type.”"
+    ],
+    [
+     "The button does nothing",
+     "Say exactly what it should do: call this number, open this link, send this email."
+    ],
+    [
+     "The words are nonsense",
+     "You let it write them. Paste yours and say “use these words exactly”."
+    ]
+   ],
+   "sixty": [
+    [
+     6,
+     "You can make a web page in one minute. Here’s how to make a good one in five.",
+     "A plain page appears"
+    ],
+    [
+     10,
+     "First, paste the real words. Your hours, your prices, your address. Never let AI invent those.",
+     "The text lands on the page"
+    ],
+    [
+     9,
+     "Then one colour. Just one.",
+     "The page takes the colour"
+    ],
+    [
+     9,
+     "Then the one thing people should press, and what it does.",
+     "A button appears and rings a phone"
+    ],
+    [
+     10,
+     "Then say: it has to work on a phone first. And look at it on yours.",
+     "The page on a real phone"
+    ],
+    [
+     10,
+     "Now fix one thing at a time. Bigger prices. More space. No icons.",
+     "Three quick changes"
+    ],
+    [
+     6,
+     "Five sentences, one page, and it’s yours.",
+     "The finished page"
+    ]
+   ],
+   "quiz": [
+    {
+     "q": "What do you give it first?",
+     "o": [
+      "The real words",
+      "The colours",
+      "A site you like"
+     ],
+     "a": 0,
+     "why": "Without the real words it invents them."
+    },
+    {
+     "q": "The page looks like every AI page. What helps?",
+     "o": [
+      "Taking things away",
+      "Adding icons",
+      "Asking for “modern”"
+     ],
+     "a": 0,
+     "why": "“Modern” is what gave you that look."
+    }
+   ],
+   "src": [
+    [
+     "Anthropic, Claude Opus 5.6 and Sonnet 5.6",
+     "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6"
+    ],
+    [
+     "OpenAI, Sites in GPT-6 Astra",
+     "https://openai.com/index/gpt-6-astra/"
+    ]
+   ],
+   "dek": "Describe the page the way you’d describe it to a sign painter. The first version takes a minute. The good version takes four more sentences.",
+   "ans": "Ask Claude or ChatGPT to build one page with one job, and tell it the real words, one colour, what people should press and how it should look on a phone. It writes the code and shows you the page. Then you say what to change in plain language until it’s right.",
+   "goal": "Add your four sentences and watch the page grow up.",
+   "win": "That’s a page brief. You can hand it to an AI, a freelancer or yourself.",
+   "do": "Now build a real one",
+   "free": "You can build and look at a page on Claude’s free plan.",
+   "more": "Ask for one thing people can move: a slider that works out the price, a colour picker, a map of the seats. That’s where a page stops being a leaflet. Our premium course on 3D websites goes on from there.",
+   "lab": {
+    "type": "prompt",
+    "cfg": {
+     "who": "The page it builds",
+     "note": "A drawing of what usually happens, not a live AI. Yours will look different.",
+     "cls": "pg",
+     "base": "Make a web page for my café.",
+     "parts": [
+      {
+       "t": "The real words",
+       "add": "Use these words exactly: Café Linden. Open 8 to 4, closed on Mondays. 3 Canal Street.",
+       "why": "Now nobody will stand in front of a closed door on Monday."
+      },
+      {
+       "t": "One colour",
+       "add": "One colour only: #0B6E4F.",
+       "why": "One colour used with confidence looks more like you than five."
+      },
+      {
+       "t": "One button",
+       "add": "One button: “Book a table”. It calls 555 0134.",
+       "why": "“Learn more” leads nowhere. This one rings a phone."
+      },
+      {
+       "t": "Phone first",
+       "add": "It has to work on a phone first: big type, one column.",
+       "why": "That’s where most people will see it."
+      }
+     ],
+     "lines": [
+      {
+       "on": 0,
+       "a": "<b class=\"pg-h\">Welcome to Our Café</b>",
+       "b": "<b class=\"pg-h\">Café Linden</b>"
+      },
+      {
+       "on": 0,
+       "a": "<span class=\"pg-t\">Where passion meets flavour. Discover an unforgettable coffee experience.</span>",
+       "b": "<span class=\"pg-t\">Open 8 to 4, closed on Mondays<br>3 Canal Street</span>"
+      },
+      {
+       "on": 1,
+       "a": "<span class=\"pg-3\"><i>Quality</i><i>Passion</i><i>Community</i></span>",
+       "b": "<span class=\"pg-c\"></span>"
+      },
+      {
+       "on": 2,
+       "a": "<span class=\"pg-bs\"><i>Learn more</i><i>Discover</i></span>",
+       "b": "<span class=\"pg-b\">Book a table</span>"
+      },
+      {
+       "on": 3,
+       "a": "<span class=\"pg-w\">© 2026 Our Café. Home, About, Services, Gallery, Team, Blog, Contact</span>",
+       "b": "<span class=\"pg-m\"></span>"
+      }
+     ]
+    }
+   },
+   "see": [
+    [
+     "3D websites with Claude 5.6 and Astra 6.3",
+     "/learn/3d-websites/",
+     true
+    ]
+   ]
+  },
+  {
+   "slug": "give-ai-standing-instructions",
+   "title": "How to write instructions Claude and ChatGPT follow every time",
+   "short": "Rules it follows every time",
+   "level": 2,
+   "ai": true,
+   "tools": [
+    "Claude",
+    "ChatGPT"
+   ],
+   "min": 3,
+   "date": "2026-12-25",
+   "steps": [
+    "Open your last ten chats and look for what you keep correcting.",
+    "Turn each correction into something it can check. “Too long” becomes “100 words unless I say otherwise”.",
+    "Keep it to five to ten lines. In a long list the important line gets lost.",
+    "Create a project, paste the rules as its instructions, and add the files you always need.",
+    "Test it with a real job. A rule that was ignored gets shorter, or moves to the top."
+   ],
+   "fix": [
+    [
+     "It follows the rule once, then forgets",
+     "Two rules may contradict each other. Read them aloud and take one out."
+    ],
+    [
+     "Everything sounds the same now",
+     "You have too many style rules. Keep the ones about facts and length, drop the ones about tone."
+    ],
+    [
+     "It mentions the rules in its answer",
+     "Add: “Follow these without talking about them.”"
+    ]
+   ],
+   "sixty": [
+    [
+     8,
+     "If you type the same correction every day, you’re doing the AI’s job.",
+     "“Shorter!” typed three times"
+    ],
+    [
+     9,
+     "Write it down once, in a project. But write rules, not wishes.",
+     "A project opens"
+    ],
+    [
+     10,
+     "“Sound natural” is a wish. Nobody can check that.",
+     "The line gets crossed out"
+    ],
+    [
+     10,
+     "“No sentence over 20 words” is a rule. Yes or no, done.",
+     "The line gets a tick"
+    ],
+    [
+     9,
+     "Five to ten lines. Not fifty, or the important one drowns.",
+     "A list shrinks"
+    ],
+    [
+     14,
+     "And add this one: if something’s missing, ask me one question first. That line alone saves an hour a week.",
+     "The AI asks one short question"
+    ]
+   ],
+   "quiz": [
+    {
+     "q": "Which one is a rule?",
+     "o": [
+      "“Prices always in euros”",
+      "“Be engaging”",
+      "“Write better”"
+     ],
+     "a": 0,
+     "why": "You can look at a text and say yes or no."
+    },
+    {
+     "q": "How long should the list be?",
+     "o": [
+      "Five to ten lines",
+      "As complete as possible",
+      "One line"
+     ],
+     "a": 0,
+     "why": "In a long list the important line gets lost."
+    }
+   ],
+   "src": [
+    [
+     "Claude help centre",
+     "https://support.claude.com/"
+    ]
+   ],
+   "dek": "Tired of saying the same thing in every chat? Write it down once. But write rules, not wishes.",
+   "ans": "Put your standing instructions into a project in Claude or ChatGPT, or into the settings for all chats. Write them as rules the AI can check: a number, a yes or no, a list of words. “Keep it natural” is a wish. “No sentence over 20 words” is a rule.",
+   "goal": "Rule or wish? Sort them.",
+   "win": "Your next instructions will be short, and they’ll be followed.",
+   "do": "Now write your five rules",
+   "free": "Projects and settings for all chats exist on the free plans too, with limits.",
+   "more": "Write one rule about what to do when it’s unsure: “If something is missing, ask me one question before you start.” It saves more time than all the others together.",
+   "lab": {
+    "type": "sort",
+    "cfg": {
+     "trays": [
+      "A rule",
+      "A wish"
+     ],
+     "cards": [
+      {
+       "t": "“No sentence over 20 words.”",
+       "a": 0,
+       "why": "You can count. So can it."
+      },
+      {
+       "t": "“Sound natural.”",
+       "a": 1,
+       "why": "Natural for whom? Nobody can say whether it was followed."
+      },
+      {
+       "t": "“Prices always in euros.”",
+       "a": 0,
+       "why": "Yes or no. That’s what a rule looks like."
+      },
+      {
+       "t": "“Be creative, but not too creative.”",
+       "a": 1,
+       "why": "A lovely wish. Show an example instead."
+      },
+      {
+       "t": "“Never use the word ‘journey’.”",
+       "a": 0,
+       "why": "A list of forbidden words works surprisingly well."
+      },
+      {
+       "t": "“Write like a professional.”",
+       "a": 1,
+       "why": "A pilot, a poet or a plumber? Say who’s reading."
+      },
+      {
+       "t": "“If a date is missing, ask me before you write.”",
+       "a": 0,
+       "why": "The best kind: it says what to do when something isn’t clear."
+      },
+      {
+       "t": "“Make it engaging.”",
+       "a": 1,
+       "why": "Turn it into something you can see: “Start with a question the reader has.”"
+      }
+     ],
+     "end": "If you can answer it with yes or no, it’s a rule."
+    }
+   },
+   "see": [
+    [
+     "Give your brand a voice in five rules",
+     "/learn/brand-voice-in-five-rules/",
+     false
+    ]
+   ]
+  }
+ ],
+ "desc": "Six short lessons on Claude and ChatGPT for people who have never used them, or who get vague answers. Ask clearly, show an example, check the facts and build a small web page.",
+ "seo_title": "Learn Claude and ChatGPT for beginners, free",
+ "seo_desc": "Free Claude and ChatGPT lessons for beginners: write a clear prompt, show an example, check facts, choose between the two and build a web page. No sign-up.",
+ "who": "You need a free account with Claude or ChatGPT, and nothing else. Everything here works in both."
+}

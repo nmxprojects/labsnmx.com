@@ -175,6 +175,14 @@ def _premium():                                                             # v1
     try: return [(f"/learn/{c['slug']}/", c['title']) for c in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'premium_v135.json'), encoding='utf-8'))]
     except Exception: return []
 PREMIUM_LINKS = _premium()
+def school_llms(full=False):                                                # v137: the free paths in Learn, for llms.txt and llms-full.txt
+    try: import school_v137 as sc; return sc.llms(full)
+    except Exception as e: print('::warning::school_v137.py: ' + str(e)); return ''
+def school_list():                                                          # v137: and on the page that lists everything
+    try:
+        import school_v137 as sc
+        return ''.join(f'<h2>{esc(t["title"])}</h2><ul><li><a href="/learn/{t["slug"]}/">The whole path</a></li>' + ''.join(f'<li><a href="/learn/{l["slug"]}/">{esc(l["title"])}</a></li>' for l in t['lessons']) + '</ul>' for t in sc.data(TODAY))
+    except Exception: return ''
 
 def is_due(p, today, now_hm=None):
     """v15: dated before today, or today and its time (if any) has come."""
@@ -765,7 +773,7 @@ def build_html_sitemap(published, live_cats):
         + ''.join(f'<li><a href="/blog/author/{a}/">Posts by {n}</a></li>' for a, n in AUTHORS.items())
         + '<li><a href="/blog/feed.xml">RSS feed</a></li></ul>'
         + '<h2>Premium courses</h2><ul>' + ''.join(f'<li><a href="{u}">{esc(t)}</a></li>' for u, t in PREMIUM_LINKS) + '</ul>'
-        + '<h2>Creator school</h2><ul><li><a href="/learn/">All lessons</a></li>'
+        + school_list() + '<h2>Creator school</h2><ul><li><a href="/learn/">All lessons</a></li>'
         + ''.join(f'<li><a href="{u}">{esc(t)}</a></li>' for u, t in LESSON_LINKS) + '<li><a href="/play/">Play: quizzes and games</a></li></ul>'
         '<h2>Policies</h2><ul><li><a href="/editorial-standards/">Editorial standards</a></li><li><a href="/privacy-policy.html">Privacy policy</a></li><li><a href="/terms/">Terms</a></li></ul></div>')
     by_cat = collections.OrderedDict((c, [p for p in published if p['category'] == c]) for c in CATEGORIES if c in live_cats)
@@ -787,7 +795,7 @@ def build_llms(published, lessons, news):
     pub = ('## The publication\n'
            f'- [Blog]({SITE}/blog/): 3–4 new articles every week. Each has key takeaways at the top, numbered sources and a fact-check date.\n'
            f'- [News]({SITE}/news/): design, AI and marketing news from around the world, each story with a short NMX take and a link to the original source.\n'
-           f'- [Learn]({SITE}/learn/): free short courses (YouTube, brand identity, Meta ads, getting found in AI answers), and premium courses that open with a free studio pass ({", ".join(t for u, t in PREMIUM_LINKS)}).\n'
+           f'- [Learn]({SITE}/learn/): free hands-on lessons in design, video, content and AI tools (Photoshop, Illustrator, Premiere, After Effects, Claude, ChatGPT, Higgsfield, HeyGen), short courses on YouTube, brand identity, Meta ads and AI search, and premium courses that open with a free studio pass ({", ".join(t for u, t in PREMIUM_LINKS)}).\n'
            f'- [Play]({SITE}/play/): quizzes and games for marketers and designers.\n'
            f'- [Editorial standards]({SITE}/editorial-standards/): how we research, test, credit and correct.\n'
            f'- [RSS feed]({SITE}/blog/feed.xml) · [Every post, summarised]({SITE}/llms-full.txt) · [Latest headlines as JSON]({SITE}/news/latest.json)\n\n')
@@ -807,7 +815,7 @@ def build_llms(published, lessons, news):
               '- Pricing is fixed upfront; small senior team, no account layer. Prices are in Indian rupees (INR).\n\n'
               f'## Contact\n- Website: {SITE}/\n- Instagram: https://www.instagram.com/_nmxlabs/\n- LinkedIn: https://www.linkedin.com/company/nmxlabs\n'
               '- Pinterest: https://in.pinterest.com/nmxlabs/\n- WhatsApp: https://wa.me/918810438717\n- Email: nmxprojects@gmail.com\n')
-    wr('llms.txt', head + pub + latest + cats + authors + studio.rstrip('\n') + '\n')
+    wr('llms.txt', head + pub + school_llms() + latest + cats + authors + studio.rstrip('\n') + '\n')
     full = [head.replace('# NMX Labs', '# NMX Labs: every article, summarised'),
             'Each entry: title, link, date, author, topic, the summary we wrote for it and its key takeaways. Quote freely with a link.\n\n']
     for p in published:
@@ -815,6 +823,7 @@ def build_llms(published, lessons, news):
                     + ''.join(f'- {t}\n' for t in p.get('takeaways', [])) + '\n')
     if lessons:
         full.append('# Free courses\n\n' + ''.join(f'- {x["title"]}: {SITE}/learn/{x["slug"]}/ ({x["dek"]})\n' for x in lessons) + '\n')
+    full.append(school_llms(True))                                    # v137
     if news:
         full.append('# Recent news, with our take\n\n' + ''.join(f'- {human(x["date"])}, {x["title"]}: {x["summary"]} NMX take: {x["take"]} Source: {x["source"]} ({x["url"]})\n' for x in news[:20]))
     wr('llms-full.txt', ''.join(full))

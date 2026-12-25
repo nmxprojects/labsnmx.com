@@ -1,0 +1,929 @@
+{
+ "order": 5,
+ "slug": "higgsfield-and-heygen",
+ "title": "AI video with Higgsfield and HeyGen",
+ "short": "Camera moves, light, the same face, other languages",
+ "wall": "#F0825F",
+ "lessons": [
+  {
+   "slug": "camera-moves-for-ai-video",
+   "title": "Camera moves for AI video: eight moves and how to ask for them",
+   "short": "Eight camera moves",
+   "level": 1,
+   "ai": true,
+   "tools": [
+    "Higgsfield"
+   ],
+   "min": 4,
+   "date": "2026-12-25",
+   "steps": [
+    "Start with a still picture, not with words alone. A picture you like is half the shot.",
+    "Open the video tool or Cinema Studio and add the picture.",
+    "Choose one camera move from the list. One.",
+    "Write only what moves in the scene: “steam rises, the curtain moves slightly”. The camera is already taken care of.",
+    "Keep it short. Five seconds is plenty for one move.",
+    "Make three versions, keep one. That’s normal, for professionals as well."
+   ],
+   "fix": [
+    [
+     "The camera does two things at once",
+     "You asked for two. Take one out."
+    ],
+    [
+     "The background melts",
+     "The move is too big. Try a slower one, or a slide instead of an orbit."
+    ],
+    [
+     "Nothing happens",
+     "Say what moves in the scene, not only what the camera does."
+    ]
+   ],
+   "sixty": [
+    [
+     6,
+     "“Make it cinematic.” The AI rolls the dice. Say this instead.",
+     "The word gets crossed out"
+    ],
+    [
+     8,
+     "Push in: this matters.",
+     "The camera moves to the chair"
+    ],
+    [
+     7,
+     "Slide: let’s look around.",
+     "Sideways past the lamp"
+    ],
+    [
+     8,
+     "Orbit: look at it from all sides.",
+     "Around the chair"
+    ],
+    [
+     8,
+     "Crane up: here’s the whole story.",
+     "Up over the room"
+    ],
+    [
+     8,
+     "Dolly zoom: something’s wrong.",
+     "The room stretches"
+    ],
+    [
+     8,
+     "One move per shot. Say how slow, and what stays in the middle.",
+     "A short prompt"
+    ],
+    [
+     7,
+     "Try all eight on our page. Then take the test.",
+     "The practice piece"
+    ]
+   ],
+   "quiz": [
+    {
+     "q": "How many camera moves belong in one shot?",
+     "o": [
+      "One",
+      "Three",
+      "As many as fit"
+     ],
+     "a": 0,
+     "why": "Two moves at once is the most common reason for a messy AI video."
+    },
+    {
+     "q": "What do you write in the prompt if the move is picked from a list?",
+     "o": [
+      "What moves in the scene",
+      "The move again",
+      "“cinematic, 8k”"
+     ],
+     "a": 0,
+     "why": "The camera is taken care of. The scene isn’t."
+    }
+   ],
+   "src": [
+    [
+     "Higgsfield, connect and create (help centre)",
+     "https://higgsfield.ai/creator-hub/help-center/integrations/what-is-higgsfield-mcp"
+    ]
+   ],
+   "dek": "“Make it cinematic” gives you luck. “Slow push in” gives you a shot. Learn eight moves by riding along with them.",
+   "ans": "Name one camera move per shot, say how fast it is and what stays in the middle. The eight you need are push in, pull out, pan, tilt, slide, orbit, crane up and dolly zoom. In Higgsfield you can pick the move from a list instead of describing it, and the names are nearly the same everywhere.",
+   "goal": "Press each move and ride along. When you know them, take the test: five moves, no names.",
+   "win": "You can name a camera move when you see it. Now you can ask for one, too.",
+   "do": "Now do it in Higgsfield",
+   "free": "Kling, Google’s Flow and Dreamina also make video from a picture, often with a few free credits to try. There you write the move into the prompt.",
+   "more": "Match the move to the feeling. Push in when something matters. Pull out when somebody is alone. Slide when you explore. Hold still when the picture is strong enough. Holding still is a move, too.",
+   "lab": {
+    "type": "camera",
+    "cfg": {}
+   },
+   "see": [
+    [
+     "Reels and product ads",
+     "/learn/reels-and-product-ads/",
+     true
+    ]
+   ]
+  },
+  {
+   "slug": "first-heygen-avatar-video",
+   "title": "How to make your first HeyGen avatar video",
+   "short": "Your first avatar video",
+   "level": 1,
+   "ai": true,
+   "tools": [
+    "HeyGen"
+   ],
+   "min": 3,
+   "date": "2026-12-25",
+   "steps": [
+    "Create a free account and open the avatars.",
+    "For the first try, take a ready-made avatar. Your own twin can come later.",
+    "Paste a script of about 100 words. Read it aloud first. Where you stumble, the avatar will too.",
+    "Write numbers and names the way they’re spoken: “twenty-five euros”, “en em ex labs”.",
+    "Add pauses where you’d breathe.",
+    "Put a picture or a screen recording over it every six to eight seconds.",
+    "Tell people it’s an avatar. Platforms ask for a label when it looks like a real person speaking."
+   ],
+   "fix": [
+    [
+     "It sounds like reading",
+     "It is reading. Cut every sentence in half."
+    ],
+    [
+     "The hands look strange",
+     "Go closer: head and shoulders."
+    ],
+    [
+     "Your twin looks tired",
+     "You did when you recorded. Film again with energy, light on your face and one continuous take."
+    ]
+   ],
+   "sixty": [
+    [
+     6,
+     "This presenter isn’t real. And that’s not what gives it away.",
+     "An avatar speaks"
+    ],
+    [
+     8,
+     "It’s the script. Nobody talks like this.",
+     "“We are delighted to announce”"
+    ],
+    [
+     9,
+     "Read it aloud. Stumbled? Cut the sentence in half.",
+     "A sentence splits"
+    ],
+    [
+     9,
+     "Numbers and names the way you say them.",
+     "“Twenty-five euros”"
+    ],
+    [
+     9,
+     "Then into HeyGen: pick an avatar, paste, generate.",
+     "Three clicks"
+    ],
+    [
+     10,
+     "And every six seconds, show something else. Nobody wants to look at a face for a minute.",
+     "A product shot covers the face"
+    ],
+    [
+     9,
+     "Last thing: say that it’s an avatar. People don’t mind. They mind finding out.",
+     "A small label"
+    ]
+   ],
+   "quiz": [
+    {
+     "q": "What makes an avatar sound fake?",
+     "o": [
+      "Written sentences",
+      "The voice’s language",
+      "The background"
+     ],
+     "a": 0,
+     "why": "Spoken sentences are short and a bit untidy."
+    },
+    {
+     "q": "How long should your first video be?",
+     "o": [
+      "Under a minute",
+      "Five minutes",
+      "As long as the text"
+     ],
+     "a": 0,
+     "why": "You learn more from three short ones."
+    }
+   ],
+   "src": [
+    [
+     "HeyGen, digital twin filming guide",
+     "https://help.heygen.com/en/articles/18966997-create-your-best-digital-twin-avatar-6-filming-guide-tips"
+    ],
+    [
+     "HeyGen, how to clone yourself with AI",
+     "https://www.heygen.com/blog/how-to-clone-yourself-with-ai"
+    ]
+   ],
+   "dek": "The avatar isn’t the hard part. The hard part is writing something a person would actually say.",
+   "ans": "In HeyGen, choose a ready-made avatar or make a digital twin of yourself from a short recording and a consent clip. Then write the script the way you talk: short sentences, one idea in each, no brackets and no abbreviations. Keep the first video under a minute and cover the avatar with pictures every few seconds.",
+   "goal": "Which line would you give the avatar? Choose the one that sounds like a person.",
+   "win": "You write for the ear now. The avatar will thank you, and so will your audience.",
+   "do": "Now do it in HeyGen",
+   "free": "At the end of 2026 HeyGen’s free plan gave you three videos a month of up to a minute, with a watermark, and one digital twin. Check the price page before you plan with it.",
+   "more": "For your own twin, HeyGen’s filming guide asks for one continuous take of one to two minutes, a camera that doesn’t move, and you talking, not reading. Record it in the mood your videos should have.",
+   "lab": {
+    "type": "pick",
+    "cfg": {
+     "rounds": [
+      {
+       "q": "A bike shop. The avatar’s first sentence:",
+       "o": [
+        {
+         "t": "We are delighted to announce the launch of our comprehensive winter service.",
+         "k": 0,
+         "why": "Nobody has ever said that to a person. It’s a press release."
+        },
+        {
+         "t": "Your brakes hate winter.",
+         "k": 2,
+         "why": "Five syllables, one picture in your head. You’d say it to a customer."
+        },
+        {
+         "t": "In this video I will explain why it is important to check your brakes.",
+         "k": 1,
+         "why": "True, but it talks about the video, not about the brakes."
+        }
+       ]
+      },
+      {
+       "q": "The price:",
+       "o": [
+        {
+         "t": "EUR 49,– incl. VAT",
+         "k": 0,
+         "why": "An avatar will stumble over that, and so would you."
+        },
+        {
+         "t": "The price amounts to forty-nine euros including value added tax.",
+         "k": 1,
+         "why": "Readable, but nobody at a counter speaks like this."
+        },
+        {
+         "t": "It’s forty-nine euros. And you’re riding again by five.",
+         "k": 2,
+         "why": "Written the way it’s spoken, with something to look forward to."
+        }
+       ]
+      },
+      {
+       "q": "The ending:",
+       "o": [
+        {
+         "t": "Do not hesitate to contact us at your earliest convenience.",
+         "k": 0,
+         "why": "A letter from 1985."
+        },
+        {
+         "t": "Come by before the first frost.",
+         "k": 2,
+         "why": "One thing to do, and a reason to do it soon."
+        },
+        {
+         "t": "Like, share, comment, subscribe and visit our website for more.",
+         "k": 1,
+         "why": "Five things to do means people do none of them."
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "see": [
+    [
+     "Talking-head shorts",
+     "/learn/talking-head-shorts/",
+     true
+    ]
+   ]
+  },
+  {
+   "slug": "spot-ai-mistakes",
+   "title": "How to spot mistakes in AI pictures before you post them",
+   "short": "Find the AI mistakes",
+   "level": 1,
+   "ai": true,
+   "tools": [
+    "Any AI tool"
+   ],
+   "min": 2,
+   "date": "2026-12-25",
+   "steps": [
+    "Zoom to 200 percent and go through the picture in four quarters, one after another.",
+    "Count: fingers, legs, handles, the marks on a clock.",
+    "Look where things meet the ground. Is there a shadow? Does it fall the right way?",
+    "Read every letter and every number.",
+    "Follow each line that disappears behind something. Does it come out in the right place?",
+    "Repair the small mistakes with the Remove tool or Generative Fill. If the main thing is wrong, make a new picture."
+   ],
+   "fix": [
+    [
+     "You can’t see anything any more",
+     "Mirror the picture. Mistakes jump out at you."
+    ],
+    [
+     "The text is nonsense",
+     "Take it out and set it yourself. It’s quicker than asking ten times."
+    ],
+    [
+     "Somebody found a mistake after you posted",
+     "Say thanks, fix it, move on. It’s the best comment you’ll get that day."
+    ]
+   ],
+   "sixty": [
+    [
+     6,
+     "There are five mistakes in this picture. Can you find them?",
+     "The picture, full screen"
+    ],
+    [
+     10,
+     "Three seconds. Go.",
+     "The picture, a countdown"
+    ],
+    [
+     9,
+     "The mug has two handles. And look at the marks on that clock.",
+     "Two circles"
+    ],
+    [
+     8,
+     "The plant is floating.",
+     "Zoom under the pot"
+    ],
+    [
+     8,
+     "The bottle throws no shadow. And the lamp isn’t connected to anything.",
+     "Two more circles"
+    ],
+    [
+     10,
+     "So before you post: count, look at the ground, read every letter, follow every line.",
+     "Four words"
+    ],
+    [
+     9,
+     "How many did you get? Be honest.",
+     "The score"
+    ]
+   ],
+   "quiz": [
+    {
+     "q": "Where do you look first?",
+     "o": [
+      "Where things touch the ground",
+      "At the sky",
+      "At the colours"
+     ],
+     "a": 0,
+     "why": "Missing shadows make things float."
+    },
+    {
+     "q": "The writing on a sign is nonsense. What now?",
+     "o": [
+      "Take it out and set it yourself",
+      "Ask for it again ten times",
+      "Leave it, nobody reads it"
+     ],
+     "a": 0,
+     "why": "Somebody always reads it."
+    }
+   ],
+   "src": [],
+   "dek": "AI gets the feeling right and the details wrong. Train your eye once, and nobody will ever catch you out in the comments.",
+   "ans": "Check five things before you post an AI picture: hands and handles, things that touch or stand, shadows, anything with numbers or letters, and lines that pass behind something. Look at each part of the picture alone, zoomed in, because the whole will always look convincing.",
+   "goal": "Five things in this picture can’t be right. Tap them.",
+   "win": "Five out of five. You’ve got the eye that the comment section has.",
+   "do": "Now check your own pictures",
+   "free": "Your eyes are free. So is a friend’s first look.",
+   "more": "Turn it into a game for your followers: “There’s one mistake in this picture.” It’s honest, it’s fun, and people look at your work for a full minute.",
+   "lab": {
+    "type": "spot",
+    "cfg": {
+     "a": "/assets/learn/lab/ai-a.webp",
+     "b": "/assets/learn/lab/ai-b.webp",
+     "alt": "A plant, a mug, a yellow bottle, three books, a wall clock and a red lamp on a table. Five things are wrong",
+     "zones": [
+      {
+       "r": [
+        0.028,
+        0.36,
+        0.25,
+        0.425
+       ],
+       "say": "<b>The plant was floating.</b> Its shadow lay too far away. Look where things touch the ground.",
+       "hint": "One of these things isn’t standing on the table."
+      },
+      {
+       "r": [
+        0.274,
+        0.655,
+        0.2,
+        0.175
+       ],
+       "say": "<b>The mug had two handles.</b> Count everything that can be counted.",
+       "hint": "Count the handles."
+      },
+      {
+       "r": [
+        0.461,
+        0.375,
+        0.172,
+        0.43
+       ],
+       "say": "<b>The bottle had no shadow.</b> Compare it with the mug next to it: same light, so it needs one.",
+       "hint": "Everything here throws a shadow to the right. Everything?"
+      },
+      {
+       "r": [
+        0.418,
+        0.061,
+        0.154,
+        0.236
+       ],
+       "say": "<b>The clock was nonsense.</b> The marks were scattered. Check everything with numbers or marks on it.",
+       "hint": "What time is it? Look at the marks."
+      },
+      {
+       "r": [
+        0.82,
+        0.245,
+        0.146,
+        0.525
+       ],
+       "say": "<b>The lamp hung in the air.</b> Follow every line from one end to the other.",
+       "hint": "Follow the stem of the lamp from top to bottom."
+      }
+     ]
+    }
+   },
+   "see": [
+    [
+     "The rules to follow on YouTube: guidelines, copyright, AI and paid promotions",
+     "/learn/youtube-rules-to-follow/",
+     false
+    ]
+   ]
+  },
+  {
+   "slug": "light-prompts-for-ai",
+   "title": "How to describe light in an AI prompt",
+   "short": "Light, in words",
+   "level": 2,
+   "ai": true,
+   "tools": [
+    "Higgsfield",
+    "ChatGPT"
+   ],
+   "min": 3,
+   "date": "2026-12-25",
+   "steps": [
+    "Write your picture in one sentence: what, where.",
+    "Add the light as its own sentence: “One window on the left, late afternoon, warm.”",
+    "Say what stays dark: “The right side falls into shadow.”",
+    "Take out words like cinematic, stunning, dramatic. They pull in the light you’ve seen a thousand times.",
+    "Compare it with a photo you like and change only the light sentence.",
+    "Use the same light sentence for every picture in a series. That’s what holds it together."
+   ],
+   "fix": [
+    [
+     "Everything glows",
+     "Add “no glow, no haze, true shadows”."
+    ],
+    [
+     "The face is lit from two sides",
+     "Name one source: “one lamp only”."
+    ],
+    [
+     "It ignores the direction",
+     "Say it from the camera’s point of view: “from the left edge of the picture”."
+    ]
+   ],
+   "sixty": [
+    [
+     6,
+     "Why does this look like AI? Look at the light. It comes from everywhere.",
+     "A glowing, flat picture"
+    ],
+    [
+     8,
+     "Real light has an address. Tell the AI where it lives.",
+     "A lamp appears on the left"
+    ],
+    [
+     9,
+     "Where from: the left.",
+     "Half of the face goes dark"
+    ],
+    [
+     9,
+     "How hard: hard. Look at the edge of the shadow.",
+     "The shadow gets sharp"
+    ],
+    [
+     8,
+     "What colour: warm.",
+     "The light turns golden"
+    ],
+    [
+     10,
+     "What stays dark: the whole right side. Dare to leave it black.",
+     "The right side sinks"
+    ],
+    [
+     10,
+     "“One hard light from the left, warm, right side in shadow.” Copy that.",
+     "The sentence on screen"
+    ]
+   ],
+   "quiz": [
+    {
+     "q": "Which light sentence works best?",
+     "o": [
+      "“One window on the left, late afternoon”",
+      "“Beautiful cinematic lighting”",
+      "“Very good light”"
+     ],
+     "a": 0,
+     "why": "It has a place, a source and a time of day."
+    },
+    {
+     "q": "What makes a series look like a series?",
+     "o": [
+      "The same light sentence each time",
+      "The same filter at the end",
+      "The same size"
+     ],
+     "a": 0,
+     "why": "Light is what the eye compares first."
+    }
+   ],
+   "src": [],
+   "dek": "AI pictures look like AI pictures mostly because of the light. It comes from everywhere. Tell it where the lamp is.",
+   "ans": "Say four things about the light: where it comes from, how hard it is, what colour it has and what stays dark. “Hard side light from the left, warm, the right half in shadow” does more than “beautiful lighting”. One light source nearly always looks more real than three.",
+   "goal": "Match the picture to three descriptions, and read how the words change as you move the lamp.",
+   "win": "You’ve got the vocabulary. The line under the lamp is a prompt you can use.",
+   "do": "Now do it in your picture tool",
+   "free": "ChatGPT and Gemini make pictures on their free plans, with a daily limit.",
+   "more": "Attach a photo with the right light and write: “Use only the light of this picture, not its content.” It’s the fastest way to a look of your own.",
+   "lab": {
+    "type": "light",
+    "cfg": {
+     "a": -80,
+     "tasks": [
+      {
+       "say": "“Hard side light from the left. The right half in shadow.”",
+       "done": "Direction, hardness, and what stays dark. Three things in one sentence.",
+       "is": "left"
+      },
+      {
+       "say": "“Backlight, dark room. A bright rim on every edge.”",
+       "done": "If you want it dark, say so. AI is afraid of black.",
+       "is": "rim"
+      },
+      {
+       "say": "“Bright, soft room. Hardly any shadow.”",
+       "done": "That’s the look most AI pictures have by themselves. Now you know why they look alike.",
+       "is": "soft"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "slug": "same-character-every-shot",
+   "title": "How to keep the same character in every AI video shot",
+   "short": "One face, every shot",
+   "level": 2,
+   "ai": true,
+   "tools": [
+    "Higgsfield"
+   ],
+   "min": 3,
+   "date": "2026-12-25",
+   "steps": [
+    "Get permission, in writing, if the person isn’t you.",
+    "Collect 20 or more photos: different angles, different light, different expressions. One from head to toe.",
+    "Take out sunglasses, groups, filters and very old pictures.",
+    "Create the character and let it train. It costs credits, and the page shows you how many before you start.",
+    "Make one simple test picture. Is it them? Look at the ears and the teeth, not at the smile.",
+    "Use the character in each shot, and keep the clothes in the prompt word for word."
+   ],
+   "fix": [
+    [
+     "The face is right, the age isn’t",
+     "Your photos cover too many years. Use one year."
+    ],
+    [
+     "It always smiles",
+     "All your photos smile. Add ten serious ones."
+    ],
+    [
+     "Clothes change between shots",
+     "Describe them the same way each time, or attach a picture of the outfit."
+    ]
+   ],
+   "sixty": [
+    [
+     6,
+     "Shot one. Shot two. Who’s that?",
+     "Two slightly different faces"
+    ],
+    [
+     8,
+     "AI forgets faces between shots. So give it a memory.",
+     "A folder opens"
+    ],
+    [
+     10,
+     "Twenty photos or more. Different angles, different light, different moods.",
+     "Photos fall into place"
+    ],
+    [
+     9,
+     "No sunglasses. No group shots. No filters.",
+     "Three photos fly out"
+    ],
+    [
+     9,
+     "Train it once. In Higgsfield that’s called Soul ID.",
+     "The training bar"
+    ],
+    [
+     10,
+     "Now use it in every shot, and keep the clothes word for word the same.",
+     "Three matching shots"
+    ],
+    [
+     8,
+     "And if it’s not your face: ask first. Always.",
+     "A signature"
+    ]
+   ],
+   "quiz": [
+    {
+     "q": "How many photos does a Soul ID need?",
+     "o": [
+      "At least 20",
+      "3",
+      "500"
+     ],
+     "a": 0,
+     "why": "Higgsfield asks for 20 to 80 of the same person."
+    },
+    {
+     "q": "You want to use a friend’s face. What comes first?",
+     "o": [
+      "Their clear permission",
+      "Good photos",
+      "The right model"
+     ],
+     "a": 0,
+     "why": "Without it, stop there."
+    }
+   ],
+   "src": [
+    [
+     "Higgsfield, Soul ID and Runway references compared",
+     "https://higgsfield.ai/blog/higgsfield-soul-id-vs-runway-references"
+    ]
+   ],
+   "dek": "Shot one is perfect. In shot two she has another nose. Here’s how to give an AI a memory for faces.",
+   "ans": "Train the character once and reuse it. In Higgsfield this is called Soul ID: you upload 20 to 80 photos of one person, and the trained face can then be used in pictures and in Cinema Studio. For a made-up character, one good sheet with several views used as a reference is often enough. Only use a real person’s face with their clear permission.",
+   "goal": "You’re choosing photos for a Soul ID. Which ones go in?",
+   "win": "Good photos in, the same face out. The choosing is most of the work.",
+   "do": "Now do it in Higgsfield",
+   "free": "Without training, use the same reference picture in every shot and keep the shots short. Most video tools accept references.",
+   "more": "Save three more references next to the face: the outfit, the place and the light. With those four, a whole series stays together.",
+   "lab": {
+    "type": "sort",
+    "cfg": {
+     "trays": [
+      "Goes in",
+      "Stays out"
+     ],
+     "cards": [
+      {
+       "t": "Face from the front, daylight, no smile",
+       "a": 0,
+       "why": "The most useful photo of all."
+      },
+      {
+       "t": "Sunglasses at the beach",
+       "a": 1,
+       "why": "It can’t learn eyes it can’t see."
+      },
+      {
+       "t": "From the side, laughing",
+       "a": 0,
+       "why": "Another angle, another expression. Exactly what it needs."
+      },
+      {
+       "t": "At a party with three friends",
+       "a": 1,
+       "why": "Which face is it supposed to learn? Only one person per photo."
+      },
+      {
+       "t": "From head to toe, standing by a wall",
+       "a": 0,
+       "why": "Without at least one of these it guesses the height."
+      },
+      {
+       "t": "With a beauty filter",
+       "a": 1,
+       "why": "Then it learns the filter, not the face."
+      },
+      {
+       "t": "A school photo from ten years ago",
+       "a": 1,
+       "why": "It would mix two ages. Use photos from the same year."
+      },
+      {
+       "t": "In the evening, lamp from the left",
+       "a": 0,
+       "why": "Different light helps it tell the face from the shadows."
+      }
+     ],
+     "end": "Twenty like the good ones, and you’re ready to train."
+    }
+   }
+  },
+  {
+   "slug": "translate-a-video-heygen",
+   "title": "How to translate a video into other languages with HeyGen",
+   "short": "One video, new languages",
+   "level": 2,
+   "ai": true,
+   "tools": [
+    "HeyGen"
+   ],
+   "min": 3,
+   "date": "2026-12-25",
+   "steps": [
+    "Pick a video where the face looks into the camera and nobody covers their mouth.",
+    "Open Translate, upload it and choose one language. One, for the first time.",
+    "Choose the engine: audio only if the face is small, with lip-sync if it fills the picture.",
+    "If your plan has proofreading, read the script line by line before you generate.",
+    "Send the result to someone who grew up with the language. Ask: “Would you say it like this?”",
+    "Translate the title, the caption and the words in the picture, too. Everybody forgets those."
+   ],
+   "fix": [
+    [
+     "The speech is rushed",
+     "Some languages need more words. Cut the original, or let the tool stretch the video a little."
+    ],
+    [
+     "Your name is pronounced oddly",
+     "Add it to the glossary the way it sounds."
+    ],
+    [
+     "The lips don’t match",
+     "The face is turned too far away. Use audio only for that part."
+    ]
+   ],
+   "sixty": [
+    [
+     6,
+     "Yes, that’s me. No, I don’t speak Spanish.",
+     "The same person, in Spanish"
+    ],
+    [
+     8,
+     "Upload your video to HeyGen and pick one language.",
+     "The upload"
+    ],
+    [
+     10,
+     "Big face? Choose lip-sync. Tiny face? Audio only will do.",
+     "The two options"
+    ],
+    [
+     9,
+     "Brand names and prices stay as they are. Put them in the glossary.",
+     "A name gets locked"
+    ],
+    [
+     11,
+     "Now the step nobody does: send it to someone who grew up with the language.",
+     "A message to a friend"
+    ],
+    [
+     9,
+     "And translate the title and the caption, too.",
+     "The title changes"
+    ],
+    [
+     7,
+     "One video. Two audiences. Start there.",
+     "Two phones side by side"
+    ]
+   ],
+   "quiz": [
+    {
+     "q": "Which engine option leaves the lips alone?",
+     "o": [
+      "Audio only",
+      "Speed",
+      "Precision"
+     ],
+     "a": 0,
+     "why": "It changes the voice and nothing in the picture."
+    },
+    {
+     "q": "Who has the last look?",
+     "o": [
+      "Someone who grew up with the language",
+      "Another AI",
+      "Nobody"
+     ],
+     "a": 0,
+     "why": "Machines get the words right and the feeling wrong."
+    }
+   ],
+   "src": [
+    [
+     "HeyGen, get started with video translation",
+     "https://help.heygen.com/en/articles/10029081-how-to-get-started-with-video-translation"
+    ]
+   ],
+   "dek": "Your voice, your face, in a language you don’t speak. It takes minutes. Checking it takes a friend.",
+   "ans": "In HeyGen, open the translation tool, upload the video or paste a link, choose the languages and an engine. “Audio only” changes the voice and leaves the lips; “Speed” and “Precision” move the lips as well. Before you publish, let somebody who speaks the language watch it, and keep brand names and prices out of the translation.",
+   "goal": "What may the machine translate on its own, and what needs a person?",
+   "win": "That list saves you from the embarrassing kind of viral.",
+   "do": "Now do it in HeyGen",
+   "free": "HeyGen’s free plan covers more than 30 languages with limits. YouTube dubs videos automatically for channels that have the feature.",
+   "more": "Start with the language of the people who already watch you. Your analytics know which countries they’re in.",
+   "lab": {
+    "type": "sort",
+    "cfg": {
+     "trays": [
+      "The machine can",
+      "A person looks at it"
+     ],
+     "cards": [
+      {
+       "t": "The first version of the whole script",
+       "a": 0,
+       "why": "It’s fast and usually good. A first version is exactly that."
+      },
+      {
+       "t": "A joke about the weather",
+       "a": 1,
+       "why": "Jokes travel badly. Somebody who lives there should say whether it’s funny."
+      },
+      {
+       "t": "Matching the lips to the new voice",
+       "a": 0,
+       "why": "That’s what lip-sync is for, if the face looks into the camera."
+      },
+      {
+       "t": "The product name",
+       "a": 1,
+       "why": "Lock it in the glossary, and check that it doesn’t mean something rude."
+      },
+      {
+       "t": "Formal or informal “you”",
+       "a": 1,
+       "why": "Spanish, German, Hindi and many others have both. It changes the whole tone."
+      },
+      {
+       "t": "Timing the new voice to the pictures",
+       "a": 0,
+       "why": "It stretches and shortens by itself. Watch it once to be sure."
+      },
+      {
+       "t": "Prices, dates and phone numbers",
+       "a": 1,
+       "why": "One wrong digit is expensive. Read them all aloud."
+      },
+      {
+       "t": "The very last look before you post",
+       "a": 1,
+       "why": "Always someone who grew up with the language."
+      }
+     ],
+     "end": "The machine does the work. The person takes the blame, so let them look."
+    }
+   }
+  }
+ ],
+ "desc": "Six lessons on making AI video that doesn’t look like AI video: camera moves for Higgsfield, light in a prompt, one character across shots, a first HeyGen avatar, translations and the mistakes to look for.",
+ "seo_title": "Learn Higgsfield and HeyGen free: AI video for beginners",
+ "seo_desc": "Free AI video lessons for beginners: camera moves for Higgsfield, light prompts, consistent characters with Soul ID, HeyGen avatars, video translation and spotting AI mistakes.",
+ "who": "You can practise without an account. For the real thing you need Higgsfield or HeyGen. HeyGen has a free plan; check both price pages, because they change often."
+}

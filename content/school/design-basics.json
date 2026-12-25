@@ -1,0 +1,876 @@
+{
+ "order": 2,
+ "slug": "design-basics",
+ "title": "Design basics, by hand",
+ "short": "Light, crop, type, colour: the eye comes first",
+ "wall": "#F0B429",
+ "lessons": [
+  {
+   "slug": "find-the-light",
+   "title": "How to light a product photo with one lamp",
+   "short": "Light with one lamp",
+   "level": 1,
+   "ai": false,
+   "tools": [
+    "Phone"
+   ],
+   "min": 3,
+   "date": "2026-12-25",
+   "steps": [
+    "Put something with a surface on the table: an orange, a loaf, a cup.",
+    "Switch off the ceiling light. This is the step everybody forgets.",
+    "Hold a desk lamp beside your phone and take a picture. Flat, isn’t it?",
+    "Move the lamp to the side, at the height of the object. Take another one.",
+    "Move it behind, just out of the picture. Take a third.",
+    "Put a white sheet of paper on the dark side. Look how the shadow opens up."
+   ],
+   "fix": [
+    [
+     "The shadows are too hard",
+     "Hang baking paper or a white cloth between the lamp and the object, not touching the bulb."
+    ],
+    [
+     "The picture is orange",
+     "Two kinds of light are mixed. Switch one off."
+    ],
+    [
+     "There’s an ugly white spot on the bottle",
+     "That’s the lamp’s reflection. Move the lamp a hand’s width until it slides off."
+    ]
+   ],
+   "sixty": [
+    [
+     6,
+     "One bottle, one orange, one lamp. Watch what the lamp does.",
+     "The still life, dark"
+    ],
+    [
+     9,
+     "Lamp next to the camera: everything’s there, and nothing’s interesting.",
+     "Flat light"
+    ],
+    [
+     10,
+     "Lamp to the side: suddenly you can feel the skin of the orange.",
+     "Side light, close-up of the peel"
+    ],
+    [
+     10,
+     "Lamp behind: the edges light up, and it looks expensive.",
+     "Rim light on the bottle"
+    ],
+    [
+     9,
+     "At home, start by switching off the ceiling light. Everybody forgets that.",
+     "A hand at a switch"
+    ],
+    [
+     10,
+     "Then a white sheet of paper on the dark side, and the shadow opens.",
+     "The paper slides in"
+    ],
+    [
+     6,
+     "One lamp. Three photos. Try it tonight.",
+     "The three photos in a row"
+    ]
+   ],
+   "quiz": [
+    {
+     "q": "You want to show the texture of bread. Where does the lamp go?",
+     "o": [
+      "To the side",
+      "Next to the camera",
+      "Straight above your head"
+     ],
+     "a": 0,
+     "why": "Side light throws a small shadow behind every crumb."
+    },
+    {
+     "q": "What do you do first?",
+     "o": [
+      "Switch off the ceiling light",
+      "Buy a softbox",
+      "Raise the brightness"
+     ],
+     "a": 0,
+     "why": "Two lights fight each other. Start with one."
+    }
+   ],
+   "src": [],
+   "dek": "Before the camera, before the app, there’s the light. Move one lamp around a bottle and you’ll see what photographers see.",
+   "ans": "For a product photo, put one lamp or a window to the side of the object, a little behind it, and switch off the other lights. Light from the side shows shape and texture. Light from beside the camera flattens everything, and light from behind draws a bright edge.",
+   "goal": "Three tasks, one lamp. Drag it around the table.",
+   "win": "You can now look at any photo and say where the lamp was. Try it on the next advert you see.",
+   "do": "Now do it at your kitchen table",
+   "free": "A window works as well as a lamp. Then you move the object and yourself, not the light.",
+   "more": "Look at three photos you like and guess the lamp: find the brightest side, then the shadow, then the shine. After a week you’ll do it without thinking, and your prompts for AI pictures will get better too.",
+   "lab": {
+    "type": "light",
+    "cfg": {
+     "a": 40,
+     "tasks": [
+      {
+       "say": "Make it flat: put the lamp next to the camera.",
+       "done": "You can see everything, and nothing is interesting. That’s what a phone flash does.",
+       "is": "front"
+      },
+      {
+       "say": "Now show the skin of the orange: lamp to one side.",
+       "done": "Every little dent throws its own shadow now.",
+       "is": "side"
+      },
+      {
+       "say": "Draw a bright line around the bottle: lamp behind it.",
+       "done": "That line is called a rim light. It makes things look expensive.",
+       "is": "back"
+      }
+     ]
+    }
+   },
+   "see": [
+    [
+     "Light and sound on a budget: what to fix before you buy a camera",
+     "/learn/light-and-sound-on-a-budget/",
+     false
+    ]
+   ]
+  },
+  {
+   "slug": "crop-a-photo",
+   "title": "How to crop a photo so people look at the right thing",
+   "short": "Crop for one thing",
+   "level": 1,
+   "ai": false,
+   "tools": [
+    "Phone"
+   ],
+   "min": 3,
+   "date": "2026-12-25",
+   "steps": [
+    "Open a photo you like that never quite worked.",
+    "Tap edit, then crop, and choose the shape first: 4:5 for a feed, 9:16 for a story.",
+    "Say aloud what the photo is about. One thing. “Her hands.” “The red door.”",
+    "Pull the frame in until that thing fills about half of it.",
+    "Slide it off the centre, onto one of the lines of the grid.",
+    "Look once around the edge. Half a chair? Take it out."
+   ],
+   "fix": [
+    [
+     "It gets blurry",
+     "You cropped too far in. Stay above about 1080 pixels on the short side for social media."
+    ],
+    [
+     "It feels cramped",
+     "Leave space on the side somebody is looking to or moving towards."
+    ],
+    [
+     "You can’t decide what it’s about",
+     "Then it’s two photos. Crop it twice."
+    ]
+   ],
+   "sixty": [
+    [
+     7,
+     "There’s a good photo hiding in this one. Let’s dig it out.",
+     "A busy wide photo"
+    ],
+    [
+     8,
+     "First question: what is it about? One thing. Say it aloud.",
+     "The armchair gets a circle"
+    ],
+    [
+     9,
+     "Pull the frame in until that one thing fills half the picture.",
+     "The frame closes in"
+    ],
+    [
+     10,
+     "Now move it off the centre. A third from the side. Feels calmer, doesn’t it?",
+     "The frame slides"
+    ],
+    [
+     10,
+     "Last look: go around the edge. Anything cut in half? Out.",
+     "A half lamp disappears"
+    ],
+    [
+     8,
+     "Before. After. Nothing was added.",
+     "Side by side"
+    ],
+    [
+     8,
+     "Open your camera roll and do one now. It takes ten seconds.",
+     "A thumb scrolling"
+    ]
+   ],
+   "quiz": [
+    {
+     "q": "What do you decide first?",
+     "o": [
+      "What the photo is about",
+      "The filter",
+      "The number of pixels"
+     ],
+     "a": 0,
+     "why": "Without that, no crop is right or wrong."
+    },
+    {
+     "q": "Where does the main thing go?",
+     "o": [
+      "About a third from one side",
+      "Always in the centre",
+      "In the corner"
+     ],
+     "a": 0,
+     "why": "Off the centre gives the eye somewhere to travel."
+    }
+   ],
+   "src": [],
+   "dek": "You already have better photos than you think. They’re inside the ones you took.",
+   "ans": "Crop until there’s one thing to look at. Keep it whole, let it fill about half of the picture, and place it a third of the way in from one side instead of in the dead centre. Then check the edges: whatever is cut in half there will pull the eye away.",
+   "goal": "Move and shrink the frame until all four lines have a tick.",
+   "win": "Same photo, a much better picture. Now go through your camera roll.",
+   "do": "Now do it on your phone",
+   "free": "The photo app on any phone has a crop tool with a grid.",
+   "more": "Crop the same photo three ways: wide, half and very close. Used one after another, they already tell a small story. That’s how a carousel starts.",
+   "lab": {
+    "type": "crop",
+    "cfg": {
+     "img": "/assets/studio/still-library.webp",
+     "alt": "A reading room with a bookcase, books standing on a round table, a lamp and a red armchair",
+     "ratio": [
+      4,
+      5
+     ],
+     "subject": [
+      0.617,
+      0.615,
+      0.196,
+      0.355
+     ],
+     "avoid": [
+      [
+       0.325,
+       0.58,
+       0.205,
+       0.24
+      ],
+      [
+       0.69,
+       0.22,
+       0.1,
+       0.19
+      ]
+     ],
+     "close": 0.44,
+     "checks": [
+      [
+       "whole",
+       "The whole armchair is in the picture"
+      ],
+      [
+       "close",
+       "It fills about half of the height"
+      ],
+      [
+       "third",
+       "It sits a third of the way in, not in the middle"
+      ],
+      [
+       "clean",
+       "The books and the picture on the wall aren’t cut in half"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "slug": "headline-people-can-read",
+   "title": "How to make a headline people can read on a phone",
+   "short": "A headline that reads",
+   "level": 1,
+   "ai": false,
+   "tools": [
+    "Canva",
+    "Phone"
+   ],
+   "min": 3,
+   "date": "2026-12-25",
+   "steps": [
+    "Write your headline. Count the words. Cross out until there are six.",
+    "Set it in one typeface, one weight, two or three lines.",
+    "Make it bigger than feels polite. Then one step more.",
+    "Pull the lines together until they look like one block. Large type needs less space between lines than small type.",
+    "Check the contrast: dark on light or light on dark, nothing in between.",
+    "Zoom out until your design is as big as your thumbnail. Read it. Honestly."
+   ],
+   "fix": [
+    [
+     "It doesn’t fit",
+     "Shorten the words, not the letters."
+    ],
+    [
+     "It fits but looks boring",
+     "Make one word enormous and the others small. Or let the words run into the picture."
+    ],
+    [
+     "You like it, but nobody reacts",
+     "Show it to someone for one second, take it away and ask what it said."
+    ]
+   ],
+   "sixty": [
+    [
+     7,
+     "This is how big your poster is when people decide whether to stop.",
+     "A stamp-sized poster in a feed"
+    ],
+    [
+     8,
+     "Can you read it? Neither can they. Let’s fix it.",
+     "Squinting, zoom in"
+    ],
+    [
+     9,
+     "First, words. Eleven of them. We only need five.",
+     "Words fall away"
+    ],
+    [
+     9,
+     "Bigger. No, bigger. More than feels polite.",
+     "The type grows"
+    ],
+    [
+     9,
+     "Lines closer together, so it reads as one block.",
+     "The lines snap together"
+    ],
+    [
+     9,
+     "Dark on light. Not grey on beige.",
+     "The colour changes"
+    ],
+    [
+     9,
+     "Now make it small again. There you go. Do that test every time.",
+     "The stamp, readable"
+    ]
+   ],
+   "quiz": [
+    {
+     "q": "How many words can a poster headline have?",
+     "o": [
+      "About six",
+      "About fifteen",
+      "As many as fit"
+     ],
+     "a": 0,
+     "why": "Six words can be read in a second."
+    },
+    {
+     "q": "The headline is too wide. What do you change?",
+     "o": [
+      "The words",
+      "The letter shapes, squeezed narrower",
+      "The edge of the page"
+     ],
+     "a": 0,
+     "why": "Squeezed letters are harder to read than fewer words."
+    }
+   ],
+   "src": [],
+   "dek": "Your poster will be seen at the size of a stamp first. If the headline works there, it works everywhere.",
+   "ans": "Use six words or fewer, set them as large as the space allows, keep the lines close together and put them on a background with strong contrast. Then look at the design at the size of a thumbnail. If you can’t read it there in one second, nobody will tap it.",
+   "goal": "Make this poster readable in somebody’s feed. Watch the small one.",
+   "win": "Big, short, close, clear. That’s most of typography.",
+   "do": "Now do it with your own post",
+   "free": "Canva’s free plan, Figma’s free plan or your phone’s story editor are enough.",
+   "more": "Look at a shelf of magazines from three metres away. You can read exactly the ones that were made by people who did this test.",
+   "lab": {
+    "type": "type",
+    "cfg": {
+     "words": [
+      "The brand new cold brew from our small roastery is finally here for you",
+      "Our cold brew is finally here for summer",
+      "Cold brew is here"
+     ],
+     "small": "From Friday, 12 Mill Street",
+     "img": "/assets/learn/lab/bottle.webp",
+     "pairs": [
+      [
+       "#e6d5bd",
+       "#cdb393",
+       "Beige"
+      ],
+      [
+       "#ffc530",
+       "#ffffff",
+       "White on yellow"
+      ],
+      [
+       "#ffc530",
+       "#1b1b1a",
+       "Ink on yellow"
+      ]
+     ]
+    }
+   },
+   "see": [
+    [
+     "Titles and thumbnails that earn the click without lying",
+     "/learn/titles-and-thumbnails/",
+     false
+    ]
+   ]
+  },
+  {
+   "slug": "colour-contrast",
+   "title": "How to check colour contrast, so everybody can read it",
+   "short": "Colours everybody can read",
+   "level": 1,
+   "ai": false,
+   "tools": [
+    "Any design tool"
+   ],
+   "min": 2,
+   "date": "2026-12-25",
+   "steps": [
+    "Pick your brand colour and the colour of the text you put on it.",
+    "Look up the contrast in your design tool or a free contrast checker.",
+    "Below 4.5? Make the text darker or lighter, not the background. Your brand colour can stay.",
+    "Never let colour alone carry the message. Add a word or an icon to red and green.",
+    "Go outside with your phone and look at it in daylight."
+   ],
+   "fix": [
+    [
+     "White looks better on our orange",
+     "Maybe, but it often fails. Use it for very large words only, or go a shade darker."
+    ],
+    [
+     "Text on a photo is hard to read",
+     "Move it to a calm part of the photo, or put it next to the photo."
+    ],
+    [
+     "Everything is black and white now",
+     "Use the colour for the areas, and black or white for the words."
+    ]
+   ],
+   "sixty": [
+    [
+     7,
+     "White text on yellow. Looks fresh. Can you read it in the sun?",
+     "The text vanishes in glare"
+    ],
+    [
+     9,
+     "There’s a number for this. Contrast. You need at least 4.5 to 1.",
+     "The number appears"
+    ],
+    [
+     9,
+     "White on yellow? Not even 2.",
+     "1.6 in red"
+    ],
+    [
+     10,
+     "Don’t change your yellow. Change the text. Darker, darker, there.",
+     "The slider moves"
+    ],
+    [
+     10,
+     "Orange, same thing. Dark ink wins.",
+     "The orange sample"
+    ],
+    [
+     8,
+     "Free contrast checkers tell you in one second.",
+     "A checker on screen"
+    ],
+    [
+     7,
+     "Check your brand colours once, and never argue again.",
+     "A small table with crosses"
+    ]
+   ],
+   "quiz": [
+    {
+     "q": "What contrast does normal text need?",
+     "o": [
+      "4.5 to 1",
+      "2 to 1",
+      "10 to 1"
+     ],
+     "a": 0,
+     "why": "That’s the AA level in the web accessibility guidelines."
+    },
+    {
+     "q": "White on your yellow fails. What do you change?",
+     "o": [
+      "The text colour",
+      "Your brand yellow",
+      "The font"
+     ],
+     "a": 0,
+     "why": "The brand colour stays. Dark ink on it is perfect."
+    }
+   ],
+   "src": [
+    [
+     "W3C, understanding contrast (minimum)",
+     "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html"
+    ]
+   ],
+   "dek": "Pale grey text looks elegant on your screen. In the sun, on an old phone, it’s gone.",
+   "ans": "Text needs a contrast of at least 4.5 to 1 against its background, or 3 to 1 if it’s large. That’s the level the web accessibility guidelines ask for. White on yellow or on light orange fails; dark ink on them passes easily.",
+   "goal": "Three backgrounds. Find a text colour for each that everybody can read.",
+   "win": "You’ve just learned the number that settles most arguments about colour.",
+   "do": "Now check your own colours",
+   "free": "Contrast checkers are free. Most design tools have one built in or as a plugin.",
+   "more": "Try this with your logo colours: make a small table with every colour on every other one, and cross out the pairs that fail. Pin it up. You’ll never have the discussion again.",
+   "lab": {
+    "type": "contrast",
+    "cfg": {
+     "rounds": [
+      {
+       "bg": "#f0b429",
+       "h": 40,
+       "s": 0.9,
+       "from": 0.96,
+       "big": "Summer sale",
+       "small": "Until Sunday, in all our shops and online",
+       "say": "Yellow. Make the text readable.",
+       "done": "Dark on yellow. That’s why warning signs look like this."
+      },
+      {
+       "bg": "#e8551f",
+       "h": 16,
+       "s": 0.8,
+       "from": 0.8,
+       "big": "New on Friday",
+       "small": "Come early, the first fifty get a coffee",
+       "say": "Orange. White is tempting. Check the number.",
+       "done": "On orange, dark ink wins. White only just works for very large words."
+      },
+      {
+       "bg": "#000f52",
+       "h": 230,
+       "s": 0.7,
+       "from": 0.34,
+       "big": "Open tonight",
+       "small": "Doors at seven, music at eight, no tickets needed",
+       "say": "Dark blue. Which way now?",
+       "done": "On a dark background you go lighter. Same number, other direction."
+      }
+     ]
+    }
+   },
+   "see": [
+    [
+     "Colour and type: build a system, not a mood board",
+     "/learn/colour-and-type-system/",
+     false
+    ]
+   ]
+  },
+  {
+   "slug": "fix-a-poster",
+   "title": "What’s wrong with this poster? Five mistakes to spot",
+   "short": "Fix this poster",
+   "level": 2,
+   "ai": false,
+   "tools": [
+    "Any design tool"
+   ],
+   "min": 3,
+   "date": "2026-12-25",
+   "steps": [
+    "Print your design or hold it at arm’s length. Mistakes are easier to see small.",
+    "Close your eyes, open them, and notice where they land. Is that the most important thing?",
+    "Draw one line down the left side. Let everything start on it.",
+    "Double the empty space around the headline. It’ll feel wrong for a minute.",
+    "Check the smallest text against its background.",
+    "End with one thing to do: a date, a place, a link. One."
+   ],
+   "fix": [
+    [
+     "You can’t see what’s wrong any more",
+     "Turn it upside down. You’ll see shapes instead of words."
+    ],
+    [
+     "The client wants everything big",
+     "Ask: “If they remember one thing, which one?” Then that one is big."
+    ],
+    [
+     "It’s tidy but dull",
+     "Tidy comes first. Then break one rule on purpose, and only one."
+    ]
+   ],
+   "sixty": [
+    [
+     6,
+     "Five things are wrong with this poster. Pause and find them.",
+     "The bad poster"
+    ],
+    [
+     9,
+     "One: two headlines, same size. Your eye doesn’t know where to go.",
+     "One shrinks"
+    ],
+    [
+     9,
+     "Two: nothing lines up. Give everything one left edge.",
+     "Things snap to a line"
+    ],
+    [
+     9,
+     "Three: it’s all squeezed against the border. Let it breathe.",
+     "The margin opens"
+    ],
+    [
+     9,
+     "Four: grey on pink. You can’t read the date.",
+     "The date turns dark"
+    ],
+    [
+     9,
+     "Five: nice poster, but what should I do? Say it.",
+     "“Doors 7 pm” appears"
+    ],
+    [
+     9,
+     "Same words, same colours, same picture. That’s all design is, most days.",
+     "Before and after"
+    ]
+   ],
+   "quiz": [
+    {
+     "q": "What do you fix first?",
+     "o": [
+      "What the eye sees first",
+      "The colours",
+      "The logo"
+     ],
+     "a": 0,
+     "why": "If two things shout, nothing else matters yet."
+    },
+    {
+     "q": "Text sits right at the border. What helps?",
+     "o": [
+      "More empty space around it",
+      "A frame",
+      "A smaller picture"
+     ],
+     "a": 0,
+     "why": "Space makes the words look important."
+    }
+   ],
+   "src": [],
+   "dek": "Nobody can teach you taste in five minutes. But you can learn to see five mistakes, and then you’re ahead of most posters in your street.",
+   "ans": "Most weak posters have the same five mistakes: two things shout at once, edges don’t line up, the space is squeezed, the text is hard to read against its background, and nobody knows what to do next. Fix them in that order, because the first ones often cure the others.",
+   "goal": "Tap the five mistakes. Each one gets fixed in front of you.",
+   "win": "Five out of five. You now have an art director’s eye for the basics.",
+   "do": "Now fix one of yours",
+   "free": "Paper works. So does Canva.",
+   "more": "Take a photo of one poster a day for a week and name its worst mistake in five words. By Sunday your own work will have changed.",
+   "lab": {
+    "type": "spot",
+    "cfg": {
+     "a": "/assets/learn/lab/poster-a.webp",
+     "b": "/assets/learn/lab/poster-b.webp",
+     "alt": "A concert poster with several design mistakes",
+     "zones": [
+      {
+       "r": [
+        0.0,
+        0.015,
+        1,
+        0.325
+       ],
+       "say": "<b>Two things shouted at once.</b> The venue got smaller, the evening got bigger.",
+       "hint": "Look at the top. What do you read first?"
+      },
+      {
+       "r": [
+        0,
+        0.365,
+        0.56,
+        0.165
+       ],
+       "say": "<b>Nothing lined up.</b> Now the names share one edge, and it’s calm.",
+       "hint": "Run your eye down the names. Do they start at the same place?"
+      },
+      {
+       "r": [
+        0.68,
+        0.365,
+        0.32,
+        0.155
+       ],
+       "say": "<b>It was squeezed against the border.</b> A bit of air, and it breathes.",
+       "hint": "Something is stuck to the right edge."
+      },
+      {
+       "r": [
+        0,
+        0.6,
+        0.42,
+        0.145
+       ],
+       "say": "<b>Nobody could read the date.</b> Same place, dark ink.",
+       "hint": "When is it? Exactly. You can’t read it."
+      },
+      {
+       "r": [
+        0,
+        0.785,
+        0.45,
+        0.165
+       ],
+       "say": "<b>Nobody knew what to do.</b> Now they know when to come and where the tickets are.",
+       "hint": "You’d like to go. What’s missing at the bottom left?"
+      }
+     ]
+    }
+   },
+   "see": [
+    [
+     "Brand guidelines on one page",
+     "/learn/one-page-brand-guidelines/",
+     false
+    ]
+   ]
+  },
+  {
+   "slug": "fix-photo-colour",
+   "title": "How to fix a photo that’s too dark or too blue",
+   "short": "Fix a dark, blue photo",
+   "level": 2,
+   "ai": false,
+   "tools": [
+    "Phone",
+    "Lightroom"
+   ],
+   "min": 3,
+   "date": "2026-12-25",
+   "steps": [
+    "Open the photo in your phone’s editor or in Lightroom.",
+    "Exposure or brightness first. Go up until the faces or the product look right, not the sky.",
+    "Warmth next. Find something white in the picture and look only at that.",
+    "Contrast after that, a little.",
+    "Saturation last, if at all.",
+    "Hold your finger on the picture to see the original. If you gasp, you’ve gone too far."
+   ],
+   "fix": [
+    [
+     "Skin looks orange",
+     "Too much warmth or saturation. Take half of it back."
+    ],
+    [
+     "The sky turned white",
+     "Brighten the shadows instead of the whole picture."
+    ],
+    [
+     "Ten photos all look different",
+     "Fix one, copy its settings to the others, then adjust each one a little."
+    ]
+   ],
+   "sixty": [
+    [
+     6,
+     "Dark, blue, sad. This photo is one filter away from getting worse.",
+     "The bad photo"
+    ],
+    [
+     9,
+     "Three sliders. First exposure: up, until the thing you care about looks right.",
+     "The picture brightens"
+    ],
+    [
+     11,
+     "Second, warmth. Look at something white. It’s blue. Warmer, warmer, stop.",
+     "The frame turns white"
+    ],
+    [
+     9,
+     "Third, contrast. A little.",
+     "Depth comes back"
+    ],
+    [
+     8,
+     "Saturation? Later, and less than you think.",
+     "A hand pulls the slider back"
+    ],
+    [
+     9,
+     "Press and hold to see where you started.",
+     "Before, after, before, after"
+    ],
+    [
+     8,
+     "Brightness, warmth, contrast. In that order, every photo.",
+     "Three words"
+    ]
+   ],
+   "quiz": [
+    {
+     "q": "Which slider comes first?",
+     "o": [
+      "Exposure",
+      "Saturation",
+      "Sharpness"
+     ],
+     "a": 0,
+     "why": "You can’t judge a colour in the dark."
+    },
+    {
+     "q": "How do you know the warmth is right?",
+     "o": [
+      "Something white looks white",
+      "It looks cosy",
+      "The sky is blue"
+     ],
+     "a": 0,
+     "why": "White is the only colour you can be sure of."
+    }
+   ],
+   "src": [],
+   "dek": "The photo is dull, and you want to reach for a filter. Don’t. Three sliders, in the right order, do more.",
+   "ans": "Fix the brightness first, then the colour temperature, then the contrast. To get the temperature right, look at something that should be white, such as a wall, a shirt or a sheet of paper, and warm the picture up until it isn’t blue any more. Saturation comes last, and you need less of it than you think.",
+   "goal": "Bring this photo back. Look at the white frame: is it white?",
+   "win": "You did in twenty seconds what a filter can’t: you fixed the cause.",
+   "do": "Now do it with your own photo",
+   "free": "The editor on every phone has these sliders. Lightroom on the phone has a free version.",
+   "more": "Save your settings as a preset. If your pictures come from the same room at the same hour, that one preset will do most of the work.",
+   "lab": {
+    "type": "grade",
+    "cfg": {
+     "img": "/assets/studio/still-home.jpg",
+     "alt": "A photo of a model house with six rooms. It is too dark, too blue and too flat",
+     "start": {
+      "e": -0.95,
+      "t": -0.85,
+      "c": -0.6
+     },
+     "pt": [
+      0.391,
+      0.55
+     ],
+     "white": "The frame of the house should be white. These bars show the red, green and blue in it:",
+     "ok": [
+      196,
+      250,
+      -8,
+      40
+     ],
+     "tol": 0.24
+    }
+   }
+  }
+ ],
+ "desc": "Six lessons on what makes a picture or a poster work: light, cropping, type, contrast and order. No AI and no paid software. You practise on the page.",
+ "seo_title": "Graphic design basics for beginners, free and interactive",
+ "seo_desc": "Free interactive design lessons for beginners: light, cropping, readable type, colour contrast and layout. Practise on the page, no software needed.",
+ "who": "You need nothing at all. Practise here, then try it with your phone and any free editor."
+}

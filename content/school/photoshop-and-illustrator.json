@@ -1,0 +1,1007 @@
+{
+ "order": 3,
+ "slug": "photoshop-and-illustrator",
+ "title": "Photoshop and Illustrator, one move at a time",
+ "short": "Masks, removing things, the pen",
+ "wall": "#E58FAE",
+ "lessons": [
+  {
+   "slug": "photoshop-layer-mask",
+   "title": "How to use a layer mask in Photoshop",
+   "short": "Layer masks",
+   "level": 1,
+   "ai": false,
+   "tools": [
+    "Photoshop"
+   ],
+   "min": 3,
+   "date": "2026-12-25",
+   "steps": [
+    "Put the picture you want to see in the end below, and the other one above it.",
+    "Click the upper layer, then the Add layer mask button at the bottom of the Layers panel. A white rectangle appears next to the layer.",
+    "Click that white rectangle. If you skip this, you’ll paint on the picture itself.",
+    "Press B for the brush and D for black and white. X swaps the two.",
+    "Paint with black where the lower picture should show.",
+    "Too far? Press X and paint it back with white."
+   ],
+   "fix": [
+    [
+     "You’re painting black on the photo",
+     "The picture is selected, not the mask. Undo, then click the rectangle next to it."
+    ],
+    [
+     "The edge looks cut out with scissors",
+     "Use a soft brush, or give the mask a little Feather in the Properties panel."
+    ],
+    [
+     "You can’t see what you’ve painted",
+     "Alt-click (Mac: Option-click) the mask to look at it alone. Same again to go back."
+    ]
+   ],
+   "sixty": [
+    [
+     7,
+     "Stop using the eraser in Photoshop. There’s something better, and it’s easier.",
+     "The eraser tool, crossed out"
+    ],
+    [
+     9,
+     "Two pictures. Day on top, night underneath.",
+     "The two layers slide over each other"
+    ],
+    [
+     10,
+     "Click the top one. Click this button, Add layer mask. See the white rectangle?",
+     "The button, then the rectangle"
+    ],
+    [
+     11,
+     "Now paint on it with black. The night comes through. Nothing’s been erased, only hidden.",
+     "The rooms go dark under the brush"
+    ],
+    [
+     9,
+     "Painted over the edge? Press X for white, and paint it back.",
+     "The edge comes back"
+    ],
+    [
+     7,
+     "Black hides. White brings back. That’s it.",
+     "Two words, two colours"
+    ],
+    [
+     7,
+     "You’ll use this every single day. Practise it for free, link below.",
+     "The practice piece on a phone"
+    ]
+   ],
+   "quiz": [
+    {
+     "q": "What does black do on a mask?",
+     "o": [
+      "It hides that part",
+      "It deletes that part",
+      "It makes the photo darker"
+     ],
+     "a": 0,
+     "why": "Hidden, not deleted. White brings it back."
+    },
+    {
+     "q": "You painted black strokes on your photo. What happened?",
+     "o": [
+      "The picture was selected, not the mask",
+      "The brush was too big",
+      "You needed white"
+     ],
+     "a": 0,
+     "why": "Click the rectangle next to the picture first."
+    }
+   ],
+   "src": [
+    [
+     "Adobe, add and edit layer masks",
+     "https://helpx.adobe.com/photoshop/desktop/create-masks/layer-masks/add-layer-masks.html"
+    ]
+   ],
+   "dek": "If you’ve ever drawn on a foggy window, you already understand masks. Paint, and something shows through. Nothing gets erased.",
+   "ans": "A layer mask hides parts of a layer without deleting them. Select the layer, click Add layer mask at the bottom of the Layers panel, and paint on the mask with a brush. Black hides, white brings back, grey is half see-through. If you make a mistake, switch colour and paint it back.",
+   "goal": "It’s daytime in this studio, and there’s a night version underneath. Paint the two rooms at the top left into the night.",
+   "win": "That was a layer mask. A real one works exactly like this.",
+   "do": "Now do it in Photoshop",
+   "free": "Photopea runs in the browser, costs nothing and has the same masks in the same place.",
+   "more": "Let the machine start and finish by hand: Select Subject makes the selection, a click on Add layer mask turns it into a mask, and you clean up the hair with a small brush. Five minutes become one.",
+   "lab": {
+    "type": "mask",
+    "cfg": {
+     "a": "/assets/studio/still-home.webp",
+     "b": "/assets/studio/still-home-eve.webp",
+     "bg": [
+      "#eef0f6",
+      "#10142c"
+     ],
+     "dim": "#8d92cc",
+     "alt": "A model house with six rooms by day. The same house by night lies underneath",
+     "zones": [
+      {
+       "r": [
+        0.05,
+        0.07,
+        0.3,
+        0.36
+       ]
+      },
+      {
+       "r": [
+        0.41,
+        0.06,
+        0.25,
+        0.36
+       ]
+      }
+     ],
+     "keep": [
+      [
+       0.74,
+       0.08,
+       0.21,
+       0.32
+      ],
+      [
+       0.06,
+       0.6,
+       0.28,
+       0.3
+      ],
+      [
+       0.42,
+       0.58,
+       0.24,
+       0.3
+      ],
+      [
+       0.74,
+       0.54,
+       0.2,
+       0.3
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "slug": "remove-object-photoshop",
+   "title": "How to remove an object from a photo in Photoshop",
+   "short": "Make things disappear",
+   "level": 1,
+   "ai": true,
+   "tools": [
+    "Photoshop"
+   ],
+   "min": 2,
+   "date": "2026-12-25",
+   "steps": [
+    "Make a new empty layer on top, and turn on Sample all layers in the options bar. Your photo stays untouched.",
+    "Choose the Remove tool. It sits with the Spot Healing Brush.",
+    "Make the brush slightly bigger than the object.",
+    "Paint over the object and its shadow in one go.",
+    "Look closely at the lines behind it: a table edge, a tile, a horizon. If one is broken, brush over the break once more.",
+    "The tool has a mode with generative AI and one without. For small things, try without first."
+   ],
+   "fix": [
+    [
+     "A ghost of the object is left",
+     "You missed its shadow or its reflection. Brush over that too."
+    ],
+    [
+     "Something strange grew there instead",
+     "The area was too big. Undo, and go in smaller strokes from the outside in."
+    ],
+    [
+     "The background is smeared",
+     "Try the other mode, or copy a clean piece from next to it with the Clone Stamp."
+    ]
+   ],
+   "sixty": [
+    [
+     6,
+     "This photo is perfect. Except for that.",
+     "The cable gets a circle"
+    ],
+    [
+     9,
+     "In Photoshop, take the Remove tool. New layer first, so the photo stays safe.",
+     "The tool, the new layer"
+    ],
+    [
+     11,
+     "Brush a bit bigger than the thing, and paint over all of it. The shadow too!",
+     "The stroke over cable and shadow"
+    ],
+    [
+     7,
+     "Let go.",
+     "It vanishes"
+    ],
+    [
+     11,
+     "Now the bit most people miss: look at the lines behind it. Is the edge still straight?",
+     "Zoom on the table edge"
+    ],
+    [
+     9,
+     "Big things? Small strokes, from the outside in.",
+     "A box disappears in three strokes"
+    ],
+    [
+     7,
+     "Practise it on our page first. Three things, twenty seconds.",
+     "The practice piece"
+    ]
+   ],
+   "quiz": [
+    {
+     "q": "What do people forget to brush over?",
+     "o": [
+      "The shadow",
+      "The background",
+      "The sky"
+     ],
+     "a": 0,
+     "why": "A shadow without an object looks haunted."
+    },
+    {
+     "q": "The thing is very large. How do you go about it?",
+     "o": [
+      "Several small strokes",
+      "One big stroke",
+      "Crop the photo twice"
+     ],
+     "a": 0,
+     "why": "Photoshop has more to work from when each area is small."
+    }
+   ],
+   "src": [
+    [
+     "Adobe, remove unwanted objects",
+     "https://helpx.adobe.com/photoshop/desktop/repair-retouch/remove-objects-fill-space/remove-unwanted-objects-and-distractions.html"
+    ]
+   ],
+   "dek": "A cable, a bin, a stranger in the background. Brush over it once, and it’s gone. The skill is in knowing how much to brush.",
+   "ans": "In Photoshop, take the Remove tool, set the brush a little larger than the thing you want gone, and paint over it, including its shadow. Let go, and Photoshop rebuilds what was behind it. For anything big, do it in several small strokes instead of one large one.",
+   "goal": "Clean this table. Brush over the cable, the red box and the coin.",
+   "win": "Three strokes, one clean table. Did you catch the shadows too?",
+   "do": "Now do it in Photoshop",
+   "free": "Google Photos and Apple Photos both have a way to clean up a picture on the phone, on the devices that support it. Photopea has a healing brush.",
+   "more": "Decide where to stop. Taking out a bin is cleaning up. Taking a person out of a news photo or a crack out of a flat you’re selling is lying. A good rule: would the other side mind if they knew?",
+   "lab": {
+    "type": "mask",
+    "cfg": {
+     "a": "/assets/learn/lab/rm-a.webp",
+     "b": "/assets/learn/lab/rm-b.webp",
+     "mode": "heal",
+     "alt": "A blue bottle and two oranges on a table, with a cable, a red box and a coin that don’t belong there",
+     "zones": [
+      {
+       "r": [
+        0.0,
+        0.715,
+        0.225,
+        0.135
+       ],
+       "say": "The cable’s gone, and the wood carries on underneath.",
+       "need": 0.38
+      },
+      {
+       "r": [
+        0.8,
+        0.66,
+        0.085,
+        0.078
+       ],
+       "say": "The red box is gone, and its shadow with it.",
+       "need": 0.5
+      },
+      {
+       "r": [
+        0.905,
+        0.76,
+        0.046,
+        0.034
+       ],
+       "say": "And the coin. Small things count too.",
+       "need": 0.5
+      }
+     ]
+    }
+   }
+  },
+  {
+   "slug": "photoshop-generative-fill",
+   "title": "How to use Generative Fill in Photoshop so it looks real",
+   "short": "Generative Fill that looks real",
+   "level": 2,
+   "ai": true,
+   "tools": [
+    "Photoshop",
+    "Firefly"
+   ],
+   "min": 3,
+   "date": "2026-12-25",
+   "steps": [
+    "Draw a loose selection with the Lasso. Include the ground where the shadow should be.",
+    "Click Generative Fill in the bar that appears.",
+    "Write what it is, not what to do: “small white ceramic vase, matt, light from the left”.",
+    "Click Generate and look through the three versions.",
+    "Try another model in the model menu if none fits. Firefly is the default; Google’s and Black Forest Labs’ models are in there too.",
+    "Clean the edge by painting on the layer’s mask, the way you learned in the first lesson."
+   ],
+   "fix": [
+    [
+     "It’s too small or cut off",
+     "Your selection was too tight. Draw it larger."
+    ],
+    [
+     "It’s soft while the photo is sharp",
+     "Generate the object smaller than half the picture, or use Generative Upscale on it afterwards."
+    ],
+    [
+     "The light is wrong",
+     "Name the side: “light from the left, soft shadow to the right”."
+    ]
+   ],
+   "sixty": [
+    [
+     6,
+     "You can always tell when somebody added something with AI. Here’s why.",
+     "A vase with no shadow"
+    ],
+    [
+     9,
+     "They selected only the object. No room for the shadow.",
+     "A tight selection"
+    ],
+    [
+     9,
+     "So select more: the vase, and the table next to it.",
+     "A loose selection"
+    ],
+    [
+     12,
+     "Then say four things. What it is. What it’s made of. Where the light comes from. Where the shadow falls.",
+     "The words appear one by one"
+    ],
+    [
+     9,
+     "Three versions. Pick one. It’s on its own layer, with a mask.",
+     "The three versions"
+    ],
+    [
+     8,
+     "See the shadow? That’s what makes it real.",
+     "Zoom on the shadow"
+    ],
+    [
+     7,
+     "Object, material, light, shadow. Save this.",
+     "Four words"
+    ]
+   ],
+   "quiz": [
+    {
+     "q": "How large should the selection be?",
+     "o": [
+      "Larger than the object, with room for the shadow",
+      "Exactly the outline",
+      "The whole photo"
+     ],
+     "a": 0,
+     "why": "The shadow needs a place to fall."
+    },
+    {
+     "q": "What do you write in the box?",
+     "o": [
+      "“white ceramic vase, light from the left”",
+      "“please add a beautiful vase here”",
+      "“make it realistic”"
+     ],
+     "a": 0,
+     "why": "Describe the thing, not the task."
+    }
+   ],
+   "src": [
+    [
+     "Adobe, edit images with Generative Fill",
+     "https://helpx.adobe.com/photoshop/desktop/create-open-import-images/create-images/edit-images-with-generative-fill.html"
+    ]
+   ],
+   "dek": "Everybody can add a vase with AI. The question is whether the vase stands in the same light as the table.",
+   "ans": "Select an area a bit larger than the thing you want, including the place where its shadow will fall, click Generative Fill and describe the object in a few words: what it is, what it’s made of and where the light comes from. You get three versions on their own layer with a mask, so your photo stays as it was.",
+   "goal": "Build the description piece by piece and see what each one fixes.",
+   "win": "Object, material, light, shadow. Four pieces, and it stops looking glued on.",
+   "do": "Now do it in Photoshop",
+   "free": "Generative features use credits from your Adobe plan. Firefly on the web lets you try a similar thing with a free account, with limits.",
+   "more": "Leave the box empty and click Generate: Photoshop fills the area with what would naturally be there. It’s often the best way to repair a background.",
+   "lab": {
+    "type": "prompt",
+    "cfg": {
+     "who": "What Photoshop puts there",
+     "note": "A drawing of the idea. In Photoshop you get three real versions to choose from.",
+     "cls": "scene",
+     "copy": false,
+     "sep": ", ",
+     "base": "a vase",
+     "parts": [
+      {
+       "t": "What it is",
+       "add": "small and round with a narrow neck",
+       "why": "Now it knows which vase. There are about a million."
+      },
+      {
+       "t": "What it’s made of",
+       "add": "matt white ceramic",
+       "why": "The plastic shine is gone."
+      },
+      {
+       "t": "Where the light comes from",
+       "add": "light from the left",
+       "why": "Now it stands in the same light as the table."
+      },
+      {
+       "t": "Where the shadow falls",
+       "add": "soft shadow to the right",
+       "why": "And it stands on something. Before, it was floating."
+      }
+     ],
+     "lines": [
+      {
+       "on": 0,
+       "a": "<svg viewBox=\"0 0 400 300\" aria-hidden=\"true\"><rect width=\"400\" height=\"300\" fill=\"#a9b8a0\"/><rect y=\"196\" width=\"400\" height=\"104\" fill=\"#c9995f\"/><path d=\"M0 196h400v5H0z\" fill=\"#e2b67d\"/><path d=\"M0 0l150 0L70 196H0z\" fill=\"#fff\" opacity=\".16\"/><circle cx=\"92\" cy=\"212\" r=\"24\" fill=\"#ef8a1f\"/><path d=\"M70 203a24 24 0 0 1 22-15a26 26 0 0 0-22 40z\" fill=\"#ffb14d\"/><ellipse cx=\"140\" cy=\"236\" rx=\"46\" ry=\"7\" fill=\"#7b5428\" opacity=\".45\"/></svg>",
+       "b": "<svg viewBox=\"0 0 400 300\" aria-hidden=\"true\"><rect width=\"400\" height=\"300\" fill=\"#a9b8a0\"/><rect y=\"196\" width=\"400\" height=\"104\" fill=\"#c9995f\"/><path d=\"M0 196h400v5H0z\" fill=\"#e2b67d\"/><path d=\"M0 0l150 0L70 196H0z\" fill=\"#fff\" opacity=\".16\"/><circle cx=\"92\" cy=\"212\" r=\"24\" fill=\"#ef8a1f\"/><path d=\"M70 203a24 24 0 0 1 22-15a26 26 0 0 0-22 40z\" fill=\"#ffb14d\"/><ellipse cx=\"140\" cy=\"236\" rx=\"46\" ry=\"7\" fill=\"#7b5428\" opacity=\".45\"/></svg>"
+      },
+      {
+       "on": 3,
+       "a": "",
+       "b": "<svg viewBox=\"0 0 400 300\" aria-hidden=\"true\"><defs><linearGradient id=\"gfs\"><stop stop-color=\"#6e4a22\" stop-opacity=\".75\"/><stop offset=\"1\" stop-color=\"#6e4a22\" stop-opacity=\"0\"/></linearGradient></defs><path d=\"M222 246c40-14 130-20 168-14c10 6-30 18-90 22c-40 3-78 2-78-8z\" fill=\"url(#gfs)\"/></svg>"
+      },
+      {
+       "on": 0,
+       "a": "<svg viewBox=\"0 0 400 300\" aria-hidden=\"true\"><path class=\"vs\" d=\"M212 60h70l-8 40l22 60l-14 88h-72l-18-92l24-54z\"/></svg>",
+       "b": "<svg viewBox=\"0 0 400 300\" aria-hidden=\"true\"><path class=\"vs\" d=\"M236 96h26c-2 16-4 26 8 38c26 22 34 42 34 62c0 32-24 52-55 52s-55-20-55-52c0-20 8-40 34-62c12-12 10-22 8-38z\"/></svg>"
+      },
+      {
+       "on": 2,
+       "a": "<svg viewBox=\"0 0 400 300\" aria-hidden=\"true\"><g class=\"vl\"><path class=\"v0\" d=\"M212 60h34v188h-36l-18-92l24-54z\"/><path class=\"v1\" d=\"M249 96h-13c2 16 4 26-8 38c-26 22-34 42-34 62c0 32 24 52 55 52z\"/></g></svg>",
+       "b": "<svg viewBox=\"0 0 400 300\" aria-hidden=\"true\"><defs><linearGradient id=\"gfl\"><stop offset=\".35\" stop-color=\"#5b5348\" stop-opacity=\"0\"/><stop offset=\"1\" stop-color=\"#5b5348\" stop-opacity=\".62\"/></linearGradient></defs><path class=\"v1\" style=\"fill:url(#gfl);opacity:1\" d=\"M236 96h26c-2 16-4 26 8 38c26 22 34 42 34 62c0 32-24 52-55 52s-55-20-55-52c0-20 8-40 34-62c12-12 10-22 8-38z\"/></svg>"
+      },
+      {
+       "on": 1,
+       "a": "<svg viewBox=\"0 0 400 300\" aria-hidden=\"true\"><path d=\"M262 128c18 14 28 34 28 58l-9 2c-2-22-10-40-24-52zM206 150l10-14l8 4l-10 18z\" fill=\"#fff\"/></svg>",
+       "b": "<svg viewBox=\"0 0 400 300\" aria-hidden=\"true\"><circle r=\"0\"/></svg>"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "slug": "edit-without-destroying",
+   "title": "How to edit in Photoshop without destroying your photo",
+   "short": "Edit without destroying",
+   "level": 2,
+   "ai": false,
+   "tools": [
+    "Photoshop"
+   ],
+   "min": 3,
+   "date": "2026-12-25",
+   "steps": [
+    "Open the photo and lock that layer. It never gets touched.",
+    "Colour and brightness: an adjustment layer above it, such as Curves. Not Image > Adjustments.",
+    "Retouching: a new empty layer, with Sample all layers switched on.",
+    "Hiding something: a mask, never the eraser.",
+    "Before you scale or filter a picture: right-click, Convert to Smart Object. Now you can make it small and big again without losing sharpness.",
+    "Name your layers. Tomorrow you won’t remember what “Layer 14 copy” was."
+   ],
+   "fix": [
+    [
+     "The file is huge",
+     "Smart objects and layers cost space. Keep one full file and export small copies."
+    ],
+    [
+     "The filter is greyed out",
+     "The layer may be empty or a group. Convert it to a smart object first."
+    ],
+    [
+     "The colours changed only on one layer",
+     "The adjustment layer is clipped to it. Alt-click (Option-click) between the two layers to release it."
+    ]
+   ],
+   "sixty": [
+    [
+     7,
+     "“Can we go back to Tuesday’s version?” Four words that ruin a designer’s day.",
+     "A message on the phone"
+    ],
+    [
+     9,
+     "Unless you work like this. Rule one: nobody touches the photo. Lock it.",
+     "The lock closes"
+    ],
+    [
+     9,
+     "Colour goes on an adjustment layer.",
+     "The layer appears, on, off, on"
+    ],
+    [
+     9,
+     "Hiding goes on a mask. No eraser. Ever.",
+     "The eraser goes in the bin"
+    ],
+    [
+     9,
+     "Retouching goes on an empty layer.",
+     "A stray hair disappears on its own layer"
+    ],
+    [
+     10,
+     "And before you scale anything: Convert to Smart Object. Small, big, still sharp.",
+     "A picture shrinks and grows"
+    ],
+    [
+     7,
+     "Tuesday’s version? One click.",
+     "The layers switch off"
+    ]
+   ],
+   "quiz": [
+    {
+     "q": "You want to make a picture smaller and maybe bigger again later. What first?",
+     "o": [
+      "Convert to Smart Object",
+      "Save a copy",
+      "Sharpen it"
+     ],
+     "a": 0,
+     "why": "A smart object remembers the original size."
+    },
+    {
+     "q": "Where does a colour change go?",
+     "o": [
+      "On an adjustment layer",
+      "On the photo",
+      "In a new file"
+     ],
+     "a": 0,
+     "why": "You can open it again and change it at any time."
+    }
+   ],
+   "src": [
+    [
+     "Adobe, adjust colour with Curves",
+     "https://helpx.adobe.com/photoshop/desktop/adjust-color/color-corrections/adjust-color-and-tone-with-curves.html"
+    ],
+    [
+     "Adobe, add and edit layer masks",
+     "https://helpx.adobe.com/photoshop/desktop/create-masks/layer-masks/add-layer-masks.html"
+    ]
+   ],
+   "dek": "“Can we go back to the version from Tuesday?” If you work like this, the answer is always yes.",
+   "ans": "Never change the photo itself. Put every change on its own layer: adjustment layers for colour, masks instead of the eraser, a new empty layer for retouching, and a smart object before you scale or filter anything. Then you can switch off, change or undo each step next week.",
+   "goal": "Could you undo this next week? Sort eight ways of working.",
+   "win": "You’ve got the habit that separates a clean file from a mess.",
+   "do": "Now set up your next file like this",
+   "free": "Photopea has adjustment layers, masks and smart objects too.",
+   "more": "Keep one file per campaign with every size in it as artboards, and place the product as one linked smart object. When the label changes, you change it once.",
+   "lab": {
+    "type": "sort",
+    "cfg": {
+     "trays": [
+      "Can be undone",
+      "Gone for good"
+     ],
+     "cards": [
+      {
+       "t": "Hide the background with a layer mask",
+       "a": 0,
+       "why": "It’s only hidden. White paint brings it back, next week or next year."
+      },
+      {
+       "t": "Remove the background with the eraser and save",
+       "a": 1,
+       "why": "Those pixels are gone. Use a mask."
+      },
+      {
+       "t": "Brighten the photo with a Curves adjustment layer",
+       "a": 0,
+       "why": "Double-click it any time and change the curve."
+      },
+      {
+       "t": "Brighten it with Image > Adjustments on the photo itself",
+       "a": 1,
+       "why": "That changes the pixels. After you’ve saved and closed, there’s no way back."
+      },
+      {
+       "t": "Shrink a logo, save, and make it big again",
+       "a": 1,
+       "why": "It comes back blurry, unless it was a smart object."
+      },
+      {
+       "t": "Shrink a smart object and make it big again",
+       "a": 0,
+       "why": "It remembers its original size."
+      },
+      {
+       "t": "Retouch on a new empty layer",
+       "a": 0,
+       "why": "Too much? Lower the layer’s opacity or delete it."
+      },
+      {
+       "t": "Flatten the file “to tidy up”",
+       "a": 1,
+       "why": "Export a flat copy instead, and keep the file with its layers."
+      }
+     ],
+     "end": "If the photo at the bottom never changes, you can always go back."
+    }
+   }
+  },
+  {
+   "slug": "illustrator-pen-tool",
+   "title": "How to use the pen tool in Illustrator",
+   "short": "The pen tool, finally",
+   "level": 2,
+   "ai": false,
+   "tools": [
+    "Illustrator"
+   ],
+   "min": 4,
+   "date": "2026-12-25",
+   "steps": [
+    "Put a photo of something simple on the page: a bottle, a leaf, a letter S. Lock that layer.",
+    "Press P for the Pen tool. No fill, a thin bright stroke.",
+    "Click at a corner. For a curve, click and keep dragging in the direction the line goes, then let go.",
+    "Set the next point where the curve turns, not halfway along it.",
+    "Not right yet? Press A for the Direct Selection tool and pull the handles, as you just did here.",
+    "Count your points. A bottle needs about ten. If you have thirty, delete some."
+   ],
+   "fix": [
+    [
+     "The line bulges the wrong way",
+     "You dragged against the direction. Undo and pull the way the line is going."
+    ],
+    [
+     "The curve is bumpy",
+     "Too many points. Take out every second one."
+    ],
+    [
+     "You need a sharp corner after a curve",
+     "Click once on the point you’ve just set. That removes the handle in front of it."
+    ]
+   ],
+   "sixty": [
+    [
+     6,
+     "Everybody gives up on the pen tool. Give me one minute.",
+     "A wobbly line with twenty points"
+    ],
+    [
+     9,
+     "Rule one: click for a corner. Click and drag for a curve.",
+     "Both, side by side"
+    ],
+    [
+     11,
+     "Rule two: put points where the curve turns. Not in the middle.",
+     "Points on the turning places of an S"
+    ],
+    [
+     11,
+     "Drag the way the line is going. See the handle? It’s the steering wheel.",
+     "A handle turns, the line follows"
+    ],
+    [
+     9,
+     "Twenty points, bumpy. Four points, smooth.",
+     "The two lines compared"
+    ],
+    [
+     7,
+     "Fix it later with the white arrow. Press A.",
+     "A handle is adjusted"
+    ],
+    [
+     7,
+     "Three practice curves on our page. You’ll have it in two minutes.",
+     "The practice piece"
+    ]
+   ],
+   "quiz": [
+    {
+     "q": "Where do you put a point?",
+     "o": [
+      "Where the curve changes direction",
+      "Every centimetre",
+      "In the middle of the curve"
+     ],
+     "a": 0,
+     "why": "Fewer points make a smoother line."
+    },
+    {
+     "q": "Which way do you drag?",
+     "o": [
+      "The way the line is going",
+      "Back where you came from",
+      "Always up"
+     ],
+     "a": 0,
+     "why": "The handle steers the line like a wheel."
+    }
+   ],
+   "src": [
+    [
+     "Adobe, draw curves with the Pen tool",
+     "https://helpx.adobe.com/illustrator/desktop/draw-shapes-and-paths/draw-shapes/draw-curves-with-the-pen-tool.html"
+    ]
+   ],
+   "dek": "Everybody gives up on the pen tool once. It’s only two rules: few points, and pull in the direction you’re going.",
+   "ans": "Click for a corner, click and drag for a curve. Put a point only where the curve changes direction, not in the middle of it, and drag in the direction the line is travelling. Each handle controls how the line leaves or reaches its point. Two points are enough for most curves.",
+   "goal": "Pull the two round handles until your line covers the dashed one. Three lines, each a bit trickier.",
+   "win": "You’ve drawn three clean curves with two points each. That is the pen tool.",
+   "do": "Now do it in Illustrator",
+   "free": "Inkscape is free and has the same pen. Figma’s pen works in the browser.",
+   "more": "Practise with letters. An S has only a handful of points, and if yours looks good, everything else will. Then try the Curvature tool (Shift + ~): it’s quicker for soft shapes, and you’ll understand what it does behind the scenes.",
+   "lab": {
+    "type": "pen",
+    "cfg": {
+     "rounds": [
+      {
+       "p": [
+        90,
+        280
+       ],
+       "q": [
+        510,
+        280
+       ],
+       "a": [
+        150,
+        80
+       ],
+       "b": [
+        450,
+        80
+       ],
+       "ha": [
+        190,
+        280
+       ],
+       "hb": [
+        410,
+        280
+       ],
+       "say": "Pull both handles up. One hill.",
+       "done": "A hill with two points. The handles do the rest."
+      },
+      {
+       "p": [
+        90,
+        110
+       ],
+       "q": [
+        510,
+        280
+       ],
+       "a": [
+        90,
+        300
+       ],
+       "b": [
+        330,
+        320
+       ],
+       "ha": [
+        230,
+        110
+       ],
+       "hb": [
+        370,
+        280
+       ],
+       "say": "Like a skater going down a ramp. The first handle points straight down.",
+       "done": "The handle points where the line is going. That’s the whole secret."
+      },
+      {
+       "p": [
+        90,
+        200
+       ],
+       "q": [
+        510,
+        180
+       ],
+       "a": [
+        240,
+        10
+       ],
+       "b": [
+        360,
+        370
+       ],
+       "ha": [
+        200,
+        200
+       ],
+       "hb": [
+        400,
+        180
+       ],
+       "say": "An S. One handle up, the other one down.",
+       "done": "A full S, and still only two points."
+      }
+     ]
+    }
+   }
+  },
+  {
+   "slug": "one-picture-every-format",
+   "title": "How to turn one picture into every format: crop, expand or redo",
+   "short": "One picture, every format",
+   "level": 3,
+   "ai": true,
+   "tools": [
+    "Photoshop",
+    "Firefly"
+   ],
+   "min": 3,
+   "date": "2026-12-25",
+   "steps": [
+    "Make one file with an artboard for each size.",
+    "Place the picture on each as a smart object. Try cropping first.",
+    "Where it doesn’t reach, take the Crop tool, drag the frame wider and choose Generative Expand.",
+    "Leave the text field empty at first. Photoshop continues what’s there.",
+    "Check the seam: lines, patterns, shadows. Repair it with the Remove tool.",
+    "Set the text again for each format. Never stretch it."
+   ],
+   "fix": [
+    [
+     "The expanded part has strange objects in it",
+     "Write “plain wall, same light” in the field, or expand in two smaller steps."
+    ],
+    [
+     "The product got longer",
+     "You expanded through it. Undo, move the picture so that only background is missing, and try again."
+    ],
+    [
+     "The banner looks empty",
+     "That’s where the headline goes. Empty is fine."
+    ]
+   ],
+   "sixty": [
+    [
+     6,
+     "One photo. Six formats. Five seconds each. Ready?",
+     "Six empty frames"
+    ],
+    [
+     9,
+     "Feed? The subject fits. Crop.",
+     "Crop to 4:5"
+    ],
+    [
+     11,
+     "Story? Too narrow. But the background’s a plain wall, so expand it.",
+     "The wall grows upwards"
+    ],
+    [
+     11,
+     "Banner? You’d need more of her arm. AI would invent it. Don’t. Put the headline there.",
+     "A headline fills the empty side"
+    ],
+    [
+     9,
+     "Then check the seam. Lines, patterns, shadows.",
+     "Zoom on the seam"
+    ],
+    [
+     14,
+     "Crop if it fits. Expand if it’s only background. Redo if it’s a person or a product. That’s the whole system.",
+     "Three words with ticks"
+    ]
+   ],
+   "quiz": [
+    {
+     "q": "When is Generative Expand a safe choice?",
+     "o": [
+      "When only plain background is missing",
+      "When half the product is missing",
+      "When the text is cut off"
+     ],
+     "a": 0,
+     "why": "A wall is easy to continue. A product isn’t."
+    },
+    {
+     "q": "What do you do with the text?",
+     "o": [
+      "Set it again for each format",
+      "Stretch it",
+      "Leave it in the picture"
+     ],
+     "a": 0,
+     "why": "Stretched letters are the first thing people notice."
+    }
+   ],
+   "src": [
+    [
+     "Adobe, Generative Expand",
+     "https://helpx.adobe.com/photoshop/desktop/create-open-import-images/create-images/explore-beyond-the-canvas-with-generative-expand.html"
+    ]
+   ],
+   "dek": "Feed, story, banner, thumbnail. The client sends one square photo. Here’s how to decide in five seconds per format.",
+   "ans": "Crop when the subject still has room in the new shape. Use Generative Expand when you need more background and the background is simple: a wall, sky, a table. Do it again, or design around it, when the new shape would need more of a person, a product or readable text, because AI has to invent those.",
+   "goal": "Crop it, expand it or redo it? Decide for eight cases.",
+   "win": "That’s the decision a production designer makes fifty times a day.",
+   "do": "Now do it in Photoshop",
+   "free": "Adobe Express and Canva resize a design into other formats on their paid plans. Cropping is free everywhere.",
+   "more": "Plan it at the shoot instead: take one picture with a lot of plain background on all sides. Ten seconds there save an hour here.",
+   "lab": {
+    "type": "sort",
+    "cfg": {
+     "trays": [
+      "Crop",
+      "Expand",
+      "Redo"
+     ],
+     "cards": [
+      {
+       "t": "Square photo of a cup on a plain table, needed for a 4:5 feed post",
+       "a": 0,
+       "why": "Take a little off both sides and you’re done."
+      },
+      {
+       "t": "Portrait in front of a white wall, needed as a wide banner",
+       "a": 1,
+       "why": "Only wall is missing. That’s easy for AI."
+      },
+      {
+       "t": "A chair, cut off at the legs, needed as a full product picture",
+       "a": 2,
+       "why": "AI would invent the legs. Your customers will notice. Take the photo again."
+      },
+      {
+       "t": "Landscape with a lot of sky, needed as a 9:16 story",
+       "a": [
+        0,
+        1
+       ],
+       "why": "Expand the sky upwards, or crop into the best part. Both work."
+      },
+      {
+       "t": "Poster with text in it, needed twice as wide",
+       "a": 2,
+       "why": "Set the text again. Stretched letters are the first thing people see."
+      },
+      {
+       "t": "Group photo, everybody in the middle, needed as a square",
+       "a": 0,
+       "why": "If nobody loses an arm, crop."
+      },
+      {
+       "t": "Bottle on a blue background, more blue needed at the top for a headline",
+       "a": 1,
+       "why": "Plain colour is the easiest thing to continue."
+      },
+      {
+       "t": "Half a face at the edge, needed as a portrait",
+       "a": 2,
+       "why": "Never let AI make up the other half of somebody’s face."
+      }
+     ],
+     "end": "Background can be invented. People, products and words can’t."
+    }
+   }
+  }
+ ],
+ "desc": "Six lessons on the moves you use every day in Photoshop and Illustrator: layer masks, removing objects, Generative Fill, working without destroying anything, the pen tool and extending a picture. Practise in the browser first.",
+ "seo_title": "Learn Photoshop and Illustrator free, with practice in the browser",
+ "seo_desc": "Free Photoshop and Illustrator lessons you can practise in your browser: layer masks, the Remove tool, Generative Fill, smart objects and the pen tool.",
+ "who": "You can practise all of it here without Adobe. For the real thing you need Photoshop or Illustrator, or one of the free tools we name in each lesson."
+}

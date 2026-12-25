@@ -314,8 +314,13 @@ def build_hub(lessons):
         import studio_v135 as st
         if st.data() and os.path.exists(os.path.join(ROOT, 'assets', 'studio.js')):
             body3, desc3, ld3 = st.hub(sys.modules[__name__], lessons, cs)
-            wr('learn/index.html', page('/learn/', 'Learn design, video and AI by making things | NMX Labs', desc3, body3.replace('%%SECTIONS%%', ''.join(secs)), ld3, '/learn/', f'{SITE}/assets/studio/still-home.jpg',
-               extra_css=st.head_hub(), extra_js=st.JS_HUB)); return
+            ts, extra_css, extra_js, title3 = [], '', '', 'Learn design, video and AI by making things | NMX Labs'
+            try:                                                        # v137: the free paths stand between the studio and the premium courses
+                import school_v137 as sc; ts = sc.data(dt.datetime.now(IST).date().isoformat())
+                if ts: body3, desc3, ld3 = st.with_paths(sc, ts, body3, ld3); extra_css, extra_js, title3 = sc.CSS, sc.JS, 'Free design, video and AI lessons you practise online | NMX Labs'
+            except Exception as e: ts = []; print('Free paths on Learn skipped: ' + str(e))
+            wr('learn/index.html', page('/learn/', title3, desc3, body3.replace('%%PATHS%%', '').replace('%%SECTIONS%%', ''.join(secs)), ld3, '/learn/', f'{SITE}/assets/studio/still-home.jpg',
+               extra_css=st.head_hub() + extra_css, extra_js=st.JS_HUB + extra_js)); return
     except Exception as e: print('Learn studio skipped: ' + str(e))
     ld = [{'@context': 'https://schema.org', '@type': 'ItemList', 'name': 'NMX Labs short courses', 'description': desc, 'url': SITE + '/learn/',
            'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'item': {'@type': 'Course', 'name': c['title'], 'description': c.get('desc', ''), 'url': f"{SITE}/learn/{c['slug']}/",
@@ -446,6 +451,9 @@ def build(today=None):
         st.courses(sys.modules[__name__], today)
         if st.privacy(): WRITTEN.append('privacy-policy.html')
     except Exception as e: print('Premium courses skipped: ' + str(e))
+    try:                                                                # v137: the free paths, one page per lesson and path
+        import school_v137 as sc; sc.build(sys.modules[__name__], today)
+    except Exception as e: print('Free paths skipped: ' + str(e))
     build_play(lessons, extra)
     return lessons
 
@@ -459,6 +467,9 @@ def urls(today=None):
     try:
         import studio_v135 as st; out += st.urls()                      # v135
     except Exception as e: print('Premium course addresses skipped: ' + str(e))
+    try:
+        import school_v137 as sc; out += sc.urls(today)                 # v137
+    except Exception as e: print('Free path addresses skipped: ' + str(e))
     return out + [(f"/learn/{x['slug']}/", x['modified']) for x in lessons]
 
 if __name__ == '__main__':

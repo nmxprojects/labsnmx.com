@@ -20,6 +20,15 @@ def _premium():
         return [(f"/learn/{c['slug']}/", {'web': '3D websites with AI', 'reel': 'Reels and product ads', 'talk': 'Talking-head shorts', 'agent': 'Agents for weekly work', 'build': 'Claude 3D Builds'}.get(c['room'], c['title'])) for c in _j.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'premium_v135.json'), encoding='utf-8'))]
     except Exception: return []
 PREMIUM = _premium()
+# v137: the free paths
+def _paths():
+    try:
+        d = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'content', 'school'); import json as _j
+        T = sorted((_j.load(open(os.path.join(d, f), encoding='utf-8')) for f in os.listdir(d) if f.endswith('.json') and f != 'videos.json'), key=lambda t: t.get('order', 99))
+        N = {'start-with-ai': 'Claude and ChatGPT', 'design-basics': 'Design basics', 'photoshop-and-illustrator': 'Photoshop and Illustrator', 'premiere-and-after-effects': 'Premiere and After Effects', 'higgsfield-and-heygen': 'Higgsfield and HeyGen', 'content-creation': 'Content creation', 'mix-and-match': 'Combining AI tools'}
+        return [(f"/learn/{t['slug']}/", N.get(t['slug'], t['title'])) for t in T]
+    except Exception: return []
+PATHS = _paths()
 
 def partial():
     return open(os.path.join(ROOT, 'scripts', 'partials', 'footer.html'), encoding='utf-8').read().strip()
@@ -80,10 +89,10 @@ def nav_html():
         col('Explore news', [('/news/', 'Marketing news today'), ('/blog/category/design-news/', 'Design news explained'), ('/videos/', 'Videos')], True),
         col('Stay updated', [('/blog/#subHIdx', 'New posts by email'), ('/news/feed.xml', 'News RSS feed'), ('/blog/feed.xml', 'Blog RSS feed')])])
     learn = panel('/learn/', 'Learn', [
-        col('Explore Learn', [('/learn/', 'The 3D studio'), ('/learn/#all', 'All courses'), ('/learn/creator-school/', 'YouTube for beginners'), ('/learn/meta-ads-small-budgets/', 'Meta ads on small budgets'),
-                              ('/learn/brand-identity-weekend/', 'Brand identity in a weekend'), ('/learn/found-in-ai-answers/', 'Get cited in AI answers')], True),
+        col('Free lessons', [('/learn/', 'Start here')] + PATHS, True) if PATHS else col('Explore Learn', [('/learn/', 'The 3D studio'), ('/learn/#all', 'All courses')], True),
         *([col('Premium courses', PREMIUM)] if PREMIUM else []),          # v135
-        col('Play', [('/play/', 'Quizzes and mind games')])])
+        col('More to read and play', [('/learn/creator-school/', 'YouTube for beginners'), ('/learn/meta-ads-small-budgets/', 'Meta ads on small budgets'),
+                              ('/learn/brand-identity-weekend/', 'Brand identity in a weekend'), ('/learn/found-in-ai-answers/', 'Get cited in AI answers'), ('/play/', 'Quizzes and mind games')])])
     services = panel('/services/', 'Services', [
         col('Explore services', [('/services/', 'All services'), ('/services/#branding', 'Branding & identity'), ('/services/#social', 'Social media creative'),
                                  ('/services/#campaign', 'Campaign creative'), ('/services/#metaads', 'Meta ads management'), ('/services/#webdev', 'Website design & build')], True),
