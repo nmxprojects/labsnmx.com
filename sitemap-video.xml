@@ -3,6 +3,158 @@
   <url>
     <loc>https://labsnmx.com/videos/</loc>
     <video:video>
+      <video:thumbnail_loc>https://labsnmx.com/assets/yt/oH78pAgkvBY.webp</video:thumbnail_loc>
+      <video:title>Santa Claus ko US Military kyun track karti hai?</video:title>
+      <video:description>NORAD Santa Tracker par US Military Christmas Eve ko Santa ki location kaise dikhati hai? Is 3D globe mein CesiumJS aur Bing Maps ka role hai. CesiumJS 3D terrain aur globe render karta hai, jabki Bing Maps satellite imagery provide karta hai. Santa ka sleigh model alag se add hota hai, aur NORAD se milne wala location data uski position update karta hai. Christmas Eve par 1,000 se zyada volunteers duniya bhar se aane wali calls ka jawab dete hain. Aap phone karke bhi Santa ki location pooch sakte hain.</video:description>
+      <video:player_loc>https://www.youtube.com/embed/oH78pAgkvBY</video:player_loc>
+      <video:publication_date>2026-12-23T13:48:43+00:00</video:publication_date>
+      <video:uploader info="https://labsnmx.com/videos/">NMX Labs</video:uploader>
+    </video:video>
+    <video:video>
+      <video:thumbnail_loc>https://labsnmx.com/assets/yt/ixSg75K3U2M.webp</video:thumbnail_loc>
+      <video:title>EV battery Aadhaar kya hai, aur kab se aayega?</video:title>
+      <video:description>Used EV ki battery pehle badli gayi ho, toh uski history kaise milegi? EV battery Aadhaar ka proposal isi sawaal ko address karta hai. MoRTH ke draft mein har covered traction battery pack ke liye alag BPAN propose hai. Ek vehicle mein multiple packs hon, toh har pack ka apna number hoga. Pehla phase 1 April 2028 se propose hai. Abhi final rule nahi hai.</video:description>
+      <video:player_loc>https://www.youtube.com/embed/ixSg75K3U2M</video:player_loc>
+      <video:publication_date>2026-12-21T12:18:56+00:00</video:publication_date>
+      <video:uploader info="https://labsnmx.com/videos/">NMX Labs</video:uploader>
+    </video:video>
+    <video:video>
+      <video:thumbnail_loc>https://labsnmx.com/assets/yt/dpcYJbAJQhk.webp</video:thumbnail_loc>
+      <video:title>Apple logo bite: Iske peeche ki asli story kya hai?</video:title>
+      <video:description>@Apple ke mein logo bite kyun hai? Is chhote se design detail ke peeche kya story hai? Steve Jobs ne designer ko ek simple instruction diya tha. Par logo ki kahani mein ek unexpected twist bhi hai. 1977 mein Apple II ke launch ke liye designer Rob Janoff ko ek nayi brand identity banani thi. Unke saamne challenge sirf ek apple draw karna nahi tha. Har chhoti design decision ka ek reason tha. Is Apple logo history mein jaaniye designer ka original thinking, Steve Jobs ka brief aur woh computer connection jiski story kaafi interesting hai.</video:description>
+      <video:player_loc>https://www.youtube.com/embed/dpcYJbAJQhk</video:player_loc>
+      <video:publication_date>2026-12-19T11:03:39+00:00</video:publication_date>
+      <video:uploader info="https://labsnmx.com/videos/">NMX Labs</video:uploader>
+    </video:video>
+    <video:video>
+      <video:thumbnail_loc>https://labsnmx.com/assets/yt/Q6JSobuc_r4.webp</video:thumbnail_loc>
+      <video:title>Why do QR Codes have 3 squares in the corners?</video:title>
+      <video:description>You&#x27;ve scanned thousands of QR codes. But have you ever wondered why those three squares are always sitting in the corners? They&#x27;re not decoration. They&#x27;re doing one of the most important jobs in the entire code. Back in 1994, a Japanese engineering team at DENSO developed the QR code to solve a problem on automotive production lines. Ordinary barcodes weren&#x27;t keeping up with the amount of information factories needed to track. But making a code that could be found and read quickly from different angles was another challenge. The solution? Three distinctive square patterns that help scanne</video:description>
+      <video:player_loc>https://www.youtube.com/embed/Q6JSobuc_r4</video:player_loc>
+      <video:publication_date>2026-12-18T06:16:47+00:00</video:publication_date>
+      <video:uploader info="https://labsnmx.com/videos/">NMX Labs</video:uploader>
+    </video:video>
+    <video:video>
+      <video:thumbnail_loc>https://labsnmx.com/assets/yt/mkTuwBykjFM.webp</video:thumbnail_loc>
+      <video:title>Why did Fevicol put two elephants on its logo?</video:title>
+      <video:description>Why would a glue brand choose two elephants for its logo? Because @fevicolpidilite8121 needed one symbol to do two jobs. It had to be easily recognisable in the Indian context while communicating the strength of its adhesive. The idea was brought to life by Datta Sawant of O&amp;M, as documented in @PidiliteIndia&#x27;s annual report. Two elephants. One brand promise. A clever piece of Indian brand identity that has stayed recognisable for decades. The next time you see the Fevicol logo, look beyond the elephants. There is a branding decision hiding in plain sight. Which Indian brand logo should</video:description>
+      <video:player_loc>https://www.youtube.com/embed/mkTuwBykjFM</video:player_loc>
+      <video:publication_date>2026-12-17T13:24:40+00:00</video:publication_date>
+      <video:uploader info="https://labsnmx.com/videos/">NMX Labs</video:uploader>
+    </video:video>
+    <video:video>
+      <video:thumbnail_loc>https://labsnmx.com/assets/yt/670GxiGR31M.webp</video:thumbnail_loc>
+      <video:title>The Vacuum cleaner problem @dyson solved with a Sawmill.</video:title>
+      <video:description>What does a sawmill have to do with a Dyson vacuum cleaner? More than you might think. In 1978, James Dyson noticed a frustrating flaw in his vacuum cleaner. As dust clogged the bag, its suction dropped. Then he remembered something he&#x27;d seen in an industrial sawmill: a cyclone that separated dust from air. Could that same principle work inside a vacuum cleaner? He tested the idea with a crude cardboard prototype. What followed was 5,127 prototypes and the development of Dyson&#x27;s bagless cyclonic vacuum. In 1993, the DC01 brought that idea to market. The interesting part wasn&#x27;t simply bu</video:description>
+      <video:player_loc>https://www.youtube.com/embed/670GxiGR31M</video:player_loc>
+      <video:publication_date>2026-12-17T07:25:53+00:00</video:publication_date>
+      <video:uploader info="https://labsnmx.com/videos/">NMX Labs</video:uploader>
+    </video:video>
+    <video:video>
+      <video:thumbnail_loc>https://labsnmx.com/assets/yt/e4ZvIX7rEpY.webp</video:thumbnail_loc>
+      <video:title>Why Is the Coca-Cola Bottle Curved? The Story Behind Its Iconic Shape.</video:title>
+      <video:description>Why does the Coca-Cola bottle have those unmistakable curves? The answer starts with a branding problem. In 1915, as copycat soda brands crowded the market, Coca-Cola&#x27;s bottlers challenged glassmakers to create a bottle that people could recognise by touch in the dark, or even when lying broken on the ground. The winning design from Root Glass Company drew inspiration from the distinctive ribs of a cacao pod. Patented in 1915 and selected for production in 1916, the contour bottle turned a packaging challenge into an iconic brand asset. This is the story behind the Coke bottle&#x27;s shape, its</video:description>
+      <video:player_loc>https://www.youtube.com/embed/e4ZvIX7rEpY</video:player_loc>
+      <video:publication_date>2026-12-16T12:31:11+00:00</video:publication_date>
+      <video:uploader info="https://labsnmx.com/videos/">NMX Labs</video:uploader>
+    </video:video>
+    <video:video>
+      <video:thumbnail_loc>https://labsnmx.com/assets/yt/OdQG2ew-mRk.webp</video:thumbnail_loc>
+      <video:title>Apple Store MacBooks are tilted slightly wrong. Here&#x27;s Why</video:title>
+      <video:description>Every MacBook in an Apple Store reportedly sits at one exact angle: 76°. The reported reason: it nudges you to reach out and touch. Walk into any Apple Store and the laptops on the tables are open to the same angle. Staff reportedly set them each morning with a level app: 70° in 2012 reports, 76° in later reports (Business Insider, 2015). It&#x27;s slightly too upright to view comfortably, so most people reach out and tilt the screen. That touch matters. A 2009 study by Joann Peck and Suzanne Shu in the Journal of Consumer Research found that merely touching a product makes people feel they own i</video:description>
+      <video:player_loc>https://www.youtube.com/embed/OdQG2ew-mRk</video:player_loc>
+      <video:publication_date>2026-12-15T12:24:30+00:00</video:publication_date>
+      <video:uploader info="https://labsnmx.com/videos/">NMX Labs</video:uploader>
+    </video:video>
+    <video:video>
+      <video:thumbnail_loc>https://labsnmx.com/assets/yt/jqUmzVtcZx4.webp</video:thumbnail_loc>
+      <video:title>Can an EV Survive a Flood? 🌧️ The Science of EV Battery Safety.</video:title>
+      <video:description>Can an Electric Car Survive a Flood? 🌧️⚡ An EV runs on hundreds of volts of electricity. So what happens when heavy rain, waterlogging or flooding enters the picture? The answer isn&#x27;t simply waterproofing. Electric vehicles use multiple layers of protection: - Electrical Isolation: Keeps high-voltage systems separated from the vehicle body. - Insulation Monitoring: Helps detect electrical faults and isolation issues. - Battery Protection: Sealed battery enclosures help prevent water ingress. - Automatic Safety Systems: Contactors can disconnect the high-voltage battery when a fault is detec</video:description>
+      <video:player_loc>https://www.youtube.com/embed/jqUmzVtcZx4</video:player_loc>
+      <video:publication_date>2026-12-14T12:44:38+00:00</video:publication_date>
+      <video:uploader info="https://labsnmx.com/videos/">NMX Labs</video:uploader>
+    </video:video>
+    <video:video>
+      <video:thumbnail_loc>https://labsnmx.com/assets/yt/8QspbrzA8IM.webp</video:thumbnail_loc>
+      <video:title>Spotify Wrapped for Advertisers: What Marketers Should Know</video:title>
+      <video:description>Spotify Wrapped for Advertisers is here. But what can brands actually learn from their audience listening habits? Read the full story: https://labsnmx.com/stories/spotify-wrapped-has-a-story-for-advertisers-too/?utm_source=youtube&amp;utm_medium=social&amp;utm_campaign=spotify-wrapped-has-a-story-for-advertisers-too&amp;utm_content=webstory Explore Spotify&#x27;s advertiser insights, India&#x27;s 2025 listening trends, Brand Lift and the difference between audience behaviour and actual advertising effectiveness. #Shorts #SpotifyWrapped #NMXLabs</video:description>
+      <video:player_loc>https://www.youtube.com/embed/8QspbrzA8IM</video:player_loc>
+      <video:publication_date>2026-12-04T07:10:38+00:00</video:publication_date>
+      <video:uploader info="https://labsnmx.com/videos/">NMX Labs</video:uploader>
+    </video:video>
+    <video:video>
+      <video:thumbnail_loc>https://labsnmx.com/assets/yt/0R9bKuaG_5M.webp</video:thumbnail_loc>
+      <video:title>GTA 6 But It&#x27;s Set in India! | India Edition</video:title>
+      <video:description>What if GTA 6 took place in India? Welcome to GTA VI India Edition, a fan-made cinematic concept imagining the world of Grand Theft Auto VI with an Indian twist. From chaotic Indian streets and iconic street-food stalls to supercars, crazy traffic, police encounters and the unmistakable Vice City-inspired neon atmosphere, this is what an Indian version of GTA 6 could look like. Imagine cruising through the streets, dodging traffic, exploring the city and getting into trouble, GTA style. This isn&#x27;t official GTA VI gameplay. It&#x27;s our creative take on what Grand Theft Auto 6 India Edition cou</video:description>
+      <video:player_loc>https://www.youtube.com/embed/0R9bKuaG_5M</video:player_loc>
+      <video:publication_date>2026-11-20T15:55:58+00:00</video:publication_date>
+      <video:uploader info="https://labsnmx.com/videos/">NMX Labs</video:uploader>
+    </video:video>
+    <video:video>
+      <video:thumbnail_loc>https://labsnmx.com/assets/yt/nPFwzH24R68.webp</video:thumbnail_loc>
+      <video:title>Tata’s Next EV Sedan? Meet TATA Aeris.ev</video:title>
+      <video:description>What if Tata’s next affordable EV wasn’t another SUV? Meet our vision of the **Tata Aeris EV**. With the new Aeris set to replace the Tigor, speculation around an all-electric version has already started. And that got us thinking — what could Tata’s next compact electric sedan actually look like? So we imagined it. A cleaner electric front fascia. A sharper, more aerodynamic notchback silhouette. Connected LED lighting. A modernised cabin. And the familiar Tata.ev design language — reimagined for a new generation. The production Aeris is expected to debut on September 25, 2026, w</video:description>
+      <video:player_loc>https://www.youtube.com/embed/nPFwzH24R68</video:player_loc>
+      <video:publication_date>2026-09-22T06:30:21+00:00</video:publication_date>
+      <video:uploader info="https://labsnmx.com/videos/">NMX Labs</video:uploader>
+    </video:video>
+    <video:video>
+      <video:thumbnail_loc>https://labsnmx.com/assets/yt/BWPItNVZx8c.webp</video:thumbnail_loc>
+      <video:title>Hyundai HE1i EV — the next Hyundai electric SUV coming to India?</video:title>
+      <video:description>A new compact electric SUV could be joining Hyundai’s growing EV lineup in India. The @hyundaiindia is expected to bring a futuristic design, next-generation technology and a more compact footprint for Indian roads. With a potential 2026 launch, the #HE1i could enter a highly competitive space alongside the #Tata Nexon EV, #Mahindra XUV 3XO EV and Kia Syros EV. Battery, range, price and final production name are still unconfirmed — but this could be one of Hyundai’s most interesting upcoming EVs for India. Would you wait for the Hyundai HE1i or buy an EV today? Follow/subscribe for more AI</video:description>
+      <video:player_loc>https://www.youtube.com/embed/BWPItNVZx8c</video:player_loc>
+      <video:publication_date>2026-09-09T13:01:22+00:00</video:publication_date>
+      <video:uploader info="https://labsnmx.com/videos/">NMX Labs</video:uploader>
+    </video:video>
+    <video:video>
+      <video:thumbnail_loc>https://labsnmx.com/assets/yt/C8f5EQ81D40.webp</video:thumbnail_loc>
+      <video:title>We Turned a Crochet Product Brief Into an AI Influencer Ad | NMX Labs</video:title>
+      <video:description>What happens when an agency gets just a product, a brief, and a little room to experiment? For this crochet brand, we wanted to create something that felt less like a traditional product shoot and more like a real lifestyle moment. So we built an AI-generated influencer campaign around the product — from the character and setting to the final visual treatment. No traditional influencer shoot. No location production. Just a creative brief, a physical product and a lot of iterations. The goal wasn’t to make “an AI image.” It was to make the product feel believable inside a story. This is a</video:description>
+      <video:player_loc>https://www.youtube.com/embed/C8f5EQ81D40</video:player_loc>
+      <video:publication_date>2026-09-02T08:42:05+00:00</video:publication_date>
+      <video:uploader info="https://labsnmx.com/videos/">NMX Labs</video:uploader>
+    </video:video>
+    <video:video>
+      <video:thumbnail_loc>https://labsnmx.com/assets/yt/kbJOnK-6C2A.webp</video:thumbnail_loc>
+      <video:title>Why We Rejected a ₹5 LAKH Client.</video:title>
+      <video:description>Not all money is good money. 🙅‍♀️ We recently walked away from a ₹5L client, and honestly? It was the best decision. They had the budget, but they wanted total control. Approving every idea, questioning every minor decision, leaving no room for pushback. That’s not a collaboration; that’s just permission-seeking. 🤖 At nmx labs, we believe good work needs friction. We need the room to challenge the brief, tell you when an idea isn&#x27;t working, and have healthy disagreements without ending the relationship. A big budget can buy a lot of things, but it can&#x27;t buy a yes if the fit isn&#x27;t right. Ar</video:description>
+      <video:player_loc>https://www.youtube.com/embed/kbJOnK-6C2A</video:player_loc>
+      <video:publication_date>2026-09-01T07:01:36+00:00</video:publication_date>
+      <video:uploader info="https://labsnmx.com/videos/">NMX Labs</video:uploader>
+    </video:video>
+    <video:video>
+      <video:thumbnail_loc>https://labsnmx.com/assets/yt/S3UxWF2ktZ8.webp</video:thumbnail_loc>
+      <video:title>Mahindra Thar Is Coming Back — But Not The Way You Think. Here&#x27;s Thar.e</video:title>
+      <video:description>The Thar went electric. And Mahindra isn&#x27;t done with it yet. ⚡ The Mahindra Thar EV is one of India&#x27;s most anticipated electric SUVs — but what could the next-generation electric Thar actually look like? Before the production version arrives, NMX Labs imagines one possible future. This cinematic Mahindra Thar.e / Thar EV concept takes inspiration from Mahindra&#x27;s electric SUV design language, the original Vision Thar.e, and the newer Vision.T — Mahindra&#x27;s “Born Iconic” vision for its next generation of SUVs. The question isn&#x27;t whether the Thar can go electric. The question is: how far can</video:description>
+      <video:player_loc>https://www.youtube.com/embed/S3UxWF2ktZ8</video:player_loc>
+      <video:publication_date>2026-08-31T11:02:33+00:00</video:publication_date>
+      <video:uploader info="https://labsnmx.com/videos/">NMX Labs</video:uploader>
+    </video:video>
+    <video:video>
+      <video:thumbnail_loc>https://labsnmx.com/assets/yt/X0WONLj9PQ0.webp</video:thumbnail_loc>
+      <video:title>20 August 2026</video:title>
+      <video:description>20 August 2026</video:description>
+      <video:player_loc>https://www.youtube.com/embed/X0WONLj9PQ0</video:player_loc>
+      <video:publication_date>2026-08-20T16:36:40+00:00</video:publication_date>
+      <video:uploader info="https://labsnmx.com/videos/">NMX Labs</video:uploader>
+    </video:video>
+    <video:video>
+      <video:thumbnail_loc>https://labsnmx.com/assets/yt/mpzunHk1NQI.webp</video:thumbnail_loc>
+      <video:title>Remove #watermark easily with #generativeai</video:title>
+      <video:description>Hi/Hello! In this video, You will learn how to easily remove watermarks using Photoshop&#x27;s Generative AI in this quick short. #logo #graphicdesign #illustrator #illustration #illustratortipsandtricks #photoshop #generativeai #watermark #designtips #saveforlater #explore #explorepage #designer #design #graphicdesigner #tutorial #fyp #graphicdesigntips #color #black #adobe #adobeillustrator #magic #world #brandidentity #branding #ad #advertising #advertisement #nmxtips #nmxlabs</video:description>
+      <video:player_loc>https://www.youtube.com/embed/mpzunHk1NQI</video:player_loc>
+      <video:publication_date>2024-03-19T19:05:00+00:00</video:publication_date>
+      <video:uploader info="https://labsnmx.com/videos/">NMX Labs</video:uploader>
+    </video:video>
+    <video:video>
+      <video:thumbnail_loc>https://labsnmx.com/assets/yt/waMy8H6zYZ4.webp</video:thumbnail_loc>
+      <video:title>Specstree - Brand Video</video:title>
+      <video:description>Specstree is an Indian eyewear brand that deals in eyeglasses for everyone be it as fashion accessories to work essentials. Here we present you the brand video of Specstree.</video:description>
+      <video:player_loc>https://www.youtube.com/embed/waMy8H6zYZ4</video:player_loc>
+      <video:publication_date>2022-08-23T12:10:39+00:00</video:publication_date>
+      <video:uploader info="https://labsnmx.com/videos/">NMX Labs</video:uploader>
+    </video:video>
+    <video:video>
       <video:thumbnail_loc>https://i.ytimg.com/vi/z8CervZDrDU/hqdefault.jpg</video:thumbnail_loc>
       <video:title>Adobe MAX 2026 keynote highlights</video:title>
       <video:description>A short news recap of the opening keynote: the new MCP integrations, Premiere’s generative features and Color Mode, Photoshop and Firefly updates.</video:description>

@@ -1,8 +1,8 @@
 {
  "cast": [
-  "/assets/mascots/chirpy_blue_bird_variant.png",
-  "/assets/mascots/dada_dev.png",
-  "/assets/mascots/kabir.png",
-  "/assets/mascots/young_man_coral_hoodie.png"
+  "/assets/mascots/small/chirpy_blue_bird_variant.webp",
+  "/assets/mascots/small/dada_dev.webp",
+  "/assets/mascots/small/kabir.webp",
+  "/assets/mascots/small/young_man_coral_hoodie.webp"
  ]
 }
