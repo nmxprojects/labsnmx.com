@@ -1,6 +1,11 @@
 <!--
   NMX Labs - Content Creator v31 (3 December 2026)
 
+  What changed in v132 (25 December 2026)
+  - Ready for review: a new screen for researched news stories and blog topics that wait for a yes or no. "Send the ticked
+    stories to review" (News Research) and "Send these topics to review" (Blog Research) fill it. It is kept in this
+    browser, so closing the tab loses nothing. Approve puts a story on the upload list; nothing goes live from here.
+
   What changed in v96 (15 December 2026)
   - v97 (15 Dec 2026): news60 picture for Instagram and LinkedIn: a 4:5 image of the story (picture fading into its own colour, headline in the display
     font, the 60 words, source and time, news60 pill and NMX logo at the top, a follow line and labsnmx.com/news at the bottom). Button "news60 picture"
@@ -5761,7 +5766,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
 
       '<div class="ng-note"><b>Our own words, our own take, a link to where it broke, no borrowed pictures.</b> A story with a red flag can’t be sent on. ' + escT(ngPaceLine()) + '</div>' +
       '<div class="rd-list" id="nrOut">' + (NR.items.length ? NR.items.map(nrCard).join('') : nrEmptyHTML()) + '</div>' +
-      (NR.items.length ? '<div class="card nr-bulk"><div class="row"><button class="btn btn--ink" type="button" id="nrAll">Add the ticked stories to the upload list</button><span class="status" id="nrAllSt"></span></div><p class="hint">They go straight to the News story screen’s upload list with the times above. Check them there, then download the zip at the bottom of that screen.</p></div>' : '');
+      (NR.items.length ? '<div class="card nr-bulk"><div class="row" style="margin-bottom:10px"><button class="btn btn--go" type="button" id="nrRv">Send the ticked stories to review</button><span class="status" id="nrRvSt" role="status"></span></div><div class="row"><button class="btn" type="button" id="nrAll">Add the ticked stories to the upload list</button><span class="status" id="nrAllSt"></span></div><p class="hint">They go straight to the News story screen’s upload list with the times above. Check them there, then download the zip at the bottom of that screen.</p></div>' : '');
 
     $('#nrGo', nrSec).onclick = nrFind;
     $('#nrWire', nrSec).onclick = nrFromWire;
@@ -6139,7 +6144,9 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
     // that are already proven here rather than growing a parallel copy of them.
     desk: { copy: copyNow, openChat: openChat, CHATS: CHATS, chatOf: chatOf, AI: AI }, copy: copyNow, ask: askAI, parseJSON: parseJSON, postFromJSON: postFromJSON, toMd: toMd, fromMd: fromMd, SYSTEM: SYSTEM, busy: busy,
     words: words, plain: plain, authorName: authorName, goalLines: goalLines,
-    POV_SPEC: POV_SPEC, SOCIAL_SPEC: SOCIAL_SPEC, fromFlywheel: nrFromFlywheel, tipHTML: tipHTML };
+    POV_SPEC: POV_SPEC, SOCIAL_SPEC: SOCIAL_SPEC, fromFlywheel: nrFromFlywheel, tipHTML: tipHTML,
+    review: { state: function () { return NR; }, check: nrCheck, toStory: nrToStory, pace: ngPaceLine,                          // v132
+      sent: function (n) { if (n > 0) return ngNoteSent(n); var a = ngSentWeek(); a.pop(); lsSet('nmx-ng-sent', JSON.stringify(a)); } } };
 
   addNewsResearch();
 })();
@@ -8570,7 +8577,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
     if ($('#newsBox') && !$('#v-news').hidden) drawNews(); else redrawForm();
     return { ok: true };
   }
-  window.NMX_NEWS = { draw: function () { drawNews(); }, NS: NS, fromPost: storyFromPost, fill: fillFromResearch, queueStory: queueStory };
+  window.NMX_NEWS = { draw: function () { drawNews(); }, NS: NS, fromPost: storyFromPost, fill: fillFromResearch, queueStory: queueStory, isLive: alreadyLive };
   window.NMX_VIDEOS = { draw: function (reset) { drawVideos(reset); }, VS: VS };
 })();
 </script>
@@ -14513,7 +14520,7 @@ window.Mp4Muxer = Mp4Muxer;
     var L = BI.items || [], good = L.filter(function (x) { return total(x.score) >= MIN && !blocked(x); });
     return '<details class="card bw-rd"' + (BI.open || L.length ? ' open' : '') + '><summary><b>Nothing in mind?</b> <span>Let the desk look for subjects nobody has written yet</span></summary><div class="bw-row"><button class="btn" type="button" id="brFind">' + (L.length ? 'Look again' : 'Look for subjects') + '</button><button class="link" type="button" id="brBrief">See the brief</button>' + (L.length ? '<button class="link" type="button" id="brClear">Clear</button>' : '') + '</div>' + (BI.note ? '<p class="hint">' + escT(BI.note) + '</p>' : '') +
       '<details class="bw-more"><summary>Where it looks</summary><div class="bw-f"><div class="chips">' + pickedChips('brterr', TERRITORY, 'nmx-br-terr') + '</div><div class="chips">' + pickedChips('brhunt', HUNT, 'nmx-br-hunt') + '</div></div></details>' +
-      (L.length ? '<div class="bw-ideas">' + (good.length ? good : L.filter(function (x) { return !blocked(x); }).slice(0, 3)).map(function (x) { var i = L.indexOf(x); return '<div class="bw-id"><b>' + (total(x.score) || '') + '</b><div><h4>' + escT(plain(x.headline)) + '</h4><p>' + escT(plain(x.one_line || x.context || '')) + '</p><button class="btn btn--sm" type="button" data-bruse="' + i + '">Write about this</button></div></div>'; }).join('') + '</div><details class="bw-more"><summary>Everything it found, in full</summary>' + tableHTML() + '<div class="row"><button class="btn btn--sm" type="button" id="brCopyTbl">Copy the table</button><button class="btn btn--sm" type="button" id="brCsv">Download it as a spreadsheet</button><span class="status" id="brTblSt"></span></div><div class="rd-list">' + L.map(ideaCard).join('') + '</div>' + (plain(BI.rejected) ? '<p class="hint"><b>Thrown out.</b> ' + escT(plain(BI.rejected)) + '</p>' : '') + '</details>' : '') + '</details>';
+      (L.length ? '<div class="bw-ideas">' + (good.length ? good : L.filter(function (x) { return !blocked(x); }).slice(0, 3)).map(function (x) { var i = L.indexOf(x); return '<div class="bw-id"><b>' + (total(x.score) || '') + '</b><div><h4>' + escT(plain(x.headline)) + '</h4><p>' + escT(plain(x.one_line || x.context || '')) + '</p><button class="btn btn--sm" type="button" data-bruse="' + i + '">Write about this</button></div></div>'; }).join('') + '</div><div class="bw-row"><button class="btn btn--go" type="button" id="brRv">Send these topics to review</button><span class="status" id="brRvSt" role="status"></span></div><details class="bw-more"><summary>Everything it found, in full</summary>' + tableHTML() + '<div class="row"><button class="btn btn--sm" type="button" id="brCopyTbl">Copy the table</button><button class="btn btn--sm" type="button" id="brCsv">Download it as a spreadsheet</button><span class="status" id="brTblSt"></span></div><div class="rd-list">' + L.map(ideaCard).join('') + '</div>' + (plain(BI.rejected) ? '<p class="hint"><b>Thrown out.</b> ' + escT(plain(BI.rejected)) + '</p>' : '') + '</details>' : '') + '</details>';
   }
   function draw() {
     if (!sec) return;
@@ -14914,7 +14921,15 @@ window.Mp4Muxer = Mp4Muxer;
     });
     window.NMX_HIDE_BLOGRESEARCH = hide;
   }
-  window.NMX_BLOG = { prompt: function (o) { var was = Object.assign({}, BR); Object.assign(BR, o || {}); var t = approachPrompt([]); BR = was; return t; }, write: function (r, o) { var was = Object.assign({}, BR), w = RES; RES = r; Object.assign(BR, o || {}); var t = brPrompt(); BR = was; RES = w; return t; }, total: total, kind: function (q) { var was = BR.q, a = BR.as; BR.q = q; BR.as = 'auto'; var k = kind(); BR.q = was; BR.as = a; return k; } };
+  function reviewOpen(x, res) {                                          // v132: a topic approved in Ready for review, with its approaches when it has them
+    var i = -1; BI.items.forEach(function (y, n) { if (y === x || plain(y.headline) === plain(x.headline)) i = n; });
+    if (i < 0) { BI.items.unshift(x); i = 0; } BI.open = true; saveIdeas();
+    if (ideaCheck(BI.items[i]).e.length) { adopt(i); return false; }
+    if (btn) btn.click(); if (!res) { useIdea(i); return true; }
+    adopt(i); BR.q = res.q || plain(x.headline); BR.take = res.take || ''; BR.as = 'subject'; BR.idea = BI.items[i]; RES = res; RES.at = Date.now(); keepRes(); save(); draw();
+    var el = $('#bwRes', sec); if (el) el.scrollIntoView({ block: 'start' }); return true;
+  }
+  window.NMX_BLOG = { review: { radar: function () { return BI; }, result: function () { return RES; }, check: ideaCheck, score: scoreOf, open: reviewOpen }, prompt: function (o) { var was = Object.assign({}, BR); Object.assign(BR, o || {}); var t = approachPrompt([]); BR = was; return t; }, write: function (r, o) { var was = Object.assign({}, BR), w = RES; RES = r; Object.assign(BR, o || {}); var t = brPrompt(); BR = was; RES = w; return t; }, total: total, kind: function (q) { var was = BR.q, a = BR.as; BR.q = q; BR.as = 'auto'; var k = kind(); BR.q = was; BR.as = a; return k; } };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
 })();
@@ -14940,7 +14955,7 @@ window.Mp4Muxer = Mp4Muxer;
   });
   nav.appendChild(en);
   // v52: the research desk comes first
-  var GROUPS = [['Plan', ['today', 'sheet:aanya', 'calendar', 'analysis']], ['Find', ['scoop', 'flywheel', 'newsresearch', 'blogresearch', 'ytideas', 'trends']], ['Make', ['news', 'new', 'sx:stories', 'social', 'sheet:room', 'publish']],   // v122: by what you are doing
+  var GROUPS = [['Plan', ['today', 'review', 'sheet:aanya', 'calendar', 'analysis']], ['Find', ['scoop', 'flywheel', 'newsresearch', 'blogresearch', 'ytideas', 'trends']], ['Make', ['news', 'new', 'sx:stories', 'social', 'sheet:room', 'publish']],   // v122: by what you are doing
     ['Manage', ['editnews', 'edit', 'videos', 'home', 'remove', 'files', 'principles']]];   // v65: Remove; v101: YouTube ideas
   function find(k) {
     var kids = nav.children;
@@ -23158,6 +23173,12 @@ window.Mp4Muxer = Mp4Muxer;
         ['#trPick', 'Pick the best for NMX (AI)', 'The AI picks the trends that suit our readers and says why, how sure it is and when to post.', 'Find what’s trending first.', 'Send the good ones to Blog Research.']
       ] },
 
+    review: { name: 'Ready for review', flow: ['find'],
+      what: 'News stories and blog topics that have been researched and checked, waiting for your yes or no. Kept in this browser. Nothing goes live from here.',
+      before: ['Send stories here from News Research, or topics from Blog Research.'],
+      after: ['Approved news goes on the upload list: open News story and press Save to the site before you close or reload the page.', 'Approved topics open in Blog Research to be written.'],
+      tips: [] },
+
     newsresearch: { name: 'News Research', flow: ['find'],
       what: 'Finds today’s real stories in your beats and traces each one back to where it broke. Every story comes back in our own words, with an NMX take and the original link. Nothing publishes from here.',
       before: ['Pick your beats under “1. What to look for”.', 'Stories you sent from the Flywheel arrive here already written up.'],
@@ -25336,6 +25357,209 @@ html body,body .app,main{background:var(--cv-page)}
     open: function () { MIN = false; if (!job(CUR)) CUR = JOBS[0] ? JOBS[0].id : ''; draw(true); }, editorNote: editorNote, autoOn: autoOn, setAuto: function (v) { ls('nmx-ai-autopaste', v ? 'on' : 'off'); draw(); }, copy: function (t) { return K.copy ? K.copy(t) : window.NMX_NR && window.NMX_NR.copy ? window.NMX_NR.copy(t) : false; } };
 })();
 </script>
+<script>/* v132 (25 Dec 2026): READY FOR REVIEW. News stories and blog topics that have been researched and checked wait here for Neeraj's yes or no.
+   - Kept in this browser (localStorage), not in the tab: closing the tab, or Chrome, loses nothing. Another open tab sees a change at once.
+   - News: Approve puts the story on the upload list in News story. Blog: "Write this" opens it in Blog Research, with its approaches if it has them.
+   - Nothing here saves to the site. Save to the site stays where it was. */
+(function () {
+  'use strict';
+  var D = document, N = window.NMX, KEY = 'nmx-review-v1', TAB = 'wait', sec = null, btn = null, OPEN = {}, RJ = '';
+  var KEEP = 30 * 864e5, MAX = 120;
+  function $(s, r) { return (r || D).querySelector(s); }
+  function e(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function plain(t) { return window.NMX_NR && window.NMX_NR.plain ? window.NMX_NR.plain(t || '') : String(t || ''); }
+  function P(t) { return e(plain(t)); }
+  function web(u) { u = String(u || '').trim(); return /^https?:\/\//i.test(u) ? u : ''; }
+  function link(u, t) { u = web(u); return u ? '<a href="' + e(u) + '" target="_blank" rel="noopener noreferrer">' + e(t) + '</a>' : ''; }
+  function key(t) { return plain(t).toLowerCase().replace(/[^a-z0-9\u0900-\u097f]+/g, ' ').trim(); }
+  function n_(n, a, b) { return n + ' ' + (n === 1 ? a : b); }
+  function ago(t) { var m = Math.round((Date.now() - t) / 6e4); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : n_(Math.round(m / 1440), 'day', 'days') + ' ago'; }
+
+  /* ---- kept in this browser. Always read fresh before a change, so two open tabs don't undo each other */
+  function read() { try { var a = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(a) ? a.filter(function (x) { return x && x.id && x.x; }) : []; } catch (x) { return []; } }
+  function write(L) {
+    var cut = Date.now() - KEEP, wait = L.filter(function (x) { return x.st === 'wait'; }), done = L.filter(function (x) { return x.st !== 'wait' && (x.done || x.at) > cut; });
+    done.sort(function (a, b) { return (b.done || 0) - (a.done || 0); });
+    L = wait.concat(done.slice(0, Math.max(0, MAX - wait.length)));                              // what still waits is never dropped
+    try { localStorage.setItem(KEY, JSON.stringify(L)); } catch (x) { N.toast('This browser’s storage is full, so the review list wasn’t saved. Remove some decided items and try again.', true); return false; }
+    ping(); return true;
+  }
+  function edit(id, fn) { var L = read(), it = L.filter(function (x) { return x.id === id; })[0]; if (!it) return null; fn(it); return write(L) ? it : null; }
+  function get(id) { return read().filter(function (x) { return x.id === id; })[0] || null; }
+  function ping() { badge(); if (sec && !sec.hidden) draw(); if (window.NMX_SHELL && window.NMX_SHELL.redraw) try { window.NMX_SHELL.redraw(); } catch (x) {} }
+
+  /* ---- coming in */
+  function same(it, k, x) { if (it.k !== k) return false; if (key(it.x.headline) === key(x.headline)) return true; var a = src(it), b = src({ k: k, x: x }); return k === 'news' && !!a && a === b; }
+  function src(it) { var x = it.x || {}; return it.k === 'news' ? web((x.origin || {}).url || x.url) : web((x.source || {}).url); }
+  function add(k, items, extra) {
+    var L = read(), r = { added: 0, updated: 0, decided: 0, ok: true }, now = Date.now();
+    items.forEach(function (x, i) {
+      x = JSON.parse(JSON.stringify(x)); delete x._date; delete x._time; delete x._on;
+      var it = L.filter(function (y) { return same(y, k, x); })[0], ex = extra ? extra(x) : null;
+      if (it && it.st !== 'wait') { r.decided++; return; }                                      // you already said yes or no to it
+      if (it) { it.x = x; it.at = now; if (ex) Object.assign(it, ex); r.updated++; return; }
+      L.push(Object.assign({ id: 'r' + now.toString(36) + i + Math.random().toString(36).slice(2, 6), k: k, at: now, n: i, st: 'wait', x: x }, ex || {})); r.added++;
+    });
+    r.ok = write(L); return r;
+  }
+  function said(r, a, b) {
+    if (!r.ok) return 'Not saved: this browser’s storage is full.';
+    var t = []; if (r.added) t.push(n_(r.added, a, b) + ' sent to review'); if (r.updated) t.push(r.updated + ' updated there'); if (r.decided) t.push(r.decided + ' skipped: you already decided on ' + (r.decided === 1 ? 'it' : 'them'));
+    return (t.join(', ') || 'Nothing to send') + '.';
+  }
+  function fromNews() {
+    var B = window.NMX_NR && window.NMX_NR.review, st = $('#nrRvSt'); if (!B) return;
+    var NR = B.state(), L = NR.items.filter(function (x) { return x._on !== false && !B.check(x, NR.mode).e.length; });
+    var t = L.length ? said(add('news', L, function () { return { mode: NR.mode }; }), 'story', 'stories') : 'Nothing ticked that passes the checks.';
+    if (st) st.textContent = t; N.toast(t, !L.length);
+  }
+  function fromBlog() {
+    var B = window.NMX_BLOG && window.NMX_BLOG.review, st = $('#brRvSt'); if (!B) return;
+    var L = B.radar().items.filter(function (x) { return !B.check(x).e.length; }), R = B.result();
+    var t = L.length ? said(add('blog', L, function (x) { return R && R.j && R.idea && key(R.idea.headline) === key(x.headline) ? { res: JSON.parse(JSON.stringify(R)) } : null; }), 'topic', 'topics') : 'No topic passes the checks.';
+    if (st) st.textContent = t; N.toast(t, !L.length);
+  }
+
+  /* ---- your decision */
+  function where(it) {                                                                          // an approved news story: on the list, live, or neither
+    var W = window.NMX_NEWS; if (!W) return ''; var t = plain(it.x.headline).slice(0, 110);
+    if ((W.NS.queue || []).some(function (q) { return q.title === t || q._rv === it.id; })) return 'list';
+    if (W.isLive && W.isLive(t)) return 'live';
+    var s = $('#state'); return window.NMX_DASH && s && !s.classList.contains('ok') ? 'reading' : 'none';
+  }
+  function story(it) { var x = JSON.parse(JSON.stringify(it.x)); if (it.date) x._date = it.date; if (it.time) x._time = it.time; return window.NMX_NR.review.toStory(x); }
+  function queue(it) {
+    var W = window.NMX_NEWS, c = window.NMX_NR.review.check(it.x, it.mode); if (!W || !W.queueStory) return 'The News story screen isn’t ready yet.';
+    if (c.e.length) return c.e.join('. ') + '.';
+    var form = W.NS.s, img = W.NS.metaImage, r = W.queueStory(story(it));                       // a story half written in the form stays there
+    if (r && r.ok) { var q = W.NS.queue[W.NS.queue.length - 1]; if (q) q._rv = it.id; W.NS.s = form; W.NS.metaImage = img; return ''; }
+    return (r && r.why) || 'It couldn’t be added.';
+  }
+  function approve(id) {
+    var it = get(id); if (!it) return; var why = queue(it); if (why) return N.toast(why, true);
+    if (it.st !== 'yes') window.NMX_NR.review.sent(1);
+    edit(id, function (x) { x.st = 'yes'; x.done = Date.now(); x.how = 'list'; delete x.why; });
+    N.toast('Approved. It’s on the upload list in News story, and goes live when you press Save to the site.');
+  }
+  function toForm(id) {
+    var it = get(id), W = window.NMX_NEWS; if (!it || !W) return;
+    if (W.NS.s.title && !confirm('Replace what’s in the News story form with “' + plain(it.x.headline) + '”?')) return;
+    W.NS.queue = (W.NS.queue || []).filter(function (q) { return q._rv !== id; });               // so the edited one doesn't join its first version
+    W.fill(story(it)); if (it.st !== 'yes') window.NMX_NR.review.sent(1);
+    edit(id, function (x) { x.st = 'yes'; x.done = Date.now(); x.how = 'form'; });
+    leave(); window.NMX_APP.show('news'); N.toast('In the News story form. Change what you like, then add it to the upload list.');
+  }
+  function writeBlog(id) {
+    var it = get(id), B = window.NMX_BLOG && window.NMX_BLOG.review; if (!it || !B) return;
+    leave(); if (B.open(it.x, it.res || null) === false) { show(); return; }
+    edit(id, function (x) { x.st = 'yes'; x.done = Date.now(); x.how = 'blog'; });
+  }
+  function reject(id, why) { edit(id, function (x) { x.st = 'no'; x.done = Date.now(); x.why = String(why || '').trim().slice(0, 300); }); RJ = ''; draw(); N.toast('Rejected. It’s under Rejected if you change your mind.'); }
+  function undo(id) {
+    var it = get(id), W = window.NMX_NEWS; if (!it) return;
+    if (it.k === 'news' && it.st === 'yes') { if (where(it) === 'live') return N.toast('This one is already on your site. Use Edit news to change or remove it.', true); if (W) W.NS.queue = (W.NS.queue || []).filter(function (q) { return q._rv !== id; }); window.NMX_NR.review.sent(-1); }
+    edit(id, function (x) { x.st = 'wait'; delete x.done; delete x.how; delete x.why; }); N.toast('Back under To review.');
+  }
+
+  /* ---- drawing */
+  function verdict(t) { var m = /^\s*(RUN|YOUR CALL|SKIP|PICK\s*\d+)\b[\s.:,–—-]*/i.exec(plain(t)); return m ? { v: m[1].toUpperCase().replace(/\s+/g, ' '), t: plain(t).slice(m[0].length) } : { v: '', t: plain(t) }; }
+  function pill(v) { return v ? '<span class="rv-v ' + (v === 'RUN' || /^PICK/.test(v) ? 'ok' : v === 'SKIP' ? 'no' : 'mid') + '">' + e(({ RUN: 'Run it', 'YOUR CALL': 'Your call', SKIP: 'Skip' })[v] || v.replace('PICK', 'Pick')) + '</span>' : ''; }
+  function flags(c) { return c.e.concat(c.w).length ? '<p class="ng-flags">' + c.e.map(function (m) { return '<span class="ng-flag ng-flag--e">' + e(m) + '</span>'; }).join('') + c.w.map(function (m) { return '<span class="ng-flag">' + e(m) + '</span>'; }).join('') + '</p>' : ''; }
+  function more(it, label, html) { return html ? '<details class="rv-more" data-rvd="' + e(it.id) + '"' + (OPEN[it.id] ? ' open' : '') + '><summary>' + label + '</summary>' + html + '</details>' : ''; }
+  function paras(t) { return String(t || '').split(/\n\s*\n/).map(function (p) { return p.trim() ? '<p>' + P(p) + '</p>' : ''; }).join(''); }
+  function b(act, id, text, go, off) { return '<button class="btn btn--sm' + (go ? ' btn--go' : '') + '" type="button" data-rv="' + act + '" data-id="' + e(id) + '"' + (off ? ' disabled title="' + e(off) + '"' : '') + '>' + text + '</button>'; }
+  function rejectBox(it) { return RJ === it.id ? '<div class="rv-rj"><input class="in" type="text" id="rvWhy" maxlength="300" placeholder="Why not? Optional: the next search can learn from it" aria-label="Why not">' + b('nogo', it.id, 'Reject') + b('nocancel', it.id, 'Keep it') + '</div>' : ''; }
+  function foot(it) {
+    if (it.st === 'no') return (it.why ? '<p class="rv-why"><b>Why not:</b> ' + e(it.why) + '</p>' : '') + '<div class="row">' + b('undo', it.id, 'Put it back') + '</div>';
+    if (it.st === 'yes' && it.k === 'blog') return '<div class="row"><span class="rv-st">Opened in Blog Research ' + ago(it.done) + '</span>' + b('blog', it.id, 'Open it again') + b('undo', it.id, 'Undo') + '</div>';
+    if (it.st === 'yes') {
+      var w = where(it), t = { list: 'On the upload list', live: 'On your site', reading: 'Reading your site…', none: it.how === 'form' ? 'Opened in the News story form ' + ago(it.done) : 'Not on the upload list any more: the page was reloaded before you saved' }[w] || '';
+      return '<div class="row"><span class="rv-st' + (w === 'none' && it.how !== 'form' ? ' warn' : '') + '">' + t + '</span>' + (w === 'none' ? b('yes', it.id, it.how === 'form' ? 'Add the first version to the list' : 'Add it again', it.how !== 'form') : '') + (w === 'live' ? '' : b('undo', it.id, 'Undo')) + '</div>';
+    }
+    if (RJ === it.id) return rejectBox(it);
+    if (it.k === 'blog') return '<div class="row">' + b('blog', it.id, it.res ? 'Choose how to write it' : 'Write this', true) + b('no', it.id, 'Reject') + '</div>';
+    var bad = window.NMX_NR.review.check(it.x, it.mode).e;
+    return '<div class="rv-when"><label>Goes live <input class="in" type="date" data-rvdate="' + e(it.id) + '" value="' + e(it.date || '') + '"></label><label>at <input class="in" type="time" data-rvtime="' + e(it.id) + '" value="' + e(it.time || '') + '"></label><span class="hint">India time. Empty means as soon as you save.</span></div>' +
+      '<div class="row">' + b('yes', it.id, 'Approve', true, bad.length ? bad.join('. ') : '') + b('form', it.id, 'Edit first') + b('no', it.id, 'Reject') + '</div>';
+  }
+  function newsCard(it) {
+    var x = it.x, o = x.origin || {}, v = verdict(x.to_check), old = Date.now() - it.at > 2 * 864e5, pr = plain((x.picture || {}).prompt || '');
+    var rep = (x.reported_by || []).filter(function (y) { return y && web(y.url); }).slice(0, 4).map(function (y) { return link(y.url, plain(y.source) || 'report'); }).join(', ');
+    return '<article class="card rv-c" data-rvcard="' + e(it.id) + '"><div class="rv-top">' + pill(v.v) + '<span>' + P(x.topic || 'News') + (x.region ? ', ' + P(x.region) : '') + '</span><span' + (old && it.st === 'wait' ? ' class="warn"' : '') + '>Found ' + ago(it.at) + (old && it.st === 'wait' ? ': check it’s still news' : '') + '</span></div>' +
+      '<h3>' + P(x.headline) + '</h3><p>' + P(x.summary) + '</p>' + (x.take ? '<p class="rv-take"><b>NMX take</b> ' + P(x.take) + '</p>' : '') +
+      (v.t ? '<p class="rv-chk"><b>Check first:</b> ' + e(v.t) + '</p>' : '') +
+      '<p class="rv-src">' + [link(o.url || x.url, 'Open the original'), P([o.platform, o.name || o.handle].filter(Boolean).join(', ')), P(o.published)].filter(Boolean).join('<i></i>') + '</p>' +
+      flags(window.NMX_NR.review.check(x, it.mode)) + more(it, 'Full story and details', paras(x.full) + (x.why_now ? '<p><b>Why now:</b> ' + P(x.why_now) + '</p>' : '') + (x.buzz ? '<p><b>The buzz:</b> ' + P(x.buzz) + '</p>' : '') + (rep ? '<p><b>Also reported by</b> ' + rep + '</p>' : '') + (pr ? '<p><b>Picture prompt:</b> ' + e(pr) + '</p>' : '')) + foot(it) + '</article>';
+  }
+  function blogCard(it) {
+    var x = it.x, B = window.NMX_BLOG.review, v = verdict(x.why_pick), s = x.source || {}, ce = x.closest_existing || {}, ls = x.live_signal || {}, sc = B.score(x), A = it.res && it.res.j && it.res.j.approaches || [];
+    return '<article class="card rv-c" data-rvcard="' + e(it.id) + '"><div class="rv-top">' + pill(v.v) + (sc ? '<span>Score ' + e(sc) + ' of 100</span>' : '') + '<span>Found ' + ago(it.at) + '</span></div>' +
+      '<h3>' + P(x.headline) + '</h3><p>' + P(x.one_line || x.context) + '</p>' + (x.angle ? '<p class="rv-take"><b>The angle</b> ' + P(x.angle) + '</p>' : '') + (v.t ? '<p class="rv-chk"><b>Why this one:</b> ' + e(v.t) + '</p>' : '') +
+      (A.length ? '<div class="rv-ways"><b>' + n_(A.length, 'way', 'ways') + ' to write it</b><ul>' + A.slice().sort(function (a, c) { return (c._rec ? 1 : 0) - (a._rec ? 1 : 0) || (c._t || 0) - (a._t || 0); }).slice(0, 5).map(function (a) { return '<li>' + P(a.headline) + (a._rec ? ' <em>The desk’s pick</em>' : '') + (a._t ? ' <small>' + e(a._t) + '</small>' : '') + '</li>'; }).join('') + '</ul></div>' : '') +
+      '<p class="rv-src">' + [link(s.url, plain(s.name) || 'Open the source'), ls.url ? link(ls.url, 'What’s happening now') : '', ce.url ? link(ce.url, 'Closest existing piece') : ''].filter(Boolean).join('<i></i>') + '</p>' +
+      flags(B.check(x)) + more(it, 'More about it', (x.context && x.one_line ? '<p>' + P(x.context) + '</p>' : '') + (x.new_angle ? '<p><b>What we add:</b> ' + P(x.new_angle) + '</p>' : '') + (x.audience ? '<p><b>Who it’s for:</b> ' + P(x.audience) + '</p>' : '') + (x.to_check ? '<p><b>Check first:</b> ' + P(x.to_check) + '</p>' : '')) + foot(it) + '</article>';
+  }
+  function group(L, k, title) { var a = L.filter(function (x) { return x.k === k; }); return a.length ? '<h2 class="rv-h">' + title + ' <small>' + a.length + '</small></h2><div class="rv-l">' + a.map(function (it) { try { return k === 'news' ? newsCard(it) : blogCard(it); } catch (x) { return '<article class="card rv-c"><h3>' + P(it.x.headline) + '</h3><p>This one couldn’t be shown in full.</p><div class="row">' + b('no', it.id, 'Reject') + '</div></article>'; } }).join('') + '</div>' : ''; }
+  var EMPTY = { wait: ['Nothing is waiting for you', 'Stories and topics land here when “Send to review” is pressed in News Research or Blog Research.'], yes: ['Nothing approved yet', 'What you approve stays listed here for 30 days.'], no: ['Nothing rejected', 'What you reject stays here for 30 days, with your reason.'] };
+  function draw() {
+    if (!sec) return; var L = read(), c = { wait: 0, yes: 0, no: 0 }; L.forEach(function (x) { if (c[x.st] != null) c[x.st]++; });
+    var S = L.filter(function (x) { return x.st === TAB; }).sort(TAB === 'wait' ? function (a, z) { return z.at - a.at || (a.n || 0) - (z.n || 0); } : function (a, z) { return (z.done || 0) - (a.done || 0); });
+    var q = window.NMX_NEWS ? (window.NMX_NEWS.NS.queue || []).length : 0, pace = window.NMX_NR && window.NMX_NR.review ? window.NMX_NR.review.pace() : '';
+    var hold = $('#rvWhy', sec) ? $('#rvWhy', sec).value : '';
+    sec.innerHTML = '<div class="vh"><div><h1>Ready for review</h1><p>Researched, checked and waiting for your yes or no. Nothing goes live from here.</p></div></div>' +
+      '<div class="chips rv-tabs" role="group" aria-label="Show">' + [['wait', 'To review'], ['yes', 'Approved'], ['no', 'Rejected']].map(function (t) { return '<button type="button" class="chip' + (TAB === t[0] ? ' on' : '') + '" aria-pressed="' + (TAB === t[0]) + '" data-rvtab="' + t[0] + '">' + t[1] + ' ' + c[t[0]] + '</button>'; }).join('') + '</div>' +
+      (q ? '<div class="card rv-q"><span><b>' + n_(q, 'news story', 'news stories') + ' on the upload list.</b> Save before you close or reload this page.</span><button class="btn btn--go btn--sm" type="button" data-rv="news">Open News story</button></div>' : '') +
+      (S.some(function (x) { return x.k === 'news'; }) && pace && TAB === 'wait' ? '<p class="hint rv-pace">' + e(pace) + '</p>' : '') +
+      (S.length ? group(S, 'news', 'News') + group(S, 'blog', 'Blog topics') : '<div class="card rv-0"><b>' + EMPTY[TAB][0] + '</b><p>' + EMPTY[TAB][1] + '</p></div>');
+    var w = $('#rvWhy', sec); if (w) { w.value = hold; w.focus(); }
+  }
+  function badge() { if (!btn) return; var n = read().filter(function (x) { return x.st === 'wait'; }).length; if (n) btn.setAttribute('data-n', n > 99 ? '99+' : n); else btn.removeAttribute('data-n'); btn.setAttribute('aria-label', 'Ready for review' + (n ? ', ' + n + ' waiting' : '')); }
+
+  /* ---- the screen */
+  function leave() { if (sec) sec.hidden = true; if (btn) btn.setAttribute('aria-current', 'false'); }
+  function show() {
+    Array.prototype.forEach.call(D.querySelectorAll('main > .view'), function (v) { if (v !== sec) v.hidden = true; }); if (window.NMX_HIDE_NR) window.NMX_HIDE_NR(); if (window.NMX_HIDE_STORIES) window.NMX_HIDE_STORIES();
+    Array.prototype.forEach.call(D.querySelectorAll('.rail .nav button'), function (x) { x.setAttribute('aria-current', 'false'); }); sec.hidden = false; btn.setAttribute('aria-current', 'page'); window.scrollTo(0, 0); draw();
+  }
+  function clicked(ev) {
+    var t = ev.target.closest('[data-rvtab]'); if (t) { TAB = t.getAttribute('data-rvtab'); RJ = ''; return draw(); }
+    var x = ev.target.closest('[data-rv]'); if (!x || x.disabled) return; var a = x.getAttribute('data-rv'), id = x.getAttribute('data-id');
+    if (a === 'yes') return approve(id); if (a === 'form') return toForm(id); if (a === 'blog') return writeBlog(id); if (a === 'undo') return undo(id);
+    if (a === 'no') { RJ = id; return draw(); } if (a === 'nocancel') { RJ = ''; return draw(); } if (a === 'nogo') return reject(id, ($('#rvWhy', sec) || {}).value);
+    if (a === 'news') { leave(); window.NMX_APP.show('news'); }
+  }
+  function mount() {
+    var n = $('.rail .nav'); if (!n || btn || !N) return;
+    btn = D.createElement('button'); btn.type = 'button'; btn.id = 'rvNav'; btn.setAttribute('data-view', 'review'); btn.setAttribute('data-grp', 'Plan'); btn.setAttribute('data-gd-tip', 'News and blog topics waiting for your yes or no');
+    btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="m8.500 12.300 2.500 2.500 4.700-5.300"/></svg>Ready for review'; n.insertBefore(btn, n.firstChild);
+    sec = D.createElement('section'); sec.className = 'view'; sec.id = 'v-review'; sec.hidden = true; $('main').appendChild(sec);
+    btn.addEventListener('click', show); sec.addEventListener('click', clicked);
+    sec.addEventListener('toggle', function (ev) { var i = ev.target.getAttribute && ev.target.getAttribute('data-rvd'); if (i) OPEN[i] = ev.target.open; }, true);
+    sec.addEventListener('change', function (ev) { ['date', 'time'].forEach(function (k) { var i = ev.target.getAttribute('data-rv' + k), v = ev.target.value; if (i) { var L = read(), it = L.filter(function (x) { return x.id === i; })[0]; if (it) { it[k] = v; try { localStorage.setItem(KEY, JSON.stringify(L)); } catch (x) { N.toast('The time wasn’t saved: this browser’s storage is full.', true); } } } }); });
+    sec.addEventListener('keydown', function (ev) { if (ev.target.id !== 'rvWhy') return; if (ev.key === 'Enter') { ev.preventDefault(); reject(RJ, ev.target.value); } if (ev.key === 'Escape') { RJ = ''; draw(); } });
+    n.addEventListener('click', function (ev) { var x = ev.target.closest('button'); if (x && x !== btn && !x.hasAttribute('data-sheet')) leave(); });
+    D.addEventListener('click', function (ev) { var x = ev.target.closest('#nrRv,#brRv'); if (x) (x.id === 'nrRv' ? fromNews : fromBlog)(); });
+    window.addEventListener('storage', function (ev) { if (ev.key !== KEY) return; badge(); var a = D.activeElement; if (sec && !sec.hidden && !(a && sec.contains(a) && a.tagName === 'INPUT')) draw(); });
+    badge();
+  }
+  window.NMX_REVIEW = { mount: mount, show: show, add: add, list: read, facts: function () { var L = read().filter(function (x) { return x.st === 'wait'; }); return { n: L.length, news: L.filter(function (x) { return x.k === 'news'; }).length, blog: L.filter(function (x) { return x.k === 'blog'; }).length }; } };
+})();
+</script>
+<style>
+#rvNav[data-n]::after{content:attr(data-n);margin-left:auto;min-width:20px;padding:1px 6px;border-radius:999px;background:#5b66a8;color:#fff;font-size:11.5px;font-weight:500;line-height:18px;text-align:center}
+.rv-tabs{margin:0 0 16px;display:flex;flex-wrap:wrap;gap:8px}.rv-tabs .chip{font:inherit;font-size:13.5px;padding:8px 14px;cursor:pointer}
+.rv-h{font-size:18px;font-weight:500;margin:24px 0 10px}.rv-h small{font-size:14px;color:#6b7083;font-weight:400}
+.rv-l{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}.rv-c{display:grid;gap:10px;grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere}.rv-c>*{margin:0;max-width:78ch}
+.rv-c h3{font-size:18px;line-height:1.35;font-weight:550;margin:0}.rv-c p{line-height:1.6}
+.rv-top,.rv-src{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:13px;color:#6b7083}.rv-src i{width:3px;height:3px;border-radius:50%;background:#b9bdcc}.rv-src a,.rv-more a{color:#4f5a9b}
+.rv-v{padding:3px 10px;border-radius:999px;font-weight:550;background:#fbeccb;color:#6b4300}.rv-v.ok{background:#d9f0e2;color:#17603a}.rv-v.no{background:#f8dcdc;color:#8a1f1f}
+.rv-top .warn,.rv-st.warn{color:#9a4512}.rv-take{background:#f3f4f8;border-radius:14px;padding:10px 14px}.rv-take b,.rv-chk b,.rv-ways b{font-weight:550}
+.rv-more summary{cursor:pointer;color:#4f5a9b;font-size:13.5px}.rv-more p{margin:10px 0 0}
+.rv-ways ul{margin:6px 0 0;padding-left:18px;display:grid;gap:4px}.rv-ways em{font-style:normal;font-size:12.5px;color:#17603a}.rv-ways small{color:#6b7083}
+.rv-when{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font-size:13.5px;color:#6b7083}.rv-when label{display:inline-flex;gap:8px;align-items:center}.rv-when .in{width:auto;padding:7px 10px}
+.rv-rj{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.rv-rj .in{flex:1 1 240px;width:auto;min-width:0}.rv-st{font-size:13.5px;color:#17603a}
+.rv-q{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}.rv-pace{margin:12px 0 0}.rv-0{text-align:center;padding:44px 20px}.rv-0 b{font-weight:550;font-size:17px}.rv-0 p{margin:6px 0 0;color:#6b7083}
+</style>
 <script>/* v123: THE SCOOP DESK. What the 5-minute watch on the backend (Code-Blog v43) has caught, with dates, an honest catch rate,
    the phone app, and what the phone sends back. Also "What's working": videos that beat their own channel (Sheet v3.4). */
 (function () {
@@ -26899,7 +27123,7 @@ html body,body .app,main{background:var(--cv-page)}
   }
   function link() {                                                     // …/creator/#find=youtube:Topic, from the phone app: opens the desk with the topic in the box, starts nothing
     var sl = /^#slot=([^&]{3,140})$/.exec(location.hash); if (sl) { var id0 = safe(function () { return decodeURIComponent(sl[1]); }, ''), n0 = 0; safe(function () { history.replaceState(null, '', location.pathname + location.search); }); (function go0() { if (K() && K().work && SH().toIdeas) return K().work(id0).catch(function (er) { N.toast('That entry couldn’t be opened: ' + er.message, true); }); if (n0++ < 60) setTimeout(go0, 300); })(); return; }      // v131
-    var m = /^#find=(youtube|news|blog):(.{1,600})$/.exec(location.hash), w = /^#open=(today|calendar|ytideas|analysis|flywheel|scoop|news|newsresearch|blogresearch|new|stories|social|publish|trends|home|settings|room)$/.exec(location.hash), n = 0, t = ''; if (!m && !w) return; if (m) t = safe(function () { return decodeURIComponent(m[2]); }, ''); safe(function () { history.replaceState(null, '', location.pathname + location.search); }); if (m && !t) return;
+    var m = /^#find=(youtube|news|blog):(.{1,600})$/.exec(location.hash), w = /^#open=(today|review|calendar|ytideas|analysis|flywheel|scoop|news|newsresearch|blogresearch|new|stories|social|publish|trends|home|settings|room)$/.exec(location.hash), n = 0, t = ''; if (!m && !w) return; if (m) t = safe(function () { return decodeURIComponent(m[2]); }, ''); safe(function () { history.replaceState(null, '', location.pathname + location.search); }); if (m && !t) return;
     (function go() { if (SH().toIdeas && K()) return take(w ? { screen: w[1] } : { screen: { youtube: 'ytideas', news: 'newsresearch', blog: 'blogresearch' }[m[1]], topic: B.cut(t, 300) }); if (n++ < 60) setTimeout(go, 300); })();
   }
   function fabDot() { if (fab) fab.classList.toggle('dot', !S.open && A.msgs.some(function (m) { return m.state === 'failed' && !m.off; })); }
@@ -27424,7 +27648,7 @@ html body,body .app,main{background:var(--cv-page)}
   function n_(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
   function facts() {
     var F = window.NMX_FLY, Y = window.NMX_YT_IDEAS, A = window.NMX_AIDESK;
-    return { scoop: window.NMX_SCOOP ? safe(window.NMX_SCOOP.facts, null) : null, fly: F ? safe(F.facts, null) : null, yt: Y && Y.brief ? safe(Y.brief, null) : null, th: Y && Y.threads ? safe(Y.threads, []) : [], aa: window.NMX_DESK && window.NMX_DESK.aanya ? safe(window.NMX_DESK.aanya, null) : null, jobs: A ? A.jobs() : [], lost: A ? A.lost() : [], queue: safe(function () { return window.NMX_NEWS.NS.queue; }, []) || [], draft: DRAFT,
+    return { rev: window.NMX_REVIEW ? safe(window.NMX_REVIEW.facts, null) : null, scoop: window.NMX_SCOOP ? safe(window.NMX_SCOOP.facts, null) : null, fly: F ? safe(F.facts, null) : null, yt: Y && Y.brief ? safe(Y.brief, null) : null, th: Y && Y.threads ? safe(Y.threads, []) : [], aa: window.NMX_DESK && window.NMX_DESK.aanya ? safe(window.NMX_DESK.aanya, null) : null, jobs: A ? A.jobs() : [], lost: A ? A.lost() : [], queue: safe(function () { return window.NMX_NEWS.NS.queue; }, []) || [], draft: DRAFT,
       post: safe(function () { return N.postsList().filter(function (p) { return p.status === 'published' && p.date <= N.todayIST(); }).sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); })[0]; }, null) };
   }
   function steps(f) {                                                // everything that could be next, most urgent first
@@ -27433,6 +27657,7 @@ html body,body .app,main{background:var(--cv-page)}
     f.lost.slice(0, 1).forEach(function (h) { add(96, 'You left “' + cut(h.title, 60) + '” half done', 'The page closed ' + since(h.up) + ' before its answer came back. Start it again; if the AI has already answered, that answer still fits.', 'Pick it up', function () { window.NMX_AIDESK.forget(h.id); go(h.view === 'stories' ? 'stories' : h.view); }); });
     if (f.aa && f.aa.due) add(92, f.aa.due.late ? 'The ' + f.aa.due.time + ' ' + f.aa.due.name + ' hasn’t gone out' : f.aa.due.name + ' is due now', f.aa.due.what ? '“' + cut(f.aa.due.what, 90) + '”, planned for ' + f.aa.due.time + '.' : 'Planned for ' + f.aa.due.time + ', and nothing is attached to it yet.', 'Open it', function () { window.NMX_DESK.openSlot(f.aa.due.id); });
     if (f.scoop) add(90, f.scoop.n === 1 ? 'A story just broke at the source' : f.scoop.n + ' stories broke in the last few hours', '“' + cut(f.scoop.one.title, 110) + '”, ' + f.scoop.one.source + ', ' + since(f.scoop.one.seen) + '.', f.scoop.n === 1 ? 'Write it first' : 'See them', function () { if (f.scoop.n === 1) window.NMX_SCOOP.write(f.scoop.one); else go('scoop'); });   // v123
+    if (f.rev && f.rev.n) add(89, 'Review ' + [f.rev.news ? n_(f.rev.news, 'news story', 'news stories') : '', f.rev.blog ? n_(f.rev.blog, 'blog topic', 'blog topics') : ''].filter(Boolean).join(' and '), 'Researched, checked and waiting for your yes or no.', 'Review them', function () { go('review'); });   // v132
     if (f.queue.length) add(88, 'Publish ' + n_(f.queue.length, 'news story', 'news stories'), 'Written and in your upload list. They go live when you save them to the site.', 'Review and save', function () { go('news'); });
     if (f.fly && f.fly.on) {
       if (f.fly.sent) add(84, 'Write up ' + n_(f.fly.sent, 'story you picked', 'stories you picked'), 'Sent from the Flywheel and waiting in News Research.', 'Write them', function () { go('newsresearch'); });
@@ -27494,7 +27719,7 @@ html body,body .app,main{background:var(--cv-page)}
   }
 
   /* ---------------------------------------------------------------- the frame: rail, top bar, thumb bar */
-  var GROUP = { find: ['Find', ['scoop', 'flywheel', 'newsresearch', 'blogresearch', 'ytideas', 'trends']], make: ['Make', ['news', 'new', 'stories', 'social', 'room', 'publish']], plan: ['Plan', ['calendar', 'analysis']] };
+  var GROUP = { find: ['Find', ['scoop', 'flywheel', 'newsresearch', 'blogresearch', 'ytideas', 'trends']], make: ['Make', ['news', 'new', 'stories', 'social', 'room', 'publish']], plan: ['Plan', ['review', 'calendar', 'analysis']] };
   function groupOf(v) { for (var k in GROUP) if (GROUP[k][1].indexOf(v) > -1) return k; return v === 'today' ? 'today' : 'menu'; }
   function navSheet(k) {
     var all = k === 'menu' ? $$('.rail .nav button').filter(function (b) { return !/^(today)$/.test(b.getAttribute('data-view')); }) : GROUP[k][1].map(navBtn).filter(Boolean), tip = function (b) { return (b.getAttribute('data-gd-tip') || '').replace(/^(Find|Plan|Spread|Learn|Site|Make): ?/, ''); };
@@ -27509,6 +27734,7 @@ html body,body .app,main{background:var(--cv-page)}
   function mount() {
     var n = nav(), r = $('.app > .rail'); if (!n || !r || btn) return;
     if (window.NMX_PUB) window.NMX_PUB.mount();                         // v126
+    if (window.NMX_REVIEW) window.NMX_REVIEW.mount();                   // v132
     if (window.NMX_SCOOP) window.NMX_SCOOP.mount();                     // v123: before the rail is read
     if (window.NMX_ROOM) { var rb = D.createElement('button'), ref = navBtn('news') || n.lastChild; rb.type = 'button'; rb.setAttribute('data-sheet', 'room'); rb.setAttribute('data-gd-tip', 'The ten points, your voice, examples'); rb.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round"><path d="M5 19.5c2.4-7.6 6.6-12.4 13.6-14.6-.6 5.4-4 9.4-10.4 10.4M5 19.5l3-4.2"/></svg>How we write'; rb.addEventListener('click', function (ev) { ev.stopPropagation(); window.NMX_ROOM.open(); }); ref.parentNode.insertBefore(rb, ref); }
     root.toggleAttribute('data-help', safe(function () { return localStorage.getItem('nmx-tips') === '1'; }, false));
