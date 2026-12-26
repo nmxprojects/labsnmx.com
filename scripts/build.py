@@ -155,6 +155,11 @@ try:
 except Exception as _e:
     content_v134 = None
     print('::warning::content_v134.py missing or broken: ' + str(_e))
+try:
+    import content_v139    # v139: the search audit of 26 December: titles, stories moved into posts, consent on every page
+except Exception as _e:
+    content_v139 = None
+    print('::warning::content_v139.py missing or broken: ' + str(_e))
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = 'https://labsnmx.com'
@@ -991,6 +996,9 @@ def main():
     if content_v134 and not (a.due or a.check):                        # v134: corrected sentences, while the old wording is still there
         try: content_v134.fix_content()
         except Exception as e: print('v134 corrections skipped: ' + str(e))
+    if content_v139 and not (a.due or a.check):                        # v139: clearer titles, and facts from short news stories
+        try: content_v139.fix_content()
+        except Exception as e: print('v139 corrections skipped: ' + str(e))
     posts = load(skip=skip)
     if a.due:                                                          # v15: the 30-minute check
         reasons = []
@@ -1170,6 +1178,11 @@ def main():
     try:                                                                # v36: one footer on every page, always
         import sync_chrome; sync_chrome.main()
     except Exception as e: print('footer sync skipped:', e)
+    if content_v139:                                                   # v139: after every page is written
+        try: content_v139.consent()
+        except Exception as e: print('::warning::v139 consent skipped: ' + str(e))
+        CHANGED.extend(content_v139.WRITTEN)
+        for note in content_v139.NOTES: print('v139: ' + note)
     if seo_v133:                                                       # v133: the finished pages, as the Creator's Google desk reads them
         try: seo_v133.audit(today)
         except Exception as e: print('v133 site check skipped: ' + str(e))

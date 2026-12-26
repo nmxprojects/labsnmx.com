@@ -143,7 +143,7 @@
 
   function start() {
     var c = read();
-    if (c) { apply(c); }
+    if (c) { if (c.ads && window.NMX_CONSENT && window.NMX_CONSENT.ads) window.__nmxPixelCounted = true; apply(c); }      // v139: the page itself has counted this visit already
     else if (signalled()) { save(false, false); }      // the browser already said no; we don't ask again
     else { show(null); }
 

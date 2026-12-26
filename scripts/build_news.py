@@ -1048,7 +1048,13 @@ def story_words(x):
     return long, len(strip_marks(x.get('summary') or '').split()) + sum(len(t.split()) for t in long)
 
 
+def _v139():
+    try: import content_v139; return content_v139
+    except Exception: return None
+
+
 def story_indexable(x):
+    if _v139() and x.get('id') in _v139().HIDDEN: return False          # v139: readers see it, Google is asked not to list it
     long, n = story_words(x)
     return bool(long) and n >= STORY_MIN_WORDS
 
@@ -1228,6 +1234,7 @@ def story_pages(items, tpl):
         except Exception: mine = False
         if mine:
             import shutil; shutil.rmtree(os.path.join(base, d)); WRITTEN.append('news/' + d + '/ (deleted)')
+    if _v139(): _v139().old_addresses()                                # v139: and their old address leads there
     print(f'v94: {len(keep)} news story pages, {n_index} open to search')
     return len(keep)
 
@@ -1436,6 +1443,7 @@ def build(today, posts, now_hm='23:59', live_run=False):
     if live_run:                                                       # v15: never stamp or notify while previewing a day
         stamp_live(today, now_hm); push_jobs()
     items = load(today, {p['slug'] for p in posts}, now_hm)
+    if _v139(): items = [x for x in items if x.get('id') not in _v139().merged()]   # v139: these now live in a post
     for _x in items:                                                     # v101: 1200 px pictures for Google and shares
         _w = wide_pic(_x)
         if _w: _x['image_wide'] = _w
