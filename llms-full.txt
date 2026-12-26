@@ -14,7 +14,7 @@ A Gurugram employee drew a colleague she barely knew and turned to Reddit for gi
 - Zepto's official December 2026 post again promotes group creation, shared wishlists and gifts sent to people in different locations. [3]
 - The reported 100,000 groups created shortly after the 2025 launch are a sign of participation, not proof of orders, sales or gift satisfaction. [6]
 
-## OpenAI Skydive usage limits: the cost of idle listening
+## OpenAI Skydive usage limits: idle listening still uses your allowance
 https://labsnmx.com/blog/openai-skydive-usage-limits-the-cost-of-idle-listening/
 Published 16 December 2026 · Neeraj · AI design · 10 min read
 
@@ -124,15 +124,15 @@ WhatsApp has announced scheduled messages, a long-requested feature that lets pe
 - WhatsApp says scheduled messages remain end-to-end encrypted and will send even if the sender’s phone is off or out of battery [1].
 - Recent updates include travel eSIM support, richer Events, guest calling, group-chat tools, passkeys and WhatsApp Web calling [3–9].
 
-## Google’s November 2026 core update: the calm person’s guide (it’s also Black Friday)
+## Google’s November 2026 core update has finished: how to check what changed
 https://labsnmx.com/blog/google-november-2026-core-update-calm-guide/
 Published 27 November 2026 · Neeraj · Growth playbook · 5 min read
 
-Google started its third core update of the year on 10 November, right before the biggest shopping week of the year. Rankings wobble during a rollout, and most of the advice you’ll read this week will make it worse. Here’s what to check, when, and what to leave alone.
-- Google began rolling out its November 2026 core update on 10 November, for all sites and languages, and said it could take up to two weeks. It’s the third core update of 2026.
-- Don’t judge anything mid-rollout. Google’s advice is to wait until it finishes, then compare a full week afterwards with a week before it started.
+Google started its third core update of the year on 10 November, and finished on 24 November, right before Black Friday. Here’s which weeks to compare, what to check, and what to leave alone.
+- Google’s November 2026 core update started on 10 November and finished on 24 November. It covered all sites and languages, and was the third core update of 2026.
+- Google’s advice is to compare a full week after the update with a week before it: here, 25 November to 1 December with 3 to 9 November.
 - Separate two problems: a ranking drop (your position fell) and a click drop (you rank the same but an AI Overview answers the question). They need different fixes.
-- A core update isn’t a penalty. Improve the pages that lost ground for real readers, and ignore anyone selling a guaranteed “recovery” mid-rollout.
+- A core update isn’t a penalty. Improve the pages that lost ground for real readers, and ignore anyone selling a guaranteed “recovery”.
 
 ## The “finished brand” is dead (allegedly): Docker, FutureBrand and rebranding for AI
 https://labsnmx.com/blog/rebrand-for-ai-agents-docker-futurebrand/
@@ -234,7 +234,7 @@ Any food app can match a coupon by lunchtime. Nobody can copy a voice. Here’s 
 - The worst Indian notification mistakes failed on honesty or sensitivity, not on wit: a contraceptive that “misses you”, a fake missed-call alert, copy that imitates the phone’s own alerts.
 - For smaller brands: a one-line voice brief, a “never say” list, plain copy for sensitive categories, and measure opt-outs and repeat opens, not just clicks.
 
-## 10-minute food: Zepto Cafe vs Swiggy Bolt vs Blinkit Bistro, and why only one model is still growing
+## Zepto Cafe vs Blinkit Bistro vs Swiggy Bolt: the alternatives compared
 https://labsnmx.com/blog/ten-minute-food-zepto-cafe-swiggy-bolt-blinkit-bistro/
 Published 20 November 2026 · Aanya · Brand stories · 6 min read
 
@@ -274,7 +274,7 @@ Reliance bought a 1970s cola for about ₹22 crore, put it in a 200 ml bottle at
 - The ₹10 price works as a brand because it is a coin, sold mainly through kirana shops, backed by nostalgia and by distribution most challengers can’t afford.
 - What D2C brands can copy is the memorable hero price and the channel focus. What they can’t copy is funding a price war against incumbents who can match them.
 
-## Why Zomato renamed itself Eternal: the house-of-brands bet behind India’s best-known food app
+## Zomato Limited is now Eternal Limited: the brands it owns and what they do
 https://labsnmx.com/blog/zomato-to-eternal-house-of-brands/
 Published 17 November 2026 · Aanya · Brand stories · 7 min read
 
@@ -725,8 +725,8 @@ Take one finished video and pass it on: the transcript goes to Claude, which fin
 - 2 December 2026, Ask YouTube now answers questions during live streams, and can show tagged products: Ask YouTube, the Gemini-powered chatbot, now works inside select live streams. Viewers ask what is happening on screen or tap suggested prompts without pausing, and YouTube's help page says answers can surface eligible tagged products, with creators earning commission on purchases. For brands running shoppable streams, the AI has just become part of the sales pitch. NMX take: We'd say product names clearly on stream and tag every item, so the AI's answer sells for you. Source: YouTube Help (https://support.google.com/youtube/answer/14110396?hl=en-GB&co=GENIE.Platform%3DAndroid)
 - 2 December 2026, Google's AI Mode checkout now lists Indian retailers: Google quietly updated its AI Mode help page around 1 December: shoppers can now buy from eligible retailers in the US, Australia and India through a Buy button on product listings. Linking a retailer account to Google, which brings loyalty points and member prices, works only in the US and India. For Indian D2C brands, checkout may start inside Google. NMX take: We'd check Merchant Center eligibility and feed quality now, so a Buy button is a switch, not a project. Source: Google Search Help (https://support.google.com/websearch/answer/16833721)
 - 2 December 2026, YouTube lets viewers question a live stream without leaving it: On 30 November, YouTube CEO Neal Mohan announced that Ask YouTube is coming to select live streams. Viewers tap the Gemini sparkle and ask what is happening on screen, or dig deeper into a topic, while the stream keeps playing. It fills a real gap: late joiners no longer need the host, or a busy chat, to catch them up. NMX take: For launch events, a late joiner may get the recap from an AI, not your host. Script for that. Source: @nealmohan (https://x.com/nealmohan/status/2127454188313727358?ref_src=twsrc%5Etfw%7Ctwcamp%5Etweetembed%7Ctwterm%5E2127454188313727358%7Ctwgr%5E%7Ctwcon%5Es1_c10&ref_url=)
-- 19 November 2026, Docker drops the containers from its whale for “Run on Trust”: Docker unveiled a new identity on 19 November. Moby the whale loses the stack of containers on its back, the new line is “Run on Trust”, and the work, designed with branding firm Motto, points Docker at a new job: safely running AI agents. New Sandboxes and AI Governance products launched alongside, so the rebrand has products behind it. NMX take: When the product's job changes, the logo must stop describing the old one. Docker changed just enough. Source: DEV Community (Docker) (https://dev.to/docker/docker-rebrand-2026-new-logo-colors-and-strategy-explained-10g2)
 - 19 November 2026, GTA VI lands, and Xbox markets it without saying its name: Grand Theft Auto VI launched on 19 November on PlayStation 5 and Xbox Series X|S, and viewers watched 125.5 million hours of it in the first 24 hours. Because PlayStation holds its marketing rights, Xbox couldn't name the game, so it gave away a single console built inside an animatronic alligator. Rockstar seeded its own creator kits weeks earlier. NMX take: The biggest launch of the year was won on creators' screens, not billboards. Plan for the watch. Source: Design Week (https://www.designweek.co.uk/the-outline-futurebrand-relaunch-gta-vi-heist-kits-and-a-dalek-23-11-2026/)
 - 19 November 2026, Maker’s Mark builds its new identity out of its red wax: Maker’s Mark launched a new global identity on 17 November with Turner Duckworth London: wheat, oak and plants from its own farm were pressed into the brand's red wax, and the type was drawn from co-founder Margie Samuels’ handwriting. The bottle doesn't change. It is live in the US, UK, China and Australia, with more markets through 2027. NMX take: Own one asset so completely it becomes the brand. Maker’s Mark wax is bourbon’s Tiffany blue. Source: Creative Boom (https://www.creativeboom.com/branding/)
-- 18 November 2026, FutureBrand says the “finished brand” is over: Relaunching 27 years after it was founded, FutureBrand argues that static identity kits can't keep up now that AI and outside creators make so much of a brand's output. Its answer is “brand behaviour”: how a brand looks, moves, talks and sounds, and how an AI trained on it decides. Its report, From Artefact to Infinite, came out 18 November. NMX take: Half agency positioning, half true. If AI makes your ads, your guidelines need rules for judgement. Source: Design Week (https://www.designweek.co.uk/the-outline-futurebrand-relaunch-gta-vi-heist-kits-and-a-dalek-23-11-2026/)
 - 11 November 2026, Koto gives Giffgaff a signpost, a font and “Great tech. No traps.”: Giffgaff unveiled a new identity by Koto at the end of October: a bolder, greener look built around a simple signpost arrow, a tall, punchy custom font called Giffsans, and candid, flash-lit photography in place of glossy stock. Lines like “Great tech. No traps.” give the UK challenger network something to say besides price. NMX take: Telecom branding is usually tariffs in a trench coat. A clear point of view costs less than discounts. Source: Creative Boom (https://www.creativeboom.com/graphic-design/)
+- 10 November 2026, Adobe MAX 2026: your AI assistant can now work inside Photoshop: At MAX in Miami Beach on 10 November, Adobe spread its Creative Agent across Creative Cloud and previewed local MCP connections that let outside agents, such as ChatGPT, Claude or Gemini, edit native Photoshop, Illustrator, Premiere and After Effects files, with layers and sequences kept editable. Adobe is building for a world where your favourite AI isn't Adobe's. NMX take: Not another generator: Adobe let other AIs run its apps. That changes who owns the creative workflow. Source: Digital Trends (https://www.digitaltrends.com/computing/adobe-max-2026-firefly-creative-cloud-ai/)
+- 5 November 2026, Christmas ads go handmade: Levi’s claymation and Prada’s pencil: This season's early standouts are made by hand. Levi’s “Let’s Get Fuzzy” is a stop-motion claymation film starring Gus, a yeti who falls for sweaters, shot at about four hours of work per second. Prada’s “Drawing Prada” puts Maya Hawke and Sadie Sink into hand-drawn scenes by former Disney animator John Pomeroy. NMX take: In a feed full of smooth AI video, visible handwork is the flex. People notice the effort. Source: Creative Bloq (https://www.creativebloq.com/news/the-john-lewis-christmas-advert-is-getting-a-mauling)

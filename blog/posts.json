@@ -29,7 +29,7 @@
   },
   {
    "slug": "openai-skydive-usage-limits-the-cost-of-idle-listening",
-   "title": "OpenAI Skydive usage limits: the cost of idle listening",
+   "title": "OpenAI Skydive usage limits: idle listening still uses your allowance",
    "url": "https://labsnmx.com/blog/openai-skydive-usage-limits-the-cost-of-idle-listening/",
    "date": "2026-12-16",
    "dek": "Skydive uses your shared ChatGPT Work and Codex allowance while it listens or takes action. This practical guide shows how to mute an idle microphone, understand the pause prompts and keep paid-credit use under control.",
@@ -154,7 +154,7 @@
     "in",
     "global"
    ],
-   "most_read": 4,
+   "most_read": 3,
    "live_at": "2026-12-08T18:18:09Z"
   },
   {
@@ -322,15 +322,15 @@
   },
   {
    "slug": "google-november-2026-core-update-calm-guide",
-   "title": "Google’s November 2026 core update: the calm person’s guide (it’s also Black Friday)",
+   "title": "Google’s November 2026 core update has finished: how to check what changed",
    "url": "https://labsnmx.com/blog/google-november-2026-core-update-calm-guide/",
    "date": "2026-11-27",
-   "dek": "Google started its third core update of the year on 10 November, right before the biggest shopping week of the year. Rankings wobble during a rollout, and most of the advice you’ll read this week will make it worse. Here’s what to check, when, and what to leave alone.",
+   "dek": "Google started its third core update of the year on 10 November, and finished on 24 November, right before Black Friday. Here’s which weeks to compare, what to check, and what to leave alone.",
    "takeaways": [
-    "Google began rolling out its November 2026 core update on 10 November, for all sites and languages, and said it could take up to two weeks. It’s the third core update of 2026.",
-    "Don’t judge anything mid-rollout. Google’s advice is to wait until it finishes, then compare a full week afterwards with a week before it started.",
+    "Google’s November 2026 core update started on 10 November and finished on 24 November. It covered all sites and languages, and was the third core update of 2026.",
+    "Google’s advice is to compare a full week after the update with a week before it: here, 25 November to 1 December with 3 to 9 November.",
     "Separate two problems: a ranking drop (your position fell) and a click drop (you rank the same but an AI Overview answers the question). They need different fixes.",
-    "A core update isn’t a penalty. Improve the pages that lost ground for real readers, and ignore anyone selling a guaranteed “recovery” mid-rollout."
+    "A core update isn’t a penalty. Improve the pages that lost ground for real readers, and ignore anyone selling a guaranteed “recovery”."
    ],
    "category": "Growth playbook",
    "track": "growth",
@@ -606,7 +606,7 @@
   },
   {
    "slug": "ten-minute-food-zepto-cafe-swiggy-bolt-blinkit-bistro",
-   "title": "10-minute food: Zepto Cafe vs Swiggy Bolt vs Blinkit Bistro, and why only one model is still growing",
+   "title": "Zepto Cafe vs Blinkit Bistro vs Swiggy Bolt: the alternatives compared",
    "url": "https://labsnmx.com/blog/ten-minute-food-zepto-cafe-swiggy-bolt-blinkit-bistro/",
    "date": "2026-11-20",
    "dek": "In December 2024 every quick-commerce app wanted to deliver hot food in ten minutes. Two years later, kitchens have closed, apps have been shut and one model is quietly growing. The difference wasn’t speed. It was who had to cook.",
@@ -626,7 +626,7 @@
    "regions": [
     "in"
    ],
-   "most_read": 3,
+   "most_read": 4,
    "live_at": "2026-11-20T03:30:00Z"
   },
   {
@@ -707,7 +707,7 @@
   },
   {
    "slug": "zomato-to-eternal-house-of-brands",
-   "title": "Why Zomato renamed itself Eternal: the house-of-brands bet behind India’s best-known food app",
+   "title": "Zomato Limited is now Eternal Limited: the brands it owns and what they do",
    "url": "https://labsnmx.com/blog/zomato-to-eternal-house-of-brands/",
    "date": "2026-11-17",
    "dek": "In 2025 Zomato Ltd became Eternal Ltd, but the app you open at 11 pm kept its name. A year later the founder handed the group CEO job to the man who runs Blinkit. Both moves tell the same story, and it’s a story about brand architecture.",
