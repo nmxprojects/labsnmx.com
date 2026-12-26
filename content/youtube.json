@@ -1,7 +1,7 @@
 {
  "_how": "Written by scripts/build_youtube.py from the public feed of https://www.youtube.com/channel/UC-Y-8OmJ7tm285GW8VNRBwQ. Edit nothing here; it refreshes on every build.",
  "channel": "https://www.youtube.com/channel/UC-Y-8OmJ7tm285GW8VNRBwQ",
- "checked": "2026-12-26",
+ "checked": "2026-12-27",
  "videos": [
   {
    "id": "oH78pAgkvBY",
@@ -12,7 +12,7 @@
    "views": 11,
    "thumb": "https://i4.ytimg.com/vi/oH78pAgkvBY/hqdefault.jpg",
    "short": true,
-   "picday": "2026-12-26",
+   "picday": "2026-12-27",
    "pic": "/assets/yt/oH78pAgkvBY.webp"
   },
   {
@@ -24,7 +24,7 @@
    "views": 1334,
    "thumb": "https://i2.ytimg.com/vi/ixSg75K3U2M/hqdefault.jpg",
    "short": true,
-   "picday": "2026-12-26",
+   "picday": "2026-12-27",
    "pic": "/assets/yt/ixSg75K3U2M.webp"
   },
   {
@@ -36,7 +36,7 @@
    "views": 32,
    "thumb": "https://i1.ytimg.com/vi/dpcYJbAJQhk/hqdefault.jpg",
    "short": true,
-   "picday": "2026-12-26",
+   "picday": "2026-12-27",
    "pic": "/assets/yt/dpcYJbAJQhk.webp"
   },
   {
@@ -48,7 +48,7 @@
    "views": 239,
    "thumb": "https://i2.ytimg.com/vi/Q6JSobuc_r4/hqdefault.jpg",
    "short": true,
-   "picday": "2026-12-26",
+   "picday": "2026-12-27",
    "pic": "/assets/yt/Q6JSobuc_r4.webp"
   },
   {
@@ -60,7 +60,7 @@
    "views": 186,
    "thumb": "https://i2.ytimg.com/vi/mkTuwBykjFM/hqdefault.jpg",
    "short": true,
-   "picday": "2026-12-26",
+   "picday": "2026-12-27",
    "pic": "/assets/yt/mkTuwBykjFM.webp"
   },
   {
@@ -72,7 +72,7 @@
    "views": 190,
    "thumb": "https://i3.ytimg.com/vi/670GxiGR31M/hqdefault.jpg",
    "short": true,
-   "picday": "2026-12-26",
+   "picday": "2026-12-27",
    "pic": "/assets/yt/670GxiGR31M.webp"
   },
   {
@@ -150,7 +150,7 @@
    "published": "2026-09-09T13:01:22+00:00",
    "updated": "2026-11-30T22:50:06+00:00",
    "description": "A new compact electric SUV could be joining Hyundai’s growing EV lineup in India. The @hyundaiindia is expected to bring a futuristic design, next-generation technology and a more compact footprint for Indian roads.\n\nWith a potential 2026 launch, the #HE1i could enter a highly competitive space alongside the #Tata Nexon EV, #Mahindra XUV 3XO EV and Kia Syros EV.\n\nBattery, range, price and final production name are still unconfirmed — but this could be one of Hyundai’s most interesting upcoming EVs for India.\n\nWould you wait for the Hyundai HE1i or buy an EV today?\n\nFollow/subscribe for more AI",
-   "views": 58659,
+   "views": 58667,
    "thumb": "https://i3.ytimg.com/vi/BWPItNVZx8c/hqdefault.jpg",
    "short": true,
    "pic": "/assets/yt/BWPItNVZx8c.webp"
