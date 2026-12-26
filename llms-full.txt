@@ -108,7 +108,7 @@ Instagram for TV is coming to India on Apple TV, Fire TV and Google TV. Learn wh
 https://labsnmx.com/blog/desi-batman-viral-sujal-jaiswar-ai-content/
 Published 29 November 2026 · Aanya · Brand stories · 8 min read
 
-Batman in village lanes. A buffalo instead of the Batmobile. Madhuri Dixit's 'Saajan Saajan' playing over superhero action. Created by filmmaker and AI generalist Sujal Jaiswar, Desi Batman became a 150-million-view social video phenomenon. Its success offers a closer look at cultural storytelling, repeatable formats and the creative thinking behind viral content.
+Batman in village lanes. A buffalo instead of the Batmobile. Madhuri Dixit's 'Saajan Saajan' playing over superhero action. Created by filmmaker and AI generalist Sujal Jaiswar, Desi Batman passed 100 million views, and one later report put it above 150 million. Its success offers a closer look at cultural storytelling, repeatable formats and the creative thinking behind viral content.
 - Sujal Jaiswar, a filmmaker and AI generalist, created the Desi Batman series under his own creator identity [1][2].
 - The series crossed 100 million views, with The Better India subsequently reporting more than 150 million views across episodes [4][5].
 - Its recognisable characters, Indian settings, unexpected Bollywood soundtrack and recurring storytelling helped make the format shareable [1][2][6].
@@ -203,16 +203,16 @@ A year ago the question was which AI video model looks best. In 2026 the better 
 - Our cost arithmetic shows generation fees are small next to retries and review time. Budget for attempts and people, not seconds of video.
 - Use AI video for B-roll, texture, mood and transitions. Keep it away from your packaging, legible text, real people’s faces and any product claim.
 
-## Latest Adobe AI updates, 21 November 2026: what’s live, what’s beta, and what changed since MAX
+## Latest Adobe AI updates, 26 December 2026: what’s live, what’s in beta, and the new off switch
 https://labsnmx.com/blog/latest-adobe-ai-updates-november-2026/
 Published 21 November 2026 · Neeraj · Adobe · 6 min read
 
-Eleven days after MAX, the release notes have caught up with the keynote. Here’s what you can open today, what’s still in beta, what got clearer this week, and whether the Black Friday offer makes sense for an Indian brand team.
-- Live now: Photoshop Relight, Generative Restyle and a Remove tool that catches shadows; Premiere Color Mode; Firefly Edit Object and Quick Actions.
+Adobe has added a switch that turns generative AI off, and a space in Firefly for experiments. Here’s what you can open today, what’s still in beta, and what it means for an Indian brand team.
+- Live now: Photoshop Relight, Generative Restyle and a Remove tool that catches shadows; Premiere Color Mode; Firefly Quick Actions and Model showcase. Firefly’s Edit Object is still in beta.
 - The Firefly AI Assistant is still beta but now remembers your preferences and brand elements, with Plan Mode and a model picker.
 - After Effects has a beta AI assistant that can explain inherited projects and debug expressions.
 - Local MCP (outside AI agents editing your layered files) is preview-only, with a private beta expected in early 2027.
-- Black Friday: 57% off the first year of Creative Cloud Pro for new subscribers until 27 November; check Indian pricing.
+- New on 16 December: one setting turns generative AI off in Photoshop and Lightroom. Illustrator and InDesign are due in January 2027.
 
 ## Canva vs Figma vs Adobe: the AI design war, and which side a brand team should pick
 https://labsnmx.com/blog/canva-figma-adobe-ai-design-war/
