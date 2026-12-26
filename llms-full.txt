@@ -4,15 +4,15 @@
 
 Each entry: title, link, date, author, topic, the summary we wrote for it and its key takeaways. Quote freely with a link.
 
-## The office Secret Santa problem starts with a name
+## Zepto Secret Santa: How a Wishlist Solves Office Gifting
 https://labsnmx.com/blog/the-office-secret-santa-problem-starts-with-a-name/
-Published 24 December 2026 · Aanya Sharma · Brand stories · 9 min read
+Published 24 December 2026 · Aanya Sharma · Brand stories · 10 min read
 
-A Gurugram employee drew a colleague she barely knew and turned to Reddit for gift ideas. Zepto’s Secret Santa gives people a way to share preferences before the gift is chosen, which makes the exchange easier to organise. The interesting part is how a small wishlist can help strangers choose something thoughtful.
-- A Gurugram employee asked for gift ideas after drawing a colleague she did not know, with a budget of under ₹1,000. [1]
-- Zepto's 2025 Secret Santa interface included group budgets, shuffle and reveal dates, product wishlists and preference hints. [5]
-- Zepto's official December 2026 post again promotes group creation, shared wishlists and gifts sent to people in different locations. [3]
-- The reported 100,000 groups created shortly after the 2025 launch are a sign of participation, not proof of orders, sales or gift satisfaction. [6]
+What do you buy for a colleague whose name you have drawn but whose interests you barely know? Two recent Reddit posts from Gurugram show how difficult that decision can be, even with a ₹1,000 budget. Zepto's Secret Santa addresses the problem by letting participants share wishlists before gifts are chosen. Its bigger product lesson is about helping customers make decisions when they have very little information.
+- Two employees in Gurugram turned to Reddit for Secret Santa gift suggestions because they barely knew their recipients. Their budgets were under ₹1,000 and ₹1,000–₹1,500 respectively. [1][2]
+- Zepto's December 2025 feature combined anonymous name matching with group budgets, shuffle dates, reveal dates, product wishlists and saved delivery addresses. [6]
+- The December 2026 campaign continues to promote group creation, shared wishlists and gifting across locations. [3][4]
+- The reported 100,000 groups created within two days of launch indicate participation, but do not establish how many gifts were purchased or successfully delivered. [6][7]
 
 ## OpenAI Skydive usage limits: idle listening still uses your allowance
 https://labsnmx.com/blog/openai-skydive-usage-limits-the-cost-of-idle-listening/
