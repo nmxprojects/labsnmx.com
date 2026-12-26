@@ -386,7 +386,7 @@
    "goal": "Make this poster readable in somebody’s feed. Watch the small one.",
    "win": "Big, short, close, clear. That’s most of typography.",
    "do": "Now do it with your own post",
-   "free": "Canva’s free plan, Figma’s free plan or your phone’s story editor are enough.",
+   "free": "Canva, Figma or your phone’s story editor are enough.",
    "more": "Look at a shelf of magazines from three metres away. You can read exactly the ones that were made by people who did this test.",
    "lab": {
     "type": "type",
@@ -438,7 +438,7 @@
    "date": "2026-12-25",
    "steps": [
     "Pick your brand colour and the colour of the text you put on it.",
-    "Look up the contrast in your design tool or a free contrast checker.",
+    "Look up the contrast in your design tool or an online contrast checker.",
     "Below 4.5? Make the text darker or lighter, not the background. Your brand colour can stay.",
     "Never let colour alone carry the message. Add a word or an icon to red and green.",
     "Go outside with your phone and look at it in daylight."
@@ -485,7 +485,7 @@
     ],
     [
      8,
-     "Free contrast checkers tell you in one second.",
+     "A contrast checker tells you in one second.",
      "A checker on screen"
     ],
     [
@@ -527,7 +527,7 @@
    "goal": "Three backgrounds. Find a text colour for each that everybody can read.",
    "win": "You’ve just learned the number that settles most arguments about colour.",
    "do": "Now check your own colours",
-   "free": "Contrast checkers are free. Most design tools have one built in or as a plugin.",
+   "free": "Most design tools have a contrast checker built in or as a plugin, and there are good ones on the web.",
    "more": "Try this with your logo colours: make a small table with every colour on every other one, and cross out the pairs that fail. Pin it up. You’ll never have the discussion again.",
    "lab": {
     "type": "contrast",
@@ -841,7 +841,7 @@
    "goal": "Bring this photo back. Look at the white frame: is it white?",
    "win": "You did in twenty seconds what a filter can’t: you fixed the cause.",
    "do": "Now do it with your own photo",
-   "free": "The editor on every phone has these sliders. Lightroom on the phone has a free version.",
+   "free": "The editor on every phone has these sliders, and Lightroom’s phone app has them too.",
    "more": "Save your settings as a preset. If your pictures come from the same room at the same hour, that one preset will do most of the work.",
    "lab": {
     "type": "grade",
@@ -869,8 +869,8 @@
    }
   }
  ],
- "desc": "Six lessons on what makes a picture or a poster work: light, cropping, type, contrast and order. No AI and no paid software. You practise on the page.",
- "seo_title": "Graphic design basics for beginners, free and interactive",
- "seo_desc": "Free interactive design lessons for beginners: light, cropping, readable type, colour contrast and layout. Practise on the page, no software needed.",
- "who": "You need nothing at all. Practise here, then try it with your phone and any free editor."
+ "desc": "Six lessons on what makes a picture or a poster work: light, cropping, type, contrast and order. No AI and no software to install. You practise on the page.",
+ "seo_title": "Graphic design basics for beginners, with practice on the page",
+ "seo_desc": "Interactive design lessons for beginners: light, cropping, readable type, colour contrast and layout. Practise on the page, no software needed.",
+ "who": "You need nothing at all. Practise here, then try it with your phone and any photo editor."
 }

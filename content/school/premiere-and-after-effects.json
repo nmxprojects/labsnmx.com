@@ -302,7 +302,7 @@
    "goal": "Break this sentence into captions. Then play it.",
    "win": "Read it aloud once more. It breathes in the right places, doesn’t it?",
    "do": "Now do it in Premiere or CapCut",
-   "free": "CapCut, Instagram’s Edits app and YouTube write captions for free, with some limits by region and plan.",
+   "free": "CapCut, Instagram’s Edits app and YouTube write captions for you, with some limits by region and plan.",
    "more": "Write the captions before you film. If a sentence can’t be broken nicely, it’s too long to say, too.",
    "lab": {
     "type": "caption",
@@ -834,7 +834,7 @@
   }
  ],
  "desc": "Six editing lessons you can practise in the browser: cut the pauses, use J-cuts, break captions where people breathe, mix voice and music, ease an animation and turn a wide video into a tall one.",
- "seo_title": "Learn Premiere Pro and After Effects free, practise in the browser",
- "seo_desc": "Free video editing lessons with practice in the browser: text-based editing, J-cuts, captions, audio levels, easing in After Effects and vertical video.",
- "who": "You can practise here without any program. The steps are for Premiere and After Effects, and we name a free tool for each one."
+ "seo_title": "Learn Premiere Pro and After Effects by doing, in the browser",
+ "seo_desc": "Video editing lessons with practice in the browser: text-based editing, J-cuts, captions, audio levels, easing in After Effects and vertical video.",
+ "who": "You can practise here without any program. The steps are for Premiere and After Effects, and we name another tool that does it for each one."
 }

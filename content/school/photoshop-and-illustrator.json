@@ -71,7 +71,7 @@
     ],
     [
      7,
-     "You’ll use this every single day. Practise it for free, link below.",
+     "You’ll use this every single day. Practise it with me, link below.",
      "The practice piece on a phone"
     ]
    ],
@@ -747,7 +747,7 @@
    "goal": "Pull the two round handles until your line covers the dashed one. Three lines, each a bit trickier.",
    "win": "You’ve drawn three clean curves with two points each. That is the pen tool.",
    "do": "Now do it in Illustrator",
-   "free": "Inkscape is free and has the same pen. Figma’s pen works in the browser.",
+   "free": "Inkscape has the same pen and costs nothing. Figma’s pen works in the browser.",
    "more": "Practise with letters. An S has only a handful of points, and if yours looks good, everything else will. Then try the Curvature tool (Shift + ~): it’s quicker for soft shapes, and you’ll understand what it does behind the scenes.",
    "lab": {
     "type": "pen",
@@ -940,7 +940,7 @@
    "goal": "Crop it, expand it or redo it? Decide for eight cases.",
    "win": "That’s the decision a production designer makes fifty times a day.",
    "do": "Now do it in Photoshop",
-   "free": "Adobe Express and Canva resize a design into other formats on their paid plans. Cropping is free everywhere.",
+   "free": "Adobe Express and Canva resize a design into other formats on their paid plans. Cropping works in any editor.",
    "more": "Plan it at the shoot instead: take one picture with a lot of plain background on all sides. Ten seconds there save an hour here.",
    "lab": {
     "type": "sort",
@@ -1001,7 +1001,7 @@
   }
  ],
  "desc": "Six lessons on the moves you use every day in Photoshop and Illustrator: layer masks, removing objects, Generative Fill, working without destroying anything, the pen tool and extending a picture. Practise in the browser first.",
- "seo_title": "Learn Photoshop and Illustrator free, with practice in the browser",
- "seo_desc": "Free Photoshop and Illustrator lessons you can practise in your browser: layer masks, the Remove tool, Generative Fill, smart objects and the pen tool.",
- "who": "You can practise all of it here without Adobe. For the real thing you need Photoshop or Illustrator, or one of the free tools we name in each lesson."
+ "seo_title": "Learn Photoshop and Illustrator, with practice in the browser",
+ "seo_desc": "Photoshop and Illustrator lessons you can practise in your browser: layer masks, the Remove tool, Generative Fill, smart objects and the pen tool.",
+ "who": "You can practise all of it here without Adobe. For the real thing you need Photoshop or Illustrator, or the other tool we name in each lesson."
 }

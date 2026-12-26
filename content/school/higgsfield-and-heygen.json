@@ -139,7 +139,7 @@
    "min": 3,
    "date": "2026-12-25",
    "steps": [
-    "Create a free account and open the avatars.",
+    "Create an account and open the avatars.",
     "For the first try, take a ready-made avatar. Your own twin can come later.",
     "Paste a script of about 100 words. Read it aloud first. Where you stumble, the avatar will too.",
     "Write numbers and names the way they’re spoken: “twenty-five euros”, “en em ex labs”.",
@@ -410,7 +410,7 @@
    "goal": "Five things in this picture can’t be right. Tap them.",
    "win": "Five out of five. You’ve got the eye that the comment section has.",
    "do": "Now check your own pictures",
-   "free": "Your eyes are free. So is a friend’s first look.",
+   "free": "You don’t need one. Your own eyes and a friend’s first look do the job.",
    "more": "Turn it into a game for your followers: “There’s one mistake in this picture.” It’s honest, it’s fun, and people look at your work for a full minute.",
    "lab": {
     "type": "spot",
@@ -923,7 +923,7 @@
   }
  ],
  "desc": "Six lessons on making AI video that doesn’t look like AI video: camera moves for Higgsfield, light in a prompt, one character across shots, a first HeyGen avatar, translations and the mistakes to look for.",
- "seo_title": "Learn Higgsfield and HeyGen free: AI video for beginners",
- "seo_desc": "Free AI video lessons for beginners: camera moves for Higgsfield, light prompts, consistent characters with Soul ID, HeyGen avatars, video translation and spotting AI mistakes.",
- "who": "You can practise without an account. For the real thing you need Higgsfield or HeyGen. HeyGen has a free plan; check both price pages, because they change often."
+ "seo_title": "Learn Higgsfield and HeyGen: AI video for beginners",
+ "seo_desc": "AI video lessons for beginners: camera moves for Higgsfield, light prompts, consistent characters with Soul ID, HeyGen avatars, translation and AI mistakes.",
+ "who": "You can practise without an account. For the real thing you need Higgsfield or HeyGen. Check both price pages before you start, because the plans change often."
 }

@@ -113,7 +113,7 @@
    "goal": "Add the four pieces one by one and watch the answer change.",
    "win": "You’ve just written a prompt that most people never get to. The four pieces are the same for every job.",
    "do": "Now do it in Claude or ChatGPT",
-   "free": "Both have a free plan, and this lesson works on it.",
+   "free": "You can start in both without paying, and that’s enough for this lesson.",
    "more": "Put your four lines in a note on your phone with blanks in them. Next time you only fill in the blanks. When a prompt works well twice, keep it.",
    "lab": {
     "type": "prompt",
@@ -269,7 +269,7 @@
    "goal": "Give it an example, then say what to copy and what to leave alone.",
    "win": "One example did what ten adjectives couldn’t. That’s the trick professionals use every day.",
    "do": "Now do it with your own writing",
-   "free": "Works on the free plans of both.",
+   "free": "It works on the basic plan of both.",
    "more": "Do the same with pictures. Attach one you like and name the one thing to copy: only the light, only the colours, only the angle.",
    "lab": {
     "type": "prompt",
@@ -424,7 +424,7 @@
    "goal": "Sort the cards: which ones would you check before you repeat them?",
    "win": "You’ll never have to wonder again which sentence to check.",
    "do": "Now do it with a real answer",
-   "free": "Web search is part of both free plans, with limits.",
+   "free": "Web search is part of the basic plan of both, with limits.",
    "more": "Turn it round. Paste your own text and ask: “List every claim in here that a reader could check, and what you’d need to prove it.” It’s a very good proofreader of facts.",
    "lab": {
     "type": "sort",
@@ -758,7 +758,7 @@
    "goal": "Add your four sentences and watch the page grow up.",
    "win": "That’s a page brief. You can hand it to an AI, a freelancer or yourself.",
    "do": "Now build a real one",
-   "free": "You can build and look at a page on Claude’s free plan.",
+   "free": "You can build and look at a page on Claude’s basic plan.",
    "more": "Ask for one thing people can move: a slider that works out the price, a colour picker, a map of the seats. That’s where a page stops being a leaflet. Our premium course on 3D websites goes on from there.",
    "lab": {
     "type": "prompt",
@@ -924,7 +924,7 @@
    "goal": "Rule or wish? Sort them.",
    "win": "Your next instructions will be short, and they’ll be followed.",
    "do": "Now write your five rules",
-   "free": "Projects and settings for all chats exist on the free plans too, with limits.",
+   "free": "Projects and settings for all chats exist on the basic plans too, with limits.",
    "more": "Write one rule about what to do when it’s unsure: “If something is missing, ask me one question before you start.” It saves more time than all the others together.",
    "lab": {
     "type": "sort",
@@ -988,7 +988,7 @@
   }
  ],
  "desc": "Six short lessons on Claude and ChatGPT for people who have never used them, or who get vague answers. Ask clearly, show an example, check the facts and build a small web page.",
- "seo_title": "Learn Claude and ChatGPT for beginners, free",
- "seo_desc": "Free Claude and ChatGPT lessons for beginners: write a clear prompt, show an example, check facts, choose between the two and build a web page. No sign-up.",
- "who": "You need a free account with Claude or ChatGPT, and nothing else. Everything here works in both."
+ "seo_title": "Learn Claude and ChatGPT from zero: a course for beginners",
+ "seo_desc": "Claude and ChatGPT lessons for beginners: write a clear prompt, show an example, check facts, choose between the two and build a web page.",
+ "who": "You need an account with Claude or ChatGPT, and nothing else. Everything here works in both."
 }

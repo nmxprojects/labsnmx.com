@@ -1,4 +1,4 @@
-/* NMX Labs, v137: the free paths in Learn. Ticks for finished lessons, the filters, and the card at the end of a path.
+/* NMX Labs, v137 and v138: the paths in Learn. Ticks for finished lessons, and the card at the end of a path.
    What you've finished and your name on the card stay in your own browser. */
 (function () {
   'use strict';
@@ -9,24 +9,11 @@
   function ticks() {
     var d = done();
     $$('[data-done]').forEach(function (li) { var y = !!d[li.getAttribute('data-done')]; li.classList.toggle('is-done', y); var a = $('a', li), s = $('.sr-done', a); if (y && !s) a.insertAdjacentHTML('beforeend', '<span class="sr-done" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">, done</span>'); else if (!y && s) s.remove(); });
-    var c = $('[data-count]'); if (c) { var n = $$('.lf-w [data-done].is-done').length, all = +c.getAttribute('data-n'); $('b', c).textContent = n; $('i', c).style.width = n / all * 100 + '%'; }
-    var st = $('[data-start]'), nx = $('.sp-list li:not(.is-done) a'), any = $('.sp-list .is-done'); if (st && any && nx) { st.href = nx.getAttribute('href'); st.textContent = 'Go on: ' + $('h2', nx).textContent; }
+    var c = $('[data-count]'); if (c) { var n = $$('[data-row] [data-done].is-done').length; $('b', c).textContent = n; c.hidden = !n; }
+    var st = $('[data-start]'), nx = $('.sp-list li:not(.is-done) a'), any = $('.sp-list .is-done'); if (st && any && nx) { st.href = nx.getAttribute('href'); st.textContent = 'Go on: ' + $('h3', nx).textContent.replace(/^\d+\. /, ''); }
     if (cardDraw) cardDraw();
   }
   D.addEventListener('nmx-lab', ticks); addEventListener('pageshow', ticks);
-
-  /* where are you today? */
-  $$('[data-routes]').forEach(function (box) { box.addEventListener('click', function (e) { var b = e.target.closest('[data-route]'); if (!b) return; $$('[data-route]', box).forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); $$('[data-route-list]', box).forEach(function (o) { o.hidden = o.getAttribute('data-route-list') !== b.getAttribute('data-route'); }); ev('learn_route', b.textContent); }); });
-
-  /* filters */
-  var F = $('[data-filter]');
-  if (F) {
-    var S = { lv: '', ai: '', tool: '' }, out = $('output', F), apply = function () {
-      var n = 0; $$('[data-pw]').forEach(function (p) { var k = 0; $$('[data-lv]', p).forEach(function (li) { var y = (!S.lv || li.getAttribute('data-lv') === S.lv) && (!S.ai || li.getAttribute('data-ai') === S.ai) && (!S.tool || li.getAttribute('data-tools').split('|').indexOf(S.tool) > -1); li.hidden = !y; if (y) k++; }); p.hidden = !k; n += k; });
-      out.textContent = S.lv || S.ai || S.tool ? (n ? n + (n === 1 ? ' lesson fits.' : ' lessons fit.') : 'No lesson fits all three. Take one filter off.') : '';
-    };
-    F.addEventListener('click', function (e) { var b = e.target.closest('[data-f]'); if (!b) return; var k = b.getAttribute('data-f'), v = b.getAttribute('data-v'); S[k] = S[k] === v ? '' : v; $$('[data-f="' + k + '"]', F).forEach(function (x) { x.setAttribute('aria-pressed', x.getAttribute('data-v') === S[k]); }); apply(); if (v) ev('learn_filter', k + '|' + v); });
-  }
 
   /* the card */
   var C = $('[data-card]');

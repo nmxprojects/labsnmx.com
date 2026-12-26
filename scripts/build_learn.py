@@ -155,7 +155,7 @@ def load(today):
     return live
 
 DEFAULT_COURSES = [{'slug': 'creator-school', 'title': 'Creator school', 'short': 'Make videos people finish', 'tone': 'y', 'quiz': 'quiz-youtube',
-                    'desc': 'Free lessons on making YouTube and short videos.'}]
+                    'desc': 'Lessons on making YouTube and short videos.'}]
 # v72 (11 Dec 2026): the three short courses grew from three lessons to five. Their course text is updated here, at build
 # time, so content/courses.json never has to be uploaded. Each change applies only while the field still holds the old
 # wording, so anything edited in courses.json later wins.
@@ -178,6 +178,21 @@ COURSE_TEXT_V72 = {
                'A free GEO course: how AI search picks sources, answer-first pages, proof and freshness, a monthly AI visibility test and useful structured data.'),
   'faq': ('Yes, free and without sign-up. Three short lessons and a quiz.', 'Yes, free and without sign-up. Short lessons and a quiz.')},
 }
+PLAIN_V138 = {   # v138: our own courses no longer lead with "free"; each line changes only while it still has the old wording
+ 'creator-school': {'seo_title': 'YouTube course for beginners: shoot, edit and grow on a phone', 'seo_desc': 'A YouTube course for beginners: shoot on the phone you already have, fix light and sound for almost nothing, edit, write titles and thumbnails people click, and learn how creators get paid.',
+                    'faq': {'Is the YouTube course really free?': ['How do I start?', 'Open lesson 1. The written lessons, quizzes and games are open to everybody, and your progress is saved in your own browser.']}},
+ 'brand-identity-weekend': {'seo_title': 'Brand identity course for small businesses: positioning, logo, colour and type', 'seo_desc': 'A brand identity course for small businesses: positioning, a logo that works small, colour and type, brand voice and one-page guidelines.',
+                    'faq': {'Is this brand identity course free?': ['How do I start?', 'Open lesson 1. Each lesson takes about five minutes and ends with a short quiz.'], 'Do I need design software?': ['Do I need design software?', 'No. You can do the exercises on paper, in Canva, in Figma or in the Affinity apps.']}},
+ 'meta-ads-small-budgets': {'seo_title': 'Meta ads course for small budgets: Facebook and Instagram ads for small businesses', 'seo_desc': 'A Meta ads course for small budgets: how ads get shown, the numbers to watch, a weekly routine, creative variety and your first campaign.',
+                    'faq': {'Is this Meta ads course free?': ['How do I start?', 'Open lesson 1. Every lesson and the quiz are open to everybody.']}},
+ 'found-in-ai-answers': {'seo_title': 'GEO course: how to get your brand cited in ChatGPT, Perplexity and Google AI answers', 'seo_desc': 'A GEO course: how AI search picks sources, answer-first pages, proof and freshness, a monthly AI visibility test and useful structured data.',
+                    'faq': {'Is this GEO course free?': ['How do I start?', 'Open lesson 1. The lessons are short, and each one ends with a quiz.']}}}
+def _plain(cs):
+    for c in cs:
+        for k, v in PLAIN_V138.get(c.get('slug'), {}).items():
+            if k == 'faq': c['faq'] = [v.get(x[0], x) for x in (c.get('faq') or [])]
+            elif re.search(r'\bfree\b', str(c.get(k, '')), re.I): c[k] = v
+    return cs
 def _course_text(cs):
     for c in cs:
         for k, (old, new) in COURSE_TEXT_V72.get(c.get('slug'), {}).items():
@@ -186,7 +201,7 @@ def _course_text(cs):
     return cs
 def courses():
     p = os.path.join(ROOT, 'content', 'courses.json')
-    try: return _course_text(json.load(open(p, encoding='utf-8'))) if os.path.exists(p) else DEFAULT_COURSES
+    try: return _plain(_course_text(json.load(open(p, encoding='utf-8')))) if os.path.exists(p) else DEFAULT_COURSES
     except Exception: return DEFAULT_COURSES
 def course_of(slug): return next((c for c in courses() if c['slug'] == slug), DEFAULT_COURSES[0])
 
@@ -290,8 +305,8 @@ def build_hub(lessons):
 </section>
 ''')
     total = len(lessons)
-    desc = (f'Free short courses for people who make and market things: {", ".join(c["title"] for c in cs)}. '
-            'Bite-size lessons, a quick quiz on each, written by a working studio. No sign-up.')
+    desc = (f'Short courses for people who make and market things: {", ".join(c["title"] for c in cs)}. '
+            'Bite-size lessons, a quick quiz on each, written by a working studio.')
     body = f'''<main class="wrap">
 <div class="learn-head">
 <header class="page-head">
@@ -315,18 +330,18 @@ def build_hub(lessons):
         if st.data() and os.path.exists(os.path.join(ROOT, 'assets', 'studio.js')):
             body3, desc3, ld3 = st.hub(sys.modules[__name__], lessons, cs)
             ts, extra_css, extra_js, title3 = [], '', '', 'Learn design, video and AI by making things | NMX Labs'
-            try:                                                        # v137: the free paths stand between the studio and the premium courses
+            try:                                                        # v137: the paths stand between the studio and the premium courses
                 import school_v137 as sc; ts = sc.data(dt.datetime.now(IST).date().isoformat())
-                if ts: body3, desc3, ld3 = st.with_paths(sc, ts, body3, ld3); extra_css, extra_js, title3 = sc.CSS, sc.JS, 'Free design, video and AI lessons you practise online | NMX Labs'
-            except Exception as e: ts = []; print('Free paths on Learn skipped: ' + str(e))
-            wr('learn/index.html', page('/learn/', title3, desc3, body3.replace('%%PATHS%%', '').replace('%%SECTIONS%%', ''.join(secs)), ld3, '/learn/', f'{SITE}/assets/studio/still-home.jpg',
+                if ts: body3, desc3, ld3 = st.with_paths(sc, ts, body3, ld3); extra_css, extra_js, title3 = sc.CSS, sc.JS, 'Design, video and AI lessons you practise on the page | NMX Labs'
+            except Exception as e: ts = []; print('Paths on Learn skipped: ' + str(e))
+            wr('learn/index.html', page('/learn/', title3, desc3, body3.replace('%%PATHS%%', '').replace('%%END%%', '').replace('%%GATE%%', '').replace('%%SECTIONS%%', ''.join(secs)), ld3, '/learn/', f'{SITE}/assets/studio/still-home.jpg',
                extra_css=st.head_hub() + extra_css, extra_js=st.JS_HUB + extra_js)); return
     except Exception as e: print('Learn studio skipped: ' + str(e))
     ld = [{'@context': 'https://schema.org', '@type': 'ItemList', 'name': 'NMX Labs short courses', 'description': desc, 'url': SITE + '/learn/',
            'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'item': {'@type': 'Course', 'name': c['title'], 'description': c.get('desc', ''), 'url': f"{SITE}/learn/{c['slug']}/",
                                 'provider': {'@type': 'Organization', 'name': 'NMX Labs', 'url': SITE + '/'}}} for i, c in enumerate(cs)]}]
     first_img = f"{SITE}/assets/learn/{lessons[0]['image']}.jpg" if lessons and lessons[0]['has_img'] else None
-    wr('learn/index.html', page('/learn/', 'Learn: free short courses on video, branding, Meta ads and AI search | NMX Labs', desc, body, ld, '/learn/', first_img,
+    wr('learn/index.html', page('/learn/', 'Learn: short courses on video, branding, Meta ads and AI search | NMX Labs', desc, body, ld, '/learn/', first_img,
        extra_js='<script defer src="/assets/school.js"></script>\n'))
 
 GAME_CARDS = [('wheel', 'g-o', 'wheel', 'Spin the wheel', 'Spin, land on a topic, answer the question. Double points if you’re lucky.'),
@@ -398,10 +413,10 @@ def build_course(c, lessons):
     body = f"""<main class="wrap">
 <header class="page-head course-hero course-hero--{tone}">
   <p class="crumbs"><a href="/">Home</a> / <a href="/learn/">Learn</a> / {esc(c['title'])}</p>
-  <p class="course-kick">Free short course · {len(mine)} lessons · about {mins} minutes</p>
+  <p class="course-kick">Short course · {len(mine)} lessons · about {mins} minutes</p>
   <h1>{esc(c['title'])}</h1>
   <p>{esc(c.get('seo_desc') or c.get('desc', ''))}</p>
-  <p class="course-facts"><span>Free, no sign-up</span><span>Beginner friendly</span><span>Quiz after every lesson</span><span>By {' and '.join(authors)}, NMX Labs</span></p>
+  <p class="course-facts"><span>Beginner friendly</span><span>Quiz after every lesson</span><span>By {' and '.join(authors)}, NMX Labs</span></p>
   <a class="btn" href="/learn/{mine[0]['slug']}/">Start lesson 1</a>
 </header>
 <section class="course" aria-labelledby="lessonsH">
@@ -414,7 +429,7 @@ def build_course(c, lessons):
   </div>
   <aside class="course-side">
     <div class="side-card side-card--{tone}"><h2>Quiz yourself</h2><p>Every question from this course, shuffled, with the answers explained.</p><a class="btn" href="/play/#{c.get('quiz', 'daily')}">Take the quiz</a></div>
-    <div class="side-card"><h2>More free courses</h2><p>{' · '.join(f'<a href="/learn/{o["slug"]}/">{esc(o["title"])}</a>' for o in courses() if o['slug'] != c['slug'] and any(x['course'] == o['slug'] for x in lessons))}</p></div>
+    <div class="side-card"><h2>More courses</h2><p>{' · '.join(f'<a href="/learn/{o["slug"]}/">{esc(o["title"])}</a>' for o in courses() if o['slug'] != c['slug'] and any(x['course'] == o['slug'] for x in lessons))}</p></div>
     <div class="side-card"><h2>New lessons most weeks</h2><p>One notification when the next lesson is out.</p><button class="btn" type="button" data-follow="course_{c['slug']}">Notify me</button></div>
   </aside>
 </section>
@@ -425,7 +440,6 @@ def build_course(c, lessons):
            'teaches': [x['takeaways'][0] for x in mine if x.get('takeaways')],
            'provider': {'@type': 'Organization', 'name': 'NMX Labs', 'sameAs': SITE + '/', 'url': SITE + '/'},
            'image': f"{SITE}/assets/learn/{mine[0]['image']}.jpg" if mine[0]['has_img'] else f'{SITE}/favicon-512.png',
-           'offers': [{'@type': 'Offer', 'category': 'Free', 'price': 0, 'priceCurrency': 'USD'}],
            'hasCourseInstance': [{'@type': 'CourseInstance', 'courseMode': 'Online', 'courseWorkload': iso_minutes(mins),
                                   'instructor': [{'@type': 'Person', 'name': a} for a in authors]}],
            'syllabusSections': [{'@type': 'Syllabus', 'name': x['title'], 'description': x['dek'], 'timeRequired': iso_minutes(x['read_min'])} for x in mine],
@@ -451,9 +465,9 @@ def build(today=None):
         st.courses(sys.modules[__name__], today)
         if st.privacy(): WRITTEN.append('privacy-policy.html')
     except Exception as e: print('Premium courses skipped: ' + str(e))
-    try:                                                                # v137: the free paths, one page per lesson and path
+    try:                                                                # v137: the paths, one page per lesson and path
         import school_v137 as sc; sc.build(sys.modules[__name__], today)
-    except Exception as e: print('Free paths skipped: ' + str(e))
+    except Exception as e: print('Paths skipped: ' + str(e))
     build_play(lessons, extra)
     return lessons
 
@@ -469,7 +483,7 @@ def urls(today=None):
     except Exception as e: print('Premium course addresses skipped: ' + str(e))
     try:
         import school_v137 as sc; out += sc.urls(today)                 # v137
-    except Exception as e: print('Free path addresses skipped: ' + str(e))
+    except Exception as e: print('Path addresses skipped: ' + str(e))
     return out + [(f"/learn/{x['slug']}/", x['modified']) for x in lessons]
 
 if __name__ == '__main__':

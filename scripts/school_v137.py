@@ -1,29 +1,42 @@
 #!/usr/bin/env python3
-"""v137 (25 Dec 2026): the free paths in Learn. Seven paths with six lessons each, open to everybody and to every search engine.
+"""v137, redrawn in v138 (26 Dec 2026): the seven paths in Learn, with six lessons each, shown like the shelves of a shop.
 
-content/school/<path>.json   one file per path: title, wall colour, and its lessons with text, practice piece, quiz, sources and the
+content/school/<path>.json   one file per path: title, colour, and its lessons with text, practice piece, quiz, sources and the
                              60-second version. Edit those, never the pages in learn/. A lesson with a date in the future waits for it.
 content/school/videos.json   optional: {"lesson-slug": "YouTube id"}. The video then stands above the 60-second version.
+assets/learn/obj/            our own objects, one picture each: the object on the left, its shadow on the right, plus obj.json with the sizes.
+
+The lessons open with the studio pass (name, email, phone; assets/learn-pass.js). Without it a page shows what the lesson is about and its
+short answer; everything inside .sl-in opens with the pass. The text is in the page, so search engines can read it, and the structured data
+says plainly which part needs a sign-up. OPEN lists the lessons anybody can try without a pass.
 
 lessons()/paths()  build learn/<slug>/index.html and learn/<path>/index.html
-hub()              the part of /learn/ between the 3D studio and the premium courses
+hub()              the part of /learn/ between the 3D studio and the premium courses; hub_end() what stands at the foot of it
 index()            learn/lessons.json, a list for machines: what each lesson teaches, for whom, how long, with which tools
 urls(), llms()     for the sitemap and for llms.txt and llms-full.txt
 pictures()         one picture per lesson and path for sharing, drawn once (needs Pillow; without it the studio picture is used)"""
 import os, json, html, re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SITE, VER = 'https://labsnmx.com', '137'
+SITE, VER = 'https://labsnmx.com', '138'
 esc = lambda s: html.escape(str(s), quote=True)
 nb = lambda t: re.sub(r'(\w+-\w+)', r'<span style="white-space:nowrap">\1</span>', esc(t))   # a hyphenated word stays on one line
 LV = {1: 'Beginner', 2: 'Intermediate', 3: 'Advanced'}
 TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
-NAVY = '#000F52'
-PIC = {'start-with-ai': 'studio/still-web.webp', 'design-basics': 'learn/lab/light.webp', 'photoshop-and-illustrator': 'learn/lab/rm-b.webp', 'premiere-and-after-effects': 'studio/still-talk.webp',
-       'higgsfield-and-heygen': 'studio/still-reel.webp', 'content-creation': 'studio/still-library.webp', 'mix-and-match': 'studio/still-agent.webp'}
-ROUTES = [('It’s my first day', ['find-the-light', 'write-a-good-prompt', 'first-line-that-stops-people']),
-          ('I’ve made a few things', ['photoshop-layer-mask', 'cut-pauses-in-premiere', 'camera-moves-for-ai-video']),
-          ('I do this for work', ['which-ai-tool-for-what', 'one-picture-every-format', 'connect-higgsfield-heygen-claude'])]
+ARR = '<svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
+KEYI = '<svg class="ky" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="12" r="4.2"/><path d="M12.2 12H21v3.4M17 12v2.6"/></svg>'
+OPEN = {'find-the-light'}
+# the object that stands for each lesson
+ITEM = {'write-a-good-prompt': 'bubble', 'show-ai-an-example': 'cards', 'check-what-ai-tells-you': 'lens2', 'claude-or-chatgpt': 'bubble2', 'make-a-web-page-with-ai': 'phone2', 'give-ai-standing-instructions': 'key',
+        'find-the-light': 'lamp', 'crop-a-photo': 'ruler', 'headline-people-can-read': 'pencil', 'colour-contrast': 'swatch', 'fix-a-poster': 'eraser2', 'fix-photo-colour': 'camera2',
+        'photoshop-layer-mask': 'layers', 'remove-object-photoshop': 'eraser', 'photoshop-generative-fill': 'spark', 'edit-without-destroying': 'layers2', 'illustrator-pen-tool': 'handle', 'one-picture-every-format': 'phones2',
+        'cut-pauses-in-premiere': 'clapper', 'captions-people-can-read': 'bubble3', 'j-cut-and-l-cut': 'timeline', 'mix-voice-and-music': 'mic2', 'easing-in-after-effects': 'handle2', 'wide-video-to-vertical': 'phones',
+        'camera-moves-for-ai-video': 'camera', 'first-heygen-avatar-video': 'clapper2', 'spot-ai-mistakes': 'lens', 'light-prompts-for-ai': 'lamp2', 'same-character-every-shot': 'cards2', 'translate-a-video-heygen': 'reel2',
+        'first-line-that-stops-people': 'pencil2', 'sixty-second-script': 'book', 'one-idea-many-posts': 'spark2', 'carousel-people-swipe': 'phone', 'b-roll-that-means-something': 'reel', 'read-a-retention-graph': 'ruler2',
+        'which-ai-tool-for-what': 'snap', 'adobe-in-claude-and-chatgpt': 'brush', 'connect-higgsfield-heygen-claude': 'remote', 'product-photo-to-video-ad': 'snap2', 'presenter-video-with-b-roll': 'mic', 'one-video-everywhere': 'cable'}
+SET = {'start-with-ai': ('Claude and ChatGPT', '#d9deec'), 'design-basics': ('Design by hand', '#f0e3c4'), 'photoshop-and-illustrator': ('Photoshop and Illustrator', '#f1dde1'), 'premiere-and-after-effects': ('Premiere and After Effects', '#dbe4d6'),
+       'higgsfield-and-heygen': ('Higgsfield and HeyGen', '#f3ded3'), 'content-creation': ('Content without AI', '#ece4d4'), 'mix-and-match': ('Mix and match', '#d8dcea')}
+FIRST = ['find-the-light', 'write-a-good-prompt', 'first-line-that-stops-people', 'photoshop-layer-mask', 'cut-pauses-in-premiere', 'camera-moves-for-ai-video', 'captions-people-can-read', 'which-ai-tool-for-what']   # the shelf "Start here"
 
 def data(today=None):
     d, out = os.path.join(ROOT, 'content', 'school'), []
@@ -38,23 +51,78 @@ def videos():
     p = os.path.join(ROOT, 'content', 'school', 'videos.json')
     try: return {k: v for k, v in json.load(open(p, encoding='utf-8')).items() if re.fullmatch(r'[\w-]{11}', str(v))} if os.path.exists(p) else {}
     except Exception as e: print(f'content/school/videos.json: {e}; skipped'); return {}
-navy = lambda t: ' navy' if t['wall'].upper() == NAVY else ''
 def link(s):   # an address to copy inside a step: one tap selects it
     return re.sub(r'(https://[^\s<“”]+?)(?=[.,;:]?(?:\s|$))', r'<code class="sl-code">\1</code>', esc(s))
 def clip(s, n=156):
     if len(s) <= n: return s
     c = s[:n]; k = max(c.rfind('. '), c.rfind('? '))
     return c[:k + 1] if k > 70 else c[:c.rfind(' ')].rstrip(',;:') + '…'
-def share(kind, slug): p = f'assets/learn/share/{slug}.jpg'; return f'{SITE}/{p}' if os.path.exists(os.path.join(ROOT, p)) else f'{SITE}/assets/studio/still-home.jpg'
+def share(kind, slug): p = f'assets/learn/card/{slug}.jpg'; return f'{SITE}/{p}' if os.path.exists(os.path.join(ROOT, p)) else f'{SITE}/assets/studio/still-home.jpg'
 ORG = {'@type': 'Organization', 'name': 'NMX Labs', 'url': SITE + '/', 'logo': {'@type': 'ImageObject', 'url': f'{SITE}/favicon-512.png'}}
 crumbs = lambda *L: {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'name': n, 'item': SITE + u} for i, (n, u) in enumerate(L)]}
-CSS = f'<link rel="stylesheet" href="/assets/labs.css?v={VER}">\n'
-JS = f'<script type="module" src="/assets/labs.js?v={VER}"></script>\n<script defer src="/assets/paths.js?v={VER}"></script>\n'
+
+# ------------------------------------------------------------------ the objects
+def _obj():
+    try: return json.load(open(os.path.join(ROOT, 'assets', 'learn', 'obj', 'obj.json'), encoding='utf-8'))
+    except Exception: return {}
+OBJ = _obj()
+def ob(n, style='', cls='', eager=False, tile=False):
+    """one object: its shadow and itself, two layers of the same picture. Sizes are in units (--u); it stands on its own middle in a tile, on its foot in a scene."""
+    m = OBJ.get(n)
+    if not m: return ''
+    ax, ay = (m['cx'], m['cy']) if tile else (m['ax'], m['ay']); k = min(1.5, 1.62 / max(m['ow'], m['oh'] * 1.1)) if tile else 1
+    src = f'/assets/learn/obj/{n}.webp?v={VER}'; at = f'width="{m["pw"]}" height="{m["ph"]}" {"fetchpriority=high" if eager else "loading=lazy"} decoding="async"'
+    return f'<span class="ob{" " + cls if cls else ""}" style="--w:{m["w"]};--h:{m["h"]};--ax:{ax};--ay:{ay}{f";--k:{k:.2f}" if tile else ""}{";" + style if style else ""}"><img class="s" src="{src}" alt="" {at}><img class="o" src="{src}" alt="" {at}></span>'
+# six places on the table, along the two directions of the grid: right, down, and where each one comes from
+_A, _B = (.804, .456), (.595, -.616)
+SPOT = [(-1, -.5), (0, -.5), (1, -.5), (-1, .5), (0, .5), (1, .5)]
+def scene(t, eager=False, step=1.78):
+    out = ''
+    for i, l in enumerate(t['lessons'][:6]):
+        a, b = SPOT[i]; x, y = step * (a * _A[0] + b * _B[0] * 1.06), step * (a * _A[1] + b * _B[1] * 1.06)
+        m = OBJ.get(ITEM.get(l['slug'])); up = m['ay'] - m['cy'] + m['oh'] / 2 if m else 0; y += max(0, up - .62) if a == -1 and b > 0 else 0             # a tall one at the back stands a little further in, so its head stays in the picture
+        f = [(-1.5, 0), (0, -1.5), (1.5, 0), (-1.5, 0), (0, 1.5), (1.5, 0)][i]; fx, fy = f[0] * _A[0] + f[1] * _B[0], f[0] * _A[1] + f[1] * _B[1]
+        out += ob(ITEM.get(l['slug'], 'cards'), f'--x:{x:.3f};--y:{y:.3f};--fx:{fx:.2f};--fy:{fy:.2f};--d:{[1, 0, 2, 3, 1, 4][i]}', eager=eager)
+    return f'<div class="scn" aria-hidden="true">{out}</div>'
+def about(l): return f'{LV[l["level"]]}, {l["min"]} min'
+def card(l, t, cls='', n=0, h='h3'):
+    tools = '|'.join(l['tools']); first = f' data-first="{FIRST.index(l["slug"])}"' if l['slug'] in FIRST else ''
+    return (f'<li{f" class={chr(34)}{cls}{chr(34)}" if cls else ""} data-done="{l["slug"]}" data-lv="{l["level"]}" data-ai="{int(l["ai"])}" data-tools="{esc(tools)}"{first}><a href="/learn/{l["slug"]}/"><span class="tile">{ob(ITEM.get(l["slug"], "cards"), tile=True)}<i class="dn" aria-hidden="true">{TICK}</i></span>'
+            f'<{h}>{f"{n}. " if n else ""}{esc(l["short"])}</{h}><small>{about(l)}</small></a></li>')
+
+# ------------------------------------------------------------------ hearts, sharing, comments, the pass
+HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.6s-7.6-4.6-9.4-9.3C1.4 8.1 3.4 4.6 6.9 4.6c2.1 0 3.6 1.2 5.1 3 1.5-1.8 3-3 5.1-3 3.5 0 5.5 3.5 4.3 6.7-1.8 4.7-9.4 9.3-9.4 9.3z"/></svg>'
+TALK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.5h14A1.5 1.5 0 0 1 20.5 7v8.5A1.5 1.5 0 0 1 19 17h-7l-4.5 3.5V17H5a1.5 1.5 0 0 1-1.5-1.5V7A1.5 1.5 0 0 1 5 5.5z"/></svg>'
+SEND = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 7.5L12 3.5l4 4M5.5 12.5v5A2.5 2.5 0 0 0 8 20h8a2.5 2.5 0 0 0 2.5-2.5v-5"/></svg>'
+def social(what, comments=True, heart=True):
+    """the row with the heart, the comments and Share. The heart is the same one as at the end of the lesson (assets/likes.js keeps the count)."""
+    return (f'<div class="soc" data-social aria-label="Like, comment or share {what}" role="group">' + (f'<button type="button" data-heart aria-pressed="false">{HEART}<span>Like</span><b class="num"></b></button>' if heart else '')
+            + (f'<a href="#comments">{TALK}<span>Comment</span><b class="num" data-c-n></b></a>' if comments else '') + f'<button type="button" data-share aria-expanded="false">{SEND}<span>Share</span></button><div class="soc-m" data-share-menu hidden></div></div>')
+def comments(slug, intro, title='Comments'):
+    p = os.path.join(ROOT, 'scripts', 'comments-snippet.html')
+    if not os.path.exists(p): return ''
+    s = open(p, encoding='utf-8').read().replace('{slug}', slug)
+    s = re.sub(r'(<p class="c-intro">).*?(</p>)', lambda m: m.group(1) + intro + m.group(2), s, count=1, flags=re.S)
+    return s.replace('>Comments</h2>', f'>{title}</h2>', 1)
+def pass_card(): return f'<div class="pc3" aria-hidden="true">{ob("passcard")}<b data-pc-name></b></div>'
+INSIDE = ['{n} lessons in design, video, content and AI', 'Five premium courses, with prompts you can copy', 'A card with your name for every path you finish']
+def gate(ts, where, h, p, first='What’s your name?'):
+    import studio_v135 as st
+    n = sum(len(t['lessons']) for t in ts)
+    return f'''<section class="gt" id="open" data-gate aria-labelledby="h-gt"><div class="gt-v" data-glide>{pass_card()}<ul>{''.join(f'<li>{TICK}{x.format(n=n)}</li>' for x in INSIDE)}</ul></div>
+<div class="gt-f" data-pass-ask><h2 id="h-gt">{h}</h2><p>{p}</p>{st.pass_form(where, first)}</div></section>
+'''
+GATE_JS = ("<script>(function(d){try{var p=JSON.parse(localStorage.getItem('nmx-studio-pass')||'null');if(!(p&&(p.t||p.l)))d.classList.add('nopass')}catch(e){d.classList.add('nopass')}"
+           "if(!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)&&'IntersectionObserver'in window)d.classList.add('mo')})(document.documentElement)</script>\n")
+CSS = f'<link rel="stylesheet" href="/assets/studio.css?v={VER}">\n<link rel="stylesheet" href="/assets/labs.css?v={VER}">\n<link rel="stylesheet" href="/assets/learn-shop.css?v={VER}">\n' + GATE_JS
+JS = f'<script type="module" src="/assets/labs.js?v={VER}"></script>\n<script defer src="/assets/paths.js?v={VER}"></script>\n<script defer src="/assets/learn-shop.js?v={VER}"></script>\n'
+PASS = f'<script defer src="/assets/learn-pass.js?v={VER}"></script>\n'
 AI = 'AI tools help us with research and first drafts. We check the facts against their sources before anything goes live.'
+def small(ps, tag='div'): return ''.join(f'<details><summary>{esc(q)}</summary><p>{esc(a)}</p></details>' for q, a in ps)
 
 def lab(l, t, h='h2', go='#now', go_t='Do it for real'):
     cfg = json.dumps(l['lab']['cfg'], ensure_ascii=False).replace('</', '<\\/')
-    return f'''<section class="lab{navy(t)}" data-lab="{l['lab']['type']}" data-slug="{l['slug']}" style="--wall:{t['wall']}" aria-label="Practice: {esc(l['short'])}">
+    return f'''<section class="lab" data-lab="{l['lab']['type']}" data-slug="{l['slug']}" style="--ac:{t['wall']}" aria-label="Practice: {esc(l['short'])}">
 <div class="lab-top"><{h} class="lab-goal">{nb(l['goal'])}</{h}><button type="button" data-reset>Start over</button></div>
 <div class="lab-stage" data-stage><noscript><p class="wait">The practice piece needs JavaScript. The steps below work without it.</p></noscript></div>
 <p class="lab-say" role="status" aria-live="polite"></p>
@@ -62,11 +130,11 @@ def lab(l, t, h='h2', go='#now', go_t='Do it for real'):
 <script type="application/json">{cfg}</script>
 </section>
 '''
-def rows(t, here='', cls='pl6', small=False):
-    return f'<ol class="{cls}">' + ''.join(f'<li data-done="{l["slug"]}" data-lv="{l["level"]}" data-ai="{int(l["ai"])}" data-tools="{esc("|".join(l["tools"]))}"><a href="/learn/{l["slug"]}/"{" aria-current=page" if l["slug"] == here else ""}><i class="tk6" aria-hidden="true"></i><span>{esc(l["short"])}</span>{f"<small>{LV[l["level"]]}</small>" if small else ""}</a></li>' for l in t['lessons']) + '</ol>'
+def rows(t, here=''):
+    return '<ol class="pl6">' + ''.join(f'<li data-done="{l["slug"]}"><a href="/learn/{l["slug"]}/"{" aria-current=page" if l["slug"] == here else ""}><i class="tk6" aria-hidden="true"></i><span>{esc(l["short"])}</span></a></li>' for l in t['lessons']) + '</ol>'
 
 def lesson(BL, t, i, ts, vids):
-    l = t['lessons'][i]; L = t['lessons']; url = f"/learn/{l['slug']}/"; k = ts.index(t)
+    l = t['lessons'][i]; L = t['lessons']; url = f"/learn/{l['slug']}/"; k = ts.index(t); free = l['slug'] in OPEN; total = sum(len(x['lessons']) for x in ts)
     prev = L[i - 1] if i else None; nxt = L[i + 1] if i + 1 < len(L) else None; after = ts[(k + 1) % len(ts)]
     at, beats = 0, ''
     for s, say, show in l['sixty']:
@@ -76,20 +144,24 @@ def lesson(BL, t, i, ts, vids):
     src = f'<section class="sl-src"><h2>Sources</h2><ul>{"".join(f"<li><a href={chr(34)}{esc(u)}{chr(34)} rel=noopener target=_blank>{esc(n)}</a></li>" for n, u in l["src"])}</ul></section>' if l.get('src') else ''
     navl = '<nav class="lesson-nav" aria-label="Lessons">' + (f'<a class="prev" href="/learn/{prev["slug"]}/"><small>Before this</small><b>{esc(prev["short"])}</b></a>' if prev else '<span></span>') + \
         (f'<a class="next" href="/learn/{nxt["slug"]}/"><small>Next lesson</small><b>{esc(nxt["short"])}</b></a>' if nxt else f'<a class="next" href="/learn/{after["slug"]}/"><small>Next path</small><b>{esc(after["title"])}</b></a>') + '</nav>'
-    body = f'''<main class="wrap sl{' navy-p' if navy(t) else ''}" style="--wall:{t['wall']}">
+    inside = [('A practice piece', l['goal']), (f'{len(l["steps"])} steps for the real thing', l['steps'][0]), ('What to do when it goes wrong', l['fix'][0][0]), ('The lesson as a 60-second script', 'Film it with your own example.'), ('Two quick questions', 'To see whether it stuck.')]
+    rest = [x for x in L if x is not l]
+    g = gate(ts, 'lesson', 'That was one of ' + str(total) if free else 'Open this lesson', f'Your studio pass opens the other {total - 1} lessons and five premium courses.' if free else f'Tell us who you are and your studio pass opens all {total} lessons and five premium courses.')
+    body = f'''<main class="shp wrap sl" style="--wall:{t['wall']};--g:{SET.get(t['slug'], ('', '#e9e7e3'))[1]}">
 <article id="article" data-lesson="{l['slug']}">
-<header class="sl-head">
-<p class="crumbs"><a href="/">Home</a> / <a href="/learn/">Learn</a> / <a href="/learn/{t['slug']}/">{esc(t['title'])}</a></p>
+<header class="pd"><div class="pd-v" data-glide>{ob(ITEM.get(l['slug'], 'cards'), eager=True, tile=True)}</div>
+<div class="pd-t"><p class="crumbs"><a href="/">Home</a> / <a href="/learn/">Learn</a> / <a href="/learn/{t['slug']}/">{esc(SET.get(t['slug'], (t['title'],))[0])}</a></p>
 <h1>{nb(l['title'])}</h1>
 <p class="dek">{esc(l['dek'])}</p>
-<ul class="sl-chips" aria-label="About this lesson"><li class="lv{navy(t)}">{LV[l['level']]}</li><li>{l['min']} minutes</li><li>{'With AI' if l['ai'] else 'No AI needed'}</li>{''.join(f'<li>{esc(x)}</li>' for x in l['tools'])}</ul>
-</header>
+<dl class="pd-f"><div><dt>Level</dt><dd>{LV[l['level']]}</dd></div><div><dt>Time</dt><dd>{l['min']} minutes</dd></div><div><dt>Tools</dt><dd>{esc(', '.join(l['tools'])) if l['tools'] else 'None'}</dd></div><div><dt>AI</dt><dd>{'Yes' if l['ai'] else 'Not needed'}</dd></div></dl>
+<p class="pd-b"><a class="bx" href="#{'practice' if free else 'open'}" data-begin data-open-text="Start the lesson">{'Start the lesson' if free else 'Open this lesson'}</a></p>
+{social('this lesson')}</div></header>
+<section class="pd-a"><h2 id="short">In short</h2><p class="sl-ans">{esc(l['ans'])}</p></section>
+{'' if free else f'<section class="pd-i nopass-only"><h2>Inside this lesson</h2><ol>' + ''.join(f'<li><b>{esc(a)}</b><span>{esc(b)}</span></li>' for a, b in inside) + '</ol></section>' + chr(10) + g}<div class="{'sl-all' if free else 'sl-in'}" id="practice"><p class="hi" data-hi hidden tabindex="-1"></p>
 {lab(l, t)}<div class="sl-grid"><div class="sl-main"><div class="prose sl-prose">
-<h2 id="short">In short</h2>
-<p class="sl-ans">{esc(l['ans'])}</p>
 <h2 id="now">{esc(l['do'])}</h2>
 <ol class="sl-steps">{''.join(f'<li>{link(s)}</li>' for s in l['steps'])}</ol>
-<p class="sl-free"><b>Without paying:</b> {esc(l['free'])}</p>
+<p class="sl-free"><b>Without a paid plan:</b> {esc(l['free'])}</p>
 <h2>If it goes wrong</h2>
 <dl class="sl-fix">{''.join(f'<div><dt>{esc(a)}</dt><dd>{esc(b)}</dd></div>' for a, b in l['fix'])}</dl>
 <h2>Take it further</h2>
@@ -105,127 +177,143 @@ def lesson(BL, t, i, ts, vids):
 </div></div>
 <aside class="sl-side"><h2><a href="/learn/{t['slug']}/">{esc(t['title'])}</a></h2>{rows(t, l['slug'])}</aside></div>
 {navl}
-</article>
+</div>
+{g if free else ''}</article>
+{comments('learn-' + l['slug'], 'Stuck on a step, or did it work? Tell us. We read every comment and publish it after a quick check for spam.')}
+<section class="shx" aria-labelledby="h-rest"><h2 id="h-rest">More from this path</h2><ol class="shg shg--5">{''.join(card(x, t) for x in rest)}</ol></section>
 </main>
 '''
     mins = BL.iso_minutes(l['min'])
     ld = [{'@context': 'https://schema.org', '@type': ['Article', 'LearningResource'], 'headline': l['title'], 'name': l['title'], 'description': clip(l['ans']), 'abstract': l['ans'], 'url': SITE + url, 'mainEntityOfPage': SITE + url, 'image': share('l', l['slug']),
-           'datePublished': l['date'], 'dateModified': l.get('modified', l['date']), 'inLanguage': 'en', 'isAccessibleForFree': True, 'educationalLevel': LV[l['level']], 'learningResourceType': ['Tutorial', 'Interactive exercise'], 'interactivityType': 'active', 'educationalUse': 'practice', 'timeRequired': mins,
+           'datePublished': l['date'], 'dateModified': max(l.get('modified', l['date']), '2026-12-26'), 'inLanguage': 'en', 'isAccessibleForFree': free, 'educationalLevel': LV[l['level']], 'learningResourceType': ['Tutorial', 'Interactive exercise'], 'interactivityType': 'active', 'educationalUse': 'practice', 'timeRequired': mins,
            'teaches': l['short'], 'keywords': l['tools'] + (['AI'] if l['ai'] else []), 'author': ORG, 'publisher': ORG,
            'isPartOf': {'@type': 'Course', 'name': t['title'], 'description': t['desc'], 'url': f"{SITE}/learn/{t['slug']}/", 'provider': ORG}, 'citation': [u for n, u in l.get('src', [])]},
-          {'@context': 'https://schema.org', '@type': 'Quiz', 'name': 'Two questions: ' + l['short'], 'educationalLevel': LV[l['level']], 'about': {'@type': 'Thing', 'name': l['short']}, 'isPartOf': SITE + url,
-           'hasPart': [{'@type': 'Question', 'eduQuestionType': 'Multiple choice', 'text': q['q'], 'acceptedAnswer': {'@type': 'Answer', 'text': q['o'][q['a']]}, 'suggestedAnswer': [{'@type': 'Answer', 'text': o} for j, o in enumerate(q['o']) if j != q['a']], 'comment': {'@type': 'Comment', 'text': q['why']}} for q in l['quiz']]},
           crumbs(('Home', '/'), ('Learn', '/learn/'), (t['title'], f"/learn/{t['slug']}/"), (l['short'], url))]
     if not l.get('src'): ld[0].pop('citation')
+    if not free: ld[0]['hasPart'] = {'@type': 'WebPageElement', 'isAccessibleForFree': False, 'cssSelector': '.sl-in'}          # the part that opens with a sign-up
     ti = l['title'] if len(l['title']) > 50 else l['title'] + ' | NMX Labs'
-    out(BL, f"learn/{l['slug']}/index.html", url, ti, clip(l['ans']), body, ld, share('l', l['slug']), 'article', '<script defer src="/assets/school.js"></script>\n')
+    out(BL, f"learn/{l['slug']}/index.html", url, ti, clip(l['ans']), body, ld, share('l', l['slug']), 'article', '<script defer src="/assets/school.js"></script>\n' + PASS)
 
 def out(BL, p, url, title, desc, body, ld, img, og='website', js=''):
     s = BL.page(url, title, desc, body, ld, '/learn/', img, extra_css=CSS, extra_js=js + JS, og_type=og)
     BL.wr(p, s.replace('<html lang="en-IN">', '<html lang="en">', 1))
 
 def path(BL, t, ts):
-    L = t['lessons']; url = f"/learn/{t['slug']}/"; mins = sum(l['min'] for l in L); lv = sorted({l['level'] for l in L}); tools = list(dict.fromkeys(x for l in L for x in l['tools']))
-    li = ''.join(f'<li data-done="{l["slug"]}"><a href="/learn/{l["slug"]}/"><i class="tk6" aria-hidden="true">{i + 1}</i><h2>{esc(l["short"])}</h2><p>{esc(l["dek"])}</p><small>{LV[l["level"]]}, {l["min"]} minutes, {"with AI" if l["ai"] else "no AI"}</small></a></li>' for i, l in enumerate(L))
-    faq = [('What do I need?', t['who']), ('What does it cost?', 'Nothing, and there’s no sign-up. The lessons are open to everybody, everywhere. Some of the programs we show cost money; each lesson names a free way as well.'),
+    L = t['lessons']; url = f"/learn/{t['slug']}/"; mins = sum(l['min'] for l in L); lv = sorted({l['level'] for l in L}); tools = list(dict.fromkeys(x for l in L for x in l['tools'])); total = sum(len(x['lessons']) for x in ts)
+    faq = [('What do I need?', t['who']), ('How do I open the lessons?', f'With your studio pass. You get it with your name, email and phone number, and it opens all {total} lessons and the five premium courses. We don’t ask for payment details.'),
            ('Does it work on a phone?', 'Yes. Every practice piece works with a finger, a mouse or the keyboard.'), ('Is this an official certificate?', 'No. The card at the end is there to keep or to share. It says what you’ve practised, not that you’ve passed an exam.')]
-    body = f'''<main class="wrap sp{' navy-p' if navy(t) else ''}" style="--wall:{t['wall']}">
-<header class="sp-head"><p class="crumbs"><a href="/">Home</a> / <a href="/learn/">Learn</a> / {esc(t['title'])}</p>
-<h1{" class=lg" if len(t["title"]) > 45 else ""}>{esc(t['title'])}</h1><div><p>{esc(t['desc'])}</p><a class="btn" href="/learn/{L[0]['slug']}/" data-start>Start with lesson 1</a></div></header>
-<ol class="sp-list">{li}</ol>
-<section class="sp-card" data-card data-title="{esc(t['title'])}" data-wall="{t['wall']}" data-slugs="{','.join(l['slug'] for l in L)}" aria-labelledby="h-card"><div><h2 id="h-card">Finish all {len(L)} and make your card</h2>
+    nx = ts[(ts.index(t) + 1) % len(ts)]
+    body = f'''<main class="shp sp" style="--wall:{t['wall']}">
+<header class="sh-s sh-s--1 on" style="--g:{SET.get(t['slug'], ('', '#e9e7e3'))[1]}" data-glide>{scene(t, True)}
+<div class="sh-t"><p class="crumbs"><a href="/">Home</a> / <a href="/learn/">Learn</a> / {esc(SET.get(t['slug'], (t['title'],))[0])}</p>
+<h1{" class=lg" if len(t["title"]) > 34 else ""}>{esc(t['title'])}</h1><p>{esc(t['desc'])}</p><a class="bx" href="/learn/{L[0]['slug']}/" data-start>Start with lesson 1</a></div></header>
+<div class="wrap">
+<section class="shx" aria-labelledby="h-l"><p class="hi" data-hi hidden tabindex="-1"></p><div class="shx-h"><h2 id="h-l">{len(L)} lessons, {mins} minutes</h2>{social('this path', False)}</div><ol class="shg sp-list">{''.join(card(l, t, n=i + 1) for i, l in enumerate(L))}</ol></section>
+{gate(ts, 'path', 'One pass opens all of them', f'And the other {total - len(L)} lessons, and five premium courses.')}<section class="sp-card" data-card data-title="{esc(t['title'])}" data-wall="{t['wall']}" data-slugs="{','.join(l['slug'] for l in L)}" aria-labelledby="h-card"><div><h2 id="h-card">Finish all {len(L)} and make your card</h2>
 <p data-card-note>You’ve done <b class="num">0</b> of {len(L)}. When the last one is done, put your name on the card and save it as a picture.</p>
-<form><input type="text" name="n" maxlength="32" placeholder="Your name" aria-label="Your name for the card" autocomplete="name"><button class="btn" type="submit" disabled>Save my card</button></form><p>Your name stays in this browser. We don’t see it.</p></div>
+<form><input type="text" name="n" maxlength="32" placeholder="Your name" aria-label="Your name for the card" autocomplete="name"><button class="bx" type="submit" disabled>Save my card</button></form><p>Your name on the card stays in this browser.</p></div>
 <canvas width="1200" height="675" role="img" aria-label="A card with your name and the lessons you’ve finished"></canvas></section>
-<section class="sp-facts" aria-labelledby="h-f"><h2 id="h-f">Before you start</h2>{''.join(f'<div><h3>{esc(q)}</h3><p>{esc(a)}</p></div>' for q, a in faq)}</section>
-<nav class="lesson-nav" style="max-width:none;margin:40px 0 0" aria-label="Paths"><a class="prev" href="/learn/#paths"><small>Back to</small><b>All paths</b></a><a class="next" href="/learn/{ts[(ts.index(t) + 1) % len(ts)]['slug']}/"><small>Next path</small><b>{esc(ts[(ts.index(t) + 1) % len(ts)]['title'])}</b></a></nav>
-</main>
+<section class="shq" aria-labelledby="h-f"><h2 id="h-f">Before you start</h2>{small(faq)}</section>
+<section class="likes likes--row" data-likes data-slug="learn-{t['slug']}" aria-label="Feedback"><p class="likes-h">Would you send this path to a friend?</p><div class="likes-row"><button type="button" class="like-btn" data-like-btn aria-pressed="false" aria-label="Give this a heart"><span class="like-btn-label">Give it a heart</span></button><p class="like-say" data-like-say></p></div></section>
+<nav class="lesson-nav" style="max-width:none;margin:40px 0 0" aria-label="Paths"><a class="prev" href="/learn/#paths"><small>Back to</small><b>All paths</b></a><a class="next" href="/learn/{nx['slug']}/"><small>Next path</small><b>{esc(nx['title'])}</b></a></nav>
+</div></main>
 '''
     m = BL.iso_minutes(mins)
-    ld = [{'@context': 'https://schema.org', '@type': 'Course', 'name': t['title'], 'description': t['desc'], 'url': SITE + url, 'inLanguage': 'en', 'isAccessibleForFree': True, 'educationalLevel': ' to '.join(LV[x] for x in ([lv[0], lv[-1]] if len(lv) > 1 else lv)), 'timeRequired': m, 'image': share('p', t['slug']),
-           'teaches': [l['short'] for l in L], 'about': [{'@type': 'Thing', 'name': x} for x in tools], 'provider': ORG, 'datePublished': min(l['date'] for l in L), 'offers': [{'@type': 'Offer', 'category': 'Free', 'price': 0, 'priceCurrency': 'USD'}],
+    ld = [{'@context': 'https://schema.org', '@type': 'Course', 'name': t['title'], 'description': t['desc'], 'url': SITE + url, 'inLanguage': 'en', 'isAccessibleForFree': False, 'educationalLevel': ' to '.join(LV[x] for x in ([lv[0], lv[-1]] if len(lv) > 1 else lv)), 'timeRequired': m, 'image': share('p', t['slug']),
+           'teaches': [l['short'] for l in L], 'about': [{'@type': 'Thing', 'name': x} for x in tools], 'provider': ORG, 'datePublished': min(l['date'] for l in L),
            'hasCourseInstance': [{'@type': 'CourseInstance', 'courseMode': 'Online', 'courseWorkload': m}],
            'syllabusSections': [{'@type': 'Syllabus', 'name': l['title'], 'description': l['dek'], 'timeRequired': BL.iso_minutes(l['min'])} for l in L],
            'hasPart': [{'@type': 'LearningResource', 'name': l['title'], 'url': f"{SITE}/learn/{l['slug']}/"} for l in L]},
           crumbs(('Home', '/'), ('Learn', '/learn/'), (t['title'], url)),
           {'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in faq]}]
-    out(BL, f"learn/{t['slug']}/index.html", url, t['seo_title'] if len(t['seo_title']) > 52 else t['seo_title'] + ' | NMX Labs', clip(t['seo_desc']), body, ld, share('p', t['slug']))
+    out(BL, f"learn/{t['slug']}/index.html", url, t['seo_title'] if len(t['seo_title']) > 52 else t['seo_title'] + ' | NMX Labs', clip(t['seo_desc']), body, ld, share('p', t['slug']), js=PASS + '<script defer src="/assets/likes.js"></script>\n')
 
-FAQ = [('What does it cost?', 'The paths are free, and there’s no sign-up. The five premium courses open with a studio pass, which is free too: you sign up with your name, email and phone number.'),
-       ('I’ve never designed or edited anything. Where do I start?', 'With “Light with one lamp” above. It takes a minute, you can’t break anything, and you’ll look at photos differently afterwards. Then follow the design path in order.'),
-       ('Do I need Photoshop, Premiere or a paid AI plan?', 'Not to practise. Everything you try here runs in your browser. For your own work, every lesson names a free way next to the paid program.'),
+FAQ = [('How do I get in?', 'With a studio pass. You tell us your name, email and phone number once, and the pass opens every lesson and all five premium courses. We send your link by email, so it works on your other devices too.'),
+       ('Will you call me?', 'Only if you tick the box that says we may. Without it we use your number for your pass and nothing else.'),
+       ('I’ve never designed or edited anything. Where do I start?', 'With “Light with one lamp” on this page. It takes a minute, you can’t break anything, and you’ll look at photos differently afterwards. Then follow the design path in order.'),
+       ('Do I need Photoshop, Premiere or a paid AI plan?', 'Not to practise. Everything you try here runs in your browser. For your own work, every lesson also names a way that doesn’t need a paid plan.'),
        ('Which tools do you teach?', 'Photoshop, Illustrator, Premiere, After Effects, Firefly, Claude, ChatGPT with GPT-6.3 Astra, Higgsfield and HeyGen, and how to use them together. Two of the seven paths need no AI at all.'),
        ('How long is a lesson?', 'Two to four minutes: something to try, the steps for the real program, and a version you can say in 60 seconds.'),
        ('Who makes this?', 'NMX Labs, a design and marketing studio in Gurugram, India. We use these tools for our own work.')]
 def hub(ts):
-    al = [l for t in ts for l in t['lessons']]; by = {l['slug']: (l, t) for t in ts for l in t['lessons']}; n = len(al); tools = [x for x in ('Claude', 'ChatGPT', 'Photoshop', 'Illustrator', 'Premiere', 'After Effects', 'Firefly', 'Higgsfield', 'HeyGen', 'Canva', 'Phone') if any(x in l['tools'] for l in al)]
-    b = lambda k, v, x, on=False: f'<button type="button" data-f="{k}" data-v="{v}" aria-pressed="{"true" if on else "false"}">{x}</button>'
-    first = by.get('find-the-light') or (al[0], ts[0])
-    rt = ''.join(f'<button type="button" data-route="{i}" aria-pressed="{"true" if i == 0 else "false"}">{a}</button>' for i, (a, _) in enumerate(ROUTES))
-    rl = ''.join(f'<ol data-route-list="{i}"{"" if i == 0 else " hidden"} aria-label="{a}">' + ''.join(f'<li class="{navy(by[s][1]).strip()}" style="--wall:{by[s][1]["wall"]}"><a href="/learn/{s}/"><b>{esc(by[s][0]["title"])}</b><small>{by[s][0]["min"]} minutes, {"with AI" if by[s][0]["ai"] else "no AI"}</small></a></li>' for s in S if s in by) + '</ol>' for i, (a, S) in enumerate(ROUTES))
-    size = lambda i: ' pw--w' if i == len(ts) - 1 and len(ts) % 2 else ''
-    walls = ''.join(f'''<article class="pw{size(i)}{navy(t)}" style="--wall:{t['wall']}" data-pw><h3><a href="/learn/{t['slug']}/">{esc(t['title'])}</a></h3><p>{esc(t['short'])}</p>{rows(t, small=True)}</article>''' for i, t in enumerate(ts))
-    return f'''<section class="lf" id="start" aria-labelledby="h-first"><h2 id="h-first">Your first lesson is right here</h2><p>It takes about a minute. Nothing to install, nothing to pay, and nothing you can break.</p>
+    al = [(l, t) for t in ts for l in t['lessons']]; by = {l['slug']: (l, t) for l, t in al}; n = len(al); first = by.get('find-the-light') or al[0]
+    al.sort(key=lambda x: FIRST.index(x[0]['slug']) if x[0]['slug'] in FIRST else 99)
+    tools = [x for x in ('Claude', 'ChatGPT', 'Photoshop', 'Illustrator', 'Premiere', 'After Effects', 'Firefly', 'Higgsfield', 'HeyGen', 'Canva', 'Phone') if any(x in l['tools'] for l, t in al)]
+    name = lambda t: SET.get(t['slug'], (t['title'], ''))[0]; words = {1: 'One', 2: 'Two', 3: 'Three', 4: 'Four', 5: 'Five', 6: 'Six', 7: 'Seven', 8: 'Eight', 9: 'Nine', 10: 'Ten'}
+    slides = ''.join(f'''<article class="sh-s{" on" if i == 0 else ""}" data-slide style="--g:{SET.get(t['slug'], ('', '#e9e7e3'))[1]}" aria-label="{i + 1} of {len(ts)}">{scene(t)}<div class="sh-t"><h3><a href="/learn/{t['slug']}/">{esc(t['title'] if len(t['title']) < 48 else name(t))}</a></h3><p>{esc(t['short'])}</p><small>{len(t['lessons'])} lessons, {sum(l['min'] for l in t['lessons'])} minutes</small><a class="bx" href="/learn/{t['slug']}/" aria-label="Open the path: {esc(t['title'])}">Open this path</a></div></article>''' for i, t in enumerate(ts))
+    tab = lambda k, x, on=False: f'<button type="button" data-shelf="{k}" aria-pressed="{"true" if on else "false"}">{x}</button>'
+    return f'''<div class="shp shp-hub">
+<div class="wrap sh-top" id="paths"><h2>{words.get(len(ts), len(ts))} paths, {n}&nbsp;lessons</h2><p>Short lessons from a working studio. In every one you make something yourself, right on the page, and then you do it for real.</p></div>
+<section class="sh" data-slider aria-roledescription="carousel" aria-label="The {len(ts)} paths"><div class="sh-w"><div class="sh-tr" data-tr tabindex="0">{slides}</div>
+<button type="button" class="rnd rnd--l" data-go="-1" aria-label="Previous path">{ARR}</button><button type="button" class="rnd rnd--r" data-go="1" aria-label="Next path">{ARR}</button>
+<button type="button" class="rnd rnd--p" data-pause aria-label="Stop the slides"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="a" d="M9 6v12M15 6v12"/><path class="b" d="M9 6l9 6-9 6z"/></svg></button></div>
+<div class="wrap sh-i" role="group" aria-label="Choose a path">{''.join(f'<button type="button" data-to="{i}" aria-current="{"true" if i == 0 else "false"}"><i></i><span>{esc(name(t))}</span></button>' for i, t in enumerate(ts))}</div></section>
+<section class="wrap shx shx--all" id="lessons" aria-labelledby="h-x"><p class="hi" data-hi hidden tabindex="-1"></p><div class="shx-h"><h2 id="h-x">Explore the lessons</h2><p class="lf-n" data-count data-n="{n}"><b class="num">0</b> of {n} made</p></div>
+<div class="tb"><div class="tb-l" role="group" aria-label="Show">{tab('first', 'Start here', True)}{tab('lv1', 'Beginner')}{tab('lv2', 'Intermediate')}{tab('lv3', 'Advanced')}{tab('ai1', 'With AI')}{tab('ai0', 'Without AI')}</div><label class="tb-s"><span>Tool</span><select data-tool aria-label="Tool"><option value="">Any tool</option>{''.join(f'<option>{esc(x)}</option>' for x in tools)}</select></label><button type="button" class="tb-a" data-all aria-expanded="false">View all {n}</button></div>
+<div class="shr"><ol class="shg shg--row" data-row>{''.join(card(l, t) for l, t in al)}</ol><button type="button" class="rnd rnd--l" data-by="-1" aria-label="Back" hidden>{ARR}</button><button type="button" class="rnd rnd--r" data-by="1" aria-label="More lessons">{ARR}</button></div><output class="tb-o" aria-live="polite"></output></section>
+<section class="wrap shx" id="start" aria-labelledby="h-first"><div class="shx-h"><h2 id="h-first">Try one now</h2></div><p class="shx-p">This is how every lesson begins. It takes about a minute, and there’s nothing to install and nothing you can break.</p>
 {lab(first[0], first[1], 'h3', '/learn/' + first[0]['slug'] + '/', 'See the whole lesson')}</section>
-<section class="lf" aria-labelledby="h-route"><h2 id="h-route">Where are you today?</h2><div class="lf-r" data-routes><div class="seg" role="group" aria-label="How much have you done?">{rt}</div>{rl}</div></section>
-<section class="lf" id="paths" aria-labelledby="h-paths"><h2 id="h-paths">Seven free paths, {n} lessons</h2><p>From your first photo to running a whole video studio from one chat. In every lesson you make something before you read about it.</p>
-<div class="lf-n" data-count data-n="{n}"><p><b class="num">0</b> of {n} made</p><span class="bar" aria-hidden="true"><i></i></span></div>
-<div class="lf-f" data-filter><div role="group" aria-label="Level">{b('lv', '', 'All levels', True)}{''.join(b('lv', k, v) for k, v in LV.items())}</div><div role="group" aria-label="AI">{b('ai', '', 'With and without AI', True)}{b('ai', 1, 'With AI')}{b('ai', 0, 'Without AI')}</div><div role="group" aria-label="Tool">{b('tool', '', 'Any tool', True)}{''.join(b('tool', esc(x), esc(x)) for x in tools)}</div><output aria-live="polite"></output></div>
-<div class="lf-w">{walls}</div></section>
-<section class="lf" aria-labelledby="h-faq"><h2 id="h-faq">Good to know</h2><div class="faq2">{''.join(f'<div><h3>{esc(q)}</h3><p>{esc(a)}</p></div>' for q, a in FAQ)}</div></section>
+<div class="wrap">{gate(ts, 'shop', 'One pass opens everything', 'Tell us who you are, and it’s yours. We don’t ask for payment details.')}</div>
+</div>
 '''
-def hub_ld(ts): return [{'@type': 'Course', 'name': t['title'], 'description': t['desc'], 'url': f"{SITE}/learn/{t['slug']}/", 'isAccessibleForFree': True, 'provider': {'@type': 'Organization', 'name': 'NMX Labs', 'url': SITE + '/'}} for t in ts], \
+def hub_end():
+    return f'''<section class="shq shq--hub" aria-labelledby="h-faq"><h2 id="h-faq">Good to know</h2><div>{small(FAQ)}</div></section>
+<section class="shp hub-c"><div class="hub-c-h"><section class="likes likes--row" data-likes data-slug="learn" aria-label="Feedback"><p class="likes-h">Is this a good way to learn?</p><div class="likes-row"><button type="button" class="like-btn" data-like-btn aria-pressed="false" aria-label="Give this a heart"><span class="like-btn-label">Give it a heart</span></button><p class="like-say" data-like-say></p></div></section>{social('this page', heart=False)}</div>
+{comments('learn', 'Which tool, which trick, which problem at work? We read every comment and publish it after a quick check for spam.', 'What should we teach next?')}</section>
+'''
+def hub_ld(ts): return [{'@type': 'Course', 'name': t['title'], 'description': t['desc'], 'url': f"{SITE}/learn/{t['slug']}/", 'isAccessibleForFree': False, 'provider': {'@type': 'Organization', 'name': 'NMX Labs', 'url': SITE + '/'}} for t in ts], \
     {'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in FAQ]}
 
 def index(BL, ts):
-    d = {'name': 'NMX Labs, Learn', 'url': SITE + '/learn/', 'description': 'Free, hands-on lessons in design, video, content and AI tools. Each one starts with a practice piece in the browser. No sign-up.', 'language': 'en', 'cost': 'free', 'updated': max(l.get('modified', l['date']) for t in ts for l in t['lessons']),
-         'paths': [{'name': t['title'], 'url': f"{SITE}/learn/{t['slug']}/", 'description': t['desc'], 'lessons': [{'name': l['title'], 'url': f"{SITE}/learn/{l['slug']}/", 'level': LV[l['level']], 'minutes': l['min'], 'uses_ai': l['ai'], 'tools': l['tools'], 'practice': l['goal'], 'answer': l['ans'],
-                    'sixty_seconds': [{'seconds': s, 'say': a, 'show': b} for s, a, b in l['sixty']]} for l in t['lessons']]} for t in ts]}
+    d = {'name': 'NMX Labs, Learn', 'url': SITE + '/learn/', 'description': 'Hands-on lessons in design, video, content and AI tools. Each one starts with a practice piece in the browser. The lessons open with a studio pass (name, email and phone number).', 'language': 'en', 'access': 'sign-up', 'updated': max(l.get('modified', l['date']) for t in ts for l in t['lessons']),
+         'paths': [{'name': t['title'], 'url': f"{SITE}/learn/{t['slug']}/", 'description': t['desc'], 'lessons': [{'name': l['title'], 'url': f"{SITE}/learn/{l['slug']}/", 'level': LV[l['level']], 'minutes': l['min'], 'uses_ai': l['ai'], 'tools': l['tools'], 'practice': l['goal'], 'answer': l['ans'], 'open_to_all': l['slug'] in OPEN} for l in t['lessons']]} for t in ts]}
     BL.wr('learn/lessons.json', json.dumps(d, ensure_ascii=False, indent=1) + '\n')
 
 def pictures(BL, ts):
-    """1200 x 675, drawn once: the wall, the title in our own type, and the room or the thing the path is about"""
+    """1200 x 675, drawn once: the title in our own type on the path's colour, and the lesson's object. They live in assets/learn/card/; the first set
+    (assets/learn/share/) is removed, because it carried the old wording."""
+    old = os.path.join(ROOT, 'assets', 'learn', 'share')
     try: from PIL import Image, ImageDraw, ImageFont
     except Exception: return
-    jobs = [(t, t['slug'], t['title'], f"{len(t['lessons'])} free lessons") for t in ts] + [(t, l['slug'], l['title'], f"Free lesson, {l['min']} minutes") for t in ts for l in t['lessons']]
-    jobs = [j for j in jobs if not os.path.exists(os.path.join(ROOT, 'assets', 'learn', 'share', j[1] + '.jpg'))]
-    if not jobs: return
+    jobs = [(t, t['slug'], t['title'], f"{len(t['lessons'])} lessons") for t in ts] + [(t, l['slug'], l['title'], f"{LV[l['level']]}, {l['min']} minutes") for t in ts for l in t['lessons']]; D = os.path.join(ROOT, 'assets', 'learn', 'card')
+    todo = [j for j in jobs if not os.path.exists(os.path.join(D, j[1] + '.jpg'))]
     A = os.path.join(ROOT, 'assets')
-    try: f = lambda s, n='liliana.woff2': ImageFont.truetype(os.path.join(A, n), s); f(40)
-    except Exception as e: print('Share pictures skipped, the font can’t be read: ' + str(e)); return
-    os.makedirs(os.path.join(A, 'learn', 'share'), exist_ok=True); logo = {}
-    for t, slug, title, small in jobs:
-        try:
-            dark = bool(navy(t)); ink = '#ffffff' if dark else '#111110'; im = Image.new('RGB', (1200, 675), t['wall']); d = ImageDraw.Draw(im)
-            p = Image.open(os.path.join(A, PIC.get(t['slug'], 'studio/still-home.webp'))).convert('RGB')
-            if t['slug'] == 'design-basics': p = p.crop((1440, 0, 2160, 720))
-            w, h = 430, 675; k = max(w / p.width, h / p.height); p = p.resize((round(p.width * k), round(p.height * k))); x = (p.width - w) // 2; im.paste(p.crop((x, 0, x + w, h)), (770, 0))
-            fill = {}
-            def width(s, z): return sum((fill.setdefault(('l', z), f(z)) if c in GOOD else fill.setdefault(('f', z), f(z, 'liliana-fill.woff2'))).getlength(c) for c in s)
-            size = 92
-            while True:
-                lines, cur = [], ''
-                for word in title.split():
-                    q = (cur + ' ' + word).strip()
-                    if width(q, size) > 650 and cur: lines.append(cur); cur = word
-                    else: cur = q
-                lines.append(cur)
-                if (len(lines) * size * 1.02 <= 430 and max(width(x, size) for x in lines) <= 660) or size < 40: break
-                size -= 4
-            y = 56
-            for s in lines:
-                x = 56
-                for c in s:
-                    ft = fill.setdefault(('l', size), f(size)) if c in GOOD else fill.setdefault(('f', size), f(size, 'liliana-fill.woff2')); d.text((x, y + size), c, font=ft, fill=ink, anchor='ls'); x += ft.getlength(c)
-                y += round(size * 1.04)
-            z = f(30); x = 56
-            for c in small:
-                ft = z if c in GOOD else f(30, 'liliana-fill.woff2'); d.text((x, 616), c, font=ft, fill=ink, anchor='ls'); x += ft.getlength(c)
-            if dark not in logo:
-                q = Image.open(os.path.join(A, 'nmx-logo-white.png')).convert('RGBA'); q.thumbnail((150, 60)); logo[dark] = q.getchannel('A')
-            g = logo[dark]; im.paste(Image.new('RGB', g.size, ink), (700 - g.width, 616 - g.height + 6), g)
-            im.save(os.path.join(A, 'learn', 'share', slug + '.jpg'), quality=86, optimize=True); BL.WRITTEN.append(f'assets/learn/share/{slug}.jpg')
-        except Exception as e: print(f'Share picture {slug} skipped: {e}')
+    if todo:
+        try: f = lambda s, n='liliana.woff2': ImageFont.truetype(os.path.join(A, n), s); f(40)
+        except Exception as e: print('Share pictures skipped, the font can’t be read: ' + str(e)); return
+        os.makedirs(D, exist_ok=True); fonts = {}; ink = '#111110'; q = Image.open(os.path.join(A, 'nmx-logo-white.png')).convert('RGBA'); q.thumbnail((150, 60)); g = q.getchannel('A')
+        def face(c, z): return fonts.setdefault((c in GOOD, z), f(z) if c in GOOD else f(z, 'liliana-fill.woff2'))
+        def width(s, z): return sum(face(c, z).getlength(c) for c in s)
+        def write(d, s, x, y, z):
+            for c in s: ft = face(c, z); d.text((x, y), c, font=ft, fill=ink, anchor='ls'); x += ft.getlength(c)
+        def put(im, n, cx, cy, k):                                          # shadow first, then the object, standing around (cx, cy)
+            m = OBJ.get(n); p = os.path.join(A, 'learn', 'obj', n + '.webp')
+            if not m or not os.path.exists(p): return
+            s = Image.open(p).convert('RGBA'); w, h = s.width // 2, s.height; W, H = round(w * k), round(h * k); at = (round(cx - m['cx'] / m['w'] * W), round(cy - m['cy'] / m['h'] * H))
+            for x in (w, 0): a = s.crop((x, 0, x + w, h)).resize((W, H), Image.LANCZOS); im.paste(a, at, a)
+        for t, slug, title, small_ in todo:
+            try:
+                im = Image.new('RGB', (1200, 675), SET.get(t['slug'], ('', '#e9e7e3'))[1]); d = ImageDraw.Draw(im)
+                if slug in ITEM: m = OBJ.get(ITEM[slug]); put(im, ITEM[slug], 925, 330, min(1.35, 470 / (max(m['ow'], m['oh']) * m['pw'] / 2 / m['w'])) if m else 1)
+                else:
+                    for i, l in enumerate(t['lessons'][:4]): m = OBJ.get(ITEM.get(l['slug'])); put(im, ITEM.get(l['slug']), (800, 1035, 835, 1050)[i], (165, 215, 415, 465)[i], min(.8, 225 / (max(m['ow'], m['oh']) * m['pw'] / 2 / m['w'])) if m else 1)
+                size, room = 92, 590
+                while True:
+                    lines, cur = [], ''
+                    for word in title.split():
+                        s = (cur + ' ' + word).strip()
+                        if width(s, size) > room and cur: lines.append(cur); cur = word
+                        else: cur = s
+                    lines.append(cur)
+                    if (len(lines) * size * 1.02 <= 430 and max(width(x, size) for x in lines) <= room + 10) or size < 40: break
+                    size -= 4
+                for i, s in enumerate(lines): write(d, s, 56, 56 + round(size * .84) + round(i * size * 1.04), size)
+                write(d, small_, 56, 616, 30); im.paste(Image.new('RGB', g.size, ink), (1144 - g.width, 616 - g.height + 6), g)
+                im.save(os.path.join(D, slug + '.jpg'), quality=86, optimize=True); BL.WRITTEN.append(f'assets/learn/card/{slug}.jpg')
+            except Exception as e: print(f'Share picture {slug} skipped: {e}')
+    for t, slug, *_ in jobs:                                                 # only the ones we drew ourselves, and only when the new one is there
+        p = os.path.join(old, slug + '.jpg')
+        if os.path.exists(p) and os.path.exists(os.path.join(D, slug + '.jpg')): os.remove(p); BL.WRITTEN.append(f'assets/learn/share/{slug}.jpg')
 GOOD = set(' ,.0123' + '56789:;?' + ''.join(map(chr, range(65, 91))) + ''.join(map(chr, range(97, 123))))
 
 def build(BL, today):
@@ -242,7 +330,7 @@ def urls(today=None):
 def llms(full=False):
     ts = data()
     if not ts: return ''
-    n = sum(len(t['lessons']) for t in ts); s = f"## Learn: {n} free hands-on lessons\n\nEach lesson opens with something to try in the browser, then gives the steps for the real program, a free alternative and a 60-second version. No sign-up. All of them as data: {SITE}/learn/lessons.json\n\n"
+    n = sum(len(t['lessons']) for t in ts); s = f"## Learn: {n} hands-on lessons\n\nEach lesson has something to try in the browser, the steps for the real program and a 60-second version. The short answer is open to everybody; the rest opens with a studio pass (name, email and phone number). All of them as data: {SITE}/learn/lessons.json\n\n"
     for t in ts:
-        s += f"- [{t['title']}]({SITE}/learn/{t['slug']}/): {t['desc']}\n" if not full else f"### {t['title']}\n{SITE}/learn/{t['slug']}/\n\n" + ''.join(f"#### {l['title']}\n{SITE}/learn/{l['slug']}/ ({LV[l['level']]}, {l['min']} minutes, tools: {', '.join(l['tools'])})\n\n{l['ans']}\n\n" + ''.join(f'{i + 1}. {x}\n' for i, x in enumerate(l['steps'])) + f"\nFree way: {l['free']}\n\n" for l in t['lessons'])
+        s += f"- [{t['title']}]({SITE}/learn/{t['slug']}/): {t['desc']}\n" if not full else f"### {t['title']}\n{SITE}/learn/{t['slug']}/\n\n" + ''.join(f"#### {l['title']}\n{SITE}/learn/{l['slug']}/ ({LV[l['level']]}, {l['min']} minutes, tools: {', '.join(l['tools'])})\n\n{l['ans']}\n\n" for l in t['lessons'])
     return s + '\n'

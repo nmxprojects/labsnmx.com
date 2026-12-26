@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """v135 (25 Dec 2026): Learn as a 3D studio, and the premium courses.
 
-hub()      the new /learn/: a 3D building with six rooms (assets/studio.js). Five rooms are premium courses, the sixth holds the free ones.
+hub()      the new /learn/: a 3D building with six rooms (assets/studio.js). Five rooms are premium courses, the sixth holds the written ones.
 course()   one page per premium course: what is in it, and the lessons once the visitor has a studio pass.
 privacy()  adds the section on the studio pass to privacy-policy.html, once.
 
@@ -11,7 +11,7 @@ import os, json, html, re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = 'https://labsnmx.com'
-VER = '135'
+VER = '138'
 esc = lambda s: html.escape(str(s), quote=True)
 
 def data():
@@ -20,7 +20,7 @@ def data():
 
 KEY = '<svg class="i-key" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="12" r="4.2"/><path d="M12.2 12H21v3.4M17 12v2.6"/></svg>'
 PRE = f'<span class="tag tag--pre">{KEY}Premium</span>'
-FREE = '<span class="tag">Free</span>'
+FREE = '<span class="tag">Written</span>'
 nb = lambda t: re.sub(r'(\w+-\w+)', r'<span style="white-space:nowrap">\1</span>', esc(t))   # a hyphenated word stays on one line
 PIC = lambda room, alt, cls='', eager=False: (f'<img class="{cls}" src="/assets/studio/still-{room}.webp?v={VER}" srcset="/assets/studio/still-{room}-800.webp?v={VER} 800w, /assets/studio/still-{room}.webp?v={VER} 1600w" sizes="(max-width:900px) 100vw, 620px" '
                                               f'alt="{esc(alt)}" width="1600" height="900" {"fetchpriority=high" if eager else "loading=lazy"} decoding="async">')
@@ -54,9 +54,9 @@ def pass_form(where, first='What’s your name?'):
     return f'''<form class="spf" data-pass-form="{where}" novalidate>
 <ol class="spf-dots" aria-hidden="true"><li class="on"></li><li></li><li></li></ol>
 <div class="spf-s" data-s="0"><label for="spf-n-{where}">{first}</label><input id="spf-n-{where}" name="name" type="text" autocomplete="name" maxlength="60" required aria-describedby="spf-m-{where}"><p class="spf-h">It goes on your pass.</p></div>
-<div class="spf-s" data-s="1" hidden><label for="spf-e-{where}">Where should we send your pass?</label><input id="spf-e-{where}" name="email" type="email" inputmode="email" autocomplete="email" maxlength="120" required aria-describedby="spf-m-{where}"><p class="spf-h">One email with your link, so you can open the courses on any device.</p></div>
+<div class="spf-s" data-s="1" hidden><label for="spf-e-{where}">Where should we send your pass?</label><input id="spf-e-{where}" name="email" type="email" inputmode="email" autocomplete="email" maxlength="120" required aria-describedby="spf-m-{where}"><p class="spf-h">One email with your link, so you can open the lessons on any device.</p></div>
 <div class="spf-s" data-s="2" hidden><label for="spf-p-{where}">And your phone number?</label><div class="spf-tel"><select name="code" aria-label="Country code">{codes}</select><input id="spf-p-{where}" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="18" required aria-describedby="spf-m-{where}"></div>
-<label class="chk"><input type="checkbox" name="ok"><span>I’m 18 or older. NMX Labs may use my name, email and phone number to give me access to these courses. <a href="/privacy-policy.html#studio-pass" target="_blank" rel="noopener">What we do with them</a></span></label>
+<label class="chk"><input type="checkbox" name="ok"><span>I’m 18 or older. NMX Labs may use my name, email and phone number to give me access to the lessons and courses. <a href="/privacy-policy.html#studio-pass" target="_blank" rel="noopener">What we do with them</a></span></label>
 <label class="chk"><input type="checkbox" name="more"><span>You can also tell me about new courses and offers by email, call or WhatsApp. (Optional)</span></label></div>
 <input class="spf-x" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
 <p class="spf-m" id="spf-m-{where}" role="status" aria-live="polite"></p>
@@ -67,7 +67,7 @@ def pass_form(where, first='What’s your name?'):
 
 def done_box(ps, here=''):
     rows = ''.join(f'<li><a href="/learn/{c["slug"]}/"{" aria-current=page" if c["slug"] == here else ""}>{esc(c["title"])}</a></li>' for c in ps)
-    return f'<div class="spf-done" data-pass-done hidden tabindex="-1"><h3 data-pass-hello>Your pass is ready</h3><p data-pass-text>All five rooms are open.</p><ul>{rows}</ul></div>'
+    return f'<div class="spf-done" data-pass-done hidden tabindex="-1"><h3 data-pass-hello>Your pass is ready</h3><p data-pass-text>Every lesson is open, and so are the five premium courses.</p><ul>{rows}</ul></div>'
 
 def hub(BL, lessons, courses):
     """BL: the build_learn module"""
@@ -87,13 +87,13 @@ def hub(BL, lessons, courses):
     panels = ''.join(f'<div role="tabpanel" id="bp-{i}" aria-labelledby="bk-{i}" data-book-panel{"" if i == 0 else " hidden"}><p>{esc(c.get("desc", ""))}</p><a class="btn" href="/learn/{next(x["slug"] for x in lessons if x["course"] == c["slug"])}/">Start lesson 1</a></div>' for i, c in enumerate(fr[:4]))
     steps.append(f'''<section class="st-step" data-view="library" id="room-library" aria-labelledby="h-library"><div class="st-card">
 <figure class="st-pic">{PIC('library', ALT['library'])}</figure>
-<p class="st-k">{FREE}<span>{n_free} lessons, no sign-up</span></p>
-<h2 id="h-library">The library: four free courses</h2>
-<div class="bks" role="tablist" aria-label="Free courses">{tabs}</div>
+<p class="st-k">{FREE}<span>{n_free} lessons to read</span></p>
+<h2 id="h-library">The library: four written courses</h2>
+<div class="bks" role="tablist" aria-label="Written courses">{tabs}</div>
 {panels}
 </div></section>''')
-    names = [(c['room'], c['title'], True) for c in ps] + [('library', 'Four free courses', False)]
-    shorts = {'web': '3D websites', 'reel': 'Reels and ads', 'talk': 'Talking-head shorts', 'agent': 'Agents', 'build': '3D Builds', 'library': 'Free courses'}
+    names = [(c['room'], c['title'], True) for c in ps] + [('library', 'Four written courses', False)]
+    shorts = {'web': '3D websites', 'reel': 'Reels and ads', 'talk': 'Talking-head shorts', 'agent': 'Agents', 'build': '3D Builds', 'library': 'The library'}
     labels = ''.join(f'<a href="#room-{r}" data-label="{r}">{KEY if p else ""}{shorts[r]}</a>' for r, t, p in names)
     rail = ''.join(f'<a href="#room-{r}" data-rail="{r}" class="rl rl--{r}"><span>{shorts[r]}</span></a>' for r, t, p in names)
     body = f'''<main class="learn3">
@@ -109,37 +109,37 @@ def hub(BL, lessons, courses):
 {''.join(steps)}
 <section class="st-step st-step--gate" data-view="gate" id="pass" aria-labelledby="h-pass"><div class="st-card">
 <div data-pass-ask><p class="st-k">{PRE}<span>{n_pre} lessons in five rooms</span></p>
-<h2 id="h-pass">Your studio pass opens all five premium rooms</h2>
-<p class="st-d">There’s nothing to pay. We ask for your name, email and phone number, and the pass is yours.</p>
+<h2 id="h-pass">Your studio pass opens every room</h2>
+<p class="st-d">%%GATE%%Tell us your name, email and phone number, and the pass is yours.</p>
 {pass_form('hub')}</div>{done_box(ps)}
 </div></section>
 </div>
 <script type="application/json" data-courses>{json.dumps(books, ensure_ascii=False).replace('</', '<\\/')}</script>
 </div>
-<div class="wrap all" id="all">
-%%PATHS%%<section class="pre-list" aria-labelledby="h-pre"><div class="course-head"><h2 id="h-pre">Premium courses</h2><p>New for December 2026. They open with your studio pass.</p></div>
+%%PATHS%%<div class="wrap all" id="all">
+<section class="pre-list" aria-labelledby="h-pre"><div class="course-head"><h2 id="h-pre">Premium courses</h2><p>The five rooms of the studio, new in December 2026. They open with your pass.</p></div>
 <ul class="pre-cards">{''.join(f'<li><a href="/learn/{c["slug"]}/">{PIC(c["room"], "")}<span class="pc-k">{PRE}<span>{len(c["lessons"])} lessons, {c["min"]} min</span></span><h3>{esc(c["title"])}</h3><p>{esc(c["short"])}</p></a></li>' for c in ps)}</ul></section>
-<div class="learn-head learn-head--free"><div class="course-head"><h2>More to read</h2><p>{n_free} written lessons on YouTube, brand identity, Meta ads and AI search, with a quiz each. No sign-up, and your progress stays in this browser.</p></div>
+<div class="learn-head learn-head--free"><div class="course-head"><h2>More to read</h2><p>{n_free} written lessons on YouTube, brand identity, Meta ads and AI search, with a quiz each. Your progress stays in this browser.</p></div>
 <div class="progress-card" aria-live="polite"><p>Your progress</p><p class="big"><span class="num">0</span><span> of {n_free} lessons done</span></p><div class="bar" aria-hidden="true"><i></i></div><a class="btn" href="/learn/{lessons[0]['slug']}/">Start with lesson 1</a><p class="meta">{esc(lessons[0]['title'])}</p></div></div>
-%%SECTIONS%%</div>
+%%SECTIONS%%%%END%%</div>
 </main>
 '''
-    desc = f'Walk through a 3D studio and learn by trying: five premium courses on 3D websites, reels, talking-head shorts, AI agents and 3D Builds, plus {n_free} free lessons.'
-    crs = lambda c, u, free, d: {'@type': 'Course', 'name': c['title'], 'description': d, 'url': SITE + u, 'isAccessibleForFree': free, 'provider': {'@type': 'Organization', 'name': 'NMX Labs', 'url': SITE + '/'}}
+    desc = f'Walk through a 3D studio and learn by trying: five premium courses on 3D websites, reels, talking-head shorts, AI agents and 3D Builds, plus {n_free} written lessons.'
+    crs = lambda c, u, open_, d: {'@type': 'Course', 'name': c['title'], 'description': d, 'url': SITE + u, 'isAccessibleForFree': open_, 'provider': {'@type': 'Organization', 'name': 'NMX Labs', 'url': SITE + '/'}}
     items = [crs(c, f"/learn/{c['slug']}/", False, c['dek']) for c in ps] + [crs(c, f"/learn/{c['slug']}/", True, c.get('desc', '')) for c in fr]
     ld = [{'@context': 'https://schema.org', '@type': 'ItemList', 'name': 'NMX Labs courses', 'description': desc, 'url': SITE + '/learn/', 'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'item': x} for i, x in enumerate(items)]},
           {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [{'@type': 'ListItem', 'position': 1, 'name': 'Home', 'item': SITE + '/'}, {'@type': 'ListItem', 'position': 2, 'name': 'Learn', 'item': SITE + '/learn/'}]}]
     return body.replace('%%HERO%%', HERO), desc, ld
 
 HERO = '''<p>Six rooms with a course in each. Drag the building to look around, scroll to walk in, and try things out before you read a word.</p>
-<div class="st-cta"><a class="btn" href="#pass">Get your studio pass</a><a class="btn btn--ghost" href="#room-library">Free courses</a></div>'''
+<div class="st-cta"><a class="btn" href="#pass">Get your studio pass</a><a class="btn btn--ghost" href="#room-library">The library</a></div>'''
 def with_paths(sc, ts, body, ld):
     """v137: puts the free paths into the Learn page: the first line and buttons at the top, their section, and the structured data"""
     n = sum(len(t['lessons']) for t in ts); items, faq = sc.hub_ld(ts)
-    hero = f'''<p>{n} free lessons in design, video, content and AI, plus five premium courses. Try each one out right here, before you read a word.</p>
-<div class="st-cta"><a class="btn" href="#start">Start your first lesson</a><a class="btn btn--ghost" href="#paths">See all paths</a></div>'''
-    body = body.replace(HERO, hero).replace('%%PATHS%%', sc.hub(ts))
-    desc = f"Learn design, video, content and AI tools by doing: {n} free lessons on Photoshop, Premiere, Claude, ChatGPT, Higgsfield and HeyGen. No sign-up."
+    hero = f'''<p>{n} lessons in design, video, content and AI, and five premium courses. You make something in each one, right here on the page.</p>
+<div class="st-cta"><a class="btn" href="#paths">See the lessons</a><a class="btn btn--ghost" href="#start">Try one now</a></div>'''
+    body = body.replace(HERO, hero).replace('%%PATHS%%', sc.hub(ts)).replace('%%END%%', sc.hub_end()).replace('%%GATE%%', f'{n} lessons and five premium courses, on one pass. ')
+    desc = f"Learn design, video, content and AI tools by doing: {n} lessons on Photoshop, Premiere, Claude, ChatGPT, Higgsfield and HeyGen, practised on the page."
     L = items + [x['item'] for x in ld[0]['itemListElement']]; ld[0]['itemListElement'] = [{'@type': 'ListItem', 'position': i + 1, 'item': x} for i, x in enumerate(L)]; ld[0]['description'] = desc
     return body, desc, ld + [faq]
 
@@ -151,10 +151,10 @@ HEAD = f'<link rel="stylesheet" href="/assets/studio.css?v={VER}">\n'
 def head_hub():
     return HEAD + '<noscript><style>.st-view,.st-rail,.toy{display:none}.st-steps{margin-top:0!important}.st-step{min-height:0!important}.st-pic{display:block!important}</style></noscript>\n'
 JS_PASS = f'<script defer src="/assets/learn-pass.js?v={VER}"></script>\n'
-JS_HUB = JS_PASS + '<script defer src="/assets/school.js"></script>\n'
+JS_HUB = JS_PASS + '<script defer src="/assets/school.js"></script>\n<script defer src="/assets/likes.js"></script>\n'
 JS_COURSE = '<script defer src="/assets/school.js"></script>\n' + JS_PASS
 
-FAQ = [('What does it cost?', 'Nothing. You sign up with your name, email and phone number, and one pass opens all five premium courses.'),
+FAQ = [('How do I get in?', 'You sign up with your name, email and phone number. One pass opens all five premium courses and every lesson in Learn. We don’t ask for payment details.'),
        ('Will you call me?', 'Only if you tick the box that says we may. Without it, we use your number for your pass and nothing else.'),
        ('Can I open the courses on another device?', 'Yes. Open the link in the email we sent you. If you can’t find it, choose “I already have a pass” and we’ll send it again.'),
        ('How do I remove my details?', 'Use the link at the bottom of that same email. It deletes your name, email and phone number from our list.'),
@@ -180,14 +180,13 @@ def course(BL, c, ps):
 </div>
 <aside class="pc-side" id="open"><div class="pc-pass">
 <div class="card3" data-card3 aria-hidden="true"><div class="c3"><img src="/assets/nmx-logo-white.png" alt="" width="75" height="28"><span class="c3-k">Studio pass</span><b data-c3-name>Your name</b><span class="c3-r" data-c3-rooms><i></i><i></i><i></i><i></i><i></i></span><span class="c3-p" data-c3-phone>not active yet</span></div></div>
-<div data-pass-ask><h2>One pass opens all five courses</h2><p class="st-d">There’s nothing to pay. Tell us who you are and start reading.</p>{pass_form('course')}</div>{done_box(ps, c['slug'])}
+<div data-pass-ask><h2>One pass opens all five courses</h2><p class="st-d">And every lesson in Learn. Tell us who you are and start reading.</p>{pass_form('course')}</div>{done_box(ps, c['slug'])}
 </div></aside></div>
 <section class="pre-list pre-list--more" aria-labelledby="h-more"><h2 id="h-more">The other rooms</h2><ul class="pre-cards pre-cards--4">{others}</ul></section>
 </main>
 '''
     ld = [{'@context': 'https://schema.org', '@type': 'Course', 'name': c['title'], 'description': c['dek'], 'url': SITE + url, 'inLanguage': 'en', 'isAccessibleForFree': False, 'educationalLevel': 'Beginner', 'timeRequired': BL.iso_minutes(c['min']),
            'provider': {'@type': 'Organization', 'name': 'NMX Labs', 'sameAs': SITE + '/', 'url': SITE + '/'}, 'image': f'{SITE}/assets/studio/still-{c["room"]}.jpg', 'datePublished': '2026-12-25',
-           'offers': [{'@type': 'Offer', 'category': 'Free', 'price': 0, 'priceCurrency': 'INR', 'description': 'Opens with a free studio pass (name, email and phone number)'}],
            'hasCourseInstance': [{'@type': 'CourseInstance', 'courseMode': 'Online', 'courseWorkload': BL.iso_minutes(c['min'])}],
            'syllabusSections': [{'@type': 'Syllabus', 'name': l['t'], 'description': l['d'], 'timeRequired': BL.iso_minutes(l['m'])} for l in c['lessons']]},
           {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [{'@type': 'ListItem', 'position': 1, 'name': 'Home', 'item': SITE + '/'}, {'@type': 'ListItem', 'position': 2, 'name': 'Learn', 'item': SITE + '/learn/'}, {'@type': 'ListItem', 'position': 3, 'name': c['title'], 'item': SITE + url}]},
@@ -201,14 +200,16 @@ def courses(BL, today):
 
 def urls(): return [(f"/learn/{c['slug']}/", '2026-12-25') for c in data()]
 
-SECTION = '''<h2 id="studio-pass">Studio pass for the premium courses</h2>
-<p>To open the premium courses in <a href="/learn/">Learn</a> we ask for your name, email address and phone number. We store them with the date, the page you signed up on and what you agreed to, in our private, access-controlled database (a Google Sheet in our own Google account). We use them to give you access and to send you one email with your personal link. The courses you open and the lessons you finish are counted against your pass, so we know which lessons are useful.</p>
+SECTION = '''<h2 id="studio-pass">Studio pass for the lessons and courses</h2>
+<p>To open the lessons and premium courses in <a href="/learn/">Learn</a> we ask for your name, email address and phone number. We store them with the date, the page you signed up on and what you agreed to, in our private, access-controlled database (a Google Sheet in our own Google account). We use them to give you access and to send you one email with your personal link. The courses you open and the lessons you finish are counted against your pass, so we know which lessons are useful.</p>
 <p>We send you news about courses and offers, by email, call or WhatsApp, only if you ticked the second box. It’s never required. We don’t sell your details or pass them on to advertisers.</p>
-<p>The pass is for people aged 18 and over. The email with your link also has a link that deletes your details at once; you can also write to <a href="mailto:nmxprojects@gmail.com">nmxprojects@gmail.com</a>. If you don’t open a course for 24 months, we delete your details ourselves. Your browser keeps your pass and first name, so you don’t have to sign up again on the same device.</p>
+<p>The pass is for people aged 18 and over. The email with your link also has a link that deletes your details at once; you can also write to <a href="mailto:nmxprojects@gmail.com">nmxprojects@gmail.com</a>. If you don’t open a course for 24 months, we delete your details ourselves. Your browser keeps your pass, your name and the last two digits of your number, so you don’t have to sign up again on the same device. If our pass desk can’t be reached when you sign up, we file your details with our enquiries, and your browser keeps what you typed until the pass is made.</p>
 '''
 def privacy(wr=None):
     p = os.path.join(ROOT, 'privacy-policy.html')
     if not os.path.exists(p): return False
     s = open(p, encoding='utf-8').read(); mark = '<h2>6. AMP versions of blog posts</h2>'
-    if 'id="studio-pass"' in s or mark not in s: return False
-    s = s.replace(mark, SECTION + mark, 1); s = re.sub(r'(Last updated:?\s*)(\d{1,2} \w+ \d{4})', r'\g<1>25 December 2026', s, count=1); open(p, 'w', encoding='utf-8').write(s); return True
+    if mark not in s or SECTION in s: return False
+    if 'id="studio-pass"' in s: s = re.sub(r'<h2 id="studio-pass">.*?(?=<h2>6\. AMP)', lambda m: SECTION, s, count=1, flags=re.S)          # v138: the pass opens the lessons too
+    else: s = s.replace(mark, SECTION + mark, 1)
+    s = re.sub(r'(Last updated:?\s*)(\d{1,2} \w+ \d{4})', r'\g<1>26 December 2026', s, count=1); open(p, 'w', encoding='utf-8').write(s); return True

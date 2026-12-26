@@ -175,7 +175,7 @@ def _premium():                                                             # v1
     try: return [(f"/learn/{c['slug']}/", c['title']) for c in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'premium_v135.json'), encoding='utf-8'))]
     except Exception: return []
 PREMIUM_LINKS = _premium()
-def school_llms(full=False):                                                # v137: the free paths in Learn, for llms.txt and llms-full.txt
+def school_llms(full=False):                                                # v137: the paths in Learn, for llms.txt and llms-full.txt
     try: import school_v137 as sc; return sc.llms(full)
     except Exception as e: print('::warning::school_v137.py: ' + str(e)); return ''
 def school_list():                                                          # v137: and on the page that lists everything
@@ -790,12 +790,12 @@ def build_llms(published, lessons, news):
     """v6: llms.txt (a map for AI search engines) and llms-full.txt (every post's summary and key points)."""
     head = ('# NMX Labs\n\n> NMX Labs is a publication about marketing, advertising, branding and AI, based in Gurugram, India, writing for brand '
             'teams in India, the UK, the US and everywhere else. We publish 3–4 new articles every week on branding, AI design tools, advertising and '
-            'platform growth, run a curated news page, and teach free short courses. Every article lists its sources, and posts where we '
+            'platform growth, run a curated news page, and teach short courses. Every article lists its sources, and posts where we '
             'tested something include a "How we checked this" box. NMX Labs also runs a design and performance marketing studio (below).\n\n')   # v71: publication first
     pub = ('## The publication\n'
            f'- [Blog]({SITE}/blog/): 3–4 new articles every week. Each has key takeaways at the top, numbered sources and a fact-check date.\n'
            f'- [News]({SITE}/news/): design, AI and marketing news from around the world, each story with a short NMX take and a link to the original source.\n'
-           f'- [Learn]({SITE}/learn/): free hands-on lessons in design, video, content and AI tools (Photoshop, Illustrator, Premiere, After Effects, Claude, ChatGPT, Higgsfield, HeyGen), short courses on YouTube, brand identity, Meta ads and AI search, and premium courses that open with a free studio pass ({", ".join(t for u, t in PREMIUM_LINKS)}).\n'
+           f'- [Learn]({SITE}/learn/): hands-on lessons in design, video, content and AI tools (Photoshop, Illustrator, Premiere, After Effects, Claude, ChatGPT, Higgsfield, HeyGen), short courses on YouTube, brand identity, Meta ads and AI search, and premium courses. Lessons and premium courses open with a studio pass: name, email and phone number ({", ".join(t for u, t in PREMIUM_LINKS)}).\n'
            f'- [Play]({SITE}/play/): quizzes and games for marketers and designers.\n'
            f'- [Editorial standards]({SITE}/editorial-standards/): how we research, test, credit and correct.\n'
            f'- [RSS feed]({SITE}/blog/feed.xml) · [Every post, summarised]({SITE}/llms-full.txt) · [Latest headlines as JSON]({SITE}/news/latest.json)\n\n')
@@ -822,7 +822,7 @@ def build_llms(published, lessons, news):
         full.append(f'## {p["title"]}\n{SITE}/blog/{p["slug"]}/\nPublished {human(p["date"])} · {p["author_name"]} · {p["category_label"]} · {p["read_min"]} min read\n\n{p["dek"]}\n'
                     + ''.join(f'- {t}\n' for t in p.get('takeaways', [])) + '\n')
     if lessons:
-        full.append('# Free courses\n\n' + ''.join(f'- {x["title"]}: {SITE}/learn/{x["slug"]}/ ({x["dek"]})\n' for x in lessons) + '\n')
+        full.append('# Written lessons\n\n' + ''.join(f'- {x["title"]}: {SITE}/learn/{x["slug"]}/ ({x["dek"]})\n' for x in lessons) + '\n')
     full.append(school_llms(True))                                    # v137
     if news:
         full.append('# Recent news, with our take\n\n' + ''.join(f'- {human(x["date"])}, {x["title"]}: {x["summary"]} NMX take: {x["take"]} Source: {x["source"]} ({x["url"]})\n' for x in news[:20]))

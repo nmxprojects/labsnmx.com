@@ -601,7 +601,7 @@
    "goal": "Tap the slides in the order you’d show them.",
    "win": "Seven slides, one thread. You could make it this afternoon.",
    "do": "Now build yours",
-   "free": "Canva’s free plan, Figma or even your phone’s notes app and a screenshot.",
+   "free": "Canva, Figma or even your phone’s notes app and a screenshot.",
    "more": "Turn the summary slide into a story and link to the carousel. And for LinkedIn, save the same slides as a PDF: there they’re shown as a document people can flip through.",
    "lab": {
     "type": "order",
@@ -927,7 +927,7 @@
    "goal": "Three curves. What would you change?",
    "win": "You read the map. Now it’s useful, and it doesn’t hurt any more.",
    "do": "Now read your own",
-   "free": "Both are included in the apps for free.",
+   "free": "You don’t need one. Both graphs are inside the apps you post with.",
    "more": "Look for the place where the line goes flat. Everybody who’s still there will stay to the end. That’s where to put the thing you want them to do.",
    "lab": {
     "type": "pick",
@@ -1037,7 +1037,7 @@
   }
  ],
  "desc": "Six lessons on content that people finish, all with your own head: a first line that stops the thumb, a 60-second script, one idea for many posts, a carousel people swipe, better B-roll and reading your numbers.",
- "seo_title": "Learn content creation for beginners, free and interactive",
- "seo_desc": "Free content creation lessons for beginners: hooks, a 60-second script, carousels, B-roll, repurposing and reading a retention graph. Practise each one on the page.",
+ "seo_title": "Learn content creation for beginners, one skill at a time",
+ "seo_desc": "Content creation lessons for beginners: hooks, a 60-second script, carousels, B-roll, repurposing and retention graphs. Practise on the page.",
  "who": "You need a phone and something you know about. That’s really all."
 }
