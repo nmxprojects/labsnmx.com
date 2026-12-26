@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-26",
+ "updated": "2026-12-27",
  "posts": {
   "whatsapp-scheduled-messages-feature-latest-updates": {
    "hook": "WhatsApp messages can now arrive two weeks after you hit send, even with your phone off. What else quietly changed?"
@@ -71,6 +71,14 @@
    "hook": "Spotify has handed advertisers their very own Wrapped. Before you screenshot it for the client deck, ask one awkward question."
   },
   "ten-minute-food-zepto-cafe-swiggy-bolt-blinkit-bistro": {
+   "tags": [
+    "Brand stories",
+    "Cafe",
+    "Blinkit",
+    "Bistro",
+    "Swiggy"
+   ],
+   "saved_at": "2026-12-26T18:31:39Z",
    "hook": "Every quick-commerce app promised hot food in ten minutes. Two years later, only one model is growing. Speed wasn't why."
   },
   "cadbury-not-just-a-cadbury-ad-ai-personalisation": {

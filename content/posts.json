@@ -775,7 +775,7 @@
   "category_label": "Brand stories",
   "author": "aanya",
   "author_name": "Aanya",
-  "read_min": 6,
+  "read_min": 7,
   "title": "Zepto Cafe vs Blinkit Bistro vs Swiggy Bolt: the alternatives compared",
   "dek": "In December 2024 every quick-commerce app wanted to deliver hot food in ten minutes. Two years later, kitchens have closed, apps have been shut and one model is quietly growing. The difference wasn’t speed. It was who had to cook.",
   "image": "ten-minute-food-zepto-cafe-swiggy-bolt-blinkit-bistro",
@@ -789,7 +789,20 @@
    "For brands: speed is a feature, not a positioning. Blinkit kept Bistro as a separate app partly to avoid competing with Zomato’s own restaurant partners."
   ],
   "live_at": "2026-11-20T03:30:00Z",
-  "hook": "Every quick-commerce app promised hot food in ten minutes. Two years later, only one model is growing. Speed wasn't why."
+  "hook": "Every quick-commerce app promised hot food in ten minutes. Two years later, only one model is growing. Speed wasn't why.",
+  "regions": [
+   "in"
+  ],
+  "article_type": "BlogPosting",
+  "saved_at": "2026-12-26T18:31:39Z",
+  "send": "Send it to whoever you order 10-minute food with.",
+  "tags": [
+   "Brand stories",
+   "Cafe",
+   "Blinkit",
+   "Bistro",
+   "Swiggy"
+  ]
  },
  {
   "slug": "cadbury-not-just-a-cadbury-ad-ai-personalisation",
