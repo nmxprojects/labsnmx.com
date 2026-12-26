@@ -1,21 +1,21 @@
 # NMX Labs
 
-> NMX Labs is a publication about marketing, advertising, branding and AI, based in Gurugram, India, writing for brand teams in India, the UK, the US and everywhere else. We publish 3–4 new articles every week on branding, AI design tools, advertising and platform growth, run a curated news page, and teach free short courses. Every article lists its sources, and posts where we tested something include a "How we checked this" box. NMX Labs also runs a design and performance marketing studio (below).
+> NMX Labs is a publication about marketing, advertising, branding and AI, based in Gurugram, India, writing for brand teams in India, the UK, the US and everywhere else. We publish 3–4 new articles every week on branding, AI design tools, advertising and platform growth, run a curated news page, and teach short courses. Every article lists its sources, and posts where we tested something include a "How we checked this" box. NMX Labs also runs a design and performance marketing studio (below).
 
 ## The publication
 - [Blog](https://labsnmx.com/blog/): 3–4 new articles every week. Each has key takeaways at the top, numbered sources and a fact-check date.
 - [News](https://labsnmx.com/news/): design, AI and marketing news from around the world, each story with a short NMX take and a link to the original source.
-- [Learn](https://labsnmx.com/learn/): free hands-on lessons in design, video, content and AI tools (Photoshop, Illustrator, Premiere, After Effects, Claude, ChatGPT, Higgsfield, HeyGen), short courses on YouTube, brand identity, Meta ads and AI search, and premium courses that open with a free studio pass (3D websites with Claude 5.6 and Astra 6.3, Reels and product ads, Talking-head shorts, Agents for your weekly work, Real objects with Claude 3D Builds).
+- [Learn](https://labsnmx.com/learn/): hands-on lessons in design, video, content and AI tools (Photoshop, Illustrator, Premiere, After Effects, Claude, ChatGPT, Higgsfield, HeyGen), short courses on YouTube, brand identity, Meta ads and AI search, and premium courses. Lessons and premium courses open with a studio pass: name, email and phone number (3D websites with Claude 5.6 and Astra 6.3, Reels and product ads, Talking-head shorts, Agents for your weekly work, Real objects with Claude 3D Builds).
 - [Play](https://labsnmx.com/play/): quizzes and games for marketers and designers.
 - [Editorial standards](https://labsnmx.com/editorial-standards/): how we research, test, credit and correct.
 - [RSS feed](https://labsnmx.com/blog/feed.xml) · [Every post, summarised](https://labsnmx.com/llms-full.txt) · [Latest headlines as JSON](https://labsnmx.com/news/latest.json)
 
-## Learn: 42 free hands-on lessons
+## Learn: 42 hands-on lessons
 
-Each lesson opens with something to try in the browser, then gives the steps for the real program, a free alternative and a 60-second version. No sign-up. All of them as data: https://labsnmx.com/learn/lessons.json
+Each lesson has something to try in the browser, the steps for the real program and a 60-second version. The short answer is open to everybody; the rest opens with a studio pass (name, email and phone number). All of them as data: https://labsnmx.com/learn/lessons.json
 
 - [Claude and ChatGPT from zero](https://labsnmx.com/learn/start-with-ai/): Six short lessons on Claude and ChatGPT for people who have never used them, or who get vague answers. Ask clearly, show an example, check the facts and build a small web page.
-- [Design basics, by hand](https://labsnmx.com/learn/design-basics/): Six lessons on what makes a picture or a poster work: light, cropping, type, contrast and order. No AI and no paid software. You practise on the page.
+- [Design basics, by hand](https://labsnmx.com/learn/design-basics/): Six lessons on what makes a picture or a poster work: light, cropping, type, contrast and order. No AI and no software to install. You practise on the page.
 - [Photoshop and Illustrator, one move at a time](https://labsnmx.com/learn/photoshop-and-illustrator/): Six lessons on the moves you use every day in Photoshop and Illustrator: layer masks, removing objects, Generative Fill, working without destroying anything, the pen tool and extending a picture. Practise in the browser first.
 - [Premiere and After Effects for people in a hurry](https://labsnmx.com/learn/premiere-and-after-effects/): Six editing lessons you can practise in the browser: cut the pauses, use J-cuts, break captions where people breathe, mix voice and music, ease an animation and turn a wide video into a tall one.
 - [AI video with Higgsfield and HeyGen](https://labsnmx.com/learn/higgsfield-and-heygen/): Six lessons on making AI video that doesn’t look like AI video: camera moves for Higgsfield, light in a prompt, one character across shots, a first HeyGen avatar, translations and the mistakes to look for.
