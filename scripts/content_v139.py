@@ -22,6 +22,8 @@ def wr(p, s):
     if p not in WRITTEN: WRITTEN.append(p)
 
 
+# v140 (26 Dec 2026, night): the rankings report. Desi Batman, CRED and Adobe; the quick-commerce description; old AMP addresses lead to their posts
+BAT, CRED, ADO = 'desi-batman-viral-sujal-jaiswar-ai-content', 'cred-against-type-celebrity-ads', 'latest-adobe-ai-updates-november-2026'
 ZOM, SKY, TEN = 'zomato-to-eternal-house-of-brands', 'openai-skydive-usage-limits-the-cost-of-idle-listening', 'ten-minute-food-zepto-cafe-swiggy-bolt-blinkit-bistro'
 QC, CFA, REB = 'quick-commerce-brand-war-blinkit-zepto-instamart', 'canva-figma-adobe-ai-design-war', 'rebrand-for-ai-agents-docker-futurebrand'
 CORE, JL = 'google-november-2026-core-update-calm-guide', 'john-lewis-christmas-ad-2026-backlash-vs-effectiveness'
@@ -43,6 +45,22 @@ HEAD = {
         'Google November 2026 core update: dates and what to check', 'Google’s November 2026 core update has finished: how to check what changed',
         'Google’s November 2026 core update ran from 10 to 24 November. Which weeks to compare in Search Console, and how to tell a ranking drop from a click drop.'),
 }
+
+_BH = 'Desi Batman: How an Indian Creator Turned a Buffalo Ride into a 100-Million-View Moment'
+_CH = 'Why CRED made Rahul Dravid smash a car mirror: the against-type casting playbook'
+HEAD.update({
+ BAT: ('Desi Batman: How Sujal Jaiswar Crossed 150 Million Views', _BH, 'Desi Batman creator Sujal Jaiswar: how the AI series went viral', _BH,
+       'Who is Sujal Jaiswar? The creator behind Desi Batman, the AI-assisted Indian series that crossed 100 million views, and what brands can learn.'),
+ CRED: ('CRED’s Rahul Dravid Ad: The Against-Type Casting Playbook', _CH, 'Rahul Dravid’s CRED ad “Indiranagar ka gunda”: why it worked', _CH,
+        'In April 2021 CRED showed Rahul Dravid smashing a car mirror as “Indiranagar’s gangster”. Why the ad worked, and how to use the idea.'),
+ ADO: ('Latest Adobe AI Updates, November 2026: What’s Live and in Beta', 'Latest Adobe AI updates, 21 November 2026: what’s live, what’s beta, and what changed since MAX',
+       'Latest Adobe AI updates, December 2026: what’s live and in beta', 'Latest Adobe AI updates, 26 December 2026: what’s live, what’s in beta, and the new off switch',
+       'Adobe’s AI tools on 26 December 2026: the switch that turns generative AI off, Adobe Labs, Photoshop Relight, the AI assistants and MCP timing.'),
+})
+DESC = {QC: ('Blinkit, Zepto, Swiggy Instamart, Flipkart Minutes and Amazon Now all promise minutes.',
+             'Blinkit, Zepto, Instamart, Flipkart Minutes and Amazon Now all promise minutes. See their order numbers, what changed in 2026 and how each tries to win.')}
+FFNEW = 'https://helpx.adobe.com/firefly/web/whats-new/new-features/whats-new.html'
+OFF = 'https://blog.adobe.com/en/publish/2026/12/16/expanding-choice-control-transparency-over-generative-ai-across-creative-cloud'
 
 # ------------------------------------------------------------------ 2. sentences (old, new)
 TEXT = {
@@ -117,6 +135,43 @@ TEXT = {
  ],
 }
 
+TEXT.update({
+ BAT: [
+  ('Desi Batman became a 150-million-view social video phenomenon.', 'Desi Batman passed 100 million views, and one later report put it above 150 million.'),
+  ('<div class="prose">\n\n\n<h2 id="how-desi-batman-became-a">', '<div class="prose">\n\n<p>Sujal Jaiswar, a filmmaker and AI generalist originally from Maharashtra, created Desi Batman. His AI-assisted series drops Batman into Indian villages, with a buffalo instead of the Batmobile. By late November 2026 it had crossed 100 million views.</p>\n\n<h2 id="how-desi-batman-became-a">'),
+ ],
+ ADO: [
+  ('Eleven days after MAX, the release notes have caught up with the keynote. Here’s what you can open today, what’s still in beta, what got clearer this week, and whether the Black Friday offer makes sense for an Indian brand team.',
+   'Adobe has added a switch that turns generative AI off, and a space in Firefly for experiments. Here’s what you can open today, what’s still in beta, and what it means for an Indian brand team.'),
+  ('Eleven days after MAX, which Adobe AI features can you actually open today, and which ones are still a slide?', 'Which Adobe AI features can you open today, which are still in beta, and how do you turn them off?'),
+  ('Illustration of a 21 November calendar beside', 'Illustration of a 26 December calendar beside'),
+  ('Live now: Photoshop Relight, Generative Restyle and a Remove tool that catches shadows; Premiere Color Mode; Firefly Edit Object and Quick Actions.',
+   'Live now: Photoshop Relight, Generative Restyle and a Remove tool that catches shadows; Premiere Color Mode; Firefly Quick Actions and Model showcase. Firefly’s Edit Object is still in beta.'),
+  ('Black Friday: 57% off the first year of Creative Cloud Pro for new subscribers until 27 November; check Indian pricing.',
+   'New on 16 December: one setting turns generative AI off in Photoshop and Lightroom. Illustrator and InDesign are due in January 2027.'),
+  ('<p>On 10 November 2026 Adobe spent its', '<p>The newest change came on 16 December 2026: you can now turn off generative AI in Photoshop and Lightroom with one setting. Firefly also gained Adobe Labs, a beta space for experiments, and a page for comparing AI models. The AI assistants inside the Creative Cloud apps are still in beta.</p>\n\n<p>On 10 November 2026 Adobe spent its'),
+  ('<p>This is our status check as of Saturday 21 November 2026, written for', '<p>We first published this status check on 21 November 2026 and went through it again on 26 December. It is written for'),
+  ('<h2>What you can use today</h2>',
+   '<h2>What did Adobe add in December 2026?</h2>\n\n'
+   '<h3>How do you turn off generative AI in Photoshop?</h3>\n'
+   '<p>Update to Photoshop 28.1, open Edit &gt; Preferences &gt; Generative AI (on a Mac, Photoshop &gt; Settings &gt; Generative AI) and untick “Enable generative AI features”. Tools such as Generative Fill then turn grey. Lightroom 10.1 and Lightroom Classic 16.1 have the same setting, and it is on by default (' + A(OFF, 'Adobe, 16 December 2026') + ').</p>\n'
+   '<p>Older AI tools such as Select Subject keep working. The setting does not touch third-party plugins, and it does not remove AI information already saved in a file. Adobe plans the same for Illustrator and InDesign in January 2027, and for Premiere and After Effects in the spring. There is no team-wide control for admins yet.</p>\n'
+   '<p>This matters if a client’s contract says no generative AI. Each designer has to change the setting on their own computer for now, so write it into the project checklist.</p>\n\n'
+   '<h3>Adobe Labs and Model showcase in Firefly</h3>\n'
+   '<p>Adobe Labs (beta) holds four early tools: Generate camera angles, Remix prompt, Blend looks and Expand video. Model showcase lets you compare what Adobe’s own models and its partners’ models make of the same kind of job, then try one. Both are under More Tools (' + A(FFNEW, 'Adobe Help Center') + ').</p>\n'
+   '<p>Two cautions before client work. A new camera angle of your product is a guess, so check it against the real pack. And Adobe says partner models ' + A('https://www.adobe.com/products/firefly/features/ai-video-generator', 'may have different usage terms') + ' from its own.</p>\n\n'
+   '<h2>What you can use today</h2>'),
+  ('Firefly’s image editor now has Edit Object, which changes one element and leaves the rest of the frame alone, plus Relight and Retouch,', 'Firefly’s image editor now has Relight, Retouch and Edit Object (beta), which changes one element and leaves the rest of the frame alone,'),
+  ('and coverage since MAX points to a private beta in early 2027.</mark></p>', 'and coverage since MAX points to a private beta in early 2027.</mark> A ' + A('https://provideocoalition.com/omnicom-adobe-max-2026-report', 'report published on 22 December') + ' still gives that timing.</p>'),
+  ('<h2>Black Friday: is 57% off worth it?</h2>', '<h2>Is Creative Cloud Pro worth it without the Black Friday price?</h2>'),
+  (' Adobe’s own plans page puts the deadline plainly:</p>\n\n<blockquote class="source-quote"><p><em>“Save big on Creative Cloud Pro for a year. Ends Nov 27.”</em></p><footer>Adobe, <a href="https://www.adobe.com/creativecloud/plans.html?plan=individual" rel="noopener" target="_blank">Creative Cloud plans</a>, November 2026</footer></blockquote>',
+   ' If you missed it, there may be less rush than it feels: Adobe’s forecast for its 2027 financial year, given on 9 December, ' + A('https://fstoppers.com/business/adobe-expects-its-creative-cloud-business-stall-fiscal-2027-after-growing-9-905950', 'assumes no broad price increase') + '.</p>'),
+  ('Remember that the discount covers the first year only, and annual plans', 'Remember that a first-year discount ends after the first year, and annual plans'),
+  ('<h2>What we’re doing at the studio this week</h2>', '<h2>What we set out to test after MAX</h2>'),
+  ('<p>Sources: Adobe’s <a href="https://news.adobe.com/news/2026/11/adobe-powers-new-era-of-creativity"', '<p>Sources: Adobe’s ' + A(OFF, 'post on the generative AI setting') + ' and ' + A('https://helpx.adobe.com/photoshop/desktop/whats-new/photoshop-on-desktop-release-notes.html', 'Photoshop release notes') + ', its <a href="https://news.adobe.com/news/2026/11/adobe-powers-new-era-of-creativity"'),
+ ],
+})
+
 # ------------------------------------------------------------------ 3. news stories
 MERGED = {   # story -> (post, a sentence the post must carry before the old address gives way)
  'blinkit-s-founder-now-runs-eternal': (ZOM, '₹20,211 crore'),
@@ -162,6 +217,27 @@ def old_addresses():
         if not os.path.exists(os.path.join(ROOT, p)) or rd(p) != s: wr(p, s)
 
 
+# Posts that once had an AMP copy. The copies went in v97; Google still showed 16 of the old addresses in December 2026.
+AMP = ('latest-adobe-ai-updates-november-2026', 'canva-figma-adobe-ai-design-war', 'adobe-max-2026-sneaks-explained', 'zomato-to-eternal-house-of-brands',
+       'quick-commerce-brand-war-blinkit-zepto-instamart', 'amul-topical-ads-moment-marketing', 'cred-against-type-celebrity-ads', 'adobe-max-2026-what-it-means-for-indian-brands',
+       'meta-ai-info-labels-ai-creative', 'whatsapp-business-pricing-click-to-whatsapp-ads', 'ai-design-workflow-for-brands', 'meta-andromeda-creative-diversity', 'meta-ads-creative-system',
+       'packaging-label-rules-india-d2c', 'meta-ads-budget-guide-india', 'trademark-registration-india-founders', 'ai-product-photography-d2c', 'brand-guidelines-what-to-include',
+       'logo-design-cost-india', 'startup-branding-checklist')
+
+
+def amp_addresses():
+    """/blog/<post>/amp/ leads to /blog/<post>/. Written last, because v97 clears those folders in every build."""
+    n = 0
+    for slug in AMP:
+        if not os.path.exists(os.path.join(ROOT, 'blog', slug, 'index.html')): continue
+        to = '/blog/%s/' % slug; u = 'https://labsnmx.com' + to; p = 'blog/%s/amp/index.html' % slug
+        s = ('<!DOCTYPE html>\n<html lang="en-IN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
+             '<title>This page has moved | NMX Labs</title><link rel="canonical" href="%s"><meta http-equiv="refresh" content="0; url=%s"></head>'
+             '<body><p>This article is now at <a href="%s">its main address</a>.</p></body></html>\n' % (u, to, to))
+        os.makedirs(os.path.join(ROOT, 'blog', slug, 'amp'), exist_ok=True); wr(p, s); n += 1
+    NOTES.append('%d old AMP addresses lead to their posts' % n)
+
+
 def fix_content():
     """The posts themselves, and what content/posts.json says about them."""
     E = lambda t: html.escape(t, quote=True); done = {}
@@ -172,6 +248,7 @@ def fix_content():
         for a, b in TEXT.get(slug, []):
             if b and b in s: continue
             s = s.replace(a, b)
+        words = s != t                                                 # a new title alone is no new date
         if slug in HEAD:
             ot, oh, nt, nh, nd = HEAD[slug]
             m = re.search(r'<title>(.*?)</title>', s, re.S)
@@ -184,7 +261,12 @@ def fix_content():
                 if i > 0: s = s[:i] + re.sub(r'("description": ")(?:[^"\\\\]|\\\\.)*', lambda x: x.group(1) + nd, s[i:], count=1)
             s = s.replace('<h1>%s</h1>' % oh, '<h1>%s</h1>' % nh)
             for k in ('"headline": "%s"', '"name": "%s"', '"title":"%s"'): s = s.replace(k % oh, k % nh)
-        if s != t: wr(p, s); done[slug] = 1
+        if s != t: wr(p, s); done[slug] = words
+    for slug, (od, nd) in DESC.items():
+        p = 'blog/%s/index.html' % slug
+        if os.path.exists(os.path.join(ROOT, p)):
+            s = rd(p); t = s.replace('<meta name="description" content="%s">' % od, '<meta name="description" content="%s">' % nd)
+            if t != s: wr(p, t)
     p = 'content/posts.json'
     try: P = json.loads(rd(p))
     except Exception: P = None
@@ -195,7 +277,9 @@ def fix_content():
             if sl in HEAD and x.get('title') == HEAD[sl][1]: x['title'] = HEAD[sl][3]
             for a, b in TEXT.get(sl, []):
                 x['dek'] = str(x.get('dek') or '').replace(a, b); x['takeaways'] = [str(k).replace(a, b) for k in x.get('takeaways') or []]
-            if str(x.get('modified') or '') < DAY: x['modified'] = DAY
+                for k in ('hook', 'image_alt'):
+                    if isinstance(x.get(k), str): x[k] = x[k].replace(a, b)
+            if done[sl] and str(x.get('modified') or '') < DAY: x['modified'] = DAY
         wr(p, json.dumps(P, ensure_ascii=False, indent=1) + '\n')
     NOTES.append('%d posts with clearer titles or added facts, %d news stories moved into posts, %d kept out of Google' % (len(done), len(merged()), len(HIDDEN)))
 
@@ -238,3 +322,5 @@ def consent():
             t = patch(s)
             if t != s: wr(p, t); n += 1
     NOTES.append('%d pages now wait for the reader’s yes' % n)
+    try: amp_addresses()
+    except Exception as e: NOTES.append('old AMP addresses skipped: ' + str(e))
