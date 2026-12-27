@@ -1,17 +1,17 @@
 {
  "_how": "Readers per post over the last 30 days, refreshed by the daily build. Counts only: no personal data.",
- "updated": "2026-12-26",
+ "updated": "2026-12-27",
  "window_days": 30,
  "items": [
   {
    "slug": "desi-batman-viral-sujal-jaiswar-ai-content",
-   "readers": 33,
-   "views": 37
+   "readers": 34,
+   "views": 38
   },
   {
    "slug": "openai-skydive-usage-limits-the-cost-of-idle-listening",
-   "readers": 31,
-   "views": 36
+   "readers": 33,
+   "views": 38
   },
   {
    "slug": "searching-for-nano-banana-3-several-top-results-arent",
@@ -20,8 +20,8 @@
   },
   {
    "slug": "ten-minute-food-zepto-cafe-swiggy-bolt-blinkit-bistro",
-   "readers": 13,
-   "views": 18
+   "readers": 14,
+   "views": 20
   },
   {
    "slug": "cadbury-not-just-a-cadbury-ad-ai-personalisation",
@@ -41,7 +41,7 @@
   {
    "slug": "adobe-max-2026-sneaks-explained",
    "readers": 9,
-   "views": 20
+   "views": 12
   },
   {
    "slug": "panchayat-makes-fans-work-for-its-release-date-a-d2c-brand",
@@ -49,24 +49,19 @@
    "views": 12
   },
   {
+   "slug": "rebrand-for-ai-agents-docker-futurebrand",
+   "readers": 7,
+   "views": 8
+  },
+  {
    "slug": "whatsapp-scheduled-messages-feature-latest-updates",
    "readers": 6,
    "views": 13
   },
   {
-   "slug": "rebrand-for-ai-agents-docker-futurebrand",
-   "readers": 6,
-   "views": 7
-  },
-  {
    "slug": "apollo-tyres-runs-ai-in-its-plants-and-cricket-in-its-ads",
    "readers": 5,
    "views": 9
-  },
-  {
-   "slug": "canva-figma-adobe-ai-design-war",
-   "readers": 5,
-   "views": 5
   },
   {
    "slug": "campa-cola-comeback-price-war",
@@ -100,6 +95,11 @@
   },
   {
    "slug": "latest-adobe-ai-updates-november-2026",
+   "readers": 4,
+   "views": 4
+  },
+  {
+   "slug": "canva-figma-adobe-ai-design-war",
    "readers": 4,
    "views": 4
   }
