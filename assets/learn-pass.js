@@ -152,6 +152,7 @@
     var c = navigator.connection || {}, light = c.saveData || /(^|-)2g$/.test(c.effectiveType || '') || (navigator.deviceMemory && navigator.deviceMemory < 2), gl = false;
     try { var t = doc.createElement('canvas'); gl = !!(window.WebGL2RenderingContext && t.getContext('webgl2')); } catch (e) {}
     if (light || !gl) { root.classList.add('no3d'); root.setAttribute('data-why', light ? 'data' : 'webgl'); }
-    else { var go = function () { var s = doc.createElement('script'); s.src = '/assets/studio.js?v=' + root.getAttribute('data-v'); s.onerror = function () { root.classList.add('no3d'); }; doc.body.appendChild(s); }; if (doc.readyState === 'complete') setTimeout(go, 60); else addEventListener('load', function () { setTimeout(go, 60); }); }
+    else { var go = function () { var s = doc.createElement('script'); s.src = '/assets/studio.js?v=' + root.getAttribute('data-v'); s.onerror = function () { root.classList.add('no3d'); }; doc.body.appendChild(s); }; var first = go; if (root.hasAttribute('data-inner') && window.IntersectionObserver) first = function () { var o = new IntersectionObserver(function (e) { if (e[0].isIntersecting) { o.disconnect(); go(); } }, { rootMargin: '1600px 0px' }); o.observe(root); };      // v141: it waits further down the page, so it is fetched when the reader comes near
+      if (doc.readyState === 'complete') setTimeout(first, 60); else addEventListener('load', function () { setTimeout(first, 60); }); }
   }
 })();

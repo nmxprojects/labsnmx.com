@@ -50,6 +50,27 @@
     if (W.IntersectionObserver) new IntersectionObserver(function (e, o) { if (e[0].isIntersecting) { o.disconnect(); $$('img', tr).forEach(function (i) { i.loading = 'eager'; }); } }, { rootMargin: '700px' }).observe(box);      // the next scenes are ready before they slide in
   });
 
+  /* ---------------- v141: what do you want to make? One choice, one answer; and the bar that says where you are */
+  var GO = $$('[data-goal]'), GP = $$('[data-goal-p]');
+  GO.forEach(function (b, i) { b.addEventListener('click', function () {
+    GO.forEach(function (x, k) { x.setAttribute('aria-pressed', String(k === i)); }); GP.forEach(function (p, k) { p.hidden = k !== i; p.classList.toggle('in-now', k === i); });
+    var row = b.parentNode; if (row.scrollWidth > row.clientWidth + 4) glide(row, Math.max(0, Math.min(row.scrollWidth - row.clientWidth, b.offsetLeft - row.offsetLeft - 60)), 500); ev('learn_goal', $('.go-t', b).textContent);
+  }); });
+  /* a jump inside the page lands where it should, also when something on the way has grown while it passed */
+  D.addEventListener('click', function (e) {
+    var l = e.target.closest('.learn3 a[href^="#"]'), t = l && D.getElementById(l.getAttribute('href').slice(1)); if (!t || t.closest('[data-studio]')) return; var n = 0, last = -1, stopIt = false;
+    ['wheel', 'touchstart', 'keydown'].forEach(function (k) { addEventListener(k, function () { stopIt = true; }, { once: true, passive: true }); });
+    var look = function () { if (stopIt) return; if (scrollY !== last) { last = scrollY; return setTimeout(look, 140); } var want = parseFloat(getComputedStyle(t).scrollMarginTop) + (parseFloat(getComputedStyle(H).scrollPaddingTop) || 0), off = t.getBoundingClientRect().top - want; if (Math.abs(off) > 12 && n++ < 3 && scrollY + innerHeight < H.scrollHeight - 4) { last = -1; t.scrollIntoView({ behavior: move ? 'smooth' : 'auto', block: 'start' }); setTimeout(look, 200); } };
+    setTimeout(look, 300);
+  });
+  $$('[data-door]').forEach(function (a) { a.addEventListener('click', function () { ev('learn_door', a.getAttribute('data-door')); }); });
+  var LB = $('[data-lb]');
+  if (LB) {
+    var spots = $$('[data-spy]').concat($$('[data-studio]')), LA = $$('[data-lb-a]', LB), was = '', tick = 0;
+    var spy = function () { tick = 0; var y = innerHeight * .42, on = ''; spots.forEach(function (s) { var r = s.getBoundingClientRect(); if (r.top <= y && r.bottom > y) on = s.getAttribute('data-spy') || 'premium'; }); if (on !== was) { was = on; LA.forEach(function (x) { if (x.getAttribute('data-lb-a') === on) x.setAttribute('aria-current', 'true'); else x.removeAttribute('aria-current'); }); } };
+    addEventListener('scroll', function () { if (!tick) tick = requestAnimationFrame(spy); }, { passive: true }); addEventListener('resize', spy); spy();
+  }
+
   /* ---------------- objects slide in the first time you see them */
   if (move) { var io = new IntersectionObserver(function (L) { L.forEach(function (x) { if (x.isIntersecting) { io.unobserve(x.target); x.target.classList.add('in'); } }); }, { threshold: .25 }); $$('[data-glide]').forEach(function (n) { io.observe(n); }); }
   else $$('[data-glide]').forEach(function (n) { n.classList.add('in'); });

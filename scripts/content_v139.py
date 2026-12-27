@@ -284,6 +284,46 @@ def fix_content():
     NOTES.append('%d posts with clearer titles or added facts, %d news stories moved into posts, %d kept out of Google' % (len(done), len(merged()), len(HIDDEN)))
 
 
+# ------------------------------------------------------------------ v141: the author's full name, wherever the site signs something
+# The Creator and content/posts.json keep the short key; this runs on the finished pages, so posts saved later are signed the same way.
+_N = 'Neeraj(?! Kushwaha)'
+NAME = [(re.compile(a), b) for a, b in (
+    (r'(>|· |\bby |\bBy | and )' + _N + r'(?=<|,? NMX Labs| · )', r'\1Neeraj Kushwaha'),
+    (r'(>)' + _N + r'(?=, our AI design expert| \(author\)| \(AI design\)|, AI [Dd]esign [Ee]xpert)', r'\1Neeraj Kushwaha'),
+    (r'("(?:name|author_name)": ?")' + _N + '"', r'\1Neeraj Kushwaha"'),
+    (r'(<meta (?:name|property)="(?:article:author|author)" content=")' + _N + '"', r'\1Neeraj Kushwaha"'),
+    (r'((?:aria-label|title)=")' + _N + r'(?= on Instagram)', r'\1Neeraj Kushwaha'),
+    (r'(content="|"description": "|class="lede">)' + _N + r'(?=, AI Design Expert| is the AI| decides)', r'\1Neeraj Kushwaha'),
+    (r'(/ Authors / |>About |>Posts by |Summary by )' + _N, r'\1Neeraj Kushwaha'),
+    (r'(nmxprojects@gmail\.com \()' + _N + r'\)', r'\1Neeraj Kushwaha)'),
+    (r'(\d{4}, )' + _N + r'(?=\))', r'\1Neeraj Kushwaha'),
+    (r'(- \[)' + _N + r'(?=\]\()', r'\1Neeraj Kushwaha'))]
+_REC = re.compile(r'(<script type="application/json" id="nmx-record">.*?</script>)', re.S)       # the Creator's own copy of a post stays as it wrote it
+
+
+def sign(s):
+    parts = _REC.split(s)
+    for i in range(0, len(parts), 2):
+        for a, b in NAME: parts[i] = a.sub(b, parts[i])
+    return ''.join(parts)
+
+
+def names():
+    n = 0
+    for d, ds, fs in os.walk(ROOT):
+        if d == ROOT: ds[:] = [x for x in ds if x not in SKIP and not x.startswith('.')]
+        for f in fs:
+            p = os.path.relpath(os.path.join(d, f), ROOT)
+            if not (f.endswith('.html') or p in ('blog/feed.xml', 'blog/posts.json', 'llms.txt', 'llms-full.txt', 'web-stories/stories.json')): continue
+            try: s = rd(p)
+            except Exception: continue
+            if 'Neeraj' not in s: continue
+            t = sign(s)
+            if p == 'blog/posts.json': t = t.replace('"author": "Neeraj"', '"author": "Neeraj Kushwaha"')      # what lists, search and emails show
+            if t != s: wr(p, t); n += 1
+    NOTES.append('%d pages signed with the full name' % n)
+
+
 # ------------------------------------------------------------------ 4. ask first, on every page
 DEFAULT = """<!-- NMX consent mode: everything off until the reader says yes (assets/cookie-consent.js asks) -->
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
@@ -322,5 +362,7 @@ def consent():
             t = patch(s)
             if t != s: wr(p, t); n += 1
     NOTES.append('%d pages now wait for the reader’s yes' % n)
+    try: names()
+    except Exception as e: NOTES.append('full name skipped: ' + str(e))
     try: amp_addresses()
     except Exception as e: NOTES.append('old AMP addresses skipped: ' + str(e))

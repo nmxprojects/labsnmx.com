@@ -11,7 +11,7 @@ import os, json, html, re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = 'https://labsnmx.com'
-VER = '138'
+VER = '141'
 esc = lambda s: html.escape(str(s), quote=True)
 
 def data():
@@ -96,15 +96,14 @@ def hub(BL, lessons, courses):
     shorts = {'web': '3D websites', 'reel': 'Reels and ads', 'talk': 'Talking-head shorts', 'agent': 'Agents', 'build': '3D Builds', 'library': 'The library'}
     labels = ''.join(f'<a href="#room-{r}" data-label="{r}">{KEY if p else ""}{shorts[r]}</a>' for r, t, p in names)
     rail = ''.join(f'<a href="#room-{r}" data-rail="{r}" class="rl rl--{r}"><span>{shorts[r]}</span></a>' for r, t, p in names)
-    body = f'''<main class="learn3">
-<div class="studio" data-studio data-v="{VER}" data-at="home">
+    walk = f'''<div class="studio" data-studio data-inner data-v="{VER}" data-at="home">
 <div class="st-view"><div class="st-still" role="img" aria-label="A cutaway model of a studio building with six furnished rooms"></div><canvas aria-hidden="true"></canvas><div class="st-labels">{labels}</div>
 <nav class="st-rail" aria-label="Rooms">{rail}<a href="#pass" data-rail="gate" class="rl rl--gate"><span>Studio pass</span></a></nav></div>
 <div class="st-steps">
 <section class="st-step st-step--home" data-view="home"><header class="st-hero">
-<p class="crumbs"><a href="/">Home</a> / Learn</p>
-<h1>Learn by making things</h1>
-%%HERO%%
+<h2 class="st-h" id="walk">Walk through the studio</h2>
+<p>Every premium course has a room. Scroll to walk in, drag to look around, and try things before you open a course.</p>
+<div class="st-cta"><a class="btn" href="#pass">Get your studio pass</a><a class="btn btn--ghost" href="#read">Skip the walk</a></div>
 </header></section>{STILL}
 {''.join(steps)}
 <section class="st-step st-step--gate" data-view="gate" id="pass" aria-labelledby="h-pass"><div class="st-card">
@@ -115,11 +114,13 @@ def hub(BL, lessons, courses):
 </div></section>
 </div>
 <script type="application/json" data-courses>{json.dumps(books, ensure_ascii=False).replace('</', '<\\/')}</script>
-</div>
-%%PATHS%%<div class="wrap all" id="all">
-<section class="pre-list" aria-labelledby="h-pre"><div class="course-head"><h2 id="h-pre">Premium courses</h2><p>The five rooms of the studio, new in December 2026. They open with your pass.</p></div>
-<ul class="pre-cards">{''.join(f'<li><a href="/learn/{c["slug"]}/">{PIC(c["room"], "")}<span class="pc-k">{PRE}<span>{len(c["lessons"])} lessons, {c["min"]} min</span></span><h3>{esc(c["title"])}</h3><p>{esc(c["short"])}</p></a></li>' for c in ps)}</ul></section>
-<div class="learn-head learn-head--free"><div class="course-head"><h2>More to read</h2><p>{n_free} written lessons on YouTube, brand identity, Meta ads and AI search, with a quiz each. Your progress stays in this browser.</p></div>
+</div>'''
+    body = f'''<main class="learn3">
+%%TOP%%%%PATHS%%<section class="pz all" id="premium" aria-labelledby="h-pre" data-spy="premium"><div class="wrap"><div class="pre-list"><div class="pz-h"><h2 id="h-pre">Premium courses</h2><p>Five complete courses. In each one you finish something real, like a 3D page, a product ad or a week of work that prepares itself. Prompts to copy are included, and your studio pass opens them.</p></div>
+<ul class="pre-cards">{''.join(f'<li><a href="/learn/{c["slug"]}/">{PIC(c["room"], "")}<span class="pc-k">{PRE}<span>{len(c["lessons"])} lessons, {c["min"]} min</span></span><h3>{esc(c["title"])}</h3><p>{esc(c["short"])}</p></a></li>' for c in ps)}</ul></div></div></section>
+{walk}
+<div class="wrap all" id="all" data-spy="read">
+<div class="learn-head learn-head--free" id="read"><div class="course-head"><h2>Lessons to read</h2><p>{n_free} written lessons on YouTube, brand identity, Meta ads and AI search, with a quiz each. Your progress stays in this browser.</p></div>
 <div class="progress-card" aria-live="polite"><p>Your progress</p><p class="big"><span class="num">0</span><span> of {n_free} lessons done</span></p><div class="bar" aria-hidden="true"><i></i></div><a class="btn" href="/learn/{lessons[0]['slug']}/">Start with lesson 1</a><p class="meta">{esc(lessons[0]['title'])}</p></div></div>
 %%SECTIONS%%%%END%%</div>
 </main>
@@ -129,23 +130,21 @@ def hub(BL, lessons, courses):
     items = [crs(c, f"/learn/{c['slug']}/", False, c['dek']) for c in ps] + [crs(c, f"/learn/{c['slug']}/", True, c.get('desc', '')) for c in fr]
     ld = [{'@context': 'https://schema.org', '@type': 'ItemList', 'name': 'NMX Labs courses', 'description': desc, 'url': SITE + '/learn/', 'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'item': x} for i, x in enumerate(items)]},
           {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [{'@type': 'ListItem', 'position': 1, 'name': 'Home', 'item': SITE + '/'}, {'@type': 'ListItem', 'position': 2, 'name': 'Learn', 'item': SITE + '/learn/'}]}]
-    return body.replace('%%HERO%%', HERO), desc, ld
+    return body.replace('%%TOP%%', TOP0), desc, ld
 
-HERO = '''<p>Six rooms with a course in each. Drag the building to look around, scroll to walk in, and try things out before you read a word.</p>
-<div class="st-cta"><a class="btn" href="#pass">Get your studio pass</a><a class="btn btn--ghost" href="#room-library">The library</a></div>'''
+TOP0 = '''<div class="wrap lt"><p class="crumbs"><a href="/">Home</a> / Learn</p><h1>Learn by making things</h1></div>
+'''
 def with_paths(sc, ts, body, ld):
     """v137: puts the free paths into the Learn page: the first line and buttons at the top, their section, and the structured data"""
     n = sum(len(t['lessons']) for t in ts); items, faq = sc.hub_ld(ts)
-    hero = f'''<p>{n} lessons in design, video, content and AI, and five premium courses. You make something in each one, right here on the page.</p>
-<div class="st-cta"><a class="btn" href="#paths">See the lessons</a><a class="btn btn--ghost" href="#start">Try one now</a></div>'''
-    body = body.replace(HERO, hero).replace('%%PATHS%%', sc.hub(ts)).replace('%%END%%', sc.hub_end()).replace('%%GATE%%', f'{n} lessons and five premium courses, on one pass. ')
+    body = body.replace(TOP0, sc.top(ts, data())).replace('%%PATHS%%', sc.hub(ts)).replace('%%END%%', sc.hub_end()).replace('%%GATE%%', f'{n} lessons and five premium courses, on one pass. ')
     desc = f"Learn design, video, content and AI tools by doing: {n} lessons on Photoshop, Premiere, Claude, ChatGPT, Higgsfield and HeyGen, practised on the page."
     L = items + [x['item'] for x in ld[0]['itemListElement']]; ld[0]['itemListElement'] = [{'@type': 'ListItem', 'position': i + 1, 'item': x} for i, x in enumerate(L)]; ld[0]['description'] = desc
     return body, desc, ld + [faq]
 
 # the still picture that stands there until the 3D is ready: tall or wide, day or evening, chosen before anything is drawn
 STILL = ("<script>(function(){var R=document.querySelector('[data-studio]'),v=R.querySelector('.st-view'),h=R.querySelector('.st-hero'),b=v.getBoundingClientRect(),t=document.documentElement.getAttribute('data-theme'),d=t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches;"
-         "R.style.setProperty('--top',Math.round(b.top+scrollY)+'px');R.style.setProperty('--hb',Math.round(h.getBoundingClientRect().bottom-R.getBoundingClientRect().top)+'px');"
+         "R.style.setProperty('--top','0px');R.style.setProperty('--hb',Math.round(h.getBoundingClientRect().bottom-R.getBoundingClientRect().top)+'px');"
          "R.querySelector('.st-still').style.backgroundImage='url(/assets/studio/still-home'+(innerWidth/innerHeight<.92?'-tall':'')+(d?'-eve':'')+'.webp?v=%s)'})()</script>" % VER)
 HEAD = f'<link rel="stylesheet" href="/assets/studio.css?v={VER}">\n'
 def head_hub():

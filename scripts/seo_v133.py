@@ -17,7 +17,7 @@ SITE = 'https://labsnmx.com'
 WRITTEN, NOTES = [], []
 TITLE_MAX, DESC_MAX, DESC_KEEP = 65, 165, 160
 SKIP = re.compile(r'^(dashboard|scripts|_|email-previews|editorial/|tools/|unsubscribe|offline|saved|content|icon-library|node_modules|\.)')
-NEERAJ = {'@type': 'Person', 'name': 'Neeraj', 'url': SITE + '/blog/author/neeraj/', 'sameAs': ['https://www.instagram.com/pixelsnchai/'],
+NEERAJ = {'@type': 'Person', 'name': 'Neeraj Kushwaha', 'url': SITE + '/blog/author/neeraj/', 'sameAs': ['https://www.instagram.com/pixelsnchai/'],
           'jobTitle': 'AI Design Expert', 'worksFor': {'@type': 'Organization', 'name': 'NMX Labs', 'url': SITE + '/'}}
 MONTHS = 'January February March April May June July August September October November December'.split()
 MON = '(?:' + '|'.join(MONTHS + [m[:3] for m in MONTHS] + ['Sept']) + ')'
@@ -68,7 +68,7 @@ def _authors(o):
     n = 0
     if isinstance(o, dict):
         for k, v in list(o.items()):
-            if k == 'author' and isinstance(v, dict) and v.get('@type') == 'Person' and v.get('name') == 'Neeraj' and v != NEERAJ: o[k] = dict(NEERAJ); n += 1
+            if k == 'author' and isinstance(v, dict) and v.get('@type') == 'Person' and v.get('name') in ('Neeraj', 'Neeraj Kushwaha') and v != NEERAJ: o[k] = dict(NEERAJ); n += 1
             elif isinstance(v, (dict, list)): n += _authors(v)
     elif isinstance(o, list):
         for i, v in enumerate(o):
@@ -98,7 +98,7 @@ def tidy():
         m = re.search(r'<meta property="og:image" content="' + re.escape(SITE) + r'(/[^"?]*)', s)
         if m and not os.path.exists(os.path.join(ROOT, m.group(1).lstrip('/'))) and os.path.exists(os.path.join(ROOT, 'og-image.png')):
             s = s.replace(SITE + m.group(1), SITE + '/og-image.png'); c['pics'] += 1
-        if '"Neeraj"' in s:
+        if '"Neeraj"' in s or '"Neeraj Kushwaha"' in s:
             def ld(m):
                 try: j = json.loads(m.group(2))
                 except Exception: return m.group(0)
