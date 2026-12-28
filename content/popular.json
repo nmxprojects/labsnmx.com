@@ -1,16 +1,16 @@
 {
  "_how": "Readers per post over the last 30 days, refreshed by the daily build. Counts only: no personal data.",
- "updated": "2026-12-27",
+ "updated": "2026-12-28",
  "window_days": 30,
  "items": [
   {
-   "slug": "desi-batman-viral-sujal-jaiswar-ai-content",
+   "slug": "openai-skydive-usage-limits-the-cost-of-idle-listening",
    "readers": 34,
-   "views": 38
+   "views": 39
   },
   {
-   "slug": "openai-skydive-usage-limits-the-cost-of-idle-listening",
-   "readers": 33,
+   "slug": "desi-batman-viral-sujal-jaiswar-ai-content",
+   "readers": 34,
    "views": 38
   },
   {
@@ -20,13 +20,13 @@
   },
   {
    "slug": "ten-minute-food-zepto-cafe-swiggy-bolt-blinkit-bistro",
-   "readers": 14,
+   "readers": 13,
    "views": 20
   },
   {
    "slug": "cadbury-not-just-a-cadbury-ad-ai-personalisation",
-   "readers": 12,
-   "views": 16
+   "readers": 13,
+   "views": 17
   },
   {
    "slug": "youtubes-new-india-creator-shows-four-asks-of-brands",
@@ -36,11 +36,6 @@
   {
    "slug": "instagram-for-tv-india-reels-living-room-brands",
    "readers": 10,
-   "views": 12
-  },
-  {
-   "slug": "adobe-max-2026-sneaks-explained",
-   "readers": 9,
    "views": 12
   },
   {
@@ -54,24 +49,19 @@
    "views": 8
   },
   {
-   "slug": "whatsapp-scheduled-messages-feature-latest-updates",
+   "slug": "adobe-max-2026-sneaks-explained",
    "readers": 6,
-   "views": 13
+   "views": 8
+  },
+  {
+   "slug": "zomato-to-eternal-house-of-brands",
+   "readers": 6,
+   "views": 6
   },
   {
    "slug": "apollo-tyres-runs-ai-in-its-plants-and-cricket-in-its-ads",
    "readers": 5,
    "views": 9
-  },
-  {
-   "slug": "campa-cola-comeback-price-war",
-   "readers": 5,
-   "views": 5
-  },
-  {
-   "slug": "zomato-to-eternal-house-of-brands",
-   "readers": 5,
-   "views": 5
   },
   {
    "slug": "amul-topical-ads-moment-marketing",
@@ -89,18 +79,28 @@
    "views": 6
   },
   {
-   "slug": "blogging-is-dead-why-are-you-reading-this",
+   "slug": "swiggy-zomato-push-notification-copy-war",
    "readers": 4,
    "views": 4
   },
   {
-   "slug": "latest-adobe-ai-updates-november-2026",
+   "slug": "quick-commerce-brand-war-blinkit-zepto-instamart",
    "readers": 4,
    "views": 4
   },
   {
-   "slug": "canva-figma-adobe-ai-design-war",
+   "slug": "campa-cola-comeback-price-war",
    "readers": 4,
+   "views": 4
+  },
+  {
+   "slug": "whatsapp-scheduled-messages-feature-latest-updates",
+   "readers": 3,
+   "views": 5
+  },
+  {
+   "slug": "spotifys-advertiser-wrapped-is-a-planning-tool-not-proof-of",
+   "readers": 3,
    "views": 4
   }
  ],
