@@ -708,6 +708,51 @@ https://labsnmx.com/learn/one-video-everywhere/ (Advanced, 4 minutes, tools: Cla
 Take one finished video and pass it on: the transcript goes to Claude, which finds three short clips, a carousel and a post in it. Premiere cuts the clips and makes them vertical. HeyGen translates the best one. Photoshop turns one frame into the pictures. Begin with the two languages and the two platforms where people already know you.
 
 
+## Mill Street: 8 longer lessons on AI in marketing
+
+Each one is a client story with decisions, practice pieces, prompts to copy and official sources. The shops are invented, the tools and rules are real. https://labsnmx.com/learn/mill-street/
+
+### Make a 30-second video ad with Muse
+https://labsnmx.com/learn/make-a-video-ad-with-muse/ (Beginner, 12 minutes, tool: Muse)
+
+To make a video ad with Muse, decide first what the viewer should do, then split 30 seconds into four or five scenes. Give Muse a clean photo of the product as a reference, describe the scenes in order with their sound, and say what must not change. When one moment is wrong, repair that moment and keep the rest.
+
+### Plan a campaign with ChatGPT for Marketing
+https://labsnmx.com/learn/chatgpt-for-marketing-campaign/ (Intermediate, 11 minutes, tool: ChatGPT for Marketing)
+
+ChatGPT for Marketing works best when you give it your own material: brand rules, old campaigns and notes from customers. Ask it to compare what customers say with what your page says, and to show a source for every quote. Then turn one finding into a one-page brief, and the brief into one email with one thing to do.
+
+### Turn a bad product photo into an ad with Google Pomelli
+https://labsnmx.com/learn/product-photo-to-ad-with-pomelli/ (Beginner, 10 minutes, tool: Pomelli and Nano Banana)
+
+Pomelli is a marketing tool from Google Labs that turns a few product photos or phone clips into on-brand pictures and short videos. It works best with one honest, well-lit photo. Clear the table and use window light yourself, let AI change the background, and never let it change the product you sell.
+
+### Write an ad that appears in ChatGPT
+https://labsnmx.com/learn/write-an-ad-for-chatgpt/ (Intermediate, 11 minutes, tool: ChatGPT Ads)
+
+An ad in ChatGPT stands below an answer and is labelled as an ad. The reader has just asked a question, so the best ad offers the next step to that question. Keep the title between 16 and 24 characters and the text between 32 and 48, send the click to a page about exactly that problem, and count bookings, not clicks.
+
+### When does an AI ad need a label?
+https://labsnmx.com/learn/label-ai-ads/ (Intermediate, 10 minutes, tool: Meta’s AI info label)
+
+An AI ad needs a label when something in it is artificial and could influence what people decide to buy, for example an invented person who recommends a product. Small corrections of light and colour don’t need one. A label doesn’t repair a lie: invented reviews and exaggerated results are out of bounds even if you label them.
+
+### Read your Meta ads with Claude or ChatGPT
+https://labsnmx.com/learn/read-ad-results-with-ai/ (Advanced, 12 minutes, tool: Meta’s AI connector)
+
+You can connect Claude or ChatGPT to your Meta ad account with Meta’s own connector and ask questions about your results in plain words. Before you do, set limits for what the AI may change. Ask for the cost per sale and not for clicks, have it show the numbers behind each statement, and change only one thing per test.
+
+### Find your best ad line in customer reviews
+https://labsnmx.com/learn/find-your-message-in-reviews/ (Beginner, 10 minutes, tool: Claude or ChatGPT)
+
+The best line for your ad is often already in your reviews. Read ten of them yourself and mark what people repeat. Then let an AI sort all of them into groups, with the number of mentions and exact quotes. Check the quotes, choose the reason that only fits you, and write your line close to the customers’ own words.
+
+### Launch a small campaign in one afternoon with AI
+https://labsnmx.com/learn/launch-a-campaign-in-one-afternoon/ (Advanced, 14 minutes, tool: Everything together)
+
+For a small launch in one afternoon, spend the first half hour on the message and the last half hour on checking. In between, make few things: one good photo, one short video, one text in three lengths and one page to land on. Use each tool for what it does best, and keep a person responsible for every fact.
+
+
 # Recent news, with our take
 
 - 25 December 2026, Dutch court bans sales of Meta camera glasses over secret filming risk: A court in Amsterdam has ordered Meta to stop selling its camera glasses in the Netherlands immediately, because people can be filmed without noticing. Meta also can’t use recordings of Dutch residents to train its AI. Daily fines of €100,000 start on 18 January, so brands planning glasses-shot content should think about consent now. NMX take: We’d treat anyone caught by a creator’s glasses as someone whose permission we need. Source: Rechtbank Amsterdam (https://www.rechtspraak.nl/organisatie-en-contact/organisatie/rechtbanken/rechtbank-amsterdam/nieuws/2026/12/verkoop-meta-bril-in-nederland-verboden)
