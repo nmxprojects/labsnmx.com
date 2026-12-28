@@ -1,0 +1,473 @@
+{
+ "slug": "turn-an-ai-trend-into-a-reel",
+ "shop": "photo",
+ "order": 2,
+ "open": false,
+ "level": 1,
+ "min": 10,
+ "date": "2026-12-28",
+ "name": "Blink",
+ "owner": "Zoya",
+ "role": "takes portraits and wants to be found",
+ "title": "Turn a viral AI trend into a reel for your brand",
+ "short": "A viral AI trend, made for your brand",
+ "job": "Everybody posts the 2027 video except her",
+ "tool": "Muse or any AI video tool",
+ "seo_title": "How to turn a viral AI trend into a reel for your brand",
+ "seo_desc": "Learn it with the 2026 to 2027 videos: pick a trend that fits, find its structure, make your own version with one photo, and post it in time.",
+ "dek": "Everybody is posting videos in which 2026 turns into 2027. Zoya has a photo studio and wants one too. You’ll help her make a version that people remember her for, and not only the trend.",
+ "ans": "To use an AI trend for your brand, take its structure and not its look. Find out what happens in the first second, at the turn and at the end. Then replace the general parts with something that only you have: your place, your product, your sentence. Make it with one clear photo, post it while the trend is still growing, and say what people can do next.",
+ "tools": [
+  [
+   "Muse",
+   "Makes a short video from your photo and a description",
+   "Any AI video tool that takes a photo will do",
+   "https://ai.meta.com/"
+  ],
+  [
+   "One good photo",
+   "Your shop, your product or yourself",
+   "Bright, sharp, nothing in front of it",
+   ""
+  ],
+  [
+   "The app you post in",
+   "To see how others did it",
+   "Save three examples before you begin",
+   ""
+  ]
+ ],
+ "scenes": [
+  {
+   "t": "The message",
+   "chat": [
+    [
+     "Zoya",
+     "Have you seen these 2027 videos? Somebody walks away, 2026 explodes, and there are fireworks."
+    ],
+    [
+     "Zoya",
+     "My cousin got 40,000 views. I want one for the studio. Today!"
+    ],
+    [
+     "You",
+     "What should people remember afterwards? The fireworks, or you?"
+    ]
+   ],
+   "say": [
+    "A trend gives you attention for a few seconds. The question is whom it belongs to afterwards.",
+    "If your video looks exactly like the other ten thousand, people have a nice moment and forget whose it was."
+   ],
+   "act": {
+    "type": "choose",
+    "q": "What do you tell Zoya?",
+    "o": [
+     {
+      "t": "Copy your cousin’s video. It worked, didn’t it?",
+      "say": "It worked for him. The next person with the same video is the ten thousand and first.",
+      "v": 0
+     },
+     {
+      "t": "Forget it. Serious studios don’t take part in trends.",
+      "say": "That would be a pity. People are looking at this format right now, and she’s good with pictures.",
+      "v": 1
+     },
+     {
+      "t": "Take the idea and set it in your studio. The old year is a blurred photo, and the new one is sharp.",
+      "say": "It has the same structure, and only a photographer could tell it this way.",
+      "v": 2
+     }
+    ]
+   },
+   "then": "That’s the whole trick of this lesson. Keep the structure, and change the story."
+  },
+  {
+   "t": "Is it your trend?",
+   "say": [
+    "Not every trend suits you, and some come too late. Four questions help: Do I understand it at once? Can I add something of my own? Is it still growing? And would I be comfortable if a customer saw it next to my prices?"
+   ],
+   "act": {
+    "type": "lab",
+    "lab": {
+     "type": "sort",
+     "cfg": {
+      "trays": [
+       "Take part",
+       "Let it pass"
+      ],
+      "cards": [
+       {
+        "t": "2026 turns into 2027. It’s 28 December.",
+        "a": 0,
+        "why": "It’s the right week, everybody understands it, and she can tell it in her own way."
+       },
+       {
+        "t": "The same video on 20 January",
+        "a": 1,
+        "why": "In January it’s last year’s joke."
+       },
+       {
+        "t": "A trend that makes fun of how people look",
+        "a": 1,
+        "why": "She takes portraits. Nobody should be afraid of her camera."
+       },
+       {
+        "t": "“Show your work before and after”",
+        "a": 0,
+        "why": "It’s made for her. She has hundreds of examples, if the people in them agree."
+       },
+       {
+        "t": "A dance that has nothing to do with photography",
+        "a": 1,
+        "why": "It might be fun. It won’t bring anybody to a photo studio."
+       },
+       {
+        "t": "A trend with a famous actor’s face, made by AI",
+        "a": 1,
+        "why": "She has no permission to use that face. That’s not a trend but a problem."
+       }
+      ],
+      "end": "You need a reason to be in it. “Everybody does it” isn’t one."
+     }
+    },
+    "goal": "Would you take part, or let it pass?",
+    "win": "You’ve saved Zoya three evenings."
+   }
+  },
+  {
+   "t": "Take it apart",
+   "say": [
+    "Save three examples and watch them without sound. Write down what happens and when. Nearly every trend of this kind has the same four parts."
+   ],
+   "act": {
+    "type": "lab",
+    "lab": {
+     "type": "order",
+     "cfg": {
+      "items": [
+       {
+        "slot": "The first second",
+        "t": "Something you recognise at once: a big “2026”, a little sad",
+        "hint": "What tells you which trend this is?",
+        "why": "People see that it’s this format, and they stay to see your version."
+       },
+       {
+        "slot": "The movement",
+        "t": "Somebody or something moves towards it",
+        "hint": "Something has to begin.",
+        "why": "Now you’re waiting for something to happen."
+       },
+       {
+        "slot": "The turn",
+        "t": "One moment changes everything, right on the beat",
+        "hint": "Where’s the surprise?",
+        "why": "This is the part people watch twice."
+       },
+       {
+        "slot": "The end",
+        "t": "The new picture, and one sentence",
+        "hint": "What stays in your head?",
+        "why": "Here you have two seconds that belong only to you. Use them."
+       }
+      ]
+     }
+    },
+    "goal": "Put the four parts in order",
+    "win": "That’s the skeleton. You can hang any story on it."
+   }
+  },
+  {
+   "t": "Zoya’s version",
+   "say": [
+    "Here’s the sketch. The old year is dark and quiet. A camera appears. Click. And 2027 is there, in full light.",
+    "Watch it, and ask yourself in which second you’d know that it’s about a photo studio."
+   ],
+   "act": {
+    "type": "film",
+    "frames": [
+     [
+      "y26",
+      "Goodbye, 2026.",
+      2
+     ],
+     [
+      "cam",
+      "Hold still.",
+      2
+     ],
+     [
+      "y27",
+      "Hello, 2027.",
+      3
+     ],
+     [
+      "photoface",
+      "New year, new portrait. Blink, Mill Street.",
+      3
+     ]
+    ],
+    "note": "A sketch made from our own 3D pictures. It isn’t a video from an AI tool."
+   },
+   "then": "Ten seconds. The camera in the middle does two jobs: it’s the turn, and it says what she does."
+  },
+  {
+   "t": "The prompt",
+   "say": [
+    "Most trend videos are made from one photo and a description. Zoya’s photo shows her studio with the paper background. Now build the description."
+   ],
+   "act": {
+    "type": "lab",
+    "lab": {
+     "type": "prompt",
+     "cfg": {
+      "base": "Make a viral 2027 New Year video.",
+      "who": "What you’d probably get",
+      "note": "Written by us to show what each part is for. Your results will look different.",
+      "parts": [
+       {
+        "t": "The place",
+        "add": "It takes place in the photo studio in my picture. Keep the room, the paper background and the wooden floor as they are.",
+        "why": "Now it can’t be anybody’s video."
+       },
+       {
+        "t": "The sequence",
+        "add": "0 to 2 seconds: large grey numbers “2026” in dim light. 2 to 4: an old camera is placed in front of them. At second 4 it flashes white. 4 to 7: golden numbers “2027” in bright light. 7 to 10: the room stays still.",
+        "why": "With seconds, the turn lands on the beat."
+       },
+       {
+        "t": "The sound",
+        "add": "Quiet at first, then one loud camera click at second 4. No music.",
+        "why": "You’ll add the music in the app, where you can see what you’re allowed to use."
+       },
+       {
+        "t": "What to leave out",
+        "add": "No people, no fireworks, no text except the two numbers.",
+        "why": "Fireworks are what everybody else has."
+       }
+      ],
+      "lines": [
+       {
+        "on": 0,
+        "a": "A city at night that you’ve never seen before.",
+        "b": "Her studio. The regulars recognise the floor."
+       },
+       {
+        "on": 1,
+        "a": "Something happens. It isn’t quite clear when.",
+        "b": "Dark, click, light. You want to see it again."
+       },
+       {
+        "on": 2,
+        "a": "A pop song that you aren’t allowed to use for a business.",
+        "b": "One click. You hear it even on a small phone."
+       },
+       {
+        "on": 3,
+        "a": "Fireworks, champagne and the words “Hapy New Yaer”.",
+        "b": "Two numbers and an empty stage for your sentence."
+       }
+      ]
+     }
+    },
+    "goal": "Build the prompt, part by part",
+    "win": "That’s a reel, and it’s hers."
+   }
+  },
+  {
+   "t": "When do you post it?",
+   "chat": [
+    [
+     "Zoya",
+     "It’s good! It’s really good. I’ll polish it until the third of January."
+    ]
+   ],
+   "say": [
+    "She’s a perfectionist. That’s why her portraits are so beautiful. For a trend it’s a problem."
+   ],
+   "act": {
+    "type": "choose",
+    "q": "What do you say?",
+    "o": [
+     {
+      "t": "“Take your time. Quality matters most.”",
+      "say": "For a portrait, yes. On 3 January, 2026 is history and so is this format.",
+      "v": 0
+     },
+     {
+      "t": "“Post it tomorrow evening. It’s finished when somebody understands it without an explanation.”",
+      "say": "Then it has three days to travel. She can use the lessons from it for the next one.",
+      "v": 2
+     },
+     {
+      "t": "“Post it right now, at two in the morning.”",
+      "say": "It’s fast, but her customers are asleep. A few hours later won’t hurt.",
+      "v": 1
+     }
+    ]
+   },
+   "then": "Look at your own numbers to see when your people are awake. General tables with “the best time to post” don’t know your customers."
+  },
+  {
+   "t": "The words underneath",
+   "say": [
+    "The video brings people to a stop. The words tell them what to do. She’d like to have more portrait appointments in January."
+   ],
+   "act": {
+    "type": "lab",
+    "lab": {
+     "type": "pick",
+     "cfg": {
+      "curve": "How many people read on. A drawing of the idea, not measured data.",
+      "rounds": [
+       {
+        "q": "The first line",
+        "o": [
+         {
+          "t": "Happy New Year to all our valued customers!!!",
+          "k": 0,
+          "why": "They’ll read this sentence forty times that day."
+         },
+         {
+          "t": "When was your last photo that wasn’t a selfie?",
+          "k": 2,
+          "why": "You start counting. For most people it’s been years."
+         },
+         {
+          "t": "New year, new me.",
+          "k": 1,
+          "why": "It fits the video, but anybody could write it."
+         }
+        ]
+       },
+       {
+        "q": "The offer",
+        "o": [
+         {
+          "t": "Contact us for more information about our packages.",
+          "k": 0,
+          "why": "Now they have work to do."
+         },
+         {
+          "t": "In January I take portraits every Saturday. It takes 20 minutes.",
+          "k": 2,
+          "why": "When, what and how long. That’s all somebody needs in order to say yes."
+         },
+         {
+          "t": "We offer professional portrait photography.",
+          "k": 1,
+          "why": "It’s true. But what should I do now?"
+         }
+        ]
+       },
+       {
+        "q": "And the label?",
+        "o": [
+         {
+          "t": "Say nothing. Everybody can see it.",
+          "k": 0,
+          "why": "Not everybody. And you’d like people to trust your pictures."
+         },
+         {
+          "t": "“The numbers were made with AI. The studio is real.”",
+          "k": 2,
+          "why": "One sentence, and it’s even good advertising for the studio."
+         },
+         {
+          "t": "#ai #aiart #aivideo #trending",
+          "k": 1,
+          "why": "It gives a hint. But it doesn’t say what’s real."
+         }
+        ]
+       }
+      ]
+     }
+    },
+    "goal": "Choose the better line, three times",
+    "win": "Three short lines, and each one has a job."
+   }
+  }
+ ],
+ "end": [
+  "Eleven appointments for January. And three people asked whether the numbers are standing in my studio. I’m building them out of cardboard now.",
+  "It did better than my usual posts. Some people only wrote “nice”, but one booked!",
+  "It’s online since the fourth. Nobody seems interested in the year 2027 any more."
+ ],
+ "prompt": [
+  "A trend, turned into your own story",
+  "Here’s a trend that I’d like to use for my business: [describe in three sentences what happens in it].\nMy business: [what you do, for whom, where].\nMy photo shows: [what’s in it].\n\n1. Take the trend apart. What happens in the first second, what moves, where is the turn, how does it end?\n2. Suggest three versions with the same structure in which something from my work causes the turn. No fireworks, no confetti, nothing that would fit any other business.\n3. Tell me which one a stranger would understand without sound.\n4. For that one, write a video prompt of 10 seconds with a description for every part, the sound, and what to leave out. The place in my photo has to stay as it is.\n\nTell me honestly if this trend doesn’t suit my business."
+ ],
+ "steps": [
+  "Save three examples of the trend and watch them without sound.",
+  "Write down the four parts: first second, movement, turn, end.",
+  "Replace the turn with something from your own work.",
+  "Take one clear photo of your place or your product.",
+  "Make the video with the prompt below. Two or three attempts are normal.",
+  "Add the music in the app itself, and check that it’s allowed for businesses.",
+  "Write one line, one offer, and one sentence about what was made with AI.",
+  "Post it within a day or two. Afterwards, look at how many people did something, not only at how many watched."
+ ],
+ "fix": [
+  [
+   "The numbers or letters are wrong",
+   "Leave the text out of the prompt and add it later in the app."
+  ],
+  [
+   "Your place looks different in the video",
+   "Use a brighter photo and name three things that have to stay."
+  ],
+  [
+   "It looks like everybody else’s",
+   "You’ve kept the look and not the structure. Change what causes the turn."
+  ],
+  [
+   "The trend is over",
+   "Keep the prompt. The structure works for the next one, too."
+  ]
+ ],
+ "quiz": [
+  {
+   "q": "What do you take from a trend?",
+   "o": [
+    "Its structure",
+    "Its music and its look",
+    "Its hashtags"
+   ],
+   "a": 0,
+   "why": "The structure keeps people watching. The rest should be yours."
+  },
+  {
+   "q": "When is a trend video finished?",
+   "o": [
+    "When it’s perfect",
+    "When somebody understands it without an explanation",
+    "When the trend is over"
+   ],
+   "a": 1,
+   "why": "After that, waiting costs more than it brings."
+  },
+  {
+   "q": "What belongs in the last two seconds?",
+   "o": [
+    "Something that only fits you",
+    "Fireworks",
+    "Three hashtags"
+   ],
+   "a": 0,
+   "why": "It’s the part people take with them."
+  }
+ ],
+ "src": [
+  [
+   "Meta: the new Muse image and video features",
+   "https://about.fb.com/news/2026/12/introducing-muse-image-2-muse-video-2-new-ai-features/"
+  ],
+  [
+   "Meta Business Help: AI info on ads made with generative AI",
+   "https://www.facebook.com/business/help/1010479435004531"
+  ],
+  [
+   "Media.io: how the “Step into 2027” trend works",
+   "https://www.media.io/ai/explore/zone/step-into-2027-ai-video"
+  ]
+ ]
+}

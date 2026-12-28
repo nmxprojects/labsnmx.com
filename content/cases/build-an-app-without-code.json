@@ -1,0 +1,367 @@
+{
+ "slug": "build-an-app-without-code",
+ "shop": "barber",
+ "order": 5,
+ "open": false,
+ "level": 2,
+ "min": 11,
+ "date": "2026-12-28",
+ "name": "Short Cut",
+ "owner": "Sami",
+ "role": "cuts hair and can’t answer the phone while doing it",
+ "title": "Build a small booking app with Claude, without code",
+ "short": "Your first app, without code",
+ "job": "The phone rings while he’s holding scissors",
+ "tool": "Claude",
+ "seo_title": "Build an app without code: a booking page with Claude",
+ "seo_desc": "Describe, test, repair, publish: build a small booking app with Claude, hunt three bugs on the page, and learn what not to store in it.",
+ "dek": "Sami is a barber. The phone rings, he has scissors in his hand, and the customer calls somebody else. You’ll build him a small booking page, and you don’t need to know a single line of code.",
+ "ans": "You can build a small app by describing it to an AI such as Claude in plain words. Say who uses it, what they should be able to do and what happens afterwards. Start with one single function. Then test it like a difficult customer, describe each bug with what you did, what happened and what you expected, and keep other people’s personal details out of the first version.",
+ "tools": [
+  [
+   "Claude",
+   "Writes the app from your description and shows it at once",
+   "Small apps can be shared with a link",
+   "https://support.claude.com/en/articles/9547008-publish-and-share-artifacts"
+  ],
+  [
+   "Paper and pencil",
+   "For the one screen you need",
+   "Two minutes",
+   ""
+  ],
+  [
+   "Somebody who has never seen it",
+   "The best tester in the world",
+   "Give them your phone and say nothing",
+   ""
+  ]
+ ],
+ "scenes": [
+  {
+   "t": "The phone rings",
+   "chat": [
+    [
+     "Sami",
+     "Eleven missed calls today. Eleven. I had my hands full."
+    ],
+    [
+     "Sami",
+     "My nephew says I need an app with a loyalty card, chat, a shop and a map."
+    ],
+    [
+     "You",
+     "What did the eleven people want?"
+    ],
+    [
+     "Sami",
+     "An appointment. All of them."
+    ]
+   ],
+   "say": [
+    "An app without code isn’t difficult any more. It’s difficult to leave things out."
+   ],
+   "act": {
+    "type": "choose",
+    "q": "What do you build first?",
+    "o": [
+     {
+      "t": "Everything the nephew said.",
+      "say": "In three weeks you’d have five functions that half work, and still eleven missed calls.",
+      "v": 0
+     },
+     {
+      "t": "One page with free times. You tap on one, type your name, done.",
+      "say": "That’s what eleven people wanted today.",
+      "v": 2
+     },
+     {
+      "t": "A beautiful start screen with the logo.",
+      "say": "It’s nice, and nobody has an appointment afterwards.",
+      "v": 0
+     }
+    ]
+   },
+   "then": "The first version should solve exactly one problem. You can build the loyalty card when somebody asks for it."
+  },
+  {
+   "t": "Describe it",
+   "say": [
+    "You don’t have to know how it works, but you have to know what should happen. Imagine that you’re watching a customer who holds the phone in his hand, and tell the AI what you see."
+   ],
+   "act": {
+    "type": "lab",
+    "lab": {
+     "type": "prompt",
+     "cfg": {
+      "base": "Build me an app for a barber shop.",
+      "who": "What you’d probably get",
+      "note": "Written by us to show what each part is for.",
+      "parts": [
+       {
+        "t": "Who and where",
+        "add": "Customers open it on their phone, standing in the street. It’s one single page, with large buttons.",
+        "why": "Now it isn’t building for a big screen."
+       },
+       {
+        "t": "What they do",
+        "add": "They see today and tomorrow with free times of 30 minutes, from ten to six. They tap on a time, type their first name and tap on “Book”.",
+        "why": "Three steps. If you can’t count them, it’s too complicated."
+       },
+       {
+        "t": "What happens then",
+        "add": "Then it shows “See you on Tuesday at 14:30, Sami”. The time is taken for everybody else.",
+        "why": "Most people forget to say what happens after the button."
+       },
+       {
+        "t": "What to leave out",
+        "add": "No login, no phone numbers, no payment. Start with six invented appointments so that I can try it out.",
+        "why": "What you don’t store can’t get lost. And invented names are good enough for testing."
+       }
+      ],
+      "lines": [
+       {
+        "on": 0,
+        "a": "A dashboard with a sidebar, made for a large monitor.",
+        "b": "One page. You can reach everything with your thumb."
+       },
+       {
+        "on": 1,
+        "a": "A form with eleven fields. One of them is “How did you hear about us?”",
+        "b": "Times, name, “Book”. Eight seconds."
+       },
+       {
+        "on": 2,
+        "a": "You tap on “Book” and nothing happens. Or did it?",
+        "b": "“See you on Tuesday at 14:30, Sami.”"
+       },
+       {
+        "on": 3,
+        "a": "“Please create an account and confirm your email.”",
+        "b": "You can try it right away, with six invented customers."
+       }
+      ]
+     }
+    },
+    "goal": "Describe the app, part by part",
+    "win": "Claude can start with this."
+   }
+  },
+  {
+   "t": "The bug hunt",
+   "say": [
+    "Here’s the first version. It looks good, and it has three bugs. You’ll only find them if you behave like a difficult customer. Tap around: book something, book something strange, and look closely at the days."
+   ],
+   "act": {
+    "type": "bugs",
+    "goal": "Find three bugs by using it",
+    "win": "Three bugs, and no customer noticed any of them. That’s what testing is for.",
+    "found": [
+     [
+      "taken",
+      "You can book a time that’s already taken."
+     ],
+     [
+      "empty",
+      "It books you without a name."
+     ],
+     [
+      "sunday",
+      "It offers Sunday, but Sami is closed then."
+     ]
+    ]
+   },
+   "then": "A nice surface tells you nothing about whether it works. Test the odd cases: twice, empty, too long, on the wrong day."
+  },
+  {
+   "t": "Report a bug",
+   "say": [
+    "How do you tell the AI? “It doesn’t work” is the most common sentence, and the least useful one."
+   ],
+   "act": {
+    "type": "choose",
+    "q": "Which message do you send?",
+    "o": [
+     {
+      "t": "“The booking is broken. Fix it!!!”",
+      "say": "It’ll change something. With a little bad luck it’s something that worked.",
+      "v": 0
+     },
+     {
+      "t": "“When I tap on 11:00, which is already taken, I can still book it. I expected that taken times can’t be tapped. Change only this.”",
+      "say": "What I did, what happened, what I expected, and what should stay as it is. Any programmer in the world would be grateful for that.",
+      "v": 2
+     },
+     {
+      "t": "“There are some problems with the times.”",
+      "say": "That’s true. Now it can guess which ones.",
+      "v": 1
+     }
+    ]
+   },
+   "then": "Repair one bug at a time, and try everything briefly again afterwards. Repairs like to break something next to them."
+  },
+  {
+   "t": "What does it know about people?",
+   "chat": [
+    [
+     "Sami",
+     "My nephew says we should collect birthdays, too. And phone numbers. For marketing!"
+    ]
+   ],
+   "say": [
+    "A small app feels like a toy, but the names in it are real. When you save details about people, you’re responsible for them. In many countries there are strict rules for it."
+   ],
+   "act": {
+    "type": "lab",
+    "lab": {
+     "type": "sort",
+     "cfg": {
+      "trays": [
+       "Fine for the start",
+       "Not without somebody who knows about it"
+      ],
+      "cards": [
+       {
+        "t": "A first name and a time",
+        "a": 0,
+        "why": "That’s enough for an appointment. Say when it will be deleted."
+       },
+       {
+        "t": "Phone numbers of all customers",
+        "a": 1,
+        "why": "You need a safe place, access rights and a reason for it."
+       },
+       {
+        "t": "Payment by card",
+        "a": 1,
+        "why": "Use a service that does nothing else. Never build that yourself."
+       },
+       {
+        "t": "Prices and opening hours",
+        "a": 0,
+        "why": "Everybody may know those."
+       },
+       {
+        "t": "A note: “Mr Klein is losing his hair, be nice”",
+        "a": 1,
+        "why": "Imagine that Mr Klein reads it."
+       },
+       {
+        "t": "A button that opens WhatsApp or the phone",
+        "a": 0,
+        "why": "The number is Sami’s, and nothing is saved."
+       }
+      ],
+      "end": "Ask yourself about every field: what would happen if a stranger read it?"
+     }
+    },
+    "goal": "May it be in the first version?",
+    "win": "A small app with very little to lose. That’s a good start."
+   }
+  },
+  {
+   "t": "Out into the world",
+   "say": [
+    "It works, and three friends have tried it. In Claude you can share an app with a link. Then the question is how customers get to it."
+   ],
+   "act": {
+    "type": "choose",
+    "q": "Where do you put the link?",
+    "o": [
+     {
+      "t": "In an email to everybody.",
+      "say": "He doesn’t have the addresses, and that’s a good thing.",
+      "v": 0
+     },
+     {
+      "t": "As a code on the mirror and in the answer when he doesn’t pick up: “I’m cutting hair. Book here.”",
+      "say": "Exactly at the moment when somebody wants an appointment. That’s where the eleven people are.",
+      "v": 2
+     },
+     {
+      "t": "On a new website that you build first.",
+      "say": "Later, perhaps. Today a link is enough.",
+      "v": 1
+     }
+    ]
+   },
+   "then": "Watch the first three customers without helping them. Where they hesitate, there’s your next improvement."
+  }
+ ],
+ "end": [
+  "Yesterday I had no missed calls. Not one! I kept looking at the phone because I thought it was broken.",
+  "Most of them book by themselves now. My mother still rings, but she does that anyway.",
+  "Somebody booked 200 appointments under the name “asdf”. My nephew thinks it’s funny."
+ ],
+ "prompt": [
+  "Describe your first app",
+  "Build a small app that runs on one page.\n\nWho uses it: [who], on [phone or computer], in this situation: [where they are, how much time they have].\nThe one thing it does: [one sentence].\nStep by step: they see [..]. They tap on [..]. They type [..]. Then it shows [..].\nAfterwards: [what has changed, and for whom].\n\nLeave out: login, payment, phone numbers and everything that I haven’t named.\nUse [six] invented examples so that I can try it out.\n\nBefore you build it, ask me up to three questions. When it’s finished, list five odd things that a customer could do, and tell me what the app does then. Also tell me plainly where the data is stored, and what isn’t suitable for real customers yet."
+ ],
+ "steps": [
+  "Write in one sentence what the app does. If there’s an “and” in it, leave out the second half.",
+  "Draw the one screen on paper.",
+  "Describe it to Claude with the text below, and answer its questions.",
+  "Test it: twice, empty, too long, on the wrong day, with bad reception.",
+  "Report one bug at a time: what I did, what happened, what I expected.",
+  "Have it tried by somebody who’s never seen it.",
+  "Clarify where the data is stored before real customers use it.",
+  "Share the link where people need it."
+ ],
+ "fix": [
+  [
+   "It worked, and after the last change it doesn’t any more",
+   "Go back to the previous version and ask for a smaller change."
+  ],
+  [
+   "The bookings disappear when you reload the page",
+   "The first version often keeps them only in the browser. Ask how they can be saved for everybody, and what that means for the data."
+  ],
+  [
+   "It looks different on the phone",
+   "Send a screenshot from the phone and say what should be bigger."
+  ],
+  [
+   "It’s getting bigger and bigger",
+   "That’s your cue to talk to somebody who builds software. Your small app is the best description they’ve ever received."
+  ]
+ ],
+ "quiz": [
+  {
+   "q": "What belongs in the first version?",
+   "o": [
+    "Everything you can think of",
+    "One function that solves one problem",
+    "A login"
+   ],
+   "a": 1,
+   "why": "The rest can wait until somebody asks for it."
+  },
+  {
+   "q": "How do you report a bug?",
+   "o": [
+    "It doesn’t work",
+    "What I did, what happened, what I expected",
+    "With three exclamation marks"
+   ],
+   "a": 1,
+   "why": "Then it can be found and repaired."
+  },
+  {
+   "q": "What should you not store without help?",
+   "o": [
+    "Opening hours",
+    "Phone numbers of customers",
+    "Prices"
+   ],
+   "a": 1,
+   "why": "These are other people’s details, and you’d be responsible for them."
+  }
+ ],
+ "src": [
+  [
+   "Claude Help: publish and share artifacts",
+   "https://support.claude.com/en/articles/9547008-publish-and-share-artifacts"
+  ]
+ ]
+}

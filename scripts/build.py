@@ -777,7 +777,7 @@ def build_html_sitemap(published, live_cats):
         + ''.join(f'<li><a href="/blog/category/{c}/">{CATEGORIES[c][0]}</a></li>' for c in CATEGORIES if c in live_cats)
         + ''.join(f'<li><a href="/blog/author/{a}/">Posts by {n}</a></li>' for a, n in AUTHORS.items())
         + '<li><a href="/blog/feed.xml">RSS feed</a></li></ul>'
-        + '<h2>Premium courses</h2><ul>' + ''.join(f'<li><a href="{u}">{esc(t)}</a></li>' for u, t in PREMIUM_LINKS) + '</ul>'
+        + '<h2>Premium courses</h2><ul><li><a href="/learn/premium-pass/">The Premium pass and how to get it</a></li>' + ''.join(f'<li><a href="{u}">{esc(t)}</a></li>' for u, t in PREMIUM_LINKS) + '</ul>'
         + school_list() + '<h2>Creator school</h2><ul><li><a href="/learn/">All lessons</a></li>'
         + ''.join(f'<li><a href="{u}">{esc(t)}</a></li>' for u, t in LESSON_LINKS) + '<li><a href="/play/">Play: quizzes and games</a></li></ul>'
         '<h2>Policies</h2><ul><li><a href="/editorial-standards/">Editorial standards</a></li><li><a href="/privacy-policy.html">Privacy policy</a></li><li><a href="/terms/">Terms</a></li></ul></div>')
@@ -800,7 +800,7 @@ def build_llms(published, lessons, news):
     pub = ('## The publication\n'
            f'- [Blog]({SITE}/blog/): 3–4 new articles every week. Each has key takeaways at the top, numbered sources and a fact-check date.\n'
            f'- [News]({SITE}/news/): design, AI and marketing news from around the world, each story with a short NMX take and a link to the original source.\n'
-           f'- [Learn]({SITE}/learn/): hands-on lessons in design, video, content and AI tools (Photoshop, Illustrator, Premiere, After Effects, Claude, ChatGPT, Higgsfield, HeyGen), short courses on YouTube, brand identity, Meta ads and AI search, and premium courses. Lessons and premium courses open with a studio pass: name, email and phone number ({", ".join(t for u, t in PREMIUM_LINKS)}).\n'
+           f'- [Learn]({SITE}/learn/): hands-on lessons in design, video, content and AI tools (Photoshop, Illustrator, Premiere, After Effects, Claude, ChatGPT, Higgsfield, HeyGen), short courses on YouTube, brand identity, Meta ads and AI search, and premium courses. The lessons open with a studio pass (email, name and phone number); the premium courses open with a Premium pass that people earn ({", ".join(t for u, t in PREMIUM_LINKS)}).\n'
            f'- [Play]({SITE}/play/): quizzes and games for marketers and designers.\n'
            f'- [Editorial standards]({SITE}/editorial-standards/): how we research, test, credit and correct.\n'
            f'- [RSS feed]({SITE}/blog/feed.xml) · [Every post, summarised]({SITE}/llms-full.txt) · [Latest headlines as JSON]({SITE}/news/latest.json)\n\n')

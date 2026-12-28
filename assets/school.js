@@ -63,7 +63,7 @@
       var done = readJSON('nmx-learn-done', {});
       if (done[slug]) return;
       done[slug] = new Date().toISOString().slice(0, 10); writeJSON('nmx-learn-done', done);
-      ev('lesson_done', slug); track('LessonComplete', { lesson: slug, how: how });
+      ev('lesson_done', slug); track('LessonComplete', { lesson: slug, how: how }); try { doc.dispatchEvent(new CustomEvent('nmx-lesson', { detail: slug })); } catch (e) {}
     };
     var check = $('.lesson-check');
     if (check && 'IntersectionObserver' in window) new IntersectionObserver(function (en, ob) { if (en[0].isIntersecting) { ob.disconnect(); markDone('reached_quiz'); } }, { threshold: 0.3 }).observe(check);

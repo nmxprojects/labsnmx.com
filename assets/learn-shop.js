@@ -122,13 +122,13 @@
     var d = e.detail || {};
     if (d.type === 'typing') names.forEach(function (n) { n.textContent = d.name || ''; n.classList.toggle('on', !!d.name); n.style.fontSize = 'calc(var(--u)*' + Math.max(.07, Math.min(.16, 1.95 / Math.max(1, (d.name || '').length))).toFixed(3) + ')'; });
     if (d.type === 'close') { H.classList.add('nopass'); begin(); }
-    if (d.type === 'open') { var was = H.classList.contains('nopass'); H.classList.remove('nopass'); begin(); prefill(); if (was && !d.now && d.by !== 'hub') welcome(); }
+    if (d.type === 'open' || d.type === 'lessons') { var was = H.classList.contains('nopass'); H.classList.remove('nopass'); begin(); prefill(); if (was && !d.now && d.by !== 'hub') welcome(); }
   });
   function begin() { var b = $('[data-begin]'); if (!b) return; var shut = H.classList.contains('nopass') && $('.sl-in'); b.textContent = shut ? 'Open this lesson' : b.getAttribute('data-open-text'); b.setAttribute('href', shut ? '#open' : '#practice'); }
   function prefill() { var p = pass(), n = $('[data-c-form] [name=name]'); if (p && p.f && n && !n.value) n.value = p.f; }
   function welcome() {
     var inn = $('.sl-in') || $('#lessons') || $('.sp .shx'), hi = $('[data-hi]'), p = pass() || {}; if (!inn || !hi) return;
-    hi.textContent = 'Welcome in' + (p.n ? ', ' + p.n : '') + '. ' + (p.t ? 'Every lesson is open now, and the five premium courses too.' : 'Every lesson is open now in this browser.') + (p.m ? ' Your link for other devices is in your inbox.' : ''); hi.hidden = false;
+    hi.textContent = 'Welcome in' + (p.n ? ', ' + p.n : '') + '. ' + (p.t && p.q !== 0 ? 'Every lesson is open now, and the five premium courses too.' : 'Every lesson is open now.') + (p.m ? ' On another device, type the same email again.' : ''); hi.hidden = false;
     inn.classList.add('now'); inn.scrollIntoView({ block: 'start', behavior: move ? 'smooth' : 'auto' }); hi.focus({ preventScroll: true });
   }
   begin(); prefill();

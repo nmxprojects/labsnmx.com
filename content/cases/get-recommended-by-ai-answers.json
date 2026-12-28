@@ -1,0 +1,400 @@
+{
+ "slug": "get-recommended-by-ai-answers",
+ "shop": "noodle",
+ "order": 3,
+ "open": false,
+ "level": 2,
+ "min": 12,
+ "date": "2026-12-28",
+ "name": "Slow Bowl",
+ "owner": "Kenji",
+ "role": "cooks noodles and waits for guests",
+ "title": "Get your business recommended by ChatGPT and Google’s AI",
+ "short": "Be the answer when people ask AI",
+ "job": "AI recommends the place next door",
+ "tool": "ChatGPT search and Google AI Mode",
+ "seo_title": "How to get recommended by ChatGPT and Google AI answers",
+ "seo_desc": "Test what AI says about you, build a page it can quote, separate facts from myths, and set up a check once a month. With Google’s and OpenAI’s own advice.",
+ "dek": "A guest tells Kenji that ChatGPT recommended the place next door. His noodles are better. You’ll find out why AI doesn’t know that, and you’ll change what can be changed.",
+ "ans": "AI answers can only recommend what they can find and understand. Make sure that Google and OpenAI’s search crawler may read your site, and that your most important page answers one real question at the top, with facts nobody else has: prices, times, what’s special and when it was last checked. Google says you need no special files for it. Nobody can guarantee a recommendation.",
+ "tools": [
+  [
+   "ChatGPT, Google AI Mode, Gemini",
+   "Show you what AI says about you today",
+   "Ask in a new chat, without mentioning your name",
+   "https://chatgpt.com/"
+  ],
+  [
+   "Google Search Console",
+   "Shows how your site does in Google, AI answers included",
+   "You need access to your own website",
+   "https://search.google.com/search-console"
+  ],
+  [
+   "Your own web page",
+   "The only part you fully control",
+   "One question per page",
+   ""
+  ]
+ ],
+ "scenes": [
+  {
+   "t": "The place next door",
+   "chat": [
+    [
+     "Kenji",
+     "A guest asked ChatGPT for good noodles on Mill Street. It sent him next door!"
+    ],
+    [
+     "Kenji",
+     "They use packet soup. Packet soup!"
+    ],
+    [
+     "You",
+     "Let’s see what it knows about you."
+    ]
+   ],
+   "say": [
+    "Before you change anything, find out what AI says today. The way you ask matters. If you type your own name, you’ll get your own website back, and you’ll be pleased for no reason."
+   ],
+   "act": {
+    "type": "choose",
+    "q": "Which question do you test?",
+    "o": [
+     {
+      "t": "“Is Slow Bowl on Mill Street good?”",
+      "say": "You’ve given it the answer. A stranger doesn’t know the name yet.",
+      "v": 0
+     },
+     {
+      "t": "“Where can I eat good noodles near Mill Street on a Sunday evening?”",
+      "say": "That’s how somebody asks who doesn’t know him. Now you’ll see who’s recommended, and which pages stand behind it.",
+      "v": 2
+     },
+     {
+      "t": "“What’s the best restaurant in the world?”",
+      "say": "Kenji is good, but this question isn’t about him.",
+      "v": 0
+     }
+    ]
+   },
+   "then": "Write down three such questions and ask them in two or three AI tools. Note who’s named, and which sources are linked. That’s your starting point."
+  },
+  {
+   "t": "What the AI could find",
+   "notes": [
+    "Our website: “Welcome! Discover authentic cuisine in a warm atmosphere.”",
+    "The menu: a photo of the menu, as a picture",
+    "Opening hours: on Facebook, from 2023",
+    "A guest’s blog: “Best broth in town, he cooks it for 18 hours”",
+    "The place next door: “Noodles from 6 dollars, open Sundays until ten, vegetarian broth on request”"
+   ],
+   "say": [
+    "These are the five things the internet knows about the two places. Read them as if you were a machine that has to answer the question about Sunday evening."
+   ],
+   "act": {
+    "type": "choose",
+    "q": "Why is the neighbour recommended?",
+    "o": [
+     {
+      "t": "Because he paid for it.",
+      "say": "It’s tempting to believe that. But look at his sentence first.",
+      "v": 0
+     },
+     {
+      "t": "Because his page answers the question: Sunday, until ten, with a price.",
+      "say": "The AI doesn’t taste the soup. It reads. And there’s only one page on which it can read the answer.",
+      "v": 2
+     },
+     {
+      "t": "Because AI prefers cheap restaurants.",
+      "say": "Nothing speaks for that. It simply found a price here and none there.",
+      "v": 0
+     }
+    ]
+   },
+   "then": "The best fact about Kenji, the broth that cooks for 18 hours, isn’t on his own page at all. A guest had to write it."
+  },
+  {
+   "t": "Write the page",
+   "say": [
+    "Now you rewrite the first lines of his page. Switch the parts on and see what an AI could answer with them. It has nothing to do with tricks. A person who’s hungry wants to know exactly the same."
+   ],
+   "act": {
+    "type": "lab",
+    "lab": {
+     "type": "prompt",
+     "cfg": {
+      "base": "Welcome to Slow Bowl. Discover authentic cuisine in a warm atmosphere.",
+      "who": "What an AI could say about him",
+      "note": "Written by us to show the idea. What an AI really answers depends on many things and changes.",
+      "copy": false,
+      "parts": [
+       {
+        "t": "The short answer first",
+        "add": "Slow Bowl is a noodle bar on Mill Street. We’re open every day from noon to ten, Sundays too.",
+        "why": "What, where and when, in two sentences."
+       },
+       {
+        "t": "Something only he can say",
+        "add": "Our broth cooks for 18 hours. When it’s finished for the day, we close the kitchen.",
+        "why": "First-hand knowledge. Google recommends exactly that: something that isn’t written everywhere."
+       },
+       {
+        "t": "Prices as text",
+        "add": "A bowl costs 9 to 13 dollars. There’s a vegetarian broth every day.",
+        "why": "A photo of the menu looks nice, but text is safer."
+       },
+       {
+        "t": "How fresh it is",
+        "add": "Checked on 28 December 2026 by Kenji, who cooks here.",
+        "why": "A date and a person. Do it only if it’s true."
+       }
+      ],
+      "lines": [
+       {
+        "on": 0,
+        "a": "“I couldn’t find any opening hours for Slow Bowl.”",
+        "b": "“Slow Bowl is open on Sundays until ten.”"
+       },
+       {
+        "on": 1,
+        "a": "“It’s described as authentic.”",
+        "b": "“The broth cooks for 18 hours, according to the owner.”"
+       },
+       {
+        "on": 2,
+        "a": "“I don’t know the prices.”",
+        "b": "“Expect to pay 9 to 13 dollars. There’s a vegetarian broth.”"
+       },
+       {
+        "on": 3,
+        "a": "“This information may be out of date.”",
+        "b": "“Last checked on 28 December 2026.”"
+       }
+      ]
+     }
+    },
+    "goal": "Build a page that can be quoted",
+    "win": "Now it has something to say about him."
+   }
+  },
+  {
+   "t": "True or myth?",
+   "say": [
+    "Around this subject a lot is being sold at the moment. Google and OpenAI both have a page on which they say themselves what counts. Compare it with these cards."
+   ],
+   "act": {
+    "type": "lab",
+    "lab": {
+     "type": "sort",
+     "cfg": {
+      "trays": [
+       "Do it",
+       "Save your money"
+      ],
+      "cards": [
+       {
+        "t": "Check that your site doesn’t block Googlebot",
+        "a": 0,
+        "why": "A page has to be in Google’s index before it can appear in Google’s AI answers."
+       },
+       {
+        "t": "Buy a special “AI file” so that Google’s AI finds you",
+        "a": 1,
+        "why": "Google says that it doesn’t use such files for Search."
+       },
+       {
+        "t": "Allow OAI-SearchBot, the crawler for ChatGPT’s search",
+        "a": 0,
+        "why": "OpenAI says that sites which block it aren’t shown in ChatGPT’s search answers."
+       },
+       {
+        "t": "Have 300 pages written, one for every possible question",
+        "a": 1,
+        "why": "Google warns against it. Pages in bulk can break its rules against mass-produced content."
+       },
+       {
+        "t": "Fill in your Google Business Profile completely",
+        "a": 0,
+        "why": "Google itself recommends it for local businesses."
+       },
+       {
+        "t": "Pay for mentions on fifty websites",
+        "a": 1,
+        "why": "Google says that invented mentions help less than it might seem."
+       },
+       {
+        "t": "Write about something you know first-hand",
+        "a": 0,
+        "why": "It’s the advice at the top of Google’s own list."
+       }
+      ],
+      "end": "The good news is that most of it costs nothing but an afternoon."
+     }
+    },
+    "goal": "Do it, or save your money?",
+    "win": "You’ve just saved Kenji a rather expensive subscription."
+   }
+  },
+  {
+   "t": "The crawler at the door",
+   "say": [
+    "Every website has a small text file, robots.txt, that tells crawlers where they may go. You’ll find it at the end of your address: yoursite.com/robots.txt. Kenji’s looks like this:"
+   ],
+   "table": [
+    [
+     "Who",
+     "May it come in?"
+    ],
+    [
+     "Googlebot",
+     "Yes"
+    ],
+    [
+     "OAI-SearchBot (ChatGPT’s search)",
+     "No"
+    ],
+    [
+     "GPTBot (training of OpenAI’s models)",
+     "No"
+    ]
+   ],
+   "act": {
+    "type": "choose",
+    "q": "What do you change?",
+    "o": [
+     {
+      "t": "Allow everything, for everybody.",
+      "say": "You can do that. But whether his texts may be used for training is a decision of its own, and it’s his.",
+      "v": 1
+     },
+     {
+      "t": "Allow OAI-SearchBot. Kenji decides about GPTBot himself.",
+      "say": "The two are separate. He can be found in ChatGPT and still say no to training.",
+      "v": 2
+     },
+     {
+      "t": "Leave it. It’s safer.",
+      "say": "Then he’ll never appear in ChatGPT’s search answers.",
+      "v": 0
+     }
+    ]
+   },
+   "then": "After a change in robots.txt it can take about a day, OpenAI says, until its search has noticed. If somebody else looks after your website, send them this one sentence: “Please allow OAI-SearchBot in robots.txt.”"
+  },
+  {
+   "t": "Was it worth it?",
+   "chat": [
+    [
+     "Kenji",
+     "It’s been a week. Yesterday it named me! And today it didn’t. Is it broken?"
+    ]
+   ],
+   "say": [
+    "It isn’t broken. AI answers change from day to day and from person to person. A single test says very little."
+   ],
+   "act": {
+    "type": "choose",
+    "q": "How do you measure it?",
+    "o": [
+     {
+      "t": "Ask every morning and write down whether his name comes up.",
+      "say": "You’ll be happy on Monday and sad on Tuesday. That’s not measuring, that’s weather.",
+      "v": 1
+     },
+     {
+      "t": "Ask the same five questions on the first of each month, look at Search Console, and ask new guests how they found him.",
+      "say": "Three sources, once a month, always in the same way. After three months you’ll see a direction.",
+      "v": 2
+     },
+     {
+      "t": "Buy a tool that shows a score from 0 to 100.",
+      "say": "Perhaps later. Kenji needs guests, not points.",
+      "v": 0
+     }
+    ]
+   },
+   "then": "The third part is the best one. A small card on the table, “How did you find us?”, tells you more than most reports."
+  }
+ ],
+ "end": [
+  "A family came in on Sunday. The daughter said: “It told us you close when the broth is finished, so we hurried.” I gave them extra eggs.",
+  "It names me sometimes now. The neighbour has put a price on his soup, too. I think I’ve started something.",
+  "I bought the special file after all. The man on the phone was very friendly. Nothing has happened so far."
+ ],
+ "prompt": [
+  "What does AI know about us?",
+  "I run [business] in [place]. Pretend that you don’t know me.\n\nAnswer these questions with a web search, one after the other, and show me your sources each time:\n1. [a question that a stranger would ask before they need me]\n2. [a second one, with a day, a price or a place in it]\n3. [a third one]\n\nThen make a table: which businesses did you name, from which page did you get that, and which fact was the deciding one?\n\nAfter that, look at my page [address]. Which of these facts are missing there, are out of date, or are only in a picture? Write the first five sentences of the page again, using only facts that I confirm. Ask me for the ones you’re missing. Don’t invent anything."
+ ],
+ "steps": [
+  "Write down three questions that a stranger would ask. Leave your name out.",
+  "Ask them in two or three AI tools, each time in a new chat. Note who’s named and with which source.",
+  "Open yoursite.com/robots.txt and check whether Googlebot and OAI-SearchBot may come in.",
+  "Take your most important page and put the short answer at the top: what, where, when, how much.",
+  "Add one thing that only you can know.",
+  "Turn important pictures of text into real text.",
+  "Fill in your Google Business Profile, and register your site in Search Console.",
+  "Repeat the questions on the first of every month."
+ ],
+ "fix": [
+  [
+   "AI says something wrong about you",
+   "Look at its sources. Correct it there first, on your own page or in the directory. The answer follows, but it takes time."
+  ],
+  [
+   "You can’t change your website",
+   "Begin with the Google Business Profile. Hours, prices, photos and a description are quickly entered there."
+  ],
+  [
+   "You’re never named",
+   "Look at the pages that are named. Which question do they answer that you don’t?"
+  ],
+  [
+   "Somebody promises you “rank 1 in ChatGPT”",
+   "Nobody can guarantee that. Ask what exactly they do, and compare it with Google’s own page."
+  ]
+ ],
+ "quiz": [
+  {
+   "q": "How do you test what AI says about you?",
+   "o": [
+    "With your own name in the question",
+    "With the question of a stranger",
+    "With a slogan"
+   ],
+   "a": 1,
+   "why": "Somebody who doesn’t know you won’t type your name."
+  },
+  {
+   "q": "What does Google say about special files for its AI answers?",
+   "o": [
+    "You need one",
+    "It doesn’t use them for Search",
+    "They cost 99 dollars"
+   ],
+   "a": 1,
+   "why": "You can save the money."
+  },
+  {
+   "q": "What should be at the top of the page?",
+   "o": [
+    "A warm welcome",
+    "The short answer with facts",
+    "A large photo of the menu"
+   ],
+   "a": 1,
+   "why": "It’s good for hungry people and for machines."
+  }
+ ],
+ "src": [
+  [
+   "Google Search Central: AI features and your website",
+   "https://developers.google.com/search/docs/appearance/ai-features"
+  ],
+  [
+   "OpenAI: overview of its crawlers",
+   "https://developers.openai.com/api/docs/bots"
+  ]
+ ]
+}

@@ -1,0 +1,485 @@
+{
+ "slug": "one-long-video-ten-shorts",
+ "shop": "records",
+ "order": 6,
+ "open": false,
+ "level": 2,
+ "min": 11,
+ "date": "2026-12-28",
+ "name": "Side B",
+ "owner": "Nina and Lou",
+ "role": "talk about old records for two hours at a time",
+ "title": "Turn one long video into ten Shorts with AI",
+ "short": "One long video, ten Shorts",
+ "job": "Two hours of podcast, eleven listeners",
+ "tool": "YouTube Studio and AI",
+ "seo_title": "Turn a long video or podcast into Shorts with AI: how to",
+ "seo_desc": "Cut a podcast into Shorts that people finish: find the moments with AI, set the start and the end, write the captions, and lead viewers back.",
+ "dek": "Nina and Lou talk about old records for two hours, and it’s wonderful. Eleven people listen. You’ll find the ten moments that make other people curious, and cut them so that they stand on their own.",
+ "ans": "To turn a long video into Shorts, let an AI read the transcript and suggest moments that make sense without the rest: a story with an end, a surprising claim, a useful tip. Check each one yourself. Begin with the sentence that raises a question, stop right after the answer, add captions, and link back to the full video. Three good clips are better than ten weak ones.",
+ "tools": [
+  [
+   "YouTube Studio",
+   "Cuts Shorts out of videos that are already on your channel",
+   "Under Content, choose the video, then Clips and Shorts",
+   "https://support.google.com/youtube/answer/15824265"
+  ],
+  [
+   "Claude or ChatGPT",
+   "Reads the transcript and suggests moments",
+   "You’ll need the transcript as text",
+   ""
+  ],
+  [
+   "Headphones",
+   "To hear whether a cut sounds natural",
+   "Any will do",
+   ""
+  ]
+ ],
+ "scenes": [
+  {
+   "t": "Eleven listeners",
+   "chat": [
+    [
+     "Nina",
+     "Our podcast is two hours long. Lou says that’s too short."
+    ],
+    [
+     "Lou",
+     "It is too short."
+    ],
+    [
+     "Nina",
+     "We have eleven listeners. Four of them are related to us."
+    ],
+    [
+     "You",
+     "May I have the transcript?"
+    ]
+   ],
+   "say": [
+    "The podcast is good. The problem is the entrance. Nobody gives two strangers two hours. But many people would give them forty seconds."
+   ],
+   "act": {
+    "type": "choose",
+    "q": "What’s a Short supposed to do here?",
+    "o": [
+     {
+      "t": "Summarise the whole episode.",
+      "say": "Two hours in forty seconds is a table of contents. Nobody falls in love with a table of contents.",
+      "v": 0
+     },
+     {
+      "t": "Be worth watching by itself, and make people curious about the two of them.",
+      "say": "Somebody who laughs or learns something will want more. The rest is one tap away.",
+      "v": 2
+     },
+     {
+      "t": "Say “the full episode is linked in the bio”.",
+      "say": "That’s advertising for something people don’t know yet.",
+      "v": 0
+     }
+    ]
+   },
+   "then": "A good clip is a small, finished thing. It doesn’t need an explanation, and it isn’t a trailer."
+  },
+  {
+   "t": "Find the moments",
+   "say": [
+    "A transcript of two hours has about 18,000 words. An AI reads it quickly, but it looks for what you ask it to look for. So tell it what makes a good moment."
+   ],
+   "act": {
+    "type": "lab",
+    "lab": {
+     "type": "prompt",
+     "cfg": {
+      "base": "Find the best moments in this transcript.",
+      "who": "What comes back",
+      "parts": [
+       {
+        "t": "What counts",
+        "add": "Look for passages that can be understood without the rest: a story with an end, a claim that surprises, or a tip that somebody can use today.",
+        "why": "“Best” means nothing. This does."
+       },
+       {
+        "t": "The length",
+        "add": "Each one between 20 and 50 seconds when spoken. Give me the start time and the end time.",
+        "why": "Shorts may be up to three minutes long, but you don’t have to use them up."
+       },
+       {
+        "t": "The exact words",
+        "add": "Quote the first and the last sentence exactly. Don’t change anything.",
+        "why": "This way you can find them, and you’ll notice when it’s made something up."
+       },
+       {
+        "t": "The doubt",
+        "add": "For each one, say in one sentence why a stranger might scroll on.",
+        "why": "You’ll want to hear that before the stranger does it."
+       }
+      ],
+      "lines": [
+       {
+        "on": 0,
+        "a": "“The introduction, in which both hosts share their passion for music.”",
+        "b": "“Lou finds his own record in a flea market, with a dedication to his ex.”"
+       },
+       {
+        "on": 1,
+        "a": "Seven minutes, without a time.",
+        "b": "From 41:12 to 41:49."
+       },
+       {
+        "on": 2,
+        "a": "“Vinyl brings people together.” Nobody said that.",
+        "b": "First sentence: “I paid eleven dollars for my own broken heart.”"
+       },
+       {
+        "on": 3,
+        "a": "“All of these moments are great!”",
+        "b": "“You only find out in second 9 that it’s about a record.”"
+       }
+      ]
+     }
+    },
+    "goal": "Build the request for the transcript",
+    "win": "That’s a list worth listening to."
+   }
+  },
+  {
+   "t": "Cut it",
+   "say": [
+    "Here’s the moment from the flea market, sentence by sentence. Choose where the clip begins and where it ends. The checks on the side tell you whether a stranger would stay."
+   ],
+   "act": {
+    "type": "clip",
+    "goal": "Choose the first and the last sentence",
+    "lines": [
+     [
+      "So, yeah, where were we? Right, the flea market.",
+      4
+     ],
+     [
+      "It was raining, I think. Or was that the week before?",
+      4
+     ],
+     [
+      "I paid eleven dollars for my own broken heart.",
+      3,
+      "hook"
+     ],
+     [
+      "There was a box, and in it was a record that I’d given my girlfriend in 1998.",
+      6
+     ],
+     [
+      "On the sleeve it said, in my handwriting: “For ever, Lou”.",
+      5
+     ],
+     [
+      "And what did the seller say?",
+      2
+     ],
+     [
+      "He said: “Eleven dollars. It would be fifteen without the writing.”",
+      5,
+      "end"
+     ],
+     [
+      "Ha! That’s good. That reminds me of the thing with the drummer.",
+      4
+     ],
+     [
+      "Oh, the drummer! We have to tell that one, too.",
+      3
+     ]
+    ],
+    "min": 15,
+    "max": 45,
+    "win": "21 seconds. It begins with a riddle and ends with the punchline."
+   }
+  },
+  {
+   "t": "The first picture",
+   "say": [
+    "Many people watch without sound at first. What they see and read in the first second decides whether they switch it on."
+   ],
+   "act": {
+    "type": "lab",
+    "lab": {
+     "type": "pick",
+     "cfg": {
+      "curve": "How many people are still watching. A drawing of the idea, not measured data.",
+      "rounds": [
+       {
+        "q": "The words in the first picture",
+        "o": [
+         {
+          "t": "Side B Podcast, Episode 47, Part 3",
+          "k": 0,
+          "why": "That’s how you label a box in the cellar."
+         },
+         {
+          "t": "I paid $11 for my own broken heart",
+          "k": 2,
+          "why": "You want to know what that means. That’s all it has to do."
+         },
+         {
+          "t": "A funny flea market story",
+          "k": 1,
+          "why": "It says that it’s funny. It’s better if I find out myself."
+         }
+        ]
+       },
+       {
+        "q": "The captions",
+        "o": [
+         {
+          "t": "None. You can hear them well.",
+          "k": 0,
+          "why": "On the bus, nobody hears them."
+         },
+         {
+          "t": "Large, two to five words at a time, with every name checked",
+          "k": 2,
+          "why": "You can read them without trying. And Lou is called Lou, not “Loo”."
+         },
+         {
+          "t": "The whole text at once, small, at the bottom",
+          "k": 1,
+          "why": "It’s better than nothing. But you’re reading instead of watching."
+         }
+        ]
+       },
+       {
+        "q": "The end",
+        "o": [
+         {
+          "t": "“Like, subscribe and hit the bell!”",
+          "k": 0,
+          "why": "The story is over, and so is the mood."
+         },
+         {
+          "t": "It stops right after the punchline.",
+          "k": 2,
+          "why": "Some people watch it again. The link to the full episode is there anyway."
+         },
+         {
+          "t": "Three seconds of logo",
+          "k": 1,
+          "why": "It looks tidy, and it’s when most people leave."
+         }
+        ]
+       }
+      ]
+     }
+    },
+    "goal": "Choose the better version, three times",
+    "win": "You don’t need more than that."
+   },
+   "then": "If you cut the Short in YouTube Studio, YouTube adds the original video as a related video. The way back is built in, as long as the Short is public."
+  },
+  {
+   "t": "Ten out of ten?",
+   "say": [
+    "The AI suggested ten moments. Nina wants to publish all of them tomorrow. You’ve listened to them."
+   ],
+   "act": {
+    "type": "lab",
+    "lab": {
+     "type": "sort",
+     "cfg": {
+      "trays": [
+       "Publish it",
+       "Leave it"
+      ],
+      "cards": [
+       {
+        "t": "Lou and the record with his own handwriting",
+        "a": 0,
+        "why": "A riddle, a story, a punchline."
+       },
+       {
+        "t": "A seven-second laugh. You don’t find out why.",
+        "a": 1,
+        "why": "You had to be there."
+       },
+       {
+        "t": "“This is how you tell in five seconds whether a record is warped.”",
+        "a": 0,
+        "why": "Somebody can use that today, and will save it."
+       },
+       {
+        "t": "Thirty seconds of the original song, because it’s so beautiful",
+        "a": 1,
+        "why": "You need the rights for that. Talk about the song, or use music from the app’s library."
+       },
+       {
+        "t": "A guest talks about his divorce",
+        "a": 1,
+        "why": "He told it to eleven people, not to eleven thousand. Ask him first."
+       },
+       {
+        "t": "Nina explains why the B-side is often better",
+        "a": 0,
+        "why": "A claim that people like to argue about."
+       },
+       {
+        "t": "The same story, told a second time",
+        "a": 1,
+        "why": "Choose the better version."
+       },
+       {
+        "t": "“The first record I ever stole.” It was his father’s.",
+        "a": 0,
+        "why": "The first sentence does the work, and the second one makes it harmless."
+       }
+      ],
+      "end": "Fewer and better. A weak clip makes the next one harder to find."
+     }
+    },
+    "goal": "Publish it, or leave it?",
+    "win": "Four good ones. That’s a month, with one every week."
+   }
+  },
+  {
+   "t": "What do the numbers say?",
+   "say": [
+    "Two weeks later there are four Shorts online. The numbers are invented, but the question is real. What do you make more of?"
+   ],
+   "table": [
+    [
+     "Short",
+     "Views",
+     "Watched to the end",
+     "Went on to the full episode"
+    ],
+    [
+     "Eleven dollars",
+     "9,400",
+     "71%",
+     "212"
+    ],
+    [
+     "Warped record",
+     "3,100",
+     "64%",
+     "18"
+    ],
+    [
+     "B-sides",
+     "21,000",
+     "22%",
+     "31"
+    ],
+    [
+     "His father’s record",
+     "5,200",
+     "58%",
+     "94"
+    ]
+   ],
+   "act": {
+    "type": "choose",
+    "q": "Which one do you learn the most from?",
+    "o": [
+     {
+      "t": "“B-sides”. It has the most views.",
+      "say": "Most people left early, and only 31 of 21,000 wanted more. That’s about one in 700.",
+      "v": 0
+     },
+     {
+      "t": "“Eleven dollars”. People watched it to the end, and 212 of them wanted to hear more.",
+      "say": "More than two in a hundred went on. Stories in which the two of them are at the centre bring listeners.",
+      "v": 2
+     },
+     {
+      "t": "“Warped record”. Tips are useful.",
+      "say": "They’re watched to the end, but the people leave with the tip. It’s good for being found, less for the podcast.",
+      "v": 1
+     }
+    ]
+   },
+   "then": "A tip brings people to your door. A story makes them come in. Plan both, and know which one you’re making."
+  }
+ ],
+ "end": [
+  "We have 340 listeners! Lou has bought back three more of his own records. I’m a little worried about him.",
+  "It’s growing slowly. A man wrote that he listened to the whole episode while he was painting his kitchen.",
+  "We published all ten on one day. Now nobody knows which one they should watch, and Lou is sulking."
+ ],
+ "prompt": [
+  "Find the clips in a transcript",
+  "Below is the transcript of a conversation, with times. It’s [length] long and is about [topic]. The viewers don’t know us.\n\nFind the [8] passages that work by themselves as short vertical videos.\n\nWhat counts: it can be understood without the rest, it raises a question in the first sentence, and it answers it by the end. Stories, surprising claims, or a tip that can be used today.\nLength: 20 to 50 seconds, spoken.\n\nFor each one, give me:\n- start time and end time\n- the first and the last sentence, word for word\n- up to seven words for the first picture\n- one sentence about why a stranger might scroll on\n- whether it contains names, music or private things that we should check first\n\nSort them by how well they work without any knowledge of us. If you find fewer than [8], give me fewer.\n\n[transcript]"
+ ],
+ "steps": [
+  "Get the transcript, from YouTube Studio or from your recording program.",
+  "Ask the AI for moments, with the text below.",
+  "Listen to each suggestion in the original. Throw away at least half of them.",
+  "Cut the beginning: start with the sentence that raises a question.",
+  "Cut the end: stop right after the answer.",
+  "Check the captions, names first.",
+  "Ask guests before you publish something personal.",
+  "Publish one or two a week, and look at what leads people to the long version."
+ ],
+ "fix": [
+  [
+   "The clip begins in the middle of a thought",
+   "Go back one sentence. If it needs three, it’s the wrong moment."
+  ],
+  [
+   "The cut sounds abrupt",
+   "Leave a breath before the first word, and after the last one."
+  ],
+  [
+   "There are two people, and the picture is vertical",
+   "Show the one who’s speaking, and cut between them. Don’t squeeze both of them in."
+  ],
+  [
+   "The AI names times that don’t fit",
+   "Search for the exact sentence and not for the time."
+  ]
+ ],
+ "quiz": [
+  {
+   "q": "Where does a good clip begin?",
+   "o": [
+    "With a greeting",
+    "With the sentence that raises a question",
+    "With the logo"
+   ],
+   "a": 1,
+   "why": "That’s the reason to stay."
+  },
+  {
+   "q": "How long may a YouTube Short be?",
+   "o": [
+    "Up to 60 seconds",
+    "Up to three minutes",
+    "As long as you like"
+   ],
+   "a": 1,
+   "why": "But most stories don’t need it."
+  },
+  {
+   "q": "What do you do with thirty seconds of a famous song?",
+   "o": [
+    "Use it, it’s short",
+    "Leave it out or get the rights",
+    "Make it a bit quieter"
+   ],
+   "a": 1,
+   "why": "Short isn’t the same as allowed."
+  }
+ ],
+ "src": [
+  [
+   "YouTube Help: clips and Shorts from your long videos",
+   "https://support.google.com/youtube/answer/15824265"
+  ],
+  [
+   "YouTube Help: Shorts of up to three minutes",
+   "https://support.google.com/youtube/answer/15424877"
+  ]
+ ]
+}

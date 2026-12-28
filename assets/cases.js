@@ -1,7 +1,7 @@
 /* NMX Labs, v142: Mill Street. The street you can walk along, the decisions, and the pieces that only the stories use. */
 (function () {
   'use strict';
-  var D = document, move = !matchMedia('(prefers-reduced-motion: reduce)').matches, V = '?v=142';
+  var D = document, move = !matchMedia('(prefers-reduced-motion: reduce)').matches, V = '?v=143';
   function $(s, c) { return (c || D).querySelector(s); }
   function $$(s, c) { return Array.prototype.slice.call((c || D).querySelectorAll(s)); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -47,7 +47,7 @@
     var good = firsts.filter(function (v) { return v === 2; }).length, txt = JSON.parse($('script', E).textContent), k = good / total;
     $('[data-end-t]', E).textContent = txt[k >= .75 ? 0 : k >= .4 ? 1 : 2]; var s = $('[data-score]', E); s.hidden = false;
     s.innerHTML = 'You found the best answer at the first try in ' + good + ' of ' + total + ' decisions. <button type="button">Play it again</button>'; $('button', s).addEventListener('click', function () { scrollTo(0, 0); location.reload(); });
-    ev('case_done', slug + '|' + good + '/' + total);
+    ev('case_done', slug + '|' + good + '/' + total); card(E, $('[data-end-t]', E).textContent, good);
   }
 
   /* ---------------- the pieces */
@@ -116,10 +116,66 @@
       }); draw();
     }
   };
+  /* a small app with three bugs. They're found by using it */
+  K.bugs = function (r) {
+    var c = r.cfg, F = {}, days = [['Saturday', { '11:00': 1, '14:30': 1 }], ['Sunday', {}], ['Monday', { '10:30': 1 }]], T = ['10:00', '10:30', '11:00', '11:30', '14:00', '14:30'], d = 0, t = '';
+    r.stage.innerHTML = '<div class="cw-bg"><div class="cw-ph"><p class="ph-h">Short Cut</p><div class="ph-d">' + days.map(function (x, i) { return '<button type="button" data-d="' + i + '" aria-pressed="' + !i + '">' + x[0] + '</button>'; }).join('') + '</div><div class="ph-t"></div><label>First name<input type="text" maxlength="24" autocomplete="off"></label><button type="button" class="ph-b">Book</button><p class="ph-m" role="status" aria-live="polite"></p></div><div><p class="cw-bl"><b>0 of 3 bugs found</b></p><ul class="cw-k">' + c.found.map(function (x) { return '<li data-f="' + x[0] + '">Something isn’t right here. Keep trying.</li>'; }).join('') + '</ul><p class="cw-bh"></p></div></div>';
+    var S = r.stage, m = $('.ph-m', S), nm = $('input', S), h = $('.cw-bh', S), tries = 0;
+    function times() { $('.ph-t', S).innerHTML = T.map(function (x) { return '<button type="button" data-t="' + x + '" class="' + (days[d][1][x] ? 'tk' : '') + '" aria-pressed="' + (x === t) + '">' + x + (days[d][1][x] ? '<small>taken</small>' : '') + '</button>'; }).join(''); }
+    function hit(k) { if (F[k]) return; F[k] = 1; var i = c.found.findIndex(function (x) { return x[0] === k; }), li = $('[data-f="' + k + '"]', S), n = Object.keys(F).length; li.classList.add('ok'); li.textContent = c.found[i][1]; $('.cw-bl b', S).textContent = n + ' of 3 bugs found'; h.textContent = ''; if (n === 3) r.win(c.win); }
+    S.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-d]'); if (b) { d = +b.getAttribute('data-d'); t = ''; m.textContent = ''; $$('[data-d]', S).forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); return times(); }
+      b = e.target.closest('[data-t]'); if (b) { t = b.getAttribute('data-t'); m.textContent = ''; return times(); }
+      if (!e.target.closest('.ph-b')) return; if (!t) { m.textContent = 'Please choose a time.'; return; }
+      var n = nm.value.trim(), odd = 0; m.textContent = 'See you on ' + days[d][0] + ' at ' + t + ', ' + n + '.'; if (days[d][1][t]) { hit('taken'); odd = 1; } if (!n) { hit('empty'); odd = 1; } if (d === 1) { hit('sunday'); odd = 1; } days[d][1][t] = 1; times(); t = '';
+      if (!odd) { tries++; h.textContent = tries > 2 ? 'Think of the opening hours, of a time that isn’t free, and of somebody who’s in a hurry.' : 'That worked as it should. Now be more difficult.'; }
+    }); times();
+  };
+  /* an agent and its rules */
+  K.agent = function (r) {
+    var c = r.cfg, on = {}, run = 0; r.stage.innerHTML = '<div class="cw-ag"><div><p class="cw-al">Rosa’s rules</p>' + c.rules.map(function (x) { return '<label class="cw-sw"><input type="checkbox" data-r="' + x[0] + '"><i></i><span>' + esc(x[1]) + '</span></label>'; }).join('') + '<button type="button" class="bx">Let it work</button></div><ol>' + c.mails.map(function (x) { return '<li><b>' + esc(x.m) + '</b><span></span></li>'; }).join('') + '</ol></div>';
+    var b = $('.bx', r.stage), L = $$('li', r.stage);
+    b.addEventListener('click', function () {
+      var me = ++run, bad = 0; $$('input', r.stage).forEach(function (i) { on[i.getAttribute('data-r')] = i.checked; i.disabled = true; }); b.disabled = true; r.say(''); L.forEach(function (l) { l.className = ''; $('span', l).textContent = ''; });
+      (function step(i) {
+        if (me !== run) return; if (i >= L.length) { b.disabled = false; b.textContent = 'Let it work again'; $$('input', r.stage).forEach(function (x) { x.disabled = false; }); if (!bad) return r.win(c.win); return r.say((bad === 1 ? 'One accident' : bad + ' accidents') + ' in one evening. Which rule would have prevented ' + (bad === 1 ? 'it' : 'them') + '?'); }
+        L[i].className = 'at'; setTimeout(function () { var x = c.mails[i], ok = !x.by || on[x.by]; if (!ok) bad++; L[i].className = ok ? 'ok' : 'no'; $('span', L[i]).textContent = ok ? x.good : x.bad; step(i + 1); }, (move ? 850 : 200) * (window.NMX_FAST ? .02 : 1));
+      })(0);
+    });
+  };
+  /* where a clip begins and ends */
+  K.clip = function (r) {
+    var c = r.cfg, a = -1, z = -1; r.stage.innerHTML = '<div class="cw-cl"><ol>' + c.lines.map(function (x, i) { return '<li><button type="button" data-i="' + i + '"><span>' + esc(x[0]) + '</span><small>' + x[1] + ' s</small></button></li>'; }).join('') + '</ol><div><p class="cw-sec"><b>0</b> seconds</p><ul class="cw-k" aria-live="polite"><li>It begins with something you want to understand</li><li>It ends on the punchline</li><li>It’s between ' + c.min + ' and ' + c.max + ' seconds long</li></ul><p class="cw-bh">Tap on the first sentence of your clip.</p></div></div>';
+    var B = $$('[data-i]', r.stage), k = $$('.cw-k li', r.stage), h = $('.cw-bh', r.stage);
+    r.stage.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-i]'); if (!b) return; var i = +b.getAttribute('data-i'); if (a < 0 || z >= 0 || i < a) { a = i; z = -1; } else z = i;
+      var s = 0; B.forEach(function (x, j) { var In = j >= a && j <= (z < 0 ? a : z); x.classList.toggle('in', In); x.classList.toggle('a', j === a); x.classList.toggle('z', j === z); x.setAttribute('aria-pressed', In); if (In) s += c.lines[j][1]; }); $('.cw-sec b', r.stage).textContent = s;
+      var ok = [c.lines[a][2] === 'hook', z >= 0 && c.lines[z][2] === 'end', z >= 0 && s >= c.min && s <= c.max]; k.forEach(function (x, j) { x.classList.toggle('ok', ok[j]); });
+      h.textContent = z < 0 ? 'Now tap on the last sentence.' : ok.every(Boolean) ? '' : 'Tap on a new first sentence to try again.'; if (ok.every(Boolean)) r.win(c.win);
+    });
+  };
   $$('[data-case]').forEach(function (root) {
     var r = { stage: $('[data-stage]', root), won: false, say: function (t) { $('.lab-say', root).textContent = t; }, win: function (t) { if (r.won) return; r.won = true; root.classList.add('won'); $('.lab-win-t', root).textContent = t; $('.lab-win', root).hidden = false; r.say(''); mark(root); } };
     try { r.cfg = JSON.parse($('script[type="application/json"]', root).textContent); K[root.getAttribute('data-case')](r); } catch (e) { console.error(e); r.stage.innerHTML = '<p>This piece can’t run in your browser. You can read on without it.</p>'; }
   });
+
+  /* ---------------- the ending as a picture, to keep or to send to somebody */
+  function card(E, text, good) {
+    var s = $('[data-score]', E), sh = E.getAttribute('data-shop'), who = E.getAttribute('data-who'), b = D.createElement('button'); b.type = 'button'; b.textContent = 'Save it as a picture'; s.appendChild(D.createTextNode(' ')); s.appendChild(b);
+    b.addEventListener('click', function () {
+      b.disabled = true; var im = new Image(); im.onerror = function () { b.disabled = false; }; im.src = '/assets/cases/' + sh + '.webp?v=143';
+      im.onload = function () {
+        var go = function () {
+          var W = 1080, H = 1350, c = D.createElement('canvas'), x = c.getContext('2d'), dis = getComputedStyle($('h1')).fontFamily, bod = getComputedStyle(D.body).fontFamily; c.width = W; c.height = H; x.fillStyle = '#fffdf9'; x.fillRect(0, 0, W, H); x.drawImage(im, 0, 0, W, 675);
+          var wrap = function (t, f, w) { x.font = f; var o = [], l = ''; t.split(' ').forEach(function (z) { if (x.measureText(l + ' ' + z).width > w && l) { o.push(l); l = z; } else l = l ? l + ' ' + z : z; }); o.push(l); return o; };
+          var z = 54, L; do { L = wrap('“' + text + '”', '500 ' + z + 'px ' + bod, W - 168); z -= 2; } while (L.length * (z + 2) * 1.36 > 330 && z > 24); z += 2;
+          x.fillStyle = '#111110'; x.textBaseline = 'top'; x.font = '600 28px ' + bod; x.fillText(who + ', ' + E.getAttribute('data-name') + ', one week later', 84, 735); x.font = '500 ' + z + 'px ' + bod; L.forEach(function (l, i) { x.fillText(l, 84, 788 + i * z * 1.36); });
+          x.fillStyle = '#ffc530'; x.fillRect(0, 1168, W, 182); x.fillStyle = '#111110'; var T = wrap(E.getAttribute('data-title'), '400 44px ' + dis, W - 168); x.font = '400 ' + (T.length > 1 ? 36 : 44) + 'px ' + dis; T = wrap(E.getAttribute('data-title'), x.font, W - 168).slice(0, 2); T.forEach(function (l, i) { x.fillText(l, 84, 1192 + i * 42); }); x.font = '500 27px ' + bod; x.fillText(good + ' of ' + total + ' right at the first try. labsnmx.com/learn/mill-street', 84, 1290);
+          c.toBlob(function (bl) { b.disabled = false; if (!bl) return; var f = null; try { f = new File([bl], 'mill-street-' + slug + '.png', { type: 'image/png' }); } catch (e) {} ev('case_card', slug); if (f && navigator.canShare && navigator.canShare({ files: [f] }) && matchMedia('(pointer:coarse)').matches) { navigator.share({ files: [f] }).catch(function () {}); return; } var a = D.createElement('a'); a.href = URL.createObjectURL(bl); a.download = 'mill-street-' + slug + '.png'; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000); }, 'image/png');
+        }; if (D.fonts && D.fonts.ready) D.fonts.ready.then(go); else go();
+      };
+    });
+  }
 
   /* ---------------- the prompt */
   var cp = $('[data-copy]', $('.cs-pr')); if (cp) cp.addEventListener('click', function () { var t = $('.cs-pr pre').textContent, ok = function () { cp.textContent = 'Copied'; ev('case_prompt', slug); setTimeout(function () { cp.textContent = 'Copy the prompt'; }, 1800); }; if (navigator.clipboard) navigator.clipboard.writeText(t).then(ok, sel); else sel(); function sel() { var g = getSelection(), n = D.createRange(); n.selectNodeContents($('.cs-pr pre')); g.removeAllRanges(); g.addRange(n); } });

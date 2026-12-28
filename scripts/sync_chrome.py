@@ -89,8 +89,8 @@ def nav_html():
         col('Explore news', [('/news/', 'Marketing news today'), ('/blog/category/design-news/', 'Design news explained'), ('/videos/', 'Videos')], True),
         col('Stay updated', [('/blog/#subHIdx', 'New posts by email'), ('/news/feed.xml', 'News RSS feed'), ('/blog/feed.xml', 'Blog RSS feed')])])
     learn = panel('/learn/', 'Learn', [
-        col('Lessons', [('/learn/#paths', 'All lessons')] + PATHS, True) if PATHS else col('Explore Learn', [('/learn/', 'The 3D studio'), ('/learn/#all', 'All courses')], True),
-        *([col('Premium courses', PREMIUM)] if PREMIUM else []),          # v135
+        col('Lessons', [('/learn/#paths', 'All lessons'), ('/learn/mill-street/', 'Mill Street: real client jobs')] + PATHS, True) if PATHS else col('Explore Learn', [('/learn/', 'The 3D studio'), ('/learn/#all', 'All courses')], True),
+        *([col('Premium courses', PREMIUM + [('/learn/premium-pass/', 'Get the Premium pass')])] if PREMIUM else []),          # v135
         col('More to read and play', [('/learn/creator-school/', 'YouTube for beginners'), ('/learn/meta-ads-small-budgets/', 'Meta ads on small budgets'),
                               ('/learn/brand-identity-weekend/', 'Brand identity in a weekend'), ('/learn/found-in-ai-answers/', 'Get cited in AI answers'), ('/play/', 'Quizzes and mind games')])])
     services = panel('/services/', 'Services', [

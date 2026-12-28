@@ -18,14 +18,14 @@ pictures()         one picture per lesson and path for sharing, drawn once (need
 import os, json, html, re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SITE, VER = 'https://labsnmx.com', '141'
+SITE, VER = 'https://labsnmx.com', '143'
 esc = lambda s: html.escape(str(s), quote=True)
 nb = lambda t: re.sub(r'(\w+-\w+)', r'<span style="white-space:nowrap">\1</span>', esc(t))   # a hyphenated word stays on one line
 LV = {1: 'Beginner', 2: 'Intermediate', 3: 'Advanced'}
 TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
 ARR = '<svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
 KEYI = '<svg class="ky" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="12" r="4.2"/><path d="M12.2 12H21v3.4M17 12v2.6"/></svg>'
-OPEN = {'find-the-light'}
+OPEN = set()                                                               # v143: every lesson needs the studio pass. A slug in here opens one completely
 # the object that stands for each lesson
 ITEM = {'write-a-good-prompt': 'bubble', 'show-ai-an-example': 'cards', 'check-what-ai-tells-you': 'lens2', 'claude-or-chatgpt': 'bubble2', 'make-a-web-page-with-ai': 'phone2', 'give-ai-standing-instructions': 'key',
         'find-the-light': 'lamp', 'crop-a-photo': 'ruler', 'headline-people-can-read': 'pencil', 'colour-contrast': 'swatch', 'fix-a-poster': 'eraser2', 'fix-photo-colour': 'camera2',
@@ -105,8 +105,8 @@ def comments(slug, intro, title='Comments'):
     s = re.sub(r'(<p class="c-intro">).*?(</p>)', lambda m: m.group(1) + intro + m.group(2), s, count=1, flags=re.S)
     return s.replace('>Comments</h2>', f'>{title}</h2>', 1)
 def pass_card(): return f'<div class="pc3" aria-hidden="true">{ob("passcard")}<b data-pc-name></b></div>'
-INSIDE = ['{n} lessons in design, video, content and AI', 'Every shop on Mill Street, with real marketing jobs', 'Five premium courses, with prompts you can copy', 'A card with your name for every path you finish']
-def gate(ts, where, h, p, first='What’s your name?'):
+INSIDE = ['{n} lessons in design, video, content and AI', 'Every shop on Mill Street, with real marketing jobs', 'A card with your name for every path you finish', 'Your way to the Premium pass and its five courses']
+def gate(ts, where, h, p, first='What’s your email address?'):
     import studio_v135 as st
     n = sum(len(t['lessons']) for t in ts)
     return f'''<section class="gt" id="open" data-gate aria-labelledby="h-gt"><div class="gt-v" data-glide>{pass_card()}<ul>{''.join(f'<li>{TICK}{x.format(n=n)}</li>' for x in INSIDE)}</ul></div>
@@ -146,7 +146,7 @@ def lesson(BL, t, i, ts, vids):
         (f'<a class="next" href="/learn/{nxt["slug"]}/"><small>Next lesson</small><b>{esc(nxt["short"])}</b></a>' if nxt else f'<a class="next" href="/learn/{after["slug"]}/"><small>Next path</small><b>{esc(after["title"])}</b></a>') + '</nav>'
     inside = [('A practice piece', l['goal']), (f'{len(l["steps"])} steps for the real thing', l['steps'][0]), ('What to do when it goes wrong', l['fix'][0][0]), ('The lesson as a 60-second script', 'Film it with your own example.'), ('Two quick questions', 'To see whether it stuck.')]
     rest = [x for x in L if x is not l]
-    g = gate(ts, 'lesson', 'That was one of ' + str(total) if free else 'Open this lesson', f'Your studio pass opens the other {total - 1} lessons and five premium courses.' if free else f'Tell us who you are and your studio pass opens all {total} lessons and five premium courses.')
+    g = gate(ts, 'lesson', 'That was one of ' + str(total) if free else 'Open this lesson', f'Your studio pass opens the other {total - 1} lessons.' if free else f'Tell us who you are, and your studio pass opens all {total} lessons and every shop on Mill Street.')
     body = f'''<main class="shp wrap sl" style="--wall:{t['wall']};--g:{SET.get(t['slug'], ('', '#e9e7e3'))[1]}">
 <article id="article" data-lesson="{l['slug']}">
 <header class="pd"><div class="pd-v" data-glide>{ob(ITEM.get(l['slug'], 'cards'), eager=True, tile=True)}</div>
@@ -200,7 +200,7 @@ def out(BL, p, url, title, desc, body, ld, img, og='website', js=''):
 
 def path(BL, t, ts):
     L = t['lessons']; url = f"/learn/{t['slug']}/"; mins = sum(l['min'] for l in L); lv = sorted({l['level'] for l in L}); tools = list(dict.fromkeys(x for l in L for x in l['tools'])); total = sum(len(x['lessons']) for x in ts)
-    faq = [('What do I need?', t['who']), ('How do I open the lessons?', f'With your studio pass. You get it with your name, email and phone number, and it opens all {total} lessons and the five premium courses. We don’t ask for payment details.'),
+    faq = [('What do I need?', t['who']), ('How do I open the lessons?', f'With your studio pass. You get it with your email, name and phone number, and it opens all {total} lessons. We don’t ask for payment details.'),
            ('Does it work on a phone?', 'Yes. Every practice piece works with a finger, a mouse or the keyboard.'), ('Is this an official certificate?', 'No. The card at the end is there to keep or to share. It says what you’ve practised, not that you’ve passed an exam.')]
     nx = ts[(ts.index(t) + 1) % len(ts)]
     body = f'''<main class="shp sp" style="--wall:{t['wall']}">
@@ -209,7 +209,7 @@ def path(BL, t, ts):
 <h1{" class=lg" if len(t["title"]) > 34 else ""}>{esc(t['title'])}</h1><p>{esc(t['desc'])}</p><a class="bx" href="/learn/{L[0]['slug']}/" data-start>Start with lesson 1</a></div></header>
 <div class="wrap">
 <section class="shx" aria-labelledby="h-l"><p class="hi" data-hi hidden tabindex="-1"></p><div class="shx-h"><h2 id="h-l">{len(L)} lessons, {mins} minutes</h2>{social('this path', False)}</div><ol class="shg sp-list">{''.join(card(l, t, n=i + 1) for i, l in enumerate(L))}</ol></section>
-{gate(ts, 'path', 'One pass opens all of them', f'And the other {total - len(L)} lessons, and five premium courses.')}<section class="sp-card" data-card data-title="{esc(t['title'])}" data-wall="{t['wall']}" data-slugs="{','.join(l['slug'] for l in L)}" aria-labelledby="h-card"><div><h2 id="h-card">Finish all {len(L)} and make your card</h2>
+{gate(ts, 'path', 'One pass opens all of them', f'And the other {total - len(L)} lessons, too.')}<section class="sp-card" data-card data-title="{esc(t['title'])}" data-wall="{t['wall']}" data-slugs="{','.join(l['slug'] for l in L)}" aria-labelledby="h-card"><div><h2 id="h-card">Finish all {len(L)} and make your card</h2>
 <p data-card-note>You’ve done <b class="num">0</b> of {len(L)}. When the last one is done, put your name on the card and save it as a picture.</p>
 <form><input type="text" name="n" maxlength="32" placeholder="Your name" aria-label="Your name for the card" autocomplete="name"><button class="bx" type="submit" disabled>Save my card</button></form><p>Your name on the card stays in this browser.</p></div>
 <canvas width="1200" height="675" role="img" aria-label="A card with your name and the lessons you’ve finished"></canvas></section>
@@ -228,7 +228,8 @@ def path(BL, t, ts):
           {'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in faq]}]
     out(BL, f"learn/{t['slug']}/index.html", url, t['seo_title'] if len(t['seo_title']) > 52 else t['seo_title'] + ' | NMX Labs', clip(t['seo_desc']), body, ld, share('p', t['slug']), js=PASS + '<script defer src="/assets/likes.js"></script>\n')
 
-FAQ = [('How do I get in?', 'With a studio pass. You tell us your name, email and phone number once, and the pass opens every lesson and all five premium courses. We send your link by email, so it works on your other devices too.'),
+FAQ = [('How do I get in?', 'With a studio pass. You tell us your email, name and phone number once, and the pass opens every lesson. On another device, type the same email address and you’re in again.'),
+       ('How do I get the Premium pass?', 'There are two ways. Bring two people: when both have finished a lesson, Premium opens by itself. Or show us something you made with a lesson: we look at it and open Premium for you.'),
        ('Will you call me?', 'Only if you tick the box that says we may. Without it we use your number for your pass and nothing else.'),
        ('I’ve never designed or edited anything. Where do I start?', 'With “Light with one lamp” on this page. It takes a minute, you can’t break anything, and you’ll look at photos differently afterwards. Then follow the design path in order.'),
        ('Do I need Photoshop, Premiere or a paid AI plan?', 'Not to practise. Everything you try here runs in your browser. For your own work, every lesson also names a way that doesn’t need a paid plan.'),
@@ -260,7 +261,8 @@ def top(ts, ps):
     return f'''<div class="shp lt-w" data-spy="top"><header class="wrap lt"><p class="crumbs"><a href="/">Home</a> / Learn</p><h1>Learn by making things</h1><p class="lt-p">Design, video, content and AI. Pick a short lesson, or take a complete course.<span> You make something in every one, right here on the page.</span></p></header>
 <div class="wrap dr" data-glide><a class="dr-a dr-a--l" href="#paths" data-door="lessons">{door([('lamp', 60, 40, .74, -1.4, 0), ('layers', 84, 62, .66, 1.4, 0), ('clapper', 83, 20, .6, 0, -1.4)])}<span class="dr-t"><b>Lessons</b><small>{n} short ones</small><span>{n} short lessons, two to four minutes each. From beginner to advanced, with AI and without it.</span><i class="bx">See the lessons</i></span></a>
 <a class="dr-a dr-a--p" href="#premium" data-door="premium"><span class="dr-i">{st.PIC('web', '', eager=True)}</span><span class="dr-t">{st.PRE}<b>Premium courses</b><small>{len(ps)} from start to finish</small><span>{st_num(len(ps))} complete courses, from the first idea to a finished piece of work, with prompts to copy.</span><i class="bx">See the courses</i></span></a></div>
-<p class="wrap dr-n">Your studio pass opens both. It takes your name, email and phone number, and no payment details. <a href="#open">Get your pass</a></p>
+<p class="wrap dr-n">Your studio pass opens every lesson. It takes your email, name and phone number, and no payment details. <a href="#open">Get your pass</a></p>
+<p class="wrap dr-n dr-n--p">The courses open with a Premium pass, which you earn. <a href="/learn/premium-pass/">See how</a></p>
 <section class="wrap goz" aria-labelledby="h-go"><h2 id="h-go">What do you want to make?</h2><div class="go-r" role="group" aria-label="Choose what you want to make">{tiles}<a class="go" href="#start"><span class="tile" style="--tile:#ffc530">{ob('lamp', tile=True)}</span><span class="go-t">Not sure? Try one now</span></a></div>
 {panels}{'<p class="gp-m">For marketing and creative work there are longer stories, too: <a href="#mill-street">Mill Street, one client per shop</a>.</p>' if band else ''}</section></div>
 <nav class="lb" data-lb aria-label="On this page"><div class="lb-i">{'<a href="#mill-street" data-lb-a="street">Mill Street</a>' if band else ''}<a href="#paths" data-lb-a="lessons">Lessons</a><a href="#premium" data-lb-a="premium">Premium</a><a href="#read" data-lb-a="read">To read</a><a class="lb-p" href="#open" data-lb-a="pass">Get your pass</a></div></nav>
@@ -287,7 +289,7 @@ def hub(ts):
 <div class="shr"><ol class="shg shg--row" data-row>{''.join(card(l, t) for l, t in al)}</ol><button type="button" class="rnd rnd--l" data-by="-1" aria-label="Back" hidden>{ARR}</button><button type="button" class="rnd rnd--r" data-by="1" aria-label="More lessons">{ARR}</button></div><output class="tb-o" aria-live="polite"></output></section>
 <section class="wrap shx" id="start" aria-labelledby="h-first"><div class="shx-h"><h2 id="h-first">Try one now</h2></div><p class="shx-p">This is how every lesson begins. It takes about a minute, and there’s nothing to install and nothing you can break.</p>
 {lab(first[0], first[1], 'h3', '/learn/' + first[0]['slug'] + '/', 'See the whole lesson')}</section>
-<div class="wrap">{gate(ts, 'shop', 'One pass opens everything', 'Tell us who you are, and it’s yours. We don’t ask for payment details.')}</div>
+<div class="wrap">{gate(ts, 'shop', 'Get your studio pass', 'It opens every lesson. We don’t ask for payment details.')}</div>
 </div>
 '''
 def hub_end():

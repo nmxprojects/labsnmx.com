@@ -1,0 +1,374 @@
+{
+ "slug": "linkedin-posts-that-sound-like-you",
+ "shop": "tailor",
+ "order": 7,
+ "open": false,
+ "level": 1,
+ "min": 10,
+ "date": "2026-12-28",
+ "name": "Plain Stitch",
+ "owner": "Amara",
+ "role": "sews suits that nobody else has",
+ "title": "Write LinkedIn posts with AI that sound like you",
+ "short": "LinkedIn posts that sound like you",
+ "job": "Her posts read like everybody else’s",
+ "tool": "Claude or ChatGPT",
+ "seo_title": "Write LinkedIn posts with AI that still sound like you",
+ "seo_desc": "Learn to spot AI phrases, give an AI your own voice, turn one real moment into a post, and cut it down. With a style sheet you can copy.",
+ "dek": "Amara sews suits that fit exactly one person. Her LinkedIn posts, on the other hand, would fit anybody. You’ll take the measurements of her voice, and teach an AI to write in it.",
+ "ans": "AI posts sound alike because people ask for a topic instead of giving something of their own. Begin with a real moment from this week, in your own words and with one number or one name in it. Give the AI three texts you wrote yourself and ask it to describe your style. Then let it shorten and sort, but keep your sentences. LinkedIn says that generic content without a point of view is less likely to be widely shown.",
+ "tools": [
+  [
+   "Claude or ChatGPT",
+   "Sorts your thoughts and shortens them",
+   "Any plan will do",
+   ""
+  ],
+  [
+   "Three texts you wrote yourself",
+   "Emails and messages are best",
+   "They were written without thinking about style",
+   ""
+  ],
+  [
+   "The voice recorder on your phone",
+   "For everybody who’d rather talk than write",
+   "Two minutes are enough",
+   ""
+  ]
+ ],
+ "scenes": [
+  {
+   "t": "The post",
+   "chat": [
+    [
+     "Amara",
+     "I asked AI for a post about my work. It’s perfect. And nobody has reacted, not even my brother."
+    ]
+   ],
+   "say": [
+    "Here’s her post. Read it, and tap on every phrase that somebody else could have written, about something quite different."
+   ],
+   "act": {
+    "type": "tally",
+    "goal": "Mark what could be from anybody",
+    "groups": [
+     [
+      "big",
+      "Big words, no content"
+     ],
+     [
+      "form",
+      "Set phrases"
+     ],
+     [
+      "ask",
+      "Questions nobody has asked"
+     ]
+    ],
+    "reviews": [
+     "In today’s [big|fast-paced world], tailoring is [form|more than just clothing].",
+     "[form|It’s not about fabric. It’s about people.]",
+     "Every stitch tells a story of [big|passion, precision and purpose].",
+     "[form|Here’s what 15 years have taught me:] quality matters.",
+     "Let’s [big|unlock the power] of craftsmanship together.",
+     "[ask|What does craftsmanship mean to you?] [ask|Agree?]"
+    ],
+    "win": "Eight phrases, and take them away: what’s left is “tailoring”, “stitch” and “quality matters”."
+   },
+   "then": "There’s nothing wrong in it. It’s just not about Amara. You could replace “tailoring” with “dentistry”, and it would still work."
+  },
+  {
+   "t": "Something real",
+   "say": [
+    "An AI can write well, but it wasn’t in your workshop this week. You were. So the first question isn’t “What shall I write about?”, but “What happened?”.",
+    "You ask Amara, and she tells you four things."
+   ],
+   "act": {
+    "type": "choose",
+    "q": "Which one becomes the post?",
+    "o": [
+     {
+      "t": "“Craftsmanship is very important to me.”",
+      "say": "That’s an opinion everybody shares. There’s nothing to see in it.",
+      "v": 0
+     },
+     {
+      "t": "“A man brought me his father’s jacket. The left pocket was worn out. His father had always carried stones for his granddaughter in it.”",
+      "say": "You can see the jacket, and you’ve already forgotten that you’re on LinkedIn.",
+      "v": 2
+     },
+     {
+      "t": "“We have a new website.”",
+      "say": "That’s news for Amara. For the others it’s a link.",
+      "v": 0
+     },
+     {
+      "t": "“I’ve been buying cheaper thread, and I regret it.”",
+      "say": "That’s good, too! A mistake with a number would make a second post.",
+      "v": 1
+     }
+    ]
+   },
+   "then": "A small, exact moment is worth more than a big thought. The thought comes by itself, in the reader’s head."
+  },
+  {
+   "t": "Take the measurements",
+   "say": [
+    "A tailor measures before she cuts. Do the same with your voice. Give the AI three texts that you wrote yourself, and let it describe how you write. Here’s what it found in Amara’s emails."
+   ],
+   "act": {
+    "type": "lab",
+    "lab": {
+     "type": "sort",
+     "cfg": {
+      "trays": [
+       "Yes, that’s her",
+       "No, too vague"
+      ],
+      "cards": [
+       {
+        "t": "Short sentences. She rarely uses more than twelve words.",
+        "a": 0,
+        "why": "The AI can stick to that, and you can check it."
+       },
+       {
+        "t": "Authentic and professional",
+        "a": 1,
+        "why": "Everybody would say that about themselves. Nobody can write by it."
+       },
+       {
+        "t": "She names exact things: “horn buttons”, not “high-quality details”.",
+        "a": 0,
+        "why": "A rule with an example. It doesn’t get any better."
+       },
+       {
+        "t": "She never asks questions at the end.",
+        "a": 0,
+        "why": "What somebody doesn’t do is often the most important part."
+       },
+       {
+        "t": "Inspiring",
+        "a": 1,
+        "why": "That’s for the readers to decide."
+       },
+       {
+        "t": "She makes a dry joke in the last sentence, but not always.",
+        "a": 0,
+        "why": "“Not always” is important. Otherwise it’ll be a habit by next week."
+       }
+      ],
+      "end": "Only write down what somebody could check with a ruler."
+     }
+    },
+    "goal": "Does this belong in her style sheet?",
+    "win": "That’s a style sheet. She’ll need it only once."
+   }
+  },
+  {
+   "t": "From the moment to the post",
+   "say": [
+    "Now she talks for two minutes about the jacket, just as it comes. The phone writes it down. You don’t want the AI to write a post about it. You want it to tidy up."
+   ],
+   "act": {
+    "type": "lab",
+    "lab": {
+     "type": "prompt",
+     "cfg": {
+      "base": "Write a LinkedIn post about this story.",
+      "who": "What comes back",
+      "parts": [
+       {
+        "t": "The raw text",
+        "add": "Here’s what I said, word for word. Use my sentences wherever you can.",
+        "why": "It’s sorting now and not inventing."
+       },
+       {
+        "t": "The style sheet",
+        "add": "Keep to my style sheet: short sentences, exact things, no question at the end.",
+        "why": "You’ve taken the measurements. Use them."
+       },
+       {
+        "t": "What it must not add",
+        "add": "Don’t add a lesson, a moral or any facts that I haven’t mentioned.",
+        "why": "AI loves to explain what we’re supposed to feel."
+       },
+       {
+        "t": "The length",
+        "add": "At most 90 words. The first line has to make sense by itself.",
+        "why": "Only the beginning is visible before somebody taps on “more”."
+       }
+      ],
+      "lines": [
+       {
+        "on": 0,
+        "a": "“A client recently entrusted me with a cherished heirloom.”",
+        "b": "“On Tuesday a man brought me his father’s jacket.”"
+       },
+       {
+        "on": 1,
+        "a": "“This beautiful garment had stood the test of time.”",
+        "b": "“The left pocket was worn out. Only the left one.”"
+       },
+       {
+        "on": 2,
+        "a": "“It reminded me that true luxury lies in memories.”",
+        "b": "“His father had always carried stones in it, for his granddaughter. She collected them.”"
+       },
+       {
+        "on": 3,
+        "a": "“What heirlooms do you treasure? Share below! #craft #legacy #passion”",
+        "b": "“I repaired it with stronger cloth. She’s five now, and she’s still collecting.”"
+       }
+      ]
+     }
+    },
+    "goal": "Build the request",
+    "win": "Those are her words, only in a better order."
+   }
+  },
+  {
+   "t": "Read it aloud",
+   "say": [
+    "Read the finished post aloud, as if you were telling it to a friend. Where you stumble, it isn’t your sentence. Amara stumbles over one of these."
+   ],
+   "act": {
+    "type": "choose",
+    "q": "Which sentence would she never say?",
+    "o": [
+     {
+      "t": "“Only the left one.”",
+      "say": "That’s her. Four words, and you can see it.",
+      "v": 0,
+      "ok": "It’s hers"
+     },
+     {
+      "t": "“This experience truly resonated with me on a deeper level.”",
+      "say": "Nobody has ever said that in a workshop. Take it out. Nothing is missing.",
+      "v": 2
+     },
+     {
+      "t": "“I repaired it with stronger cloth.”",
+      "say": "That’s exactly how she’d say it.",
+      "v": 0,
+      "ok": "It’s hers"
+     }
+    ]
+   },
+   "then": "You may write with AI, and you don’t have to hide it. But everything that stands under your name has to be true, and you have to be able to say it aloud without blushing."
+  },
+  {
+   "t": "And next week?",
+   "chat": [
+    [
+     "Amara",
+     "My brother has written a comment! And two people have asked about pockets."
+    ],
+    [
+     "Amara",
+     "Shall I post every day now? I’ve read that you have to."
+    ]
+   ],
+   "say": [
+    "Somebody who posts daily without having anything to say trains people to scroll on."
+   ],
+   "act": {
+    "type": "choose",
+    "q": "What do you suggest?",
+    "o": [
+     {
+      "t": "Every day, with the AI. It never runs out of ideas.",
+      "say": "That’s exactly what everybody else is doing. You’ve seen how it reads.",
+      "v": 0
+     },
+     {
+      "t": "A note on Fridays: “What happened this week?” If there’s something, there’s a post.",
+      "say": "A small habit in the workshop, and not a machine that wants to be fed.",
+      "v": 2
+     },
+     {
+      "t": "Once a year, but perfectly.",
+      "say": "By then they’ll have forgotten who Amara is.",
+      "v": 0
+     }
+    ]
+   },
+   "then": "Answer the comments yourself, too. The two people who asked about pockets are worth more than two thousand who scrolled past."
+  }
+ ],
+ "end": [
+  "Forty comments about pockets. People write to me about what their fathers carried in them. I’ve cried twice, and I have three new orders.",
+  "More people answer than before. And I need ten minutes instead of an hour.",
+  "I asked the AI for something “a bit more inspiring” after all. My brother has stopped commenting again."
+ ],
+ "prompt": [
+  "Your style sheet, and a post from it",
+  "Part 1, once:\nHere are three texts that I wrote myself without AI: [paste emails or messages, without other people’s names].\nDescribe how I write, in eight rules that somebody could check. Length of the sentences, words I use, words I avoid, how I begin, how I end, humour. No adjectives such as “authentic” or “professional”. Give an example from my texts for each rule.\n\nPart 2, every time:\nHere’s something that happened this week, as I said it: [raw text].\nTurn it into a post of at most 90 words.\n- Use my own sentences wherever you can, and keep to the eight rules.\n- The first line has to make sense by itself.\n- Don’t add a moral, a question at the end, hashtags, or facts that I haven’t mentioned.\n- Afterwards, list every sentence that isn’t from me, so that I can check it."
+ ],
+ "steps": [
+  "Look for three emails or messages that you wrote quickly. Take out other people’s names.",
+  "Have your style sheet written with part 1 below, and correct it.",
+  "Note every Friday what happened: one moment, one thing, one number.",
+  "Talk about it for two minutes and have it written down.",
+  "Turn it into a post with part 2.",
+  "Read it aloud, and take out every sentence you’d never say.",
+  "Ask people before you tell their story.",
+  "Post it, and answer the comments yourself."
+ ],
+ "fix": [
+  [
+   "It still sounds like AI",
+   "Look for the sentence that explains the feeling. Take it out. That’s nearly always the one."
+  ],
+  [
+   "Nothing happens in your week",
+   "Something always does: a question from a customer, a mistake, a thing that broke. Ask yourself what you told somebody at dinner."
+  ],
+  [
+   "You’d like to write in two languages",
+   "Make a style sheet for each language. You’re a slightly different person in each."
+  ],
+  [
+   "You’re not a writer",
+   "You don’t have to be. Talk. The AI is good at typing."
+  ]
+ ],
+ "quiz": [
+  {
+   "q": "What do you give the AI first?",
+   "o": [
+    "A topic",
+    "A real moment in your own words",
+    "Five hashtags"
+   ],
+   "a": 1,
+   "why": "It can sort, but it wasn’t there."
+  },
+  {
+   "q": "Which rule belongs in a style sheet?",
+   "o": [
+    "Be authentic",
+    "At most twelve words in a sentence",
+    "Sound professional"
+   ],
+   "a": 1,
+   "why": "You can check it. The others you can only wish for."
+  },
+  {
+   "q": "How do you find the sentences that aren’t yours?",
+   "o": [
+    "Read the text aloud",
+    "Count the words",
+    "Ask another AI"
+   ],
+   "a": 0,
+   "why": "Your mouth notices sooner than your eye."
+  }
+ ],
+ "src": [
+  [
+   "LinkedIn Help: best practices for content made with the help of AI",
+   "https://www.linkedin.com/help/linkedin/answer/a1481496"
+  ]
+ ]
+}

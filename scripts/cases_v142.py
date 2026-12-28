@@ -13,11 +13,11 @@ assets/cases/               the pictures: s-<shop>.webp (the front), <shop>.webp
 Pages: /learn/mill-street/ and /learn/<slug>/. The first scene of every story is open; the rest opens with the studio pass, as in the other lessons."""
 import os, json, html, datetime as dt
 import school_v137 as sc
-ROOT, SITE, VER = sc.ROOT, sc.SITE, '142'
+ROOT, SITE, VER = sc.ROOT, sc.SITE, '143'
 esc, nb, LV, ARR, TICK, ORG = sc.esc, sc.nb, sc.LV, sc.ARR, sc.TICK, sc.ORG
 URL = '/learn/mill-street/'
-WALL = {'tea': '#f2b64a', 'bread': '#bfd8c8', 'flowers': '#f1c6cf', 'bikes': '#c3d0e8', 'soap': '#e4d8bf', 'mugs': '#ecb394', 'books': '#e6cfa2', 'moon': '#cfc2ea'}
-NUM = {1: 'One', 2: 'Two', 3: 'Three', 4: 'Four', 5: 'Five', 6: 'Six', 7: 'Seven', 8: 'Eight', 9: 'Nine', 10: 'Ten'}
+WALL = {'tea': '#f2b64a', 'bread': '#bfd8c8', 'flowers': '#f1c6cf', 'bikes': '#c3d0e8', 'soap': '#e4d8bf', 'mugs': '#ecb394', 'books': '#e6cfa2', 'moon': '#cfc2ea', 'photo': '#f4bccb', 'noodle': '#a9cfca', 'barber': '#bfe0c8', 'records': '#f3cb5c', 'tailor': '#ddd3bf', 'post': '#b9c6e8'}
+NUM = {1: 'One', 2: 'Two', 3: 'Three', 4: 'Four', 5: 'Five', 6: 'Six', 7: 'Seven', 8: 'Eight', 9: 'Nine', 10: 'Ten', 11: 'Eleven', 12: 'Twelve', 13: 'Thirteen', 14: 'Fourteen', 15: 'Fifteen', 16: 'Sixteen'}
 CSS = f'<link rel="stylesheet" href="/assets/cases.css?v={VER}">\n'
 JS = f'<script defer src="/assets/cases.js?v={VER}"></script>\n'
 P = lambda n: f'/assets/cases/{n}.webp?v={VER}'
@@ -69,9 +69,9 @@ def story(BL, c, cs, ts):
     url = f"/learn/{c['slug']}/"; S = c['scenes']; n = len(S); i = cs.index(c); nxt = cs[(i + 1) % len(cs)]; free = bool(c.get('open')); total = sum(len(t['lessons']) for t in ts)
     pt = c.get('partner'); pick = sum(1 for s in S if (s.get('act') or {}).get('type') == 'choose')
     paid = f'<p class="cs-paid">Made with <a href="{esc(pt["url"])}" rel="sponsored noopener" target="_blank">{esc(pt["name"])}</a>, who paid for this lesson. We tried the product ourselves, and we decide what we write.</p>' if pt else ''
-    g = sc.gate(ts, 'case', 'Keep learning' if free else f'Go on with {c["owner"]}', f'Your studio pass opens every shop on Mill Street, the {total} lessons and five premium courses.')
+    g = sc.gate(ts, 'case', 'Keep learning' if free else f'Go on with {c["owner"]}', f'Your studio pass opens every shop on Mill Street and the {total} lessons.')
     body1 = ''.join(scene(c, k + 1, s, n) for k, s in enumerate(S[:1])); body2 = ''.join(scene(c, k + 2, s, n) for k, s in enumerate(S[1:]))
-    end = f'''<section class="scx cs-end" id="ending" data-end aria-labelledby="h-end"><div class="scx-h"><p>A week later</p><h2 id="h-end">What {esc(c['owner'])} says</h2></div>
+    end = f'''<section class="scx cs-end" id="ending" data-end data-shop="{c['shop']}" data-who="{esc(c['owner'])}" data-name="{esc(c['name'])}" data-title="{esc(c['title'])}" aria-labelledby="h-end"><div class="scx-h"><p>A week later</p><h2 id="h-end">What {esc(c['owner'])} says</h2></div>
 <div class="scx-b"><ol class="msgs"><li class="th nw"><b>{esc(c['owner'])}</b><span data-end-t>Make the {NUM.get(pick, pick).lower()} decisions in this story, and I’ll tell you how it went.</span></li></ol><p class="cs-score" data-score hidden></p></div>
 <script type="application/json">{js(c['end'])}</script></section>
 '''
@@ -115,25 +115,27 @@ def out(BL, p, url, title, desc, body, ld, img, og='website'):
     BL.wr(p, s.replace('<html lang="en-IN">', '<html lang="en">', 1))
 
 # ------------------------------------------------------------------ the street
-DESC = 'Eight shops, eight real marketing jobs. Learn Muse, ChatGPT for Marketing, Pomelli, ChatGPT ads and Meta’s AI connector by helping somebody who needs it today.'
+DESC = 'A street of shops, and a real marketing job behind every door. Learn Muse, ChatGPT for Marketing, Pomelli, AI agents and more by helping somebody today.'
 def row(cs, eager=False):
     return ''.join(f'''<li data-done="{c['slug']}"><a href="/learn/{c['slug']}/"><img src="{P('s-' + c['shop'])}" width="720" height="1200" alt="{esc(c['name'])}, a shop front in the evening" {'fetchpriority=high' if eager and i < 2 else 'loading=lazy' if not eager or i > 4 else ''} decoding="async"><span class="st-c"><b>{esc(c['short'])}</b><span>{esc(c['job'])}</span><small>{esc(c['tool'])}, {c['min']} min<i class="dn" aria-hidden="true">{TICK}</i></small></span></a></li>''' for i, c in enumerate(cs))
 def street(cs, eager=False): return f'<div class="strt" data-street><ol data-tr tabindex="0" aria-label="The shops on Mill Street">{row(cs, eager)}</ol><button type="button" class="rnd rnd--l" data-by="-1" aria-label="Walk back" hidden>{ARR}</button><button type="button" class="rnd rnd--r" data-by="1" aria-label="Walk on">{ARR}</button></div>'
 FAQ = [('How does a story work?', 'A shop owner has a problem. You read a short message, decide something, try something out on the page and see what follows. At the end the owner writes to you, and what you read depends on your decisions. After that come the real steps, a prompt to copy and three questions.'),
        ('Do I need the tools?', 'Not for the story. Everything you try out happens on the page. When you do it for real, you’ll need access to the tool, and each lesson says what to do if you don’t have it.'),
        ('Do I need to know anything about marketing?', 'No. The stories explain every term they use. If you’re new, start with Meera and her tea.'),
-       ('How do I open the shops?', 'The first shop is open to everybody, and so is the first scene in all the others. The rest opens with your studio pass. You get it with your name, email and phone number, and we don’t ask for payment details.'),
+       ('How do I open the shops?', 'The first scene of every story is open to everybody. The rest opens with your studio pass. You get it with your email, name and phone number, and we don’t ask for payment details.'),
        ('Are the shops real?', 'No. The shops, the people and their numbers are invented so that we can make mistakes with them. The tools, the rules and the sources are real.'),
-       ('Do brands pay for these lessons?', 'Nobody has paid for the eight stories you see here. If a brand ever pays for one, it will say so at the top of that lesson.')]
+       ('Do brands pay for these lessons?', 'Nobody has paid for the stories you see here. If a brand ever pays for one, it will say so at the top of that lesson.')]
 def hub(BL, cs, ts):
-    tools = list(dict.fromkeys(c['tool'] for c in cs)); mins = sum(c['min'] for c in cs)
+    tools = list(dict.fromkeys(c['tool'] for c in cs)); mins = sum(c['min'] for c in cs); half = (len(cs) + 1) // 2
     body = f'''<main class="shp ms">
 <header class="wrap ms-h"><p class="crumbs"><a href="/">Home</a> / <a href="/learn/">Learn</a> / Mill Street</p><h1>Mill Street</h1><div><p class="dek">{NUM.get(len(cs), len(cs))} shops, and behind every door is somebody with a marketing problem. Choose one, help out, and learn a current AI tool while you’re at it.</p><p class="lf-n" data-count-c data-n="{len(cs)}"><b class="num">0</b> of {len(cs)} helped</p></div></header>
-{street(cs, True)}
+{street(cs[:half], True)}
+<div class="wrap"><h2 class="ms-s">The other side of the street</h2></div>
+{street(cs[half:])}
 <div class="wrap">
 <section class="shx" aria-labelledby="h-w"><div class="shx-h"><h2 id="h-w">What do you want to learn?</h2>{sc.social('this street')}</div>
 <ul class="ms-l">{''.join(f'<li><a href="/learn/{c["slug"]}/"><b>{esc(c["title"])}</b><span>{esc(c["dek"])}</span><small>{LV[c["level"]]}, {c["min"]} min</small></a></li>' for c in cs)}</ul></section>
-{sc.gate(ts, 'mill-street', 'One pass opens every door', 'Tell us who you are, and it’s yours. We don’t ask for payment details.')}
+{sc.gate(ts, 'mill-street', 'One pass opens every door', 'It takes your email, name and phone number. We don’t ask for payment details.')}
 <section class="ms-b" aria-labelledby="h-b"><h2 id="h-b">Do you make a tool that belongs here?</h2><div><p>If a shop on Mill Street could use your product, write to us. We’ll try it first, and if it helps, we’ll work out a job that teaches people something. A paid lesson is always marked as one, and we decide what we write.</p><p><a class="bx" href="mailto:nmxprojects@gmail.com?subject=A%20shop%20on%20Mill%20Street">Write to us</a></p></div></section>
 <section class="shq" aria-labelledby="h-faq"><h2 id="h-faq">Good to know</h2><div>{sc.small(FAQ)}</div></section>
 </div>
@@ -145,13 +147,13 @@ def hub(BL, cs, ts):
            'hasCourseInstance': {'@type': 'CourseInstance', 'courseMode': 'Online', 'courseWorkload': BL.iso_minutes(mins)}, 'hasPart': [{'@type': 'LearningResource', 'name': c['title'], 'url': f"{SITE}/learn/{c['slug']}/"} for c in cs]},
           {'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in FAQ]},
           sc.crumbs(('Home', '/'), ('Learn', '/learn/'), ('Mill Street', URL))]
-    out(BL, 'learn/mill-street/index.html', URL, 'Mill Street: learn AI marketing with eight real jobs', DESC, body, ld, f'{SITE}/assets/cases/street-share.jpg')
+    out(BL, 'learn/mill-street/index.html', URL, 'Mill Street: learn AI marketing with real client jobs', DESC, body, ld, f'{SITE}/assets/cases/street-share.jpg')
 
 # ------------------------------------------------------------------ its place on /learn/, in the sitemap, in llms.txt and on the page that lists everything
 def band():
     cs = data(dt.datetime.now(sc.IST).date().isoformat()) if hasattr(sc, 'IST') else data(dt.date.today().isoformat())
     if not cs: return ''
-    return CSS + f'''<section class="msb" id="mill-street" data-spy="street" aria-labelledby="h-ms"><div class="wrap msb-h"><h2 id="h-ms"><a href="{URL}">Mill Street</a></h2><div><p>New: longer stories for marketing and creative work. {NUM.get(len(cs), len(cs))} shop owners need help today. Choose a door, and learn Muse, ChatGPT for Marketing, Pomelli and more while you help them.</p><a class="bx" href="{URL}">Walk down the street</a></div></div>
+    return CSS + f'''<section class="msb" id="mill-street" data-spy="street" aria-labelledby="h-ms"><div class="wrap msb-h"><h2 id="h-ms"><a href="{URL}">Mill Street</a></h2><div><p>New: longer stories for marketing and creative work. {NUM.get(len(cs), len(cs))} shop owners need help today: with a viral trend, with a first AI agent, or because AI recommends the place next door. Choose a door.</p><a class="bx" href="{URL}">Walk down the street</a></div></div>
 {street(cs)}</section>
 ''' + JS
 def urls(today=None):
