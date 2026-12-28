@@ -708,7 +708,7 @@ https://labsnmx.com/learn/one-video-everywhere/ (Advanced, 4 minutes, tools: Cla
 Take one finished video and pass it on: the transcript goes to Claude, which finds three short clips, a carousel and a post in it. Premiere cuts the clips and makes them vertical. HeyGen translates the best one. Photoshop turns one frame into the pictures. Begin with the two languages and the two platforms where people already know you.
 
 
-## Mill Street: 8 longer lessons on AI in marketing
+## Mill Street: 14 longer lessons on AI in marketing
 
 Each one is a client story with decisions, practice pieces, prompts to copy and official sources. The shops are invented, the tools and rules are real. https://labsnmx.com/learn/mill-street/
 
@@ -716,6 +716,36 @@ Each one is a client story with decisions, practice pieces, prompts to copy and 
 https://labsnmx.com/learn/make-a-video-ad-with-muse/ (Beginner, 12 minutes, tool: Muse)
 
 To make a video ad with Muse, decide first what the viewer should do, then split 30 seconds into four or five scenes. Give Muse a clean photo of the product as a reference, describe the scenes in order with their sound, and say what must not change. When one moment is wrong, repair that moment and keep the rest.
+
+### Turn a viral AI trend into a reel for your brand
+https://labsnmx.com/learn/turn-an-ai-trend-into-a-reel/ (Beginner, 10 minutes, tool: Muse or any AI video tool)
+
+To use an AI trend for your brand, take its structure and not its look. Find out what happens in the first second, at the turn and at the end. Then replace the general parts with something that only you have: your place, your product, your sentence. Make it with one clear photo, post it while the trend is still growing, and say what people can do next.
+
+### Get your business recommended by ChatGPT and Google’s AI
+https://labsnmx.com/learn/get-recommended-by-ai-answers/ (Intermediate, 12 minutes, tool: ChatGPT search and Google AI Mode)
+
+AI answers can only recommend what they can find and understand. Make sure that Google and OpenAI’s search crawler may read your site, and that your most important page answers one real question at the top, with facts nobody else has: prices, times, what’s special and when it was last checked. Google says you need no special files for it. Nobody can guarantee a recommendation.
+
+### Build your first AI agent for the boring work
+https://labsnmx.com/learn/your-first-ai-agent/ (Intermediate, 12 minutes, tool: Claude, scheduled tasks)
+
+An AI agent is an AI that does several steps by itself: it reads something, decides, uses a tool and hands in a result. Begin with one boring job that happens every week, write down how you’d explain it to a new colleague, and say what it must never do. Let it prepare things and not send them. When it has been right for two weeks, allow it a little more.
+
+### Build a small booking app with Claude, without code
+https://labsnmx.com/learn/build-an-app-without-code/ (Intermediate, 11 minutes, tool: Claude)
+
+You can build a small app by describing it to an AI such as Claude in plain words. Say who uses it, what they should be able to do and what happens afterwards. Start with one single function. Then test it like a difficult customer, describe each bug with what you did, what happened and what you expected, and keep other people’s personal details out of the first version.
+
+### Turn one long video into ten Shorts with AI
+https://labsnmx.com/learn/one-long-video-ten-shorts/ (Intermediate, 11 minutes, tool: YouTube Studio and AI)
+
+To turn a long video into Shorts, let an AI read the transcript and suggest moments that make sense without the rest: a story with an end, a surprising claim, a useful tip. Check each one yourself. Begin with the sentence that raises a question, stop right after the answer, add captions, and link back to the full video. Three good clips are better than ten weak ones.
+
+### Write LinkedIn posts with AI that sound like you
+https://labsnmx.com/learn/linkedin-posts-that-sound-like-you/ (Beginner, 10 minutes, tool: Claude or ChatGPT)
+
+AI posts sound alike because people ask for a topic instead of giving something of their own. Begin with a real moment from this week, in your own words and with one number or one name in it. Give the AI three texts you wrote yourself and ask it to describe your style. Then let it shorten and sort, but keep your sentences. LinkedIn says that generic content without a point of view is less likely to be widely shown.
 
 ### Plan a campaign with ChatGPT for Marketing
 https://labsnmx.com/learn/chatgpt-for-marketing-campaign/ (Intermediate, 11 minutes, tool: ChatGPT for Marketing)

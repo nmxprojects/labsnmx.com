@@ -113,7 +113,7 @@
      ],
      "practice": "Three tasks, one lamp. Drag it around the table.",
      "answer": "For a product photo, put one lamp or a window to the side of the object, a little behind it, and switch off the other lights. Light from the side shows shape and texture. Light from beside the camera flattens everything, and light from behind draws a bright edge.",
-     "open_to_all": true
+     "open_to_all": false
     },
     {
      "name": "How to crop a photo so people look at the right thing",

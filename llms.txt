@@ -5,7 +5,7 @@
 ## The publication
 - [Blog](https://labsnmx.com/blog/): 3–4 new articles every week. Each has key takeaways at the top, numbered sources and a fact-check date.
 - [News](https://labsnmx.com/news/): design, AI and marketing news from around the world, each story with a short NMX take and a link to the original source.
-- [Learn](https://labsnmx.com/learn/): hands-on lessons in design, video, content and AI tools (Photoshop, Illustrator, Premiere, After Effects, Claude, ChatGPT, Higgsfield, HeyGen), short courses on YouTube, brand identity, Meta ads and AI search, and premium courses. Lessons and premium courses open with a studio pass: name, email and phone number (3D websites with Claude 5.6 and Astra 6.3, Reels and product ads, Talking-head shorts, Agents for your weekly work, Real objects with Claude 3D Builds).
+- [Learn](https://labsnmx.com/learn/): hands-on lessons in design, video, content and AI tools (Photoshop, Illustrator, Premiere, After Effects, Claude, ChatGPT, Higgsfield, HeyGen), short courses on YouTube, brand identity, Meta ads and AI search, and premium courses. The lessons open with a studio pass (email, name and phone number); the premium courses open with a Premium pass that people earn (3D websites with Claude 5.6 and Astra 6.3, Reels and product ads, Talking-head shorts, Agents for your weekly work, Real objects with Claude 3D Builds).
 - [Play](https://labsnmx.com/play/): quizzes and games for marketers and designers.
 - [Editorial standards](https://labsnmx.com/editorial-standards/): how we research, test, credit and correct.
 - [RSS feed](https://labsnmx.com/blog/feed.xml) · [Every post, summarised](https://labsnmx.com/llms-full.txt) · [Latest headlines as JSON](https://labsnmx.com/news/latest.json)
@@ -22,11 +22,17 @@ Each lesson has something to try in the browser, the steps for the real program 
 - [Content creation without AI](https://labsnmx.com/learn/content-creation/): Six lessons on content that people finish, all with your own head: a first line that stops the thumb, a 60-second script, one idea for many posts, a carousel people swipe, better B-roll and reading your numbers.
 - [Mix and match: Claude, ChatGPT, Adobe, Higgsfield and HeyGen together](https://labsnmx.com/learn/mix-and-match/): Six lessons on using several tools for one job: which AI does what, Claude running Higgsfield and HeyGen, Adobe inside a chat, a product photo that becomes an ad, a presenter video with B-roll, and one video in five languages.
 
-## Mill Street: 8 longer lessons on AI in marketing
+## Mill Street: 14 longer lessons on AI in marketing
 
 Each one is a client story with decisions, practice pieces, prompts to copy and official sources. The shops are invented, the tools and rules are real. https://labsnmx.com/learn/mill-street/
 
 - [Make a 30-second video ad with Muse](https://labsnmx.com/learn/make-a-video-ad-with-muse/): A hands-on lesson: plan a 30-second product ad, write the prompt for Meta’s Muse Video 2, fix one moment and check it before it goes out.
+- [Turn a viral AI trend into a reel for your brand](https://labsnmx.com/learn/turn-an-ai-trend-into-a-reel/): Learn it with the 2026 to 2027 videos: pick a trend that fits, find its structure, make your own version with one photo, and post it in time.
+- [Get your business recommended by ChatGPT and Google’s AI](https://labsnmx.com/learn/get-recommended-by-ai-answers/): Test what AI says about you, build a page it can quote, separate facts from myths, and set up a check once a month. With Google’s and OpenAI’s own advice.
+- [Build your first AI agent for the boring work](https://labsnmx.com/learn/your-first-ai-agent/): Learn what an AI agent is by building one: choose the right job, write its instructions, set rules it can’t break, watch it work and check the result.
+- [Build a small booking app with Claude, without code](https://labsnmx.com/learn/build-an-app-without-code/): Describe, test, repair, publish: build a small booking app with Claude, hunt three bugs on the page, and learn what not to store in it.
+- [Turn one long video into ten Shorts with AI](https://labsnmx.com/learn/one-long-video-ten-shorts/): Cut a podcast into Shorts that people finish: find the moments with AI, set the start and the end, write the captions, and lead viewers back.
+- [Write LinkedIn posts with AI that sound like you](https://labsnmx.com/learn/linkedin-posts-that-sound-like-you/): Learn to spot AI phrases, give an AI your own voice, turn one real moment into a post, and cut it down. With a style sheet you can copy.
 - [Plan a campaign with ChatGPT for Marketing](https://labsnmx.com/learn/chatgpt-for-marketing-campaign/): Learn ChatGPT for Marketing with a real job: find the problem, set up a Space, turn customer notes into a brief, check the quotes and write one email.
 - [Turn a bad product photo into an ad with Google Pomelli](https://labsnmx.com/learn/product-photo-to-ad-with-pomelli/): Practise with a flower shop: what to fix by hand, what to leave to AI, how to crop, and which Pomelli format to choose for a photo or a clip.
 - [Write an ad that appears in ChatGPT](https://labsnmx.com/learn/write-an-ad-for-chatgpt/): Practise writing a ChatGPT ad on the page: which questions it fits, title and copy lengths, where the click should go and how to read the first week.
