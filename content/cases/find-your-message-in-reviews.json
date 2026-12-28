@@ -1,0 +1,408 @@
+{
+ "slug": "find-your-message-in-reviews",
+ "shop": "books",
+ "order": 7,
+ "open": false,
+ "level": 1,
+ "min": 10,
+ "date": "2026-12-28",
+ "name": "Dog Ear",
+ "owner": "Sam",
+ "role": "sells second-hand books and talks too much",
+ "title": "Find your best ad line in customer reviews",
+ "short": "The ad line hidden in your reviews",
+ "job": "He can’t say why people like his shop",
+ "tool": "Claude or ChatGPT",
+ "seo_title": "Use AI to find your best ad line in customer reviews",
+ "seo_desc": "Practise with a bookshop: mark what customers repeat, let Claude or ChatGPT sort 200 reviews, check every quote and turn one sentence into an ad.",
+ "dek": "Sam has 200 reviews and an ad that says “books for everyone”. You’ll find the sentence his customers keep writing for him, and turn it into an ad.",
+ "ans": "The best line for your ad is often already in your reviews. Read ten of them yourself and mark what people repeat. Then let an AI sort all of them into groups, with the number of mentions and exact quotes. Check the quotes, choose the reason that only fits you, and write your line close to the customers’ own words.",
+ "tools": [
+  [
+   "Claude or ChatGPT",
+   "Sorts many texts by what they have in common",
+   "Any plan is enough for a few hundred reviews",
+   ""
+  ],
+  [
+   "Your reviews",
+   "From maps, shops, emails or a guest book",
+   "Copy the text only, without names",
+   ""
+  ]
+ ],
+ "scenes": [
+  {
+   "t": "Books for everyone",
+   "chat": [
+    [
+     "Sam",
+     "My ad doesn’t work. “Dog Ear, books for everyone.” What’s wrong with it?"
+    ],
+    [
+     "You",
+     "What do people say when they leave the shop?"
+    ],
+    [
+     "Sam",
+     "Oh, all sorts of things. There are 200 reviews online. I’ve never read them all."
+    ]
+   ],
+   "say": [
+    "“For everyone” is a line for a post office. It’s true and it gives nobody a reason to come.",
+    "The good news is that Sam doesn’t need to invent anything. His customers have been writing his ad for years."
+   ],
+   "act": {
+    "type": "choose",
+    "q": "What do you do first?",
+    "o": [
+     {
+      "t": "Give all 200 reviews to an AI and ask for a slogan.",
+      "say": "You’ll get a slogan. You won’t know whether it’s any good, because you haven’t read anything yourself.",
+      "v": 0
+     },
+     {
+      "t": "Read ten of them yourself.",
+      "say": "Ten minutes. After that you’ll have a feeling for it, and you’ll notice when the AI talks nonsense.",
+      "v": 2
+     },
+     {
+      "t": "Ask Sam what makes the shop special.",
+      "say": "He’ll say “the selection”. Owners nearly always say “the selection”.",
+      "v": 1
+     }
+    ]
+   }
+  },
+  {
+   "t": "Mark what comes back",
+   "say": [
+    "Here are seven reviews. Tap every phrase that says something about why people come. The bars show you what adds up."
+   ],
+   "act": {
+    "type": "tally",
+    "goal": "Find what people repeat",
+    "groups": [
+     [
+      "note",
+      "The little notes in the books"
+     ],
+     [
+      "time",
+      "Nobody hurries you"
+     ],
+     [
+      "price",
+      "The prices"
+     ],
+     [
+      "pick",
+      "The selection"
+     ]
+    ],
+    "reviews": [
+     "I bought a novel and found a [note|slip of paper from the last reader]. It said “page 211, trust me”.",
+     "Big [pick|selection], fair [price|prices].",
+     "I sat there [time|for two hours] and nobody asked me anything. Then I bought five books.",
+     "The [note|handwritten notes on the covers] are the reason I come back. They’re better than any review.",
+     "My daughter now [note|writes notes for the next person] too.",
+     "Lovely chair. I [time|forgot what time it was].",
+     "You buy a book and get [note|a message from a stranger] with it. Where else does that happen?"
+    ],
+    "win": "Four of seven mention the notes. Sam has never mentioned them anywhere."
+   }
+  },
+  {
+   "t": "Now all 200",
+   "say": [
+    "You know what you’re looking for now, and the AI can count. Give it clear rules, because otherwise it will tidy up what people said, and the best things are in the untidy parts."
+   ],
+   "act": {
+    "type": "lab",
+    "lab": {
+     "type": "prompt",
+     "cfg": {
+      "base": "Analyse these customer reviews.",
+      "who": "What comes back",
+      "parts": [
+       {
+        "t": "What to look for",
+        "add": "Group them by the reason why people come or come back. Ignore everything that’s only “great” or “nice”.",
+        "why": "Praise without a reason doesn’t help you."
+       },
+       {
+        "t": "Count",
+        "add": "Say for each group how many reviews mention it, and list their numbers.",
+        "why": "You can look up the numbers. A “many” you can’t."
+       },
+       {
+        "t": "Exact words",
+        "add": "Give me the three most vivid quotes from each group, word for word, with mistakes.",
+        "why": "The wording is what you came for."
+       },
+       {
+        "t": "The other side",
+        "add": "Which complaints appear more than twice?",
+        "why": "A small list that’s sometimes worth more than the big one."
+       }
+      ],
+      "lines": [
+       {
+        "on": 0,
+        "a": "Customers appreciate the great atmosphere, the great selection and the great service.",
+        "b": "Four reasons: the notes, the quiet, the prices, the selection."
+       },
+       {
+        "on": 1,
+        "a": "Many customers mention this.",
+        "b": "Notes: 61 of 200. Quiet: 44. Prices: 23. Selection: 19."
+       },
+       {
+        "on": 2,
+        "a": "“Customers love the personal touch.”",
+        "b": "Review 88: “i got a book about whales and a strangers opinion about whales”"
+       },
+       {
+        "on": 3,
+        "a": "",
+        "b": "Nine people couldn’t find the door. It’s the blue one."
+       }
+      ]
+     }
+    },
+    "goal": "Build the request for 200 reviews",
+    "win": "That’s a list you can work with."
+   }
+  },
+  {
+   "t": "Look them up",
+   "say": [
+    "Three quotes for the ad are on the table. You check them against the reviews, as always. One of them has been “improved”. In review 88 it says: “i got a book about whales and a strangers opinion about whales”."
+   ],
+   "act": {
+    "type": "choose",
+    "q": "Which version may you use?",
+    "o": [
+     {
+      "t": "“I got a book about whales, and a stranger’s opinion about whales.”",
+      "say": "You’ve only corrected the spelling. The meaning and the words are hers. That’s fine.",
+      "v": 2
+     },
+     {
+      "t": "“I discovered a wonderful book about whales, enriched by a personal message.”",
+      "say": "Nobody talks like this, and she didn’t. That’s no longer a quote.",
+      "v": 0
+     },
+     {
+      "t": "“The best bookshop in the city!”",
+      "say": "It isn’t in review 88. It isn’t in any of them.",
+      "v": 0
+     }
+    ]
+   },
+   "then": "Ask people before you put their words on a poster. A short message is enough, and most of them are pleased."
+  },
+  {
+   "t": "From reason to line",
+   "say": [
+    "The notes are the reason. The line now has to be so concrete that you see it in front of you. And it must not fit any other shop."
+   ],
+   "act": {
+    "type": "lab",
+    "lab": {
+     "type": "pick",
+     "cfg": {
+      "curve": "How many people read on. A drawing of the idea, not measured data.",
+      "rounds": [
+       {
+        "q": "The line",
+        "o": [
+         {
+          "t": "Discover the joy of reading.",
+          "k": 0,
+          "why": "Every bookshop could say this, and every library."
+         },
+         {
+          "t": "Every book here comes with a message from its last reader.",
+          "k": 2,
+          "why": "You want to pull one off the shelf at once."
+         },
+         {
+          "t": "Second-hand books with handwritten notes.",
+          "k": 1,
+          "why": "It’s correct and clear. But it describes a thing, not a moment."
+         }
+        ]
+       },
+       {
+        "q": "The picture",
+        "o": [
+         {
+          "t": "A shelf full of books",
+          "k": 1,
+          "why": "It’s nice. It’s also what everybody expects."
+         },
+         {
+          "t": "An open book with a slip of paper: “page 211, trust me”",
+          "k": 2,
+          "why": "Now I need to know what’s on page 211."
+         },
+         {
+          "t": "Sam with folded arms in front of the shop",
+          "k": 0,
+          "why": "He’s a nice man, but the idea is in the book."
+         }
+        ]
+       },
+       {
+        "q": "What to do now",
+        "o": [
+         {
+          "t": "Visit our website for more information.",
+          "k": 0,
+          "why": "Nobody ever felt like doing that."
+         },
+         {
+          "t": "Open until eight. The blue door.",
+          "k": 2,
+          "why": "It answers the complaint too. Nine people couldn’t find the door."
+         },
+         {
+          "t": "Come and visit us soon!",
+          "k": 1,
+          "why": "Friendly, and without any help."
+         }
+        ]
+       }
+      ]
+     }
+    },
+    "goal": "Choose the better line, three times",
+    "win": "That’s Sam’s new ad. It was in his reviews all along."
+   }
+  },
+  {
+   "t": "Does it fit only him?",
+   "say": [
+    "There’s a quick test for every advertising line. Cover the name and write a competitor’s name there. If it still works, it isn’t finished."
+   ],
+   "act": {
+    "type": "lab",
+    "lab": {
+     "type": "sort",
+     "cfg": {
+      "trays": [
+       "Fits anybody",
+       "Fits only him"
+      ],
+      "cards": [
+       {
+        "t": "“Quality you can trust.”",
+        "a": 0,
+        "why": "Tyres, cheese, insurance. It fits everything."
+       },
+       {
+        "t": "“You buy a book. A stranger recommends page 211.”",
+        "a": 1,
+        "why": "Try it with an online shop. It doesn’t work."
+       },
+       {
+        "t": "“Passionate about books since 2009.”",
+        "a": 0,
+        "why": "Only the year would change."
+       },
+       {
+        "t": "“Your book has already made somebody cry. It says so on page one.”",
+        "a": 1,
+        "why": "It’s about his books, and you’d like to know which one."
+       },
+       {
+        "t": "“A large selection at fair prices.”",
+        "a": 0,
+        "why": "That’s the sentence every shop owner thinks of first."
+       }
+      ],
+      "end": "If you can swap the name, keep writing."
+     }
+    },
+    "goal": "Would it fit any other shop too?",
+    "win": "Keep this test. It works for websites, posts and job ads."
+   }
+  }
+ ],
+ "end": [
+  "A woman came in and said: “I’m here because of page 211.” I nearly cried. Then I sold her four books.",
+  "The new line is on the window. People stop and read it. Some of them come in.",
+  "I like it, but I’ve added “books for everyone” again underneath. Was that wrong?"
+ ],
+ "prompt": [
+  "Sort reviews by reason",
+  "Below are [number] customer reviews, numbered. The names have been removed.\n\n1. Group them by the reason why people come or come back. Ignore praise without a reason.\n2. For each group, say how many reviews mention it and list their numbers.\n3. Give me the three most vivid quotes from each group, word for word. Don’t correct anything.\n4. Which complaints appear more than twice?\n5. Which reason would a competitor probably not find in his own reviews?\n\nIf a review fits into several groups, count it in each of them and tell me. If you’re unsure, write “unsure”.\n\n[reviews]"
+ ],
+ "steps": [
+  "Collect your reviews in one document and number them. Take the names out.",
+  "Read ten yourself and mark what comes back.",
+  "Give all of them to the AI, with the request below.",
+  "Look up at least five quotes by their number.",
+  "Choose the reason that a competitor couldn’t claim.",
+  "Write ten lines, close to the customers’ words.",
+  "Cover your name and do the test.",
+  "Ask the people you quote. Then print it."
+ ],
+ "fix": [
+  [
+   "You only have eight reviews",
+   "Then you don’t need an AI. Ring three regular customers and ask why they come back. Write down the exact words."
+  ],
+  [
+   "Everything is about the price",
+   "That’s a result too. Look at what the people say who don’t mention it."
+  ],
+  [
+   "The numbers aren’t right",
+   "Ask it to list the review numbers for each group, and count one group yourself."
+  ],
+  [
+   "The line sounds like advertising",
+   "Go back to the quotes. You’ve probably moved too far away from them."
+  ]
+ ],
+ "quiz": [
+  {
+   "q": "What do you do before you ask the AI?",
+   "o": [
+    "Read ten reviews yourself",
+    "Write a slogan",
+    "Delete the bad ones"
+   ],
+   "a": 0,
+   "why": "Otherwise you won’t notice when it’s wrong."
+  },
+  {
+   "q": "Which reason is worth the most?",
+   "o": [
+    "The one that’s mentioned most often",
+    "The one that only fits you",
+    "The one that sounds best"
+   ],
+   "a": 1,
+   "why": "If it’s also mentioned often, all the better."
+  },
+  {
+   "q": "May you change a quote?",
+   "o": [
+    "Yes, to make it sound better",
+    "Only small spelling mistakes",
+    "Yes, if the AI suggests it"
+   ],
+   "a": 1,
+   "why": "The words belong to the person who said them."
+  }
+ ],
+ "src": [
+  [
+   "OpenAI Help: getting started with ChatGPT for Marketing",
+   "https://help.openai.com/en/articles/20001758-getting-started-with-chatgpt-for-marketing"
+  ]
+ ]
+}

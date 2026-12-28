@@ -1,0 +1,419 @@
+{
+ "slug": "chatgpt-for-marketing-campaign",
+ "shop": "bread",
+ "order": 2,
+ "open": false,
+ "level": 2,
+ "min": 11,
+ "date": "2026-12-28",
+ "name": "Number Twelve",
+ "owner": "Tom",
+ "role": "bakes bread behind a green door",
+ "title": "Plan a campaign with ChatGPT for Marketing",
+ "short": "A campaign with ChatGPT for Marketing",
+ "job": "He throws away bread every evening",
+ "tool": "ChatGPT for Marketing",
+ "seo_title": "ChatGPT for Marketing: plan a small campaign, step by step",
+ "seo_desc": "Learn ChatGPT for Marketing with a real job: find the problem, set up a Space, turn customer notes into a brief, check the quotes and write one email.",
+ "dek": "Tom’s bakery is full at eight and empty at five, and every evening he throws bread away. You’ll use the marketing workspace in ChatGPT to find out why, and to write the one email that helps.",
+ "ans": "ChatGPT for Marketing works best when you give it your own material: brand rules, old campaigns and notes from customers. Ask it to compare what customers say with what your page says, and to show a source for every quote. Then turn one finding into a one-page brief, and the brief into one email with one thing to do.",
+ "tools": [
+  [
+   "ChatGPT for Marketing",
+   "Reads your material, writes briefs, emails and ad ideas",
+   "For eligible Plus, Pro, Business, Enterprise and Edu users, on the web and on a Mac. It’s still rolling out",
+   "https://help.openai.com/en/articles/20001758-getting-started-with-chatgpt-for-marketing"
+  ],
+  [
+   "A folder with your own notes",
+   "The part nobody else has",
+   "Ten notes from the counter are a good start",
+   ""
+  ]
+ ],
+ "scenes": [
+  {
+   "t": "Bread at six in the evening",
+   "chat": [
+    [
+     "Tom",
+     "I need a campaign. Something big. We throw away thirty loaves every evening."
+    ],
+    [
+     "You",
+     "When do you sell out of croissants?"
+    ],
+    [
+     "Tom",
+     "By nine. There’s a queue. After four I could sleep on the counter."
+    ]
+   ],
+   "say": [
+    "Tom says he needs a big campaign. Listen to the numbers, though. In the morning he can’t serve everybody. In the evening nobody comes."
+   ],
+   "act": {
+    "type": "choose",
+    "q": "What’s the job, in one sentence?",
+    "o": [
+     {
+      "t": "Make the bakery better known.",
+      "say": "People know it. There’s a queue at eight in the morning.",
+      "v": 0
+     },
+     {
+      "t": "Get people who already like the bakery to come by after four.",
+      "say": "It’s small, clear, and you’ll be able to count whether it worked: loaves left at six.",
+      "v": 2
+     },
+     {
+      "t": "Sell more croissants.",
+      "say": "They’re gone by nine. If you sell more of them, the queue gets longer.",
+      "v": 0
+     }
+    ]
+   },
+   "then": "A good job description has a who, a what and a number. Here: regular customers, one visit after four, fewer than ten loaves left over."
+  },
+  {
+   "t": "What goes into the Space",
+   "say": [
+    "ChatGPT for Marketing keeps your material in a Space, so you don’t have to explain the bakery again every time. You can add files or connect tools such as Google Drive and Canva, where they’re available.",
+    "One thing to know before you fill it: OpenAI’s help page says that anybody who can read a page in the Space can see what you copy onto it. So look at who has access first."
+   ],
+   "act": {
+    "type": "lab",
+    "lab": {
+     "type": "sort",
+     "cfg": {
+      "trays": [
+       "Put it in",
+       "Leave it out"
+      ],
+      "cards": [
+       {
+        "t": "The logo, the green, and the two fonts from the sign",
+        "a": 0,
+        "why": "With this, drafts look like the bakery and not like anybody’s bakery."
+       },
+       {
+        "t": "A list with the names and phone numbers of 300 customers",
+        "a": 1,
+        "why": "It doesn’t need them to write an email. These are other people’s details."
+       },
+       {
+        "t": "The newsletter from last Easter that worked well",
+        "a": 0,
+        "why": "A good example says more than ten rules about your tone."
+       },
+       {
+        "t": "Twelve notes: what customers said at the counter, without names",
+        "a": 0,
+        "why": "This is the best material you have. Nobody else has it."
+       },
+       {
+        "t": "The password for the shop’s email account",
+        "a": 1,
+        "why": "Never. Not here and not in any chat."
+       },
+       {
+        "t": "The menu, with today’s prices",
+        "a": 0,
+        "why": "Otherwise it guesses the prices."
+       },
+       {
+        "t": "The contract with the new baker",
+        "a": 1,
+        "why": "It has nothing to do with the campaign, and it isn’t yours alone."
+       }
+      ],
+      "end": "Ask yourself: does it help with the job, and am I allowed to share it?"
+     }
+    },
+    "goal": "Put it in the Space, or leave it out?",
+    "win": "The Space knows the bakery now, and it doesn’t know anybody’s phone number."
+   }
+  },
+  {
+   "t": "Twelve notes from the counter",
+   "say": [
+    "Tom’s sister wrote down what people said last week. Here are five of the notes:"
+   ],
+   "notes": [
+    "“I’d buy bread for dinner, but I thought you close at two.”",
+    "“The rye is still good on day three. I toast it.”",
+    "“Is there anything left after work? I never dare to look.”",
+    "“My kids eat the crust now. Miracle.”",
+    "“I drive past at five every day. I always thought you were closed.”"
+   ],
+   "act": {
+    "type": "choose",
+    "q": "What do several people say without knowing it?",
+    "o": [
+     {
+      "t": "They love the rye bread.",
+      "say": "One person says that. It’s nice, but it isn’t the reason for the empty evening.",
+      "v": 0
+     },
+     {
+      "t": "They don’t know that the bakery is open in the afternoon.",
+      "say": "Three of five notes say the same thing. And the website? It says “fresh from seven”. Not a word about the evening.",
+      "v": 2
+     },
+     {
+      "t": "Bread should be cheaper.",
+      "say": "Nobody mentioned the price. We tend to hear what we expect to hear.",
+      "v": 0
+     }
+    ]
+   },
+   "then": "This is where the tool is useful: fifty notes are quick for it and slow for you. Ask it which benefit customers mention that your own page doesn’t. And ask for the exact words each time."
+  },
+  {
+   "t": "From a finding to a brief",
+   "say": [
+    "A brief is one page that everybody can work from. Build the request in four parts."
+   ],
+   "act": {
+    "type": "lab",
+    "lab": {
+     "type": "prompt",
+     "cfg": {
+      "base": "Write a campaign brief for our bakery.",
+      "who": "What comes back",
+      "parts": [
+       {
+        "t": "The material",
+        "add": "Use the twelve customer notes and our website, both in this Space.",
+        "why": "Now it works with your facts."
+       },
+       {
+        "t": "The finding",
+        "add": "Compare the two. Which thing do customers often mention that our website hardly says? Give me the exact quote and the source each time.",
+        "why": "The source is the important word. You’re going to check it."
+       },
+       {
+        "t": "The goal",
+        "add": "Goal: regular customers come by once after four. We’ll measure it in loaves left over at six. Today it’s thirty.",
+        "why": "A number, so that you’ll know whether it worked."
+       },
+       {
+        "t": "The shape",
+        "add": "One page: the problem, who it’s for, one message, one channel, what we measure. Nothing else.",
+        "why": "A page gets read. Nine pages get praised."
+       }
+      ],
+      "lines": [
+       {
+        "on": 0,
+        "a": "<b>Artisan bakery</b> with a passion for tradition and quality.",
+        "b": "Number Twelve, Mill Street. Open from seven to seven."
+       },
+       {
+        "on": 1,
+        "a": "Insight: customers value freshness.",
+        "b": "Finding: three of five people think we’re closed in the afternoon. Note 1, note 3, note 5."
+       },
+       {
+        "on": 2,
+        "a": "Goal: increase brand awareness and engagement.",
+        "b": "Goal: from thirty loaves left at six to fewer than ten."
+       },
+       {
+        "on": 3,
+        "a": "Followed by nine pages about social media, influencers and a podcast.",
+        "b": "Message: we’re still open, and the bread is still good. Channel: one email to the regulars."
+       }
+      ]
+     }
+    },
+    "goal": "Build the request for the brief",
+    "win": "That’s a brief Tom can read while the oven warms up."
+   }
+  },
+  {
+   "t": "Check the quotes",
+   "say": [
+    "The brief looks convincing. That’s exactly when you should read it again. It has three quotes in it. Compare them with the notes above."
+   ],
+   "act": {
+    "type": "choose",
+    "q": "Which quote isn’t in the notes?",
+    "o": [
+     {
+      "t": "“I drive past at five every day.”",
+      "say": "That’s note 5, word for word.",
+      "v": 0,
+      "ok": "It’s real"
+     },
+     {
+      "t": "“I would come every evening if I knew you were open.”",
+      "say": "Nobody said that. It sounds right, it fits perfectly, and it was made up. Take it out.",
+      "v": 2
+     },
+     {
+      "t": "“I thought you close at two.”",
+      "say": "That’s in note 1.",
+      "v": 0,
+      "ok": "It’s real"
+     }
+    ]
+   },
+   "then": "An invented customer quote in an email isn’t a small mistake. It’s a claim about a person who doesn’t exist. OpenAI’s own guide says it too: check quotes against the original notes before you use them."
+  },
+  {
+   "t": "One email",
+   "say": [
+    "Now the email. One message, one thing to do, two subject lines to choose from. Which ones would you open?"
+   ],
+   "act": {
+    "type": "lab",
+    "lab": {
+     "type": "pick",
+     "cfg": {
+      "curve": "How many people read on. A drawing of the idea, not measured data.",
+      "rounds": [
+       {
+        "q": "The subject line",
+        "o": [
+         {
+          "t": "Exciting news from your favourite bakery!",
+          "k": 0,
+          "why": "It could be about anything, and it sounds like a hundred others."
+         },
+         {
+          "t": "We’re open until seven. Really.",
+          "k": 2,
+          "why": "It says the news in five words, and “really” sounds like Tom."
+         },
+         {
+          "t": "New opening hours information",
+          "k": 1,
+          "why": "It’s clear, but it reads like a letter from the council."
+         }
+        ]
+       },
+       {
+        "q": "The first sentence",
+        "o": [
+         {
+          "t": "We hope this email finds you well.",
+          "k": 0,
+          "why": "Everybody skips this sentence."
+         },
+         {
+          "t": "Three of you told my sister last week that you thought we’re closed in the afternoon.",
+          "k": 2,
+          "why": "It’s true, it’s a bit funny, and it explains why the email exists."
+         },
+         {
+          "t": "Our opening hours are Monday to Saturday, seven to seven.",
+          "k": 1,
+          "why": "It’s useful. Put it at the end."
+         }
+        ]
+       },
+       {
+        "q": "What they should do",
+        "o": [
+         {
+          "t": "Follow us on Instagram, visit our website and tell your friends!",
+          "k": 0,
+          "why": "Three wishes are two too many."
+         },
+         {
+          "t": "Come by after four this week. We’ll keep a rye for you if you reply with your name.",
+          "k": 2,
+          "why": "One thing to do, and Tom can count the replies."
+         },
+         {
+          "t": "We look forward to your visit.",
+          "k": 1,
+          "why": "When? For what? It’s friendly, but it’s not a request."
+         }
+        ]
+       }
+      ]
+     }
+    },
+    "goal": "Choose the better line, three times",
+    "win": "That’s the email. Forty words, and nobody has to scroll."
+   },
+   "then": "Send it to the regulars and to nobody else. On Friday, count the loaves."
+  }
+ ],
+ "end": [
+  "Eight loaves left on Friday. And fourteen people answered an email from a bakery. Fourteen!",
+  "It’s getting better. Nineteen left yesterday. Do we write to them again?",
+  "Hm. I sent it, but nobody knew what to do with it. Can we look at the last sentence again?"
+ ],
+ "prompt": [
+  "The request for the brief",
+  "Use [customer notes] and [our web page]. Both are in this Space.\n\n1. Compare them. Which benefit or problem do customers mention often that our page hardly mentions? List the exact quotes, each with its source. Don’t shorten or improve a quote. If you find fewer than three, say so.\n2. Turn the strongest finding into a one-page brief: the problem, who it’s for, one message, one channel, what we measure. Today’s number is [number]. The goal is [number] by [date].\n3. Then draft one email of at most 60 words, with two subject lines and one thing to do. Use the tone of [an old email that worked].\n\nIf our brand rules contradict each other, ask me which one counts."
+ ],
+ "steps": [
+  "Write the job in one sentence: who, what, how many.",
+  "Install the Marketing plugin in ChatGPT and follow the setup.",
+  "Check who can see the Space. Then add brand rules, one good old campaign and customer notes without names.",
+  "Ask it to compare notes and web page, with a source for every quote.",
+  "Check each quote against the original.",
+  "Have the brief written, one page at most.",
+  "Have one email written from the brief. Read it out loud.",
+  "Send it, and count the thing you wanted to change."
+ ],
+ "fix": [
+  [
+   "You don’t see ChatGPT for Marketing",
+   "It’s being rolled out in steps. In a company account, an admin may have to switch it on."
+  ],
+  [
+   "You’re on a plan without it",
+   "Attach the notes and the page to a normal chat and use the same prompt. You’ll have to add your files again next time."
+  ],
+  [
+   "The text sounds like an advertisement",
+   "Give it one email you wrote yourself and say: write like this."
+  ],
+  [
+   "It isn’t clear whether it sent something",
+   "Look in the program it was meant for before you try again. Otherwise it goes out twice."
+  ]
+ ],
+ "quiz": [
+  {
+   "q": "What’s the best material for the Space?",
+   "o": [
+    "A list of customers with phone numbers",
+    "What customers said, without names",
+    "A long text about your values"
+   ],
+   "a": 1,
+   "why": "It’s yours alone, it’s true, and it doesn’t expose anybody."
+  },
+  {
+   "q": "The brief contains a perfect customer quote. What do you do?",
+   "o": [
+    "Look for it in the notes",
+    "Put it at the top of the email",
+    "Make it a bit shorter"
+   ],
+   "a": 0,
+   "why": "A perfect quote is sometimes an invented one."
+  },
+  {
+   "q": "How many things should the email ask people to do?",
+   "o": [
+    "One",
+    "Three, so that everybody finds something",
+    "None, that would be pushy"
+   ],
+   "a": 0,
+   "why": "One request gets answered. Three get postponed."
+  }
+ ],
+ "src": [
+  [
+   "OpenAI Help: getting started with ChatGPT for Marketing",
+   "https://help.openai.com/en/articles/20001758-getting-started-with-chatgpt-for-marketing"
+  ]
+ ]
+}

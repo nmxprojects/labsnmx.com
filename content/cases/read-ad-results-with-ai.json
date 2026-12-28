@@ -1,0 +1,447 @@
+{
+ "slug": "read-ad-results-with-ai",
+ "shop": "mugs",
+ "order": 6,
+ "open": false,
+ "level": 3,
+ "min": 12,
+ "date": "2026-12-28",
+ "name": "Handle",
+ "owner": "Lena",
+ "role": "makes mugs by hand and ads by accident",
+ "title": "Read your Meta ads with Claude or ChatGPT",
+ "short": "Six ads, one loser: reading results with AI",
+ "job": "She has six ads and no idea which works",
+ "tool": "Meta’s AI connector",
+ "seo_title": "Connect Claude or ChatGPT to Meta ads and read results",
+ "seo_desc": "A hands-on lesson: read six ads, connect Claude or ChatGPT to Meta’s ads safely, ask a precise question, and test one thing at a time.",
+ "dek": "Lena runs six ads for one mug and has spent $240. You’ll find the ad that costs her money, connect an AI to her account without risking anything, and plan a test that gives a real answer.",
+ "ans": "You can connect Claude or ChatGPT to your Meta ad account with Meta’s own connector and ask questions about your results in plain words. Before you do, set limits for what the AI may change. Ask for the cost per sale and not for clicks, have it show the numbers behind each statement, and change only one thing per test.",
+ "tools": [
+  [
+   "Meta ads AI connector",
+   "Links your ad account to an AI chat",
+   "From Meta itself. Not everybody has every function yet",
+   "https://www.facebook.com/business/help/1456422242197840"
+  ],
+  [
+   "Claude or ChatGPT",
+   "Reads the numbers and answers questions",
+   "You need a plan that allows your own connectors",
+   ""
+  ],
+  [
+   "Pen and paper",
+   "For the one division that matters",
+   "Money spent, divided by sales",
+   ""
+  ]
+ ],
+ "scenes": [
+  {
+   "t": "Six ads",
+   "chat": [
+    [
+     "Lena",
+     "I made six ads. Same mug, different pictures. Which one is good?"
+    ],
+    [
+     "You",
+     "What have you spent?"
+    ],
+    [
+     "Lena",
+     "40 dollars on each. I’m scared to look."
+    ]
+   ],
+   "say": [
+    "Look at them. The numbers are invented, the pictures are ours, and the arithmetic is real. A mug costs $32, and about $18 of that is left for Lena."
+   ],
+   "act": {
+    "type": "choose",
+    "q": "Which ad do you switch off first?",
+    "o": [
+     {
+      "t": "A",
+      "say": "Six mugs sold for $40. That’s less than $7 for each sale. Keep this one.",
+      "v": 0,
+      "img": "mug1",
+      "nums": [
+       [
+        "Clicks",
+        "52"
+       ],
+       [
+        "Sold",
+        "6"
+       ]
+      ]
+     },
+     {
+      "t": "B",
+      "say": "Four sales at $10 each. Not bad at all.",
+      "v": 0,
+      "img": "mug2",
+      "nums": [
+       [
+        "Clicks",
+        "44"
+       ],
+       [
+        "Sold",
+        "4"
+       ]
+      ]
+     },
+     {
+      "t": "C",
+      "say": "Most clicks of all, and nothing sold. People like the picture and don’t want the mug. This one goes.",
+      "v": 2,
+      "img": "mug3",
+      "nums": [
+       [
+        "Clicks",
+        "131"
+       ],
+       [
+        "Sold",
+        "0"
+       ]
+      ]
+     },
+     {
+      "t": "D",
+      "say": "Three sales, a bit more than $13 each. She still earns something.",
+      "v": 1,
+      "img": "mug4",
+      "nums": [
+       [
+        "Clicks",
+        "38"
+       ],
+       [
+        "Sold",
+        "3"
+       ]
+      ]
+     },
+     {
+      "t": "E",
+      "say": "One sale for $40. That’s a loss, but it’s a single sale more than C has.",
+      "v": 1,
+      "img": "mug5",
+      "nums": [
+       [
+        "Clicks",
+        "47"
+       ],
+       [
+        "Sold",
+        "1"
+       ]
+      ]
+     },
+     {
+      "t": "F",
+      "say": "Five sales at $8 each. A mug, a table, a book. It works.",
+      "v": 0,
+      "img": "mug6",
+      "nums": [
+       [
+        "Clicks",
+        "41"
+       ],
+       [
+        "Sold",
+        "5"
+       ]
+      ]
+     }
+    ],
+    "grid": true
+   },
+   "then": "The ad with the most clicks was the worst one. That happens often. Clicks tell you that a picture is interesting. Sales tell you that the product is."
+  },
+  {
+   "t": "Connect it, carefully",
+   "say": [
+    "Now you could look at such a table every morning. Or you could ask. Meta has its own connector for this: in Claude or ChatGPT you add a custom connector with the address https://mcp.facebook.com/ads, log in to Facebook and choose the accounts.",
+    "The connector can read, but it can also create campaigns and change budgets if you allow it. New campaigns can be saved as drafts, so that you can look at them first. And in Meta Business Suite, under Settings, Integrations, you can decide what an AI may do at all."
+   ],
+   "act": {
+    "type": "choose",
+    "q": "What do you allow on the first day?",
+    "o": [
+     {
+      "t": "Everything. Otherwise it’s not worth it.",
+      "say": "It will probably go well. But “probably” isn’t a word you want next to your credit card.",
+      "v": 0
+     },
+     {
+      "t": "Reading. Creating campaigns and changing budgets are blocked.",
+      "say": "It can answer any question and can’t spend a cent. You can open more doors later, one by one.",
+      "v": 2
+     },
+     {
+      "t": "Budgets, but only up to a limit.",
+      "say": "That’s possible, and later it’s a good step. First find out how reliable the answers are.",
+      "v": 1
+     }
+    ]
+   },
+   "then": "Test the connection with a harmless question: “Which ad accounts can you see?” If the wrong one appears, you’re logged in with the wrong profile."
+  },
+  {
+   "t": "Ask properly",
+   "say": [
+    "“How are my ads doing?” gets you a friendly essay. A good question has a period, a unit and a rule for what doesn’t count."
+   ],
+   "act": {
+    "type": "lab",
+    "lab": {
+     "type": "prompt",
+     "cfg": {
+      "base": "How are my ads doing?",
+      "who": "What comes back",
+      "parts": [
+       {
+        "t": "The period",
+        "add": "Look at the last 14 days, all six ads in the campaign “Mug”.",
+        "why": "Otherwise it mixes last summer with yesterday."
+       },
+       {
+        "t": "The number that counts",
+        "add": "Sort them by cost per purchase. Show the amount spent and the number of purchases next to it.",
+        "why": "Now you can check the division yourself."
+       },
+       {
+        "t": "What’s too little",
+        "add": "Mark ads with fewer than five purchases as “too early to say”.",
+        "why": "One sale more or less changes everything when there are only three."
+       },
+       {
+        "t": "What to do",
+        "add": "End with one suggestion, not five. Say what speaks against it. Don’t change anything.",
+        "why": "A good adviser tells you the weak spot too."
+       }
+      ],
+      "lines": [
+       {
+        "on": 0,
+        "a": "Your ads are showing strong performance with exciting potential!",
+        "b": "14 days, six ads, $240 spent, 19 mugs sold."
+       },
+       {
+        "on": 1,
+        "a": "Engagement is impressive, especially for ad C.",
+        "b": "A: $6.67 per sale. F: $8.00. B: $10.00. D: $13.33. E: $40.00. C: no sales."
+       },
+       {
+        "on": 2,
+        "a": "Ad D is underperforming.",
+        "b": "B, D and E: too early to say. C: 131 clicks and no sale."
+       },
+       {
+        "on": 3,
+        "a": "Consider testing new audiences, formats, placements, headlines and landing pages.",
+        "b": "Suggestion: pause C and give its budget to A. Against it: 14 days are short."
+       }
+      ]
+     }
+    },
+    "goal": "Build a question that gets a usable answer",
+    "win": "That’s a report you can read in one minute."
+   }
+  },
+  {
+   "t": "A clever sentence",
+   "say": [
+    "The next day you ask why A sells better than C. The answer comes at once, and it sounds good: “Ad A works better because blue backgrounds create trust.”"
+   ],
+   "act": {
+    "type": "choose",
+    "q": "What’s wrong with it?",
+    "o": [
+     {
+      "t": "Nothing. Blue is known to create trust.",
+      "say": "It’s one of those sentences that everybody has heard and nobody has checked for this mug.",
+      "v": 0
+     },
+     {
+      "t": "A and C differ in two things: the background and the colour of the mug. It can’t know which of them made the difference.",
+      "say": "Exactly. The numbers show that A sells better. They don’t show why. The “why” was added.",
+      "v": 2
+     },
+     {
+      "t": "It should have said “navy blue”.",
+      "say": "Precise, but beside the point.",
+      "v": 0
+     }
+    ]
+   },
+   "then": "An AI connected to your account doesn’t invent the numbers so easily. The reasons are a different matter. Ask: “Is that in the data, or is it your guess?”"
+  },
+  {
+   "t": "A real test",
+   "say": [
+    "If you want to know why, you have to test it. Meta’s help page says it clearly: when you test several variables at once, you won’t know which one made the winner. So change one thing."
+   ],
+   "act": {
+    "type": "choose",
+    "q": "Which second ad do you test against A?",
+    "o": [
+     {
+      "t": "Yellow background, blue mug",
+      "say": "Two changes. If it wins, you don’t know why.",
+      "v": 0,
+      "img": "mug2"
+     },
+     {
+      "t": "A pyramid of mugs on pale green",
+      "say": "A different picture altogether. It tells you something about this picture, and nothing about the colour.",
+      "v": 0,
+      "img": "mug4"
+     },
+     {
+      "t": "The same red mug and the same picture, on a yellow background",
+      "say": "One change. If one of them wins clearly, it was the background.",
+      "v": 2,
+      "img": "mug7"
+     }
+    ]
+   },
+   "then": "Same budget, same period, and Meta’s own A/B test, so that nobody sees both versions. Switching ads on and off by hand isn’t a test."
+  },
+  {
+   "t": "What do you do on Monday?",
+   "say": [
+    "You have ten minutes a week for this. That’s enough if you do the same thing every time."
+   ],
+   "act": {
+    "type": "lab",
+    "lab": {
+     "type": "order",
+     "cfg": {
+      "items": [
+       {
+        "slot": "First",
+        "t": "Ask for spending and sales in the last 14 days",
+        "hint": "What do you need before you can decide anything?",
+        "why": "First the facts."
+       },
+       {
+        "slot": "Then",
+        "t": "Check one number in the Ads Manager yourself",
+        "hint": "How do you know that it’s right?",
+        "why": "One spot check a week keeps everybody honest."
+       },
+       {
+        "slot": "Now decide",
+        "t": "Switch off at most one ad",
+        "hint": "One decision.",
+        "why": "One is enough. Otherwise you’ll never know what helped."
+       },
+       {
+        "slot": "Next",
+        "t": "Start one test that changes one thing",
+        "hint": "What do you want to know next week?",
+        "why": "So that you learn something, even if it loses."
+       },
+       {
+        "slot": "At the end",
+        "t": "Write down in one sentence what you’ve learned",
+        "hint": "What would you like to know in six months?",
+        "why": "After a year you’ll have fifty sentences that nobody else has."
+       }
+      ]
+     }
+    },
+    "goal": "Put the Monday routine in order",
+    "win": "Ten minutes. Then go back to the clay."
+   }
+  }
+ ],
+ "end": [
+  "I switched off C. It hurt, it’s such a pretty picture. But this week I sold eleven mugs for the same money.",
+  "I understand the table now. The connector still scares me a little, so it’s only allowed to read.",
+  "I let it change the budgets and now I don’t know what’s running. Help."
+ ],
+ "prompt": [
+  "The Monday question",
+  "Look at my campaign “[name]” for the last 14 days. Don’t change anything.\n\n1. Make a table with every ad: amount spent, purchases, cost per purchase. Sort it by cost per purchase.\n2. Mark ads with fewer than [5] purchases as “too early to say”.\n3. I earn [amount] per sale. Which ads cost more per sale than that?\n4. Give me one suggestion and one reason against it.\n5. For every explanation, say whether it’s in the data or your guess.\n\nAt the end, tell me which number I should check myself in the Ads Manager."
+ ],
+ "steps": [
+  "Work out what you earn per sale. You need this number for everything else.",
+  "In Meta Business Suite, open Settings, Integrations, Ads MCP server, and block what the AI shouldn’t do.",
+  "In Claude or ChatGPT, add a custom connector with the address https://mcp.facebook.com/ads.",
+  "Log in to Facebook with the profile that has access to the ad account.",
+  "Ask: “Which ad accounts can you see?”",
+  "Ask the Monday question below.",
+  "Compare one number with the Ads Manager.",
+  "Make one decision, and write down why."
+ ],
+ "fix": [
+  [
+   "The connector can’t find your account",
+   "You’re probably logged in with another profile. Disconnect it, connect it again with the right one, and start a new chat."
+  ],
+  [
+   "You can’t find the menu “Ads MCP server”",
+   "Then you don’t have this function yet. Use the chat with an exported table instead."
+  ],
+  [
+   "The answer has no numbers",
+   "Ask: “Show me the table behind this sentence.”"
+  ],
+  [
+   "Your AI plan doesn’t allow connectors",
+   "Export the results from the Ads Manager and attach the file. The question stays the same."
+  ]
+ ],
+ "quiz": [
+  {
+   "q": "Which number do you look at first?",
+   "o": [
+    "Clicks",
+    "Cost per sale",
+    "Likes"
+   ],
+   "a": 1,
+   "why": "It’s the only one of the three that you can compare with what you earn."
+  },
+  {
+   "q": "What may the AI do on the first day?",
+   "o": [
+    "Read",
+    "Read and change budgets",
+    "Everything, with your permission each time"
+   ],
+   "a": 0,
+   "why": "You can always allow more later."
+  },
+  {
+   "q": "You want to know whether the background matters. What do you change?",
+   "o": [
+    "The background and the text",
+    "Only the background",
+    "Everything, and then compare"
+   ],
+   "a": 1,
+   "why": "One change, one answer."
+  }
+ ],
+ "src": [
+  [
+   "Meta Business Help: manage ads from an AI agent",
+   "https://www.facebook.com/business/help/1456422242197840"
+  ],
+  [
+   "Meta Business Help: about A/B testing",
+   "https://www.facebook.com/business/help/1738164643098669"
+  ],
+  [
+   "Meta Business Help: testing more than one variable",
+   "https://www.facebook.com/business/help/455527338244675"
+  ]
+ ]
+}

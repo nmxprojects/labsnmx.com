@@ -105,7 +105,7 @@ def comments(slug, intro, title='Comments'):
     s = re.sub(r'(<p class="c-intro">).*?(</p>)', lambda m: m.group(1) + intro + m.group(2), s, count=1, flags=re.S)
     return s.replace('>Comments</h2>', f'>{title}</h2>', 1)
 def pass_card(): return f'<div class="pc3" aria-hidden="true">{ob("passcard")}<b data-pc-name></b></div>'
-INSIDE = ['{n} lessons in design, video, content and AI', 'Five premium courses, with prompts you can copy', 'A card with your name for every path you finish']
+INSIDE = ['{n} lessons in design, video, content and AI', 'Every shop on Mill Street, with real marketing jobs', 'Five premium courses, with prompts you can copy', 'A card with your name for every path you finish']
 def gate(ts, where, h, p, first='What’s your name?'):
     import studio_v135 as st
     n = sum(len(t['lessons']) for t in ts)
@@ -247,6 +247,7 @@ GOALS = [('Reels and videos', 'clapper', '#dbe4d6', ['first-line-that-stops-peop
 def top(ts, ps):
     """the first screen of /learn/: two doors (lessons, premium), then "what do you want to make?" with an answer for each choice, and the bar that stays"""
     import studio_v135 as st
+    band = street()                                                         # v142
     by = {l['slug']: (l, t) for t in ts for l in t['lessons']}; pre = {c['slug']: c for c in ps}; n = len(by); g = []
     for name, it, ground, ls, cs in GOALS:
         ls = [by[x] for x in ls if x in by]; cs = [pre[x] for x in cs if x in pre]
@@ -261,9 +262,13 @@ def top(ts, ps):
 <a class="dr-a dr-a--p" href="#premium" data-door="premium"><span class="dr-i">{st.PIC('web', '', eager=True)}</span><span class="dr-t">{st.PRE}<b>Premium courses</b><small>{len(ps)} from start to finish</small><span>{st_num(len(ps))} complete courses, from the first idea to a finished piece of work, with prompts to copy.</span><i class="bx">See the courses</i></span></a></div>
 <p class="wrap dr-n">Your studio pass opens both. It takes your name, email and phone number, and no payment details. <a href="#open">Get your pass</a></p>
 <section class="wrap goz" aria-labelledby="h-go"><h2 id="h-go">What do you want to make?</h2><div class="go-r" role="group" aria-label="Choose what you want to make">{tiles}<a class="go" href="#start"><span class="tile" style="--tile:#ffc530">{ob('lamp', tile=True)}</span><span class="go-t">Not sure? Try one now</span></a></div>
-{panels}</section></div>
-<nav class="lb" data-lb aria-label="On this page"><div class="lb-i"><a href="#paths" data-lb-a="lessons">Lessons</a><a href="#premium" data-lb-a="premium">Premium</a><a href="#read" data-lb-a="read">To read</a><a class="lb-p" href="#open" data-lb-a="pass">Get your pass</a></div></nav>
-'''
+{panels}{'<p class="gp-m">For marketing and creative work there are longer stories, too: <a href="#mill-street">Mill Street, one client per shop</a>.</p>' if band else ''}</section></div>
+<nav class="lb" data-lb aria-label="On this page"><div class="lb-i">{'<a href="#mill-street" data-lb-a="street">Mill Street</a>' if band else ''}<a href="#paths" data-lb-a="lessons">Lessons</a><a href="#premium" data-lb-a="premium">Premium</a><a href="#read" data-lb-a="read">To read</a><a class="lb-p" href="#open" data-lb-a="pass">Get your pass</a></div></nav>
+{band}'''
+def street():
+    """v142: Mill Street, the longer stories (scripts/cases_v142.py). If that file is missing, the page is simply without them."""
+    try: import cases_v142 as mc; return mc.band()
+    except Exception as e: print('Mill Street skipped: ' + str(e)); return ''
 def hub(ts):
     al = [(l, t) for t in ts for l in t['lessons']]; by = {l['slug']: (l, t) for l, t in al}; n = len(al); first = by.get('find-the-light') or al[0]
     al.sort(key=lambda x: FIRST.index(x[0]['slug']) if x[0]['slug'] in FIRST else 99)
@@ -352,14 +357,20 @@ def build(BL, today):
     for t in ts:
         for i in range(len(t['lessons'])): lesson(BL, t, i, ts, v)
         path(BL, t, ts)
-    index(BL, ts); return ts
+    index(BL, ts)
+    try: import cases_v142 as mc; mc.build(BL, today)                     # v142: Mill Street
+    except Exception as e: print('Mill Street skipped: ' + str(e))
+    return ts
 def urls(today=None):
     ts = data(today); mod = lambda l: l.get('modified', l['date'])
-    return [(f"/learn/{t['slug']}/", max(map(mod, t['lessons']))) for t in ts] + [(f"/learn/{l['slug']}/", mod(l)) for t in ts for l in t['lessons']]
+    return [(f"/learn/{t['slug']}/", max(map(mod, t['lessons']))) for t in ts] + [(f"/learn/{l['slug']}/", mod(l)) for t in ts for l in t['lessons']] + more('urls', [], today)
+def more(what, empty, *a):                                                  # v142: what Mill Street adds to the sitemap, llms.txt and the list of everything
+    try: import cases_v142 as mc; return getattr(mc, what)(*a)
+    except Exception as e: print('Mill Street skipped: ' + str(e)); return empty
 def llms(full=False):
     ts = data()
     if not ts: return ''
     n = sum(len(t['lessons']) for t in ts); s = f"## Learn: {n} hands-on lessons\n\nEach lesson has something to try in the browser, the steps for the real program and a 60-second version. The short answer is open to everybody; the rest opens with a studio pass (name, email and phone number). All of them as data: {SITE}/learn/lessons.json\n\n"
     for t in ts:
         s += f"- [{t['title']}]({SITE}/learn/{t['slug']}/): {t['desc']}\n" if not full else f"### {t['title']}\n{SITE}/learn/{t['slug']}/\n\n" + ''.join(f"#### {l['title']}\n{SITE}/learn/{l['slug']}/ ({LV[l['level']]}, {l['min']} minutes, tools: {', '.join(l['tools'])})\n\n{l['ans']}\n\n" for l in t['lessons'])
-    return s + '\n'
+    return s + '\n' + more('llms', '', full)

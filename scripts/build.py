@@ -186,7 +186,7 @@ def school_llms(full=False):                                                # v1
 def school_list():                                                          # v137: and on the page that lists everything
     try:
         import school_v137 as sc
-        return ''.join(f'<h2>{esc(t["title"])}</h2><ul><li><a href="/learn/{t["slug"]}/">The whole path</a></li>' + ''.join(f'<li><a href="/learn/{l["slug"]}/">{esc(l["title"])}</a></li>' for l in t['lessons']) + '</ul>' for t in sc.data(TODAY))
+        return ''.join(f'<h2>{esc(t["title"])}</h2><ul><li><a href="/learn/{t["slug"]}/">The whole path</a></li>' + ''.join(f'<li><a href="/learn/{l["slug"]}/">{esc(l["title"])}</a></li>' for l in t['lessons']) + '</ul>' for t in sc.data(TODAY)) + sc.more('listed', '', TODAY)
     except Exception: return ''
 
 def is_due(p, today, now_hm=None):

@@ -1,0 +1,448 @@
+{
+ "slug": "launch-a-campaign-in-one-afternoon",
+ "shop": "moon",
+ "order": 8,
+ "open": false,
+ "level": 3,
+ "min": 14,
+ "date": "2026-12-28",
+ "name": "Little Moon",
+ "owner": "Mei",
+ "role": "folds paper lanterns",
+ "title": "Launch a small campaign in one afternoon with AI",
+ "short": "A whole launch in one afternoon",
+ "job": "She opens tomorrow and has nothing",
+ "tool": "Everything together",
+ "seo_title": "Launch a campaign in one afternoon with AI: a full plan",
+ "seo_desc": "Plan a real launch hour by hour: what to make, which AI tool for which job, a storyboard, the last check, and what to do when something goes wrong.",
+ "dek": "It’s two o’clock. Mei opens tomorrow, and she has a new lantern and no advertising. You have four hours, five tools and one rule: nothing goes out that isn’t true.",
+ "ans": "For a small launch in one afternoon, spend the first half hour on the message and the last half hour on checking. In between, make few things: one good photo, one short video, one text in three lengths and one page to land on. Use each tool for what it does best, and keep a person responsible for every fact.",
+ "tools": [
+  [
+   "Claude or ChatGPT",
+   "The message, the texts, the checks",
+   "Any plan will do",
+   ""
+  ],
+  [
+   "Nano Banana 3",
+   "One photo, three formats",
+   "For example in the Gemini app",
+   "https://gemini.google.com/"
+  ],
+  [
+   "Muse",
+   "The short video with sound",
+   "Muse Video 2, since December 2026",
+   "https://ai.meta.com/"
+  ],
+  [
+   "Pomelli",
+   "Quick variations in your colours",
+   "From Google Labs, not in every country",
+   "https://labs.google.com/pomelli/about/"
+  ],
+  [
+   "A person who knows the product",
+   "Says what’s true",
+   "Usually already in the room",
+   ""
+  ]
+ ],
+ "scenes": [
+  {
+   "t": "Two o’clock",
+   "chat": [
+    [
+     "Mei",
+     "We open tomorrow at ten. I’ve folded 300 lanterns and forgotten the advertising."
+    ],
+    [
+     "You",
+     "How long do we have today?"
+    ],
+    [
+     "Mei",
+     "Until six. Then I have to hang them up."
+    ]
+   ],
+   "say": [
+    "Four hours. You can’t do everything, so choose. Every task costs minutes. Put together a plan that fits into 240 minutes and contains everything that’s needed for tomorrow."
+   ],
+   "act": {
+    "type": "hours",
+    "total": 240,
+    "items": [
+     {
+      "t": "Agree on one message",
+      "m": 30,
+      "need": 1,
+      "why": "Without it, every piece says something different."
+     },
+     {
+      "t": "Take one good photo of the lantern",
+      "m": 30,
+      "need": 1,
+      "why": "Everything else is built on it."
+     },
+     {
+      "t": "A 15-second video",
+      "m": 60,
+      "need": 0,
+      "why": "A lantern that lights up is made for video."
+     },
+     {
+      "t": "A text in three lengths",
+      "m": 30,
+      "need": 1,
+      "why": "For the post, the ad and the window."
+     },
+     {
+      "t": "A web page with address and opening hours",
+      "m": 30,
+      "need": 1,
+      "why": "The click has to land somewhere."
+     },
+     {
+      "t": "Check facts, names, labels",
+      "m": 30,
+      "need": 1,
+      "why": "The half hour you’re most likely to skip and most likely to miss."
+     },
+     {
+      "t": "A new logo",
+      "m": 120,
+      "need": 0,
+      "why": "Not today. The old one is on the bags already."
+     },
+     {
+      "t": "A podcast about paper",
+      "m": 180,
+      "need": 0,
+      "why": "A lovely idea for February."
+     },
+     {
+      "t": "Accounts on four new platforms",
+      "m": 90,
+      "need": 0,
+      "why": "Four empty accounts look worse than none."
+     }
+    ],
+    "win": "That’s an afternoon that can work."
+   }
+  },
+  {
+   "t": "The message",
+   "say": [
+    "You ask Mei what’s special about the lantern. She says three things. Only one of them belongs in tomorrow’s ad."
+   ],
+   "act": {
+    "type": "choose",
+    "q": "Which one?",
+    "o": [
+     {
+      "t": "It’s made of recycled paper.",
+      "say": "That’s good, and it’s true. But nobody has ever hung up a lantern because of the recycling.",
+      "v": 1
+     },
+     {
+      "t": "It folds flat, so you can post it like a letter.",
+      "say": "You can give it to somebody who lives far away. That’s a reason to buy one today, and you can show it in three seconds.",
+      "v": 2
+     },
+     {
+      "t": "There are 14 colours.",
+      "say": "A detail for the shelf. On the first day it’s only confusing.",
+      "v": 0
+     }
+    ]
+   },
+   "then": "Write it down in one sentence and hang it on the wall: “A lantern you can post like a letter.” Everything you make this afternoon has to fit under it."
+  },
+  {
+   "t": "Who does what?",
+   "say": [
+    "Five tasks and five helpers. Every tool can do a bit of everything by now, and that’s exactly why people get lost. Give each job to the one that does it best."
+   ],
+   "act": {
+    "type": "lab",
+    "lab": {
+     "type": "flow",
+     "cfg": {
+      "brief": "The message: “A lantern you can post like a letter.” The photo of the lantern has been taken.",
+      "tools": [
+       [
+        "Claude or ChatGPT",
+        "thinks and writes"
+       ],
+       [
+        "Nano Banana 3",
+        "changes one thing in a picture"
+       ],
+       [
+        "Muse",
+        "makes video with sound"
+       ],
+       [
+        "Pomelli",
+        "makes variations in your colours"
+       ],
+       [
+        "Mei",
+        "knows the product"
+       ]
+      ],
+      "jobs": [
+       {
+        "job": "Text in three lengths",
+        "ask": "One message in 8, 25 and 60 words. Who?",
+        "ok": [
+         0
+        ],
+        "why": "Give it the message and the lengths. Choose from three versions.",
+        "hint": "It’s about words."
+       },
+       {
+        "job": "The lantern on a dark blue wall",
+        "ask": "The photo was taken on a kitchen table. Who changes only the background?",
+        "ok": [
+         1
+        ],
+        "why": "The lantern stays exactly as it is.",
+        "hint": "One picture, one change."
+       },
+       {
+        "job": "It unfolds and lights up",
+        "ask": "A short film, and you should hear the paper. Who?",
+        "ok": [
+         2
+        ],
+        "why": "Picture and sound together, with your photo as the reference.",
+        "hint": "It should move and rustle."
+       },
+       {
+        "job": "Four posts for the week",
+        "ask": "The same look, four small variations. Who?",
+        "ok": [
+         3
+        ],
+        "why": "Quick and in the right colours. For the big picture you’d take more time.",
+        "hint": "Several similar things in your own style."
+       },
+       {
+        "job": "“Is that true?”",
+        "ask": "The text says that the lantern survives rain. Who decides?",
+        "ok": [
+         4
+        ],
+        "why": "No tool has ever stood in the rain with it.",
+        "hint": "Who has folded 300 of them?"
+       }
+      ]
+     }
+    },
+    "goal": "Give each job to the right helper",
+    "win": "Everybody knows what they’re doing. It’s twenty to three."
+   }
+  },
+  {
+   "t": "The little film",
+   "say": [
+    "15 seconds are enough. Here’s the sketch, made from our own pictures. Watch it, and then compare it with the sentence on the wall."
+   ],
+   "act": {
+    "type": "film",
+    "frames": [
+     [
+      "lantern",
+      "This was a letter.",
+      4
+     ],
+     [
+      "lantern",
+      "Now it’s a lamp.",
+      4
+     ],
+     [
+      "moonface",
+      "Little Moon. Open from Saturday, ten o’clock.",
+      5
+     ]
+    ],
+    "note": "A sketch made from our own 3D pictures. It isn’t a video from Muse."
+   },
+   "then": "If you’d like to learn how to write the prompt for it, go to Meera’s shop at the beginning of the street. There you build one part by part."
+  },
+  {
+   "t": "Twenty to six",
+   "chat": [
+    [
+     "Mei",
+     "Wait. The page says “safe with real candles”. It’s paper. It’s only for LED lights!"
+    ]
+   ],
+   "say": [
+    "The sentence came from the AI. It sounded so natural that both of you read over it. The page is already online, the post is scheduled for six, and the video is finished."
+   ],
+   "act": {
+    "type": "choose",
+    "q": "What do you do first?",
+    "o": [
+     {
+      "t": "Correct the page and then look at the rest when there’s time.",
+      "say": "And the post? It goes out at six and says the same thing.",
+      "v": 1
+     },
+     {
+      "t": "Stop the post, correct the page, then search every text for “candle”.",
+      "say": "First stop what’s about to go out, then repair what’s online, then look for copies of the mistake. It takes eight minutes.",
+      "v": 2
+     },
+     {
+      "t": "Leave it. Everybody knows that paper burns.",
+      "say": "No. Somebody will believe it, because it says so there. This can hurt people.",
+      "v": 0
+     }
+    ]
+   },
+   "then": "That’s what the last half hour is for. AI fills gaps with things that usually fit. For anything about safety, health, money or law, a person signs."
+  },
+  {
+   "t": "The last look",
+   "say": [
+    "Ten minutes before six. Go through the cards one last time. What has to be right before anything goes out, and what can wait until Monday?"
+   ],
+   "act": {
+    "type": "lab",
+    "lab": {
+     "type": "sort",
+     "cfg": {
+      "trays": [
+       "Check it now",
+       "It can wait"
+      ],
+      "cards": [
+       {
+        "t": "Address and opening hours",
+        "a": 0,
+        "why": "Tomorrow at ten somebody will be standing in front of a door. It should be the right one."
+       },
+       {
+        "t": "A nicer font for the second post",
+        "a": 1,
+        "why": "Nobody will notice, except you."
+       },
+       {
+        "t": "“LED lights only” is on the page and in the post",
+        "a": 0,
+        "why": "It’s the most important sentence of the day."
+       },
+       {
+        "t": "The link in the ad opens on a phone",
+        "a": 0,
+        "why": "Try it with your own phone. Two seconds."
+       },
+       {
+        "t": "A plan for the next three months",
+        "a": 1,
+        "why": "First see what happens tomorrow."
+       },
+       {
+        "t": "The video says that it was made with AI",
+        "a": 0,
+        "why": "The lantern is real, the scene isn’t. Say so."
+       },
+       {
+        "t": "An answer to every comment",
+        "a": 1,
+        "why": "Tomorrow evening, with a cup of tea."
+       }
+      ],
+      "end": "Facts, links, safety, labels. Everything else can wait."
+     }
+    },
+    "goal": "Now, or on Monday?",
+    "win": "Six o’clock. It’s out. Go and hang up the lanterns."
+   }
+  }
+ ],
+ "end": [
+  "There were people in front of the door at half past nine. One of them wants to post a lantern to Canada. It worked!",
+  "A good first day. Sixty lanterns. And nobody asked about candles.",
+  "We’re open. It was a bit chaotic. Next time we’ll start with the message, right?"
+ ],
+ "prompt": [
+  "The first half hour",
+  "We’re launching [product] on [date]. We have [hours] and we are [number] people.\n\nThese facts are true, and only these: [list].\nThese things aren’t true or aren’t allowed: [list].\n\n1. Ask me the three questions you need answered before you start.\n2. Suggest three messages of at most ten words. Each has to be based on one of the facts. Tell me which one.\n3. When I’ve chosen one, write it in 8, 25 and 60 words.\n4. Then list every statement in your texts that a person has to confirm, especially about safety, prices and dates.\n\nDon’t add any properties that aren’t on my list."
+ ],
+ "steps": [
+  "Write down what’s true about the product and what isn’t.",
+  "Choose one message with at most ten words.",
+  "Take one good photo in daylight.",
+  "Write the texts, then make the picture, then the video. In this order, because the message leads.",
+  "Put up one page with address, opening hours and one button.",
+  "Stop making things half an hour before the end.",
+  "Have somebody who knows the product read everything out loud.",
+  "Send it, and write down what you’d do differently."
+ ],
+ "fix": [
+  [
+   "You’re running out of time",
+   "Cut the video. Never cut the check."
+  ],
+  [
+   "Everything looks different",
+   "Hold each piece against the sentence on the wall. If it doesn’t fit, leave it out."
+  ],
+  [
+   "The AI adds properties",
+   "Give it a list of true facts and the sentence: “Don’t add any that aren’t on my list.”"
+  ],
+  [
+   "A mistake is already online",
+   "Stop what’s scheduled, correct what’s online, search for copies. If it was about safety, say publicly that you’ve corrected it."
+  ]
+ ],
+ "quiz": [
+  {
+   "q": "What do you cut when time runs out?",
+   "o": [
+    "The check",
+    "The video",
+    "The web page"
+   ],
+   "a": 1,
+   "why": "The video is nice to have. The check is what protects you."
+  },
+  {
+   "q": "The AI writes that your product is “safe with candles”. Who confirms it?",
+   "o": [
+    "A second AI",
+    "Somebody who knows the product",
+    "Nobody, it sounds logical"
+   ],
+   "a": 1,
+   "why": "Safety always needs a person."
+  },
+  {
+   "q": "What comes first?",
+   "o": [
+    "The message",
+    "The logo",
+    "The accounts on new platforms"
+   ],
+   "a": 0,
+   "why": "Everything else follows from it."
+  }
+ ],
+ "src": [
+  [
+   "Meta: the new Muse image and video features",
+   "https://about.fb.com/news/2026/12/introducing-muse-image-2-muse-video-2-new-ai-features/"
+  ],
+  [
+   "Google: Pomelli turns photos and clips into promo videos",
+   "https://blog.google/innovation-and-ai/models-and-research/google-labs/pomelli-features-update/"
+  ]
+ ]
+}

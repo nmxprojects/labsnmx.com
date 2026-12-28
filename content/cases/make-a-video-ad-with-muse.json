@@ -1,0 +1,471 @@
+{
+ "slug": "make-a-video-ad-with-muse",
+ "shop": "tea",
+ "order": 1,
+ "open": true,
+ "level": 1,
+ "min": 12,
+ "date": "2026-12-28",
+ "name": "Kettle and Clove",
+ "owner": "Meera",
+ "role": "sells chai in tins",
+ "title": "Make a 30-second video ad with Muse",
+ "short": "A 30-second ad with Muse",
+ "job": "She needs a video ad by Friday",
+ "tool": "Muse",
+ "seo_title": "How to make a video ad with Muse Video 2, step by step",
+ "seo_desc": "A hands-on lesson: plan a 30-second product ad, write the prompt for Meta’s Muse Video 2, fix one moment and check it before it goes out.",
+ "dek": "Meera sells chai. She has forty tins, a phone and until Friday. You’re going to make her ad: the idea, the storyboard, the prompt and the one repair every AI video needs.",
+ "ans": "To make a video ad with Muse, decide first what the viewer should do, then split 30 seconds into four or five scenes. Give Muse a clean photo of the product as a reference, describe the scenes in order with their sound, and say what must not change. When one moment is wrong, repair that moment and keep the rest.",
+ "tools": [
+  [
+   "Muse",
+   "Makes the video and the pictures",
+   "Muse Video 2 and Muse Image 2 came out on 16 December 2026",
+   "https://ai.meta.com/"
+  ],
+  [
+   "Your phone",
+   "Takes the one photo that matters",
+   "A window and a plain sheet of paper are enough",
+   ""
+  ],
+  [
+   "Claude or ChatGPT",
+   "Helps you sharpen the idea",
+   "Any plan will do",
+   ""
+  ]
+ ],
+ "scenes": [
+  {
+   "t": "The message",
+   "chat": [
+    [
+     "Meera",
+     "Hi! I need a video ad for our chai. 30 seconds. By Friday, please."
+    ],
+    [
+     "Meera",
+     "There’s no budget for a film crew. I have a phone, forty tins and a nephew."
+    ],
+    [
+     "You",
+     "That’s enough. One question before we start."
+    ]
+   ],
+   "say": [
+    "Most weak ads are weak before anybody opens a tool. Somebody asked for a video, somebody made a video, and nobody asked what it was for.",
+    "You have one question before Meera goes back to the counter. Make it a good one."
+   ],
+   "act": {
+    "type": "choose",
+    "q": "What do you ask her?",
+    "o": [
+     {
+      "t": "Which style do you like?",
+      "say": "She says “something modern”. You know as much as before.",
+      "v": 0
+     },
+     {
+      "t": "What should people do when they’ve seen it?",
+      "say": "“Come in and smell it,” she says. “Nobody leaves without a tin once they’ve smelled it.” Now you have an ad.",
+      "v": 2
+     },
+     {
+      "t": "How many followers do you have?",
+      "say": "“Three hundred, and one of them is my mum.” Good to know, but it doesn’t tell you what to film.",
+      "v": 1
+     }
+    ]
+   },
+   "then": "The answer decides everything that follows. The ad has one job now: make people want to walk in and smell the tea."
+  },
+  {
+   "t": "One idea",
+   "say": [
+    "A film of 30 seconds has room for one idea. If you put in three, people remember none of them.",
+    "You ask Claude for ideas and three of them are usable. Read them the way a stranger would, somebody who has never heard of Meera."
+   ],
+   "act": {
+    "type": "choose",
+    "q": "Which idea do you take?",
+    "o": [
+     {
+      "t": "Kettle and Clove. Quality tea, made with love, for the whole family.",
+      "say": "It’s kind and true, and it would fit a jam, a mattress or a bank. Nothing in it belongs to Meera.",
+      "v": 0
+     },
+     {
+      "t": "Our chai contains eleven spices from four regions, and each has its own story.",
+      "say": "This is interesting on a website. In 30 seconds, four regions are three too many.",
+      "v": 1
+     },
+     {
+      "t": "You can’t smell a video. So come in.",
+      "say": "It’s honest, it’s a little funny, and it ends with the thing she wants people to do.",
+      "v": 2
+     }
+    ]
+   },
+   "then": "Ask an AI for ten ideas, not for one. The first three are usually what everybody gets. The useful ones tend to come after that, and choosing is still your job."
+  },
+  {
+   "t": "The storyboard",
+   "say": [
+    "Before you spend a single generation, put the scenes in order. It costs nothing and it saves most of the wasted attempts.",
+    "A short ad usually needs a beginning that raises a question, a middle that shows the product being used, and an end that says what to do."
+   ],
+   "act": {
+    "type": "lab",
+    "lab": {
+     "type": "order",
+     "cfg": {
+      "items": [
+       {
+        "slot": "0 to 5 seconds",
+        "t": "A glass of chai, very close. Steam. Nobody says a word.",
+        "hint": "Start with something people want to look at.",
+        "why": "It’s quiet, and quiet is rare in a feed."
+       },
+       {
+        "slot": "5 to 10 seconds",
+        "t": "A voice: “You can’t smell this.”",
+        "hint": "What makes them stay? A small problem.",
+        "why": "Now they’ve noticed that something is missing."
+       },
+       {
+        "slot": "10 to 18 seconds",
+        "t": "The red kettle pours. You hear it.",
+        "hint": "Show the thing being made.",
+        "why": "The sound does half of the work here."
+       },
+       {
+        "slot": "18 to 24 seconds",
+        "t": "Three tins on the counter. The voice: “We can.”",
+        "hint": "Which scene shows what she sells?",
+        "why": "The product appears when people are curious about it, not before."
+       },
+       {
+        "slot": "24 to 30 seconds",
+        "t": "One tin. “Kettle and Clove, Mill Street. Come in and smell it.”",
+        "hint": "How does it end? With something to do.",
+        "why": "One name, one place, one thing to do."
+       }
+      ]
+     }
+    },
+    "goal": "Put the five scenes in the right order",
+    "win": "That’s a film. Now watch it."
+   }
+  },
+  {
+   "t": "Watch it before you make it",
+   "say": [
+    "Here’s the plan as a moving sketch. The pictures are ours, not Muse’s. A sketch like this shows you in half a minute whether the order works.",
+    "Watch it once with the words in mind. Would you know what to do at the end?"
+   ],
+   "act": {
+    "type": "film",
+    "frames": [
+     [
+      "tea1",
+      "",
+      5
+     ],
+     [
+      "tea1",
+      "You can’t smell this.",
+      5
+     ],
+     [
+      "tea2",
+      "",
+      8
+     ],
+     [
+      "tea3",
+      "We can.",
+      6
+     ],
+     [
+      "tea4",
+      "Come in and smell it.",
+      6
+     ]
+    ],
+    "note": "A sketch made from our own 3D pictures. It isn’t a video from Muse."
+   },
+   "then": "If the sketch is dull, the finished video will be dull with better lighting. Repair it now, while it’s only paper."
+  },
+  {
+   "t": "The photo Muse needs",
+   "say": [
+    "Muse has never seen Meera’s tin. If you only describe it, it will invent one, and it will invent a different one in every scene.",
+    "So you give it a photo as a reference. Meta says a reference image or video helps to keep the same characters and style from scene to scene. The photo doesn’t have to be beautiful. It has to be clear."
+   ],
+   "act": {
+    "type": "choose",
+    "q": "Which photo do you hand over?",
+    "o": [
+     {
+      "t": "The three tins",
+      "say": "Which of them is the product? Muse has to guess, and you’ll get a mixture of all three.",
+      "v": 0,
+      "img": "tea3"
+     },
+     {
+      "t": "The tin on plain paper",
+      "say": "One tin, the label facing the camera, nothing behind it. There’s nothing here to misunderstand.",
+      "v": 2,
+      "img": "tearef"
+     },
+     {
+      "t": "The glass of chai",
+      "say": "It’s lovely for the first scene, but the tin isn’t in it.",
+      "v": 1,
+      "img": "tea1"
+     }
+    ]
+   },
+   "then": "Take it at a window, without flash, and fill about half of the frame. If the label has small print, take a second photo of the label alone."
+  },
+  {
+   "t": "The prompt",
+   "say": [
+    "Now you write it down as if you were talking to a camera operator: what we see, in which order, what we hear, and what has to stay the same.",
+    "Switch the parts on one by one and see what each of them prevents."
+   ],
+   "act": {
+    "type": "lab",
+    "lab": {
+     "type": "prompt",
+     "cfg": {
+      "base": "Make a vertical 30-second ad for a chai shop.",
+      "who": "What you’d probably get",
+      "note": "Written by us to show what each part is for. Your results will look different.",
+      "parts": [
+       {
+        "t": "The scenes in order",
+        "add": "Scene 1, 5 seconds: a small glass of milky chai, very close, steam rising. Scene 2, 5 seconds: the same glass, the camera moves slowly closer. Scene 3, 8 seconds: a red kettle pours chai into the glass. Scene 4, 6 seconds: three tins on a wooden counter. Scene 5, 6 seconds: one tin alone, still.",
+        "why": "Now it follows your storyboard and doesn’t make up its own."
+       },
+       {
+        "t": "The reference",
+        "add": "The tin is the one in my reference photo. Keep its shape, its dark blue colour, the yellow lid and the word “chai” on the label in every scene.",
+        "why": "Without this, the tin changes colour halfway through."
+       },
+       {
+        "t": "The sound",
+        "add": "Sound: a quiet shop, pouring tea, no music until scene 4. A warm woman’s voice says “You can’t smell this” in scene 2 and “We can” in scene 4.",
+        "why": "Muse makes the sound together with the picture. If you say nothing, it chooses for you."
+       },
+       {
+        "t": "What to leave out",
+        "add": "No people’s faces, no extra text on the screen, no other brands.",
+        "why": "You’ll add the text yourself, where you can correct a typing mistake."
+       }
+      ],
+      "lines": [
+       {
+        "on": 0,
+        "a": "A cheerful montage: tea fields, a family, a sunset, a teapot.",
+        "b": "Glass, voice, kettle, tins, one tin. In your order."
+       },
+       {
+        "on": 1,
+        "a": "A tin that looks a bit like Meera’s. In the next shot it’s green.",
+        "b": "Her tin, from the first second to the last."
+       },
+       {
+        "on": 2,
+        "a": "A happy ukulele.",
+        "b": "You hear the tea being poured, and then two short sentences."
+       },
+       {
+        "on": 3,
+        "a": "A smiling woman holds up a sign that says “chia”.",
+        "b": "Nothing distracts, and nothing is misspelled."
+       }
+      ]
+     }
+    },
+    "goal": "Build the prompt, part by part",
+    "win": "Good. That’s a prompt somebody could film from."
+   }
+  },
+  {
+   "t": "One moment is wrong",
+   "chat": [
+    [
+     "You",
+     "Meera, have a look at this!"
+    ],
+    [
+     "Meera",
+     "Oh, that’s beautiful. But at 12 seconds the kettle is so dark. It looks like a crime film."
+    ]
+   ],
+   "say": [
+    "She’s right. It’s one moment in a video that is otherwise good. The new Muse lets you pick a moment in the clip and describe what should change there.",
+    "How you say it decides whether you get a repair or a new film."
+   ],
+   "act": {
+    "type": "choose",
+    "q": "What do you write?",
+    "o": [
+     {
+      "t": "Make it better and more professional.",
+      "say": "Better how? It changes the light, the kettle and the counter, and now scene 4 doesn’t match.",
+      "v": 0
+     },
+     {
+      "t": "Start again with the same prompt.",
+      "say": "You might be lucky. More likely the kettle is bright, and something else is wrong now.",
+      "v": 1
+     },
+     {
+      "t": "At this moment, make the light on the kettle warmer and brighter. Keep the camera, the kettle and everything else as they are.",
+      "say": "You said where, what and what stays. That’s a repair.",
+      "v": 2
+     }
+    ]
+   },
+   "then": "This sentence works in nearly every AI tool: change this one thing, keep everything else as it is."
+  },
+  {
+   "t": "Before it goes out",
+   "say": [
+    "Watch the finished video three times: once without sound, once with your eyes closed, and once looking only at the product.",
+    "Then go through these cards. What has to be put right before Friday, and what can stay?"
+   ],
+   "act": {
+    "type": "lab",
+    "lab": {
+     "type": "sort",
+     "cfg": {
+      "trays": [
+       "Fix it first",
+       "It can stay"
+      ],
+      "cards": [
+       {
+        "t": "In scene 4, the label says “chaj”.",
+        "a": 0,
+        "why": "A wrong name on the product is the one thing every customer notices."
+       },
+       {
+        "t": "The steam moves a bit more slowly than real steam.",
+        "a": 1,
+        "why": "Nobody comes in because of the physics of steam. It looks calm, so let it be."
+       },
+       {
+        "t": "The voice says “the best chai in the country”.",
+        "a": 0,
+        "why": "You can’t prove it, and you didn’t write it. Take it out."
+       },
+       {
+        "t": "The kettle is red. Meera’s real kettle is red too.",
+        "a": 1,
+        "why": "That’s how it is in the shop. Good."
+       },
+       {
+        "t": "There’s a sixth spice jar on the shelf that she doesn’t own.",
+        "a": 1,
+        "why": "It’s decoration. It would be different if she were selling the jar."
+       },
+       {
+        "t": "The tin looks twice as big as the glass. In real life it’s about the same height.",
+        "a": 0,
+        "why": "People buy a tin and expect that size. Show the product as it is."
+       }
+      ],
+      "end": "Name, size, price, promise: those have to be true. The rest may be a little bit of cinema."
+     }
+    },
+    "goal": "Fix it, or leave it?",
+    "win": "Meera posts it on Friday at four."
+   },
+   "then": "When you run it as an ad, look at the label too. Meta puts an “AI info” note on ads made or clearly changed with its own AI tools, and on ads where it detects other AI tools. It tells you before you publish."
+  }
+ ],
+ "end": [
+  "The video is out, and three people have already asked about the glass. We’re selling the glass now too.",
+  "It’s out! My nephew says the beginning is a bit slow, but people do come in and sniff.",
+  "Well, it’s a video. Could we try the one with the glass again next week?"
+ ],
+ "prompt": [
+  "The whole prompt, ready to change",
+  "Make a vertical 30-second ad for [shop], which sells [product].\n\nScene 1, 5 seconds: [the most beautiful close-up you have]. No voice.\nScene 2, 5 seconds: the same picture, the camera moves slowly closer. A [warm, calm] voice says: “[a small problem or question]”.\nScene 3, 8 seconds: [the product being made or used]. We hear [the real sound].\nScene 4, 6 seconds: [the product]. The voice says: “[the answer, in two or three words]”.\nScene 5, 6 seconds: [the product alone, still]. Leave the lower third empty, I’ll add text later.\n\nThe product is the one in my reference photo. Keep its shape, its colours and the label exactly the same in every scene.\nSound: [place], [one real sound], no music until scene 4.\nLeave out: faces, text on the screen, other brands.\n\nBefore you start, tell me which scene is unclear."
+ ],
+ "steps": [
+  "Ask what people should do after watching. Write it down in one sentence.",
+  "Put four or five scenes in order, with seconds. Add up the seconds.",
+  "Take one clear photo of the product, at a window, on plain paper.",
+  "Open Muse, add the photo as a reference, and paste your prompt.",
+  "Watch the result three times. Write down the moment that’s wrong, with its second.",
+  "Repair that one moment. Say what stays the same.",
+  "Add your text and the address yourself, in the editor you know.",
+  "Check name, size, price and promises. Then publish."
+ ],
+ "fix": [
+  [
+   "The product changes from scene to scene",
+   "Upload a clearer photo and name three details that must stay: shape, colour, the word on the label."
+  ],
+  [
+   "It ignores half of your scenes",
+   "Make the scenes one by one and join them. Shorter requests are easier to follow."
+  ],
+  [
+   "The spoken words sound odd",
+   "Shorten them. Two to six words per scene sound natural. Long sentences get rushed."
+  ],
+  [
+   "Muse isn’t available where you are",
+   "Use the same storyboard, photo and prompt with another video tool. The plan is the part that lasts."
+  ]
+ ],
+ "quiz": [
+  {
+   "q": "Why do you give Muse a photo of the product?",
+   "o": [
+    "So that the video gets sharper",
+    "So that the product looks the same in every scene",
+    "Because it can’t start without one"
+   ],
+   "a": 1,
+   "why": "It has never seen your product. Without a photo it invents one, scene after scene."
+  },
+  {
+   "q": "One moment in the video is too dark. What do you do?",
+   "o": [
+    "Start again from the beginning",
+    "Ask for a more professional version",
+    "Name the moment, name the change, and say what stays"
+   ],
+   "a": 2,
+   "why": "That way the good parts survive."
+  },
+  {
+   "q": "Which mistake do you have to repair?",
+   "o": [
+    "A wrong word on the label",
+    "Steam that’s a bit slow",
+    "A jar in the background"
+   ],
+   "a": 0,
+   "why": "Name, size, price and promise have to be true."
+  }
+ ],
+ "src": [
+  [
+   "Meta: the new Muse image and video features",
+   "https://about.fb.com/news/2026/12/introducing-muse-image-2-muse-video-2-new-ai-features/"
+  ],
+  [
+   "Meta Business Help: AI info on ads made with generative AI",
+   "https://www.facebook.com/business/help/1010479435004531"
+  ]
+ ]
+}

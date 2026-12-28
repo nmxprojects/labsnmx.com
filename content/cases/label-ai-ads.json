@@ -1,0 +1,372 @@
+{
+ "slug": "label-ai-ads",
+ "shop": "soap",
+ "order": 5,
+ "open": false,
+ "level": 2,
+ "min": 10,
+ "date": "2026-12-28",
+ "name": "Plain Soap",
+ "owner": "Nadia",
+ "role": "makes soap from six ingredients",
+ "title": "When does an AI ad need a label?",
+ "short": "Which AI ads need a label",
+ "job": "Her AI ad looks better than her soap",
+ "tool": "Meta’s AI info label",
+ "seo_title": "Do AI ads need a label? Learn the rules with real cases",
+ "seo_desc": "Sort real ad examples: what is fine, what needs an AI label and what you shouldn’t run at all. With the ASCI guidelines for India and Meta’s AI info label.",
+ "dek": "Nadia’s nephew has made an ad with AI. It’s gorgeous, and it’s a problem. You’ll learn what’s allowed, what needs a label, and what no label can repair.",
+ "ans": "An AI ad needs a label when something in it is artificial and could influence what people decide to buy, for example an invented person who recommends a product. Small corrections of light and colour don’t need one. A label doesn’t repair a lie: invented reviews and exaggerated results are out of bounds even if you label them.",
+ "tools": [
+  [
+   "Meta Ads Manager",
+   "Adds “AI info” when it knows or detects that AI was used",
+   "In India, the EU, New York, California and some other places you may be able to add the label yourself",
+   "https://www.facebook.com/business/help/1010479435004531"
+  ],
+  [
+   "The ASCI guidelines",
+   "What advertisers in India should follow",
+   "They take effect on 29 December 2026",
+   "https://mediabrief.com/the-explainer-asci-ai-labelling-rules/"
+  ],
+  [
+   "The real product on your desk",
+   "The best test of all",
+   "Hold it next to the picture",
+   ""
+  ]
+ ],
+ "scenes": [
+  {
+   "t": "The gorgeous ad",
+   "chat": [
+    [
+     "Nadia",
+     "My nephew made this with AI. Isn’t it fantastic?"
+    ],
+    [
+     "You",
+     "It is. May I see the soap?"
+    ],
+    [
+     "Nadia",
+     "…"
+    ],
+    [
+     "Nadia",
+     "It’s a bit smaller."
+    ]
+   ],
+   "say": [
+    "On the left is the ad. On the right is the soap, photographed as it is. Pull the line and count the differences."
+   ],
+   "act": {
+    "type": "compare",
+    "a": "soapai",
+    "b": "soaptrue",
+    "la": "The AI ad",
+    "lb": "The soap",
+    "alt": "Left: a huge golden bar of soap floating on a cloud of foam with flowers and gold drops. Right: a small plain bar of soap on a wooden board with a little foam"
+   },
+   "then": "The flowers are decoration, and everybody understands that. The size and the mountain of foam are something else. They tell you how the product works, and they’re not true."
+  },
+  {
+   "t": "Three trays",
+   "say": [
+    "Now it gets practical. In India, the advertising council ASCI has published guidelines that take effect on 29 December 2026. Other countries have rules of their own, but the logic is similar almost everywhere.",
+    "Read the card, then decide. It’s less about AI than you might think."
+   ],
+   "act": {
+    "type": "lab",
+    "lab": {
+     "type": "sort",
+     "cfg": {
+      "trays": [
+       "Fine as it is",
+       "Needs a label",
+       "Don’t run it"
+      ],
+      "cards": [
+       {
+        "t": "You make a photo of the soap a little brighter.",
+        "a": 0,
+        "why": "Light, colour and noise are normal retouching. It doesn’t change what people get."
+       },
+       {
+        "t": "A woman who doesn’t exist holds the soap and recommends it.",
+        "a": 1,
+        "why": "Artificial ambassadors are one of the clearest examples for a label."
+       },
+       {
+        "t": "“This soap saved my skin.” Priya, 34. Priya was written by AI.",
+        "a": 2,
+        "why": "An invented review stays an invented review, with or without a label."
+       },
+       {
+        "t": "AI writes the text for the ad, and Nadia checks it.",
+        "a": 0,
+        "why": "Writing help doesn’t need a label. The sentences still have to be true, of course."
+       },
+       {
+        "t": "A foaming sequence that shows five times more foam than the soap makes.",
+        "a": 2,
+        "why": "It exaggerates what the product does. A label doesn’t change that."
+       },
+       {
+        "t": "The soap flies through space on a paper rocket.",
+        "a": 0,
+        "why": "Nobody expects a rocket in the parcel. Obvious fantasy is fine."
+       },
+       {
+        "t": "A film shows a new kind of soap that hasn’t been made yet.",
+        "a": 1,
+        "why": "You may show it, but you have to say that it’s a picture of an idea."
+       },
+       {
+        "t": "An actress you like, made with AI, without asking her.",
+        "a": 2,
+        "why": "Using somebody’s face or voice without permission isn’t a question of labels."
+       }
+      ],
+      "end": "A label tells people how something was made. It can’t make it true."
+     }
+    },
+    "goal": "Fine, label it, or don’t run it?",
+    "win": "If you got the last tray right, you’ve understood the most important part."
+   }
+  },
+  {
+   "t": "What it says on the label",
+   "say": [
+    "You keep the invented presenter, because you like her, and you label the video. ASCI gives examples such as “Video created using AI”. Your own words are fine too, as long as people understand what’s artificial."
+   ],
+   "act": {
+    "type": "choose",
+    "q": "Which label is the clearest?",
+    "o": [
+     {
+      "t": "“Digitally enhanced experience”",
+      "say": "It sounds good and tells nobody anything. Many people will read it as praise.",
+      "v": 0
+     },
+     {
+      "t": "“Created using AI”, small and grey, in the last second",
+      "say": "The right words in a place where nobody can read them. That’s not much better than none.",
+      "v": 1
+     },
+     {
+      "t": "“The woman in this video was created using AI. The soap is real.”, readable from the first second",
+      "say": "It says what’s artificial and what isn’t. And it’s even a good sentence for the soap.",
+      "v": 2
+     }
+    ]
+   },
+   "then": "The second sentence is worth gold. When you say plainly what’s real, people believe you more easily."
+  },
+  {
+   "t": "And on Instagram?",
+   "say": [
+    "Meta has its own label, “AI info”. It’s added automatically when you make or clearly change an ad with Meta’s AI tools, and when Meta detects that another AI tool was used. In most cases you’ll find it behind the three dots, under “About this ad”."
+   ],
+   "act": {
+    "type": "choose",
+    "q": "Nadia asks: “If Meta adds the label, do I still have to do anything?”",
+    "o": [
+     {
+      "t": "No. Meta takes care of it.",
+      "say": "Meta’s label is Meta’s. The responsibility for the ad stays with the advertiser. ASCI says so explicitly.",
+      "v": 0
+     },
+     {
+      "t": "Yes. It’s behind three dots, and it doesn’t say what’s artificial. If the AI part matters for the decision to buy, say it in the ad itself.",
+      "say": "That’s it. In India and some other places you can also switch on a label yourself, which then stands visibly on the ad.",
+      "v": 2
+     },
+     {
+      "t": "Only if somebody complains.",
+      "say": "By then the ad has run, and so has the trust.",
+      "v": 0
+     }
+    ]
+   }
+  },
+  {
+   "t": "Repair the ad",
+   "say": [
+    "The nephew is a bit offended. He has talent, though. You show him how the same idea works with the real soap."
+   ],
+   "act": {
+    "type": "lab",
+    "lab": {
+     "type": "prompt",
+     "cfg": {
+      "base": "Make a luxurious ad for a bar of soap.",
+      "who": "What you’d probably get",
+      "note": "Written by us to show what each part is for.",
+      "parts": [
+       {
+        "t": "The real size",
+        "add": "Use the bar in my reference photo. It fits into the palm of a hand. Keep this size next to everything else in the picture.",
+        "why": "Size is a promise."
+       },
+       {
+        "t": "What it really does",
+        "add": "Show only a little foam, as in my second photo.",
+        "why": "You have a photo of the real foam. Use it."
+       },
+       {
+        "t": "The mood",
+        "add": "The mood comes from the light and the colour: morning light from the left, pale green wall, wet wooden board.",
+        "why": "You may be as generous as you like with light."
+       },
+       {
+        "t": "No invented claims",
+        "add": "No text in the picture, no seals, no awards, no people.",
+        "why": "AI likes to add a small gold seal that nobody ever gave you."
+       }
+      ],
+      "lines": [
+       {
+        "on": 0,
+        "a": "A bar of soap the size of a loaf of bread.",
+        "b": "A bar of soap the size of a bar of soap."
+       },
+       {
+        "on": 1,
+        "a": "A mountain of foam.",
+        "b": "A spoonful of foam. Like at home."
+       },
+       {
+        "on": 2,
+        "a": "Gold rain and roses.",
+        "b": "Morning light on wet wood. You can almost smell it."
+       },
+       {
+        "on": 3,
+        "a": "A seal: “No. 1 in skincare”.",
+        "b": "Nothing that you’d have to explain later."
+       }
+      ]
+     }
+    },
+    "goal": "Turn the gorgeous ad into an honest one",
+    "win": "It’s still a beautiful picture. And now it’s Nadia’s soap."
+   }
+  },
+  {
+   "t": "One last question",
+   "chat": [
+    [
+     "Nadia",
+     "We don’t have any reviews yet. Could AI write five nice ones to start with? Just until the real ones come in."
+    ]
+   ],
+   "say": [
+    "She means well. She’s nervous because the page looks empty."
+   ],
+   "act": {
+    "type": "choose",
+    "q": "What do you say?",
+    "o": [
+     {
+      "t": "“Fine, but only five.”",
+      "say": "Invented reviews are among the things that no label can repair. In many countries they’re against the law as well.",
+      "v": 0
+     },
+     {
+      "t": "“Let’s give ten bars to people on the street and ask them for an honest sentence. If one says it smells like grandma, we’ll print that.”",
+      "say": "Two days of patience and ten bars of soap. And “smells like grandma” is better than anything an AI would have written.",
+      "v": 2
+     },
+     {
+      "t": "“Write: many satisfied customers.”",
+      "say": "Without customers that’s the same lie in a shorter form.",
+      "v": 0
+     }
+    ]
+   },
+   "then": "An empty page with an honest sentence, “We’re new, tell us what you think”, is no reason to be ashamed."
+  }
+ ],
+ "end": [
+  "We’ve changed the ad. The nephew has photographed the real foam, and he’s prouder of it than of the cloud.",
+  "The label is on, and nobody minded. Two people asked how we made the woman.",
+  "I’m a bit confused now. Do we need a label or don’t we? Could you explain the three trays again?"
+ ],
+ "prompt": [
+  "Check an ad before it goes out",
+  "Look at this ad for [product]. These are the facts: size [..], what it does [..], what it doesn’t do [..].\n\nMake a table with four columns:\n1. What the ad shows or says\n2. Is it true according to my facts? Yes, no, or you can’t tell\n3. Is it artificial, and could it influence somebody’s decision to buy?\n4. What I should do: leave it, label it, or take it out\n\nBe strict. If something is only a feeling, say so. This doesn’t replace legal advice, so list the points that I should ask a lawyer about."
+ ],
+ "steps": [
+  "Put the real product next to the ad. Compare size, colour and effect.",
+  "Write down everything in the ad that’s artificial.",
+  "Ask about each point: could it change somebody’s mind about buying?",
+  "If it’s untrue, take it out. If it’s true but artificial, label it.",
+  "Write the label as a sentence that says what’s artificial.",
+  "Put it where people can read it from the beginning.",
+  "Check in the Ads Manager whether “AI info” will appear.",
+  "Save the original photos. If somebody asks, you can show them."
+ ],
+ "fix": [
+  [
+   "You aren’t sure whether you need a label",
+   "Then label it. A sentence too many hasn’t hurt anybody yet."
+  ],
+  [
+   "The label spoils the layout",
+   "Plan it in from the start, like the price. Then it isn’t a stain."
+  ],
+  [
+   "The agency says that nobody does this",
+   "Ask them to put in writing that they’ll take responsibility. This usually settles it."
+  ],
+  [
+   "You advertise in several countries",
+   "Follow the strictest rule of them all. It’s easier than making five versions."
+  ]
+ ],
+ "quiz": [
+  {
+   "q": "What needs a label?",
+   "o": [
+    "A brighter photo",
+    "A presenter who doesn’t exist",
+    "A text that AI has corrected"
+   ],
+   "a": 1,
+   "why": "She’s artificial, and people might trust her."
+  },
+  {
+   "q": "Is an invented review fine if you label it?",
+   "o": [
+    "Yes",
+    "No",
+    "Only on Instagram"
+   ],
+   "a": 1,
+   "why": "A label says how something was made. It doesn’t make it true."
+  },
+  {
+   "q": "Who’s responsible for the ad?",
+   "o": [
+    "The AI company",
+    "The platform",
+    "The advertiser"
+   ],
+   "a": 2,
+   "why": "In the end it’s your name on the soap."
+  }
+ ],
+ "note": "This lesson explains the rules in simple words. It isn’t legal advice.",
+ "src": [
+  [
+   "MediaBrief: the ASCI rules on AI labels, explained",
+   "https://mediabrief.com/the-explainer-asci-ai-labelling-rules/"
+  ],
+  [
+   "Meta Business Help: AI info on ads made with generative AI",
+   "https://www.facebook.com/business/help/1010479435004531"
+  ]
+ ]
+}

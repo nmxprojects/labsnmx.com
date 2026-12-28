@@ -1,0 +1,464 @@
+{
+ "slug": "product-photo-to-ad-with-pomelli",
+ "shop": "flowers",
+ "order": 3,
+ "open": false,
+ "level": 1,
+ "min": 10,
+ "date": "2026-12-28",
+ "name": "Stem",
+ "owner": "Ines",
+ "role": "arranges flowers and hates taking photos",
+ "title": "Turn a bad product photo into an ad with Google Pomelli",
+ "short": "From a bad photo to an ad with Pomelli",
+ "job": "Her flowers look sad in photos",
+ "tool": "Pomelli and Nano Banana",
+ "seo_title": "Google Pomelli: turn product photos into ads and videos",
+ "seo_desc": "Practise with a flower shop: what to fix by hand, what to leave to AI, how to crop, and which Pomelli format to choose for a photo or a clip.",
+ "dek": "Ines makes beautiful bouquets and terrible photos. You’ll repair the photo by hand first, let AI do the rest, and choose the right format for her Instagram.",
+ "ans": "Pomelli is a marketing tool from Google Labs that turns a few product photos or phone clips into on-brand pictures and short videos. It works best with one honest, well-lit photo. Clear the table and use window light yourself, let AI change the background, and never let it change the product you sell.",
+ "tools": [
+  [
+   "Pomelli",
+   "Makes posts, product shots and short videos in your brand’s colours",
+   "An experiment from Google Labs, in English, for adults. Not in every country",
+   "https://labs.google.com/pomelli/about/"
+  ],
+  [
+   "Nano Banana 3",
+   "Changes one thing in a picture and keeps the rest",
+   "Google’s picture model, for example in the Gemini app",
+   "https://gemini.google.com/"
+  ],
+  [
+   "A window",
+   "The best lamp you own",
+   "From nine to five",
+   ""
+  ]
+ ],
+ "scenes": [
+  {
+   "t": "The photo",
+   "chat": [
+    [
+     "Ines",
+     "This is my nicest bouquet. Why does it look like a waiting room?"
+    ],
+    [
+     "You",
+     "Because of everything that isn’t the bouquet."
+    ]
+   ],
+   "say": [
+    "Pull the line from left to right. It’s the same vase and the same flowers. Only the surroundings and the light are different."
+   ],
+   "act": {
+    "type": "compare",
+    "a": "flbad",
+    "b": "flgood",
+    "la": "Before",
+    "lb": "After",
+    "alt": "The same bouquet, first on a cluttered dark counter, then on plain pink paper with soft light"
+   },
+   "then": "People decide about a photo faster than they can read. They don’t think “bad light”. They think “sad flowers”."
+  },
+  {
+   "t": "What you do by hand",
+   "say": [
+    "AI can replace a background. It can also replace your roses with roses you’ve never sold. So sort the work first: what do you do yourself, what may AI do, and what should nobody do?"
+   ],
+   "act": {
+    "type": "lab",
+    "lab": {
+     "type": "sort",
+     "cfg": {
+      "trays": [
+       "Ines, by hand",
+       "AI",
+       "Nobody"
+      ],
+      "cards": [
+       {
+        "t": "Take the mug and the cable off the counter",
+        "a": 0,
+        "why": "Three seconds of work. AI would need to guess what’s behind them."
+       },
+       {
+        "t": "Carry the vase to the window",
+        "a": 0,
+        "why": "Real light on real petals. You can’t add that later without it looking painted."
+       },
+       {
+        "t": "Change the grey wall to pale pink",
+        "a": 1,
+        "why": "A background is a stage. You may change it."
+       },
+       {
+        "t": "Make the bouquet twice as full",
+        "a": 2,
+        "why": "The customer gets the smaller one, and then she’s disappointed. With good reason."
+       },
+       {
+        "t": "Make the picture wider for a banner",
+        "a": 1,
+        "why": "More pink wall to the left and right doesn’t deceive anybody."
+       },
+       {
+        "t": "Add roses, because roses sell better",
+        "a": 2,
+        "why": "There are no roses in it. That would be a different product."
+       },
+       {
+        "t": "Turn the flash off",
+        "a": 0,
+        "why": "The flash makes everything flat and grey. It’s the most common mistake of all."
+       }
+      ],
+      "end": "You may change the stage. You may not change the star."
+     }
+    },
+    "goal": "Who does it?",
+    "win": "Ten minutes of tidying up, and the rest is easy."
+   }
+  },
+  {
+   "t": "The frame",
+   "say": [
+    "Before anything goes to an AI tool, cut the picture. Everything that’s outside the frame can’t distract, and can’t confuse the tool either.",
+    "This is Ines’s shop. Cut a portrait picture for Instagram, with the vase as the star."
+   ],
+   "act": {
+    "type": "lab",
+    "lab": {
+     "type": "crop",
+     "cfg": {
+      "img": "/assets/cases/flowers.webp",
+      "alt": "A flower shop with buckets of flowers on the left, a phone on a tripod and a white vase with a bouquet on a green counter",
+      "ratio": [
+       4,
+       5
+      ],
+      "subject": [
+       0.53,
+       0.42,
+       0.115,
+       0.215
+      ],
+      "avoid": [
+       [
+        0.37,
+        0.49,
+        0.11,
+        0.51
+       ]
+      ],
+      "close": 0.42,
+      "checks": [
+       [
+        "whole",
+        "The whole bouquet and the vase are in it"
+       ],
+       [
+        "close",
+        "They fill about half of the height"
+       ],
+       [
+        "third",
+        "They stand a third of the way in, not in the middle"
+       ],
+       [
+        "clean",
+        "The tripod isn’t cut in half"
+       ]
+      ]
+     }
+    },
+    "goal": "Cut a portrait picture with the vase as the star",
+    "win": "That’s a post. You could stop here."
+   }
+  },
+  {
+   "t": "Your brand, as Pomelli sees it",
+   "say": [
+    "Pomelli reads your website first and makes a profile from it: colours, fonts, tone. Google calls it Business DNA. Everything it makes later is built on that profile.",
+    "So check it once, properly. Here’s what it found on Ines’s old website."
+   ],
+   "act": {
+    "type": "choose",
+    "q": "What do you correct first?",
+    "o": [
+     {
+      "t": "The green is a little bit lighter than on the shop sign.",
+      "say": "Worth correcting, and quick. But there’s something bigger.",
+      "v": 1
+     },
+     {
+      "t": "It says: “Affordable flowers for every budget.” That was a sentence from 2019.",
+      "say": "Every caption would sound like a discount shop. Ines sells a few careful bouquets a day. This one changes everything that comes after.",
+      "v": 2
+     },
+     {
+      "t": "The profile picture is square.",
+      "say": "That’s fine. It’s meant to be.",
+      "v": 0
+     }
+    ]
+   },
+   "then": "If you don’t have a website, you can still use the photo tools. You’ll just have to say more yourself each time."
+  },
+  {
+   "t": "Which format?",
+   "say": [
+    "Since December 2026, Pomelli can make three kinds of short videos. Together with a still picture that’s four choices. Ines has four small jobs for this week."
+   ],
+   "act": {
+    "type": "lab",
+    "lab": {
+     "type": "flow",
+     "cfg": {
+      "brief": "On her phone: five photos of bouquets, a few shaky clips from the market at dawn, and one very good photo of the vase.",
+      "tools": [
+       [
+        "Promo video",
+        "several photos, with music and text"
+       ],
+       [
+        "Highlight reel",
+        "the best moments from phone clips"
+       ],
+       [
+        "Motion image",
+        "one photo that moves a little"
+       ],
+       [
+        "Still picture",
+        "one photo, new background"
+       ]
+      ],
+      "jobs": [
+       {
+        "job": "Five bouquets for Mother’s Day",
+        "ask": "Five photos, and people should see all five. Which format?",
+        "ok": [
+         0
+        ],
+        "why": "Several scenes, one after the other, with the price as text.",
+        "hint": "Several photos should become one video."
+       },
+       {
+        "job": "The market at five in the morning",
+        "ask": "The clips are shaky, but they’re real. What do you make from them?",
+        "ok": [
+         1
+        ],
+        "why": "It picks the good seconds. You keep the real morning.",
+        "hint": "You have clips here, not photos."
+       },
+       {
+        "job": "A quiet story for the evening",
+        "ask": "One photo of the vase. It should breathe a little.",
+        "ok": [
+         2
+        ],
+        "why": "A little movement in the leaves is enough.",
+        "hint": "One photo, and it should move."
+       },
+       {
+        "job": "The picture for the shop’s web page",
+        "ask": "The vase on pale pink, and it should load quickly.",
+        "ok": [
+         3
+        ],
+        "why": "It doesn’t always have to move.",
+        "hint": "What loads fastest?"
+       }
+      ]
+     }
+    },
+    "goal": "Give each job the right format",
+    "win": "A week of posts, made from what’s already on her phone."
+   }
+  },
+  {
+   "t": "Change one thing",
+   "say": [
+    "For a single picture, Nano Banana 3 is the more precise tool. It’s good at changing one thing and leaving the rest alone, as long as you say what the rest is."
+   ],
+   "act": {
+    "type": "lab",
+    "lab": {
+     "type": "prompt",
+     "cfg": {
+      "base": "Make this photo nicer.",
+      "who": "What you’d probably get",
+      "note": "Written by us to show what each part is for.",
+      "parts": [
+       {
+        "t": "What changes",
+        "add": "Change only the background: a plain wall in pale pink, #E9B7C0.",
+        "why": "A colour code is clearer than “a nice pink”."
+       },
+       {
+        "t": "What stays",
+        "add": "Keep the vase, every flower and every leaf exactly as they are. Same number, same colours.",
+        "why": "This is the sentence that protects your product."
+       },
+       {
+        "t": "The light",
+        "add": "The light comes from the left, as in the original. Keep the shadow on the right.",
+        "why": "When the light doesn’t match, people notice that something is wrong, even if they can’t say what."
+       },
+       {
+        "t": "The space",
+        "add": "Leave the upper third empty for text.",
+        "why": "You’ll be glad about it when you add the price."
+       }
+      ],
+      "lines": [
+       {
+        "on": 0,
+        "a": "A marble table, candles, a sunset and a French balcony.",
+        "b": "A pale pink wall. Exactly that pink."
+       },
+       {
+        "on": 1,
+        "a": "The bouquet has grown. There are roses in it now.",
+        "b": "Ines’s bouquet, flower for flower."
+       },
+       {
+        "on": 2,
+        "a": "Two suns, one from each side.",
+        "b": "The shadow falls where it did before."
+       },
+       {
+        "on": 3,
+        "a": "The flowers touch the top edge.",
+        "b": "There’s room for “Friday, 40 bouquets”."
+       }
+      ]
+     }
+    },
+    "goal": "Write a request that changes only the wall",
+    "win": "Only the wall has changed. That’s how it should be."
+   }
+  },
+  {
+   "t": "Side by side",
+   "chat": [
+    [
+     "Ines",
+     "I have three versions now. I like the one with the roses best!"
+    ],
+    [
+     "You",
+     "Put your real bouquet next to the screen."
+    ]
+   ],
+   "say": [
+    "This is the last step, and it takes ten seconds. Look at the bouquet, look at the screen, and count."
+   ],
+   "act": {
+    "type": "choose",
+    "q": "Which version does she post?",
+    "o": [
+     {
+      "t": "The fullest one. It has 22 flowers and some of them are roses.",
+      "say": "The bouquet on the table has 14 flowers and no roses. She’d be selling something that doesn’t exist.",
+      "v": 0
+     },
+     {
+      "t": "The pink wall. 14 flowers in the picture, 14 on the table.",
+      "say": "The stage is new and the bouquet is hers. This one can go out.",
+      "v": 2
+     },
+     {
+      "t": "The original photo from the dark counter. It’s the honest one.",
+      "say": "It’s honest, but it’s dark, and it isn’t fair to the flowers either. Honest and well lit go together.",
+      "v": 1
+     }
+    ]
+   },
+   "then": "Keep the original photo. If a customer or a platform ever asks what the bouquet really looks like, you can show it."
+  }
+ ],
+ "end": [
+  "Somebody ordered the bouquet “from the pink picture”. It’s the first time that anybody ordered a picture of mine.",
+  "Much better. I moved the table to the window and I’m leaving it there.",
+  "The picture is pretty, but a customer asked where the roses are. We don’t have roses."
+ ],
+ "prompt": [
+  "Change the background, keep the product",
+  "Change only the background of this photo: [plain wall in #HEX, or a wooden table, or white paper].\n\nKeep the product exactly as it is: the same shape, the same colours, the same number of parts, the same label. Don’t add anything and don’t remove anything.\nThe light comes from the [left/right], as in the original. Keep a soft shadow on the other side.\nLeave the [upper third] empty for text.\n\nIf you can’t keep the product unchanged, tell me and don’t guess."
+ ],
+ "steps": [
+  "Clear the table. Everything that isn’t for sale goes.",
+  "Carry the product to a window and switch the flash off.",
+  "Take three photos: from the front, from a little above, and one close-up.",
+  "Crop the best one so that the product fills about half of the frame.",
+  "Open Pomelli and check the brand profile it made from your website.",
+  "Choose the format that fits what you have: photos, clips or a single picture.",
+  "Compare the result with the real product, side by side.",
+  "Publish it, and keep the original photo."
+ ],
+ "fix": [
+  [
+   "Pomelli isn’t available in your country",
+   "Crop the photo and change the background in the Gemini app or in Photoshop. The order of the work is the same."
+  ],
+  [
+   "The colours of the product have changed",
+   "Ask for the same edit again and name the colours. If it happens twice, only change the background with a mask."
+  ],
+  [
+   "The video has the wrong mood",
+   "Look at the brand profile again. The tone comes from there."
+  ],
+  [
+   "It looks too perfect",
+   "Use your own photo with less editing. One real petal on the table is worth more than a marble palace."
+  ]
+ ],
+ "quiz": [
+  {
+   "q": "What should you never let AI change?",
+   "o": [
+    "The wall",
+    "The thing you’re selling",
+    "The size of the picture"
+   ],
+   "a": 1,
+   "why": "The customer gets the real one."
+  },
+  {
+   "q": "You have shaky phone clips. Which Pomelli format fits?",
+   "o": [
+    "Highlight reel",
+    "Motion image",
+    "Promo video from photos"
+   ],
+   "a": 0,
+   "why": "It takes the good moments out of your clips."
+  },
+  {
+   "q": "What do you do before you open any tool?",
+   "o": [
+    "Write a long prompt",
+    "Clear the table and go to the window",
+    "Choose the music"
+   ],
+   "a": 1,
+   "why": "It’s the cheapest improvement there is."
+  }
+ ],
+ "src": [
+  [
+   "Google: Pomelli turns photos and clips into promo videos",
+   "https://blog.google/innovation-and-ai/models-and-research/google-labs/pomelli-features-update/"
+  ],
+  [
+   "Google: Photoshoot in Pomelli",
+   "https://blog.google/innovation-and-ai/models-and-research/google-labs/pomelli-photoshoot/"
+  ]
+ ]
+}

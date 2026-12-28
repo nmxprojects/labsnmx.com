@@ -1,0 +1,374 @@
+{
+ "slug": "write-an-ad-for-chatgpt",
+ "shop": "bikes",
+ "order": 4,
+ "open": false,
+ "level": 2,
+ "min": 11,
+ "date": "2026-12-28",
+ "name": "Second Gear",
+ "owner": "Arjun",
+ "role": "repairs bicycles and explains things well",
+ "title": "Write an ad that appears in ChatGPT",
+ "short": "An ad inside ChatGPT",
+ "job": "People ask AI before they ask him",
+ "tool": "ChatGPT Ads",
+ "seo_title": "ChatGPT ads: how to write one that helps, step by step",
+ "seo_desc": "Practise writing a ChatGPT ad on the page: which questions it fits, title and copy lengths, where the click should go and how to read the first week.",
+ "dek": "People used to ring Arjun when their bike made a noise. Now they ask ChatGPT. You’ll write an ad that stands below the answer and is useful enough to be clicked.",
+ "ans": "An ad in ChatGPT stands below an answer and is labelled as an ad. The reader has just asked a question, so the best ad offers the next step to that question. Keep the title between 16 and 24 characters and the text between 32 and 48, send the click to a page about exactly that problem, and count bookings, not clicks.",
+ "tools": [
+  [
+   "ChatGPT Ads",
+   "Shows labelled ads below answers",
+   "You book it in OpenAI’s own Ads Manager. Adults on the Free and Go plans see the ads",
+   "https://ads.openai.com/"
+  ],
+  [
+   "Your own web page",
+   "Where the click lands",
+   "One page per problem",
+   ""
+  ]
+ ],
+ "scenes": [
+  {
+   "t": "The phone is quiet",
+   "chat": [
+    [
+     "Arjun",
+     "Nobody rings any more. They come in and say “ChatGPT says it’s the bottom bracket”."
+    ],
+    [
+     "You",
+     "And? Is it?"
+    ],
+    [
+     "Arjun",
+     "Half of the time, yes. That’s the annoying part."
+    ]
+   ],
+   "say": [
+    "Somebody who asks an AI has a problem right now. That’s different from social media, where people wanted to look at cats and see your ad by accident.",
+    "OpenAI sells ads that stand below an answer, separate from it and labelled. OpenAI says that they don’t influence the answer."
+   ],
+   "act": {
+    "type": "choose",
+    "q": "Below which question should Arjun’s ad stand?",
+    "o": [
+     {
+      "t": "What is the history of the bicycle?",
+      "say": "Somebody is doing homework. He’ll read about penny-farthings and won’t need a repair.",
+      "v": 0
+     },
+     {
+      "t": "My bike clicks every time I push the pedal down. What is it?",
+      "say": "A problem, today, with a bike that he already owns. That’s the person.",
+      "v": 2
+     },
+     {
+      "t": "What are the best bikes under $500?",
+      "say": "He wants to buy a bike. Arjun repairs them. It’s close, but it’s not the same job.",
+      "v": 1
+     }
+    ]
+   },
+   "then": "In the Ads Manager you describe what your ad is about and whom it helps. Think in questions, not in keywords: what does somebody type one minute before they need you?"
+  },
+  {
+   "t": "Write the ad",
+   "say": [
+    "You have a title, a short text and a square picture. The title may have up to 50 characters, and 16 to 24 are recommended. The text may have up to 100, and 32 to 48 are recommended.",
+    "Write it here and watch what happens. Our examples below are there if you need a push."
+   ],
+   "act": {
+    "type": "adcard",
+    "question": "My bike clicks every time I push the pedal down. What is it?",
+    "answer": "A click once per turn often comes from the pedals, the crank or the bottom bracket. Take the pedals off, grease the threads and tighten them again. If it still clicks, have a workshop look at the bottom bracket.",
+    "name": "Second Gear, Mill Street",
+    "img": "bike",
+    "title": [
+     16,
+     24,
+     50
+    ],
+    "copy": [
+     32,
+     48,
+     100
+    ],
+    "bad": [
+     "best",
+     "number one",
+     "#1",
+     "amazing",
+     "cheap",
+     "!!",
+     "guarantee",
+     "world"
+    ],
+    "good": [
+     "click",
+     "noise",
+     "pedal",
+     "bracket",
+     "creak"
+    ],
+    "examples": [
+     [
+      "Best bike shop in town!!!",
+      "We are passionate about bikes and offer amazing quality service for everyone."
+     ],
+     [
+      "Is it still clicking?",
+      "Bring it in. We find the noise while you wait."
+     ],
+     [
+      "We find that clicking",
+      "Bring it by. Most clicks take us 20 minutes."
+     ]
+    ]
+   },
+   "then": "Did you notice that the good versions continue the conversation? The answer said what to try. The ad says what happens if it doesn’t help."
+  },
+  {
+   "t": "Where an ad may stand",
+   "say": [
+    "Not every conversation is a place for advertising. OpenAI keeps ads away from sensitive topics, for example health and politics. But even where it’s allowed, you should ask yourself whether you’d want to be there."
+   ],
+   "act": {
+    "type": "lab",
+    "lab": {
+     "type": "sort",
+     "cfg": {
+      "trays": [
+       "A good place",
+       "Better not"
+      ],
+      "cards": [
+       {
+        "t": "“How do I adjust my brakes?”",
+        "a": 0,
+        "why": "It’s exactly his job."
+       },
+       {
+        "t": "“I fell off my bike and my wrist hurts. What should I do?”",
+        "a": 1,
+        "why": "That’s a question for a doctor. An ad would be out of place, and near health topics it isn’t shown anyway."
+       },
+       {
+        "t": "“What does a yearly service for a bike include?”",
+        "a": 0,
+        "why": "Somebody is comparing. A clear price list would help."
+       },
+       {
+        "t": "“Which party will build more bike lanes?”",
+        "a": 1,
+        "why": "Politics. Stay out of it."
+       },
+       {
+        "t": "“My chain keeps falling off.”",
+        "a": 0,
+        "why": "A small, clear problem. Good for a small, clear ad."
+       },
+       {
+        "t": "“Write a poem about my grandfather’s old bike.”",
+        "a": 1,
+        "why": "A nice moment, and nobody needs a repair in it."
+       }
+      ],
+      "end": "The question is always the same: does the ad help this person with this problem?"
+     }
+    },
+    "goal": "Is this a place for Arjun’s ad?",
+    "win": "You’d be welcome in the first group, and only there."
+   }
+  },
+  {
+   "t": "The page behind the click",
+   "say": [
+    "Somebody taps on “Is it still clicking?”. Where does he land? Many campaigns lose their money here, because the ad talks about a noise and the page talks about the company."
+   ],
+   "act": {
+    "type": "choose",
+    "q": "Which page do you link?",
+    "o": [
+     {
+      "t": "The home page, with the big team photo",
+      "say": "Now he has to look for his own problem. Most people don’t.",
+      "v": 0
+     },
+     {
+      "t": "The price list with 64 repairs",
+      "say": "He doesn’t know what his repair is called. That’s why he asked.",
+      "v": 1
+     },
+     {
+      "t": "A page called “Your bike clicks. This is what we do.” With three causes, prices and a button to book.",
+      "say": "The same word in the ad and at the top of the page. He knows at once that he’s in the right place.",
+      "v": 2
+     }
+    ]
+   },
+   "then": "Write the page first and the ad second. Then the ad only has to promise what the page keeps."
+  },
+  {
+   "t": "The first week",
+   "say": [
+    "Arjun spent $25 a day for seven days. The numbers are invented, but the arithmetic is real. A repair brings him about $40 after costs."
+   ],
+   "table": [
+    [
+     "",
+     "Clicking noise",
+     "Yearly service"
+    ],
+    [
+     "Spent",
+     "$88",
+     "$87"
+    ],
+    [
+     "Clicks",
+     "41",
+     "96"
+    ],
+    [
+     "Bookings",
+     "6",
+     "1"
+    ],
+    [
+     "Cost of one booking",
+     "$14.67",
+     "$87.00"
+    ]
+   ],
+   "act": {
+    "type": "choose",
+    "q": "What do you tell him?",
+    "o": [
+     {
+      "t": "“Yearly service” is better. It got more than twice as many clicks.",
+      "say": "Clicks cost money. Bookings bring money. One booking for $87 is a loss.",
+      "v": 0
+     },
+     {
+      "t": "Move the budget to “Clicking noise” and keep watching. One week is short.",
+      "say": "Six bookings for $88 bring in about $240. It’s a good start, not a proof. In two weeks you’ll know more.",
+      "v": 2
+     },
+     {
+      "t": "Switch both off. Ads don’t work.",
+      "say": "One of them earned more than it cost. That would be a pity.",
+      "v": 0
+     }
+    ]
+   },
+   "then": "Always calculate as far as the thing you live on. For Arjun that’s a bike on the stand, not a click on a link."
+  },
+  {
+   "t": "And without an ad?",
+   "say": [
+    "There’s a second way into the answer, and you can’t buy it: being the source. If Arjun has a page that explains the clicking noise better than others do, AI tools and search engines have a reason to mention it. Nobody can promise that they will."
+   ],
+   "act": {
+    "type": "choose",
+    "q": "What does he put on that page?",
+    "o": [
+     {
+      "t": "The word “bike repair” forty times",
+      "say": "People used to do that. It didn’t read well then either.",
+      "v": 0
+     },
+     {
+      "t": "A short answer at the top, three causes with his own photos, what each repair costs, and the date",
+      "say": "It’s useful for a person, and easy to understand for a machine. That’s the same thing more often than you’d think.",
+      "v": 2
+     },
+     {
+      "t": "A video without any text",
+      "say": "Good for people who like to watch. Add the text below it, and it’s twice as useful.",
+      "v": 1
+     }
+    ]
+   },
+   "then": "The ad works from tomorrow and stops when you stop paying. The page takes longer and stays."
+  }
+ ],
+ "end": [
+  "Six clicking bikes this week. I’ve run out of grease. This is the best problem I’ve had all year.",
+  "Two came in and said “I saw you under the answer”. That’s a strange sentence, but I like it.",
+  "Lots of clicks and nobody came. Shall we look at the page again?"
+ ],
+ "prompt": [
+  "Ten questions people ask before they need you",
+  "I run [business] in [place]. We’re good at [three jobs].\n\nWrite ten questions that people would type into ChatGPT shortly before they need us. Use their words, not our technical terms. Leave out questions about health, politics and other sensitive topics.\n\nFor the three best questions, write:\n1. an ad title with 16 to 24 characters\n2. an ad text with 32 to 48 characters that offers the next step\n3. the heading of the page behind it, with the same key word\n\nCount the characters. No superlatives, and nothing that I couldn’t prove."
+ ],
+ "steps": [
+  "Write down the ten questions customers really ask you.",
+  "Choose one that has a clear next step.",
+  "Write the page for it: short answer, causes, prices, booking.",
+  "Open the Ads Manager and create one ad for that question.",
+  "Keep the title and the text within the recommended lengths.",
+  "Set a daily budget you could lose without worrying.",
+  "After a week, divide what you spent by the number of bookings.",
+  "Keep the better ad, and test one new question against it."
+ ],
+ "fix": [
+  [
+   "The ad hardly ever appears",
+   "Your topic may be too narrow. Describe the problem in two or three more ways."
+  ],
+  [
+   "Many clicks, no bookings",
+   "Compare the title of the ad with the heading of the page. They should talk about the same thing."
+  ],
+  [
+   "The text is rejected",
+   "Take out promises, superlatives and anything about health. Then submit it again."
+  ],
+  [
+   "ChatGPT ads aren’t available where you are",
+   "The questions and the page are useful anyway. Use them for search ads and for your own website."
+  ]
+ ],
+ "quiz": [
+  {
+   "q": "What does a good ad below an answer do?",
+   "o": [
+    "It repeats the answer",
+    "It offers the next step",
+    "It says that you’re the best"
+   ],
+   "a": 1,
+   "why": "The answer has been given. What comes after it?"
+  },
+  {
+   "q": "Ad A: 100 clicks, 1 booking. Ad B: 40 clicks, 6 bookings. Same cost. Which one stays?",
+   "o": [
+    "A",
+    "B",
+    "Neither"
+   ],
+   "a": 1,
+   "why": "You live on bookings."
+  },
+  {
+   "q": "Where should the click lead?",
+   "o": [
+    "To the home page",
+    "To your Instagram profile",
+    "To a page about exactly this problem"
+   ],
+   "a": 2,
+   "why": "The same word in the ad and on the page."
+  }
+ ],
+ "src": [
+  [
+   "OpenAI: Ads Manager for ChatGPT",
+   "https://ads.openai.com/"
+  ]
+ ]
+}
