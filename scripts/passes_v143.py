@@ -1,55 +1,52 @@
-"""v143 (28 Dec 2026): the Premium pass, /learn/premium-pass/.
+"""v143 (28 Dec 2026), v145: the Premium card, /learn/premium-pass/.
 
-Two passes. The studio pass (email, name, phone) opens every lesson. The Premium pass opens the five premium courses, and it is earned:
-  1. Bring two people. A personal link; when two people who came through it have each finished a lesson, Premium opens by itself.
-  2. Show what you made. A picture or a link and a few sentences. The studio looks at it (one email with two buttons, or the dashboard) and says yes or not yet.
-Nobody has to like, tag, follow or post in public: Instagram and Facebook treat "share to unlock" as spam, and it could cost the studio its accounts.
-The rest is in assets/premium-pass.js and in Code-Blog v52 (learn_me, learn_work, learnDecide)."""
+Two cards. The Workshop card (email, name, phone) opens every lesson. The Premium card opens the premium courses, and it is earned in one of two ways:
+  1. Bring two people. A personal link; when two people who came through it have each finished a lesson, the courses open by themselves.
+  2. Tag the studio. A post on LinkedIn or Instagram that tags NMX Labs; the person pastes the link. The studio looks at it (one email with two buttons,
+     or the dashboard) and says yes or not yet. Nobody checks what the post says about us, only that it's there. Meta's spam rules are strict about
+     "do this to get that", so the offer stands here and not in our own Instagram posts, and the first way never needs a post.
+The rest is in assets/premium-pass.js and in Code-Blog v54 (learn_me, learn_work, learnDecide)."""
 import html, json
 esc = lambda s: html.escape(str(s), quote=True)
-VER = '144'
-FAQ = [('What does Premium cost?', 'No money. You pay with something that helps us: two people who learn with us, or a piece of your own work that shows what the lessons are good for.'),
-       ('When does a person I invited count?', 'When they came through your link, got their own studio pass and finished their first lesson. You can see here how many have. We don’t show you who they are.'),
-       ('What can I send as my work?', 'Anything you made with the help of a lesson: a photo before and after, a poster, a cut video, a prompt with its result, a page. It doesn’t have to be perfect. It has to be yours.'),
-       ('Do I have to post it or tag you?', 'No. A like, a tag or a public post is never needed, and it doesn’t improve your chances. If you’ve posted your work already, you can simply send us the link.'),
-       ('What happens to my picture?', 'It reaches us in one email. We look at it and answer you. We show it on this site only if you tick the box for that, and you can change your mind at any time.'),
-       ('I signed up before 29 December 2026. Do I have to do this?', 'No. You were promised the premium courses, and you keep them. Type the same email address and everything is open.')]
+VER = '147'
+FAQ = [('What does the Premium card cost?', 'No money. You pay with something that helps us: two people who learn with us, or a post that tells others about Learn.'),
+       ('When does a person I invited count?', 'When they came through your link, got their own Workshop card and finished their first lesson. You can see here how many have. We don’t show you who they are.'),
+       ('What do I have to write in the post?', 'Whatever you really think. It has to be public and it has to tag us. We don’t judge what you say, and a like or a follow doesn’t count for anything.'),
+       ('Why does the text say that the post opens courses?', 'Because it does, and the people who read you should know. In many countries it’s also a rule that you say what you get for a post.'),
+       ('Which link do I paste?', 'The link to the post itself, not to your profile. On LinkedIn, open the three dots on your post and choose “Copy link to post”. On Instagram, tap the share symbol under your post or reel and choose “Copy link”. Stories don’t work, because they’re gone after a day.'),
+       ('Can I delete the post later?', 'It’s your post, so yes. Please leave it until you’ve got our answer.'),
+       ('I had a pass before 29 December 2026. Do I have to do this?', 'No. If the premium courses were open for you, they stay open. Type the same email address and everything is there.')]
 def page(BL, ps):
     import studio_v135 as st, school_v137 as sc
     url = '/learn/premium-pass/'; SITE = st.SITE; k = sum(len(c['lessons']) for c in ps); m = sum(c['min'] for c in ps)
-    ts = sc.data(); lessons = ''.join(f'<optgroup label="{esc(t["title"])}">' + ''.join(f'<option>{esc(l["short"])}</option>' for l in t['lessons']) + '</optgroup>' for t in ts)
-    try: import cases_v142 as mc; cs = mc.data(); lessons = '<optgroup label="Mill Street">' + ''.join(f'<option>{esc(c["short"])}</option>' for c in cs) + '</optgroup>' + lessons
-    except Exception: pass
-    card = lambda cls, t, s: f'<div class="ppc {cls}"><img src="/assets/nmx-logo{"" if cls == "ppc--g" else "-white"}.png" alt="" width="75" height="28"><b>{t}</b><span>{s}</span></div>'
     body = f'''<main class="shp pp">
-<header class="wrap pp-h"><div><p class="crumbs"><a href="/">Home</a> / <a href="/learn/">Learn</a> / Premium pass</p><h1>The Premium pass</h1>
-<p class="dek">It opens five complete courses with {k} lessons, and you don’t pay with money. Bring two people, or show us something you made.</p><p><a class="bx" href="#earn">Get yours</a></p></div>
-<div class="pp-v" aria-hidden="true">{card('ppc--s', 'Studio pass', 'Every lesson')}{card('ppc--g', 'Premium pass', 'The five courses')}</div></header>
-<section class="wrap pp-host" id="earn" aria-label="Get the Premium pass">
-<div class="pp-first" data-pass-ask><div><h2>First, your studio pass</h2><p>It takes your email, name and phone number, and it opens every lesson at once. After that you’ll find your two ways to Premium right here.</p></div><div class="pp-form">{st.pass_form('premium')}</div></div>
-<div class="pp-have" data-pp-have hidden><h2>Your Premium pass is open</h2><p>All five courses are yours. Where do you want to begin?</p><ul>{''.join(f'<li><a href="/learn/{c["slug"]}/">{esc(c["title"])}<span>{len(c["lessons"])} lessons, {c["min"]} min</span></a></li>' for c in ps)}</ul></div>
+<header class="pp-top"><div class="wrap pp-h"><div><p class="crumbs"><a href="/">Home</a> / <a href="/learn/">Learn</a> / Premium card</p><h1>The Premium card</h1>
+<p class="dek">It opens {st.WORD.get(len(ps), str(len(ps))).lower()} complete courses with {k} lessons, and you don’t pay with money. Bring two people, or tag us in a post.</p><p><a class="bx" href="#earn">Get yours</a></p></div>
+<div class="pp-v" data-key3="master" data-key3-name aria-hidden="true"><img src="/assets/keys/master.webp?v={VER}" alt="" width="1000" height="760" decoding="async"></div></div></header>
+<section class="wrap pp-host" id="earn" aria-label="Get the Premium card">
+<div class="pp-first" data-pass-ask><div><h2>First, your Workshop card</h2><p>It takes your email, name and phone number, and it opens every lesson at once. After that you’ll find your two ways to the Premium card right here.</p></div><div class="pp-form">{st.pass_form('premium')}</div></div>
+<div class="pp-have" data-pp-have hidden><h2>You have the Premium card</h2><p>All {len(ps)} courses are open. Where do you want to begin?</p><p class="pp-b"><button type="button" class="bx bx--l" data-pp-save="master" hidden>Save your card as a picture</button></p><ul>{''.join(f'<li><a href="/learn/{c["slug"]}/">{esc(c["title"])}<span>{len(c["lessons"])} lessons, {c["min"]} min</span></a></li>' for c in ps)}</ul></div>
 <div class="pp-desk" data-pp-desk hidden>
 <h2 class="pp-t">Choose one way</h2><p class="pp-s" data-pp-msg role="status" aria-live="polite"></p>
-<div class="pp-2"><section class="pp-w" aria-labelledby="h-w1"><h3 id="h-w1">Bring two people</h3><p>Send your link to people who’d enjoy the lessons. When two of them have finished their first lesson, Premium opens by itself, for you and without waiting.</p>
+<div class="pp-2"><section class="pp-w" aria-labelledby="h-w1"><h3 id="h-w1">Bring two people</h3><p>Send your link to people who’d enjoy the lessons. When two of them have finished their first lesson, the Premium card comes by itself, without waiting.</p>
 <label class="pp-l">Your link<input type="text" readonly data-pp-link value="" aria-label="Your personal link"></label>
 <div class="pp-b"><button type="button" class="bx" data-pp-copy>Copy the link</button><a class="bx bx--l" data-pp-wa target="_blank" rel="noopener" href="#">WhatsApp</a><a class="bx bx--l" data-pp-mail href="#">Email</a></div>
 <div class="pp-p" data-pp-people><i></i><i></i><p><b data-pp-ready>0 of 2</b> <span data-pp-joined>Nobody has joined yet.</span></p></div></section>
-<section class="pp-w pp-w--2" aria-labelledby="h-w2"><h3 id="h-w2">Show what you made</h3><p>Take something from a lesson, make your own version, and send it to us. A person looks at it, so it can take a day or two.</p>
-<div data-pp-wait hidden><p class="pp-n"><b>We have it. Thank you.</b> We’ll look at it and write to you by email.</p></div>
+<section class="pp-w pp-w--2" aria-labelledby="h-w2"><h3 id="h-w2">Tag us in a post</h3><p>Tell your people about Learn on LinkedIn or Instagram, and paste the link here. A person looks at it, so it can take a day.</p>
+<div data-pp-wait hidden><p class="pp-n"><b>We have your link. Thank you.</b> We’ll take a look and write to you by email.</p></div>
 <form data-pp-work novalidate><p class="pp-n" data-pp-note hidden></p>
-<label class="pp-l">Which lesson helped you?<select name="lesson"><option value="">Choose a lesson</option>{lessons}</select></label>
-<label class="pp-l">What did you make, and what did you change?<textarea name="how" rows="4" maxlength="900" placeholder="Two or three sentences are enough."></textarea></label>
-<div class="pp-f"><label class="pp-u"><input type="file" accept="image/*" name="pic"><span data-pp-pic>Add a picture</span></label><img alt="Your picture" data-pp-prev hidden></div>
-<label class="pp-l">Is it online? Then paste the link. <span>(Optional)</span><input type="url" name="link" inputmode="url" placeholder="https://"></label>
-<label class="chk"><input type="checkbox" name="show"><span>You may show my work on labsnmx.com with my first name. (Optional)</span></label>
-<p class="spf-m" data-pp-err role="status" aria-live="polite"></p><button type="submit" class="bx">Send it to the studio</button></form></section></div>
-<p class="pp-fine">When you recommend us, please say that your link helps you get Premium. The message we’ve prepared says it already.</p></div></section>
-<section class="pz pp-c" aria-labelledby="h-c"><div class="wrap"><div class="pre-list"><div class="pz-h"><h2 id="h-c">What it opens</h2><p>Five courses, {m} minutes in all. In each one you finish something real.</p></div>
-<ul class="pre-cards">{''.join(f'<li><a href="/learn/{c["slug"]}/">{st.PIC(c["room"], "")}<span class="pc-k">{st.PRE}<span>{len(c["lessons"])} lessons, {c["min"]} min</span></span><h3>{esc(c["title"])}</h3><p>{esc(c["short"])}</p></a></li>' for c in ps)}</ul></div></div></section>
+<div class="pp-seg" role="group" aria-label="Where do you want to post?"><button type="button" data-pp-net="linkedin" aria-pressed="true">LinkedIn</button><button type="button" data-pp-net="instagram" aria-pressed="false">Instagram</button></div>
+<ol class="pp-st"><li><b>Take your card with you</b><span>It’s a picture with your name on it. A photo or a reel of your own works just as well.</span><button type="button" class="bx bx--l" data-pp-save="house" hidden>Save your card as a picture</button></li>
+<li><b>Write what you think, and tag us</b><span>Our tag is <a href="https://www.linkedin.com/company/nmxlabs" target="_blank" rel="noopener" data-pp-tag>NMX Labs</a>. Here’s a start, change it as you like:</span><textarea rows="5" data-pp-text aria-label="Text for your post"></textarea><div class="pp-b"><button type="button" class="bx bx--l" data-pp-ct>Copy the text</button><a class="bx bx--l" href="https://www.linkedin.com/feed/" target="_blank" rel="noopener" data-pp-go>Open LinkedIn</a></div></li>
+<li><b>Paste the link to your post</b><input type="url" name="link" inputmode="url" autocomplete="off" placeholder="https://www.linkedin.com/posts/…" aria-label="Link to your post"></li></ol>
+<p class="spf-m" data-pp-err role="status" aria-live="polite"></p><button type="submit" class="bx">Send the link</button></form></section></div>
+<p class="pp-fine">Please tell people that your link or your post helps you get the Premium card. The texts we’ve prepared say it already.</p></div></section>
+<section class="pz pp-c" aria-labelledby="h-c"><div class="wrap"><div class="pre-list"><div class="pz-h"><h2 id="h-c">What it opens</h2><p>{st.WORD.get(len(ps), len(ps))} courses, about {round(m / 60)} hours in all. In each one you finish something real.</p></div>
+{st.filters(ps)}<ul class="pre-cards" data-pre-list>{''.join(st.tile(c) for c in ps)}</ul></div></div></section>
 <section class="wrap shq" aria-labelledby="h-faq"><h2 id="h-faq">Good to know</h2><div>{sc.small(FAQ)}</div></section>
 </main>
 '''
-    desc = f'The Premium pass opens five courses with {k} lessons on 3D websites, reels, AI agents and more. Get it by bringing two people or by showing something you made.'
-    ld = [{'@context': 'https://schema.org', '@type': 'WebPage', 'name': 'The Premium pass', 'description': desc, 'url': SITE + url}, sc.crumbs(('Home', '/'), ('Learn', '/learn/'), ('Premium pass', url)),
+    desc = f'The Premium card opens {len(ps)} courses with {k} lessons on Claude, ChatGPT, 3D websites, reels and AI agents. Get it by bringing two people or by tagging us in a post.'
+    ld = [{'@context': 'https://schema.org', '@type': 'WebPage', 'name': 'The Premium card', 'description': desc, 'url': SITE + url}, sc.crumbs(('Home', '/'), ('Learn', '/learn/'), ('Premium card', url)),
           {'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in FAQ]}]
-    BL.wr('learn/premium-pass/index.html', BL.page(url, 'The Premium pass: how to open the five premium courses', desc, body, ld, '/learn/', f'{SITE}/assets/studio/still-web.jpg', extra_css=sc.CSS + f'<link rel="stylesheet" href="/assets/premium-pass.css?v={VER}">\n', extra_js=sc.PASS + f'<script defer src="/assets/premium-pass.js?v={VER}"></script>\n').replace('<html lang="en-IN">', '<html lang="en">', 1))
+    BL.wr('learn/premium-pass/index.html', BL.page(url, f'The Premium card: how to open the {len(ps)} premium courses', desc, body, ld, '/learn/', f'{SITE}/assets/studio/still-web.jpg', extra_css=sc.CSS + f'<link rel="stylesheet" href="/assets/premium-pass.css?v={VER}">\n', extra_js=sc.PASS + f'<script defer src="/assets/premium-pass.js?v={VER}"></script>\n').replace('<html lang="en-IN">', '<html lang="en">', 1))

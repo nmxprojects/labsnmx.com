@@ -8,6 +8,11 @@
   "make": "A working product page with one 3D object people can move",
   "need": "A computer, and Claude or ChatGPT. Sonnet 5.6 comes with Claude’s free plan; GPT-6.3 Astra needs a paid ChatGPT plan.",
   "who": "Designers, freelancers and shop owners. No coding needed, but you should be comfortable copying files.",
+  "tags": [
+   "claude",
+   "chatgpt",
+   "make"
+  ],
   "lessons": [
    {
     "t": "Pick the one thing people can move",
@@ -38,6 +43,89 @@
   "min": 37
  },
  {
+  "slug": "teach-claude-your-brand",
+  "room": "brand",
+  "title": "Teach Claude your brand voice",
+  "short": "So it writes like you, on any day",
+  "dek": "Show Claude ten texts that sound like you, turn them into rules it can follow, and build a skill it opens by itself. Then a blind test tells you whether it really got better.",
+  "make": "A brand skill you can use in every chat and hand to your team",
+  "need": "Claude, and ten texts you’re proud of. Skills need code execution and file creation switched on in the settings.",
+  "who": "Founders, freelancers and marketing teams who rewrite everything an AI gives them. No coding.",
+  "tags": [
+   "claude"
+  ],
+  "lessons": [
+   {
+    "t": "Collect evidence, not adjectives",
+    "d": "“Warm, bold, premium” teaches Claude nothing. Ten real texts teach it almost everything.",
+    "m": 8
+   },
+   {
+    "t": "Give every rule a home",
+    "d": "Preferences, project, skill or connector: put a rule in the wrong place and Claude will forget it at the worst moment.",
+    "m": 6
+   },
+   {
+    "t": "Write the skill",
+    "d": "One folder, one main file, three helpers. The complete text is here, ready to fill in.",
+    "m": 9
+   },
+   {
+    "t": "The ten-text trial",
+    "d": "How do you know that it’s better, and not just different? With ten tasks, a coin and an honest colleague.",
+    "m": 8
+   },
+   {
+    "t": "Hand it over, and keep it alive",
+    "d": "Your team gets the same voice. And in three months it still sounds like you.",
+    "m": 6
+   }
+  ],
+  "min": 37
+ },
+ {
+  "slug": "chatgpt-product-shoot",
+  "room": "shoot",
+  "title": "A product shoot in ChatGPT Images",
+  "short": "Twelve pictures that belong together",
+  "dek": "Give ChatGPT a passport for your product, plan twelve pictures as twelve jobs, make them look like one afternoon, repair single spots, and check that they’re true enough to sell with.",
+  "make": "Twelve matching product pictures, and a brief you can use for the next product",
+  "need": "ChatGPT with Images, a phone for four reference photos, and your product.",
+  "who": "Online shops, small brands and designers who can’t book a studio for every product.",
+  "tags": [
+   "chatgpt",
+   "video"
+  ],
+  "lessons": [
+   {
+    "t": "The product passport",
+    "d": "ChatGPT has never held your product in its hands. Four photos and twelve facts make up for that.",
+    "m": 7
+   },
+   {
+    "t": "Twelve pictures, one shoot",
+    "d": "A shoot isn’t twelve nice pictures. It’s twelve jobs that look as if they’d been done on the same afternoon.",
+    "m": 7
+   },
+   {
+    "t": "The first one, then the others",
+    "d": "Spend half of your time on picture one. After that the series nearly makes itself, if you change only one thing at a time.",
+    "m": 9
+   },
+   {
+    "t": "Repair instead of redo",
+    "d": "The picture’s perfect, apart from one letter. How to fix one spot without losing the other ninety-nine percent.",
+    "m": 8
+   },
+   {
+    "t": "True enough to sell with",
+    "d": "A picture may be made by an AI. The product in it has to be the one that arrives in the parcel.",
+    "m": 7
+   }
+  ],
+  "min": 38
+ },
+ {
   "slug": "reels-and-product-ads",
   "room": "reel",
   "title": "Reels and product ads",
@@ -46,6 +134,9 @@
   "make": "A finished 15-second product reel, and a storyboard you can reuse",
   "need": "A phone. An AI video tool is optional.",
   "who": "Small brands, creators and designers who make their own content.",
+  "tags": [
+   "video"
+  ],
   "lessons": [
    {
     "t": "One reel, one idea",
@@ -76,6 +167,88 @@
   "min": 34
  },
  {
+  "slug": "claude-sheets-cockpit",
+  "room": "cockpit",
+  "title": "A business cockpit in Claude Sheets",
+  "short": "Five numbers and one decision every Monday",
+  "dek": "Choose the five numbers that change what you do, build a sheet that checks itself, connect it to your apps, and test a decision with two sliders before you spend anything.",
+  "make": "A cockpit with five live numbers, a what-if slider and a Monday page",
+  "need": "Claude with Sheets. It’s on all plans but still being rolled out; until you have it, Excel or Google Sheets works too. Dashboards and scheduled tasks need a paid plan.",
+  "who": "Shop owners, freelancers and small teams who decide by feeling and would like to know.",
+  "tags": [
+   "claude"
+  ],
+  "lessons": [
+   {
+    "t": "Five numbers, not fifty",
+    "d": "A cockpit isn’t a report. If a number doesn’t change what you do on Monday, it doesn’t get a seat.",
+    "m": 7
+   },
+   {
+    "t": "Build a sheet that can’t lie",
+    "d": "Three tabs, one check row, and a rule: Claude writes the formulas, the sheet does the sums.",
+    "m": 9
+   },
+   {
+    "t": "Fill it from your apps",
+    "d": "A tab that loads itself is wonderful. Three things about it surprise people, and one of them can be embarrassing.",
+    "m": 7
+   },
+   {
+    "t": "Ask “what if” before you spend",
+    "d": "Two sliders and one honest formula can stop a bad idea while it’s still cheap.",
+    "m": 8
+   },
+   {
+    "t": "The Monday page",
+    "d": "Ten minutes, one page, one decision. Claude prepares it, you decide.",
+    "m": 8
+   }
+  ],
+  "min": 39
+ },
+ {
+  "slug": "gpt-to-chatgpt-plugin",
+  "room": "helper",
+  "title": "From custom GPT to ChatGPT plugin",
+  "short": "Build the helper your old GPT wanted to be",
+  "dek": "Custom GPTs were switched off on 11 December 2026. Save what yours knew, cut it into clear jobs, build a plugin with Plugin Creator, and send twelve awkward customers through it.",
+  "make": "A tested ChatGPT plugin with your own skills, ready to share",
+  "need": "ChatGPT with plugins, and the instructions and files of your old GPT if you have one. You can also start from nothing.",
+  "who": "Everybody who built a custom GPT, and everybody who answers the same questions every day.",
+  "tags": [
+   "chatgpt"
+  ],
+  "lessons": [
+   {
+    "t": "Save what your GPT knew",
+    "d": "Custom GPTs were switched off on 11 December 2026. What they knew isn’t lost, if you look in the right places.",
+    "m": 6
+   },
+   {
+    "t": "One job per skill",
+    "d": "Your old GPT did eleven things a little. The new helper does one thing so well that you stop checking it.",
+    "m": 8
+   },
+   {
+    "t": "Build it with Plugin Creator",
+    "d": "You describe it in a chat, ChatGPT builds the folder. Then you open it and look inside.",
+    "m": 9
+   },
+   {
+    "t": "Twelve awkward customers",
+    "d": "Nice test questions prove nothing. Here are twelve people who’ll find every weak spot in half an hour.",
+    "m": 8
+   },
+   {
+    "t": "Give it to others, safely",
+    "d": "A ZIP for a friend, a share for the team, and one name for the day when it gets something wrong.",
+    "m": 6
+   }
+  ],
+  "min": 37
+ },
+ {
   "slug": "talking-head-shorts",
   "room": "talk",
   "title": "Talking-head shorts",
@@ -84,6 +257,10 @@
   "make": "One finished vertical short from a raw recording, and an edit you can repeat",
   "need": "A phone or camera. For lesson four, a computer with Claude Code.",
   "who": "Anyone who talks to a camera: founders, teachers, creators, sales teams.",
+  "tags": [
+   "video",
+   "claude"
+  ],
   "lessons": [
    {
     "t": "Record A-roll that is easy to cut",
@@ -114,6 +291,47 @@
   "min": 37
  },
  {
+  "slug": "chatgpt-research-desk",
+  "room": "desk",
+  "title": "ChatGPT as your research desk",
+  "short": "From “look into it” to one page that decides",
+  "dek": "Turn a vague wish into a question that can be answered, choose the sources before ChatGPT reads them, check the five claims that carry everything, and write one page somebody can sign.",
+  "make": "A one-page decision with an evidence table behind it",
+  "need": "ChatGPT with deep research, and one real decision you have to make this month.",
+  "who": "Founders, consultants and marketing people who have to recommend something and stand by it.",
+  "tags": [
+   "chatgpt"
+  ],
+  "lessons": [
+   {
+    "t": "The question ladder",
+    "d": "“Research the market for me” gives you twenty pages. A good question gives you an answer.",
+    "m": 7
+   },
+   {
+    "t": "Fence in the sources",
+    "d": "ChatGPT reads what you let it read. Decide who gets a say before the first page is opened.",
+    "m": 8
+   },
+   {
+    "t": "The evidence table",
+    "d": "Five clicks separate a report from a rumour. We’ll show you which five.",
+    "m": 9
+   },
+   {
+    "t": "Let it argue against you",
+    "d": "ChatGPT likes to agree with you. So give the job of disagreeing to a chat that doesn’t know who you are.",
+    "m": 7
+   },
+   {
+    "t": "One page that decides something",
+    "d": "Twenty pages get filed. One page gets signed. Here’s how to write it, and how to keep it honest for a year.",
+    "m": 7
+   }
+  ],
+  "min": 38
+ },
+ {
   "slug": "agent-workflows",
   "room": "agent",
   "title": "Agents for your weekly work",
@@ -122,6 +340,10 @@
   "make": "One weekly job that is waiting for you, prepared, when you sit down",
   "need": "A paid plan with Claude or ChatGPT for schedules. The apps you already use.",
   "who": "Freelancers, small teams and studio owners. No coding.",
+  "tags": [
+   "claude",
+   "chatgpt"
+  ],
   "lessons": [
    {
     "t": "Choose the right job",
@@ -160,6 +382,10 @@
   "make": "One printed object that fits what it’s for",
   "need": "Claude Pro, Max or Ultra, because 3D Builds is in beta on those plans. A ruler. A printer is optional.",
   "who": "Designers, makers, shop owners. No CAD experience.",
+  "tags": [
+   "claude",
+   "make"
+  ],
   "lessons": [
    {
     "t": "What 3D Builds is good for",

@@ -1,7 +1,7 @@
 /* NMX Labs, v142: Mill Street. The street you can walk along, the decisions, and the pieces that only the stories use. */
 (function () {
   'use strict';
-  var D = document, move = !matchMedia('(prefers-reduced-motion: reduce)').matches, V = '?v=143';
+  var D = document, move = !matchMedia('(prefers-reduced-motion: reduce)').matches, V = '?v=147';
   function $(s, c) { return (c || D).querySelector(s); }
   function $$(s, c) { return Array.prototype.slice.call((c || D).querySelectorAll(s)); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -23,8 +23,8 @@
   });
   var c0 = $('[data-count-c]'); if (c0) { var nn = $$('.strt .is-done').length; $('b', c0).textContent = nn; c0.hidden = !nn; }
 
-  var story = $('[data-story]'); if (!story) return;
-  var slug = story.getAttribute('data-lesson'), firsts = [], total = +story.getAttribute('data-story');
+  var story = $('[data-story]'), peek = $('[data-peek]'); if (!story && !peek) return;                                // v145: the previews on /learn/ use the same pieces
+  var slug = story ? story.getAttribute('data-lesson') : '', firsts = [], total = story ? +story.getAttribute('data-story') : 0;
 
   /* ---------------- messages arrive one after the other */
   $$('.msgs').forEach(function (c) { var li = $$('li', c); li.forEach(function (x, i) { x.style.setProperty('--i', i); }); });
@@ -34,9 +34,9 @@
   }
 
   /* ---------------- where am I */
-  var bar = $('[data-csb]'), SC = $$('.scx[id^="scene-"]'), A = $$('a', bar), was = -1, tick = 0;
+  var bar = $('[data-csb]'), SC = $$('.scx[id^="scene-"]'), A = bar ? $$('a', bar) : [], was = -1, tick = 0;
   function spy() { tick = 0; var k = 0; SC.forEach(function (s, i) { if (s.offsetParent && s.getBoundingClientRect().top < innerHeight * .45) k = i; }); if (k === was) return; was = k; A.forEach(function (a, i) { a.classList.toggle('on', i <= k); if (i === k) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); }); $('[data-csb-n]', bar).textContent = 'Scene ' + (k + 1) + ' of ' + SC.length; $('[data-csb-t]', bar).textContent = $('h2', SC[k]).textContent; }
-  addEventListener('scroll', function () { if (!tick) tick = requestAnimationFrame(spy); }, { passive: true }); spy();
+  if (bar) { addEventListener('scroll', function () { if (!tick) tick = requestAnimationFrame(spy); }, { passive: true }); spy(); }
   D.addEventListener('click', function (e) { var a = e.target.closest('a[href^="#scene-"],a[href="#ending"]'); if (!a) return; var t = $(a.getAttribute('href')); e.preventDefault(); if (t && !t.offsetParent) t = $('#open'); if (t) { t.scrollIntoView({ block: 'start', behavior: move ? 'smooth' : 'auto' }); var h = $('h2', t); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); h.style.outline = '0'; } } });
   function mark(root) { var s = root.closest('.scx'), i = SC.indexOf(s); if (i > -1) A[i].classList.add('ok'); }
   D.addEventListener('nmx-lab', function () { $$('.lab.won').forEach(mark); });
@@ -154,10 +154,11 @@
       h.textContent = z < 0 ? 'Now tap on the last sentence.' : ok.every(Boolean) ? '' : 'Tap on a new first sentence to try again.'; if (ok.every(Boolean)) r.win(c.win);
     });
   };
-  $$('[data-case]').forEach(function (root) {
+  function start(root) {
     var r = { stage: $('[data-stage]', root), won: false, say: function (t) { $('.lab-say', root).textContent = t; }, win: function (t) { if (r.won) return; r.won = true; root.classList.add('won'); $('.lab-win-t', root).textContent = t; $('.lab-win', root).hidden = false; r.say(''); mark(root); } };
     try { r.cfg = JSON.parse($('script[type="application/json"]', root).textContent); K[root.getAttribute('data-case')](r); } catch (e) { console.error(e); r.stage.innerHTML = '<p>This piece can’t run in your browser. You can read on without it.</p>'; }
-  });
+  }
+  $$('[data-case]').forEach(start); window.NMXCase = { start: start };;
 
   /* ---------------- the ending as a picture, to keep or to send to somebody */
   function card(E, text, good) {
@@ -177,6 +178,7 @@
     });
   }
 
+  if (!story) return;
   /* ---------------- the prompt */
   var cp = $('[data-copy]', $('.cs-pr')); if (cp) cp.addEventListener('click', function () { var t = $('.cs-pr pre').textContent, ok = function () { cp.textContent = 'Copied'; ev('case_prompt', slug); setTimeout(function () { cp.textContent = 'Copy the prompt'; }, 1800); }; if (navigator.clipboard) navigator.clipboard.writeText(t).then(ok, sel); else sel(); function sel() { var g = getSelection(), n = D.createRange(); n.selectNodeContents($('.cs-pr pre')); g.removeAllRanges(); g.addRange(n); } });
 })();

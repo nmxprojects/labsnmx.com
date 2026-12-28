@@ -180,13 +180,13 @@ COURSE_TEXT_V72 = {
 }
 PLAIN_V138 = {   # v138: our own courses no longer lead with "free"; each line changes only while it still has the old wording
  'creator-school': {'seo_title': 'YouTube course for beginners: shoot, edit and grow on a phone', 'seo_desc': 'A YouTube course for beginners: shoot on the phone you already have, fix light and sound for almost nothing, edit, write titles and thumbnails people click, and learn how creators get paid.',
-                    'faq': {'Is the YouTube course really free?': ['How do I start?', 'Open lesson 1. The beginning of every lesson is open; the rest opens with your studio pass, which takes your email, name and phone number. The quizzes and games in Play need no pass.']}},
+                    'faq': {'Is the YouTube course really free?': ['How do I start?', 'Open lesson 1. The beginning of every lesson is open; the rest opens with your Workshop card, which takes your email, name and phone number. The quizzes and games in Play need no card.']}},
  'brand-identity-weekend': {'seo_title': 'Brand identity course for small businesses: positioning, logo, colour and type', 'seo_desc': 'A brand identity course for small businesses: positioning, a logo that works small, colour and type, brand voice and one-page guidelines.',
-                    'faq': {'Is this brand identity course free?': ['How do I start?', 'Open lesson 1. Each lesson takes about five minutes and ends with a short quiz. The beginning is open; the rest opens with your studio pass.'], 'Do I need design software?': ['Do I need design software?', 'No. You can do the exercises on paper, in Canva, in Figma or in the Affinity apps.']}},
+                    'faq': {'Is this brand identity course free?': ['How do I start?', 'Open lesson 1. Each lesson takes about five minutes and ends with a short quiz. The beginning is open; the rest opens with your Workshop card.'], 'Do I need design software?': ['Do I need design software?', 'No. You can do the exercises on paper, in Canva, in Figma or in the Affinity apps.']}},
  'meta-ads-small-budgets': {'seo_title': 'Meta ads course for small budgets: Facebook and Instagram ads for small businesses', 'seo_desc': 'A Meta ads course for small budgets: how ads get shown, the numbers to watch, a weekly routine, creative variety and your first campaign.',
-                    'faq': {'Is this Meta ads course free?': ['How do I start?', 'Open lesson 1. The beginning of every lesson is open; the rest opens with your studio pass, which takes your email, name and phone number.']}},
+                    'faq': {'Is this Meta ads course free?': ['How do I start?', 'Open lesson 1. The beginning of every lesson is open; the rest opens with your Workshop card, which takes your email, name and phone number.']}},
  'found-in-ai-answers': {'seo_title': 'GEO course: how to get your brand cited in ChatGPT, Perplexity and Google AI answers', 'seo_desc': 'A GEO course: how AI search picks sources, answer-first pages, proof and freshness, a monthly AI visibility test and useful structured data.',
-                    'faq': {'Is this GEO course free?': ['How do I start?', 'Open lesson 1. The lessons are short, and each one ends with a quiz. The beginning is open; the rest opens with your studio pass.']}}}
+                    'faq': {'Is this GEO course free?': ['How do I start?', 'Open lesson 1. The lessons are short, and each one ends with a quiz. The beginning is open; the rest opens with your Workshop card.']}}}
 def _plain(cs):
     for c in cs:
         for k, v in PLAIN_V138.get(c.get('slug'), {}).items():
@@ -231,12 +231,12 @@ def build_lesson(x, lessons):
     try:                                                                # v134: where the facts come from, and how AI was used
         import content_v134 as c4; srcs, ai = c4.lesson_sources(x, prose), ' ' + c4.AI_HTML
     except Exception as e: print('lesson sources skipped for ' + x['slug'] + ': ' + str(e))
-    WRITTEN_PASS = True                                                 # v143: the written lessons open with the studio pass, too. False = open to everybody, as before
+    WRITTEN_PASS = True                                                 # v143: the written lessons open with the Workshop card, too. False = open to everybody, as before
     cut = [m.start() for m in re.finditer('<h2', prose)]; gated = WRITTEN_PASS and len(cut) > 1; pcss = pjs = ''
     if gated:
         try:
             import school_v137 as sc; g_ts = sc.data(dt.datetime.now(IST).date().isoformat())
-            wall = '</div>\n<div class="shp wl">' + sc.gate(g_ts, 'read', 'Read on', f'The rest of this lesson opens with your studio pass, and so do the {sum(len(t["lessons"]) for t in g_ts)} hands-on lessons.') + '</div>\n<div class="sl-in wl-in" id="practice"><p class="hi" data-hi hidden tabindex="-1"></p><div class="prose">\n'
+            wall = '</div>\n<div class="shp wl">' + sc.gate(g_ts, 'read', 'Read on', f'The rest of this lesson opens with your Workshop card, and so do the {sum(len(t["lessons"]) for t in g_ts)} hands-on lessons.') + '</div>\n<div class="sl-in wl-in" id="practice"><p class="hi" data-hi hidden tabindex="-1"></p><div class="prose">\n'
             prose = prose[:cut[1]] + wall + prose[cut[1]:]; pcss = sc.CSS + '<style>.wl .gt{margin-top:44px}.wl-in{padding-top:0!important}.wl-in>.prose{margin-top:0}</style>\n'; pjs = sc.PASS + f'<script defer src="/assets/learn-shop.js?v={sc.VER}"></script>\n'
         except Exception as e: gated = False; print('written lesson stays open: ' + str(e))
     body = f'''<main class="wrap">

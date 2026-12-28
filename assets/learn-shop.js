@@ -1,5 +1,5 @@
 /* NMX Labs, v138: the lessons as a shop. The slides with the paths, the shelves with their tabs, objects that slide in, the row with
-   like, comment and share, and the lessons opening with the studio pass (learn-pass.js makes the pass; this file opens the page).
+   like, comment and share, and the lessons opening with the Workshop card (learn-pass.js makes the card; this file opens the page).
    Which lessons you've opened or finished stays in your own browser. Works without it too: everything is there, it only stands still. */
 (function () {
   'use strict';
@@ -127,8 +127,9 @@
   function begin() { var b = $('[data-begin]'); if (!b) return; var shut = H.classList.contains('nopass') && $('.sl-in'); b.textContent = shut ? 'Open this lesson' : b.getAttribute('data-open-text'); b.setAttribute('href', shut ? '#open' : '#practice'); }
   function prefill() { var p = pass(), n = $('[data-c-form] [name=name]'); if (p && p.f && n && !n.value) n.value = p.f; }
   function welcome() {
+    var ky = $('[data-ky]'), kh = ky && $('[data-ky-h]', ky); if (ky && ky.offsetHeight) { kh.tabIndex = -1; kh.style.outline = '0'; ky.scrollIntoView({ block: 'start', behavior: move ? 'smooth' : 'auto' }); kh.focus({ preventScroll: true }); return; }      // v145: on /learn/ the card itself says it
     var inn = $('.sl-in') || $('[data-more]') || $('.sp .shx'), hi = $('[data-hi]'), p = pass() || {}; if (!inn || !hi) return;
-    hi.textContent = 'Welcome in' + (p.n ? ', ' + p.n : '') + '. ' + (p.t && p.q !== 0 ? 'Every lesson is open now, and the five premium courses too.' : 'Every lesson is open now.') + (p.t ? ' On another device, type the same email again.' : ''); hi.hidden = false;
+    hi.textContent = 'Welcome in' + (p.n ? ', ' + p.n : '') + '. ' + (p.t && p.q !== 0 ? 'Every lesson is open now, and so are the premium courses.' : 'Every lesson is open now.') + (p.t ? ' On another device, type the same email again.' : ''); hi.hidden = false;
     inn.classList.add('now'); inn.scrollIntoView({ block: 'start', behavior: move ? 'smooth' : 'auto' }); hi.focus({ preventScroll: true });
   }
   begin(); prefill();
