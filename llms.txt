@@ -5,14 +5,14 @@
 ## The publication
 - [Blog](https://labsnmx.com/blog/): 3–4 new articles every week. Each has key takeaways at the top, numbered sources and a fact-check date.
 - [News](https://labsnmx.com/news/): design, AI and marketing news from around the world, each story with a short NMX take and a link to the original source.
-- [Learn](https://labsnmx.com/learn/): hands-on lessons in design, video, content and AI tools (Photoshop, Illustrator, Premiere, After Effects, Claude, ChatGPT, Higgsfield, HeyGen), short courses on YouTube, brand identity, Meta ads and AI search, and premium courses. The lessons open with a studio pass (email, name and phone number); the premium courses open with a Premium pass that people earn (3D websites with Claude 5.6 and Astra 6.3, Reels and product ads, Talking-head shorts, Agents for your weekly work, Real objects with Claude 3D Builds).
+- [Learn](https://labsnmx.com/learn/): hands-on lessons in design, video, content and AI tools (Photoshop, Illustrator, Premiere, After Effects, Claude, ChatGPT, Higgsfield, HeyGen), short courses on YouTube, brand identity, Meta ads and AI search, and premium courses. Everybody can try the start of every lesson. The rest opens with a Workshop card (email, name and phone number); the premium courses open with a Premium card that people earn (3D websites with Claude 5.6 and Astra 6.3, Teach Claude your brand voice, A product shoot in ChatGPT Images, Reels and product ads, A business cockpit in Claude Sheets, From custom GPT to ChatGPT plugin, Talking-head shorts, ChatGPT as your research desk, Agents for your weekly work, Real objects with Claude 3D Builds).
 - [Play](https://labsnmx.com/play/): quizzes and games for marketers and designers.
 - [Editorial standards](https://labsnmx.com/editorial-standards/): how we research, test, credit and correct.
 - [RSS feed](https://labsnmx.com/blog/feed.xml) · [Every post, summarised](https://labsnmx.com/llms-full.txt) · [Latest headlines as JSON](https://labsnmx.com/news/latest.json)
 
 ## Learn: 42 hands-on lessons
 
-Each lesson has something to try in the browser, the steps for the real program and a 60-second version. The short answer is open to everybody; the rest opens with a studio pass (name, email and phone number). All of them as data: https://labsnmx.com/learn/lessons.json
+Each lesson has something to try in the browser, the steps for the real program and a 60-second version. The start and the short answer are open to everybody; the rest opens with a Workshop card (name, email and phone number). All of them as data: https://labsnmx.com/learn/lessons.json
 
 - [Claude and ChatGPT from zero](https://labsnmx.com/learn/start-with-ai/): Six short lessons on Claude and ChatGPT for people who have never used them, or who get vague answers. Ask clearly, show an example, check the facts and build a small web page.
 - [Design basics, by hand](https://labsnmx.com/learn/design-basics/): Six lessons on what makes a picture or a poster work: light, cropping, type, contrast and order. No AI and no software to install. You practise on the page.
