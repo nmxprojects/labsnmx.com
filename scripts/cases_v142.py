@@ -13,7 +13,7 @@ assets/cases/               the pictures: s-<shop>.webp (the front), <shop>.webp
 Pages: /learn/mill-street/ and /learn/<slug>/. The first scene of every story is open; the rest opens with the studio pass, as in the other lessons."""
 import os, json, html, datetime as dt
 import school_v137 as sc
-ROOT, SITE, VER = sc.ROOT, sc.SITE, '143'
+ROOT, SITE, VER = sc.ROOT, sc.SITE, '144'
 esc, nb, LV, ARR, TICK, ORG = sc.esc, sc.nb, sc.LV, sc.ARR, sc.TICK, sc.ORG
 URL = '/learn/mill-street/'
 WALL = {'tea': '#f2b64a', 'bread': '#bfd8c8', 'flowers': '#f1c6cf', 'bikes': '#c3d0e8', 'soap': '#e4d8bf', 'mugs': '#ecb394', 'books': '#e6cfa2', 'moon': '#cfc2ea', 'photo': '#f4bccb', 'noodle': '#a9cfca', 'barber': '#bfe0c8', 'records': '#f3cb5c', 'tailor': '#ddd3bf', 'post': '#b9c6e8'}

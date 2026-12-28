@@ -18,7 +18,7 @@ pictures()         one picture per lesson and path for sharing, drawn once (need
 import os, json, html, re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SITE, VER = 'https://labsnmx.com', '143'
+SITE, VER = 'https://labsnmx.com', '144'
 esc = lambda s: html.escape(str(s), quote=True)
 nb = lambda t: re.sub(r'(\w+-\w+)', r'<span style="white-space:nowrap">\1</span>', esc(t))   # a hyphenated word stays on one line
 LV = {1: 'Beginner', 2: 'Intermediate', 3: 'Advanced'}
@@ -107,16 +107,12 @@ def comments(slug, intro, title='Comments'):
 def pass_card(): return f'<div class="pc3" aria-hidden="true">{ob("passcard")}<b data-pc-name></b></div>'
 INSIDE = ['{n} lessons in design, video, content and AI', 'Every shop on Mill Street, with real marketing jobs', 'A card with your name for every path you finish', 'Your way to the Premium pass and its five courses']
 def gate(ts, where, h, p, first='What’s your email address?'):
-    import studio_v135 as st
-    n = sum(len(t['lessons']) for t in ts)
-    return f'''<section class="gt" id="open" data-gate aria-labelledby="h-gt"><div class="gt-v" data-glide>{pass_card()}<ul>{''.join(f'<li>{TICK}{x.format(n=n)}</li>' for x in INSIDE)}</ul></div>
-<div class="gt-f" data-pass-ask><h2 id="h-gt">{h}</h2><p>{p}</p>{st.pass_form(where, first)}</div></section>
-'''
-GATE_JS = ("<script>(function(d){try{var p=JSON.parse(localStorage.getItem('nmx-studio-pass')||'null');if(!(p&&(p.t||p.l)))d.classList.add('nopass')}catch(e){d.classList.add('nopass')}"
-           "if(!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)&&'IntersectionObserver'in window)d.classList.add('mo')})(document.documentElement)</script>\n")
+    import studio_v135 as st; return st.studio_gate(where, h, p, first)         # v144: the whole screen
+import studio_v135 as _st
+GATE_JS = _st.ROOM + _st.SEEN
 CSS = f'<link rel="stylesheet" href="/assets/studio.css?v={VER}">\n<link rel="stylesheet" href="/assets/labs.css?v={VER}">\n<link rel="stylesheet" href="/assets/learn-shop.css?v={VER}">\n' + GATE_JS
 JS = f'<script type="module" src="/assets/labs.js?v={VER}"></script>\n<script defer src="/assets/paths.js?v={VER}"></script>\n<script defer src="/assets/learn-shop.js?v={VER}"></script>\n'
-PASS = f'<script defer src="/assets/learn-pass.js?v={VER}"></script>\n'
+PASS = f'<script defer src="/assets/pass-room.js?v={VER}"></script>\n<script defer src="/assets/learn-pass.js?v={VER}"></script>\n'
 AI = 'AI tools help us with research and first drafts. We check the facts against their sources before anything goes live.'
 def small(ps, tag='div'): return ''.join(f'<details><summary>{esc(q)}</summary><p>{esc(a)}</p></details>' for q, a in ps)
 
@@ -248,25 +244,26 @@ GOALS = [('Reels and videos', 'clapper', '#dbe4d6', ['first-line-that-stops-peop
 def top(ts, ps):
     """the first screen of /learn/: two doors (lessons, premium), then "what do you want to make?" with an answer for each choice, and the bar that stays"""
     import studio_v135 as st
-    band = street()                                                         # v142
     by = {l['slug']: (l, t) for t in ts for l in t['lessons']}; pre = {c['slug']: c for c in ps}; n = len(by); g = []
     for name, it, ground, ls, cs in GOALS:
         ls = [by[x] for x in ls if x in by]; cs = [pre[x] for x in cs if x in pre]
-        if ls: g.append((name, it, ground, ls, cs))
+        if ls: g.append((name, it, ground, ls, []))                         # v144: the premium courses have their own room
     st_num = lambda k: {3: 'Three', 4: 'Four', 5: 'Five', 6: 'Six', 7: 'Seven', 8: 'Eight'}.get(k, str(k))
     door = lambda its: '<span class="dr-o" aria-hidden="true">' + ''.join(ob(x, f'left:{l}%;top:{t_}%;--k:{k};--d:{i};--fx:{fx};--fy:{fy}', eager=True) for i, (x, l, t_, k, fx, fy) in enumerate(its)) + '</span>'
     tiles = ''.join(f'<button type="button" class="go" data-goal="{i}" aria-pressed="{"true" if i == 0 else "false"}" aria-controls="gp-{i}"><span class="tile" style="--tile:{gr}">{ob(it, tile=True)}</span><span class="go-t">{esc(nm)}</span></button>' for i, (nm, it, gr, ls, cs) in enumerate(g))
     def prem(c): return f'<a class="gp-c" href="/learn/{c["slug"]}/">{st.PIC(c["room"], "")}<span class="gp-ct"><b>{esc(c["title"])}</b><span>{esc(c["short"])}</span><small>{len(c["lessons"])} lessons, {c["min"]} minutes</small></span></a>'
     panels = ''.join(f'''<div class="gp{"" if cs else " gp--1"}" id="gp-{i}" data-goal-p role="group" aria-label="{esc(nm)}"{"" if i == 0 else " hidden"}><div class="gp-l"><p class="gp-k"><b>Lessons</b> <span>Short, one thing at a time</span></p><ol class="shg gp-g">{''.join(card(l, t) for l, t in ls)}</ol></div>{f'<div class="gp-p"><p class="gp-k">{st.PRE} <span>{"A complete course" if len(cs) == 1 else "Complete courses"}</span></p>{"".join(prem(c) for c in cs)}</div>' if cs else ''}</div>''' for i, (nm, it, gr, ls, cs) in enumerate(g))
     return f'''<div class="shp lt-w" data-spy="top"><header class="wrap lt"><p class="crumbs"><a href="/">Home</a> / Learn</p><h1>Learn by making things</h1><p class="lt-p">Design, video, content and AI. Pick a short lesson, or take a complete course.<span> You make something in every one, right here on the page.</span></p></header>
-<div class="wrap dr" data-glide><a class="dr-a dr-a--l" href="#paths" data-door="lessons">{door([('lamp', 60, 40, .74, -1.4, 0), ('layers', 84, 62, .66, 1.4, 0), ('clapper', 83, 20, .6, 0, -1.4)])}<span class="dr-t"><b>Lessons</b><small>{n} short ones</small><span>{n} short lessons, two to four minutes each. From beginner to advanced, with AI and without it.</span><i class="bx">See the lessons</i></span></a>
-<a class="dr-a dr-a--p" href="#premium" data-door="premium"><span class="dr-i">{st.PIC('web', '', eager=True)}</span><span class="dr-t">{st.PRE}<b>Premium courses</b><small>{len(ps)} from start to finish</small><span>{st_num(len(ps))} complete courses, from the first idea to a finished piece of work, with prompts to copy.</span><i class="bx">See the courses</i></span></a></div>
-<p class="wrap dr-n">Your studio pass opens every lesson. It takes your email, name and phone number, and no payment details. <a href="#open">Get your pass</a></p>
-<p class="wrap dr-n dr-n--p">The courses open with a Premium pass, which you earn. <a href="/learn/premium-pass/">See how</a></p>
-<section class="wrap goz" aria-labelledby="h-go"><h2 id="h-go">What do you want to make?</h2><div class="go-r" role="group" aria-label="Choose what you want to make">{tiles}<a class="go" href="#start"><span class="tile" style="--tile:#ffc530">{ob('lamp', tile=True)}</span><span class="go-t">Not sure? Try one now</span></a></div>
-{panels}{'<p class="gp-m">For marketing and creative work there are longer stories, too: <a href="#mill-street">Mill Street, one client per shop</a>.</p>' if band else ''}</section></div>
-<nav class="lb" data-lb aria-label="On this page"><div class="lb-i">{'<a href="#mill-street" data-lb-a="street">Mill Street</a>' if band else ''}<a href="#paths" data-lb-a="lessons">Lessons</a><a href="#premium" data-lb-a="premium">Premium</a><a href="#read" data-lb-a="read">To read</a><a class="lb-p" href="#open" data-lb-a="pass">Get your pass</a></div></nav>
-{band}'''
+<div class="wrap dr" data-glide><a class="dr-a dr-a--l" href="#lessons-room" data-door="lessons">{door([('lamp', 60, 40, .74, -1.4, 0), ('layers', 84, 62, .66, 1.4, 0), ('clapper', 83, 20, .6, 0, -1.4)])}<span class="dr-t"><span class="tag tag--s">Studio pass</span><b>Lessons</b><small>{n} short ones</small><span>{n} short lessons, two to four minutes each, and the shops on Mill Street with real marketing jobs.</span><i class="bx">See the lessons</i></span></a>
+<a class="dr-a dr-a--p" href="#premium-room" data-door="premium"><span class="dr-i">{st.PIC('web', '', eager=True)}</span><span class="dr-t"><span class="tag">Premium pass</span><b>Premium courses</b><small>{len(ps)} from start to finish</small><span>{st_num(len(ps))} complete courses, from the first idea to a finished piece of work, with prompts to copy.</span><i class="bx">See the courses</i></span></a></div></div>
+<nav class="lb" data-lb aria-label="Lessons or premium courses"><div class="lb-i"><a class="lb-t" href="#lessons-room" data-rm-a="lessons">Lessons</a><a class="lb-t" href="#premium-room" data-rm-a="premium">Premium courses</a><span class="lb-s"><a href="#mill-street" data-lb-a="street">Mill Street</a><a href="#paths" data-lb-a="lessons">All lessons</a><a href="#read" data-lb-a="read">To read</a></span><a class="lb-p lb-p--s" href="#open">Get your pass</a><a class="lb-p lb-p--p" href="#pass">Get the Premium pass</a></div></nav>
+<template data-goals><section class="wrap goz" aria-labelledby="h-go"><h2 id="h-go">What do you want to make?</h2><div class="go-r" role="group" aria-label="Choose what you want to make">{tiles}</div>
+{panels}</section></template>'''
+def preview(ts):
+    """v144: what everybody sees of the lessons: one row for each wish, and the street. Then comes the pass"""
+    import studio_v135 as st
+    s = top(ts, st.data()); goals = s[s.index('<template data-goals>') + 21:s.rindex('</template>')]
+    return f'<div class="shp rm-v">{goals}</div>\n{street()}\n'
 def street():
     """v142: Mill Street, the longer stories (scripts/cases_v142.py). If that file is missing, the page is simply without them."""
     try: import cases_v142 as mc; return mc.band()
@@ -279,7 +276,7 @@ def hub(ts):
     slides = ''.join(f'''<article class="sh-s{" on" if i == 0 else ""}" data-slide style="--g:{SET.get(t['slug'], ('', '#e9e7e3'))[1]}" aria-label="{i + 1} of {len(ts)}">{scene(t)}<div class="sh-t"><h3><a href="/learn/{t['slug']}/">{esc(t['title'] if len(t['title']) < 48 else name(t))}</a></h3><p>{esc(t['short'])}</p><small>{len(t['lessons'])} lessons, {sum(l['min'] for l in t['lessons'])} minutes</small><a class="bx" href="/learn/{t['slug']}/" aria-label="Open the path: {esc(t['title'])}">Open this path</a></div></article>''' for i, t in enumerate(ts))
     tab = lambda k, x, on=False: f'<button type="button" data-shelf="{k}" aria-pressed="{"true" if on else "false"}">{x}</button>'
     return f'''<div class="shp shp-hub" data-spy="lessons">
-<div class="wrap sh-top" id="paths"><h2>Lessons</h2><p>{words.get(len(ts), len(ts))} paths with {n} short lessons. In every one you make something yourself, right on the page, and then you do it for real.</p></div>
+<div class="wrap sh-top" id="paths"><h2>All lessons</h2><p>{words.get(len(ts), len(ts))} paths with {n} short lessons. In every one you make something yourself, right on the page, and then you do it for real.</p></div>
 <section class="sh" data-slider aria-roledescription="carousel" aria-label="The {len(ts)} paths"><div class="sh-w"><div class="sh-tr" data-tr tabindex="0">{slides}</div>
 <button type="button" class="rnd rnd--l" data-go="-1" aria-label="Previous path">{ARR}</button><button type="button" class="rnd rnd--r" data-go="1" aria-label="Next path">{ARR}</button>
 <button type="button" class="rnd rnd--p" data-pause aria-label="Stop the slides"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="a" d="M9 6v12M15 6v12"/><path class="b" d="M9 6l9 6-9 6z"/></svg></button></div>
@@ -289,7 +286,6 @@ def hub(ts):
 <div class="shr"><ol class="shg shg--row" data-row>{''.join(card(l, t) for l, t in al)}</ol><button type="button" class="rnd rnd--l" data-by="-1" aria-label="Back" hidden>{ARR}</button><button type="button" class="rnd rnd--r" data-by="1" aria-label="More lessons">{ARR}</button></div><output class="tb-o" aria-live="polite"></output></section>
 <section class="wrap shx" id="start" aria-labelledby="h-first"><div class="shx-h"><h2 id="h-first">Try one now</h2></div><p class="shx-p">This is how every lesson begins. It takes about a minute, and there’s nothing to install and nothing you can break.</p>
 {lab(first[0], first[1], 'h3', '/learn/' + first[0]['slug'] + '/', 'See the whole lesson')}</section>
-<div class="wrap">{gate(ts, 'shop', 'Get your studio pass', 'It opens every lesson. We don’t ask for payment details.')}</div>
 </div>
 '''
 def hub_end():

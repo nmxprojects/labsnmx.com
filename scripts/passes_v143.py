@@ -7,7 +7,7 @@ Nobody has to like, tag, follow or post in public: Instagram and Facebook treat 
 The rest is in assets/premium-pass.js and in Code-Blog v52 (learn_me, learn_work, learnDecide)."""
 import html, json
 esc = lambda s: html.escape(str(s), quote=True)
-VER = '143'
+VER = '144'
 FAQ = [('What does Premium cost?', 'No money. You pay with something that helps us: two people who learn with us, or a piece of your own work that shows what the lessons are good for.'),
        ('When does a person I invited count?', 'When they came through your link, got their own studio pass and finished their first lesson. You can see here how many have. We don’t show you who they are.'),
        ('What can I send as my work?', 'Anything you made with the help of a lesson: a photo before and after, a poster, a cut video, a prompt with its result, a page. It doesn’t have to be perfect. It has to be yours.'),
