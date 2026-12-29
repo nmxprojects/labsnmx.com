@@ -620,6 +620,12 @@
   /* channels: one swipeable row; Maximize shows them all */
   .ad-chhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:10px 16px;margin-bottom:12px}
   .ad-chhead .ad-sub{margin:0;max-width:62ch}
+  /* v154: sorting */
+  .ad-sortby{display:inline-flex;align-items:center;gap:8px;font:500 13px/1 var(--font-body);color:var(--muted)}.ad-sortby select{appearance:none;font:600 13px/1 var(--font-body);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:10px 32px 10px 14px;cursor:pointer;max-width:240px;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7' fill='none' stroke='%23807a70' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1.5 1.5 3.5 3.5L8.5 1.5'/%3E%3C/svg%3E") right 13px center/10px 7px no-repeat}
+  .ad-sortby button{appearance:none;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}.ad-sortby svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}.ad-sortby .up svg{transform:rotate(180deg)}
+  .ad-th{appearance:none;border:0;background:none;margin:-8px -10px;padding:8px 10px;font:inherit;color:inherit;letter-spacing:inherit;cursor:pointer;white-space:nowrap;border-radius:8px}.ad-th:hover,[aria-sort=ascending]>.ad-th,[aria-sort=descending]>.ad-th{color:var(--ink)}.ad-th:focus-visible,.ad-sortby :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+  .ad-th:after{content:"";display:inline-block;width:5px;height:5px;margin:0 2px 0 6px;border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:rotate(45deg);vertical-align:2px;opacity:0}.ad-th:hover:after{opacity:.35}[aria-sort=descending]>.ad-th:after{opacity:1}[aria-sort=ascending]>.ad-th:after{opacity:1;transform:rotate(225deg);vertical-align:-1px}
+  .ad-moretr td{text-align:center;border-bottom:0}.ad-moretr td:before{display:none!important}
   .ad-chtools{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
   .ad-chtools select{appearance:none;font:600 12.5px/1 var(--font-body);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:9px 30px 9px 13px;cursor:pointer;
     background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%236f6d67' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 12px center}
@@ -756,13 +762,14 @@
     --dx-sh:0 1px 0 rgba(255,255,255,.05) inset,0 24px 50px -30px rgba(0,0,0,.7)}}
   html{background:var(--dbg)}
   body.dx{background:transparent;-webkit-tap-highlight-color:transparent}
-  body.dx::before{content:'';position:fixed;inset:-12%;z-index:-1;pointer-events:none;
+  body.dx::before{content:'';position:fixed;inset:-12%;z-index:-1;pointer-events:none;transform:translateZ(0);
     background:radial-gradient(38% 34% at 8% 6%,var(--dx-g1),transparent 72%),radial-gradient(34% 30% at 92% 10%,var(--dx-g2),transparent 72%),
       radial-gradient(46% 40% at 78% 96%,var(--dx-g3),transparent 72%),radial-gradient(30% 28% at 18% 88%,var(--dx-g2),transparent 70%)}
   body.dx main.wrap.ad{max-width:1360px;padding:10px var(--dx-padx) calc(48px + env(safe-area-inset-bottom,0px));
     padding-left:max(var(--dx-padx),env(safe-area-inset-left,0px));padding-right:max(var(--dx-padx),env(safe-area-inset-right,0px))}
-  .dx .ad-card,.dx .ad-kpi,.dx .ad-filters,.dx .dx-top,.dx .dx-nav{background:var(--glass);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);
-    box-shadow:var(--dx-sh),inset 0 0 0 1px var(--glass-line)}
+  /* v154: only the two bars that stay on top are blurred. With a blur behind every card, Chrome had to repaint all of them on each scroll and showed empty white boxes meanwhile */
+  .dx .ad-card,.dx .ad-kpi,.dx .ad-filters,.dx .dx-top,.dx .dx-nav{background:var(--glass);box-shadow:var(--dx-sh),inset 0 0 0 1px var(--glass-line)}
+  .dx .dx-top,.dx .ad-filters{background:var(--glass-hi);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
   .dx .ad-card{border-radius:var(--rc)}
   @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.dx .ad-card,.dx .ad-kpi,.dx .ad-filters,.dx .dx-top,.dx .dx-nav{background:var(--surface)}}
 
@@ -864,7 +871,7 @@
   .dx-glance-row::-webkit-scrollbar{display:none}
   .dx-glance-row[hidden]{display:none}
   .dx-glance{appearance:none;border:0;cursor:pointer;flex:0 0 auto;display:inline-flex;align-items:center;gap:10px;padding:11px 14px 11px 16px;border-radius:999px;font:600 13px/1.2 var(--font-body);color:var(--ink);
-    background:var(--glass);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:inset 0 0 0 1px var(--glass-line),0 8px 20px -14px rgba(17,17,16,.3)}
+    background:var(--glass);box-shadow:inset 0 0 0 1px var(--glass-line),0 8px 20px -14px rgba(17,17,16,.3)}
   .dx-glance.hot{background:var(--ink);color:var(--bg)}
   .dx-glance.hot::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--orange)}
   .dx-glance i{font-style:normal;opacity:.55;font-size:16px}
@@ -1160,8 +1167,9 @@
       <div class="ad-chips" id="rdChips"></div>
       <label class="ad-sub" style="display:inline-flex;gap:8px;align-items:center;margin:0 0 8px"><input type="checkbox" id="rdMine"> Include my own devices (shows them as “Neeraj (you)”, and counts them everywhere)</label>
       <div class="ad-rdtools"><div class="ad-seg" id="rdMode" role="group" aria-label="Which readers"><button type="button" data-m="returning" aria-pressed="true">Came back</button><button type="button" data-m="all" aria-pressed="false">Everyone</button><button type="button" data-m="subs" aria-pressed="false">Subscribed</button><button type="button" data-m="known" aria-pressed="false">Known</button></div>
-        <input type="search" id="rdQ" placeholder="Find by name, email, ID, country or source" aria-label="Find a reader"></div>
-      <div class="ad-scroll"><table class="ad-table"><thead><tr><th title="One browser on one device. Tap a row to see everything they read.">Reader</th><th title="Worked out from the time zone and language set on their device.">Country</th><th class="n" title="Visits in this view. A visit is one sitting; a new one starts after 30 minutes away.">Visits</th><th class="n" title="Different days they visited in this view.">Days</th><th class="n" title="Active time: counted only while the tab was open and they were scrolling, tapping or typing.">Time on site</th><th class="n" title="Pages opened, repeats included.">Pages</th><th title="Where their first visit came from.">First came from</th><th title="Their latest page view.">Last seen</th><th title="Email list or browser notifications.">Subscribed</th></tr></thead><tbody id="readers"></tbody></table></div>
+        <input type="search" id="rdQ" placeholder="Find by name, email, ID, country or source" aria-label="Find a reader">
+        <span class="ad-sortby"><label for="rdSort">Sort by</label><select id="rdSort"></select><button type="button" id="rdDir" aria-label="Turn the order round" data-x="Turn the order round"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6.5 13.5 12 19l5.5-5.5"/></svg></button></span></div>
+      <div class="ad-scroll"><table class="ad-table"><thead><tr><th title="One browser on one device. Tap a row to see everything they read."><button type="button" class="ad-th" data-rs="name">Reader</button></th><th title="Worked out from the time zone and language set on their device."><button type="button" class="ad-th" data-rs="co">Country</button></th><th class="n" title="Visits in this view. A visit is one sitting; a new one starts after 30 minutes away."><button type="button" class="ad-th" data-rs="visits">Visits</button></th><th class="n" title="Different days they visited in this view."><button type="button" class="ad-th" data-rs="days">Days</button></th><th class="n" title="Active time: counted only while the tab was open and they were scrolling, tapping or typing."><button type="button" class="ad-th" data-rs="secs">Time on site</button></th><th class="n" title="Pages opened, repeats included."><button type="button" class="ad-th" data-rs="pv">Pages</button></th><th title="Where their first visit came from."><button type="button" class="ad-th" data-rs="src">First came from</button></th><th title="Their latest page view."><button type="button" class="ad-th" data-rs="last">Last seen</button></th><th title="Email list or browser notifications."><button type="button" class="ad-th" data-rs="sub">Subscribed</button></th></tr></thead><tbody id="readers"></tbody></table></div>
     </div>
     <p class="ad-note c-12" style="margin:0 4px">Tap a browser, country, device, traffic source, referrer or page to filter the whole dashboard by it; tap it again to clear. Visitor numbers come from your own site script and skip people with Do Not Track on, so Google Analytics will show somewhat more.</p>
   </div>
@@ -1296,7 +1304,7 @@
       <details class="or-help" id="outHelper" hidden><summary>Connect Gmail once, so the check runs by itself</summary><ol><li>Open your <a id="outHelpSheet" href="#" target="_blank" rel="noopener">Google Sheet “NMX outreach”</a>, then Extensions, then Apps Script.</li><li>Delete what’s in there, paste the file Outreach-Helper.gs and press Save.</li><li>Choose “start” next to Run, press Run, and allow it once.</li></ol><p class="ad-hint">Google’s window says the script could send and delete mail, because it has only one permission for drafts. The file sends nothing, and the only thing it deletes is the note that Claude leaves for it.</p></details>
     </form>
     <form class="or-box" id="outChatBox" hidden><label for="outChatUrl">The address of your outreach chat</label><p class="ad-hint">Open the chat in Claude, copy the address from the browser and paste it here once. It stays in your backend.</p><div class="ad-row"><input id="outChatUrl" type="url" inputmode="url" placeholder="https://claude.ai/chat/…" autocomplete="off"><button class="ad-btn ad-btn--go" type="submit">Save</button></div><p class="ad-hint" id="outChatMsg" role="status"></p></form>
-    <div class="or-f"><div class="or-t" id="outTabs" role="group" aria-label="Which brands"></div><input id="outQ" type="search" placeholder="Find a brand" aria-label="Find a brand" autocomplete="off"></div>
+    <div class="or-f"><div class="or-t" id="outTabs" role="group" aria-label="Which brands"></div><input id="outQ" type="search" placeholder="Find a brand" aria-label="Find a brand" autocomplete="off"><span class="ad-sortby"><label for="outSort">Sort by</label><select id="outSort"><option value="need">What needs you first</option><option value="mail">Last mail, newest first</option><option value="old">Last mail, oldest first</option><option value="date">Newest brands first</option><option value="name">Brand, A to Z</option><option value="status">Status, A to Z</option><option value="co">Country, A to Z</option></select></span></div>
     <p class="or-say" id="outSay" role="status" hidden></p>
     <ul class="or-l" id="outList"></ul>
     <details class="or-p"><summary>Paste the tracker by hand</summary><p class="ad-hint">Open the tracker, click a cell, press Ctrl+A and Ctrl+C, and paste here. The table that was in the Google Sheet is kept in its tab “Before”.</p><textarea id="outPaste" rows="5" aria-label="The copied table" spellcheck="false"></textarea><div class="ad-row"><button type="button" class="ad-btn ad-btn--go" id="outSave">Save</button><span class="ad-hint" id="outPasteMsg" role="status"></span></div></details>
@@ -1374,6 +1382,6 @@ m.addEventListener('click',function(e){if(e.target.closest('a'))set(false);});
 document.addEventListener('keydown',function(e){if(e.key==='Escape')set(false);});})();
 </script>
 <script src="/dashboard/gate.js?v=1" defer></script>
-<script src="/dashboard/dashboard.js?v=42" defer></script>
+<script src="/dashboard/dashboard.js?v=43" defer></script>
 </body>
 </html>

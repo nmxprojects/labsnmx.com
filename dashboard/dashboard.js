@@ -138,11 +138,19 @@
   var DAY = 864e5, IST = 19800000, REDUCED = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function num(n) { return Number(n || 0).toLocaleString('en-IN'); }
+  /* v154 (29 Dec 2026): why this page was slow, and what changed.
+     - toLocaleString() builds a new formatter every time, and it was called for thousands of cells. The formatters are made once now.
+     - Every room was drawn on every change, also the ones nobody looked at. Now the open room is drawn at once and the others in quiet moments.
+     - The page waited for the Sheet before it showed anything. Now it opens with the numbers from last time (kept in this browser, without names,
+       emails or phone numbers) and swaps in the new ones when they arrive. */
+  var NF_ = new Intl.NumberFormat('en-IN'), DF_ = {};
+  function df(k, o) { return DF_[k] || (DF_[k] = new Intl.DateTimeFormat('en-IN', o)); }
+  function num(n) { n = Number(n || 0); return n > -1000 && n < 1000 && n % 1 === 0 ? String(n) : NF_.format(n); }
   function pct(a, b) { return b ? (Math.round(a / b * 1000) / 10) + '%' : '–'; }
-  function when(v) { var d = new Date(typeof v === 'number' ? v * 1000 : v); return isNaN(d) ? '' : d.toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }); }
+  function when(v) { var d = new Date(typeof v === 'number' ? v * 1000 : v); return isNaN(d) ? '' : df('when', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }).format(d); }
   function ago(sec) { var s = Math.max(0, Math.round(Date.now() / 1000 - sec)); return s < 60 ? 'just now' : s < 3600 ? Math.round(s / 60) + ' min ago' : Math.round(s / 3600) + ' h ago'; }
-  function dk(ms) { return new Date(ms + IST).toISOString().slice(0, 10); }               // India date of a moment
+  var DK_ = {};
+  function dk(ms) { var k = Math.floor((ms + IST) / DAY); return DK_[k] || (DK_[k] = new Date(k * DAY).toISOString().slice(0, 10)); }               // India date of a moment
   function istMidnight(ms) { var x = ms + IST; return x - x % DAY - IST; }
   function getKey() {
     try {
@@ -303,7 +311,7 @@
       var f = SX[j.ses[0]] || {};
       return { vid: Number(k), id: D(k), visits: sids.length, days: Object.keys(p.days).length, pv: p.pv, secs: secs, last: p.last, co: D(p.r[12]), dev: D(p.r[9]), br: D(p.r[10]),
         os: D(p.r[11]), md: cleanMd(D(p.r[16])), ov: cleanOv(D(p.r[17])), sc: cleanSc(D(p.r[18])),   // v19: model, OS version, screen (v20: checked)
-        src: f.td || f.tc || 'Direct', every: every(j),
+        src: f.td || f.tc || 'Direct', every: every(j, sids), first: f.a || p.last,
         sub: types.push_subscribe && types.email_subscribe ? 'Notifications + email' : types.push_subscribe ? 'Notifications' : types.email_subscribe ? 'Email' : '' };
     }).sort(function (a, b) { return b.visits - a.visits || b.last - a.last; });
     var tsRows = function (o) { var tot = 0; TS.forEach(function (k) { tot += o[k] || 0; }); return TS.map(function (k) { return [k + (tot ? ' · ' + Math.round((o[k] || 0) / tot * 100) + '%' : ''), o[k] || 0]; }); };
@@ -428,7 +436,7 @@
       countUp(c.querySelector('b'), k.v, k.pct ? function (x) { return (Math.round(x * 10) / 10) + '%'; } : function (x) { return num(Math.round(x)); });
     });
   }
-  function dayLabel(s) { return new Date(s + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }); }
+  function dayLabel(s) { return df('day', { day: 'numeric', month: 'short' }).format(new Date(s + 'T00:00:00')); }
   function tipper(wrap) {
     var tip = document.createElement('div'); tip.className = 'ad-tip'; wrap.appendChild(tip);
     wrap.onmousemove = function (e) {
@@ -548,7 +556,7 @@
   function camps(m) {
     $('camps').innerHTML = m.camps.length ? m.camps.slice(0, 40).map(function (c) {
       var ok = c.status === 'Sent', bad = /fail|Waiting/.test(c.status), retry = /Dispatch failed|Waiting/.test(c.status), cl = m.clicks[c.id] || 0, dl = Number(c.delivered || 0);
-      return '<tr><td>' + when(c.at) + '<br><small style="color:var(--muted)">' + esc(c.type) + ' · ' + esc(String(c.audience).replace(/^id:.*/, 'test')) + '</small></td><td><a href="' + esc(c.url) + '" target="_blank" rel="noopener">' + esc(c.title) + '</a>' + (c.note ? '<br><small style="color:var(--muted)">' + esc(c.note) + '</small>' : '') + '</td>' +
+      return '<tr><td data-s="' + (Date.parse(c.at) || 0) + '">' + when(c.at) + '<br><small style="color:var(--muted)">' + esc(c.type) + ' · ' + esc(String(c.audience).replace(/^id:.*/, 'test')) + '</small></td><td><a href="' + esc(c.url) + '" target="_blank" rel="noopener">' + esc(c.title) + '</a>' + (c.note ? '<br><small style="color:var(--muted)">' + esc(c.note) + '</small>' : '') + '</td>' +
         '<td><span class="ad-pill ' + (ok ? 'ok' : bad ? 'bad' : '') + '">' + esc(c.status) + '</span></td>' +
         '<td class="n">' + (c.delivered === '' ? '–' : num(c.delivered)) + (c.expired ? '<br><small style="color:var(--muted)">' + num(c.expired) + ' expired</small>' : '') + '</td>' +
         '<td class="n">' + num(cl) + ' · ' + pct(cl, dl) + '<span class="ad-ctr"><b style="width:' + (dl ? Math.min(100, cl / dl * 300) : 0) + '%"></b></span></td>' +
@@ -575,25 +583,35 @@
     ['rFrom', 'rTo'].forEach(function (id) { var el = $(id); el.min = oldest; el.max = today; el.value = id === 'rFrom' ? F.from : F.to; });
     document.querySelectorAll('#period button').forEach(function (b) { var p = b.getAttribute('data-p'); b.setAttribute('aria-pressed', String(p === F.period)); b.disabled = compat && p !== '7' && p !== '30'; });
   }
+  var LATER = [], LATER_T = 0, ROOM_AT = 0;
+  function quietly(fn) { return window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 1500 }) : setTimeout(function () { fn(null); }, 120); }
+  function run_(j) { var q = QUIET; QUIET = QUIET || j[2]; try { j[1](); } catch (e) { console.warn('[dash] ' + j[0], e); } finally { QUIET = q; } }
+  function rest_() { if (LATER_T || !LATER.length) return; LATER_T = 1; quietly(function () { LATER_T = 0; var j = LATER.shift(); if (j && MODEL) run_(j); rest_(); }); }
+  function room_(p) { var L = LATER.filter(function (j) { return j[0] === p; }); if (!L.length || !MODEL) return; LATER = LATER.filter(function (j) { return j[0] !== p; }); L.forEach(run_); }          // you open a room before it was drawn: now
   function render() {
-    MODEL = RAW ? buildModel() : modelFromStats(STATS);
-    fillFilters(); kpis(MODEL);
-    $('growthSub').textContent = MODEL.growthSub;
-    if (MODEL.trend) { MODEL.trendG = MODEL.trend.g || MODEL.trend; drawTrend(MODEL); drawGrowth(MODEL); $('trendCard').hidden = false; $('visitCard').hidden = true; }
-    else { $('trendCard').hidden = true; $('visitCard').hidden = false; $('visitSub').textContent = MODEL.visitSub; visitChart('visits', MODEL.days, MODEL.series.people, MODEL.series.views); growthChart('growth', MODEL.days, MODEL.series.gained, MODEL.series.lost); }
-    funnel(MODEL); heat(MODEL); school(MODEL); camps(MODEL); drawPosts(); drawInsights();      // v20: posts; v26: the analysis follows the range
-    Object.keys(MODEL.bars).forEach(function (k) { bars(k, MODEL.bars[k], k === 'pTopics' ? Math.max(1, MODEL.scoped != null ? MODEL.scoped : MODEL.active) : 0); });
-    document.querySelectorAll('.dx-scope').forEach(function (e) { e.textContent = MODEL.scopeNote || ''; });
-    if (RAW) { drawLeads(); drawGlance(); drawProposals(); }
-    trafficHead(MODEL); drawChannels(MODEL); drawReaders(MODEL); filterCount(); try { drawPrompts(); } catch (e) { console.warn('[dash] prompts', e); }   // v31
+    MODEL = RAW ? buildModel() : modelFromStats(STATS); fillFilters(); filterCount(); var m = MODEL, q = QUIET;
+    if (m.trend) { m.trendG = m.trend.g || m.trend; $('trendCard').hidden = false; $('visitCard').hidden = true; } else { $('trendCard').hidden = true; $('visitCard').hidden = false; }
+    var B = function (L) { return function () { L.forEach(function (k) { if (m.bars[k]) bars(k, m.bars[k], k === 'pTopics' ? Math.max(1, m.scoped != null ? m.scoped : m.active) : 0); }); }; };
+    var J = [['overview', function () { kpis(m); if (m.trend) drawTrend(m); else { $('visitSub').textContent = m.visitSub; visitChart('visits', m.days, m.series.people, m.series.views); } if (RAW) drawGlance(); }],
+      ['overview', function () { drawChannels(m); }], ['overview', drawPosts], ['overview', drawInsights],
+      ['audience', function () { trafficHead(m); B(['tsVisits', 'tsDetail', 'vPages', 'vRefs', 'vUtm', 'vDevice', 'vCountry'])(); }], ['audience', function () { drawReaders(m); }],
+      ['audience', function () { drawGsc(m); drawLv(m); drawVw(m); }], ['audience', function () { heat(m); school(m); }],
+      ['subscribers', function () { $('growthSub').textContent = m.growthSub; if (m.trend) drawGrowth(m); else growthChart('growth', m.days, m.series.gained, m.series.lost); funnel(m); B(['pBrowser', 'pDevice', 'pCountry', 'pTopics', 'tsSubs', 'tsEmail'])();
+        document.querySelectorAll('.dx-scope').forEach(function (e) { e.textContent = m.scopeNote || ''; }); }],
+      ['subscribers', function () { recent_(m); }], ['subscribers', drawPrompts], ['publish', function () { camps(m); }], ['leads', function () { if (RAW) { drawLeads(); drawProposals(); } asked_(m); }]];
+    J.forEach(function (j) { j[2] = q || j[0] !== PANE; }); LATER = J.filter(function (j) { return j[0] !== PANE; }); J.forEach(function (j) { if (j[0] === PANE) run_(j); }); if (!q) rest_();
+    try { localStorage.setItem('nmx-dash-period', JSON.stringify({ p: F.period, from: F.from, to: F.to })); } catch (e) {}
+  }
+  function recent_(MODEL) {
     $('recentSub').textContent = MODEL.recentSub;
     $('recent').innerHTML = MODEL.recent.length ? MODEL.recent.map(function (r) {
-      return '<tr><td>' + when(r.at) + '</td><td>' + esc(r.status) + '</td><td>' + esc(r.topics) + '</td><td>' + esc(r.browser) + '</td><td>' + esc(r.device) + ' · ' + esc(r.os) + '</td><td>' + esc(r.country) + '</td><td>' + esc(r.page) + '</td><td>' + esc(r.source) + '</td><td>' + esc(r.email) + '</td><td class="n">' + num(r.received) + '</td>' +
+      return '<tr><td data-s="' + (r.at || 0) + '">' + when(r.at) + '</td><td>' + esc(r.status) + '</td><td>' + esc(r.topics) + '</td><td>' + esc(r.browser) + '</td><td>' + esc(r.device) + ' · ' + esc(r.os) + '</td><td>' + esc(r.country) + '</td><td>' + esc(r.page) + '</td><td>' + esc(r.source) + '</td><td>' + esc(r.email) + '</td><td class="n">' + num(r.received) + '</td>' +
         '<td>' + (r.how === 'asked' ? '<span class="ad-pill ok">Tapped Allow</span>' : '<span class="ad-pill warn" title="This browser had allowed notifications before and sent its subscription again on its own. Not counted as new.">Re-sent by browser</span>') + '</td>' +
         '<td>' + (r.vid ? '<button class="ad-btn ad-me" type="button" data-vid="' + esc(r.vid) + '">This is me</button>' : '') + '</td></tr>';
     }).join('') : '<tr><td colspan="12" class="ad-empty">' + (F.period === 'all' ? 'No subscribers match this view.' : 'Nobody subscribed ' + esc(MODEL.rangeName || 'in this period') + ' yet.') + '</td></tr>';
+  }
+  function asked_(MODEL) {
     $('askSub').textContent = num(MODEL.asks) + ' questions ' + (MODEL.rangeName || 'in this view') + '; the AI-answered ones are listed here, the rest are in the Visitors tab.';
-    try { localStorage.setItem('nmx-dash-period', JSON.stringify({ p: F.period, from: F.from, to: F.to })); } catch (e) {}
   }
   function trafficHead(m) {
     var tot = 0; TS.forEach(function (k) { tot += m.ts[k] || 0; });
@@ -617,8 +635,8 @@
     $('checks').innerHTML = checks.map(function (c) { return '<li class="' + (c[0] ? 'ok' : '') + '">' + c[1] + '</li>'; }).join('');
     if (RAW) return;
     var leads = d.leads || [], asks = d.asks || [];
-    $('leads').innerHTML = leads.length ? leads.map(function (l) { return '<tr><td>' + when(l.at) + '</td><td>' + esc(l.name) + '</td><td>' + esc(l.contact) + '</td><td>' + esc(l.message) + '</td><td>' + esc(l.source || 'Unknown') + (l.sourceDetail ? '<br><small style="color:var(--muted)">' + esc(l.sourceDetail) + '</small>' : '') + '</td></tr>'; }).join('') : '<tr><td colspan="5" class="ad-empty">No leads yet.</td></tr>';
-    $('asks').innerHTML = asks.length ? asks.map(function (a) { return '<tr><td>' + when(a.at) + '</td><td>' + esc(a.q) + '</td><td>' + esc(a.page) + '</td></tr>'; }).join('') : '<tr><td colspan="3" class="ad-empty">No questions yet.</td></tr>';
+    $('leads').innerHTML = leads.length ? leads.map(function (l) { return '<tr><td data-s="' + (Date.parse(l.at) || 0) + '">' + when(l.at) + '</td><td>' + esc(l.name) + '</td><td>' + esc(l.contact) + '</td><td>' + esc(l.message) + '</td><td>' + esc(l.source || 'Unknown') + (l.sourceDetail ? '<br><small style="color:var(--muted)">' + esc(l.sourceDetail) + '</small>' : '') + '</td></tr>'; }).join('') : '<tr><td colspan="5" class="ad-empty">No leads yet.</td></tr>';
+    $('asks').innerHTML = asks.length ? asks.map(function (a) { return '<tr><td data-s="' + (Date.parse(a.at) || 0) + '">' + when(a.at) + '</td><td>' + esc(a.q) + '</td><td>' + esc(a.page) + '</td></tr>'; }).join('') : '<tr><td colspan="3" class="ad-empty">No questions yet.</td></tr>';
   }
 
 
@@ -787,8 +805,8 @@
   function cleanOv(v) { v = String(v || '').trim(); return /^\d{1,3}(\.\d{1,4}){0,3}$/.test(v) ? v : ''; }
   function cleanSc(v) { v = String(v || '').trim(); return /^\d{3,5}x\d{3,5}@[\d.]+$/.test(v) ? v : ''; }
   function shortId(v) { return String(v || '').slice(0, 8) || 'unknown'; }
-  function every(j) {
-    var S = RAW._s, t = j.ses.map(function (s) { return S[s] ? S[s].a : 0; }).filter(Boolean);
+  function every(j, sids) {                                                                  // v154: worked out from the visits in this view, like the numbers beside it
+    var S = RAW._s, t = (sids || j.ses).map(function (s) { return S[s] ? S[s].a : 0; }).filter(Boolean).sort(function (a, b) { return a - b; });
     if (t.length < 2) return '';
     var g = (t[t.length - 1] - t[0]) / 86400 / (t.length - 1);
     return g < 1 ? 'more than once a day' : g < 1.5 ? 'about daily' : 'about every ' + Math.round(g) + ' days';
@@ -836,12 +854,12 @@
     sec = Math.round(sec || 0); var h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60, pl = function (n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); };
     return h ? pl(h, 'hour') + (m ? ' ' + pl(m, 'minute') : '') : m ? pl(m, 'minute') + (s ? ' ' + pl(s, 'second') : '') : pl(s, 'second');
   }
-  function timeOf(t) { return new Date(t * 1000).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }); }
+  function timeOf(t) { return df('time', { hour: 'numeric', minute: '2-digit' }).format(new Date(t * 1000)); }
   function agoLong(t) {
     var s = Math.max(0, Date.now() / 1000 - t), m = Math.round(s / 60), h = Math.round(s / 3600), d = Math.round(s / 86400);
     return s < 90 ? 'just now' : m < 60 ? m + ' minutes ago' : h < 36 ? h + ' hour' + (h === 1 ? '' : 's') + ' ago' : d + ' days ago';
   }
-  function fullWhen(t) { var d = new Date(t * 1000); return isNaN(d) ? '' : d.toLocaleString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' (' + agoLong(t) + ')'; }
+  function fullWhen(t) { var d = new Date(t * 1000); return isNaN(d) ? '' : df('full', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }).format(d) + ' (' + agoLong(t) + ')'; }
   function pageTip(p, it) {
     var n = normPath(p), name = pageName(p).replace(/ \(AMP version\)$/, '').replace(/^(Blog category|Author page): /, ''), fixed = PAGE_FIXED[n];
     var s = 'labsnmx.com' + n + ' is ' + (fixed && n !== '/' ? 'the ' + (/page$/.test(fixed) ? fixed : fixed + ' page') : pageKind(n) + (n === '/' || name === n ? '' : ': “' + name + '”')) + '.';
@@ -1117,7 +1135,6 @@
   }
   document.addEventListener('click', function (e) { if (!e.target.closest || !e.target.closest('#gscAuto')) return; NOAUTO = !NOAUTO; try { localStorage.setItem('nmx-dash-noauto', NOAUTO ? '1' : '0'); } catch (x) {} render(); });
   function drawChannels(m) {
-    drawGsc(m); drawLv(m); drawVw(m);
     var box = $('chs'); if (!box) return;
     if (!m.ch) { box.innerHTML = '<p class="ad-empty">Shows up with Code-Blog.gs v5 or later.</p>'; return; }
     var tot = m.tsTotal || 0;
@@ -1162,7 +1179,19 @@
     if (MODEL) drawChannels(MODEL); if (!CHV.max) $('chs').scrollLeft = 0;
   });
 
-  var RD = { mode: 'returning', q: '' };
+  var RD = { mode: 'returning', q: '', k: 'visits', d: -1, n: 50, list: [] };
+  var RD_SORT = [['visits', 'Most visits', -1, 'Fewest visits'], ['last', 'Last seen, newest first', -1, 'Last seen, oldest first'], ['first', 'New readers first', -1, 'Oldest readers first'], ['secs', 'Longest time on site', -1, 'Shortest time on site'], ['pv', 'Most pages', -1, 'Fewest pages'], ['days', 'Most days', -1, 'Fewest days'],
+    ['co', 'Country, A to Z', 1, 'Country, Z to A'], ['src', 'First came from, A to Z', 1, 'First came from, Z to A'], ['sub', 'Subscribers first', -1, 'Subscribers last'], ['name', 'Name or ID, A to Z', 1, 'Name or ID, Z to A']];
+  try { var rs_ = JSON.parse(localStorage.getItem('nmx-rd-sort') || 'null'); if (rs_ && RD_SORT.some(function (x) { return x[0] === rs_.k; })) { RD.k = rs_.k; RD.d = rs_.d === 1 ? 1 : -1; } var rm_ = localStorage.getItem('nmx-rd-mode'); if (/^(returning|all|subs|known)$/.test(rm_ || '')) RD.mode = rm_; } catch (e) {}
+  function rdVal(r) { if (RD.k === 'name') { var w = whoOf(r.id); return w && (w.name || w.email) ? '0' + (w.name || w.email).toLowerCase() : '1' + r.id; } return RD.k === 'sub' ? (r.sub ? r.sub.length : 0) : RD.k === 'co' ? (r.co || '~') : r[RD.k]; }
+  function rdSorted(L) { var d = RD.d, t = RD.k === 'co' || RD.k === 'src' || RD.k === 'name'; return L.map(function (r) { return [rdVal(r), r]; }).sort(function (a, b) { return (t ? String(a[0]).localeCompare(String(b[0])) : (a[0] || 0) - (b[0] || 0)) * d || b[1].last - a[1].last; }).map(function (x) { return x[1]; }); }
+  function rdPick(k, d) { RD.k = k; RD.d = d; RD.n = 50; try { localStorage.setItem('nmx-rd-sort', JSON.stringify({ k: k, d: d })); } catch (e) {} if (MODEL) drawReaders(MODEL); var b = $('readers').closest('.ad-scroll'); if (b) b.scrollTop = 0; }
+  function rdHead() {
+    var S = RD_SORT.filter(function (x) { return x[0] === RD.k; })[0], sel = $('rdSort'), f = RD.d !== S[2];
+    if (sel) { if (!sel.options.length) sel.innerHTML = RD_SORT.map(function (x) { return '<option value="' + x[0] + '">' + x[1] + '</option>'; }).join(''); Array.prototype.forEach.call(sel.options, function (o) { var x = RD_SORT.filter(function (y) { return y[0] === o.value; })[0]; o.textContent = x[0] === RD.k && f ? x[3] : x[1]; }); sel.value = RD.k; $('rdDir').classList.toggle('up', RD.d === 1); }
+    document.querySelectorAll('[data-rs]').forEach(function (b) { var on = b.getAttribute('data-rs') === RD.k; b.closest('th').setAttribute('aria-sort', on ? (RD.d === 1 ? 'ascending' : 'descending') : 'none'); });
+  }
+
   // v18: name, email and phone readers typed into your forms (email sign-up, comment, enquiry, personalise), by reader ID.
   function whoOf(id) { var p = RAW && RAW.people && RAW.people[id]; return p ? { name: p[0] || '', email: p[1] || '', phone: p[2] || '', from: p[3] || '' } : null; }
   function drawReaders(m) {
@@ -1175,7 +1204,8 @@
       if (RD.mode === 'known' && !w) return false;
       return !q || (r.id + ' ' + r.co + ' ' + r.dev + ' ' + r.br + ' ' + r.src + ' ' + r.md + ' ' + phoneName(r).short + (w ? ' ' + w.name + ' ' + w.email + ' ' + w.phone : '')).toLowerCase().indexOf(q) > -1;
     });
-    devNeed(list.slice(0, 300).map(function (r) { return r.os === 'iOS' ? '' : r.md; }));   // v30: phone names for the rows shown
+    list = rdSorted(list); RD.list = list; rdHead(); var SHOW = list.slice(0, RD.n);
+    devNeed(SHOW.map(function (r) { return r.os === 'iOS' ? '' : r.md; }));   // v30: phone names for the rows shown
     var ret = m.readers.filter(function (r) { return r.visits >= 2; }), subRet = ret.filter(function (r) { return r.sub; }).length, avgV = 0, avgT = 0;
     ret.forEach(function (r) { avgV += r.visits; avgT += r.secs / r.visits; });
     $('rdChips').innerHTML = [[num(ret.length), 'returning readers (2+ visits)', 'Readers who came to the site on two or more separate visits in this view. A new visit starts after 30 minutes away.'],
@@ -1183,8 +1213,12 @@
       [ret.length ? (Math.round(avgV / ret.length * 10) / 10) : '–', 'visits each, on average', 'The average number of visits for a returning reader.'],
       [ret.length ? dur(avgT / ret.length) : '–', 'per visit, returning readers', 'Average active time in one visit, for returning readers. Time counts only while the tab is open and they’re scrolling, tapping or typing.'],
       [num(subRet), 'of them subscribed', 'Returning readers who also joined the email list or turned on browser notifications.']].map(function (x) { return '<span class="ad-chip" data-x="' + esc(x[2]) + '"><b>' + x[0] + '</b>' + x[1] + '</span>'; }).join('');
-    $('rdSub').textContent = num(list.length) + ' readers in this view' + ((RAW.owners || []).length && !SHOW_MINE ? ' (your own ' + ((RAW.owners || []).length === 1 ? 'device is' : (RAW.owners || []).length + ' devices are') + ' left out)' : '') + (list.length > 300 ? ', the 300 most frequent shown' : '') + '. Tap a reader to see their whole journey. Hover over anything to see what it means.';
-    body.innerHTML = list.length ? list.slice(0, 300).map(function (r) {
+    $('rdSub').textContent = num(list.length) + ' readers in this view' + ((RAW.owners || []).length && !SHOW_MINE ? ' (your own ' + ((RAW.owners || []).length === 1 ? 'device is' : (RAW.owners || []).length + ' devices are') + ' left out)' : '') + '. Tap a reader to see their whole journey. Hover over anything to see what it means.';
+    body.innerHTML = list.length ? SHOW.map(rdRow).join('') + rdMore() : RDNONE();
+  }
+  function rdMore() { var n = RD.list.length - RD.n; return n > 0 ? '<tr class="ad-moretr"><td colspan="9"><button type="button" class="ad-btn" id="rdMoreB">Show ' + num(Math.min(50, n)) + ' more of ' + num(n) + '</button></td></tr>' : ''; }
+  function rdAdd() { var b = $('rdMoreB'), t; if (!b) return; t = b.closest('tr'); var L = RD.list.slice(RD.n, RD.n + 50); RD.n += 50; devNeed(L.map(function (r) { return r.os === 'iOS' ? '' : r.md; })); t.insertAdjacentHTML('beforebegin', L.map(rdRow).join('') + rdMore()); t.remove(); }
+  function rdRow(r) {
       var w = whoOf(r.id), idCell = w && (w.name || w.email || w.phone) ? '<span class="ad-who">' + esc(w.name || w.email || w.phone) + (w.name && (w.email || w.phone) ? '<small>' + esc(w.email || w.phone) + '</small>' : '') + '</span>'
         : '<b class="ad-rid">' + esc(shortId(r.id)) + '</b><br>';
       var nm = phoneName(r), dl = [r.dev, nm.short].filter(Boolean).join(' · ');
@@ -1196,7 +1230,9 @@
         '<td class="n" data-x="' + esc(num(r.pv) + ' page' + (r.pv === 1 ? '' : 's') + ' opened, repeats included. Tap the reader to see which.') + '">' + num(r.pv) + '</td>' +
         '<td data-x="' + esc(srcExplain(r.src)) + '">' + esc(r.src) + '</td><td data-x="' + esc('Last page view: ' + fullWhen(r.last)) + '">' + when(r.last) + '</td>' +
         '<td data-x="' + esc(r.sub ? 'Subscribed to ' + r.sub.toLowerCase().replace('notifications', 'browser notifications') + '.' : 'Not on the email list and no browser notifications yet.') + '">' + (r.sub ? '<span class="ad-pill ok">' + esc(r.sub) + '</span>' : '<span class="ad-pill">Not yet</span>') + '</td></tr>';
-    }).join('') : '<tr><td colspan="9" class="ad-empty">' + (RD.mode === 'returning' ? 'Nobody has come back more than once in this view yet.' : RD.mode === 'known' ? 'Nobody in this view has typed their name or email into one of your forms yet. They show here once they sign up, comment or send an enquiry (needs Code-Blog.gs v13).' : 'No readers match this view.') + '</td></tr>';
+  }
+  function RDNONE() {
+    return '<tr><td colspan="9" class="ad-empty">' + (RD.mode === 'returning' ? 'Nobody has come back more than once in this view yet.' : RD.mode === 'known' ? 'Nobody in this view has typed their name or email into one of your forms yet. They show here once they sign up, comment or send an enquiry (needs Code-Blog.gs v13).' : 'No readers match this view.') + '</td></tr>';
   }
 
   // The journey of one reader, across everything the Sheet still holds (up to 120 days), whatever the period.
@@ -1284,7 +1320,7 @@
           return '<li data-x="' + esc(pageTip(it.page, it)) + '"><time>' + timeOf(it.t) + '</time><a href="' + esc(it.page) + '" target="_blank" rel="noopener"><span class="ad-pn">' + esc(pn) + '</span>' + (pn !== np ? '<small class="ad-pp">' + esc(np) + '</small>' : '') + '</a>' +
             '<em>' + (it.secs ? dur(it.secs) : '–') + (it.depth ? ' · ' + it.depth + '%' : '') + '</em></li>'; }
         var strong = /subscribe$/.test(it.ev) && it.ev !== 'push_unsubscribe';
-        return '<li class="ev' + (strong ? ' sub' : '') + '"><time>' + new Date(it.t * 1000).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }) + '</time><span>' + esc(evText(it.ev, it.det)) + '</span></li>';
+        return '<li class="ev' + (strong ? ' sub' : '') + '"><time>' + timeOf(it.t) + '</time><span>' + esc(evText(it.ev, it.det)) + '</span></li>';
       }).join('');
       return '<li class="ad-visit"><div class="ad-vh"><b data-x="' + esc('Visit ' + x.n + ' of ' + visits.length + '. A visit is one sitting: it ends after 30 minutes without activity.') + '">Visit ' + x.n + '</b><span data-x="' + esc(fullWhen(s.a)) + '">' + when(s.a) + '</span>' +
         '<span data-x="' + esc(srcExplain(s.td || s.tc || 'Direct')) + '"><i class="ad-tsdot" style="background:' + (TS_COLOR[s.tc] || '#c9c4b8') + '"></i>' +
@@ -1512,13 +1548,28 @@
   $('upRefresh').addEventListener('click', function () { $('upStatus').textContent = ''; loadUp(); });
 
   /* ---------------- loading ---------------- */
+  // v154: a copy of the last numbers in this browser, without names, email addresses, phone numbers, enquiries or questions. Signing out deletes it.
+  var KEPT = false, FIRST = null, OVER = false;
+  function shelf(mode, fn) { return new Promise(function (ok) { try { var q = indexedDB.open('nmx-dash', 1); q.onupgradeneeded = function () { q.result.createObjectStore('k'); }; q.onerror = function () { ok(null); }; q.onsuccess = function () { var d = q.result, t, r; try { t = d.transaction('k', mode); r = fn(t.objectStore('k')); t.oncomplete = function () { d.close(); ok(r ? r.result : null); }; t.onerror = t.onabort = function () { d.close(); ok(null); }; } catch (e) { d.close(); ok(null); } }; } catch (e) { ok(null); } }); }
+  function keep() {
+    if (!RAW) return; var mail = /[^\s@]@[^\s@]+\.[a-z]{2,}/i, o = { ok: true, version: RAW.version, updated: RAW.updated, days: RAW.days, dict: RAW.dict.map(function (v) { return mail.test(v) ? '' : v; }), visits: RAW.visits, push: RAW.push, campaigns: RAW.campaigns, email: RAW.email, leads: [], asks: [], owners: RAW.owners, people: {}, setup: RAW.setup, _at: Date.now(), _mine: SHOW_MINE };
+    return shelf('readwrite', function (k) { return k.put(o, 'raw'); });
+  }
+  function forget() { return shelf('readwrite', function (k) { return k.clear(); }); }
+  function kept() { return shelf('readonly', function (k) { return k.get('raw'); }).then(function (o) { return o && o.ok && Array.isArray(o.visits) && Array.isArray(o.dict) && Date.now() - o._at < 7 * DAY && !!o._mine === !!SHOW_MINE ? o : null; }); }
+  function first() {                                                                       // before the Sheet has answered
+    return kept().then(function (o) {
+      if (!o || RAW || OVER) return; try { RAW = o; STATS = null; KEPT = true; ownerSet(); if (SHOW_MINE) OWN = {}; tapSet(); $('dash').classList.remove('ad-loading'); renderStatic(o); render(); $('updated').textContent = 'From ' + when(o._at / 1000) + '. The newest numbers are on their way…'; }
+      catch (e) { console.warn('[dash] kept copy', e); RAW = null; KEPT = false; MODEL = null; LATER = []; forget(); }
+    });
+  }
   function load(fresh, quiet) {
-    if (!quiet) { $('updated').textContent = 'Loading…'; $('dash').classList.add('ad-loading'); }
+    if (!quiet) { $('updated').textContent = 'Loading…'; if (!RAW) { $('dash').classList.add('ad-loading'); OVER = false; FIRST = first(); } }
     return api({ op: 'raw', days: '120' }).then(function (d) {
       if (d && d.ok) {
-        var y = window.scrollY; RAW = d; RAW._full = Date.now(); STATS = null; dropOwner(); tapSet(); markMine(); insightsOnce(); renderStatic(d); QUIET = !!quiet; try { render(); } finally { QUIET = false; }
-        if (quiet) { window.scrollTo(0, y); return; }
-        pollDelta(); loadMail(); loadPost(); loadUp(); loadProposals(true); return;
+        var y = window.scrollY, was = KEPT; KEPT = false; RAW = d; RAW._full = Date.now(); STATS = null; dropOwner(); tapSet(); markMine(); renderStatic(d); QUIET = !!quiet || was; try { render(); } finally { QUIET = false; }
+        if (was) rest_(); quietly(keep); if (quiet || was) window.scrollTo(0, y); if (quiet) return;
+        pollDelta(); after_(); return;
       }
       if (d && /Unknown request/.test(d.error || '')) {               // v4 backend: fall back to its 30-day summary
         return api({ op: 'stats', fresh: fresh ? '1' : '' }).then(function (s) {
@@ -1529,11 +1580,18 @@
       }
       throw d;
     }).catch(function (d) {
-      if (d && d.error) { if (quiet) return; clearKey(); KEY = ''; if (window.NMXGATE) NMXGATE.clear(); signIn(d.auth && window.NMXGATE ? 'Please sign in again.' : d.error); return; }
-      console.error(d); show('login'); $('loginStatus').textContent = 'The backend didn’t answer. Check BACKEND_URL in /assets/nmx.js and that the deployment allows Anyone.';
+      if (d && d.error) { if (quiet) return; OVER = true; forget(); RAW = null; MODEL = null; KEPT = false; LATER = []; clearKey(); KEY = ''; if (window.NMXGATE) NMXGATE.clear(); signIn(d.auth && window.NMXGATE ? 'Please sign in again.' : d.error); return; }
+      return Promise.resolve(FIRST).then(function () {
+      if (RAW) { if (!quiet) $('updated').textContent = 'The backend didn’t answer. These numbers are from ' + when((RAW._at || RAW._full) / 1000) + '. Press refresh to try again.'; return; }
+      console.error(d); show('login'); $('loginStatus').textContent = 'The backend didn’t answer. Check BACKEND_URL in /assets/nmx.js and that the deployment allows Anyone.'; });
     }).then(function () { $('dash').classList.remove('ad-loading'); });
   }
 
+  // v154: what the open room needs comes first, the rest follows one by one
+  function after_() {
+    var L = [['publish', loadPost], ['publish', loadUp], ['publish', loadMail], ['leads', function () { return loadProposals(true); }], ['overview', function () { return insightsOnce(); }]]; L.sort(function (a, b) { return (b[0] === PANE) - (a[0] === PANE); });
+    (function go() { var x = L.shift(); if (!x) return; var p; try { p = x[1](); } catch (e) { console.warn('[dash]', e); } if (L.length && L[0][0] === PANE) return go(); Promise.race([Promise.resolve(p).catch(function () {}), new Promise(function (ok) { setTimeout(ok, 2500); })]).then(function () { quietly(go); }); })();
+  }
   $('period').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b || b.disabled) return; F.period = b.getAttribute('data-p');
     if (F.period === 'custom' && !(F.from && F.to)) { F.to = dk(Date.now()); F.from = dk(Date.now() - 13 * DAY); }
@@ -1544,10 +1602,34 @@
     if (id === 'rFrom') F.from = v; else F.to = v; F.period = 'custom'; render();
   }); });
   $('rdMode').addEventListener('click', function (e) {
-    var b = e.target.closest('button'); if (!b) return; RD.mode = b.getAttribute('data-m');
+    var b = e.target.closest('button'); if (!b) return; RD.mode = b.getAttribute('data-m'); RD.n = 50; try { localStorage.setItem('nmx-rd-mode', RD.mode); } catch (er) {}
     this.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); if (MODEL) drawReaders(MODEL);
   });
-  $('rdQ').addEventListener('input', function () { RD.q = this.value.trim(); if (MODEL) drawReaders(MODEL); });
+  document.querySelectorAll('#rdMode button').forEach(function (x) { x.setAttribute('aria-pressed', String(x.getAttribute('data-m') === RD.mode)); });
+  var RDQ = 0; $('rdQ').addEventListener('input', function () { RD.q = this.value.trim(); RD.n = 50; clearTimeout(RDQ); RDQ = setTimeout(function () { if (MODEL) drawReaders(MODEL); }, 120); });
+  // v154: sort the readers, from the menu or from the head of a column
+  rdHead(); $('rdSort').addEventListener('change', function () { var k = this.value; rdPick(k, RD_SORT.filter(function (x) { return x[0] === k; })[0][2]); }); $('rdDir').addEventListener('click', function () { rdPick(RD.k, -RD.d); });
+  document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-rs]'); if (b) { var k = b.getAttribute('data-rs'); return rdPick(k, RD.k === k ? -RD.d : RD_SORT.filter(function (x) { return x[0] === k; })[0][2]); } if (e.target.closest && e.target.closest('#rdMoreB')) rdAdd(); });
+  $('readers').closest('.ad-scroll').addEventListener('scroll', function () { if (this.scrollTop + this.clientHeight > this.scrollHeight - 260) rdAdd(); }, { passive: true });
+  // every other table: press the head of a column. The order stays when new rows arrive
+  var TSORT = {};
+  function cellVal(td) {
+    if (!td) return ''; if (td.hasAttribute('data-s')) return Number(td.getAttribute('data-s')); var t = (td.firstElementChild && td.firstElementChild.tagName === 'B' ? td.firstElementChild.textContent : (td.innerHTML.split(/<br\s*\/?>/i).length > 1 && td.firstChild ? td.firstChild.textContent : td.textContent)).trim(), m;
+    if ((m = /^(?:(\d+)h ?)?(?:(\d+)m ?)?(?:(\d+)s)?$/.exec(t)) && t) return (+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0); if (/^[–-]?$/.test(t)) return null; m = /^[−+-]?[\d,]+(?:\.\d+)?/.exec(t); return m && !/^\d{4}-|^\d+ [A-Z][a-z]{2}/.test(t) ? Number(m[0].replace(/,/g, '').replace('−', '-')) : t.toLowerCase();
+  }
+  function sortTable(tb) {
+    var o = TSORT[tb.id]; if (!o) return; var R = Array.prototype.filter.call(tb.rows, function (r) { return !r.querySelector('[colspan]'); }); if (R.length < 2) return;
+    var V = R.map(function (r, i) { return [cellVal(r.cells[o.i]), i, r]; }), S = V.slice().sort(function (a, b) { var x = a[0], y = b[0]; if (x == null || y == null) return (x == null) - (y == null) || a[1] - b[1]; return (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y))) * o.d || a[1] - b[1]; });
+    if (S.some(function (x, i) { return x[1] !== i; })) S.forEach(function (x) { tb.appendChild(x[2]); });
+  }
+  ['recent', 'camps', 'mails', 'learners', 'leads', 'asks', 'postRows'].forEach(function (id) {
+    var tb = $(id), t = tb && tb.closest('table'); if (!t) return;
+    Array.prototype.forEach.call(t.tHead.rows[0].cells, function (th, i) {
+      var n = th.textContent.trim(); if (!n) return; var b = document.createElement('button'); b.type = 'button'; b.className = 'ad-th'; b.textContent = n; th.textContent = ''; th.appendChild(b); th.setAttribute('aria-sort', 'none');
+      b.addEventListener('click', function () { var o = TSORT[id], v = Array.prototype.map.call(tb.rows, function (r) { return cellVal(r.cells[i]); }).filter(function (x) { return x !== '' && x != null; })[0]; TSORT[id] = o && o.i === i ? { i: i, d: -o.d } : { i: i, d: typeof v === 'number' ? -1 : 1 }; Array.prototype.forEach.call(t.tHead.rows[0].cells, function (h, j) { if (h.textContent) h.setAttribute('aria-sort', j === i ? (TSORT[id].d === 1 ? 'ascending' : 'descending') : 'none'); }); sortTable(tb); });
+    });
+    if (window.MutationObserver) { var busy = 0; new MutationObserver(function () { if (busy) return; busy = 1; sortTable(tb); Promise.resolve().then(function () { busy = 0; }); }).observe(tb, { childList: true }); }
+  });
   document.querySelectorAll('#filters select').forEach(function (s) { s.addEventListener('change', function () { F[s.getAttribute('data-f')] = s.value; render(); }); });
   $('reset').addEventListener('click', function () { ['dev', 'br', 'co', 'src', 'sec', 'topic', 'ts', 'ch'].forEach(function (k) { F[k] = ''; }); render(); });
   document.addEventListener('click', function (e) {
@@ -1687,7 +1769,7 @@
       $('mailSub').textContent = num(r.active) + ' active email subscribers · about ' + num(r.quota) + ' emails left in today’s Gmail limit.';
       $('mails').innerHTML = r.campaigns.length ? r.campaigns.map(function (c) {
         var cls = c.status === 'Sent' ? 'ok' : c.status === 'Stopped' ? 'bad' : '';
-        return '<tr><td>' + when(c.at) + '</td><td>' + esc(c.subject) + (c.note ? '<br><small style="color:var(--muted)">' + esc(c.note) + '</small>' : '') + '</td><td>' + esc(label[c.type] || c.type) +
+        return '<tr><td data-s="' + (Date.parse(c.at) || 0) + '">' + when(c.at) + '</td><td>' + esc(c.subject) + (c.note ? '<br><small style="color:var(--muted)">' + esc(c.note) + '</small>' : '') + '</td><td>' + esc(label[c.type] || c.type) +
           '</td><td><span class="ad-pill ' + cls + '">' + esc(c.status) + '</span></td><td class="n">' + num(c.sent) + '</td><td>' +
           (c.status === 'Sending' ? '<button class="ad-btn" type="button" data-stop="' + esc(c.id) + '">Stop</button>' : '') + '</td></tr>';
       }).join('') : '<tr><td colspan="6" class="ad-empty">Nothing sent yet. Your first newsletter will show up here.</td></tr>';
@@ -1823,7 +1905,7 @@
   $('refresh').addEventListener('click', function () { load(true); if (PANE === 'outreach') loadOutreach(true); });
   $('signout').addEventListener('click', function () {
     clearKey(); KEY = ''; clearTimeout(liveTimer);
-    var done = function () { location.replace(location.pathname); };
+    var done = function () { forget().then(function () { location.replace(location.pathname); }); };
     if (window.NMXGATE) NMXGATE.signOut().then(done, done); else done();
   });
   function signIn(note) {
@@ -2056,7 +2138,8 @@
     if (p === 'leads') { loadProposals(); loadLearners(); }
     if (p === 'outreach') loadOutreach();
     if (p === 'audience') loadRg();                                                                        // v132
-    if (MODEL && MODEL.trend) { if (p === 'subscribers') drawGrowth(MODEL); if (p === 'overview') drawTrend(MODEL); }   // drawn at the width they now have
+    var had = LATER.some(function (j) { return j[0] === p; }); room_(p);
+    if (!had && MODEL && MODEL.trend) { if (p === 'subscribers') drawGrowth(MODEL); if (p === 'overview') drawTrend(MODEL); }   // drawn at the width they now have
   }
   document.addEventListener('click', function (e) {
     var g = e.target.closest && e.target.closest('[data-go]'); if (!g) return;
@@ -2172,7 +2255,7 @@
   window.addEventListener('resize', function () {
     clearTimeout(rsz); rsz = setTimeout(function () {
       if (Math.abs(window.innerWidth - lastW) < 40 || !MODEL || !MODEL.trend) return; lastW = window.innerWidth;
-      QUIET = true; try { drawTrend(MODEL); drawGrowth(MODEL); } finally { QUIET = false; }
+      QUIET = true; try { if (PANE === 'overview') drawTrend(MODEL); if (PANE === 'subscribers') drawGrowth(MODEL); } finally { QUIET = false; }
     }, 200);
   });
   function divergeSVG(el, labels, up, down) {
@@ -2273,7 +2356,7 @@
       LRN = j; LRN_AT = Date.now(); var all = Object.keys(j.lessons || {}).reduce(function (a, k) { return a + j.lessons[k]; }, 0);
       sub.textContent = j.total ? j.total + (j.total === 1 ? ' person' : ' people') + ', ' + j.week + ' in the last seven days. ' + j.may + ' said you may contact them about offers; write only to those.' + (j.premium == null ? '' : ' ' + j.premium + (j.premium === 1 ? ' has' : ' have') + ' the Premium pass' + (j.waiting ? ', and ' + j.waiting + (j.waiting === 1 ? ' person is' : ' people are') + ' waiting for your answer.' : '.')) : 'Nobody yet. New people appear here and on your phone.'; if (j.shared) sub.textContent += ' ' + j.shared + (j.shared === 1 ? ' person has' : ' people have') + ' shared their pass.'; if (j.igtags && j.igtags !== 'off') sub.textContent += ' Instagram doesn’t show us who tags you: ' + j.igtags;
       if (j.error && j.error.at) sub.textContent += ' The last problem at sign-up: ' + when(j.error.at / 1000) + ', ' + ({ lock: 'something else was busy in the Sheet', limit: 'a daily limit of Google', access: 'a missing permission', google: 'Google didn’t answer' }[j.error.why] || 'an error in the script') + ' (' + String(j.error.msg || '').slice(0, 120) + ').';          // v145
-      box.innerHTML = j.list.length ? j.list.slice(0, 200).map(function (r) { return '<tr><td>' + when(r.at / 1000) + '</td><td>' + esc(r.name) + '</td><td><a href="mailto:' + esc(r.email) + '">' + esc(r.email) + '</a>' + (r.checked === 1 ? '<br>Checked with a code' : r.checked === 0 ? '<br>Not checked' : '') + '</td><td><a href="tel:' + esc(r.phone.replace(/\s/g, '')) + '">' + esc(r.phone) + '</a></td><td>' + (r.may ? 'Yes' : 'No') + '</td><td>' + premCell(r) + '</td><td>' + (r.premium ? '' : Math.min(r.done, 5) + ' of 5 lessons') + '</td><td>' + shareCell(r) + '</td><td>' + (r.courses.length ? esc(r.courses.join(', ').replace(/-/g, ' ')) : 'None yet') + '</td><td>' + r.done + ' of ' + all + '</td><td>' + esc(r.by ? 'Shared pass of ' + r.by : r.from) + '</td></tr>'; }).join('') : '<tr><td colspan="11">Nobody yet.</td></tr>';
+      box.innerHTML = j.list.length ? j.list.slice(0, 200).map(function (r) { return '<tr><td data-s="' + (r.at || 0) + '">' + when(r.at / 1000) + '</td><td>' + esc(r.name) + '</td><td><a href="mailto:' + esc(r.email) + '">' + esc(r.email) + '</a>' + (r.checked === 1 ? '<br>Checked with a code' : r.checked === 0 ? '<br>Not checked' : '') + '</td><td><a href="tel:' + esc(r.phone.replace(/\s/g, '')) + '">' + esc(r.phone) + '</a></td><td>' + (r.may ? 'Yes' : 'No') + '</td><td>' + premCell(r) + '</td><td>' + (r.premium ? '' : Math.min(r.done, 5) + ' of 5 lessons') + '</td><td>' + shareCell(r) + '</td><td>' + (r.courses.length ? esc(r.courses.join(', ').replace(/-/g, ' ')) : 'None yet') + '</td><td>' + r.done + ' of ' + all + '</td><td>' + esc(r.by ? 'Shared pass of ' + r.by : r.from) + '</td></tr>'; }).join('') : '<tr><td colspan="11">Nobody yet.</td></tr>';
       $('learnersCsv').hidden = !j.list.length;
     }, function () { LRN_B = 0; if (!LRN) say('The backend didn’t answer. Try again in a minute.'); });
   }
@@ -2386,6 +2469,10 @@
     setTimeout(function () { if (!OUT_TASK) return; api({ op: 'outreach', fresh: '1' }).then(function (j) { var t = j && j.ok && j.task; if (t && t.id === OUT_TASK && /done|failed/.test(t.state)) { OUT_TASK = ''; j.rows = outSort(j.rows); OUT = j; OUT_AT = Date.now(); outDraw(); if ($('outChk')) $('outChk').textContent = t.state === 'done' ? 'Gmail is checked. ' + t.result : 'The check stopped: ' + t.result; if (MODEL) drawGlance(); return; } outPoll(); }, outPoll); }, 20000);
   }
   function outRun(on) { $('outRun').hidden = !on; $('outRunBtn').setAttribute('aria-expanded', String(on)); if (on) { outDoDraw(); outLog([]); } }
+  var OUT_S = 'need'; try { OUT_S = localStorage.getItem('nmx-out-sort') || 'need'; } catch (e) {}
+  function outBy(L) {                                                                          // v154: L holds [row, its number]
+    var at = function (r) { return (r.mail && r.mail.at) || r.t || 0; }, name = function (a, b) { return a[0].brand.localeCompare(b[0].brand); }, by = { mail: function (a, b) { return at(b[0]) - at(a[0]) || name(a, b); }, old: function (a, b) { return (at(a[0]) || 9e15) - (at(b[0]) || 9e15) || name(a, b); }, name: name, status: function (a, b) { return a[0].word.localeCompare(b[0].word) || name(a, b); }, co: function (a, b) { var x = function (r) { return /^not /i.test(r.country) || !r.country ? '~' : r.country; }; return x(a[0]).localeCompare(x(b[0])) || name(a, b); }, date: function (a, b) { return String(b[0].date).localeCompare(String(a[0].date)) || name(a, b); } }[OUT_S]; return by ? L.slice().sort(by) : L;
+  }
   function outDraw() {
     var box = $('outList'); if (!box || !OUT) return; var n = {}, q = $('outQ').value.trim().toLowerCase();
     OUT.rows.forEach(function (r) { n[r.g] = (n[r.g] || 0) + 1; }); n.all = OUT.rows.length; if (OUT_G !== 'all' && !n[OUT_G]) OUT_G = 'all';
@@ -2394,7 +2481,7 @@
     if (!$('outRun').hidden) outDoDraw();
     $('outChatEdit').hidden = !OUT.chat;
     [['outTracker', OUT.tracker], ['outSheet', OUT.sheet]].forEach(function (x) { var a = $(x[0]); a.hidden = !/^https:\/\//.test(x[1] || ''); if (!a.hidden) a.href = x[1]; });
-    var L = OUT.rows.map(function (r, i) { return [r, i]; }).filter(function (x) { var r = x[0]; return (OUT_G === 'all' || r.g === OUT_G) && (!q || (r.brand + ' ' + r.person + ' ' + r.country + ' ' + r.what + ' ' + r.offer + ' ' + r.next).toLowerCase().indexOf(q) > -1); });
+    var L = OUT.rows.map(function (r, i) { return [r, i]; }).filter(function (x) { var r = x[0]; return (OUT_G === 'all' || r.g === OUT_G) && (!q || (r.brand + ' ' + r.person + ' ' + r.country + ' ' + r.what + ' ' + r.offer + ' ' + r.next).toLowerCase().indexOf(q) > -1); }); L = outBy(L); if ($('outSort')) $('outSort').value = OUT_S;
     box.innerHTML = L.length ? L.map(function (x) {
       var r = x[0], site = /^https?:\/\/[^\s"<>]+$/.test(r.site) ? r.site : '';
       return '<li><div><b>' + esc(r.brand) + '</b>' + (/sponsor/i.test(r.type) ? ' <span class="ad-pill warn">Sponsored</span>' : '') + '<small>' + esc(r.what) + (site ? ' <a class="or-w" href="' + esc(site) + '" target="_blank" rel="noopener noreferrer nofollow">Website</a>' : '') + '</small></div>' +
@@ -2447,6 +2534,7 @@
     $('outChatBtn').addEventListener('click', function () { if (!OUT || !OUT.chat) return outChatBox($('outChatBox').hidden); if (!outChatOpen()) location.href = OUT.chat; });
     $('outChatEdit').addEventListener('click', function () { outChatBox($('outChatBox').hidden); });
     $('outChatBox').addEventListener('submit', function (e) { e.preventDefault(); var m = $('outChatMsg'); m.textContent = 'Saving…'; api({ op: 'outreach_chat', url: $('outChatUrl').value }).then(function (j) { m.textContent = j && j.ok ? '' : (j && j.error) || 'That didn’t work.'; if (j && j.ok) { if (OUT) { OUT.chat = j.chat; outDraw(); } outChatBox(false); outSay(j.chat ? 'Saved. The chat now opens beside Gmail.' : 'The address is taken out.'); } }, function () { m.textContent = 'The backend didn’t answer. Try again in a minute.'; }); });
+    if ($('outSort')) $('outSort').addEventListener('change', function () { OUT_S = this.value; try { localStorage.setItem('nmx-out-sort', OUT_S); } catch (e) {} outDraw(); });
     $('outSave').addEventListener('click', function () { outSave(false); });
     setInterval(function () { if (PANE === 'outreach' && document.visibilityState === 'visible') loadOutreach(); }, 120000);
     document.addEventListener('visibilitychange', function () { if (PANE === 'outreach' && document.visibilityState === 'visible') loadOutreach(); });
@@ -2459,11 +2547,11 @@
     $('leads').innerHTML = leads.length ? leads.map(function (l) {
       var digits = String(l.contact || '').replace(/\D/g, ''), mail = /@/.test(l.contact || '');
       var wa = !mail && digits.length >= 10 ? 'https://wa.me/' + (digits.length === 10 ? '91' + digits : digits) : '';
-      return '<tr><td>' + when(l.at) + '</td><td>' + esc(l.name) + '</td><td>' + (mail ? '<a href="https://mail.google.com/mail/u/' + encodeURIComponent((window.NMXGATE && NMXGATE.owner) || '0') + '/#search/' + encodeURIComponent('from:' + l.contact + ' OR to:' + l.contact) + '" target="_blank" rel="noopener">' + esc(l.contact) + '</a>' :
+      return '<tr><td data-s="' + (Date.parse(l.at) || 0) + '">' + when(l.at) + '</td><td>' + esc(l.name) + '</td><td>' + (mail ? '<a href="https://mail.google.com/mail/u/' + encodeURIComponent((window.NMXGATE && NMXGATE.owner) || '0') + '/#search/' + encodeURIComponent('from:' + l.contact + ' OR to:' + l.contact) + '" target="_blank" rel="noopener">' + esc(l.contact) + '</a>' :
         wa ? '<a href="' + wa + '" target="_blank" rel="noopener">' + esc(l.contact) + '</a>' : esc(l.contact)) + '</td><td>' + esc(l.message) + '</td><td>' + esc(l.source || 'Unknown') +
         (l.sourceDetail ? '<br><small style="color:var(--muted)">' + esc(l.sourceDetail) + '</small>' : '') + '</td></tr>';
     }).join('') : '<tr><td colspan="5" class="ad-empty">No enquiries in this period.</td></tr>';
-    $('asks').innerHTML = asks.length ? asks.map(function (a) { return '<tr><td>' + when(a.at) + '</td><td>' + esc(a.q) + '</td><td>' + esc(a.page) + '</td></tr>'; }).join('') : '<tr><td colspan="3" class="ad-empty">No questions in this period.</td></tr>';
+    $('asks').innerHTML = asks.length ? asks.map(function (a) { return '<tr><td data-s="' + (Date.parse(a.at) || 0) + '">' + when(a.at) + '</td><td>' + esc(a.q) + '</td><td>' + esc(a.page) + '</td></tr>'; }).join('') : '<tr><td colspan="3" class="ad-empty">No questions in this period.</td></tr>';
     return { leads: leads.length, asks: asks.length };
   }
   var PROPS = null, PROPS_AT = 0;
@@ -2601,12 +2689,9 @@
     if (x.owners) RAW.owners = x.owners; ownerSet(); if (SHOW_MINE) OWN = {};              // v18; v19: unless you asked to see them
     (x.visits || []).forEach(function (r) { if (r[0] > lt) { var m = mapRow(r, VC); if (OWN[m[2]]) { lt = Math.max(lt, r[0]); return; } RAW.visits.push(m); added++; } });
     if (added) { RAW._lt = Math.max.apply(null, RAW.visits.slice(-added).map(function (r) { return r[0]; }).concat([lt])); RAW._s = null; RAW._j = null; }
-    var pushSig = JSON.stringify(x.push), emailSig = JSON.stringify(x.email), campSig = JSON.stringify(x.campaigns), leadSig = JSON.stringify(x.leads);
-    var changed = added || pushSig !== RAW._ps || emailSig !== RAW._es || campSig !== RAW._cs || leadSig !== RAW._ls;
-    RAW._ps = pushSig; RAW._es = emailSig; RAW._cs = campSig; RAW._ls = leadSig;
-    RAW.push = (x.push || []).map(function (r) { return mapRow(r, PCx); }).filter(function (r) { return !OWN[r[16]]; });
-    tapSet();                                                                                // v21
-    RAW.email = (x.email || []).map(function (r) { return mapRow(r, EC); }).filter(function (r) { return !r[5]; });
+    var np = (x.push || []).map(function (r) { return mapRow(r, PCx); }).filter(function (r) { return !OWN[r[16]]; }), ne = (x.email || []).map(function (r) { return mapRow(r, EC); }).filter(function (r) { return SHOW_MINE || !r[5]; }), J = JSON.stringify;
+    var changed = !!added || J(np) !== J(RAW.push) || J(ne) !== J(RAW.email) || (!!x.campaigns && J(x.campaigns) !== J(RAW.campaigns)) || (!!x.leads && J(x.leads) !== J(RAW.leads)) || (!!x.asks && J(x.asks) !== J(RAW.asks));      // v154: compared with what stands here
+    RAW.push = np; tapSet(); RAW.email = ne;                                                                                // v21
     if (x.campaigns) RAW.campaigns = x.campaigns; if (x.leads) RAW.leads = x.leads; if (x.asks) RAW.asks = x.asks;
     return { changed: changed, added: added };
   }
@@ -2641,7 +2726,7 @@
   }
   function pulse() { var l = $('live'); l.classList.remove('pulse'); void l.offsetWidth; l.classList.add('pulse'); }
 
-  window.addEventListener('load', function () {
+  document.addEventListener('DOMContentLoaded', function () {                                      // v154: fonts and pictures may come later
     CFG = window.NMX_CFG || {};
     if (!window.NMX_backendReady || !window.NMX_backendReady()) { show('noBackend'); return; }
     KEY = getKey(); preview(); paintApp(); alertsInit(); paintPw();
@@ -2764,7 +2849,7 @@
   }
   document.addEventListener('change', function (e) {
     if (e.target.id !== 'postSort') return;
-    PSORT = e.target.value; try { localStorage.setItem('nmx-post-sort', PSORT); } catch (er) {} drawPosts();
+    delete TSORT.postRows; document.querySelectorAll('#postRows').forEach(function (b) { b.closest('table').querySelectorAll('th').forEach(function (h) { h.setAttribute('aria-sort', 'none'); }); }); PSORT = e.target.value; try { localStorage.setItem('nmx-post-sort', PSORT); } catch (er) {} drawPosts();
   });
 
   /* v28 (9 Dec 2026): matched to Neeraj's reference: no borders or shadows, cards a shade off the panel, colour on three
