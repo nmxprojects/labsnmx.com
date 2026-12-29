@@ -15047,7 +15047,7 @@ window.Mp4Muxer = Mp4Muxer;
   });
   nav.appendChild(en);
   // v52: the research desk comes first
-  var GROUPS = [['Plan', ['today', 'review', 'sheet:aanya', 'calendar', 'analysis', 'google']], ['Find', ['scoop', 'flywheel', 'newsresearch', 'blogresearch', 'ytideas', 'trends']], ['Make', ['promote', 'news', 'new', 'sx:stories', 'social', 'sheet:room', 'publish']],   // v122: by what you are doing
+  var GROUPS = [['Plan', ['today', 'review', 'sheet:aanya', 'calendar', 'analysis', 'google']], ['Find', ['scoop', 'flywheel', 'newsresearch', 'blogresearch', 'ytideas', 'trends']], ['Make', ['promote', 'outreachx', 'news', 'new', 'sx:stories', 'social', 'sheet:room', 'publish']],   // v122: by what you are doing
     ['Manage', ['editnews', 'edit', 'videos', 'home', 'remove', 'files', 'principles']]];   // v65: Remove; v101: YouTube ideas
   function find(k) {
     var kids = nav.children;
@@ -27013,7 +27013,7 @@ html body,body .app,main{background:var(--cv-page)}
     s = s.replace(/\s+/g, ' ').replace(/\s+([,.!?;:])/g, '$1').replace(/([,;:])(?=[,.;:])/g, '').replace(/^[\s,.;:–-]+|[\s,;:–-]+$/g, '').replace(/\s+(on|at|for|to|by|in|ko|ke|ka|ki|and|aur)$/i, '').trim();
     return s ? cap(s) : '';
   }
-  var SCREENS = [[/\b(content )?calendar\b/, 'calendar', 'Content calendar'], [/\bpromot(e|ions?)\b/, 'promote', 'Promote'], [/\byoutube( ideas?)?\b|\bideas? (desk|screen)\b/, 'ytideas', 'YouTube ideas'], [/\b(post )?analysis\b|\banalytics\b|\bnumbers\b/, 'analysis', 'Post analysis'], [/\bflywheel\b/, 'flywheel', 'Flywheel'], [/\bscoops?\b/, 'scoop', 'Scoops'], [/\bnews research\b/, 'newsresearch', 'News Research'], [/\bblog research\b/, 'blogresearch', 'Blog Research'], [/\bhomepage( news)?\b|\bhome page\b/, 'home', 'Homepage news'], [/\bvideos page\b/, 'videos', 'Videos page'], [/\bweb stor(y|ies)\b|\bstories\b/, 'stories', 'Web stories'], [/\bnews( story)?\b/, 'news', 'News story'], [/\bblog( story| post)?\b/, 'new', 'Blog story'], [/\bsocial( posts?)?\b/, 'social', 'Social posts'], [/\bpublish\b/, 'publish', 'Publish'], [/\btrends?( radar)?\b/, 'trends', 'Trend radar'], [/\bhow we write\b/, 'room', 'How we write'], [/\bsettings?\b/, 'settings', 'Settings'], [/\btoday\b|\bhome\b|\bdesk\b/, 'today', 'Today']];
+  var SCREENS = [[/\b(content )?calendar\b/, 'calendar', 'Content calendar'], [/\bpromot(e|ions?)\b/, 'promote', 'Promote'], [/\boutreach ?x?\b|\bpartners?\b/, 'outreachx', 'OutreachX'], [/\byoutube( ideas?)?\b|\bideas? (desk|screen)\b/, 'ytideas', 'YouTube ideas'], [/\b(post )?analysis\b|\banalytics\b|\bnumbers\b/, 'analysis', 'Post analysis'], [/\bflywheel\b/, 'flywheel', 'Flywheel'], [/\bscoops?\b/, 'scoop', 'Scoops'], [/\bnews research\b/, 'newsresearch', 'News Research'], [/\bblog research\b/, 'blogresearch', 'Blog Research'], [/\bhomepage( news)?\b|\bhome page\b/, 'home', 'Homepage news'], [/\bvideos page\b/, 'videos', 'Videos page'], [/\bweb stor(y|ies)\b|\bstories\b/, 'stories', 'Web stories'], [/\bnews( story)?\b/, 'news', 'News story'], [/\bblog( story| post)?\b/, 'new', 'Blog story'], [/\bsocial( posts?)?\b/, 'social', 'Social posts'], [/\bpublish\b/, 'publish', 'Publish'], [/\btrends?( radar)?\b/, 'trends', 'Trend radar'], [/\bhow we write\b/, 'room', 'How we write'], [/\bsettings?\b/, 'settings', 'Settings'], [/\btoday\b|\bhome\b|\bdesk\b/, 'today', 'Today']];
   function screenOf(s) { for (var i = 0; i < SCREENS.length; i++) if (SCREENS[i][0].test(s)) return SCREENS[i]; return null; }
 
   /* which post on the calendar is meant */
@@ -28845,6 +28845,7 @@ html body,body .app,main{background:var(--cv-page)}
   window.NMX_PROMO = { mount: mount, show: show, raw: raw, merge: merge, guess: guess, prompt: prompt, promptFor: promptFor, promptChange: promptChange, tidy: tidy, shape: shape, warn: warn, sys: SYS, state: function () { return DB; }, readPage: readPage, base: BASE };
 })();
 </script>
+<script src="/dashboard/creator/outreachx.js?v=151"></script>
 <script>/* v122 (22 Dec 2026): the shell. Today (the first screen), search and commands, settings, help, and the phone layout. */
 (function () {
   'use strict';
@@ -28930,7 +28931,7 @@ html body,body .app,main{background:var(--cv-page)}
     var add = function (g, l) { l = l.filter(Boolean); if (l.length) out.push([g, l]); };
     var screens = $$('.rail .nav button').map(function (b) { return { t: label(b), s: '', svg: (b.querySelector('svg') || {}).outerHTML || ic('go'), go: function () { b.click(); } }; });
     var acts = (window.NMX_AANYA ? [['Ask Aanya', 'chat talk speak voice mic plan calendar tell', function () { window.NMX_AANYA.open(); }]] : []).concat([['Gather today’s news', 'gather fetch flywheel', function () { press('flywheel', '#fwRun'); }], ['Search the live web for news with AI', 'sweep fresh', function () { press('flywheel', '#fwSweep'); }], ['Convene the panel', 'vote editors flywheel', function () { press('flywheel', '#fwPick'); }], ['Find YouTube ideas', 'engine run ideas', function () { go('ytideas'); }], ['Start a blank blog post', 'new write', function () { go('new'); }],
-      ['Promote something on Instagram or LinkedIn', 'promote poster reel festival event offer occasion post heygen elevenlabs', function () { go('promote'); }], ['How we write', 'framework voice who we learn from model pieces samples human writing books rules', function () { window.NMX_ROOM.open(); }], ['Connect my phone', 'phone app apk android code alerts scoop', function () { go('scoop'); }], ['What’s working on YouTube', 'outliers trending views channels', function () { go('ytideas'); setTimeout(function () { var b = $('[data-y2v="hot"]'); if (b) b.click(); }, 400); }], ['Settings', 'theme dark light site data', settings], ['Your taste', 'likes rules never', taste], ['Prompts and answers', 'history ai', history_], ['How this screen works', 'help guide', help], ['Dark or light', 'theme night', function () { var T = window.NMX_THEME; T.set(T.get() === 'dark' ? 'light' : 'dark'); }]])
+      ['Work with a brand that said yes', 'outreachx outreach partner brand pass sample disclosure label sponsor mail', function () { go('outreachx'); }], ['Promote something on Instagram or LinkedIn', 'promote poster reel festival event offer occasion post heygen elevenlabs', function () { go('promote'); }], ['How we write', 'framework voice who we learn from model pieces samples human writing books rules', function () { window.NMX_ROOM.open(); }], ['Connect my phone', 'phone app apk android code alerts scoop', function () { go('scoop'); }], ['What’s working on YouTube', 'outliers trending views channels', function () { go('ytideas'); setTimeout(function () { var b = $('[data-y2v="hot"]'); if (b) b.click(); }, 400); }], ['Settings', 'theme dark light site data', settings], ['Your taste', 'likes rules never', taste], ['Prompts and answers', 'history ai', history_], ['How this screen works', 'help guide', help], ['Dark or light', 'theme night', function () { var T = window.NMX_THEME; T.set(T.get() === 'dark' ? 'light' : 'dark'); }]])
       .map(function (a) { return { t: a[0], k: a[1], s: '', svg: ic('run'), go: a[2] }; });
     if (!q) { add('Go to', screens.slice(0, 6)); add('Do', acts.slice(0, 5)); return out; }
     add('Go to', screens.filter(function (s) { return hit(s.t); }).slice(0, 5)); add('Do', acts.filter(function (a) { return hit(a.t + ' ' + a.k); }).slice(0, 4));
@@ -29039,7 +29040,7 @@ html body,body .app,main{background:var(--cv-page)}
   }
 
   /* ---------------------------------------------------------------- the frame: rail, top bar, thumb bar */
-  var GROUP = { find: ['Find', ['scoop', 'flywheel', 'newsresearch', 'blogresearch', 'ytideas', 'trends']], make: ['Make', ['promote', 'news', 'new', 'stories', 'social', 'room', 'publish']], plan: ['Plan', ['review', 'calendar', 'analysis', 'google']] };
+  var GROUP = { find: ['Find', ['scoop', 'flywheel', 'newsresearch', 'blogresearch', 'ytideas', 'trends']], make: ['Make', ['promote', 'outreachx', 'news', 'new', 'stories', 'social', 'room', 'publish']], plan: ['Plan', ['review', 'calendar', 'analysis', 'google']] };
   function groupOf(v) { for (var k in GROUP) if (GROUP[k][1].indexOf(v) > -1) return k; return v === 'today' ? 'today' : 'menu'; }
   function navSheet(k) {
     var all = k === 'menu' ? $$('.rail .nav button').filter(function (b) { return !/^(today)$/.test(b.getAttribute('data-view')); }) : GROUP[k][1].map(navBtn).filter(Boolean), tip = function (b) { return (b.getAttribute('data-gd-tip') || '').replace(/^(Find|Plan|Spread|Learn|Site|Make): ?/, ''); };
@@ -29057,6 +29058,7 @@ html body,body .app,main{background:var(--cv-page)}
     if (window.NMX_REVIEW) window.NMX_REVIEW.mount();                   // v132
     if (window.NMX_GOOG) window.NMX_GOOG.mount();                       // v133
     if (window.NMX_PROMO) window.NMX_PROMO.mount();                     // v136
+    if (window.NMX_OX) window.NMX_OX.mount();                           // v151: OutreachX (dashboard/creator/outreachx.js)
     if (window.NMX_SCOOP) window.NMX_SCOOP.mount();                     // v123: before the rail is read
     if (window.NMX_ROOM) { var rb = D.createElement('button'), ref = navBtn('news') || n.lastChild; rb.type = 'button'; rb.setAttribute('data-sheet', 'room'); rb.setAttribute('data-gd-tip', 'The ten points, your voice, examples'); rb.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round"><path d="M5 19.5c2.4-7.6 6.6-12.4 13.6-14.6-.6 5.4-4 9.4-10.4 10.4M5 19.5l3-4.2"/></svg>How we write'; rb.addEventListener('click', function (ev) { ev.stopPropagation(); window.NMX_ROOM.open(); }); ref.parentNode.insertBefore(rb, ref); }
     root.toggleAttribute('data-help', safe(function () { return localStorage.getItem('nmx-tips') === '1'; }, false));

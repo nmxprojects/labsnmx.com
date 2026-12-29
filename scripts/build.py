@@ -69,6 +69,8 @@ homepage and blog describe the publication first.
 v73 (11 Dec 2026, scripts/dash_v73.py): dashboard/pages.json (each live page's name, so the dashboard says "Homepage"
 instead of "/") and, once a week on GitHub, dashboard/devices/ (phone names from Google Play's device list).
 
+v151 (29 Dec 2026): OutreachX. An article made with a brand gets its label and marked links (scripts/partners_v151.py, from content/partners.json), and
+/sample/ is the private preview a brand can check before a piece goes live.
 v150 (29 Dec 2026): our logo on every article cover that is ours (scripts/covers_v150.py: by the picture itself, no list of names), the phone's
 bottom bar moves (assets/tabbar.js), and on phones nothing that needs the width stands side by side.
 v149 (29 Dec 2026): an upload can't stay half done any more. Whichever way files reach GitHub (the Creator's Publish, "Add files via upload", the phone),
@@ -182,6 +184,11 @@ try:
 except Exception as _e:
     covers_v150 = None
     print('::warning::covers_v150.py missing or broken: ' + str(_e))
+try:
+    import partners_v151    # v151: pieces made with a brand, and the private preview
+except Exception as _e:
+    partners_v151 = None
+    print('::warning::partners_v151.py missing or broken: ' + str(_e))
 try:
     import blog_v136    # v136: the blog's heading, intro and page title
 except Exception as _e:
@@ -990,6 +997,9 @@ def source_mark():
     """v149: one fingerprint of everything the pages are built from that people upload (not of what the build itself writes)"""
     import hashlib
     h = hashlib.sha1()
+    try:                                                               # v151: a new partner label is a reason to build
+        with open(os.path.join(ROOT, 'content', 'partners.json'), 'rb') as fh: h.update(b'partners' + fh.read().replace(b'\r\n', b'\n'))
+    except OSError: pass
     for base in ('scripts', os.path.join('content', 'school'), os.path.join('content', 'cases')):
         for d, ds, fs in os.walk(os.path.join(ROOT, base)):
             ds[:] = sorted(x for x in ds if x != '__pycache__')
@@ -1150,6 +1160,11 @@ def main():
         except Exception as e: print('v150 cover credits skipped: ' + str(e))
         CHANGED.extend(covers_v150.WRITTEN)
         for note in covers_v150.NOTES: print('v150: ' + note)
+    if partners_v151:                                                  # v151: pieces made with a brand say so, and the private preview page
+        try: partners_v151.run()
+        except Exception as e: print('v151 partner labels skipped: ' + str(e))
+        CHANGED.extend(partners_v151.WRITTEN)
+        for note in partners_v151.NOTES: print('v151: ' + note)
     if blog_v136:                                                      # v136: what the blog is called
         try: blog_v136.title()
         except Exception as e: print('v136 blog title skipped: ' + str(e))

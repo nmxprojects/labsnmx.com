@@ -1336,3 +1336,7 @@ main .bb--latest .bb-head h2{font-size:clamp(26px,2.600vw,36px)}
 /* v150 (29 Dec 2026): phones. The subjects on the blog page stand one under another, and the hidden name of "Ask an AI" no longer makes articles 4 px too wide. */
 .article-head .tools .tool{position:relative}
 @media (max-width:620px){.about-notes .tracks,.about-notes .pillars{grid-template-columns:minmax(0,1fr)!important}.about-notes .tracks > div,.about-notes .pillars > a{min-height:0;grid-column:auto!important}.about-notes .tracks strong,.about-notes .pillars strong{font-size:16px!important}}
+
+/* v151: a piece made with a brand says so under the names, before anything else */
+.ptn{margin:22px 0 0;padding:14px 18px;border-radius:14px;background:var(--cream);color:var(--ink);font-size:15.5px;line-height:1.55;max-width:var(--measure)}
+.ptn b{font-weight:600;margin-right:2px}
