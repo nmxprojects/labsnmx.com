@@ -69,6 +69,11 @@ homepage and blog describe the publication first.
 v73 (11 Dec 2026, scripts/dash_v73.py): dashboard/pages.json (each live page's name, so the dashboard says "Homepage"
 instead of "/") and, once a week on GitHub, dashboard/devices/ (phone names from Google Play's device list).
 
+v149 (29 Dec 2026): an upload can't stay half done any more. Whichever way files reach GitHub (the Creator's Publish, "Add files via upload", the phone),
+the site is rebuilt from them: source_mark() is a fingerprint of the building scripts and the lesson files, content/built.json keeps the one the site was
+last built from, and the 30-minute check (--due) asks for a build when the two differ. Before, only files named in the workflow started one, so v148,
+uploaded by hand, left yesterday's pages with today's styles.
+
 No third-party packages needed.
 """
 import math, argparse, collections, datetime as dt, html, json, os, re, shutil, sys
@@ -777,7 +782,7 @@ def build_html_sitemap(published, live_cats):
         + ''.join(f'<li><a href="/blog/category/{c}/">{CATEGORIES[c][0]}</a></li>' for c in CATEGORIES if c in live_cats)
         + ''.join(f'<li><a href="/blog/author/{a}/">Posts by {n}</a></li>' for a, n in AUTHORS.items())
         + '<li><a href="/blog/feed.xml">RSS feed</a></li></ul>'
-        + '<h2>Premium courses</h2><ul><li><a href="/learn/premium-pass/">The Premium card and how to get it</a></li>' + ''.join(f'<li><a href="{u}">{esc(t)}</a></li>' for u, t in PREMIUM_LINKS) + '</ul>'
+        + '<h2>Premium courses</h2><ul><li><a href="/learn/premium-pass/">The Premium pass and how to get it</a></li>' + ''.join(f'<li><a href="{u}">{esc(t)}</a></li>' for u, t in PREMIUM_LINKS) + '</ul>'
         + school_list() + '<h2>Creator school</h2><ul><li><a href="/learn/">All lessons</a></li>'
         + ''.join(f'<li><a href="{u}">{esc(t)}</a></li>' for u, t in LESSON_LINKS) + '<li><a href="/play/">Play: quizzes and games</a></li></ul>'
         '<h2>Policies</h2><ul><li><a href="/editorial-standards/">Editorial standards</a></li><li><a href="/privacy-policy.html">Privacy policy</a></li><li><a href="/terms/">Terms</a></li></ul></div>')
@@ -800,7 +805,7 @@ def build_llms(published, lessons, news):
     pub = ('## The publication\n'
            f'- [Blog]({SITE}/blog/): 3–4 new articles every week. Each has key takeaways at the top, numbered sources and a fact-check date.\n'
            f'- [News]({SITE}/news/): design, AI and marketing news from around the world, each story with a short NMX take and a link to the original source.\n'
-           f'- [Learn]({SITE}/learn/): hands-on lessons in design, video, content and AI tools (Photoshop, Illustrator, Premiere, After Effects, Claude, ChatGPT, Higgsfield, HeyGen), short courses on YouTube, brand identity, Meta ads and AI search, and premium courses. Everybody can try the start of every lesson. The rest opens with a Workshop card (email, name and phone number); the premium courses open with a Premium card that people earn ({", ".join(t for u, t in PREMIUM_LINKS)}).\n'
+           f'- [Learn]({SITE}/learn/): hands-on lessons in design, video, content and AI tools (Photoshop, Illustrator, Premiere, After Effects, Claude, ChatGPT, Higgsfield, HeyGen), short courses on YouTube, brand identity, Meta ads and AI search, and premium courses. Everybody can try the start of every lesson. The rest opens with a Workshop pass (email, name and phone number); the premium courses open with a Premium pass that people earn ({", ".join(t for u, t in PREMIUM_LINKS)}).\n'
            f'- [Play]({SITE}/play/): quizzes and games for marketers and designers.\n'
            f'- [Editorial standards]({SITE}/editorial-standards/): how we research, test, credit and correct.\n'
            f'- [RSS feed]({SITE}/blog/feed.xml) · [Every post, summarised]({SITE}/llms-full.txt) · [Latest headlines as JSON]({SITE}/news/latest.json)\n\n')
@@ -973,6 +978,24 @@ V9_OK = False
 LESSON_LINKS = []
 WIRE_BAR = ''
 
+BUILT = os.path.join(ROOT, 'content', 'built.json')
+def source_mark():
+    """v149: one fingerprint of everything the pages are built from that people upload (not of what the build itself writes)"""
+    import hashlib
+    h = hashlib.sha1()
+    for base in ('scripts', os.path.join('content', 'school'), os.path.join('content', 'cases')):
+        for d, ds, fs in os.walk(os.path.join(ROOT, base)):
+            ds[:] = sorted(x for x in ds if x != '__pycache__')
+            for f in sorted(fs):
+                if not f.endswith(('.py', '.html', '.json')): continue
+                q = os.path.join(d, f); h.update(os.path.relpath(q, ROOT).replace(os.sep, '/').encode())
+                with open(q, 'rb') as fh: h.update(fh.read().replace(b'\r\n', b'\n'))
+    return h.hexdigest()
+def built_mark():
+    try:
+        with open(BUILT, encoding='utf-8') as f: return json.load(f).get('mark', '')
+    except Exception: return ''
+
 def main():
     global TODAY, LESSON_LINKS
     ap = argparse.ArgumentParser()
@@ -1014,6 +1037,9 @@ def main():
         if build_youtube and not a.today:                              # v101: a new video on the channel
             try: reasons += build_youtube.due()
             except Exception as e: print('YouTube check skipped: ' + str(e))
+        try:                                                           # v149: files that were uploaded without a build
+            if source_mark() != built_mark(): reasons.append('the site has newer files than its pages')
+        except Exception as e: print('File check skipped: ' + str(e))
         due = bool(reasons)
         print(('Due: ' + '; '.join(reasons)) if due else f'Nothing due at {NOW_HM} India time.')
         out = os.environ.get('GITHUB_OUTPUT')
@@ -1192,6 +1218,13 @@ def main():
         import build_phone; build_phone.build(); CHANGED.extend(build_phone.WRITTEN)
         for note in build_phone.NOTES: print('phone app: ' + note)
     except Exception as e: print('phone app skipped: ' + str(e))
+    if not a.today:                                                    # v149: the pages now match these files
+        try:
+            m = source_mark()
+            if m != built_mark():
+                with open(BUILT, 'w', encoding='utf-8') as f: json.dump({'mark': m}, f)
+                CHANGED.append('content/built.json')
+        except Exception as e: print('Build mark skipped: ' + str(e))
     print(f'{today}: {len(published)} posts live, {len(CHANGED)} files updated.')
 
 if __name__ == '__main__':

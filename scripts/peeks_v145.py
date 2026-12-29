@@ -1,5 +1,5 @@
 """v145 (28 Dec 2026): the previews. Everybody can play the start of every lesson, every shop and every premium course; then it stops at the interesting
-place, and the card opens the rest (assets/peek.js, assets/peek.css).
+place, and the pass opens the rest (assets/peek.js, assets/peek.css).
 
 HOOK    one line per lesson and per shop: the question that is left open when the preview ends. A new lesson without a line here gets its own first problem
         from "If it goes wrong", so nothing breaks.
@@ -7,7 +7,7 @@ COURSE  one small practice piece per premium course (the same kinds as in the le
 stage() the section on /learn/, one() the piece on a lesson's own page, course() the one on a course page, build() writes learn/peeks.json."""
 import json, html
 esc = lambda s: html.escape(str(s), quote=True)
-VER = '148'
+VER = '149'
 HOOK = {
  # Claude and ChatGPT
  'write-a-good-prompt': 'One piece of a good prompt says what the AI should leave out. What would you write there?',
@@ -142,7 +142,7 @@ ORDER = ['design-basics', 'start-with-ai', 'mill-street', 'photoshop-and-illustr
 END = lambda gate, btn, more: f'''<div class="pk-end" data-pk-end hidden><img class="pk-c" src="/assets/keys/{"master" if "Premium" in btn else "house"}.webp?v={VER}" alt="" width="1000" height="760" loading="lazy" decoding="async"><div><p class="pk-k" data-pk-hook></p><p class="pk-in" data-pk-in></p></div><div class="pk-b"><a class="btn" href="{gate}" data-pk-key>{btn}</a>{more}</div></div>'''
 GROUND = {'design-basics': '#f1e4c6', 'start-with-ai': '#d3dbf6', 'mill-street': '#f5d3bb', 'photoshop-and-illustrator': '#d2e4d6', 'premiere-and-after-effects': '#e4d8f1', 'higgsfield-and-heygen': '#f6d3da', 'content-creation': '#f3dfa0', 'mix-and-match': '#dcddd6'}
 def stage(ts, today=None):
-    """v148: the workbench on /learn/, for everybody without a card. On the left the collections, on the right their lessons as objects lying on a coloured table.
+    """v148: the workbench on /learn/, for everybody without a pass. On the left the collections, on the right their lessons as objects lying on a coloured table.
     Whoever picks one up plays its first minute right there; the table comes back with one tap. Without JavaScript the objects are links to the lessons."""
     import school_v137 as sc; mc = _mc(); cs = mc.data(today) if mc else []; by = {t['slug']: t for t in ts}; tabs = ''; shelves = ''
     keys = [k for k in ORDER if k in by or (k == 'mill-street' and cs)] + [k for k in by if k not in ORDER]
@@ -158,14 +158,14 @@ def stage(ts, today=None):
 <div class="bn-r">{shelves}</div>
 <div class="bn-p" data-bn-play hidden><p class="bn-b"><button type="button" data-bn-back><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg>Put it back</button></p>
 <div class="pk-t" data-pk-table><p class="pk-w" role="status">One moment, the table is being set.</p></div>
-{END('#open', 'Get your Workshop card', '<button type="button" class="pk-n" data-pk-next>Try another one</button>')}</div></div></section>
+{END('#open', 'Get your Workshop pass', '<button type="button" class="pk-n" data-pk-next>Try another one</button>')}</div></div></section>
 '''
 def one(l, t, total):
     """the same on a lesson's own page: its practice piece, until the interesting place"""
     k = HOOK.get(l['slug']) or l['fix'][0][0] + '? The lesson has an answer.'
     ins = f'Inside: {len(l["steps"])} steps for the real thing, what to do when it goes wrong, and the lesson as a 60-second script.'
     return f'''<section class="pk pk--1 nopass-only" data-peek="here" data-slug="{l['slug']}" data-hook="{esc(k)}" data-in="{esc(ins)}" aria-label="Try the start of this lesson"><div class="pk-t" data-pk-table><p class="pk-w" role="status">One moment, the table is being set.</p></div>
-{END('#open', 'Get your Workshop card', '<a class="pk-n" href="/learn/#try">Try another lesson</a>')}</section>
+{END('#open', 'Get your Workshop pass', '<a class="pk-n" href="/learn/#try">Try another lesson</a>')}</section>
 '''
 def course(c, wall='#dfe3f4'):
     x = COURSE.get(c['slug'])
@@ -173,5 +173,5 @@ def course(c, wall='#dfe3f4'):
     g, ty, cfg, k = x[0], x[1], x[2], x[3]; js = json.dumps({'s': c['slug'], 'n': c['title'], 'g': g, 'k': k, 'w': wall, 'type': ty, 'cfg': cfg}, ensure_ascii=False).replace('</', '<\\/')
     return f'''<section class="pk pk--1 noprem-only" data-peek="course" data-in="Inside: {len(c['lessons'])} lessons, {c['min']} minutes, and every prompt to copy." aria-label="Try the start of this course"><h2 class="pk-ch">Try the start</h2><div class="pk-t" data-pk-table><p class="pk-w" role="status">One moment, the table is being set.</p></div>
 <script type="application/json" data-pk-data>{js}</script>
-{END('#open', 'Get the Premium card', '')}</section>
+{END('#open', 'Get the Premium pass', '')}</section>
 '''

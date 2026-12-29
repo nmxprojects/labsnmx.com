@@ -6,7 +6,7 @@
   function $(s, c) { return (c || D).querySelector(s); } function $$(s, c) { return [].slice.call((c || D).querySelectorAll(s)); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function ev(t, d) { try { if (W.nmxEvent) W.nmxEvent(t, d || ''); } catch (e) {} }
-  var kind = box.getAttribute('data-peek'), T = $('[data-pk-table]', box), E = $('[data-pk-end]', box), all = null, at = null, run = 0, V = '?v=148';
+  var kind = box.getAttribute('data-peek'), T = $('[data-pk-table]', box), E = $('[data-pk-end]', box), all = null, at = null, run = 0, V = '?v=149';
   /* so many moves, then the preview is over; a win ends it at once */
   var MOVES = { pick: 3, order: 3, sort: 4, light: 2, crop: 2, type: 3, contrast: 3, spot: 2, grade: 3, camera: 3, flow: 2, cover: 3, mask: 2, prompt: 2, pen: 2, cut: 3, caption: 3, jcut: 2, mixer: 3, ease: 3, reframe: 2, choose: 1, compare: 1, tally: 4, hours: 4 };
   var BN = $('[data-bn]', box), PL = $('[data-bn-play]', box);

@@ -1,4 +1,4 @@
-/* NMX Labs, v144, v145, v148: the card comes on screen when the preview is over (assets/keys.js draws it in 3D, learn-pass.js makes it), and
+/* NMX Labs, v144, v145, v148, v149: the card comes on screen when the preview is over (assets/keys.js draws it in 3D, learn-pass.js makes it), and
    /learn/ has two rooms, the lessons and the premium courses. One is open at a time; every old address still finds its place. */
 (function () {
   'use strict';
@@ -18,18 +18,27 @@
     }, { passive: true });
   });
 
-  /* ---------------- the cards: three.js comes only when one is near, and only where it can run; everywhere else the picture stays */
+  /* ---------------- the passes: three.js comes only when one is near, and only where it can run; everywhere else the picture stays */
   var KEYS = $$('[data-key3]'), lib = null, who = '', c_ = navigator.connection || {}, can = !(c_.saveData || /(^|-)2g$/.test(c_.effectiveType || '') || (navigator.deviceMemory && navigator.deviceMemory < 2));
   if (can) try { can = !!(W.WebGL2RenderingContext && D.createElement('canvas').getContext('webgl2')); } catch (e) { can = false; }
   function own() { try { return JSON.parse(localStorage.getItem('nmx-studio-pass') || 'null'); } catch (e) { return null; } }
-  function load() { return lib || (lib = new Promise(function (ok, no) { if (W.NMXKey) return ok(); var s = D.createElement('script'); s.src = '/assets/keys.js?v=148'; s.onload = ok; s.onerror = no; D.body.appendChild(s); })); }
+  function load() { return lib || (lib = new Promise(function (ok, no) { if (W.NMXKey) return ok(); var s = D.createElement('script'); s.src = '/assets/keys.js?v=149'; s.onload = ok; s.onerror = no; D.body.appendChild(s); })); }
   function mount(el) {
     if (el._w) return el._w; if (!can) return Promise.reject(); var p = own(), kind = el.getAttribute('data-key3');
-    return el._w = load().then(function () { return W.NMXKey.mount(el, kind, { zone: el.closest('.psc-v,.myk,.pp-h') || el, name: who || (p && (p.f || p.n)) || '' }); }).then(function (k) { el._k = k; el.classList.add('is3d'); $$('[data-ky-save],[data-pp-save]').forEach(function (b) { b.hidden = false; }); return k; });
+    return el._w = load().then(function () { return W.NMXKey.mount(el, kind, { zone: el.closest('.psc-v,.myk,.pp-h') || el, name: who || (p && (p.f || p.n)) || '', share: function () { W.NMXRoom.share(); } }); }).then(function (k) { el._k = k; el.classList.add('is3d'); $$('[data-ky-save],[data-pp-save]').forEach(function (b) { b.hidden = false; }); return k; });
   }
   if (KEYS.length && W.IntersectionObserver) { var io = new IntersectionObserver(function (L) { L.forEach(function (x) { if (x.isIntersecting) { io.unobserve(x.target); mount(x.target).catch(function () {}); } }); }, { rootMargin: '600px 0px' }); var watch = function () { KEYS.forEach(function (k) { io.observe(k); }); }; if (D.readyState === 'complete') setTimeout(watch, 50); else addEventListener('load', function () { setTimeout(watch, 50); }); }
   addEventListener('nmx-pass', function (e) { var d = e.detail || {}; if (d.type === 'typing') { who = d.name || ''; KEYS.forEach(function (k) { if (k._k) k._k.name(who); }); } });
+  /* v149: sharing the pass. The window itself comes only when somebody asks for it (assets/pass-share.js) */
+  var SH = null; function shareLib() { return SH || (SH = new Promise(function (ok, no) { var l = D.createElement('link'), s = D.createElement('script'), n = 0, up = function () { if (++n === 2) ok(); }; l.rel = 'stylesheet'; l.href = '/assets/pass-share.css?v=149'; l.onload = up; l.onerror = up; s.src = '/assets/pass-share.js?v=149'; s.onload = up; s.onerror = function () { SH = null; no(); }; D.head.appendChild(l); D.body.appendChild(s); })); }
+  function form_() { return $$('[data-pass-form]').filter(function (f) { return f.offsetHeight; })[0]; }
   W.NMXRoom = {
+    lib: load,
+    share: function () {
+      var p = own(); if (p && p.t) return shareLib().then(function () { W.NMXShare.open(); }, function () {});
+      try { sessionStorage.setItem('nmx-then', 'share'); } catch (e) {} var f = form_(); if (!f) { location.href = '/learn/premium-pass/#earn'; return Promise.resolve(); }            // no pass yet: that comes first, and then the window opens by itself
+      f.scrollIntoView({ behavior: move ? 'smooth' : 'auto', block: 'center' }); var i = $('input:not([type=checkbox])', f); setTimeout(function () { if (i) i.focus({ preventScroll: true }); }, move ? 650 : 0); return Promise.resolve();
+    },
     turn: function (g) { var k = $('[data-key3]', g); if (!k || !k._k || !k.offsetHeight) return Promise.resolve(); if (innerWidth < 900) k.scrollIntoView({ block: 'center', behavior: move ? 'smooth' : 'auto' }); return k._k.turn(); },
     /* the card as a picture, to keep or to post. It is drawn on this device and goes nowhere by itself */
     save: function (kind, b) {
@@ -37,27 +46,29 @@
       return (el ? mount(el) : load().then(function () { var x = D.createElement('div'); x.style.cssText = 'position:absolute;left:-9999px;width:400px;height:304px'; D.body.appendChild(x); KEYS.push(x); x.setAttribute('data-key3', kind); return W.NMXKey.mount(x, kind, { still: 1, name: p.f || p.n || '' }).then(function (k) { x._k = k; x._w = Promise.resolve(k); return k; }); })).then(function (k) {
         if (p.f || p.n) k.name(p.f || p.n); return new Promise(function (ok) { setTimeout(function () { k.picture().toBlob(ok, 'image/png'); }, 160); });
       }).then(function (blob) {
-        var name = 'nmx-labs-' + (kind === 'house' ? 'workshop' : 'premium') + '-card.png', f = null; try { f = new File([blob], name, { type: 'image/png' }); } catch (e) {} ev('key_picture', kind); b.disabled = false; b.textContent = was;
+        var name = 'nmx-labs-' + (kind === 'house' ? 'workshop' : 'premium') + '-pass.png', f = null; try { f = new File([blob], name, { type: 'image/png' }); } catch (e) {} ev('key_picture', kind); b.disabled = false; b.textContent = was;
         if (f && navigator.canShare && navigator.canShare({ files: [f] }) && matchMedia('(pointer:coarse)').matches) return navigator.share({ files: [f] }).catch(function () {}); var a = D.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; D.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 6000);
       }).catch(function () { b.disabled = false; b.textContent = 'That didn’t work here'; });
     }
   };
-  /* v148: every finished lesson is a mark on the grey card; the fifth one turns it blue */
+  /* somebody who has just made a pass at a door of the premium courses wants to go on: the window with their pass opens */
+  addEventListener('nmx-pass', function (e) { var x = e.detail || {}, then = ''; if (x.type !== 'lessons' || !x.by) return; try { then = sessionStorage.getItem('nmx-then'); sessionStorage.removeItem('nmx-then'); } catch (z) {} if (then !== 'share' && !/^(prem-hub|course|premium)$/.test(x.by)) return; var p = own(); if (p && p.t && p.q === 0) setTimeout(function () { W.NMXRoom.share(); }, 500); });
+  /* v148: every finished lesson is a mark on the grey pass; the fifth one turns it blue */
   var WORDS = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
   function dots(n, need) { var o = ''; for (var i = 0; i < need; i++) o += '<i' + (i < n ? ' class="on"' : '') + '></i>'; return '<span class="stp-d" aria-hidden="true">' + o + '</span>'; }
   W.NMXRoom.marks = function (n, need) { $$('[data-stamps]').forEach(function (e) { e.hidden = false; e.innerHTML = dots(n, need) + '<span>' + Math.min(n, need) + ' of ' + need + ' lessons</span>'; }); };
   W.NMXRoom.stamp = function (n, need) {
-    var left = need - n; if (left <= 0 || $('.blu')) return; var t = $('.stm') || D.createElement('div'); t.className = 'stm'; t.setAttribute('role', 'status'); t.innerHTML = '<b>' + (WORDS[n] || n) + (n === 1 ? ' lesson' : ' lessons') + ' done</b>' + dots(n, need) + '<span>' + (WORDS[left] || left) + ' more, and your card turns blue.</span><button type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'; D.body.appendChild(t);
+    var left = need - n; if (left <= 0 || $('.blu')) return; var t = $('.stm') || D.createElement('div'); t.className = 'stm'; t.setAttribute('role', 'status'); t.innerHTML = '<b>' + (WORDS[n] || n) + (n === 1 ? ' lesson' : ' lessons') + ' done</b>' + dots(n, need) + '<span>' + (WORDS[left] || left) + ' more, and your pass turns blue.</span><button type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'; D.body.appendChild(t);
     var last = $$('i.on', t).pop(); if (last) last.classList.add('new'); $('button', t).onclick = function () { t.remove(); }; clearTimeout(t._o); t._o = setTimeout(function () { t.remove(); }, 9000); ev('card_mark', String(n));
   };
-  W.NMXRoom.blue = function (name) {
-    if ($('.blu')) return; var d = D.createElement('dialog'), old = $('.stm'); if (old) old.remove(); d.className = 'blu'; d.setAttribute('aria-labelledby', 'blu-h'); d.innerHTML = '<div class="blu-k" data-key3="house"><img src="/assets/keys/house.webp?v=148" alt="" width="1000" height="760"></div><h2 id="blu-h">Your card has turned blue</h2><p>You’ve finished five lessons. All ten premium courses are open for you now.</p><div class="blu-b"><a class="btn" href="/learn/#premium">Go to the courses</a><button type="button" class="btn btn--ghost">Stay here</button></div>'; D.body.appendChild(d); ev('card_blue', location.pathname);
+  W.NMXRoom.blue = function (name, how) {
+    if ($('.blu')) return; var d = D.createElement('dialog'), old = $('.stm'); if (old) old.remove(); d.className = 'blu'; d.setAttribute('aria-labelledby', 'blu-h'); d.innerHTML = '<div class="blu-k" data-key3="house"><img src="/assets/keys/house.webp?v=149" alt="" width="1000" height="760"></div><h2 id="blu-h">Your pass has turned blue</h2><p>' + (how === 'share' ? 'Your shared pass has brought somebody in.' : 'You’ve finished five lessons.') + ' All ten premium courses are open for you now.</p><div class="blu-b"><a class="btn" href="/learn/#premium">Go to the courses</a><button type="button" class="btn btn--ghost">Stay here</button></div>'; D.body.appendChild(d); ev('card_blue', location.pathname);
     var k = $('.blu-k', d); function shut() { d.close(); d.remove(); } $('button', d).onclick = shut; $('a', d).onclick = function () { if (/^\/learn\/?$/.test(location.pathname)) shut(); }; d.addEventListener('cancel', function () { d.remove(); }); if (d.showModal) d.showModal(); else d.setAttribute('open', '');
-    if (!can) { $('img', k).src = '/assets/keys/master.webp?v=148'; return; } load().then(function () { return W.NMXKey.mount(k, 'house', { zone: d, name: name || '' }); }).then(function (c) { k.classList.add('is3d'); setTimeout(function () { c.become('master'); }, 1500); }).catch(function () { $('img', k).src = '/assets/keys/master.webp?v=148'; });
+    if (!can) { $('img', k).src = '/assets/keys/master.webp?v=149'; return; } load().then(function () { return W.NMXKey.mount(k, 'house', { zone: d, name: name || '' }); }).then(function (c) { k.classList.add('is3d'); setTimeout(function () { c.become('master'); }, 1500); }).catch(function () { $('img', k).src = '/assets/keys/master.webp?v=149'; });
   };
-  D.addEventListener('click', function (e) { var b = e.target.closest('[data-ky-save],[data-pp-save]'); if (b) W.NMXRoom.save(b.getAttribute('data-pp-save') || (H.classList.contains('noprem') ? 'house' : 'master'), b); });
+  D.addEventListener('click', function (e) { var s = e.target.closest('[data-share]'); if (s) { e.preventDefault(); W.NMXRoom.share(); return; } var b = e.target.closest('[data-ky-save],[data-pp-save]'); if (b) W.NMXRoom.save(b.getAttribute('data-pp-save') || (H.classList.contains('noprem') ? 'house' : 'master'), b); });
   /* your own key at the top of the lessons: the better one, if there is one */
-  var KY = $('[data-ky]'); function mine() { if (!KY) return; var p = own(), pr = p && p.t && p.q !== 0, v = $('[data-key3]', KY); $('[data-ky-h]', KY).textContent = 'Your ' + (pr ? 'Premium' : 'Workshop') + ' card' + (p && p.n ? ', ' + p.n : ''); if (!pr) return; $('[data-ky-t]', KY).textContent = 'It opens every lesson, every shop and all the premium courses. On another phone or computer, type the same email address and the code we send you.'; var m = $('[data-ky-m]', KY); m.textContent = 'Go to the courses'; m.setAttribute('href', '#premium-room'); m.setAttribute('data-rm-a', 'premium'); if (!v._w && v.getAttribute('data-key3') !== 'master') { v.setAttribute('data-key3', 'master'); $('img', v).src = $('img', v).src.replace('house', 'master'); } }
+  var KY = $('[data-ky]'); function mine() { if (!KY) return; var p = own(), pr = p && p.t && p.q !== 0, v = $('[data-key3]', KY); $('[data-ky-h]', KY).textContent = 'Your ' + (pr ? 'Premium' : 'Workshop') + ' pass' + (p && p.n ? ', ' + p.n : ''); if (!pr) return; $('[data-ky-t]', KY).textContent = 'It opens every lesson, every shop and all the premium courses. On another phone or computer, type the same email address and the code we send you.'; var m = $('[data-ky-m]', KY); m.textContent = 'Go to the courses'; m.setAttribute('href', '#premium-room'); m.setAttribute('data-rm-a', 'premium'); if (!v._w && v.getAttribute('data-key3') !== 'master') { v.setAttribute('data-key3', 'master'); $('img', v).src = $('img', v).src.replace('house', 'master'); } }
   mine(); addEventListener('nmx-pass', function (e) { if (/^(open|lessons)$/.test((e.detail || {}).type)) mine(); });
 
   /* ---------------- the courses, by tool */

@@ -1,4 +1,4 @@
-/* NMX Labs v135, v138, v143, v145, v148: two cards. The Workshop card (email, name, phone; "studio pass" until v144) opens every lesson (learn-shop.js). The Master
+/* NMX Labs v135, v138, v143, v145, v148, v149: two passes. The Workshop pass (email, name, phone; "studio pass" until v144) opens every lesson (learn-shop.js). The Master
    Key opens the premium courses; somebody earns it on /learn/premium-pass/ (assets/premium-pass.js).
    v145: a request that fails for a reason of ours is sent again by itself, twice. If the desk still doesn't answer, the details go in with the enquiries
    and the lessons open here, so nobody stands before a closed door at the last step.
@@ -23,14 +23,20 @@
   var mem = null, pass = function () { return mem || (mem = load(KEY, null)); };
   function setPass(p) { mem = p; save(KEY, p); }
   function prem() { var p = pass(); return !!(p && p.t && p.q !== 0); }                 // 0 = studio pass only; not set = a pass from before 28 December 2026, which keeps the premium courses
-  /* v148: five finished lessons turn the grey card blue. The studio counts (Code-Blog v56); this browser only shows the count */
+  /* v148: five finished lessons turn the grey pass blue. The studio counts (Code-Blog v56); this browser only shows the count */
   var NEED = 5; function count_() { var p = pass() || {}, n = 0, d = load(DONE, {}).path || {}; for (var k in d) n++; return Math.max(p.d || 0, n); }
   function marks_() { if (window.NMXRoom && window.NMXRoom.marks && pass() && pass().t && !prem()) window.NMXRoom.marks(Math.min(count_(), NEED), NEED); }
   function did(slug) { api({ action: 'learn_done', pass: pass().t, course: 'path', lesson: slug }).then(function (r) { var p = pass(); if (!r || !r.ok || !p || !r.need) return; NEED = r.need; p.d = r.done; if (r.premium && !prem()) { p.q = 1; setPass(p); show(false, 'five'); if (window.NMXRoom) window.NMXRoom.blue(p.f || p.n || ''); return; } setPass(p); if (prem()) return; marks_(); if (window.NMXRoom) window.NMXRoom.stamp(r.done, r.need); }).catch(function () {}); }
   function level(r) { return r && r.premium === false ? 0 : r && r.premium === true ? 1 : undefined; }
   window.NMXPass = { count: count_, has: function () { return !!(pass() && pass().t); }, premium: prem, get: pass, set: function (k, v) { var p = pass(); if (!p) return; p[k] = v; setPass(p); }, api: function (o) { return api(o); }, show: function () { show(true); } };
-  // a personal link: labsnmx.com/learn/?by=n1234567. Kept until the pass is made, so the friend may look around first
-  (function () { var m = /[?&]by=(n[a-f0-9]{7})(&|$)/.exec(location.search); if (!m) return; if (!pass()) save(BY, m[1]); var q = location.search.replace(/([?&])by=n[a-f0-9]{7}(&|$)/, function (x, a, b) { return b ? a : ''; }); try { history.replaceState(null, '', location.pathname + q + location.hash); } catch (e) {} })();
+  /* v149: a shared pass is counted when somebody really looks at the page: only that it was opened, and whether from Instagram, LinkedIn or elsewhere. Once per browser, and never for the person whose pass it is */
+  var came = ''; function seen_() {
+    if (!came || (pass() || {}).c === came || load('nmx-seen', '') === came) return; var r = document.referrer || '', u = navigator.userAgent || '', from = /instagram/i.test(u) || /^https?:\/\/([\w-]+\.)*instagram\.com\//i.test(r) ? 'instagram' : /linkedinapp/i.test(u) || /^https?:\/\/(([\w-]+\.)*linkedin\.com|lnkd\.in)\//i.test(r) || /^android-app:\/\/com\.linkedin/i.test(r) ? 'linkedin' : '', sent = 0;
+    function go() { if (sent || doc.hidden) return; sent = 1; api({ action: 'learn_seen', by: came, from: from, pass: (pass() || {}).t || '' }).then(function (x) { if (x && x.ok) save('nmx-seen', came); }).catch(function () {}); }
+    var id = setTimeout(go, 5000); ['pointerdown', 'scroll', 'keydown', 'touchstart'].forEach(function (k) { addEventListener(k, function f() { removeEventListener(k, f); clearTimeout(id); setTimeout(go, 900); }, { passive: true }); }); doc.addEventListener('visibilitychange', function () { if (!doc.hidden) setTimeout(go, 1500); });
+  }
+  // a personal link: labsnmx.com/learn/pass/?by=n1234567. Kept until the pass is made, so the friend may look around first
+  (function () { var m = /[?&]by=(n[a-f0-9]{7})(&|$)/.exec(location.search); if (!m) return; if (!pass()) save(BY, m[1]); came = m[1]; var q = location.search.replace(/([?&])by=n[a-f0-9]{7}(&|$)/, function (x, a, b) { return b ? a : ''; }); try { history.replaceState(null, '', location.pathname + q + location.hash); } catch (e) {} })();
   function api(o) {
     var u = (window.NMX_CFG || {}).BACKEND_URL || ''; if (!/\/exec$/.test(u)) return Promise.reject(new Error('off'));
     var c = window.AbortController ? new AbortController() : null, t = setTimeout(function () { if (c) c.abort(); }, 30000);
@@ -40,15 +46,15 @@
   var SAID = /^(email|phone|name|agree|busy|ticket|mail|wrong|old|code|premium|pass|course|lesson|key|post|used|Unknown action)$/;
   function sure(o, n, wait) { return api(o).then(function (r) { if (r.ok || SAID.test(r.error || '') || !n) return r; return new Promise(function (go) { setTimeout(go, wait || 2200); }).then(function () { return sure(o, n - 1, 4500); }); }); }
   function code_(r) { return r && r.why ? ' (' + r.why + ')' : ''; }
-  /* the card turns once before the door opens (assets/pass-room.js) */
+  /* the pass turns once before the door opens (assets/pass-room.js) */
   function turn(f, then) { var g = f && f.closest && f.closest('.psc'); if (window.NMXRoom && g) window.NMXRoom.turn(g).then(then, then); else then(); }
-  var NOT_YET = 'The card desk isn’t answering right now. What you typed is still here; please try again in a minute.', OFFLINE = 'We couldn’t reach the studio. Check your connection and try again; what you typed is still here.', LATER = 'Every lesson is open in this browser.', OPENED = 'Every lesson is open.', ALL = 'Every lesson is open, and so are the premium courses.';
+  var NOT_YET = 'The pass desk isn’t answering right now. What you typed is still here; please try again in a minute.', OFFLINE = 'We couldn’t reach the studio. Check your connection and try again; what you typed is still here.', LATER = 'Every lesson is open in this browser.', OPENED = 'Every lesson is open.', ALL = 'Every lesson is open, and so are the premium courses.';
 
   /* ---------------- everything on the page that shows the pass */
   function show(now, by) {
     var p = pass(), on = !!(p && (p.t || p.l && !main)); $$('[data-pass-ask]').forEach(function (e) { e.hidden = on; }); $$('[data-pass-done]').forEach(function (e) { e.hidden = !on; });
-    if (on) { $$('[data-pass-hello]').forEach(function (e) { e.textContent = p.n ? 'Welcome in, ' + p.n : 'Welcome in'; }); face({ name: p.f || p.n, email: true, phone: p.p || '' }); $$('[data-pass-text]').forEach(function (e) { if (!p.t || !e.getAttribute('data-said')) e.textContent = !p.t ? LATER : prem() ? ALL : OPENED; }); $$('[data-pass-done] ul').forEach(function (e) { e.hidden = !prem(); }); $$('[data-prem-ask]').forEach(function (e) { e.hidden = !p.t || prem(); }); var b = $('[data-open-btn]'); if (b) { b.textContent = prem() || !p.t ? 'Start reading' : 'Get the Premium card'; b.setAttribute('href', prem() || !p.t ? '#lesson-1' : '/learn/premium-pass/'); } }
-    var hb = null; if (hb) { hb.textContent = on && prem() ? 'Open your courses' : on ? 'Get the Premium card' : 'Get your Workshop card'; if (on && !prem()) hb.setAttribute('href', '/learn/premium-pass/'); }
+    if (on) { $$('[data-pass-hello]').forEach(function (e) { e.textContent = p.n ? 'Welcome in, ' + p.n : 'Welcome in'; }); face({ name: p.f || p.n, email: true, phone: p.p || '' }); $$('[data-pass-text]').forEach(function (e) { if (!p.t || !e.getAttribute('data-said')) e.textContent = !p.t ? LATER : prem() ? ALL : OPENED; }); $$('[data-pass-done] ul').forEach(function (e) { e.hidden = !prem(); }); $$('[data-prem-ask]').forEach(function (e) { e.hidden = !p.t || prem(); }); var b = $('[data-open-btn]'); if (b) { b.textContent = prem() || !p.t ? 'Start reading' : 'Get the Premium pass'; b.setAttribute('href', prem() || !p.t ? '#lesson-1' : '/learn/premium-pass/'); } }
+    var hb = null; if (hb) { hb.textContent = on && prem() ? 'Open your courses' : on ? 'Get the Premium pass' : 'Get your Workshop pass'; if (on && !prem()) hb.setAttribute('href', '/learn/premium-pass/'); }
     document.documentElement.classList.toggle('has-premium', prem()); if (on) tell(prem() ? 'open' : 'lessons', { now: !!now, by: by || '' });   // 'open' also lifts the ropes in the 3D studio
     marks_(); var nx = load(DONE, {}).path || {}; $$('[data-next-lesson]').forEach(function (a) { var s = (a.getAttribute('data-next-lesson') || '').split(' ').filter(function (x) { return x && !nx[x]; })[0]; if (s) a.setAttribute('href', '/learn/' + s + '/'); });
     shut();
@@ -68,7 +74,7 @@
     function mail() { return f.email.value.trim(); }
     function now() { var d = digits(f.phone.value); return { name: f.name.value.trim().replace(/\s+/g, ' '), email: at > 0 || MAIL.test(mail()), phone: d.length >= 7 ? d.slice(-2) : '' }; }
     function go(n, quiet) {
-      at = n; S.forEach(function (s, i) { s.hidden = i !== n; }); dots.forEach(function (d, i) { d.classList.toggle('on', i <= n); }); var w = f.closest('[data-pass-ask]'); if (w) w.classList.toggle('at-2', n === 3); back.hidden = n === 0; back.textContent = n === 1 ? 'Other address' : 'Back'; next.textContent = n === 3 ? 'Make my card' : n === 1 ? 'Check the code' : n ? 'Next' : 'Continue'; say('');
+      at = n; S.forEach(function (s, i) { s.hidden = i !== n; }); dots.forEach(function (d, i) { d.classList.toggle('on', i <= n); }); var w = f.closest('[data-pass-ask]'); if (w) w.classList.toggle('at-2', n === 3); back.hidden = n === 0; back.textContent = n === 1 ? 'Other address' : 'Back'; next.textContent = n === 3 ? 'Make my pass' : n === 1 ? 'Check the code' : n ? 'Next' : 'Continue'; say('');
       if (n === 1) { $('[data-mail]', f).textContent = mail(); cool(); }
       if (!quiet) { var i = $('input', S[n]); if (i) i.focus({ preventScroll: true }); tell('step', { n: Math.max(0, n - 1) }); }
     }
@@ -116,7 +122,7 @@
     }
     f.addEventListener('submit', function (e) {
       e.preventDefault(); if (next.disabled || !ok()) return; if (at === 0) return send(); if (at === 1) return check(); if (at === 2) return go(3);
-      next.disabled = true; say('Printing your card…', true);
+      next.disabled = true; say('Printing your pass…', true);
       var d = digits(f.phone.value).replace(/^0+/, ''); if (f.code.value === '+91' && d.length === 12 && d.slice(0, 2) === '91') d = d.slice(2);
       var full = f.name.value.trim().replace(/\s+/g, ' ');
       sure({ action: 'learn_join', ticket: tick, by: load(BY, '') || '', name: full, email: mail(), phone: f.code.value + ' ' + d, ok: '1', more: f.more.checked ? '1' : '0', page: location.pathname, website: '' }, 2).then(function (r) {
@@ -125,7 +131,7 @@
         if (r.error === 'ticket') { tick = ''; go(0); return say('That took a while, so we need to check your email address again.'); }
         if (r.error === 'mail') return say('We know this address, but we can’t send you a code right now. Use the link in our first email, or try again tomorrow.');
         if (!r.ok || !r.pass) return say(r.error === 'email' ? 'That email doesn’t look right. Go back and check it.' : r.error === 'phone' ? 'Please check the phone number.' : r.error === 'busy' ? 'That was a few tries in a row. Please wait an hour and try again.' : NOT_YET + code_(r));
-        setPass({ t: r.pass, n: full.split(' ')[0], f: full, p: d.slice(-2), q: level(r), m: r.mailed ? 1 : 0, at: Date.now() }); save(WAIT, null); save(BY, null); track('Lead', { content_name: 'Workshop card', content_category: 'learn' }); track('StudioPass', { page: location.pathname }); count('learn_pass', location.pathname);
+        setPass({ t: r.pass, n: full.split(' ')[0], f: full, p: d.slice(-2), q: level(r), m: r.mailed ? 1 : 0, at: Date.now() }); save(WAIT, null); save(BY, null); track('Lead', { content_name: 'Workshop pass', content_category: 'learn' }); track('StudioPass', { page: location.pathname }); count('learn_pass', location.pathname);
         $$('[data-pass-text]').forEach(function (x) { x.setAttribute('data-said', '1'); x.textContent = (prem() ? ALL : OPENED) + ' On another device, just type ' + mail() + ' again.'; });
         say('Here it is.', true); turn(f, function () { show(false, where); if (course) course.open(true); });
       }, function () { next.disabled = false; say(OFFLINE); });
@@ -136,10 +142,10 @@
 
   /* the backend doesn't know the pass yet: the details go in with the enquiries, and the lessons open here */
   function later(w, say, next, by) {
-    next.disabled = true; api({ action: 'lead', name: w.name, contact: w.email, message: 'Workshop card for Learn' + (w.why ? ' (the card desk didn’t answer: ' + w.why + ')' : '') + '. Phone: ' + w.phone + '. 18 or older and agreed that we use name, email and phone to give access. News of courses and offers: ' + (w.more === '1' ? 'yes' : 'no') + '.', path: w.page, vid: '' }).then(function (r) {
+    next.disabled = true; api({ action: 'lead', name: w.name, contact: w.email, message: 'Workshop pass for Learn' + (w.why ? ' (the pass desk didn’t answer: ' + w.why + ')' : '') + '. Phone: ' + w.phone + '. 18 or older and agreed that we use name, email and phone to give access. News of courses and offers: ' + (w.more === '1' ? 'yes' : 'no') + '.', path: w.page, vid: '' }).then(function (r) {
       next.disabled = false; if (!r.ok) return say(NOT_YET);
-      count('learn_later', String(w.why || 'old').slice(0, 40)); w.at = Date.now(); save(WAIT, w); setPass({ t: '', l: 1, n: w.name.split(' ')[0], f: w.name, p: digits(w.phone).slice(-2), at: Date.now() }); track('Lead', { content_name: 'Workshop card', content_category: 'learn' }); count('learn_pass', location.pathname);
-      if (main) { say('Thank you. Your card isn’t finished yet, but every lesson in Learn is open for you already. We’ll write to you about the courses.', true); return; } show(false, by);
+      count('learn_later', String(w.why || 'old').slice(0, 40)); w.at = Date.now(); save(WAIT, w); setPass({ t: '', l: 1, n: w.name.split(' ')[0], f: w.name, p: digits(w.phone).slice(-2), at: Date.now() }); track('Lead', { content_name: 'Workshop pass', content_category: 'learn' }); count('learn_pass', location.pathname);
+      if (main) { say('Thank you. Your pass isn’t finished yet, but every lesson in Learn is open for you already. We’ll write to you about the courses.', true); return; } show(false, by);
     }, function () { next.disabled = false; say(OFFLINE); });
   }
   function again() {                                                               // once per visit, without a word
@@ -172,7 +178,7 @@
       if (L) return Promise.resolve(); try { var c = JSON.parse(sessionStorage.getItem(CK)); if (c && c.t === pass().t) { L = c.l; return Promise.resolve(); } } catch (e) {}
       if (busy) return busy; list.hidden = true; reader.hidden = false; reader.innerHTML = '<p class="pc-wait" role="status">Fetching your lessons…</p>';
       busy = sure({ action: 'learn_course', pass: pass().t, course: slug }, 1).then(function (r) { busy = false; if (r.ok && r.lessons && r.lessons.length) { L = r.lessons; try { sessionStorage.setItem(CK, JSON.stringify({ t: pass().t, l: L })); } catch (e) {} return; }
-        close(false); if (r.error === 'premium') { var q = pass(); q.q = 0; setPass(q); main.classList.remove('unlocked'); show(true); } else if (r.error === 'pass') { gone(); main.classList.remove('unlocked'); note('This card doesn’t work any more. Please get a new one; it takes a minute.'); } else note('The studio isn’t answering right now. Please tap the lesson again in a minute.'); throw new Error('x'); },
+        close(false); if (r.error === 'premium') { var q = pass(); q.q = 0; setPass(q); main.classList.remove('unlocked'); show(true); } else if (r.error === 'pass') { gone(); main.classList.remove('unlocked'); note('This pass doesn’t work any more. Please get a new one; it takes a minute.'); } else note('The studio isn’t answering right now. Please tap the lesson again in a minute.'); throw new Error('x'); },
         function (e) { busy = false; if (!L) { close(false); note('We couldn’t reach the studio. Check your connection and tap the lesson again.'); } throw e; });
       return busy;
     }
@@ -188,9 +194,9 @@
     var m = /^#(pass|leave)-([a-f0-9]{24,64})$/.exec(location.hash); if (!m) return false; history.replaceState(null, '', location.pathname);
     var host = $('main'); if (!host) return false; var b = doc.createElement('div'); b.className = 'leave'; b.setAttribute('role', 'status'); host.insertBefore(b, host.firstChild); setTimeout(function () { b.scrollIntoView({ block: 'center' }); }, 350);
     if (m[1] === 'pass') {
-      b.innerHTML = '<p>Checking your card…</p>'; api({ action: 'learn_open', pass: m[2] }).then(function (r) { if (!r.ok || !r.pass) { b.innerHTML = '<p>This link doesn’t work any more. You can get a new card below.</p>'; return; } setPass({ t: r.pass, n: r.first || '', f: r.first || '', p: r.tail || '', q: level(r), at: Date.now() }); show(true); b.innerHTML = '<p>Welcome in' + (r.first ? ', ' + esc(r.first) : '') + '. ' + (prem() ? ALL : OPENED) + '</p>'; if (course) course.open(); }, function () { b.innerHTML = '<p>' + OFFLINE.replace('; what you typed is still here', '') + '</p>'; });
+      b.innerHTML = '<p>Checking your pass…</p>'; api({ action: 'learn_open', pass: m[2] }).then(function (r) { if (!r.ok || !r.pass) { b.innerHTML = '<p>This link doesn’t work any more. You can get a new pass below.</p>'; return; } setPass({ t: r.pass, n: r.first || '', f: r.first || '', p: r.tail || '', q: level(r), at: Date.now() }); show(true); b.innerHTML = '<p>Welcome in' + (r.first ? ', ' + esc(r.first) : '') + '. ' + (prem() ? ALL : OPENED) + '</p>'; if (course) course.open(); }, function () { b.innerHTML = '<p>' + OFFLINE.replace('; what you typed is still here', '') + '</p>'; });
     } else {
-      b.innerHTML = '<h2>Delete your details?</h2><p class="st-d">We’ll delete your name, email and phone number from our list, and your card stops working.</p><div class="st-cta"><button type="button" class="btn">Delete my details</button><button type="button" class="btn btn--ghost">Keep my card</button></div>'; var q = $$('button', b);
+      b.innerHTML = '<h2>Delete your details?</h2><p class="st-d">We’ll delete your name, email and phone number from our list, and your pass stops working.</p><div class="st-cta"><button type="button" class="btn">Delete my details</button><button type="button" class="btn btn--ghost">Keep my pass</button></div>'; var q = $$('button', b);
       q[1].addEventListener('click', function () { b.remove(); }); q[0].addEventListener('click', function () { q[0].disabled = true; api({ action: 'learn_leave', key: m[2] }).then(function (r) { if (r.ok && r.gone) { gone(); b.innerHTML = '<p>Done. Your details are deleted.</p>'; } else b.innerHTML = '<p>There’s nothing left to delete for this link.</p>'; }, function () { q[0].disabled = false; $('.st-d', b).textContent = OFFLINE.replace('; what you typed is still here', ''); }); });
     }
     return true;
@@ -203,7 +209,7 @@
   doc.addEventListener('nmx-lesson', function (e) { var p = pass(), s = String(e.detail || ''); if (p && p.t && /^[a-z0-9-]{3,80}$/.test(s)) did(s); });
 
   $$('[data-pass-form]').forEach(form); if (window.NMXPass.has() || (pass() && pass().l)) show(true);
-  function boot() { links(); if (course) course.start(); again(); }                         // needs the backend's address from nmx.js, which loads after this file
+  function boot() { links(); if (course) course.start(); again(); seen_(); }                         // needs the backend's address from nmx.js, which loads after this file
   if (window.NMX_CFG || doc.readyState === 'complete') boot(); else doc.addEventListener('DOMContentLoaded', boot);
   addEventListener('nmx-studio-ready', function () { var p = pass(); if (p) face({ name: p.f || p.n, email: true, phone: p.p || '' }); });
 
