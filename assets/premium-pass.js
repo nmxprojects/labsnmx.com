@@ -1,4 +1,4 @@
-/* NMX Labs, v143, v145: /learn/premium-pass/. Two ways to the Premium card: two people who finish a lesson, or a post that tags the studio. */
+/* NMX Labs, v143, v145, v148: /learn/premium-pass/. Two ways to the Premium card: five finished lessons, or a post that tags the studio. */
 (function () {
   'use strict';
   var D = document, N = window.NMXPass, $ = function (s) { return D.querySelector(s); }, desk = $('[data-pp-desk]'), have = $('[data-pp-have]'), msg = $('[data-pp-msg]'), form = $('[data-pp-work]'), asked = 0, busy = false;
@@ -8,10 +8,10 @@
   function draw(r) {
     if (r.premium) { if (!N.premium()) { N.set('q', 1); N.show(); ev('premium_open', 'pass'); } return open_(); }
     if (N.premium()) N.set('q', 0); have.hidden = true; desk.hidden = false; msg.textContent = '';
-    var link = 'https://labsnmx.com/learn/?by=' + r.code, text = 'I’m learning AI, design and video with these short lessons, and I think you’d like them. This is my personal link. If you finish a lesson, it also helps me get the Premium card to the premium courses: ' + link;
-    $('[data-pp-link]').value = link; $('[data-pp-wa]').href = 'https://wa.me/?text=' + encodeURIComponent(text); $('[data-pp-mail]').href = 'mailto:?subject=' + encodeURIComponent('Lessons you might like') + '&body=' + encodeURIComponent(text);
-    D.querySelectorAll('[data-pp-people] i').forEach(function (i, k) { i.className = k < r.ready ? 'on' : k < r.joined ? 'half' : ''; }); $('[data-pp-ready]').textContent = Math.min(r.ready, r.need) + ' of ' + r.need;
-    $('[data-pp-joined]').textContent = !r.joined ? 'Nobody has joined yet.' : r.joined > r.ready ? (r.joined === 1 ? 'One person has joined' : r.joined + ' people have joined') + '. They count when they’ve finished a lesson.' : 'finished a lesson.';
+    if (r.done === undefined) { r.done = N.count(); r.need = 5; }                    // a backend from before v56 doesn't count them yet
+    N.set('d', Math.max(r.done, N.get().d || 0)); var n = Math.min(r.done, r.need), left = r.need - n; D.querySelectorAll('[data-pp-marks] i').forEach(function (i, k) { i.className = k < n ? 'on' : ''; });
+    $('[data-pp-count]').textContent = n + ' of ' + r.need; $('[data-pp-left]').textContent = !n ? 'Your first lesson takes about three minutes.' : left > 1 ? left + ' more, and your card turns blue.' : left === 1 ? 'One more, and your card turns blue.' : 'That’s all of them. The studio is turning your card; please come back in a minute.';
+    next();
     $('[data-pp-wait]').hidden = r.work !== 'waiting'; form.hidden = r.work === 'waiting'; var n = $('[data-pp-note]'); n.hidden = r.work !== 'again'; n.textContent = r.work === 'again' ? 'We looked for your post. ' + (r.note || 'We couldn’t see it.') + ' You can send the link again.' : '';
   }
   function ask() {
@@ -22,9 +22,8 @@
   addEventListener('nmx-pass', function (e) { var t = (e.detail || {}).type; if ((t === 'open' || t === 'lessons') && !asked) ask(); });
   D.addEventListener('visibilitychange', function () { if (!D.hidden && !desk.hidden) ask(); });
 
-  var cp = $('[data-pp-copy]'), li = $('[data-pp-link]'); li.addEventListener('focus', function () { li.select(); });
-  cp.addEventListener('click', function () { var ok = function () { cp.textContent = 'Copied'; ev('premium_link', 'copy'); setTimeout(function () { cp.textContent = 'Copy the link'; }, 1800); }; if (navigator.clipboard) navigator.clipboard.writeText(li.value).then(ok, function () { li.select(); }); else li.select(); });
-  ['wa', 'mail'].forEach(function (k) { $('[data-pp-' + k + ']').addEventListener('click', function () { ev('premium_link', k); }); });
+  /* three lessons they haven't finished yet */
+  function next() { var d = {}; try { d = (JSON.parse(localStorage.getItem('nmx-prem-done')) || {}).path || {}; } catch (e) {} var k = 0; D.querySelectorAll('[data-pp-next] li').forEach(function (li) { var on = !d[li.getAttribute('data-slug')] && k < 4; if (on) k++; li.hidden = !on; }); }
 
   /* the post: which network, a text to start with, and the link */
   var net = 'linkedin', tx = $('[data-pp-text]'), typed = false, NET = {

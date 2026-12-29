@@ -1,4 +1,4 @@
-/* NMX Labs v135, v138, v143, v145: two cards. The Workshop card (email, name, phone; "studio pass" until v144) opens every lesson (learn-shop.js). The Master
+/* NMX Labs v135, v138, v143, v145, v148: two cards. The Workshop card (email, name, phone; "studio pass" until v144) opens every lesson (learn-shop.js). The Master
    Key opens the premium courses; somebody earns it on /learn/premium-pass/ (assets/premium-pass.js).
    v145: a request that fails for a reason of ours is sent again by itself, twice. If the desk still doesn't answer, the details go in with the enquiries
    and the lessons open here, so nobody stands before a closed door at the last step.
@@ -23,8 +23,12 @@
   var mem = null, pass = function () { return mem || (mem = load(KEY, null)); };
   function setPass(p) { mem = p; save(KEY, p); }
   function prem() { var p = pass(); return !!(p && p.t && p.q !== 0); }                 // 0 = studio pass only; not set = a pass from before 28 December 2026, which keeps the premium courses
+  /* v148: five finished lessons turn the grey card blue. The studio counts (Code-Blog v56); this browser only shows the count */
+  var NEED = 5; function count_() { var p = pass() || {}, n = 0, d = load(DONE, {}).path || {}; for (var k in d) n++; return Math.max(p.d || 0, n); }
+  function marks_() { if (window.NMXRoom && window.NMXRoom.marks && pass() && pass().t && !prem()) window.NMXRoom.marks(Math.min(count_(), NEED), NEED); }
+  function did(slug) { api({ action: 'learn_done', pass: pass().t, course: 'path', lesson: slug }).then(function (r) { var p = pass(); if (!r || !r.ok || !p || !r.need) return; NEED = r.need; p.d = r.done; if (r.premium && !prem()) { p.q = 1; setPass(p); show(false, 'five'); if (window.NMXRoom) window.NMXRoom.blue(p.f || p.n || ''); return; } setPass(p); if (prem()) return; marks_(); if (window.NMXRoom) window.NMXRoom.stamp(r.done, r.need); }).catch(function () {}); }
   function level(r) { return r && r.premium === false ? 0 : r && r.premium === true ? 1 : undefined; }
-  window.NMXPass = { has: function () { return !!(pass() && pass().t); }, premium: prem, get: pass, set: function (k, v) { var p = pass(); if (!p) return; p[k] = v; setPass(p); }, api: function (o) { return api(o); }, show: function () { show(true); } };
+  window.NMXPass = { count: count_, has: function () { return !!(pass() && pass().t); }, premium: prem, get: pass, set: function (k, v) { var p = pass(); if (!p) return; p[k] = v; setPass(p); }, api: function (o) { return api(o); }, show: function () { show(true); } };
   // a personal link: labsnmx.com/learn/?by=n1234567. Kept until the pass is made, so the friend may look around first
   (function () { var m = /[?&]by=(n[a-f0-9]{7})(&|$)/.exec(location.search); if (!m) return; if (!pass()) save(BY, m[1]); var q = location.search.replace(/([?&])by=n[a-f0-9]{7}(&|$)/, function (x, a, b) { return b ? a : ''; }); try { history.replaceState(null, '', location.pathname + q + location.hash); } catch (e) {} })();
   function api(o) {
@@ -44,8 +48,9 @@
   function show(now, by) {
     var p = pass(), on = !!(p && (p.t || p.l && !main)); $$('[data-pass-ask]').forEach(function (e) { e.hidden = on; }); $$('[data-pass-done]').forEach(function (e) { e.hidden = !on; });
     if (on) { $$('[data-pass-hello]').forEach(function (e) { e.textContent = p.n ? 'Welcome in, ' + p.n : 'Welcome in'; }); face({ name: p.f || p.n, email: true, phone: p.p || '' }); $$('[data-pass-text]').forEach(function (e) { if (!p.t || !e.getAttribute('data-said')) e.textContent = !p.t ? LATER : prem() ? ALL : OPENED; }); $$('[data-pass-done] ul').forEach(function (e) { e.hidden = !prem(); }); $$('[data-prem-ask]').forEach(function (e) { e.hidden = !p.t || prem(); }); var b = $('[data-open-btn]'); if (b) { b.textContent = prem() || !p.t ? 'Start reading' : 'Get the Premium card'; b.setAttribute('href', prem() || !p.t ? '#lesson-1' : '/learn/premium-pass/'); } }
-    var hb = $('.st-hero a[href="#pass"]'); if (hb && !$('.shp-hub')) { hb.textContent = on && prem() ? 'Open your courses' : on ? 'Get the Premium card' : 'Get your Workshop card'; if (on && !prem()) hb.setAttribute('href', '/learn/premium-pass/'); }
+    var hb = null; if (hb) { hb.textContent = on && prem() ? 'Open your courses' : on ? 'Get the Premium card' : 'Get your Workshop card'; if (on && !prem()) hb.setAttribute('href', '/learn/premium-pass/'); }
     document.documentElement.classList.toggle('has-premium', prem()); if (on) tell(prem() ? 'open' : 'lessons', { now: !!now, by: by || '' });   // 'open' also lifts the ropes in the 3D studio
+    marks_(); var nx = load(DONE, {}).path || {}; $$('[data-next-lesson]').forEach(function (a) { var s = (a.getAttribute('data-next-lesson') || '').split(' ').filter(function (x) { return x && !nx[x]; })[0]; if (s) a.setAttribute('href', '/learn/' + s + '/'); });
     shut();
   }
   function shut() { var p = pass(); root_.classList.toggle('nopass', !(p && (p.t || p.l))); root_.classList.toggle('noprem', !prem()); }      // which pass screens stand in the page (assets/pass-room.css)
@@ -183,7 +188,7 @@
     var m = /^#(pass|leave)-([a-f0-9]{24,64})$/.exec(location.hash); if (!m) return false; history.replaceState(null, '', location.pathname);
     var host = $('main'); if (!host) return false; var b = doc.createElement('div'); b.className = 'leave'; b.setAttribute('role', 'status'); host.insertBefore(b, host.firstChild); setTimeout(function () { b.scrollIntoView({ block: 'center' }); }, 350);
     if (m[1] === 'pass') {
-      b.innerHTML = '<p>Checking your card…</p>'; api({ action: 'learn_open', pass: m[2] }).then(function (r) { if (!r.ok || !r.pass) { b.innerHTML = '<p>This link doesn’t work any more. You can get a new key below.</p>'; return; } setPass({ t: r.pass, n: r.first || '', f: r.first || '', p: r.tail || '', q: level(r), at: Date.now() }); show(true); b.innerHTML = '<p>Welcome in' + (r.first ? ', ' + esc(r.first) : '') + '. ' + (prem() ? ALL : OPENED) + '</p>'; if (course) course.open(); }, function () { b.innerHTML = '<p>' + OFFLINE.replace('; what you typed is still here', '') + '</p>'; });
+      b.innerHTML = '<p>Checking your card…</p>'; api({ action: 'learn_open', pass: m[2] }).then(function (r) { if (!r.ok || !r.pass) { b.innerHTML = '<p>This link doesn’t work any more. You can get a new card below.</p>'; return; } setPass({ t: r.pass, n: r.first || '', f: r.first || '', p: r.tail || '', q: level(r), at: Date.now() }); show(true); b.innerHTML = '<p>Welcome in' + (r.first ? ', ' + esc(r.first) : '') + '. ' + (prem() ? ALL : OPENED) + '</p>'; if (course) course.open(); }, function () { b.innerHTML = '<p>' + OFFLINE.replace('; what you typed is still here', '') + '</p>'; });
     } else {
       b.innerHTML = '<h2>Delete your details?</h2><p class="st-d">We’ll delete your name, email and phone number from our list, and your card stops working.</p><div class="st-cta"><button type="button" class="btn">Delete my details</button><button type="button" class="btn btn--ghost">Keep my card</button></div>'; var q = $$('button', b);
       q[1].addEventListener('click', function () { b.remove(); }); q[0].addEventListener('click', function () { q[0].disabled = true; api({ action: 'learn_leave', key: m[2] }).then(function (r) { if (r.ok && r.gone) { gone(); b.innerHTML = '<p>Done. Your details are deleted.</p>'; } else b.innerHTML = '<p>There’s nothing left to delete for this link.</p>'; }, function () { q[0].disabled = false; $('.st-d', b).textContent = OFFLINE.replace('; what you typed is still here', ''); }); });
@@ -192,10 +197,10 @@
   }
 
   /* a finished practice piece counts against the pass, once */
-  doc.addEventListener('nmx-lab', function (e) { var p = pass(), s = String(e.detail && e.detail.slug || e.detail || ''), d = load(DONE, {}); if (!p || !p.t || !/^[a-z0-9-]{3,80}$/.test(s)) return; d.path = d.path || {}; if (d.path[s]) return; d.path[s] = 1; save(DONE, d); api({ action: 'learn_done', pass: p.t, course: 'path', lesson: s }).catch(function () {}); });
+  doc.addEventListener('nmx-lab', function (e) { var p = pass(), s = String(e.detail && e.detail.slug || e.detail || ''), d = load(DONE, {}); if (!p || !p.t || !/^[a-z0-9-]{3,80}$/.test(s)) return; d.path = d.path || {}; if (d.path[s]) return; d.path[s] = 1; save(DONE, d); did(s); });
 
-  /* v143: a finished story or written lesson counts too; for somebody who was invited, the first one counts for their friend */
-  doc.addEventListener('nmx-lesson', function (e) { var p = pass(), s = String(e.detail || ''); if (p && p.t && /^[a-z0-9-]{3,80}$/.test(s)) api({ action: 'learn_done', pass: p.t, course: 'path', lesson: s }).catch(function () {}); });
+  /* v143: a finished story or written lesson counts too */
+  doc.addEventListener('nmx-lesson', function (e) { var p = pass(), s = String(e.detail || ''); if (p && p.t && /^[a-z0-9-]{3,80}$/.test(s)) did(s); });
 
   $$('[data-pass-form]').forEach(form); if (window.NMXPass.has() || (pass() && pass().l)) show(true);
   function boot() { links(); if (course) course.start(); again(); }                         // needs the backend's address from nmx.js, which loads after this file

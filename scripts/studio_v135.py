@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""v135 (25 Dec 2026): Learn as a 3D studio, and the premium courses.
+"""v135 (25 Dec 2026), v148: Learn as a 3D studio, and the premium courses.
 
-hub()      the new /learn/: a 3D building with six rooms (assets/studio.js). Five rooms are premium courses, the sixth holds the written ones.
+hub()      /learn/: the Workshop, and the premium courses as a 3D house with twelve rooms (assets/studio.js, assets/house.js): ten courses, the library, the front desk.
 course()   one page per premium course: what is in it, and the lessons once the visitor has a studio pass.
 privacy()  adds the section on the studio pass to privacy-policy.html, once.
 
@@ -11,7 +11,7 @@ import os, json, html, re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = 'https://labsnmx.com'
-VER = '147'
+VER = '148'
 esc = lambda s: html.escape(str(s), quote=True)
 
 def data():
@@ -28,6 +28,7 @@ ALT = {'web': 'A blue studio room with a desk and a large screen; an orange chai
        'talk': 'A yellow room with an interview chair, a microphone and a ring light; coloured blocks on a wall rail show a video timeline', 'agent': 'A green sorting room; a letter moves along a table towards a closed barrier',
        'build': 'An apricot workshop with a 3D printer, coloured filament and small printed objects on a shelf', 'brand': 'A lilac room; ten written pages hang on the wall, some with a green dot and some with a red one, and the word hi stands on a desk', 'cockpit': 'A light blue room with five large round gauges on the wall above a white desk; the middle needle stands in the red',
        'helper': 'A green shop with a teal counter, a bell, a laptop and rows of coloured tags on hooks', 'shoot': 'A red photo room; a bottle stands on a table in front of a paper backdrop, and twelve small product pictures hang on the wall', 'desk': 'A dark blue study with notes pinned to a cork board and joined by red thread, and a ladder with four numbered rungs',
+       'front': 'A dark entrance hall with a light door, a wooden counter with a bell, and two large cards on the wall, one grey and one blue',
        'library': 'A reading room with a full bookcase, a red armchair and four large course books on a round table'}
 
 def seg(items, attr, first=0):
@@ -72,7 +73,7 @@ def done_box(ps, here=''):
 
 def prem_ask():
     """v143: for somebody with a Workshop card and no Premium card yet"""
-    return '<div class="prem-ask" data-prem-ask hidden><p>The premium courses open with the <b>Premium card</b>. You get it by bringing two people to Learn, or by tagging us in a post.</p><a class="btn" href="/learn/premium-pass/">Get the Premium card</a></div>'
+    return '<div class="prem-ask" data-prem-ask hidden><p>The premium courses open with the <b>Premium card</b>. Finish five lessons and your card turns blue by itself, or tag us in a post.</p><p class="stp" data-stamps hidden></p><a class="btn" href="/learn/premium-pass/">Get the Premium card</a></div>'
 
 def card(kind, cls=''):
     """v146: the card itself, matte with a velvet nap, in real time (assets/keys.js). The picture stands there until it's ready, and where 3D doesn't run. The name is engraved while somebody types it"""
@@ -88,11 +89,12 @@ def studio_gate(where, h, p, first='What’s your email address?', id_='open'):
 def premium_gate(where, h, p, id_='open'):
     """v144: the same for the premium courses. Somebody without any pass begins with the email here, too; somebody with a studio pass chooses a way"""
     return f'''<section class="psc psc--p" id="{id_}" data-gate aria-labelledby="h-{id_}"><div class="psc-i"><div class="psc-v"><h2 id="h-{id_}">{h}</h2><p>{p}</p>{card('premium')}</div>
-<div class="psc-f"><ol class="psc-w"><li><b>Bring two people</b><span>Send them your link. When both have finished a lesson, the Premium card comes by itself.</span></li><li><b>Or tag us in a post</b><span>On LinkedIn or Instagram. Paste the link, we take a look and open the courses.</span></li></ol>
+<div class="psc-f"><ol class="psc-w"><li><b>Finish {NEED_W} lessons</b><span>Any {NEED_W} from the Workshop, two to four minutes each. After the last one your grey card turns blue by itself.</span></li><li><b>Or tag us in a post</b><span>On LinkedIn or Instagram. Paste the link, we take a look and open the courses.</span></li></ol>
 <div data-pass-ask><p class="psc-k">Both ways begin with your Workshop card.</p>{pass_form(where)}</div>
-<div class="psc-n" data-prem-ask hidden><p class="psc-k" data-pass-hello>Your Workshop card is ready.</p><a class="btn" href="/learn/premium-pass/#earn">Choose your way</a></div></div></div></section>
+<div class="psc-n" data-prem-ask hidden><p class="psc-k" data-pass-hello>Your Workshop card is ready.</p><p class="stp" data-stamps hidden></p><a class="btn" href="/learn/#paths" data-next-lesson>Take the next lesson</a><a class="psc-a" href="/learn/premium-pass/#earn">I’d rather tag you in a post</a></div></div></div></section>
 '''
 
+NEED, NEED_W = 5, 'five'                                                  # so many finished lessons turn the card blue (LEARN_NEED in Code-Blog)
 WORD = {5: 'Five', 6: 'Six', 7: 'Seven', 8: 'Eight', 9: 'Nine', 10: 'Ten', 11: 'Eleven', 12: 'Twelve'}
 TOOL = {'claude': 'Claude', 'chatgpt': 'ChatGPT', 'video': 'Video and pictures', 'make': '3D'}
 def tools(c): return ' and '.join(TOOL[t] for t in c.get('tags', []) if t in ('claude', 'chatgpt')) or TOOL.get((c.get('tags') or ['video'])[0], '')
@@ -104,46 +106,48 @@ def filters(ps):
 def hub(BL, lessons, courses):
     """BL: the build_learn module"""
     ps = data(); fr = [c for c in courses if any(x['course'] == c['slug'] for x in lessons)]; n_free = len(lessons); n_pre = sum(len(c['lessons']) for c in ps)
+    where = {c['room']: c for c in ps}; order = [x for x in PLAN if x in where or x in ('front', 'library')]
     steps = []
-    for c in (c for c in ps if c['room'] in TOYS):                         # v145: the walk has five rooms; the other courses have a card, a page and a preview
-        steps.append(f'''<section class="st-step" data-view="{c['room']}" id="room-{c['room']}" aria-labelledby="h-{c['room']}"><div class="st-card">
-<figure class="st-pic">{PIC(c['room'], ALT[c['room']])}</figure>
-<p class="st-k">{PRE}<span>{len(c['lessons'])} lessons, {c['min']} minutes</span></p>
-<h2 id="h-{c['room']}"><a href="/learn/{c['slug']}/">{esc(c['title'])}</a></h2>
-<p class="st-d">{esc(c['dek'])}</p>
-<div class="toy">{TOYS[c['room']]}</div>
-<a class="btn" href="/learn/{c['slug']}/">See the lessons</a>
+    for x in order:
+        if x not in where: continue
+        c = where[x]; toy = TOYS.get(x); ls = '<ol class="hs-ls">' + ''.join(f'<li><b>{esc(l["t"])}</b><span>{l["m"]} min</span></li>' for l in c['lessons']) + '</ol>'
+        tb = '<div class="hs-tb" role="group" aria-label="Show"><button type="button" data-hs-tab="list" aria-pressed="true">The lessons</button><button type="button" data-hs-tab="try" aria-pressed="false">Play in the room</button></div>' if toy else ''
+        steps.append(f'''<section class="hs-p" data-view="{x}" id="room-{x}" aria-labelledby="h-{x}" hidden><div class="hs-c">
+<figure class="hs-pic">{PIC(x, ALT[x])}</figure>
+<p class="hs-k"><b>{esc(tools(c))}</b><span>{len(c['lessons'])} lessons, {c['min']} minutes</span></p>
+<h3 id="h-{x}">{esc(c['title'])}</h3>
+<p class="hs-d">{esc(c['dek'])}</p>
+{tb}<div data-hs-part="list">{ls}</div>{('<div class="toy" data-hs-part="try" hidden>' + toy + '</div>') if toy else ""}
+<a class="btn" href="/learn/{c['slug']}/">Go to the course</a>
 </div></section>''')
     books = [{'title': c['title'], 'tone': c.get('tone', 'y'), 'n': sum(1 for x in lessons if x['course'] == c['slug'])} for c in fr][:4]
     tabs = ''.join(f'<button type="button" role="tab" id="bk-{i}" aria-controls="bp-{i}" aria-selected="{"true" if i == 0 else "false"}" data-book class="bk bk--{c.get("tone", "y")}">{esc(c["title"])}</button>' for i, c in enumerate(fr[:4]))
     panels = ''.join(f'<div role="tabpanel" id="bp-{i}" aria-labelledby="bk-{i}" data-book-panel{"" if i == 0 else " hidden"}><p>{esc(c.get("desc", ""))}</p><a class="btn" href="/learn/{next(x["slug"] for x in lessons if x["course"] == c["slug"])}/">Start lesson 1</a></div>' for i, c in enumerate(fr[:4]))
-    steps.append(f'''<section class="st-step" data-view="library" id="room-library" aria-labelledby="h-library"><div class="st-card">
-<figure class="st-pic">{PIC('library', ALT['library'])}</figure>
-<p class="st-k">{FREE}<span>{n_free} lessons to read</span></p>
-<h2 id="h-library">The library: four written courses</h2>
+    steps.append(f'''<section class="hs-p" data-view="library" id="room-library" aria-labelledby="h-library" hidden><div class="hs-c">
+<figure class="hs-pic">{PIC('library', ALT['library'])}</figure>
+<p class="hs-k"><b>To read</b><span>{n_free} lessons</span></p>
+<h3 id="h-library">The library: four written courses</h3>
 <div class="bks" role="tablist" aria-label="Written courses">{tabs}</div>
 {panels}
 </div></section>''')
-    names = [(c['room'], c['title'], True) for c in ps if c['room'] in TOYS] + [('library', 'Four written courses', False)]
-    shorts = {'web': '3D websites', 'reel': 'Reels and ads', 'talk': 'Talking-head shorts', 'agent': 'Agents', 'build': '3D Builds', 'library': 'The library'}
-    labels = ''.join(f'<a href="#room-{r}" data-label="{r}">{KEY if p else ""}{shorts[r]}</a>' for r, t, p in names)
-    rail = ''.join(f'<a href="#room-{r}" data-rail="{r}" class="rl rl--{r}"><span>{shorts[r]}</span></a>' for r, t, p in names)
-    walk = f'''<div class="studio" data-studio data-inner data-v="{VER}" data-at="home">
-<div class="st-view"><div class="st-still" role="img" aria-label="A cutaway model of a studio building with six furnished rooms"></div><canvas aria-hidden="true"></canvas><div class="st-labels">{labels}</div>
-<nav class="st-rail" aria-label="Rooms">{rail}<a href="#room-gate" data-rail="gate" class="rl rl--gate"><span>Your courses</span></a></nav></div>
-<div class="st-steps">
-<section class="st-step st-step--home" data-view="home"><header class="st-hero">
-<h2 class="st-h" id="walk">Walk through the studio</h2>
-<p>Five of the courses have a room you can walk into. Scroll into the first one, drag to look around, and try what’s on the desk.</p>
-<div class="st-cta prem-out"><a class="btn" href="#pass">Get the Premium card</a></div>
-</header></section>{STILL}
-{''.join(steps)}
-<section class="st-step st-step--gate" data-view="gate" id="room-gate" aria-label="Your courses"><div class="st-card">{done_box(ps)}
-</div></section>
-</div>
+    steps.append(f'''<section class="hs-p" data-view="front" id="room-front" aria-labelledby="h-front" hidden><div class="hs-c">
+<figure class="hs-pic">{PIC('front', ALT['front'])}</figure>
+<div class="prem-out"><p class="hs-k"><b>Front desk</b><span>Two cards, no payment</span></p><h3 id="h-front">Your card opens the doors</h3>
+<p class="hs-d">The grey card opens the Workshop. When you’ve finished {NEED_W} lessons there, it turns blue and opens every room in this house. If you’re in a hurry, tag us in a post.</p><p class="stp" data-stamps hidden></p>
+<a class="btn" href="#pass">Get the Premium card</a></div>
+{done_box(ps)}
+</div></section>''')
+    short = {'web': '3D websites', 'reel': 'Reels and ads', 'talk': 'Talking heads', 'agent': 'Weekly agents', 'build': '3D objects', 'brand': 'Your brand voice', 'cockpit': 'Business cockpit', 'helper': 'ChatGPT plugin', 'shoot': 'Product shoot', 'desk': 'Research desk', 'library': 'The library', 'front': 'Front desk'}
+    spot = lambda x: ';'.join(f'--{k}x:{v[x][0]}%;--{k}y:{v[x][1]}%' for k, v in SPOTS.items() if x in v)
+    labels = ''.join(f'<a href="#room-{x}" data-label="{x}" data-tags="{" ".join(where[x].get("tags", [])) if x in where else ""}" style="{spot(x)}"{"" if x in where else " class=" + chr(34) + "hs-x" + chr(34)}>{short[x]}</a>' for x in order)
+    ARR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="{}"/></svg>'
+    walk = f'''<div class="hs" data-studio data-inner data-v="{VER}" data-at="home">
+<div class="hs-view"><div class="hs-box"><span class="hs-still"><img src="/assets/studio/house.webp?v={VER}" data-day="/assets/studio/house" alt="A cutaway model of a studio building with twelve furnished rooms, one for each course" loading="lazy" decoding="async"></span></div><canvas aria-hidden="true"></canvas><div class="hs-lb" role="group" aria-label="Rooms">{labels}</div>
+<div class="hs-nv"><button type="button" data-hs-go="home">{ARR.format("M4 11.5L12 5l8 6.5M6.5 10v9h11v-9")}All rooms</button><span data-hs-now></span><button type="button" data-hs-go="-1" aria-label="Previous room">{ARR.format("M14.5 5.5L8 12l6.5 6.5")}</button><button type="button" data-hs-go="1" aria-label="Next room">{ARR.format("M9.5 5.5L16 12l-6.5 6.5")}</button></div></div>
+<div class="hs-ps">{"".join(steps)}</div>{STILL}
 <script type="application/json" data-courses>{json.dumps(books, ensure_ascii=False).replace('</', '<\\/')}</script>
 </div>'''
-    body = f'''<main class="learn3"><script>(function(m){{m.setAttribute('data-at',/^#(premium|premium-room|walk|room-[a-z]+|pass)$/.test(location.hash)?'premium':'lessons')}})(document.currentScript.parentNode)</script>
+    body = f'''<main class="learn3"><script>(function(m){{m.setAttribute('data-at',/^#(premium|premium-room|room-[a-z]+|pass)$/.test(location.hash)?'premium':'lessons')}})(document.currentScript.parentNode)</script>
 %%TOP%%<div class="rm rm--l" data-rm="lessons" id="lessons-room">
 %%PREVIEW%%{studio_gate('shop', 'This is your Workshop card', f'It opens all %%N%% lessons, every shop on Mill Street and {n_free} lessons to read. We need your email, name and phone number for it, and no payment details.')}<div class="rm-more" data-more><p class="wrap hi hi--hub" data-hi hidden tabindex="-1"></p>
 %%PATHS%%<div class="wrap all" id="all" data-spy="read">
@@ -151,10 +155,9 @@ def hub(BL, lessons, courses):
 <div class="progress-card" aria-live="polite"><p>Your progress</p><p class="big"><span class="num">0</span><span> of {n_free} lessons done</span></p><div class="bar" aria-hidden="true"><i></i></div><a class="btn" href="/learn/{lessons[0]['slug']}/">Start with lesson 1</a><p class="meta">{esc(lessons[0]['title'])}</p></div></div>
 %%SECTIONS%%%%END%%</div></div></div>
 <div class="rm rm--p" data-rm="premium" id="premium-room">
-<section class="pz all" id="premium" aria-labelledby="h-pre" data-spy="premium"><div class="wrap"><div class="pre-list"><div class="pz-h"><h2 id="h-pre">Premium courses</h2><p>{WORD.get(len(ps), len(ps))} complete courses. Claude and ChatGPT have their own, because they’re different tools. In each one you finish something real, with every prompt to copy.</p></div>
-{filters(ps)}<ul class="pre-cards" data-pre-list>{''.join(tile(c) for c in ps)}</ul></div></div></section>
-{walk}
-{premium_gate('prem-hub', f'{WORD.get(len(ps), len(ps))} courses, one Premium card', f'It opens all {len(ps)} courses with {n_pre} lessons. You don’t pay with money: there are two ways to earn it.', 'pass')}</div>
+<section class="hz" id="premium" aria-labelledby="h-pre" data-spy="premium"><div class="hz-h"><h2 id="h-pre">{WORD.get(len(ps), len(ps))} courses under one roof</h2>{filters(ps)}<p>Every room is a complete course. Choose one and go in.</p></div>
+{walk}</section>
+{premium_gate('prem-hub', f'{WORD.get(len(ps), len(ps))} courses, one Premium card', f'It opens all {len(ps)} courses with {n_pre} lessons. You don’t pay with money. You learn, and the card turns blue.', 'pass')}</div>
 </main>
 '''
     desc = f'Learn by trying: {len(ps)} premium courses on Claude, ChatGPT, 3D websites, reels and AI agents, plus {n_free} written lessons.'
@@ -175,22 +178,24 @@ def with_paths(sc, ts, body, ld):
     return body, desc, ld                                                   # v144: the questions stand behind the pass now, so they aren't in the structured data
 
 # the still picture that stands there until the 3D is ready: tall or wide, day or evening, chosen before anything is drawn
-STILL = ("<script>window.nmxStill=function(){var R=document.querySelector('[data-studio]'),v=R.querySelector('.st-view'),h=R.querySelector('.st-hero'),b=v.getBoundingClientRect(),t=document.documentElement.getAttribute('data-theme'),d=t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches;"
-         "R.style.setProperty('--top','0px');R.style.setProperty('--hb',Math.round(h.getBoundingClientRect().bottom-R.getBoundingClientRect().top)+'px');"
-         "R.querySelector('.st-still').style.backgroundImage='url(/assets/studio/still-home'+(innerWidth/innerHeight<.92?'-tall':'')+(d?'-eve':'')+'.webp?v=%s)'};nmxStill()</script>" % VER)
-HEAD = f'<link rel="stylesheet" href="/assets/studio.css?v={VER}">\n'
+# without 3D, and until it's there: a picture of the house. Four rooms next to each other, or three on a phone; by day or in the evening
+STILL = ("<script>window.nmxStill=function(){var i=document.querySelector('.hs-still img'),t=document.documentElement.getAttribute('data-theme'),d=t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches;"
+         "i.src=i.getAttribute('data-day')+(innerWidth<900?'-tall':'')+(d?'-eve':'')+'.webp?v=%s'};nmxStill()</script>" % VER)
+PLAN = ['web', 'reel', 'talk', 'brand', 'agent', 'shoot', 'cockpit', 'build', 'front', 'helper', 'desk', 'library']      # the rooms, floor by floor (PLAN in the studio's source)
+SPOTS = {"a": {"web": [14.95, 38.29], "reel": [39.68, 38.11], "talk": [62.6, 37.94], "brand": [83.91, 37.79], "agent": [15.25, 66.99], "shoot": [39.76, 65.73], "cockpit": [62.5, 64.57], "build": [83.65, 63.48], "helper": [39.85, 92.91], "front": [15.54, 95.21], "desk": [62.4, 90.78], "library": [83.4, 88.79]}, "b": {"web": [20.6, 30.12], "reel": [51.79, 30.21], "talk": [81.23, 30.31], "brand": [20.79, 51.78], "agent": [51.78, 51.26], "shoot": [81.04, 50.77], "cockpit": [20.97, 73.18], "build": [51.76, 72.05], "helper": [80.86, 70.99], "front": [21.16, 94.3], "desk": [51.75, 92.58], "library": [80.67, 90.96]}}# where the names stand in the picture: a = four in a row, b = three
+HEAD = f'<link rel="stylesheet" href="/assets/studio.css?v={VER}">\n<link rel="stylesheet" href="/assets/house.css?v={VER}">\n'
 PEEK = f'<link rel="stylesheet" href="/assets/peek.css?v={VER}">\n'
 # v144: which pass is there, before anything is drawn (school_v137.GATE_JS does the same on its pages)
 ROOM = f'<link rel="stylesheet" href="/assets/pass-room.css?v={VER}">\n'
 SEEN = "<script>(function(d){var p=null;try{p=JSON.parse(localStorage.getItem('nmx-studio-pass')||'null')}catch(e){}if(!(p&&(p.t||p.l)))d.add('nopass');if(!(p&&p.t&&p.q!==0))d.add('noprem');if(!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)&&'IntersectionObserver'in window)d.add('mo')})(document.documentElement.classList)</script>\n"
 def head_hub():
-    return HEAD + '<noscript><style>.st-view,.st-rail,.toy{display:none}.st-steps{margin-top:0!important}.st-step{min-height:0!important}.st-pic{display:block!important}</style></noscript>\n'
+    return HEAD + '<noscript><style>.hs .toy,.hs-nv,.hs-tb{display:none!important}.learn3 .hs-p[hidden]{display:block!important}.hs-ps{position:static!important}</style></noscript>\n'
 JS_PASS = f'<script defer src="/assets/pass-room.js?v={VER}"></script>\n<script defer src="/assets/learn-pass.js?v={VER}"></script>\n'
-JS_HUB = JS_PASS + f'<script defer src="/assets/peek.js?v={VER}"></script>\n' + '<script defer src="/assets/school.js"></script>\n<script defer src="/assets/likes.js"></script>\n'
+JS_HUB = f'<script defer src="/assets/house.js?v={VER}"></script>\n' + JS_PASS + f'<script defer src="/assets/peek.js?v={VER}"></script>\n' + '<script defer src="/assets/school.js"></script>\n<script defer src="/assets/likes.js"></script>\n'
 JS_COURSE = '<script defer src="/assets/school.js"></script>\n' + JS_PASS + f'<link rel="stylesheet" href="/assets/labs.css?v={VER}">\n<script type="module" src="/assets/labs.js?v={VER}"></script>\n<script defer src="/assets/peek.js?v={VER}"></script>\n'
 
-FAQ = [('How do I get in?', 'In two steps. Your Workshop card takes your email, name and phone number and opens every lesson. The Premium card opens the premium courses. You get it when two people you invited have finished a lesson, or when you’ve tagged us in a post on LinkedIn or Instagram. We don’t ask for payment details.'),
-       ('Do I have to post about you?', 'No. You can bring two people instead. If you do post, say what you really think: we check that the post is there and that it tags us, not whether you like us.'),
+FAQ = [('How do I get in?', 'In two steps. Your Workshop card takes your email, name and phone number and opens every lesson. The Premium card opens the premium courses. You get it when you’ve finished five lessons, or when you’ve tagged us in a post on LinkedIn or Instagram. We don’t ask for payment details.'),
+       ('Do I have to post about you?', 'No. Five finished lessons are enough. If you do post, say what you really think: we check that the post is there and that it tags us, not whether you like us.'),
        ('Will you call me?', 'Only if you tick the box that says we may. Without it, we use your number for your card and nothing else.'),
        ('Can I open the courses on another device?', 'Yes. Type the same email address there. We send you a six-digit code, and everything you had is open again.'),
        ('How do I remove my details?', 'Use the link at the bottom of the email we sent you when you got your card. It deletes your name, email and phone number from our list.'),
@@ -215,7 +220,7 @@ def course(BL, c, ps):
 <section aria-labelledby="h-less" data-list><h2 id="h-less">The lessons</h2><ol class="pl">{rows}</ol></section>
 <article class="reader prose" data-reader hidden tabindex="-1" aria-live="polite"></article>
 </div></div>
-{premium_gate('course', 'The Premium card opens this course', f'All {k} lessons with every prompt, and the {len(ps) - 1} other courses, too. You don’t pay with money: there are two ways to earn it.')}<div class="pc-grid"><div class="pc-main">
+{premium_gate('course', 'The Premium card opens this course', f'All {k} lessons with every prompt, and the {len(ps) - 1} other courses, too. You don’t pay with money. You learn, and the card turns blue.')}<div class="pc-grid"><div class="pc-main">
 <section class="course-faq"><h2>Questions</h2>{''.join(f'<h3>{esc(q)}</h3><p>{esc(a)}</p>' for q, a in FAQ)}</section>
 <p class="notes-meta">Written by NMX Labs. AI tools help us with research and first drafts. We check the facts against their sources before anything goes live. Spotted an error? Email <a href="mailto:nmxprojects@gmail.com">nmxprojects@gmail.com</a>.</p>
 </div></div>
@@ -233,7 +238,7 @@ def course(BL, c, ps):
 def courses(BL, today):
     ps = data()
     for c in ps: course(BL, c, ps)
-    try: import passes_v143 as pp; pp.page(BL, ps)                         # v143: the Premium pass
+    try: import passes_v143 as pp; import school_v137 as sc; pp.page(BL, ps, sc.data(today))                         # v143: the Premium pass
     except Exception as e: print('Premium pass page skipped: ' + str(e))
     return ps
 
@@ -241,7 +246,7 @@ def urls(): return [(f"/learn/{c['slug']}/", '2026-12-28') for c in data()] + ([
 
 SECTION = '''<h2 id="studio-pass">Workshop card and Premium card for the lessons and courses</h2>
 <p>To open the lessons and premium courses in <a href="/learn/">Learn</a> we ask for your name, email address and phone number. This is your Workshop card (until 28 December 2026 we called it the studio pass). We store the details with the date, the page you signed up on and what you agreed to, in our private, access-controlled database (a Google Sheet in our own Google account). Before that we check your address with a six-digit code by email. The code works for ten minutes and is gone after that. We use your details to give you access and to send you one email with your personal link. The courses you open and the lessons you finish are counted against your card, so we know which lessons are useful. If you type the same email address on another device, we send you a new code, and everything opens there. Without the code nobody gets in with your address.</p>
-<p>For the Premium card, which opens the premium courses, there are two ways. If you invite people, you get a personal link. We note who came through it, and we show you only how many people joined and how many finished a lesson, never who they are. If you tag us in a post on LinkedIn or Instagram, you send us the link to that post. We store the link with your entry, open it once to see that the post is there and tags us, and send you an email with the answer. We don’t collect anything else from your profile. You can take the post down whenever you like.</p>
+<p>For the Premium card, which opens the premium courses, there are two ways. When you’ve finished five lessons, it comes by itself: we count the lessons you finish against your card, and that’s all we need for it. (On 28 and 29 December 2026 you could invite people with a personal link instead. If somebody signed up through yours, we keep a note of that with their entry.) If you tag us in a post on LinkedIn or Instagram, you send us the link to that post. We store the link with your entry, open it once to see that the post is there and tags us, and send you an email with the answer. We don’t collect anything else from your profile. You can take the post down whenever you like.</p>
 <p>We send you news about courses and offers, by email, call or WhatsApp, only if you ticked the second box. It’s never required. We don’t sell your details or pass them on to advertisers.</p>
 <p>The cards are for people aged 18 and over. The email with your link also has a link that deletes your details at once; you can also write to <a href="mailto:nmxprojects@gmail.com">nmxprojects@gmail.com</a>. If you don’t open a course for 24 months, we delete your details ourselves. Your browser keeps your card, your name and the last two digits of your number, so you don’t have to sign up again on the same device. If you save your card as a picture, the picture is made on your own device. If our card desk can’t be reached when you sign up, we file your details with our enquiries, and your browser keeps what you typed until the card is made.</p>
 '''
@@ -252,4 +257,4 @@ def privacy(wr=None):
     if mark not in s or SECTION in s: return False
     if 'id="studio-pass"' in s: s = re.sub(r'<h2 id="studio-pass">.*?(?=<h2>6\. AMP)', lambda m: SECTION, s, count=1, flags=re.S)          # v138: the pass opens the lessons too
     else: s = s.replace(mark, SECTION + mark, 1)
-    s = re.sub(r'(Last updated:?\s*)(\d{1,2} \w+ \d{4})', r'\g<1>28 December 2026', s, count=1); open(p, 'w', encoding='utf-8').write(s); return True
+    s = re.sub(r'(Last updated:?\s*)(\d{1,2} \w+ \d{4})', r'\g<1>29 December 2026', s, count=1); open(p, 'w', encoding='utf-8').write(s); return True

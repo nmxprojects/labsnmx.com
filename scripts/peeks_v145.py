@@ -7,7 +7,7 @@ COURSE  one small practice piece per premium course (the same kinds as in the le
 stage() the section on /learn/, one() the piece on a lesson's own page, course() the one on a course page, build() writes learn/peeks.json."""
 import json, html
 esc = lambda s: html.escape(str(s), quote=True)
-VER = '147'
+VER = '148'
 HOOK = {
  # Claude and ChatGPT
  'write-a-good-prompt': 'One piece of a good prompt says what the AI should leave out. What would you write there?',
@@ -140,24 +140,25 @@ CSS = f'<link rel="stylesheet" href="/assets/peek.css?v={VER}">\n'
 JS = f'<script defer src="/assets/peek.js?v={VER}"></script>\n'
 ORDER = ['design-basics', 'start-with-ai', 'mill-street', 'photoshop-and-illustrator', 'premiere-and-after-effects', 'higgsfield-and-heygen', 'content-creation', 'mix-and-match']
 END = lambda gate, btn, more: f'''<div class="pk-end" data-pk-end hidden><img class="pk-c" src="/assets/keys/{"master" if "Premium" in btn else "house"}.webp?v={VER}" alt="" width="1000" height="760" loading="lazy" decoding="async"><div><p class="pk-k" data-pk-hook></p><p class="pk-in" data-pk-in></p></div><div class="pk-b"><a class="btn" href="{gate}" data-pk-key>{btn}</a>{more}</div></div>'''
+GROUND = {'design-basics': '#f1e4c6', 'start-with-ai': '#d3dbf6', 'mill-street': '#f5d3bb', 'photoshop-and-illustrator': '#d2e4d6', 'premiere-and-after-effects': '#e4d8f1', 'higgsfield-and-heygen': '#f6d3da', 'content-creation': '#f3dfa0', 'mix-and-match': '#dcddd6'}
 def stage(ts, today=None):
-    """the section on /learn/ for everybody without a card: a table where the start of every lesson can be played, and the shelves to take one from"""
-    import school_v137 as sc; mc = _mc(); cs = mc.data(today) if mc else []; by = {t['slug']: t for t in ts}; first = None; tabs = ''; shelves = ''; n = 0
+    """v148: the workbench on /learn/, for everybody without a card. On the left the collections, on the right their lessons as objects lying on a coloured table.
+    Whoever picks one up plays its first minute right there; the table comes back with one tap. Without JavaScript the objects are links to the lessons."""
+    import school_v137 as sc; mc = _mc(); cs = mc.data(today) if mc else []; by = {t['slug']: t for t in ts}; tabs = ''; shelves = ''
     keys = [k for k in ORDER if k in by or (k == 'mill-street' and cs)] + [k for k in by if k not in ORDER]
     for i, k in enumerate(keys):
-        name = 'Mill Street' if k == 'mill-street' else sc.SET.get(k, (by[k]['title'],))[0]
-        tabs += f'<button type="button" data-pk-tab="{k}" aria-pressed="{"true" if i == 0 else "false"}">{esc(name)}</button>'
-        if k == 'mill-street': its = ''.join(f'<li><a href="/learn/{c["slug"]}/" data-pk="{c["slug"]}"><span class="pk-d" style="--w:{mc.WALL.get(c["shop"], "#e9e7e3")}"><img src="/assets/cases/s-{c["shop"]}.webp?v={VER}" alt="" loading="lazy" decoding="async"></span><b>{esc(c["short"])}</b></a></li>' for c in cs); n += len(cs)
-        else:
-            L = by[k]['lessons']; n += len(L); first = first or L[0]
-            its = ''.join(f'<li><a href="/learn/{l["slug"]}/" data-pk="{l["slug"]}"><span class="tile">{sc.ob(sc.ITEM.get(l["slug"], "cards"), tile=True)}</span><b>{esc(l["short"])}</b></a></li>' for l in L)
-        shelves += f'<ol class="pk-sh{" pk-sh--d" if k == "mill-street" else ""}" data-pk-shelf="{k}" aria-label="{esc(name)}"{"" if i == 0 else " hidden"}>{its}</ol>'
+        name = 'Mill Street' if k == 'mill-street' else sc.SET.get(k, (by[k]['title'],))[0]; street = k == 'mill-street'; n = len(cs) if street else len(by[k]['lessons'])
+        tabs += f'<button type="button" data-pk-tab="{k}" data-g="{GROUND.get(k, "#e9e7e3")}" aria-pressed="{"true" if i == 0 else "false"}">{esc(name)}<small>{n}</small></button>'
+        if street: its = ''.join(f'<li><a href="/learn/{c["slug"]}/" data-pk="{c["slug"]}"><span class="bn-d"><img src="/assets/cases/s-{c["shop"]}.webp?v={VER}" alt="" loading="lazy" decoding="async"></span><b>{esc(c["short"])}</b></a></li>' for c in cs)
+        else: its = ''.join(f'<li><a href="/learn/{l["slug"]}/" data-pk="{l["slug"]}"><span class="bn-o">{sc.ob(sc.ITEM.get(l["slug"], "cards"), tile=True)}</span><b>{esc(l["short"])}</b><small>{l["min"]} minutes</small></a></li>' for l in by[k]['lessons'])
+        shelves += f'<ol class="bn-s{" bn-s--d" if street else ""}" data-pk-shelf="{k}" aria-label="{esc(name)}"{"" if i == 0 else " hidden"}>{its}</ol>'
     nl, nc = sum(len(t['lessons']) for t in ts), len(cs)
-    return f'''<section class="shp pk nopass-only" data-peek="hub" id="try" data-spy="try" aria-labelledby="h-pk"><div class="wrap">
-<div class="pk-h"><h2 id="h-pk">Play the start of any lesson</h2><p>All {nl} lessons and {nc} shops are here. Take one, try its first minute, and see whether you want to know how it goes on.</p></div>
-<div class="pk-tb" role="group" aria-label="Shelves">{tabs}</div>{shelves}
-<div class="pk-t" data-pk-table data-first="{first['slug']}"><p class="pk-w" role="status">One moment, the table is being set.</p></div>
-{END('#open', 'Get your Workshop card', '<button type="button" class="pk-n" data-pk-next>Try another one</button>')}</div></section>
+    return f'''<section class="shp pk nopass-only" data-peek="hub" id="try" data-spy="try" aria-labelledby="h-pk"><div class="bn" data-bn style="--bn:{GROUND.get(keys[0], "#e9e7e3")}">
+<div class="bn-l"><h2 id="h-pk">Pick something up</h2><p>Every object is a lesson, {nl} of them, and there are {nc} shops to work in. Take one and play its first minute.</p><div class="bn-m" role="group" aria-label="Collections">{tabs}</div></div>
+<div class="bn-r">{shelves}</div>
+<div class="bn-p" data-bn-play hidden><p class="bn-b"><button type="button" data-bn-back><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg>Put it back</button></p>
+<div class="pk-t" data-pk-table><p class="pk-w" role="status">One moment, the table is being set.</p></div>
+{END('#open', 'Get your Workshop card', '<button type="button" class="pk-n" data-pk-next>Try another one</button>')}</div></div></section>
 '''
 def one(l, t, total):
     """the same on a lesson's own page: its practice piece, until the interesting place"""
