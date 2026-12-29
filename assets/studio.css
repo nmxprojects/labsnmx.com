@@ -171,3 +171,6 @@
 
 /* v143: the way from the studio pass to the Premium pass */
 .prem-ask p{font-size:15px;line-height:1.5;color:var(--muted);margin:4px 0 16px}.prem-ask p b{color:var(--ink)}.prem-ask[hidden]{display:none}.pz-w{margin-top:20px!important}.pz .pz-w .bx{background:#ffc530;color:#111110}.pz .pz-w .bx:hover{background:#fff}.dr-n--p{margin-top:4px!important}html:not(.nopass) .dr-n--p{display:block!important}html.has-premium .dr-n--p,html.has-premium .pz-w{display:none!important}
+
+/* v150: "more premium courses" one under another on phones, the picture on the left */
+@media (max-width:620px){.pre-cards--4{grid-template-columns:minmax(0,1fr);gap:16px}.pre-cards--4 a{display:grid;grid-template-columns:minmax(0,42%) minmax(0,1fr);gap:0 16px;align-items:center}.pre-cards--4 h3{margin:0;font-size:21px}}

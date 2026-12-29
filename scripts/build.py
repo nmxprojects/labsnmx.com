@@ -69,6 +69,8 @@ homepage and blog describe the publication first.
 v73 (11 Dec 2026, scripts/dash_v73.py): dashboard/pages.json (each live page's name, so the dashboard says "Homepage"
 instead of "/") and, once a week on GitHub, dashboard/devices/ (phone names from Google Play's device list).
 
+v150 (29 Dec 2026): our logo on every article cover that is ours (scripts/covers_v150.py: by the picture itself, no list of names), the phone's
+bottom bar moves (assets/tabbar.js), and on phones nothing that needs the width stands side by side.
 v149 (29 Dec 2026): an upload can't stay half done any more. Whichever way files reach GitHub (the Creator's Publish, "Add files via upload", the phone),
 the site is rebuilt from them: source_mark() is a fingerprint of the building scripts and the lesson files, content/built.json keeps the one the site was
 last built from, and the 30-minute check (--due) asks for a build when the two differ. Before, only files named in the workflow started one, so v148,
@@ -175,6 +177,11 @@ IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
 NOW_HM = '23:59'      # v15: India time of this run (HH:MM); '23:59' when previewing a day with --today
 TIME_RE = re.compile(r'^([01]\d|2[0-3]):[0-5]\d$')
 
+try:
+    import covers_v150    # v150: our logo on every cover that is ours
+except Exception as _e:
+    covers_v150 = None
+    print('::warning::covers_v150.py missing or broken: ' + str(_e))
 try:
     import blog_v136    # v136: the blog's heading, intro and page title
 except Exception as _e:
@@ -1138,6 +1145,11 @@ def main():
         except Exception as e: print('v134 titles skipped: ' + str(e))
         CHANGED.extend(content_v134.WRITTEN)
         for note in content_v134.NOTES: print('v134: ' + note)
+    if covers_v150:                                                    # v150: the credit that puts our logo on our own covers
+        try: covers_v150.covers()
+        except Exception as e: print('v150 cover credits skipped: ' + str(e))
+        CHANGED.extend(covers_v150.WRITTEN)
+        for note in covers_v150.NOTES: print('v150: ' + note)
     if blog_v136:                                                      # v136: what the blog is called
         try: blog_v136.title()
         except Exception as e: print('v136 blog title skipped: ' + str(e))

@@ -170,3 +170,14 @@
 .bb-watch small{display:block;font-size:12.5px;color:rgba(250,249,246,.7)}
 .bb-watch:hover{background:#ff5a2b}
 @media (prefers-reduced-motion:reduce){.bb-srow img{transition:none}}
+
+/* v150 (29 Dec 2026): on a phone two cards side by side left 140 px for a headline. Small cards stand one under another now: the picture
+   on the left, uncut, and the headline beside it. The large ones stay as they are. */
+@media (max-width:620px){
+  .bb-grid--latest>.bb-t--card,.bb-grid--tag>.bb-t--card,.post-list.bento.bb-archive>.bt:not(.bt--lead):not(.bt--w){grid-column:1/-1}
+  .bb-grid--latest>.bb-t--card>a,.bb-grid--tag>.bb-t--card>a,.bb-archive .bt:not(.bt--lead):not(.bt--w) a{display:grid;grid-template-columns:minmax(0,38%) minmax(0,1fr);gap:0 14px;align-items:center;min-height:0;padding:12px}
+  .bb-grid--latest>.bb-t--card .bb-img,.bb-grid--tag>.bb-t--card .bb-img,.bb-archive .bt:not(.bt--lead):not(.bt--w) .bt-img{aspect-ratio:16/9;height:auto;border-radius:10px;align-self:start}
+  .bb-grid--latest>.bb-t--card .bb-body,.bb-grid--tag>.bb-t--card .bb-body,.bb-archive .bt:not(.bt--lead):not(.bt--w) .bt-body{padding:0;gap:5px}
+  .bb-grid--latest>.bb-t--card .bb-hook,.bb-grid--tag>.bb-t--card .bb-hook,.bb-archive .bt:not(.bt--lead):not(.bt--w) .bt-hook{display:none}
+  .bb-grid--latest>.bb-t--card .bb-title,.bb-grid--tag>.bb-t--card .bb-title,.bb-archive .bt:not(.bt--lead):not(.bt--w) .bt-title{font-size:16px;line-height:1.25}
+}

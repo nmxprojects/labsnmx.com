@@ -1244,7 +1244,9 @@ def story_pages(items, tpl):
 # The bar is Home, Blog, news60 (the raised red-orange button in the middle, opening the news60 reader), Learn and Cart.
 # Services stays in the menu. It floats as one soft rounded bar, no border or shadow, in the site's light look. The build
 # writes it into index.html on every run, so it holds whichever way the site is uploaded.
-TABBAR_CSS = """/* --- bottom tab bar (v95) --- */
+# v150 (29 Dec 2026): the bar is alive. The cap on Learn throws a pencil, a ruler and other small tools that fade out, news60 burns,
+# and Home, Blog and Cart answer a touch (assets/tabbar.js). Nothing moves for people who asked their phone for less motion.
+TABBAR_CSS = """/* --- bottom tab bar (v150) --- */
     .m-tabbar{
       display:flex; position:fixed; left:0; right:0; bottom:0; z-index:60;
       align-items:center; justify-content:space-around; height:calc(74px + env(safe-area-inset-bottom, 0px));
@@ -1275,16 +1277,41 @@ TABBAR_CSS = """/* --- bottom tab bar (v95) --- */
       background:var(--orange); color:#fff; font-size:9px; font-weight:500;
       display:none; align-items:center; justify-content:center;
     }
+    .m-tab svg [class^="tb-"]{ transform-box:fill-box; transform-origin:50% 100%; }
+    .m-tab-n60{ position:relative; isolation:isolate; }
+    .m-n60{ position:relative; overflow:hidden; isolation:isolate; }
+    .m-n60::before{ content:""; position:absolute; inset:0; z-index:-1; opacity:0; background:radial-gradient(circle at 50% 108%,#fff0a0 0%,#ffc22e 26%,#ff7a1a 52%,rgba(240,60,30,0) 78%); }
+    .m-hot{ position:absolute; z-index:-1; left:50%; bottom:33px; width:62px; height:46px; margin-left:-31px; overflow:visible; pointer-events:none; }
+    .m-tab .m-hot{ width:62px; height:46px; }
+    .m-hot path{ transform-box:fill-box; transform-origin:50% 100%; }
+    .m-hot circle{ opacity:0; transform-box:fill-box; }
+    .tb-toss{ position:fixed; left:0; top:0; z-index:61; width:22px; height:22px; margin:-11px 0 0 -11px; pointer-events:none; will-change:transform,opacity; }
+    .tb-toss svg{ display:block; width:100%; height:100%; overflow:visible; }
+    @media (prefers-reduced-motion:no-preference){
+      .m-n60::before{ animation:tbCoal 2.3s ease-in-out infinite alternate; }
+      .m-hot path{ animation:tbLick 1.05s ease-in-out infinite alternate; }
+      .m-hot path:nth-of-type(2){ animation-duration:.82s; animation-delay:-.5s; } .m-hot path:nth-of-type(3){ animation-duration:1.27s; animation-delay:-.9s; }
+      .m-hot g path:nth-of-type(1){ animation-duration:.74s; animation-delay:-.2s; } .m-hot g path:nth-of-type(2){ animation-duration:.95s; animation-delay:-.65s; }
+      .m-hot circle{ animation:tbSpark 1.9s linear infinite; } .m-hot circle:nth-of-type(2){ animation-delay:-.7s; animation-duration:2.3s; --sx:7px; } .m-hot circle:nth-of-type(3){ animation-delay:-1.3s; animation-duration:1.6s; --sx:-4px; }
+    }
+    @keyframes tbCoal{ 0%{ opacity:.25; } 45%{ opacity:.85; } 60%{ opacity:.6; } 100%{ opacity:1; } }
+    @keyframes tbLick{ 0%{ transform:scale(1.02,.74) skewX(5deg); } 55%{ transform:scale(.96,1.02) skewX(-4deg); } 100%{ transform:scale(.92,1.16) skewX(3deg); } }
+    @keyframes tbSpark{ 0%{ opacity:0; transform:translate(0,6px); } 18%{ opacity:1; } 100%{ opacity:0; transform:translate(var(--sx,4px),-24px); } }
     .m-tab-badge.show{ display:flex; }"""
 
 TABBAR_SVG = lambda body: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + body + '</svg>'
-TABBAR_HTML = ('<nav class="m-tabbar" aria-label="Mobile"><!--tabbar v95-->\n'
-    '    <a class="m-tab active" href="#top" aria-label="Home">' + TABBAR_SVG('<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/>') + 'Home</a>\n'
-    '    <a class="m-tab" href="/blog/" aria-label="Blog">' + TABBAR_SVG('<path d="M5 4h11l3 3v13H5z"/><path d="M8 10h8M8 14h8M8 18h5"/>') + 'Blog</a>\n'
-    '    <a class="m-tab m-tab-n60" href="/news/" aria-label="news60: the news in 60 words"><span class="m-n60" aria-hidden="true"><b>news</b><i>60</i></span></a>\n'
-    '    <a class="m-tab" href="/learn/" aria-label="Learn">' + TABBAR_SVG('<path d="M2 9.5 12 5l10 4.5-10 4.5z"/><path d="M6 11.5V16c0 1.4 2.7 3 6 3s6-1.6 6-3v-4.5"/>') + 'Learn</a>\n'
-    '    <button class="m-tab" id="mTabCart" aria-label="Open selection">' + TABBAR_SVG('<circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>')
+TABBAR_HTML = ('<nav class="m-tabbar" aria-label="Mobile"><!--tabbar v150-->\n'
+    '    <a class="m-tab active" href="#top" data-tb="home" aria-label="Home">' + TABBAR_SVG('<path d="M5 9.5V21h14V9.5"/><path class="tb-door" d="M10 21v-6h4v6" opacity="0"/><path class="tb-roof" d="M3 10.5 12 3l9 7.5"/>') + 'Home</a>\n'
+    '    <a class="m-tab" href="/blog/" data-tb="blog" aria-label="Blog">' + TABBAR_SVG('<path d="M5 4h11l3 3v13H5z"/><path class="tb-line" pathLength="1" d="M8 10h8"/><path class="tb-line" pathLength="1" d="M8 14h8"/><path class="tb-line" pathLength="1" d="M8 18h5"/>') + 'Blog</a>\n'
+    '    <a class="m-tab m-tab-n60" href="/news/" data-tb="news" aria-label="news60: the news in 60 words"><svg class="m-hot" viewBox="0 0 62 46" aria-hidden="true">'
+    '<path fill="#ff5a1f" d="M14 46C4 44 2 33 9 24c1 5 4 5 4 0 0-5 2-9 6-12-1 8 6 10 7 19 1 9-4 16-12 15z"/><path fill="#ff5a1f" d="M48 46c10-2 12-12 6-21-1 5-4 4-4 0 0-5-2-8-6-11 1 8-6 9-7 18-1 9 3 15 11 14z"/><path fill="#ff7a1a" d="M31 46c-12 0-16-12-9-23 1 5 5 5 5-1 0-8 2-15 8-20-1 10 8 13 9 25 1 11-4 19-13 19z"/>'
+    '<g transform="translate(0 -9)"><path fill="#ffc22e" d="M24 46c-7-1-9-9-4-16 1 4 4 3 4-1 0-4 1-7 4-9 0 6 5 8 5 15s-3 12-9 11z"/><path fill="#ffc22e" d="M39 46c6-1 8-8 4-14-1 3-3 3-3 0 0-4-1-6-4-8 1 6-4 7-4 13s2 10 7 9z"/></g>'
+    '<circle cx="16" cy="12" r="1.5" fill="#ff7a1a"/><circle cx="34" cy="4" r="1.7" fill="#ffb01e"/><circle cx="47" cy="11" r="1.4" fill="#ff5a1f"/></svg>'
+    '<span class="m-n60" aria-hidden="true"><b>news</b><i>60</i></span></a>\n'
+    '    <a class="m-tab" href="/learn/" data-tb="learn" aria-label="Learn">' + TABBAR_SVG('<path d="M6 11.5V16c0 1.4 2.7 3 6 3s6-1.6 6-3v-4.5"/><path class="tb-cap" d="M2 9.5 12 5l10 4.5-10 4.5z"/>') + 'Learn</a>\n'
+    '    <button class="m-tab" id="mTabCart" data-tb="cart" aria-label="Open selection">' + TABBAR_SVG('<g class="tb-cart"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></g>')
     + 'Cart<span class="m-tab-badge" id="cartBadgeMobile">0</span></button>\n'
+    '    <script src="/assets/tabbar.js?v=150" defer></script>\n'
     '  </nav>')
 
 

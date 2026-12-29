@@ -1820,7 +1820,7 @@
       .then(function () { $('postGo').disabled = false; });
   });
 
-  $('refresh').addEventListener('click', function () { load(true); });
+  $('refresh').addEventListener('click', function () { load(true); if (PANE === 'outreach') loadOutreach(true); });
   $('signout').addEventListener('click', function () {
     clearKey(); KEY = ''; clearTimeout(liveTimer);
     var done = function () { location.replace(location.pathname); };
@@ -2035,9 +2035,9 @@
      The dashboard is split into rooms that follow how you use it: how the site is doing (Overview), who reads
      (Audience), who follows (Subscribers), what goes out (Publish), who wants to work with you (Leads), the school
      (Learn and Play) and the machinery (Settings). The period and filters apply to every room that has numbers. */
-  var PANES = ['overview', 'audience', 'subscribers', 'publish', 'leads', 'settings'];
-  var NO_FILTERS = { publish: 1, settings: 1 };
-  var PANE_TITLE = { audience: 'Readers', subscribers: 'Subscribers', publish: 'Publish', leads: 'Leads and proposals', settings: 'Settings' };
+  var PANES = ['overview', 'audience', 'subscribers', 'publish', 'leads', 'outreach', 'settings'];
+  var NO_FILTERS = { publish: 1, settings: 1, outreach: 1 };
+  var PANE_TITLE = { audience: 'Readers', subscribers: 'Subscribers', publish: 'Publish', leads: 'Leads and proposals', outreach: 'Outreach', settings: 'Settings' };
   var PANE = 'overview';
   function greet() { var h = new Date(Date.now() + IST).getUTCHours(); return (h < 5 ? 'Up late' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening') + ', Neeraj'; }
   function setPane(p, scroll) {
@@ -2054,6 +2054,7 @@
     var cur = document.querySelector('.dx-nav [aria-current="page"]'); if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: 'nearest', inline: 'center' });
     if (scroll !== false) window.scrollTo({ top: 0, behavior: REDUCED ? 'auto' : 'smooth' });
     if (p === 'leads') { loadProposals(); loadLearners(); }
+    if (p === 'outreach') loadOutreach();
     if (p === 'audience') loadRg();                                                                        // v132
     if (MODEL && MODEL.trend) { if (p === 'subscribers') drawGrowth(MODEL); if (p === 'overview') drawTrend(MODEL); }   // drawn at the width they now have
   }
@@ -2295,6 +2296,97 @@
     var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map(function (r) { return r.map(q).join(','); }).join('\r\n')], { type: 'text/csv' })); a.download = 'nmx-learners.csv'; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
   });
 
+  /* ================================================================ v150 (29 Dec 2026): outreach
+     One row per brand, read by the backend (Code-Blog v58) from the private Google Sheet "NMX outreach". No name or address is in this file or
+     anywhere on the site. A click opens the brand's mail in Gmail and the outreach chat in its own window beside it, and copies a line for the chat:
+     a web page can't open the Claude extension or press anything in it, only you can. */
+  var OUT = null, OUT_AT = 0, OUT_B = 0, OUT_ASKED = 0, OUT_G = 'all', OUT_W = null;
+  var OUT_T = [['all', 'All'], ['answered', 'Answered'], ['waiting', 'Waiting for a reply'], ['scheduled', 'Scheduled'], ['draft', 'Drafts'], ['lost', 'Not delivered or declined'], ['skip', 'Not sending']];
+  function outTime(r) {                                                                        // "Scheduled 29 Dec, 12:10 pm IST"
+    var m = /(\d{1,2}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*(?: (\d{4}))?(?:,? (\d{1,2}):(\d\d) ?(am|pm))?/i.exec(r.next); if (!m) return 0;
+    var mo = 'janfebmaraprmayjunjulaugsepoctnovdec'.indexOf(m[2].toLowerCase()) / 3, y = Number(m[3]) || Number(String(r.date).slice(0, 4)) || new Date().getFullYear(), h = m[4] ? Number(m[4]) % 12 + (/pm/i.test(m[6]) ? 12 : 0) : 12;
+    return Date.UTC(y, mo, Number(m[1]), h, Number(m[5]) || 0) - IST;
+  }
+  function outSort(rows) {
+    rows.forEach(function (r) {
+      var st = String(r.status || '').toLowerCase(), t = outTime(r); r.t = t; r.pill = ''; r.word = r.status || 'No status';
+      r.g = /replied|interested/.test(st) ? 'answered' : /bounced|declined|failed/.test(st) ? 'lost' : /^sent/.test(st) ? 'waiting' : /^not sending/i.test(r.next) ? 'skip' : /^scheduled/i.test(r.next) || /scheduled/.test(st) ? 'scheduled' : 'draft';
+      if (r.g === 'answered') r.pill = 'ok'; if (r.g === 'lost') r.pill = 'bad'; if (r.g === 'skip') r.word = 'Not sending'; if (r.g === 'scheduled') { r.word = 'Scheduled'; if (t && t < Date.now()) { r.word = 'Time has passed'; r.pill = 'warn'; } }
+    });
+    var o = { answered: 0, scheduled: 1, draft: 2, waiting: 3, lost: 4, skip: 5 };
+    return rows.sort(function (a, b) { return o[a.g] - o[b.g] || (a.g === 'scheduled' ? a.t - b.t : b.t - a.t); });
+  }
+  function outGmail(r) {
+    if (/^https:\/\/mail\.google\.com\//.test(r.gmail || '')) return r.gmail;
+    var dom = String(r.email || '').split('@')[1] || '', q = dom && !/^(gmail|googlemail|outlook|hotmail|live|yahoo|icloud|proton|protonmail|rediffmail)\./i.test(dom) ? '{from:' + dom + ' to:' + dom + '}' : '"' + String(r.brand).replace(/"/g, '') + '"';
+    return 'https://mail.google.com/mail/u/' + outBox() + '/#search/' + encodeURIComponent(q);
+  }
+  function outBox(next) { var n = 0; try { n = Number(localStorage.getItem('nmx-gmail-box')) || 0; if (next) { n = (n + 1) % 5; localStorage.setItem('nmx-gmail-box', String(n)); } } catch (e) {} return n; }      // which of the Google accounts in this browser: the first, unless you say otherwise
+  function outLine(r) {                                                                        // what the chat needs to know which brand this is about
+    return 'Outreach: ' + r.brand + (r.person && !/^team$/i.test(r.person) ? ', ' + r.person : '') + '. Status in the tracker: ' + r.word + '. ' + (r.next ? r.next.replace(/\s*\.?$/, '. ') : '') +
+      (r.g === 'answered' ? 'Read their latest mail and write a draft of my answer.' : r.g === 'waiting' ? 'Check whether they have answered, and tell me if I should follow up.' : r.g === 'scheduled' ? 'Check whether this mail has gone out, and update the tracker.' : 'What’s the next step here?');
+  }
+  function outDraw() {
+    var box = $('outList'); if (!box || !OUT) return; var n = {}, q = $('outQ').value.trim().toLowerCase();
+    OUT.rows.forEach(function (r) { n[r.g] = (n[r.g] || 0) + 1; }); n.all = OUT.rows.length; if (OUT_G !== 'all' && !n[OUT_G]) OUT_G = 'all';
+    $('outTabs').innerHTML = OUT_T.filter(function (t) { return n[t[0]]; }).map(function (t) { return '<button type="button" data-or="' + t[0] + '" aria-pressed="' + (OUT_G === t[0]) + '">' + t[1] + '<b>' + n[t[0]] + '</b></button>'; }).join('');
+    $('outSub').textContent = (OUT.changed ? 'Last change in the sheet: ' + when(OUT.changed / 1000) + '. ' : '') + 'This page looks again every two minutes.';
+    $('outChatEdit').hidden = !OUT.chat;
+    [['outTracker', OUT.tracker], ['outSheet', OUT.sheet]].forEach(function (x) { var a = $(x[0]); a.hidden = !/^https:\/\//.test(x[1] || ''); if (!a.hidden) a.href = x[1]; });
+    var L = OUT.rows.map(function (r, i) { return [r, i]; }).filter(function (x) { var r = x[0]; return (OUT_G === 'all' || r.g === OUT_G) && (!q || (r.brand + ' ' + r.person + ' ' + r.country + ' ' + r.what + ' ' + r.offer + ' ' + r.next).toLowerCase().indexOf(q) > -1); });
+    box.innerHTML = L.length ? L.map(function (x) {
+      var r = x[0], site = /^https?:\/\/[^\s"<>]+$/.test(r.site) ? r.site : '';
+      return '<li><div><b>' + esc(r.brand) + '</b>' + (/sponsor/i.test(r.type) ? ' <span class="ad-pill warn">Sponsored</span>' : '') + '<small>' + esc(r.what) + (site ? ' <a class="or-w" href="' + esc(site) + '" target="_blank" rel="noopener noreferrer nofollow">Website</a>' : '') + '</small></div>' +
+        '<div><span class="ad-pill ' + r.pill + '">' + esc(r.word) + '</span><small class="' + (r.g === 'answered' ? 'or-n' : '') + '">' + esc(r.next) + '</small></div>' +
+        '<div><small class="or-n">' + esc(r.person && !/^team$/i.test(r.person) ? r.person : r.email) + '</small><small>' + esc([r.person && !/^team$/i.test(r.person) ? r.email : '', /^not /i.test(r.country) ? '' : r.country, r.offer].filter(Boolean).join(', ')) + '</small></div>' +
+        '<div class="or-a"><a class="ad-btn' + (r.g === 'answered' ? ' ad-btn--go' : '') + ' or-go" href="' + esc(outGmail(r)) + '" target="_blank" rel="noopener" data-orr="' + x[1] + '">' + (r.g === 'answered' ? 'Answer' : 'Open the mail') + '</a></div></li>'; }).join('') : '<li class="or-e">No brand here.</li>';
+  }
+  function loadOutreach(force) {
+    if (OUT_B || !$('outList') || (!force && OUT && Date.now() - OUT_AT < 50000)) return; OUT_B = 1;
+    var say = function (t) { if (!OUT) { $('outSub').textContent = t; $('outTabs').innerHTML = ''; $('outList').innerHTML = ''; } };
+    api({ op: 'outreach', fresh: force ? '1' : '' }).then(function (j) {
+      OUT_B = 0; if (!j || !j.ok || !j.rows) return say(!j || /unknown/i.test(j.error || '') ? 'This section needs Code-Blog v58 in Apps Script.' : j.error || 'The backend didn’t answer.');
+      j.rows = outSort(j.rows); OUT = j; OUT_AT = Date.now(); outDraw(); if (MODEL) drawGlance();
+    }, function () { OUT_B = 0; say('The backend didn’t answer. Try again in a minute.'); });
+  }
+  function outChatOpen() {                                                                     // the chat in a window of its own, at the right edge of the screen
+    if (!OUT || !OUT.chat) return 0; if (OUT_W && !OUT_W.closed) { OUT_W.focus(); return 2; }
+    var w = Math.min(560, Math.round(screen.availWidth * .36)), x = (screen.availLeft || 0) + screen.availWidth - w; OUT_W = window.open(OUT.chat, 'nmx-outreach-chat', 'popup=yes,width=' + w + ',height=' + screen.availHeight + ',left=' + x + ',top=' + (screen.availTop || 0)); return OUT_W ? 1 : 0;
+  }
+  function outSay(t) { var e = $('outSay'); e.textContent = t; e.hidden = !t; }
+  function outChatBox(on) { $('outChatBox').hidden = !on; if (on) { $('outChatUrl').value = (OUT && OUT.chat) || ''; $('outChatUrl').focus(); } }
+  function outTable(t) {                                                                       // what a table gives when it's copied: tabs, or commas from a CSV; quotes round a cell with line breaks
+    var d = t.indexOf('\t') > -1 ? '\t' : ',', out = [], row = [], c = '', q = false; t = t.replace(/\r\n?/g, '\n').replace(/^\ufeff/, '');
+    for (var i = 0; i < t.length; i++) { var ch = t[i]; if (q) { if (ch === '"') { if (t[i + 1] === '"') { c += '"'; i++; } else q = false; } else c += ch; } else if (ch === '"' && c === '') q = true; else if (ch === d) { row.push(c); c = ''; } else if (ch === '\n') { row.push(c); out.push(row); row = []; c = ''; } else c += ch; }
+    if (c || row.length) { row.push(c); out.push(row); } return out.filter(function (r) { return r.some(function (x) { return x.trim(); }); });
+  }
+  function outSave(sure) {
+    var v = outTable($('outPaste').value), m = $('outPasteMsg'), b = $('outSave'); if (v.length < 2) { m.textContent = 'Paste the whole table with its first row.'; return; } b.disabled = true; m.textContent = 'Saving…';
+    api({ op: 'outreach_save', rows: JSON.stringify(v), sure: sure ? '1' : '' }).then(function (j) {
+      b.disabled = false; if (j && j.error === 'less') { m.innerHTML = 'You’ve pasted ' + j.got + ' brands, the sheet has ' + j.now + '. <button type="button" class="ad-btn" id="outSure">Replace it anyway</button>'; $('outSure').addEventListener('click', function () { outSave(true); }); return; }
+      if (!j || !j.ok) { m.textContent = (j && j.error) || 'That didn’t work.'; return; } j.rows = outSort(j.rows); OUT = j; OUT_AT = Date.now(); $('outPaste').value = ''; m.textContent = j.rows.length + ' brands saved.'; outDraw();
+    }, function () { b.disabled = false; m.textContent = 'The backend didn’t answer. Try again in a minute.'; });
+  }
+  if ($('outList')) {
+    $('outTabs').addEventListener('click', function (e) { var b = e.target.closest('[data-or]'); if (b) { OUT_G = b.getAttribute('data-or'); outDraw(); var on = $('outTabs').querySelector('[aria-pressed="true"]'); if (on) on.focus(); } });
+    $('outQ').addEventListener('input', outDraw);
+    $('outList').addEventListener('click', function (e) {
+      var a = e.target.closest('[data-orr]'); if (!a || !OUT) return; var r = OUT.rows[Number(a.getAttribute('data-orr'))], big = matchMedia('(min-width:901px) and (pointer:fine)').matches, copy = navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(outLine(r)).then(function () { return true; }, function () { return false; }) : Promise.resolve(false);
+      var w = 0; if (big && OUT.chat && !(OUT_W && !OUT_W.closed)) { e.preventDefault(); var g = window.open(a.href, '_blank'); if (g) g.opener = null; else location.href = a.href; w = outChatOpen(); } else if (OUT_W && !OUT_W.closed) w = 2;      // Gmail first: if the browser lets only one window through, it's the mail
+      copy.then(function (ok) {
+        outSay('The mails with ' + r.brand + ' are open in Gmail. ' + (!OUT.chat ? 'To open your outreach chat along with them, save its address once under “Outreach chat”.' : (big && !w ? 'The browser held back the chat window. Allow pop-ups for this site once (the icon at the end of the address bar), or press “Outreach chat”. ' : '') + (ok ? 'A line about this brand is copied: paste it in the chat.' : '')));
+        if (!OUT.chat) $('outChatBox').hidden = false;
+        var nb = document.createElement('button'); nb.type = 'button'; nb.className = 'ad-btn'; nb.textContent = 'Wrong mailbox? Try the next account'; nb.addEventListener('click', function () { outBox(true); outDraw(); window.open(outGmail(r), '_blank', 'noopener'); }); $('outSay').appendChild(document.createTextNode(' ')); $('outSay').appendChild(nb);
+      });
+    });
+    $('outChatBtn').addEventListener('click', function () { if (!OUT || !OUT.chat) return outChatBox($('outChatBox').hidden); if (!outChatOpen()) location.href = OUT.chat; });
+    $('outChatEdit').addEventListener('click', function () { outChatBox($('outChatBox').hidden); });
+    $('outChatBox').addEventListener('submit', function (e) { e.preventDefault(); var m = $('outChatMsg'); m.textContent = 'Saving…'; api({ op: 'outreach_chat', url: $('outChatUrl').value }).then(function (j) { m.textContent = j && j.ok ? '' : (j && j.error) || 'That didn’t work.'; if (j && j.ok) { if (OUT) { OUT.chat = j.chat; outDraw(); } outChatBox(false); outSay(j.chat ? 'Saved. The chat now opens beside Gmail.' : 'The address is taken out.'); } }, function () { m.textContent = 'The backend didn’t answer. Try again in a minute.'; }); });
+    $('outSave').addEventListener('click', function () { outSave(false); });
+    setInterval(function () { if (PANE === 'outreach' && document.visibilityState === 'visible') loadOutreach(); }, 120000);
+    document.addEventListener('visibilitychange', function () { if (PANE === 'outreach' && document.visibilityState === 'visible') loadOutreach(); });
+  }
+
   /* ================================================================ v19: today at a glance and leads by period */
   function inRange(at) { if (!RAW) return true; var t = typeof at === 'number' ? at * 1000 : Date.parse(at), RG = range(Date.now()); return t >= RG.start && t <= RG.end; }
   function drawLeads() {
@@ -2331,6 +2423,9 @@
     var L = drawLeads(), items = [];
     var dueN = PROPS ? (PROPS.items || []).filter(function (x) { return /^(Sent|Follow-up|In talks)$/.test(x.status) && x.next && x.next <= PROPS.today; }).length : 0;
     if (dueN) items.push(['leads', 'propBox', dueN + ' proposal follow-up' + (dueN === 1 ? '' : 's') + ' due', 'hot']);
+    var orN = OUT ? OUT.rows.filter(function (r) { return r.g === 'answered'; }).length : 0;                                   // v150
+    if (orN) items.push(['outreach', 'outCard', orN + (orN === 1 ? ' brand has' : ' brands have') + ' answered you', 'hot']);
+    if (!OUT && !OUT_ASKED) { OUT_ASKED = 1; setTimeout(function () { loadOutreach(); }, 3500); }
     if (L.leads) items.push(['leads', 'leadsCard', L.leads + ' new enquir' + (L.leads === 1 ? 'y' : 'ies'), 'hot']);
     var nextUp = UP && UP.items ? UP.items.filter(function (x) { return x.at > Date.now(); }).sort(function (a, b) { return a.at - b.at; })[0] : null;
     if (nextUp) items.push(['publish', 'upCard', 'Next: ' + (nextUp.title || nextUp.slug || 'scheduled item').slice(0, 40) + ' · ' + inWords(nextUp.at), '']);

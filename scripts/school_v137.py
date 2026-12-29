@@ -18,7 +18,7 @@ pictures()         one picture per lesson and path for sharing, drawn once (need
 import os, json, html, re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SITE, VER = 'https://labsnmx.com', '149'
+SITE, VER = 'https://labsnmx.com', '150'
 esc = lambda s: html.escape(str(s), quote=True)
 nb = lambda t: re.sub(r'(\w+-\w+)', r'<span style="white-space:nowrap">\1</span>', esc(t))   # a hyphenated word stays on one line
 LV = {1: 'Beginner', 2: 'Intermediate', 3: 'Advanced'}

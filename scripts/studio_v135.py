@@ -11,7 +11,7 @@ import os, json, html, re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = 'https://labsnmx.com'
-VER = '149'
+VER = '150'
 esc = lambda s: html.escape(str(s), quote=True)
 
 def data():

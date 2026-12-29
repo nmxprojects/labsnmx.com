@@ -1,7 +1,7 @@
 /* NMX Labs, v142: Mill Street. The street you can walk along, the decisions, and the pieces that only the stories use. */
 (function () {
   'use strict';
-  var D = document, move = !matchMedia('(prefers-reduced-motion: reduce)').matches, V = '?v=149';
+  var D = document, move = !matchMedia('(prefers-reduced-motion: reduce)').matches, V = '?v=150';
   function $(s, c) { return (c || D).querySelector(s); }
   function $$(s, c) { return Array.prototype.slice.call((c || D).querySelectorAll(s)); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }

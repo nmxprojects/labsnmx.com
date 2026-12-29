@@ -9,7 +9,7 @@ Two passes. The Workshop pass (email, name, phone) opens every lesson. The Premi
      Meta's spam rules are strict about "do this to get that", so the offer stands here and not in our own Instagram posts, and the first way never needs a post."""
 import html, json
 esc = lambda s: html.escape(str(s), quote=True)
-VER = '149'
+VER = '150'
 FAQ = [('What does the Premium pass cost?', 'No money. You finish five lessons, or you share your Workshop pass.'),
        ('Which lessons count?', 'All of them: the short lessons, the shops on Mill Street and the lessons to read. Any five different ones. A lesson counts when you’ve reached its end.'),
        ('Where do I see how many I have?', 'Here, and after every lesson. The count belongs to your pass, so it’s the same on your phone and on your computer.'),

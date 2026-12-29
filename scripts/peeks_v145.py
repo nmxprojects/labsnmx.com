@@ -7,7 +7,7 @@ COURSE  one small practice piece per premium course (the same kinds as in the le
 stage() the section on /learn/, one() the piece on a lesson's own page, course() the one on a course page, build() writes learn/peeks.json."""
 import json, html
 esc = lambda s: html.escape(str(s), quote=True)
-VER = '149'
+VER = '150'
 HOOK = {
  # Claude and ChatGPT
  'write-a-good-prompt': 'One piece of a good prompt says what the AI should leave out. What would you write there?',
