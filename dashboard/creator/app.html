@@ -4265,6 +4265,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
   function lastLook(m) { var R = window.NMX_ROOM; return m && R && R.last ? '\n' + R.last((/ROOM:(\w)/.exec(m) || [])[1]) : ''; }   // v131
   function filled(o) { var r = roomOf(o), R = window.NMX_ROOM; return Object.assign({}, o, { system: (r.mark && R ? R.fill(r.mark) + '\n\n---\n\n' : '') + o.system, prompt: r.prompt + (r.mark && R ? '\n' + lastLook(r.mark) : '') }); }
   function pastePrompt(o) {
+    if (o.raw) return o.system + '\n\n' + o.prompt;                        // v152: a mail comes back as a mail, not as a block of JSON
     var rm = roomOf(o);
     return ['REPLY FORMAT, before anything else: your whole reply is ONE ```json code block written straight into this chat (not a canvas, artifact, document or file), with nothing before or after it. Do the thinking and the searching silently; never write a report, headings or a table.', '',
       (rm.mark ? rm.mark + '\n\n---\n\n' : '') + (o.focus ? 'THE EDITOR’S FOCUS FOR THIS RUN: “' + o.focus + '”. Every item in your answer must be about it. The full rule opens the task below and outranks everything else here.\n\n' : o.exploring ? 'THE TOPIC FOR THIS RUN: “' + o.exploring + '”. Everything in your answer is about it. The full rule opens the task below and outranks everything else here.\n\n' : '') + o.system, '', '---', '', rm.prompt, extras(o) + (rm.mark ? '\n\nLAST CHECK BEFORE YOU REPLY: read the writing aloud once against HOW THIS SHOULD SOUND at the top. Where a line performs instead of telling, say it plainly.' + lastLook(rm.mark) : ''), '', '---',
@@ -7530,9 +7531,9 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
   /* ---------------- v10: Send now (for anything already live) */
   function sendOptions() {
     var t = N.todayIST(), news = (N.newsData().items || []).filter(function (x) { return x.title && x.id && (x.date || '9999') <= t; })
-      .sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; }).slice(0, 10);
+      .sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
     return [['', 'Fill in from something live…']].concat(news.map(function (x) { return ['n:' + x.id, 'News: ' + clip(x.title, 70)]; }),
-      N.livePosts().slice(0, 6).map(function (p) { return ['p:' + p.slug, 'Post: ' + clip(p.title, 70)]; }));
+      N.livePosts().map(function (p) { return ['p:' + p.slug, 'Post: ' + clip(p.title, 70)]; }));
   }
   function sendHTML() {
     var d = NS.send, key = !!N.CFG.key;
@@ -7947,7 +7948,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
     return '<!DOCTYPE html><html><head><base href="' + N.SITE + '/" target="_blank"><style>' + css + '</style></head><body><div class="wrap">' + phone(card, 'The card') + phone(sheet, 'After a swipe up or a tap') + '</div>' + (img ? TONE_JS : '') + '</body></html>';
   }
   function formHTML(s) {
-    var posts = N.livePosts().slice(0, 40).map(function (p) { return ['/blog/' + p.slug + '/', p.title.length > 70 ? p.title.slice(0, 68) + '…' : p.title]; });
+    var posts = N.livePosts().map(function (p) { return ['/blog/' + p.slug + '/', p.title.length > 70 ? p.title.slice(0, 68) + '…' : p.title]; });
     var img = s.a ? '<img src="' + esc(s.a.thumb) + '" alt="" style="width:100%;border-radius:10px">' : '<div class="empty-img">No picture (optional)</div>';
     return '<div class="three"><label class="f"><span>Date</span><input type="date" data-nf="date" value="' + esc(s.date) + '"></label>' +
       '<label class="f"><span>Topic</span>' + selG('topic', topicGroups(), s.topic, 'In the %s section') + '</label>' +
@@ -8529,7 +8530,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
   var vPreviewSoon = N.debounce(vPreview, 400);
   function vRow(v, i, n) {
     var th = v.kind === 'youtube' ? '<img src="https://i.ytimg.com/vi/' + esc(v.id) + '/mqdefault.jpg" alt="">' : '<div class="empty-img" style="min-height:70px">' + (v.kind === 'drive' ? 'Google Drive' : VS.files[v.src] ? 'Upload · ' + N.fmtSize(VS.files[v.src].file.size) : 'Video file') + '</div>';
-    var posts = N.livePosts().slice(0, 40);
+    var posts = N.livePosts();
     return '<div class="vrow" data-v="' + i + '"><div class="th">' + th + '<div class="row" style="margin-top:6px"><button class="ib" type="button" data-va="up" title="Move up"' + (i ? '' : ' disabled') + '>↑</button><button class="ib" type="button" data-va="down" title="Move down"' + (i < n - 1 ? '' : ' disabled') + '>↓</button><button class="link" type="button" data-va="del">Remove</button></div></div><div style="display:grid;gap:8px">' +
       '<label class="f"><span>Title</span><input type="text" data-vf="title" value="' + esc(v.title || '') + '"></label>' +
       '<label class="f"><span>Description <small>one or two sentences: why it’s worth watching</small></span><textarea rows="2" data-vf="description">' + escT(v.description || '') + '</textarea></label>' +
@@ -12070,7 +12071,13 @@ window.Mp4Muxer = Mp4Muxer;
     }
     return next(0);
   }
-  var LIVE = { posts: [], news: [], stories: [], storiesOk: false, read: '' };
+  /* v152: the two public files hold the newest 40 posts and 27 news stories. The older ones come from the full lists the Creator has read. */
+  function older(L, kind) {
+    var N = window.NMX, have = {}, more = []; try { more = kind === 'news' ? (N.newsData().items || []).filter(function (n) { return n.id && n.title && (n.date || '') <= todayIST(); }) : N.livePosts(); } catch (e) {} L = L || []; var key = L.length + '|' + more.length, c = older[kind]; if (c && c.L === L && c.key === key) return c.v;
+    L.forEach(function (x) { have[kind === 'news' ? x.id : x.slug] = 1; }); more = more.filter(function (x) { return !have[kind === 'news' ? x.id : x.slug]; }).map(function (p) { if (kind === 'news') return p; var i = 'https://labsnmx.com/assets/blog/' + (p.image || p.slug); return { slug: p.slug, title: p.title, url: 'https://labsnmx.com/blog/' + p.slug + '/', date: p.date, dek: p.dek || '', takeaways: (p.takeaways || []).slice(0, 4), category: p.category_label || '', track: p.track, author: p.author_name || '', read_min: p.read_min, image: i + '.jpg', thumb: i + '.jpg', thumb_small: i + '-640.webp', regions: p.regions || [], hook: p.hook, tags: p.tags }; });
+    var v = more.length ? L.concat(more).sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; }) : L; older[kind] = { L: L, key: key, v: v }; return v;
+  }
+  var LP = [], LN = [], LIVE = { get posts() { return older(LP, 'posts'); }, set posts(v) { LP = v || []; }, get news() { return older(LN, 'news'); }, set news(v) { LN = v || []; }, stories: [], storiesOk: false, read: '' };
   function loadLive() {
     return Promise.all([
       fresh('blog/posts.json', 'json').then(function (j) { LIVE.posts = (j && j.posts) || []; }).catch(function () {}),
@@ -28845,7 +28852,9 @@ html body,body .app,main{background:var(--cv-page)}
   window.NMX_PROMO = { mount: mount, show: show, raw: raw, merge: merge, guess: guess, prompt: prompt, promptFor: promptFor, promptChange: promptChange, tidy: tidy, shape: shape, warn: warn, sys: SYS, state: function () { return DB; }, readPage: readPage, base: BASE };
 })();
 </script>
-<script src="/dashboard/creator/outreachx.js?v=151"></script>
+<script src="/dashboard/creator/find-pick.js?v=152"></script>
+<script src="/dashboard/creator/outreachx-phone.js?v=152"></script>
+<script src="/dashboard/creator/outreachx.js?v=152"></script>
 <script>/* v122 (22 Dec 2026): the shell. Today (the first screen), search and commands, settings, help, and the phone layout. */
 (function () {
   'use strict';

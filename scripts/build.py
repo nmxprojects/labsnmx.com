@@ -69,6 +69,8 @@ homepage and blog describe the publication first.
 v73 (11 Dec 2026, scripts/dash_v73.py): dashboard/pages.json (each live page's name, so the dashboard says "Homepage"
 instead of "/") and, once a week on GitHub, dashboard/devices/ (phone names from Google Play's device list).
 
+v152 (29 Dec 2026): nothing new for readers. In the Creator: the mails with every brand on a phone beside OutreachX (dashboard/creator/outreachx-phone.js),
+a search in every long list and above the article and news cards (dashboard/creator/find-pick.js).
 v151 (29 Dec 2026): OutreachX. An article made with a brand gets its label and marked links (scripts/partners_v151.py, from content/partners.json), and
 /sample/ is the private preview a brand can check before a piece goes live.
 v150 (29 Dec 2026): our logo on every article cover that is ours (scripts/covers_v150.py: by the picture itself, no list of names), the phone's
