@@ -69,6 +69,8 @@ homepage and blog describe the publication first.
 v73 (11 Dec 2026, scripts/dash_v73.py): dashboard/pages.json (each live page's name, so the dashboard says "Homepage"
 instead of "/") and, once a week on GitHub, dashboard/devices/ (phone names from Google Play's device list).
 
+v153 (29 Dec 2026): nothing new for readers. In the Creator: OutreachX shows where every brand stands instead of the same steps for all, and opens
+  Claude beside it (dashboard/creator/outreachx.js); the dashboard's Outreach section does the same.
 v152 (29 Dec 2026): nothing new for readers. In the Creator: the mails with every brand on a phone beside OutreachX (dashboard/creator/outreachx-phone.js),
 a search in every long list and above the article and news cards (dashboard/creator/find-pick.js).
 v151 (29 Dec 2026): OutreachX. An article made with a brand gets its label and marked links (scripts/partners_v151.py, from content/partners.json), and
