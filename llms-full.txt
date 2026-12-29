@@ -474,7 +474,7 @@ A logo isn’t a brand, but a brand does need more than good intentions. This is
 
 ## Learn: 42 hands-on lessons
 
-Each lesson has something to try in the browser, the steps for the real program and a 60-second version. The start and the short answer are open to everybody; the rest opens with a Workshop card (name, email and phone number). All of them as data: https://labsnmx.com/learn/lessons.json
+Each lesson has something to try in the browser, the steps for the real program and a 60-second version. The start and the short answer are open to everybody; the rest opens with a Workshop pass (name, email and phone number). All of them as data: https://labsnmx.com/learn/lessons.json
 
 ### Claude and ChatGPT from zero
 https://labsnmx.com/learn/start-with-ai/
