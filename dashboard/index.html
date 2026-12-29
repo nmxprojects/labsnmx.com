@@ -929,18 +929,11 @@
   .or-t button{appearance:none;border:0;cursor:pointer;background:var(--cream);color:var(--ink);border-radius:999px;padding:9px 14px;font:600 13px/1 var(--font-body)}.or-t button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}.or-t button b{font-weight:600;opacity:.65;margin-left:5px;font-variant-numeric:tabular-nums}
   #outQ,#outChatUrl,#outPaste{font:500 15px/1.4 var(--font-body);color:var(--ink);background:var(--cream);border:1px solid transparent;border-radius:12px;padding:10px 14px;min-width:0}#outQ{width:210px}#outChatUrl{flex:1 1 280px}#outPaste{width:100%;box-sizing:border-box;margin:8px 0;font-size:13px}
   :root[data-theme="dark"] .or-t button:not([aria-pressed="true"]),:root[data-theme="dark"] #outQ,:root[data-theme="dark"] #outChatUrl,:root[data-theme="dark"] #outPaste,:root[data-theme="dark"] .or-box{background:rgba(255,255,255,.07)}
-  .or-box{background:var(--cream);border-radius:18px;padding:16px 18px;margin:4px 0 14px}.or-box label{font-weight:600;font-size:15px}.or-box .ad-hint{margin:4px 0 10px}.or-box input{background:var(--surface)!important}
-  .or-run{padding:20px 22px}.or-run fieldset{border:0;margin:0 0 18px;padding:0;min-width:0}.or-run legend{font-weight:600;font-size:16px;padding:0;margin:0 0 8px}.or-run .or-t button:not([aria-pressed="true"]){background:var(--surface)}:root[data-theme="dark"] .or-run .or-t button:not([aria-pressed="true"]){background:rgba(255,255,255,.09)}
-  .or-do{list-style:none;margin:0;padding:0}.or-do li+li{border-top:1px solid var(--line)}.or-do label{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:13px 0;cursor:pointer;font-weight:500!important;font-size:15.5px!important;margin:0}.or-do input[type=checkbox]{appearance:none;width:24px;height:24px;border-radius:8px;background:var(--surface)!important;border:1.5px solid var(--muted);margin:0;display:grid;place-items:center;cursor:pointer;padding:0;min-width:0}
-  .or-do input[type=checkbox]:checked{background:var(--ink)!important;border-color:var(--ink)}.or-do input[type=checkbox]:checked::after{content:"";width:10px;height:5px;border:solid var(--bg);border-width:0 0 2px 2px;transform:rotate(-45deg) translate(1px,-1px)}.or-do input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}.or-do small{display:block;font-weight:400;font-size:13.5px;line-height:1.45;color:var(--muted);margin-top:2px}.or-do b{font-weight:600;font-variant-numeric:tabular-nums}.or-do li.off label{opacity:.55;cursor:default}
-  .or-do input[type=number]{width:74px;text-align:center;font:600 15px/1 var(--font-body);padding:9px 6px;border-radius:10px;border:0;color:var(--ink)}
-  .or-log{margin:18px 0 0;padding:16px 0 0 20px;border-top:1px solid var(--line);font-size:14.5px;line-height:1.55;display:grid;gap:8px}.or-log .ad-btn{margin:8px 6px 0 0}.or-help{margin-top:16px;font-size:14.5px;line-height:1.55}.or-help summary{cursor:pointer;font-weight:600}.or-help ol{margin:10px 0;padding-left:20px;display:grid;gap:4px}
-  @media (max-width:640px){.or-run{padding:16px}.or-top{justify-content:flex-start}}
+  @media (max-width:640px){.or-top{justify-content:flex-start}}
   .or-say{margin:12px 0 0;padding:12px 16px;border-radius:14px;background:#e3eedb;color:#24451a;font-size:14px;line-height:1.5}:root[data-theme="dark"] .or-say{background:#25331d;color:#c4deb4}
   .or-l{list-style:none;margin:10px 0 0;padding:0}.or-l li{position:relative;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.5fr) minmax(0,1fr) 128px;gap:4px 24px;align-items:center;padding:14px 10px;margin:0 -10px;border-top:1px solid var(--line);border-radius:0}
   .or-l li:hover{background:rgba(17,17,16,.035)}:root[data-theme="dark"] .or-l li:hover{background:rgba(255,255,255,.04)}.or-l b{font-size:16px;font-weight:600;letter-spacing:-.01em}.or-l small{display:block;font-size:13.5px;line-height:1.45;color:var(--muted);overflow-wrap:anywhere}.or-l .ad-pill{margin:0 4px 5px 0}.or-l .or-n{color:var(--ink)}
   .or-a{display:flex;gap:6px;justify-content:flex-end;align-items:center}.or-a .or-go{flex:1;justify-content:center}.or-a .or-go::after{content:"";position:absolute;inset:0}.or-a a:not(.or-go),.or-l .or-w{position:relative;z-index:1}.or-w{color:inherit}.or-e{padding:26px 0;color:var(--muted)}
-  .or-p{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}.or-p summary{cursor:pointer;font-weight:600;font-size:14px}
   .dx-acts .dx-prop-btn{display:none!important}   /* seven sections in the bar now; Proposals is in the menu at the end, and on the Leads page */
   @media (min-width:1241px){body.dx .dx-nav button{padding:10px 10px;gap:6px}}
   @media (max-width:1240px){body.dx #liveTxt{font-size:0}body.dx #liveTxt b{font-size:13px}}
@@ -1295,19 +1288,10 @@
 
   <section class="dx-pane" data-pane="outreach" aria-label="Outreach" hidden>
   <div class="dx-grid"><div class="ad-card c-12" id="outCard">
-    <div class="dx-cardhead"><div><h2>Brands you’ve written to</h2><p class="ad-sub" id="outSub">Loading…</p></div><div class="ad-row or-top"><button type="button" class="ad-btn ad-btn--go" id="outRunBtn" aria-expanded="false" aria-controls="outRun">Run OutreachX</button><a class="ad-btn" href="/dashboard/creator/#outreachx">OutreachX</a><button type="button" class="ad-btn" id="outChatBtn">Outreach chat</button><button type="button" class="ad-btn" id="outChatEdit" hidden>Change its address</button><a class="ad-btn" id="outTracker" href="#" target="_blank" rel="noopener" hidden>Tracker</a><a class="ad-btn" id="outSheet" href="#" target="_blank" rel="noopener" hidden>Google Sheet</a></div></div>
-    <form class="or-box or-run" id="outRun" hidden>
-      <fieldset><legend>What should be done?</legend><ul class="or-do" id="outDo"></ul></fieldset>
-      <fieldset id="outWhereF"><legend>Where should Claude write?</legend><div class="or-t" id="outWhere"><button type="button" data-ow="page" aria-pressed="true">My Claude page</button><button type="button" data-ow="ext" aria-pressed="false">Claude extension</button><button type="button" data-ow="chat" aria-pressed="false">My outreach chat</button><button type="button" data-ow="new" aria-pressed="false">A new chat</button></div></fieldset>
-      <div class="ad-row"><button class="ad-btn ad-btn--go" type="submit" id="outGo">Start</button><button class="ad-btn" type="button" id="outRunX">Close</button></div>
-      <ol class="or-log" id="outLog" role="status" hidden></ol>
-      <details class="or-help" id="outHelper" hidden><summary>Connect Gmail once, so the check runs by itself</summary><ol><li>Open your <a id="outHelpSheet" href="#" target="_blank" rel="noopener">Google Sheet “NMX outreach”</a>, then Extensions, then Apps Script.</li><li>Delete what’s in there, paste the file Outreach-Helper.gs and press Save.</li><li>Choose “start” next to Run, press Run, and allow it once.</li></ol><p class="ad-hint">Google’s window says the script could send and delete mail, because it has only one permission for drafts. The file sends nothing, and the only thing it deletes is the note that Claude leaves for it.</p></details>
-    </form>
-    <form class="or-box" id="outChatBox" hidden><label for="outChatUrl">The address of your outreach chat</label><p class="ad-hint">Open the chat in Claude, copy the address from the browser and paste it here once. It stays in your backend.</p><div class="ad-row"><input id="outChatUrl" type="url" inputmode="url" placeholder="https://claude.ai/chat/…" autocomplete="off"><button class="ad-btn ad-btn--go" type="submit">Save</button></div><p class="ad-hint" id="outChatMsg" role="status"></p></form>
+    <div class="dx-cardhead"><div><h2>Brands you’ve written to</h2><p class="ad-sub" id="outSub">Loading…</p></div><div class="ad-row or-top"><a class="ad-btn ad-btn--go" href="/dashboard/creator/#outreachx">Open OutreachX</a><button type="button" class="ad-btn" id="outAgain">Read Gmail again</button></div></div>
     <div class="or-f"><div class="or-t" id="outTabs" role="group" aria-label="Which brands"></div><input id="outQ" type="search" placeholder="Find a brand" aria-label="Find a brand" autocomplete="off"><span class="ad-sortby"><label for="outSort">Sort by</label><select id="outSort"><option value="need">What needs you first</option><option value="mail">Last mail, newest first</option><option value="old">Last mail, oldest first</option><option value="date">Newest brands first</option><option value="name">Brand, A to Z</option><option value="status">Status, A to Z</option><option value="co">Country, A to Z</option></select></span></div>
     <p class="or-say" id="outSay" role="status" hidden></p>
     <ul class="or-l" id="outList"></ul>
-    <details class="or-p"><summary>Paste the tracker by hand</summary><p class="ad-hint">Open the tracker, click a cell, press Ctrl+A and Ctrl+C, and paste here. The table that was in the Google Sheet is kept in its tab “Before”.</p><textarea id="outPaste" rows="5" aria-label="The copied table" spellcheck="false"></textarea><div class="ad-row"><button type="button" class="ad-btn ad-btn--go" id="outSave">Save</button><span class="ad-hint" id="outPasteMsg" role="status"></span></div></details>
   </div></div>
   </section>
 
@@ -1382,6 +1366,6 @@ m.addEventListener('click',function(e){if(e.target.closest('a'))set(false);});
 document.addEventListener('keydown',function(e){if(e.key==='Escape')set(false);});})();
 </script>
 <script src="/dashboard/gate.js?v=1" defer></script>
-<script src="/dashboard/dashboard.js?v=43" defer></script>
+<script src="/dashboard/dashboard.js?v=44" defer></script>
 </body>
 </html>

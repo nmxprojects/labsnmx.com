@@ -69,6 +69,7 @@ homepage and blog describe the publication first.
 v73 (11 Dec 2026, scripts/dash_v73.py): dashboard/pages.json (each live page's name, so the dashboard says "Homepage"
 instead of "/") and, once a week on GitHub, dashboard/devices/ (phone names from Google Play's device list).
 
+v155 (29 Dec 2026): the outreach list in the dashboard and in the Creator comes straight from the mailbox; the Creator has its icon back.
 v154 (29 Dec 2026): nothing new for readers. The dashboard opens with the numbers from last time, draws one room at a time and no longer blurs
   behind every card; its readers table, brands and other tables can be sorted.
 v153 (29 Dec 2026): nothing new for readers. In the Creator: OutreachX shows where every brand stands instead of the same steps for all, and opens
