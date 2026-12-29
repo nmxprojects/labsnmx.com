@@ -647,7 +647,7 @@
   "title": "Custom brand typefaces in India: why apps commission their own fonts",
   "dek": "Your font is the voice your brand uses on every screen, price tag and ad. In India it also has to speak several scripts and print a rupee sign. We tested ten popular fonts to see how many can, and the answer explains why big brands commission their own.",
   "image": "custom-brand-typefaces-india",
-  "image_alt": "Large letters Aa, the Devanagari letter A and the rupee sign set side by side",
+  "image_alt": "Latin and Devanagari letterforms with the rupee sign arranged side by side.",
   "has_amp": false,
   "popular": false,
   "takeaways": [
@@ -657,7 +657,17 @@
    "Most small brands don’t need a custom font. They need a well-made family that covers their scripts and the ₹ sign, a licence that covers apps and ads, and a custom wordmark."
   ],
   "live_at": "2026-11-22T03:30:00Z",
-  "hook": "We tested ten popular fonts. Nine couldn't write a word of Hindi, and two couldn't even print the ₹ sign."
+  "hook": "We tested ten popular fonts. Nine couldn't write a word of Hindi, and two couldn't even print the ₹ sign.",
+  "regions": [
+   "in"
+  ],
+  "article_type": "BlogPosting",
+  "saved_at": "2026-12-29T06:10:55Z",
+  "send": "Send it to the friend who notices fonts on shop signs.",
+  "tags": [
+   "Branding",
+   "India"
+  ]
  },
  {
   "slug": "generative-video-d2c-ads-veo-firefly",

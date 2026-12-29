@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-27",
+ "updated": "2026-12-29",
  "posts": {
   "whatsapp-scheduled-messages-feature-latest-updates": {
    "hook": "WhatsApp messages can now arrive two weeks after you hit send, even with your phone off. What else quietly changed?"
@@ -23,6 +23,11 @@
    "hook": "Excitel's logo isn't only on the boundary boards, it's on the pitch mat. Why do brands keep paying for cricket?"
   },
   "custom-brand-typefaces-india": {
+   "tags": [
+    "Branding",
+    "India"
+   ],
+   "saved_at": "2026-12-29T06:10:55Z",
    "hook": "We tested ten popular fonts. Nine couldn't write a word of Hindi, and two couldn't even print the ₹ sign."
   },
   "generative-video-d2c-ads-veo-firefly": {
