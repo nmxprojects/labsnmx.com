@@ -1,12 +1,12 @@
 {
  "_how": "Readers per post over the last 30 days, refreshed by the daily build. Counts only: no personal data.",
- "updated": "2026-12-28",
+ "updated": "2026-12-29",
  "window_days": 30,
  "items": [
   {
    "slug": "openai-skydive-usage-limits-the-cost-of-idle-listening",
-   "readers": 37,
-   "views": 42
+   "readers": 38,
+   "views": 43
   },
   {
    "slug": "desi-batman-viral-sujal-jaiswar-ai-content",
@@ -49,14 +49,14 @@
    "views": 8
   },
   {
-   "slug": "zomato-to-eternal-house-of-brands",
-   "readers": 7,
-   "views": 7
-  },
-  {
    "slug": "adobe-max-2026-sneaks-explained",
    "readers": 6,
    "views": 8
+  },
+  {
+   "slug": "zomato-to-eternal-house-of-brands",
+   "readers": 6,
+   "views": 6
   },
   {
    "slug": "apollo-tyres-runs-ai-in-its-plants-and-cricket-in-its-ads",
