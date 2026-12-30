@@ -8,26 +8,27 @@
 <meta name="referrer" content="no-referrer">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=2">
 <link rel="apple-touch-icon" sizes="180x180" href="/dashboard/icons/apple-touch-icon.png">
-<meta name="theme-color" content="#faf9f6" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#121211" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#eef0f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14161d" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Proposals">
 <meta name="format-detection" content="telephone=no">
+<script>(function(){var d=null;try{d=localStorage.getItem("nmx-cr-theme")}catch(e){}if(d==="dark"||d==="light")document.documentElement.setAttribute("data-theme",d)})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 @font-face{font-family:'Liliana';src:url('/assets/liliana.woff2') format('woff2');font-weight:100 900;font-display:swap;
   unicode-range:U+0020,U+002C,U+002E,U+0030-0033,U+0035-003B,U+003F,U+0041-005A,U+0061-007A}
-:root{--bg:#faf9f6;--ink:#111110;--muted:#6f6d67;--line:rgba(17,17,16,.1);--line2:rgba(17,17,16,.18);--surface:#fff;--cream:#f2eee5;
-  --orange:#ff5a2b;--yellow:#ffc530;--good:#2f7a3b;--goodbg:#e6f3e4;--bad:#c2410c;--badbg:#fde9df;--blue:#1d4ed8;--bluebg:#e5ecfd;
+:root{--bg:#eef0f4;--ink:#1f2330;--muted:#6b7083;--line:rgba(31,35,48,.09);--line2:rgba(31,35,48,.17);--surface:#fff;--cream:#f3f4f8;
+  --orange:#5b66a8;--yellow:#ffc530;--good:#2f7a3b;--goodbg:#e6f3e4;--bad:#c2410c;--badbg:#fde9df;--blue:#1d4ed8;--bluebg:#e5ecfd;
   --font:Inter,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;--display:'Liliana',Inter,system-ui,sans-serif;
-  --r:18px;--shadow:0 24px 60px -36px rgba(17,17,16,.35);color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121211;--ink:#f1eee7;--muted:#a7a49c;--line:rgba(241,238,231,.12);--line2:rgba(241,238,231,.2);
-  --surface:#1b1a18;--cream:#25231f;--goodbg:#1d2e1f;--badbg:#3a2016;--bluebg:#1c2438;--good:#7fc48a;--bad:#ff9466;--blue:#8fb0ff;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#121211;--ink:#f1eee7;--muted:#a7a49c;--line:rgba(241,238,231,.12);--line2:rgba(241,238,231,.2);
-  --surface:#1b1a18;--cream:#25231f;--goodbg:#1d2e1f;--badbg:#3a2016;--bluebg:#1c2438;--good:#7fc48a;--bad:#ff9466;--blue:#8fb0ff;color-scheme:dark}
+  --r:24px;--shadow:0 24px 60px -36px rgba(17,17,16,.35);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14161d;--ink:#eceef5;--muted:#a3a8ba;--line:rgba(236,238,245,.1);--line2:rgba(236,238,245,.2);
+  --surface:#1d2029;--cream:#272b37;--orange:#7480c9;--goodbg:#1d2e1f;--badbg:#3a2016;--bluebg:#1c2438;--good:#7fc48a;--bad:#ff9466;--blue:#8fb0ff;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14161d;--ink:#eceef5;--muted:#a3a8ba;--line:rgba(236,238,245,.1);--line2:rgba(236,238,245,.2);
+  --surface:#1d2029;--cream:#272b37;--orange:#7480c9;--goodbg:#1d2e1f;--badbg:#3a2016;--bluebg:#1c2438;--good:#7fc48a;--bad:#ff9466;--blue:#8fb0ff;color-scheme:dark}
 *{box-sizing:border-box;margin:0;padding:0}
 html{background:var(--bg);-webkit-text-size-adjust:100%}
 body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--font);-webkit-font-smoothing:antialiased;min-height:100vh;padding-bottom:env(safe-area-inset-bottom)}
@@ -222,6 +223,27 @@ dl.facts dd{text-align:right;font-weight:600;word-break:break-word}
   .fab{display:inline-flex;position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:35;box-shadow:0 14px 30px -12px rgba(255,90,43,.7);padding:15px 20px;font-size:15px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* v157: the Creator's look, a message you can change, deleting */
+.btn{border:0;background:var(--cream);min-height:40px;padding:0 17px;font-weight:500}.btn:hover{background:color-mix(in srgb,var(--cream) 82%,var(--ink))}
+.top .btn:not(.btn--go){background:var(--surface)}.kpi.hot b{color:inherit}.c-acts .btn{background:var(--cream)}.btn--icon{padding:0;width:40px;justify-content:center}
+.btn--go{background:var(--orange);color:#fff}.btn--go:hover{background:color-mix(in srgb,var(--orange) 86%,#000);filter:none}.btn--ink{background:var(--ink);color:var(--bg)}
+.card,.kpi,.panel,.contact a,.due-it,.sort,.search{border:0}.due-it,.contact a{background:var(--cream)}.card:hover{transform:none}
+.kpi span,.d-sec h3,.tbl th{text-transform:none;letter-spacing:0;font-size:13px;font-weight:500}
+.kpi b{font-weight:600}.panel h2,.crumb,.c-who b{font-weight:550}.c-who b{font-size:18px}
+.d-sec h3{color:var(--ink);font-size:15px;font-weight:550}.pill{font-weight:550;letter-spacing:0;padding:5px 11px;font-size:12.5px}
+.ic{border:0;background:var(--cream)}.ic:hover{background:color-mix(in srgb,var(--cream) 82%,var(--ink))}
+.chips button{border:0;background:var(--cream);font-weight:500;padding:10px 15px}.chips button[aria-pressed="true"]{background:var(--ink)}
+.in{border:0;background:var(--cream);border-radius:15px;padding:12px 14px}.in:focus{outline:0;box-shadow:0 0 0 3px color-mix(in srgb,var(--orange) 28%,transparent)}
+.seg button{font-weight:500}.opt.rec{background:color-mix(in srgb,var(--orange) 16%,var(--surface))}.tbl tr.rec td{background:color-mix(in srgb,var(--orange) 12%,var(--surface))}
+.toast{border-radius:18px;font-weight:500;padding:14px 20px}.fab{box-shadow:0 14px 30px -14px rgba(24,29,48,.6)!important}
+#dMsg{min-height:120px;line-height:1.6;margin-bottom:12px}
+.danger{color:var(--bad)}.ic.del{color:var(--muted)}.ic.del:hover{color:var(--bad)}
+.ask{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:20px;background:rgba(17,20,30,.5)}
+.ask>div{background:var(--surface);border-radius:28px;padding:26px 28px 24px;width:min(440px,100%)}
+.ask h2{font-family:var(--display);font-weight:400;font-size:30px;line-height:1.08;letter-spacing:-.02em;margin-bottom:10px;overflow-wrap:anywhere}.ask p{color:var(--muted);font-size:14.5px;margin-bottom:20px}
+.ask .btn{min-height:46px;padding:0 21px;font-size:14.5px}.ask .no{background:var(--bad);color:#fff}
+@media (max-width:720px){.in,.sort,.search input{font-size:16px}.d-foot{gap:8px}.d-foot .btn{flex:1 1 40%;justify-content:center;min-height:44px}}
 </style>
 <link rel="stylesheet" href="/assets/icons.css?v=14">
 </head>
@@ -399,8 +421,9 @@ dl.facts dd{text-align:right;font-weight:600;word-break:break-word}
   function ago(s) { var t = Date.parse(s); if (isNaN(t)) return ''; var m = Math.round((Date.now() - t) / 6e4);
     if (m < 1) return 'just now'; if (m < 60) return m + ' min ago'; var h = Math.round(m / 60); if (h < 24) return h + ' h ago'; var d = Math.round(h / 24); return d === 1 ? 'yesterday' : d + ' days ago'; }
   function daysBetween(a, b) { return Math.round((Date.parse(b + 'T12:00:00Z') - Date.parse(a + 'T12:00:00Z')) / 864e5); }
-  function toast(t, bad) { var el = $('#toast'); el.textContent = t; el.className = 'toast on' + (bad ? ' bad' : ''); clearTimeout(toast.t); toast.t = setTimeout(function () { el.className = 'toast'; }, 3200); }
+  function toast(t, bad) { var el = $('#toast'); el.textContent = t; el.className = 'toast on' + (bad ? ' bad' : ''); clearTimeout(toast.t); toast.t = setTimeout(function () { el.className = 'toast'; }, bad || String(t).length > 60 ? 6000 : 3200); }
   var ICON = {
+    bin: '<svg class="i" viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10.2 11v5.5M13.8 11v5.5"/></svg>',
     wa: '<svg class="i" viewBox="0 0 24 24"><path d="M3.5 20.5l1.3-4.2A8.5 8.5 0 1 1 8 19.4z"/><path d="M9 8.6c.2 2.6 3.4 5.8 6 6l1.3-1.4-2-1-1 .8c-1-.4-2.3-1.7-2.7-2.7l.8-1-1-2z"/></svg>',
     gm: '<svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5L12 13l8.5-6.5"/></svg>',
     mail: '<svg class="i" viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></svg>',
@@ -421,15 +444,46 @@ dl.facts dd{text-align:right;font-weight:600;word-break:break-word}
   }
   function first(x) { return (x.client || '').split(' ')[0] || 'there'; }
   function expired(x) { return x.validTill && x.validTill < today() && !/^(Won|Lost|Archived)$/.test(x.status); }
-  function followText(x) {
-    var when = x.sentAt ? human(x.sentAt) : human(x.date);
-    return 'Hi ' + first(x) + ', hope you’re well. Following up on the proposal I sent' + (when ? ' on ' + when : '') + (x.ref ? ' (' + x.ref + ')' : '') + '. ' +
-      (expired(x) ? 'It was valid until ' + human(x.validTill) + ', and I’m happy to extend it for you. ' : '') +
-      'Happy to answer any questions or adjust the options. Would a quick call this week help?';
+  /* v157: a follow-up a person would send. It speaks about the work, not about "proposal NMX-…", changes with how often
+     you have written already, and uses the idea and the open question from the proposal itself once it is loaded. */
+  var MORE = {}, TYPED = {};
+  function workOf(x) {
+    var L = [], s = String(x.services || '');
+    [[/Creative \+ Meta/i, 'posts and ads'], [/Social Media/i, 'posts'], [/Meta Ads Man/i, 'ads'], [/Branding/i, 'branding'], [/Website/i, 'website'], [/Campaign/i, 'campaign'], [/Marketing Design/i, 'design work']].forEach(function (m) { if (m[0].test(s)) L.push(m[1]); });
+    return L.length === 1 ? 'the ' + L[0] : L.length === 2 && L.indexOf('posts and ads') < 0 ? 'the ' + L[0] + ' and the ' + L[1] : 'the work';
   }
+  function saidWhen(iso) {
+    if (!iso) return ''; var d = /^\d{4}-\d{2}-\d{2}$/.test(iso) ? iso : ymd(new Date(iso)), n = daysBetween(d, today());
+    return n <= 0 ? 'earlier today' : n === 1 ? 'yesterday' : n < 7 ? 'on ' + new Date(d + 'T12:00:00Z').toLocaleDateString('en-IN', { weekday: 'long', timeZone: 'UTC' }) : 'on ' + new Date(d + 'T12:00:00Z').toLocaleDateString('en-IN', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+  }
+  function low(t) { t = String(t || '').trim(); return /^(Who|What|When|Where|Which|Why|How|Is|Are|Do|Does|Did|Can|Could|Will|Would|Have|Has|Should|Before|By|In|The|End|Early|Mid|Late)\b/.test(t) ? t.charAt(0).toLowerCase() + t.slice(1) : t; }
+  function followText(x) {
+    var hi = 'Hi' + ((x.client || '').trim() ? ' ' + first(x) : '') + ', ', w = workOf(x), who = x.company ? ' for ' + x.company : '', m = MORE[x.id] || {}, when = saidWhen(x.sentAt || x.date), n = x.followups || 0;
+    if (x.status === 'Won') return hi + 'how is it going with ' + w + '? If there’s something you’d like done differently, tell me and I’ll change it.';
+    if (x.status === 'Lost') return hi + 'I hope ' + w + who + ' worked out well. If something new comes up, I’d be glad to hear about it.';
+    if (x.status === 'Draft' && !x.sentAt) return hi + 'I’m finishing the proposal' + who + '. ' + (m.q ? 'One thing before I send it: ' + low(m.q) : 'Is there anything you want in it that we haven’t talked about?');
+    if (expired(x)) return hi + 'the prices I gave you' + who + ' ran until ' + human(x.validTill) + '. Shall I keep them as they are for another two weeks, or has something changed on your side?';
+    if (x.status === 'In talks') return hi + 'coming back to ' + w + who + '. ' + (m.q ? 'I’m still wondering: ' + low(m.q) : 'Is there anything you still need from me to decide?');
+    if (n === 0) return hi + 'did you get a chance to read what I sent you ' + when + '? ' + (m.idea ? 'The part I’d love to start with is “' + m.idea + '”.' + (m.detail ? ' ' + m.detail : '') + '\n\n' : '') + (m.q ? 'And one question from my side: ' + low(m.q) : 'If you’d rather start smaller, say so and I’ll cut it down.');
+    if (n === 1) return hi + 'me again, about ' + w + who + '. If something in there doesn’t fit, the price or the amount of work, just tell me and I’ll change it. What would make it easier for you?';
+    if (n === 2) return hi + 'I don’t want to keep nudging you. Do you still want ' + w + who + (/^(by|before|in|early|mid|late|within|end)\b/i.test(m.time || '') ? ' ' + low(m.time) : '') + ', or should I ask again next month?';
+    return hi + 'I’ll leave it here for now. When ' + (x.company || 'this') + ' picks it up again, message me and we carry on from the same plan.';
+  }
+  function loadMore(id) {                                          // the idea, the open question and the date, from the proposal itself
+    if (MORE[id] || !G.signedIn()) return; MORE[id] = {};
+    G.call('get', { id: id }).then(function (j) {
+      var s = j && j.ok && j.state ? JSON.parse(j.state) : null, m = {}; if (!s) return;
+      var idea = String(s.ideas || '').split('\n').filter(function (t) { return t.trim() && !/^\s*to confirm/i.test(t); })[0] || '', p = idea.match(/^([^:]{3,60}):\s+(.+)$/);
+      if (idea && (s.design || {}).showIdeas !== false) { m.idea = (p ? p[1] : idea).trim().replace(/[.\s]+$/, ''); m.detail = p ? p[2].trim() : ''; if (m.detail.length > 170) m.detail = ''; }
+      m.q = (s.aiUnknowns || []).filter(function (t) { return /\?$/.test(t) && t.length < 130 && !/estimate|price list/i.test(t); })[0] || '';
+      m.time = String((s.req || {}).timeline || '').trim(); if (m.time.length > 50) m.time = '';
+      MORE[id] = m; var b = $('#dMsg'); if (b && OPEN === id && TYPED[id] == null) { b.value = followText(itemOf(id)); grow(b); }
+    }).catch(function () { delete MORE[id]; });
+  }
+  function grow(a) { a.style.height = 'auto'; a.style.height = Math.max(120, a.scrollHeight + 2) + 'px'; }
   function followMail(x) {
-    var sub = 'Re: Proposal ' + (x.ref || '') + (x.company ? ' · ' + x.company : '');
-    return { sub: sub, body: followText(x) + '\n\nNeeraj\nNMX Labs\nlabsnmx.com' };
+    var sub = 'Re: The proposal' + (x.company ? ' for ' + x.company : '');
+    return { sub: sub, body: (TYPED[x.id] != null ? TYPED[x.id] : followText(x)) + '\n\nNeeraj\nNMX Labs\nlabsnmx.com' };
   }
 
   /* ---------------- data ---------------- */
@@ -523,7 +577,7 @@ dl.facts dd{text-align:right;font-weight:600;word-break:break-word}
         '<a class="ic wa" href="' + esc(waLink(x)) + '" target="_blank" rel="noopener" aria-label="Open the WhatsApp chat"' + (waNum(x.phone) ? '' : ' aria-disabled="true"') + '>' + ICON.wa + '</a>' +
         '<a class="ic gm" href="' + esc(gmailThread(x)) + '" target="_blank" rel="noopener" aria-label="Open the Gmail conversation"' + (x.email ? '' : ' aria-disabled="true"') + '>' + ICON.gm + '</a>' +
         '<a class="ic" href="' + (waNum(x.phone) ? 'tel:+' + waNum(x.phone) : '') + '" aria-label="Call"' + (waNum(x.phone) ? '' : ' aria-disabled="true"') + '>' + ICON.call + '</a>' +
-        '<span class="grow"></span><a class="btn" href="/dashboard/proposals/new/?id=' + encodeURIComponent(x.id) + '">' + ICON.edit + 'Edit</a></div></article>';
+        '<span class="grow"></span><button type="button" class="ic del" data-del="' + x.id + '" aria-label="Delete this proposal" title="Delete">' + ICON.bin + '</button><a class="btn" href="/dashboard/proposals/new/?id=' + encodeURIComponent(x.id) + '">' + ICON.edit + 'Edit</a></div></article>';
   }
   function filtered() {
     var q = $('#q').value.trim().toLowerCase(), list = DATA.items.filter(function (x) {
@@ -575,11 +629,11 @@ dl.facts dd{text-align:right;font-weight:600;word-break:break-word}
         '<a href="' + esc(compose(x, fm.sub, '')) + '" target="_blank" rel="noopener"' + (x.email ? '' : ' aria-disabled="true"') + '>' + ICON.mail + '<span>New email</span></a>' +
         '<a href="' + (waNum(x.phone) ? 'tel:+' + waNum(x.phone) : '') + '"' + (waNum(x.phone) ? '' : ' aria-disabled="true"') + '>' + ICON.call + '<span>Call</span></a></div>' +
         (!x.email || !waNum(x.phone) ? '<p class="saved" style="color:var(--muted)">' + (!x.email && !waNum(x.phone) ? 'No email or phone' : !x.email ? 'No email' : 'No phone') + ' on this proposal. Add it in the creator and save.</p>' : '') + '</div>' +
-      '<div class="d-sec"><h3>Follow up</h3><div class="row">' +
-        '<a class="btn" data-log="followup" data-ch="whatsapp" data-id="' + x.id + '" href="' + esc(waLink(x, followText(x))) + '" target="_blank" rel="noopener"' + (waNum(x.phone) ? '' : ' aria-disabled="true"') + '><span style="color:#1f9d55;display:inline-flex">' + ICON.wa + '</span>WhatsApp follow-up</a>' +
-        '<a class="btn" data-log="followup" data-ch="email" data-id="' + x.id + '" href="' + esc(compose(x, fm.sub, fm.body)) + '" target="_blank" rel="noopener"' + (x.email ? '' : ' aria-disabled="true"') + '><span style="color:#d93025;display:inline-flex">' + ICON.mail + '</span>Email follow-up</a>' +
+      '<div class="d-sec"><h3>' + (x.sentAt || x.status !== 'Draft' ? 'Follow up' : 'Write to them') + '</h3><textarea class="in" id="dMsg" aria-label="Your message">' + esc(TYPED[x.id] != null ? TYPED[x.id] : followText(x)) + '</textarea><div class="row">' +
+        '<a class="btn" data-log="followup" data-ch="whatsapp" data-id="' + x.id + '" href="' + esc(waLink(x, followText(x))) + '" target="_blank" rel="noopener"' + (waNum(x.phone) ? '' : ' aria-disabled="true"') + '><span style="color:#1f9d55;display:inline-flex">' + ICON.wa + '</span>Open WhatsApp</a>' +
+        '<a class="btn" data-log="followup" data-ch="email" data-id="' + x.id + '" href="' + esc(compose(x, fm.sub, fm.body)) + '" target="_blank" rel="noopener"' + (x.email ? '' : ' aria-disabled="true"') + '><span style="color:#d93025;display:inline-flex">' + ICON.mail + '</span>Open an email</a>' +
         '<button class="btn" type="button" data-act="reply">They replied</button><button class="btn" type="button" data-act="call">Log a call</button></div>' +
-        '<p class="saved" style="color:var(--muted)">The follow-up buttons open your message ready to send, and log it here. ' + (x.followups ? x.followups + ' sent so far.' : '') + '</p>' +
+        '<p class="saved" style="color:var(--muted)">Both open with this message, and it’s logged here. ' + (x.followups ? x.followups + ' sent so far.' : '') + '</p>' +
         '<div class="two" style="margin-top:12px"><label><span class="lbl">Next follow-up</span><input class="in" type="date" id="dNext" value="' + esc(x.next) + '"></label>' +
         '<div><span class="lbl">Quick</span><div class="row"><button class="btn" type="button" data-next="2">+2 days</button><button class="btn" type="button" data-next="7">+1 week</button><button class="btn" type="button" data-next="">Clear</button></div></div></div></div>' +
       '<div class="d-sec"><h3>Status</h3><div class="chips" id="dSt">' + STS.map(function (s) { return '<button type="button" data-st="' + s + '" aria-pressed="' + (x.status === s) + '">' + s + '</button>'; }).join('') + '</div>' +
@@ -600,7 +654,8 @@ dl.facts dd{text-align:right;font-weight:600;word-break:break-word}
       }).join('') + '</ul>' : '<p class="empty">Nothing logged yet.</p>') + '</div>' +
       '</div><div class="d-foot"><a class="btn btn--ink" href="/dashboard/proposals/new/?id=' + encodeURIComponent(x.id) + '">' + ICON.edit + 'Edit in the creator</a>' +
       '<a class="btn" href="/dashboard/proposals/new/?id=' + encodeURIComponent(x.id) + '&copy=1">Duplicate</a>' +
-      '<button class="btn" type="button" data-st="' + (x.status === 'Archived' ? 'Draft' : 'Archived') + '">' + (x.status === 'Archived' ? 'Restore' : 'Archive') + '</button></div>';
+      '<button class="btn" type="button" data-st="' + (x.status === 'Archived' ? 'Draft' : 'Archived') + '">' + (x.status === 'Archived' ? 'Restore' : 'Archive') + '</button><button class="btn danger" type="button" data-del="' + x.id + '">Delete</button></div>';
+    grow($('#dMsg')); loadMore(id);
     dr.classList.add('on'); dr.setAttribute('aria-hidden', 'false'); $('#scrim').classList.add('on');
     if (keepScroll && top) $('.d-body', dr).scrollTop = top;
     if (!keepScroll) { document.body.style.overflow = 'hidden'; try { history.replaceState(null, '', '#' + id); } catch (e) {} }
@@ -628,12 +683,36 @@ dl.facts dd{text-align:right;font-weight:600;word-break:break-word}
     }).catch(function () { toast('Could not reach the backend.', true); });
   }
 
+  /* ---------------- deleting: asked once, then gone from the list, the Sheet and its saved versions ---------------- */
+  function askDelete(id) {
+    var x = itemOf(id); if (!x) return; var o = document.createElement('div'), was = document.activeElement; o.className = 'ask'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true');
+    o.innerHTML = '<div><h2>Delete ' + esc(x.company || x.client || x.ref || 'this proposal') + '?</h2><p>The proposal, its saved versions and its timeline go for good. A PDF you already have still opens in the creator.' + (x.status === 'Won' ? ' It also leaves your won total.' : '') + '</p><div class="row"><button type="button" class="btn no" data-yes>Delete it</button><button type="button" class="btn" data-keep>Keep it</button></div></div>';
+    function shut() { o.remove(); document.removeEventListener('keydown', esc1, true); if (was && was.focus) was.focus(); }
+    function esc1(e) { if (e.key === 'Escape') { e.stopPropagation(); shut(); } }
+    o.addEventListener('click', function (e) { e.stopPropagation(); if (e.target === o || e.target.closest('[data-keep]')) return shut(); if (e.target.closest('[data-yes]')) { shut(); removeItem(x); } });
+    document.addEventListener('keydown', esc1, true); document.body.appendChild(o); o.querySelector('[data-keep]').focus();
+  }
+  function removeItem(x) {
+    var back = DATA.items.slice(); if (OPEN === x.id) closeItem();
+    DATA.items = DATA.items.filter(function (y) { return y.id !== x.id; }); render();
+    G.call('delete', { id: x.id }).then(function (j) {
+      if (j && j.ok) { cache(DATA); toast('Deleted.'); load(true); return; }
+      if (/unknown request/i.test((j && j.error) || '')) return G.call('update', { id: x.id, fields: { status: 'Archived' } }).then(function (k) {   // the older backend: out of the way at least
+        if (!k || !k.ok) throw 0; toast('Moved to the archive. To delete for good, paste the new Code-Proposals first.'); load(true); });
+      DATA.items = back; render(); toast((j && j.error) || 'It wasn’t deleted. Try again.', true);
+    }).catch(function () { DATA.items = back; render(); toast('Could not reach the backend, so nothing was deleted.', true); });
+  }
+
   /* ---------------- events ---------------- */
   document.addEventListener('click', function (e) {
     var t = e.target.closest('a,button,[data-open]'); if (!t) { if ($('#menu').classList.contains('open')) $('#menu').classList.remove('open'); return; }
+    if (t.hasAttribute('data-del')) { e.stopPropagation(); askDelete(t.getAttribute('data-del')); return; }
     if (t.id === 'menuBtn') { $('#menu').classList.toggle('open'); return; }
     if (!t.closest('#menu')) $('#menu').classList.remove('open');
-    if (t.matches('a[data-log]')) { logIt(t.getAttribute('data-id'), 'followup', t.getAttribute('data-ch')); return; }   // the link opens as normal
+    if (t.matches('a[data-log]')) {
+      var fx = itemOf(t.getAttribute('data-id')), box = t.closest('#drawer') && $('#dMsg');                             // what stands in the box is what opens
+      if (fx && box) { TYPED[fx.id] = box.value; t.href = t.getAttribute('data-ch') === 'email' ? compose(fx, followMail(fx).sub, followMail(fx).body) : waLink(fx, box.value); setTimeout(function () { delete TYPED[fx.id]; var nb = $('#dMsg'); if (nb && OPEN === fx.id) { nb.value = followText(itemOf(fx.id)); grow(nb); } }, 1200); }
+      logIt(t.getAttribute('data-id'), 'followup', t.getAttribute('data-ch')); return; }   // the link opens as normal
     if (t.tagName === 'A' || (t.closest('.c-acts') && t.tagName !== 'ARTICLE')) { e.stopPropagation(); return; }
     if (t.hasAttribute('data-f')) { F = t.getAttribute('data-f'); seg(); list(); try { localStorage.setItem('nmxp-dash-f', F); } catch (er) {} return; }
     if (t.hasAttribute('data-close')) { closeItem(); return; }
@@ -650,6 +729,7 @@ dl.facts dd{text-align:right;font-weight:600;word-break:break-word}
   });
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && OPEN) closeItem();
+    if ($('.ask')) return;
     if (e.key === 'Enter' && e.target.matches && e.target.matches('.card')) openItem(e.target.getAttribute('data-open'));
   });
   document.addEventListener('change', function (e) {
@@ -671,6 +751,7 @@ dl.facts dd{text-align:right;font-weight:600;word-break:break-word}
       G.call('update', { id: OPEN, fields: { notes: e.target.value } }).then(function (j) { $('#dSaved').textContent = j && j.ok ? 'Saved' : 'Not saved: ' + ((j && j.error) || 'try again'); });
     }
   });
+  document.addEventListener('input', function (e) { if (e.target.id === 'dMsg' && OPEN) { TYPED[OPEN] = e.target.value; grow(e.target); } });
   $('#q').addEventListener('input', list);
   $('#scrim').addEventListener('click', closeItem);
   // swipe the sheet down to close it, on phones
