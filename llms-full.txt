@@ -9,99 +9,99 @@ https://labsnmx.com/blog/five-indian-ad-campaigns-that-kept-winning-in-2026/
 Published 30 December 2026 · Aanya Sharma · Brand stories · 7 min read
 
 One campaign built its story around family support, another turned everyday complaints into a searchable business tool. The other three found their audience through shared training, daily commutes and outdoor advertising.
-- Goel TMT’s Band Baaja Bitiya received 23 category placements across four programmes, plus the separate Piyush Pandey Polaris Award [1][2][3][4][5][6][7][8][9].
-- Razorpay’s Fix My Itch has 18 confirmed category placements across Good Ads Matter, Digital Crest and Kyoorius. Its Kyoorius entry describes an Itch Index containing more than 15,000 problems [1][2][12][13][14][15][16][17][18][19].
-- HDFC ERGO’s Playable received five category placements, while Spotify Commute received eight and an APAC Effie finalist place [2][20][21][23].
-- Spotify Commute launched on 6 June 2025. Its 2026 recognition is a later award result, not a 2026 campaign launch [22].
+- Goel TMT’s Band Baaja Bitiya received 23 category placements across four programmes, plus the separate Piyush Pandey Polaris Award.
+- Razorpay’s Fix My Itch has 18 confirmed category placements across Good Ads Matter, Digital Crest and Kyoorius. Its Kyoorius entry describes an Itch Index containing more than 15,000 problems.
+- HDFC ERGO’s Playable received five category placements, while Spotify Commute received eight and an APAC Effie finalist place.
+- Spotify Commute launched on 6 June 2025. Its 2026 recognition is a later award result, not a 2026 campaign launch.
 
 ## Zepto Secret Santa: How a Wishlist Solves Office Gifting
 https://labsnmx.com/blog/the-office-secret-santa-problem-starts-with-a-name/
 Published 24 December 2026 · Aanya Sharma · Brand stories · 10 min read
 
 What do you buy for a colleague whose name you have drawn but whose interests you barely know? Two recent Reddit posts from Gurugram show how difficult that decision can be, even with a ₹1,000 budget. Zepto's Secret Santa addresses the problem by letting participants share wishlists before gifts are chosen. Its bigger product lesson is about helping customers make decisions when they have very little information.
-- Two employees in Gurugram turned to Reddit for Secret Santa gift suggestions because they barely knew their recipients. Their budgets were under ₹1,000 and ₹1,000–₹1,500 respectively. [1][2]
-- Zepto's December 2025 feature combined anonymous name matching with group budgets, shuffle dates, reveal dates, product wishlists and saved delivery addresses. [6]
-- The December 2026 campaign continues to promote group creation, shared wishlists and gifting across locations. [3][4]
-- The reported 100,000 groups created within two days of launch indicate participation, but do not establish how many gifts were purchased or successfully delivered. [6][7]
+- Two employees in Gurugram turned to Reddit for Secret Santa gift suggestions because they barely knew their recipients. Their budgets were under ₹1,000 and ₹1,000–₹1,500 respectively.
+- Zepto's December 2025 feature combined anonymous name matching with group budgets, shuffle dates, reveal dates, product wishlists and saved delivery addresses.
+- The December 2026 campaign continues to promote group creation, shared wishlists and gifting across locations.
+- The reported 100,000 groups created within two days of launch indicate participation, but do not establish how many gifts were purchased or successfully delivered.
 
 ## OpenAI Skydive usage limits: idle listening still uses your allowance
 https://labsnmx.com/blog/openai-skydive-usage-limits-the-cost-of-idle-listening/
 Published 16 December 2026 · Neeraj Kushwaha · AI design · 10 min read
 
 Skydive uses your shared ChatGPT Work and Codex allowance while it listens or takes action. This practical guide shows how to mute an idle microphone, understand the pause prompts and keep paid-credit use under control.
-- Skydive starts using your allowance when you type or when it begins listening. Background listening counts even when you are silent. [1]
-- Its published weekly hours are estimates assuming you spend your entire shared allowance on Skydive. They are not a separate Skydive quota. [2]
-- Mute the microphone when you switch away from voice input. Use Stop or press Esc twice within one second to end an active task. [1]
-- After included usage runs out, paid Skydive use costs 50 credits per minute at Default or 500 at Fastest. [1][3]
+- Skydive starts using your allowance when you type or when it begins listening. Background listening counts even when you are silent.
+- Its published weekly hours are estimates assuming you spend your entire shared allowance on Skydive. They are not a separate Skydive quota.
+- Mute the microphone when you switch away from voice input. Use Stop or press Esc twice within one second to end an active task.
+- After included usage runs out, paid Skydive use costs 50 credits per minute at Default or 500 at Fastest.
 
 ## YouTube's new India creator shows: four asks of brands
 https://labsnmx.com/blog/youtubes-new-india-creator-shows-four-asks-of-brands/
 Published 11 December 2026 · Neeraj Kushwaha · Growth playbook · 7 min read
 
 Of the seven shows Google announced for India on 10 December, only Suryakumar Yadav's names a launch window: the IPL season. Four other creators told brands how they'd like to be approached, and their asks differ sharply, so the right show depends on your category. No rate card or booking route is public yet.
-- Only Suryakumar Yadav's What's on the Menu? names a launch season, the IPL, so it is the one show you can plan around today. [1]
-- Sinha, Solanki, Khamba and Mitra each told brands how to join, from product use on camera to a partnership that lasts for years. [1]
-- No rate card or India booking route is public, so start with the creator's team and your Google contact before committing budget. [3]
-- YouTube's global slate in May came with premiere windows; ask the Indian creators for the same before any wedding-season money moves. [4]
+- Only Suryakumar Yadav's What's on the Menu? names a launch season, the IPL, so it is the one show you can plan around today.
+- Sinha, Solanki, Khamba and Mitra each told brands how to join, from product use on camera to a partnership that lasts for years.
+- No rate card or India booking route is public, so start with the creator's team and your Google contact before committing budget.
+- YouTube's global slate in May came with premiere windows; ask the Indian creators for the same before any wedding-season money moves.
 
 ## Ultraviolette sells EV design. Its ₹779 crore plant now has to sell volume
 https://labsnmx.com/blog/ultraviolette-sells-ev-design-its-779-crore-plant-now-has-to/
 Published 10 December 2026 · Aanya Sharma · Brand stories · 7 min read
 
 Ultraviolette registers a few hundred vehicles a month in India and has just started building a ₹779 crore plant for 250,000 a year. The design-led brand that got it here now has to carry a ₹1.2 lakh scooter and a volume target roughly 37 to 42 times today's registrations. This post works through the numbers, what the Tesseract changed, and what a premium brand can reasonably expect to keep.
-- Ultraviolette has averaged about 400 to 450 monthly registrations in 2026 and has begun a plant with 250,000 vehicles a year of initial capacity [1].
-- The company's own guidance is volumes above 200,000 units in 2028, roughly 37 to 42 times today's registrations (our arithmetic) [1].
-- About 90% of volume already comes from the X-47, not the sportbike [3].
-- The Tesseract scooter slipped from Q1 2026 to Q1 2027 over thermal-management problems, and booked customers keep a ₹1.2 lakh starting price [4].
+- Ultraviolette has averaged about 400 to 450 monthly registrations in 2026 and has begun a plant with 250,000 vehicles a year of initial capacity.
+- The company's own guidance is volumes above 200,000 units in 2028, roughly 37 to 42 times today's registrations (our arithmetic).
+- About 90% of volume already comes from the X-47, not the sportbike.
+- The Tesseract scooter slipped from Q1 2026 to Q1 2027 over thermal-management problems, and booked customers keep a ₹1.2 lakh starting price.
 
 ## One Indian brand, two AI search scores and a 44-point gap
 https://labsnmx.com/blog/one-indian-brand-two-ai-search-scores-and-a-44-point-gap/
 Published 10 December 2026 · Neeraj Kushwaha · Growth playbook · 9 min read
 
 Cited's November index gives American Tourister 88% visibility on ChatGPT and 44% on Gemini, then folds the two into a single 58. Climaty's new Pulse product also leads with one blended score across seven engines. Before paying for either kind of number, check how many answers sit behind it, in which language, and how often each prompt was repeated.
-- Cited's overall score is a plain average of four platform mention rates, so American Tourister's 88% and 44% sit inside a single 58.0 [1].
-- Each platform figure in a category rests on one run of about 25 prompts, which is roughly 25 answers per platform [1][2].
-- SparkToro found that repeated runs almost never return the same brand list, and calls visibility percentages across many repeated prompts the reasonable metric [5].
-- Neither Cited's methodology nor Climaty's product page states a language for its prompts [2][3].
+- Cited's overall score is a plain average of four platform mention rates, so American Tourister's 88% and 44% sit inside a single 58.0.
+- Each platform figure in a category rests on one run of about 25 prompts, which is roughly 25 answers per platform.
+- SparkToro found that repeated runs almost never return the same brand list, and calls visibility percentages across many repeated prompts the reasonable metric.
+- Neither Cited's methodology nor Climaty's product page states a language for its prompts.
 
 ## Searching for Nano Banana 3? Several top results aren't Google's
 https://labsnmx.com/blog/searching-for-nano-banana-3-several-top-results-arent/
 Published 8 December 2026 · Neeraj Kushwaha · AI design · 8 min read
 
 Google released Nano Banana 3 on 8 December 2026 in Gemini, Flow and Search. Some of the sites that rank beside Google for the name are separate businesses. Here is where the real model lives, what it costs in rupees, and the Flow watermark rule for India that changes the maths for packshots.
-- Nano Banana 3 is officially available in the Gemini app to users aged 18 and over, with limits that depend on your plan [1].
-- In Google Flow it adds layer extraction, SVG extraction and upscaling to 8K, but the new image editor and Flow Tools are web-only [2].
-- Flow's help page says a visible watermark is added automatically for users in India, unless they are on the AI Ultra 20x plan [4].
-- Two sites using the Nano Banana name name no company and carry no statement about whether they are connected to Google [6][7].
+- Nano Banana 3 is officially available in the Gemini app to users aged 18 and over, with limits that depend on your plan.
+- In Google Flow it adds layer extraction, SVG extraction and upscaling to 8K, but the new image editor and Flow Tools are web-only.
+- Flow's help page says a visible watermark is added automatically for users in India, unless they are on the AI Ultra 20x plan.
+- Two sites using the Nano Banana name name no company and carry no statement about whether they are connected to Google.
 
 ## Apollo Tyres runs AI in its plants and cricket in its ads. That split is the smart part
 https://labsnmx.com/blog/apollo-tyres-runs-ai-in-its-plants-and-cricket-in-its-ads/
 Published 8 December 2026 · Aanya Sharma · Brand stories · 9 min read
 
 Apollo Tyres pays a reported ₹579 crore to put its name on Team India's shirt, and its brand film never mentions AI. Its AI results live in the annual report instead. We think that split is the right call for an industrial brand, and this case shows where it holds and where it breaks.
-- Apollo's Team India film sells resilience, endurance and reliability, and its press page doesn't mention technology or AI at all [1].
-- Apollo's AI results sit in its FY26 annual report: shorter curing cycles, plant-wide AMES, and a power-bidding tool that saved over ₹1 crore in three months at one plant [6].
-- The one AI result a driver could actually feel is better tyre uniformity from 3D simulation, and Apollo hasn't published a number for it [6].
-- Apollo hasn't disclosed how much curing time fell, which plants are covered, or what the AI programme cost [6].
+- Apollo's Team India film sells resilience, endurance and reliability, and its press page doesn't mention technology or AI at all.
+- Apollo's AI results sit in its FY26 annual report: shorter curing cycles, plant-wide AMES, and a power-bidding tool that saved over ₹1 crore in three months at one plant.
+- The one AI result a driver could actually feel is better tyre uniformity from 3D simulation, and Apollo hasn't published a number for it.
+- Apollo hasn't disclosed how much curing time fell, which plants are covered, or what the AI programme cost.
 
 ## Panchayat makes fans work for its release date. A D2C brand can't spend goodwill it hasn't earned
 https://labsnmx.com/blog/panchayat-makes-fans-work-for-its-release-date-a-d2c-brand/
 Published 7 December 2026 · Neeraj Kushwaha · Brand stories · 8 min read
 
 Three Panchayat seasons in a row, Prime Video turned the release date into the campaign, and the Season 5 version began with a claimed delay. This post compares the three mechanics and argues that a D2C launch can copy the small fan task but not the fake delay, because the delay spends goodwill a new brand doesn't have.
-- Prime Video has made Panchayat fans work for the release date in three seasons running: plucking laukis, voting for an earlier date, and garlanding Banrakas [1][3][5].
-- The Season 3 date hunt angered some fans before it paid off, which shows the mechanic costs goodwill [4].
-- A D2C launch can borrow the small task, but faking a delay only works when people are already waiting for you [1][2].
-- No viewership, spend or traffic figure has been published for the Season 5 stunt, so its return is unproven [1][2].
+- Prime Video has made Panchayat fans work for the release date in three seasons running: plucking laukis, voting for an earlier date, and garlanding Banrakas.
+- The Season 3 date hunt angered some fans before it paid off, which shows the mechanic costs goodwill.
+- A D2C launch can borrow the small task, but faking a delay only works when people are already waiting for you.
+- No viewership, spend or traffic figure has been published for the Season 5 stunt, so its return is unproven.
 
 ## Spotify's advertiser Wrapped is a planning tool, not proof of impact
 https://labsnmx.com/blog/spotifys-advertiser-wrapped-is-a-planning-tool-not-proof-of/
 Published 3 December 2026 · Aanya Sharma · Growth playbook · 11 min read
 
 Spotify has given eligible advertisers their own annual Wrapped, showing how audiences engaged with the platform through music, podcasts, cities and advertising formats. The useful question is not what the recap tells us about listeners. It is whether those observations change a media decision, improve a campaign or help a brand understand its actual business results.
-- Spotify introduced a personalised 2026 Wrapped for Advertisers on 2 December, accessible to eligible advertisers through Spotify Ads Manager [1].
-- This is an annual initiative, not an entirely new product. Spotify already published a 2025 advertiser edition with India-specific listening trends [2][3].
-- Spotify has separate measurement products for brand lift and conversion attribution. They answer different questions from an annual audience recap [4][5][6].
+- Spotify introduced a personalised 2026 Wrapped for Advertisers on 2 December, accessible to eligible advertisers through Spotify Ads Manager.
+- This is an annual initiative, not an entirely new product. Spotify already published a 2025 advertiser edition with India-specific listening trends.
+- Spotify has separate measurement products for brand lift and conversion attribution. They answer different questions from an annual audience recap.
 - The smartest use of advertiser Wrapped is to generate campaign hypotheses, then validate them against brand and business outcomes.
 
 ## Instagram is moving Reels into Indian living rooms. But is your brand ready for the sofa?
@@ -109,9 +109,9 @@ https://labsnmx.com/blog/instagram-for-tv-india-reels-living-room-brands/
 Published 30 November 2026 · Aanya · Growth playbook · 8 min read
 
 Instagram for TV is coming to India on Apple TV, Fire TV and Google TV. Learn what changes for Reels, creators and brands, and why this is not yet a TV ad placement.
-- Meta announced Instagram for TV for India on 27 November 2026 at its House of Instagram event in Mumbai. The app is expected on supported Apple TV, Fire TV and Google TV devices in the coming days, not necessarily on every smart TV [1].
-- The India experience focuses on Reels and Stories, with horizontal Reels in widescreen, interest-based channels, Search, a Friends tab, phone casting and support for up to five accounts [1].
-- The announcement is about watching Instagram on television. It does not confirm sponsored TV Reels, Ads Manager inventory, TV-specific targeting, pricing or creator payouts [1][2].
+- Meta announced Instagram for TV for India on 27 November 2026 at its House of Instagram event in Mumbai. The app is expected on supported Apple TV, Fire TV and Google TV devices in the coming days, not necessarily on every smart TV.
+- The India experience focuses on Reels and Stories, with horizontal Reels in widescreen, interest-based channels, Search, a Friends tab, phone casting and support for up to five accounts.
+- The announcement is about watching Instagram on television. It does not confirm sponsored TV Reels, Ads Manager inventory, TV-specific targeting, pricing or creator payouts.
 - Brands should keep mobile-first vertical content while testing a separate widescreen edit where it makes creative sense. Treat this as a content-readiness signal, not a new paid-media placement.
 
 ## Desi Batman: How an Indian Creator Turned a Buffalo Ride into a 100-Million-View Moment
@@ -119,9 +119,9 @@ https://labsnmx.com/blog/desi-batman-viral-sujal-jaiswar-ai-content/
 Published 29 November 2026 · Aanya · Brand stories · 8 min read
 
 Batman in village lanes. A buffalo instead of the Batmobile. Madhuri Dixit's 'Saajan Saajan' playing over superhero action. Created by filmmaker and AI generalist Sujal Jaiswar, Desi Batman passed 100 million views, and one later report put it above 150 million. Its success offers a closer look at cultural storytelling, repeatable formats and the creative thinking behind viral content.
-- Sujal Jaiswar, a filmmaker and AI generalist, created the Desi Batman series under his own creator identity [1][2].
-- The series crossed 100 million views, with The Better India subsequently reporting more than 150 million views across episodes [4][5].
-- Its recognisable characters, Indian settings, unexpected Bollywood soundtrack and recurring storytelling helped make the format shareable [1][2][6].
+- Sujal Jaiswar, a filmmaker and AI generalist, created the Desi Batman series under his own creator identity.
+- The series crossed 100 million views, with The Better India subsequently reporting more than 150 million views across episodes.
+- Its recognisable characters, Indian settings, unexpected Bollywood soundtrack and recurring storytelling helped make the format shareable.
 - For brands, the bigger lesson is to build distinctive creative formats around cultural relevance rather than treating AI as a shortcut to viral content.
 
 ## WhatsApp can now send messages while you sleep. What else has changed?
@@ -129,9 +129,9 @@ https://labsnmx.com/blog/whatsapp-scheduled-messages-feature-latest-updates/
 Published 27 November 2026 · Aanya · Global · 6 min read
 
 WhatsApp has announced scheduled messages, a long-requested feature that lets people write a text, photo or video now and choose when it should arrive in an individual or group chat. Messages can be scheduled from 10 minutes to 14 days ahead, and WhatsApp says they will still be delivered if the sender’s phone is switched off. The update arrives during a busy year for WhatsApp, with new tools for groups, calls, events, security and travel.
-- WhatsApp announced scheduled messages on 25 November 2026. Users can choose a delivery time from 10 minutes to 14 days ahead [1].
-- The feature supports text, photos and videos in individual and group chats. Users can review and delete queued messages before delivery [1][2].
-- WhatsApp says scheduled messages remain end-to-end encrypted and will send even if the sender’s phone is off or out of battery [1].
+- WhatsApp announced scheduled messages on 25 November 2026. Users can choose a delivery time from 10 minutes to 14 days ahead.
+- The feature supports text, photos and videos in individual and group chats. Users can review and delete queued messages before delivery.
+- WhatsApp says scheduled messages remain end-to-end encrypted and will send even if the sender’s phone is off or out of battery.
 - Recent updates include travel eSIM support, richer Events, guest calling, group-chat tools, passkeys and WhatsApp Web calling [3–9].
 
 ## Google’s November 2026 core update has finished: how to check what changed
@@ -189,8 +189,8 @@ https://labsnmx.com/blog/asia-cup-2026-cricket-sponsorship-brands/
 Published 24 November 2026 · Aanya · Branding · 5 min read
 
 The DP World Asia Cup Rising Stars 2026 in Doha has brought another brand into cricket’s commercial frame: Excitel, now the tournament’s Global Sponsor. Its placements go beyond a logo on a boundary board, reaching the pitch mat and the backdrops used for presentations and interviews. The deal is a useful look at why brands keep investing in cricket, and what turns sponsorship visibility into something people may actually remember.
-- The 2026 Rising Stars tournament had eight teams and 15 matches, and ran from 19 to 29 November in Doha. [2]
-- Excitel is the announced Global Sponsor, with branding across the pitch mat, perimeter boards and media backdrops. [1]
+- The 2026 Rising Stars tournament had eight teams and 15 matches, and ran from 19 to 29 November in Doha.
+- Excitel is the announced Global Sponsor, with branding across the pitch mat, perimeter boards and media backdrops.
 - For brand teams, the real job starts after the logo placement: build a relevant activation and measure what changed.
 
 ## Custom brand typefaces in India: why apps commission their own fonts
@@ -797,14 +797,14 @@ For a small launch in one afternoon, spend the first half hour on the message an
 
 - 25 December 2026, Dutch court bans sales of Meta camera glasses over secret filming risk: A court in Amsterdam has ordered Meta to stop selling its camera glasses in the Netherlands immediately, because people can be filmed without noticing. Meta also can’t use recordings of Dutch residents to train its AI. Daily fines of €100,000 start on 18 January, so brands planning glasses-shot content should think about consent now. NMX take: We’d treat anyone caught by a creator’s glasses as someone whose permission we need. Source: Rechtbank Amsterdam (https://www.rechtspraak.nl/organisatie-en-contact/organisatie/rechtbanken/rechtbank-amsterdam/nieuws/2026/12/verkoop-meta-bril-in-nederland-verboden)
 - 23 December 2026, Swiggy recognises sponsored-listing ad revenue on user engagement: Swiggy’s FY2026 annual report describes sponsored-listing fees from partner merchants and brands as advertising revenue, recognised when consumers engage through clicks and impressions or under contracted campaign periods. An ad charge and a completed food order are different events, so restaurant teams need to judge campaigns against sales and margin, not impressions alone. NMX take: We would compare sponsored-listing charges with completed orders and contribution margin before calling the spend profitable. Source: Swiggy Limited Annual Report FY2026 (https://www.swiggy.com/corporate/investor-relations/reports-and-publications/)
-- 22 December 2026, Claude 5.6 brings editable 3D builds, but only to paid plans: Anthropic’s Claude Opus 5.6 and Sonnet 5.6 arrived on 21 December with 3D Builds, a beta tool for editable models from instructions. [1][2] It is limited to Pro, Max and Ultra, while Sonnet 5.6 becomes the Free plan’s default. [1][2] Opus scored 91.4% on BenchCAD 2.1, up from 65.3% for 5.5. [1] Designers now have a new prototyping route to… NMX take: We’d treat 3D Builds as a concepting tool, then keep CAD checks and physical testing with the team. Source: Anthropic News (https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6)
-- 21 December 2026, Grok Bot traces celebrity eye movements, but misses the hardest part: Jesús Enrique Rosas used Grok Bot to build a gaze analyser for an interview featuring Aaron Taylor-Johnson and Lily-Rose Depp. The demonstration draws lines showing where the actors appear to look, frame by frame. Even with 4K footage, Rosas says tracking rapid eye movements remains difficult. That limitation matters before brands treat AI gaze analysis as evidence. [1] NMX take: We would treat AI-generated gaze lines as visual estimates, never as proof of attraction, intent or audience behaviour. Source: Jesús Enrique Rosas, The Body Language Guy (https://x.com/Knesix/status/2134045397471420545)
-- 21 December 2026, Canva adds a 20,000-template remix loop to YouTube Shorts: Canva’s 16 December YouTube Shorts tie-up adds more than 20,000 vertical-video templates and lets creators publish directly from Canva. But the more interesting change sits on the Short itself: free-template videos can send viewers back to the exact design to remix. Premium or scratch-made videos carry a different Canva link, with a different destination. [1][2] NMX take: We’d use the templates to speed up production, then rebuild the opening and visual system so the brand stays recognisable. Source: Canva Newsroom (https://www.canva.com/newsroom/news/youtube-shorts-canva-integration/)
+- 22 December 2026, Claude 5.6 brings editable 3D builds, but only to paid plans: Anthropic’s Claude Opus 5.6 and Sonnet 5.6 arrived on 21 December with 3D Builds, a beta tool for editable models from instructions. It is limited to Pro, Max and Ultra, while Sonnet 5.6 becomes the Free plan’s default. Opus scored 91.4% on BenchCAD 2.1, up from 65.3% for 5.5. Designers now have a new prototyping route to… NMX take: We’d treat 3D Builds as a concepting tool, then keep CAD checks and physical testing with the team. Source: Anthropic News (https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6)
+- 21 December 2026, Grok Bot traces celebrity eye movements, but misses the hardest part: Jesús Enrique Rosas used Grok Bot to build a gaze analyser for an interview featuring Aaron Taylor-Johnson and Lily-Rose Depp. The demonstration draws lines showing where the actors appear to look, frame by frame. Even with 4K footage, Rosas says tracking rapid eye movements remains difficult. That limitation matters before brands treat AI gaze analysis as evidence. NMX take: We would treat AI-generated gaze lines as visual estimates, never as proof of attraction, intent or audience behaviour. Source: Jesús Enrique Rosas, The Body Language Guy (https://x.com/Knesix/status/2134045397471420545)
+- 21 December 2026, Canva adds a 20,000-template remix loop to YouTube Shorts: Canva’s 16 December YouTube Shorts tie-up adds more than 20,000 vertical-video templates and lets creators publish directly from Canva. But the more interesting change sits on the Short itself: free-template videos can send viewers back to the exact design to remix. Premium or scratch-made videos carry a different Canva link, with a different destination. NMX take: We’d use the templates to speed up production, then rebuild the opening and visual system so the brand stays recognisable. Source: Canva Newsroom (https://www.canva.com/newsroom/news/youtube-shorts-canva-integration/)
 - 20 December 2026, NCPCR’s teen ad rules begin with proving a user’s age: India’s NCPCR wants platforms to verify age using more than a birth-date declaration, then switch off personalised ads and algorithmic feeds for users under 18. Its draft splits teenagers into 13–15 and 16–17 bands, while allowing contextual, non-personalised ads. Comments close on 20 January 2027. For marketers, audience eligibility may soon depend on age assurance, not interest segments. NMX take: We would treat child-audience planning as an age-assurance problem first, and an ad-format problem second. Source: National Commission for Protection of Child Rights (NCPCR) (https://ncpcr.gov.in/public/viewPdf/17975890186b25081ac891f_draft-guidelines-social-media-gaming.pdf)
 - 18 December 2026, Adobe wants brands ready for AI shoppers: Adobe says one in ten retail pages visited by an AI agent hit an error, as did one in eight agent searches. On 16 December, it announced tools to measure agent traffic, spot website friction and let authorised agents transact under merchant controls. For Indian ecommerce teams, the question is whether their storefront can serve software as well as people. NMX take: We would check product data, variant accuracy and checkout permissions before spending on agent-commerce integrations. Source: Adobe Newsroom (https://news.adobe.com/news/2026/12/adobe-unveils-new-tools)
-- 16 December 2026, Canva's 4 video models reveal its bigger AI bet: Canva has put four third-party video models inside Dream Lab, alongside image and audio tools, so a brand team can test one shot in Kling, Seedance and MiniMax before editing the chosen take in Canva. None of the four video models listed is Canva-built. That makes Dream Lab a model-selection layer as much as a production tool. [1] NMX take: We'd judge the feature on whether one brief produces better usable footage, not how many models sit in the menu. Source: Canva Newsroom (https://www.canva.com/newsroom/news/dream-lab-video-generation/)
-- 15 December 2026, Samsung and Intel bring AI courses to Indian youth: Samsung and Intel are putting nine beginner AI courses on Galaxy Book product pages, with learning in English and 23 Indian languages. The live hub now lists 75 modules and a joint certificate for each completed course. Its FAQ says learners can use any device, making Galaxy Book the discovery route rather than an access requirement. [1][2] NMX take: We should read this as an AI-literacy entry point, not evidence that a learner is job-ready. Source: Samsung Newsroom India (https://news.samsung.com/in/samsung-india-and-intel-india-collaborate-to-empower-indian-youth-with-ai-skills-through-galaxy-book)
-- 15 December 2026, Apple gives Health an AI makeover in iOS 27.3: Apple’s redesigned Health app now turns long-term metrics into daily insights, adds a Longevity tab and brings assessments home. Released with iOS 27.3 on 14 December, it offers 12 at-home movement tests and a Health Age metric built from Watch data. Apple says Health Age is not a clinical tool; Hindi is absent from the initial language list. [1][2][3] NMX take: We'd treat Health Age as a product-design lesson in clarity, not a medical verdict. Source: Apple Newsroom (https://www.apple.com/in/newsroom/2026/12/the-redesigned-apple-health-app-is-now-available/)
+- 16 December 2026, Canva's 4 video models reveal its bigger AI bet: Canva has put four third-party video models inside Dream Lab, alongside image and audio tools, so a brand team can test one shot in Kling, Seedance and MiniMax before editing the chosen take in Canva. None of the four video models listed is Canva-built. That makes Dream Lab a model-selection layer as much as a production tool. NMX take: We'd judge the feature on whether one brief produces better usable footage, not how many models sit in the menu. Source: Canva Newsroom (https://www.canva.com/newsroom/news/dream-lab-video-generation/)
+- 15 December 2026, Samsung and Intel bring AI courses to Indian youth: Samsung and Intel are putting nine beginner AI courses on Galaxy Book product pages, with learning in English and 23 Indian languages. The live hub now lists 75 modules and a joint certificate for each completed course. Its FAQ says learners can use any device, making Galaxy Book the discovery route rather than an access requirement. NMX take: We should read this as an AI-literacy entry point, not evidence that a learner is job-ready. Source: Samsung Newsroom India (https://news.samsung.com/in/samsung-india-and-intel-india-collaborate-to-empower-indian-youth-with-ai-skills-through-galaxy-book)
+- 15 December 2026, Apple gives Health an AI makeover in iOS 27.3: Apple’s redesigned Health app now turns long-term metrics into daily insights, adds a Longevity tab and brings assessments home. Released with iOS 27.3 on 14 December, it offers 12 at-home movement tests and a Health Age metric built from Watch data. Apple says Health Age is not a clinical tool; Hindi is absent from the initial language list. NMX take: We'd treat Health Age as a product-design lesson in clarity, not a medical verdict. Source: Apple Newsroom (https://www.apple.com/in/newsroom/2026/12/the-redesigned-apple-health-app-is-now-available/)
 - 9 December 2026, Admins can add Claude to Gemini for business, OpenAI next: Google began a phased global rollout of its Gemini agent for businesses on 9 December. Admins can opt into Claude Opus 5.5 and Sonnet 5.5, while OpenAI models were scheduled for preview in the week of 14 December. Databricks and Snowflake queries are also in preview, giving teams more ways to connect AI with company data. NMX take: We'd check our Workspace access and admin controls before changing the team's AI subscriptions. Source: Sundar Pichai, Google: The Keyword (https://blog.google/company-news/inside-google/message-ceo/gemini-agent-expansion/)
 - 2 December 2026, Search Console now counts the clicks AI Overviews and AI Mode send you: Since 1 December, Search Console shows clicks and click-through rate from AI Overviews and AI Mode, not just impressions. Similar AI searches are grouped rather than listed, because they are too long to show one by one. One early read: consultant Marie Haynes saw AI features grow from 7.8% to 19.8% of her Google clicks between June and November. NMX take: We'd export the first month now as a baseline, then compare AI clicks with organic clicks page by page. Source: Google Search Central Blog (https://developers.google.com/search/blog/2026/12/search-generative-ai-insights)
 - 2 December 2026, Ask YouTube now answers questions during live streams, and can show tagged products: Ask YouTube, the Gemini-powered chatbot, now works inside select live streams. Viewers ask what is happening on screen or tap suggested prompts without pausing, and YouTube's help page says answers can surface eligible tagged products, with creators earning commission on purchases. For brands running shoppable streams, the AI has just become part of the sales pitch. NMX take: We'd say product names clearly on stream and tag every item, so the AI's answer sells for you. Source: YouTube Help (https://support.google.com/youtube/answer/14110396?hl=en-GB&co=GENIE.Platform%3DAndroid)
