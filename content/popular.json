@@ -1,17 +1,17 @@
 {
  "_how": "Readers per post over the last 30 days, refreshed by the daily build. Counts only: no personal data.",
- "updated": "2026-12-29",
+ "updated": "2026-12-30",
  "window_days": 30,
  "items": [
   {
    "slug": "openai-skydive-usage-limits-the-cost-of-idle-listening",
-   "readers": 41,
-   "views": 49
+   "readers": 42,
+   "views": 50
   },
   {
    "slug": "desi-batman-viral-sujal-jaiswar-ai-content",
-   "readers": 35,
-   "views": 38
+   "readers": 34,
+   "views": 36
   },
   {
    "slug": "searching-for-nano-banana-3-several-top-results-arent",
@@ -20,8 +20,8 @@
   },
   {
    "slug": "ten-minute-food-zepto-cafe-swiggy-bolt-blinkit-bistro",
-   "readers": 13,
-   "views": 21
+   "readers": 12,
+   "views": 20
   },
   {
    "slug": "cadbury-not-just-a-cadbury-ad-ai-personalisation",
@@ -45,8 +45,8 @@
   },
   {
    "slug": "rebrand-for-ai-agents-docker-futurebrand",
-   "readers": 7,
-   "views": 8
+   "readers": 8,
+   "views": 9
   },
   {
    "slug": "adobe-max-2026-sneaks-explained",
@@ -94,12 +94,12 @@
    "views": 4
   },
   {
-   "slug": "swiggy-zomato-push-notification-copy-war",
+   "slug": "latest-adobe-ai-updates-november-2026",
    "readers": 3,
    "views": 3
   },
   {
-   "slug": "generative-video-d2c-ads-veo-firefly",
+   "slug": "quick-commerce-brand-war-blinkit-zepto-instamart",
    "readers": 3,
    "views": 3
   }
