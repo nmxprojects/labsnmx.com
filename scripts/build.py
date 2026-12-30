@@ -69,6 +69,9 @@ homepage and blog describe the publication first.
 v73 (11 Dec 2026, scripts/dash_v73.py): dashboard/pages.json (each live page's name, so the dashboard says "Homepage"
 instead of "/") and, once a week on GitHub, dashboard/devices/ (phone names from Google Play's device list).
 
+v158 (30 Dec 2026): “Who's in this story” in live posts is made small and holds only who the story is about (scripts/people_v158.py); assets/site.css
+has the new look. The Creator: tone, kind of piece and what goes in it can be chosen in Blog Research, a post shows how much there is to look at before
+it goes out, and the Proposal Creator starts empty when New is pressed.
 v157 (30 Dec 2026): nothing changes in the build. The dashboard's Proposal Creator (dashboard/proposals/new/) reads a business
 card, keeps a list of what stays out, takes a copied AI answer by itself and checks it; the proposals list can delete, and
 its messages name the work, not a number. This line is here so the upload starts the build.
@@ -201,6 +204,11 @@ try:
 except Exception as _e:
     partners_v151 = None
     print('::warning::partners_v151.py missing or broken: ' + str(_e))
+try:
+    import people_v158    # v158: who's in this story, small, and only who it is about
+except Exception as _e:
+    people_v158 = None
+    print('::warning::people_v158.py missing or broken: ' + str(_e))
 try:
     import blog_v136    # v136: the blog's heading, intro and page title
 except Exception as _e:
@@ -1172,6 +1180,11 @@ def main():
         except Exception as e: print('v150 cover credits skipped: ' + str(e))
         CHANGED.extend(covers_v150.WRITTEN)
         for note in covers_v150.NOTES: print('v150: ' + note)
+    if people_v158:                                                    # v158: the box at the end of a post
+        try: people_v158.run()
+        except Exception as e: print('v158 story box skipped: ' + str(e))
+        CHANGED.extend(people_v158.WRITTEN)
+        for note in people_v158.NOTES: print('v158: ' + note)
     if partners_v151:                                                  # v151: pieces made with a brand say so, and the private preview page
         try: partners_v151.run()
         except Exception as e: print('v151 partner labels skipped: ' + str(e))

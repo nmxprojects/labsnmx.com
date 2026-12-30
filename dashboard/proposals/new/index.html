@@ -48,6 +48,8 @@ a{color:inherit}
 .nav button[aria-current="page"] svg{stroke:var(--act)}
 .nav span{flex:1;min-width:0}
 .nav i{width:7px;height:7px;border-radius:50%;background:var(--good);flex:none}
+.newp{appearance:none;border:0;cursor:pointer;display:flex;align-items:center;gap:9px;padding:11px 14px;border-radius:16px;background:var(--act);color:#fff;font:inherit;font-size:14px;font-weight:550}.newp svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}.newp:hover{filter:brightness(1.06)}.newp:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+.keptd{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 16px;font-size:14px;color:var(--muted)}
 .rail-foot{margin-top:auto;font-size:12px;line-height:1.5;color:var(--faint);padding:0 4px}
 .rail-foot .state{background:var(--paper);border-radius:18px;padding:13px 15px;margin-bottom:12px;color:var(--muted)}
 .rail-foot .state b{display:block;font-size:13px;font-weight:550;color:var(--ink);margin-bottom:3px}
@@ -308,6 +310,7 @@ dialog::backdrop{background:rgba(17,20,30,.5)}
   .app{display:block}
   .rail{position:sticky;top:0;z-index:40;height:auto;flex-direction:row;align-items:center;gap:14px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:var(--bg);overflow:visible}
   .brand{padding:0;flex:none}.brand h1{display:none}.brand img{width:78px}
+  .newp{flex:none;padding:0;width:40px;height:40px;justify-content:center;border-radius:50%}.newp span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .nav{flex-direction:row;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0;gap:2px;margin-right:-14px;padding-right:14px}.nav::-webkit-scrollbar{display:none}
   .nav button{white-space:nowrap;padding:8px 13px;min-height:40px;gap:8px;font-size:13.5px}.nav svg{display:none}.nav button[aria-current="page"]{background:var(--paper)}
   .rail-foot{display:none}
@@ -717,6 +720,7 @@ h2.d-h:first-child{margin-top:0}
 <div class="app">
   <aside class="rail">
     <div class="brand"><img id="logo" alt="NMX Labs"><h1>Proposals</h1></div>
+    <button type="button" class="newp" id="newP"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>New proposal</span></button>
     <nav class="nav" aria-label="Steps"></nav>
     <div class="rail-foot">
       <div class="state" id="cloudState"><b>Everything stays here</b>Your draft stays in this browser.</div>
@@ -1587,8 +1591,20 @@ window.NMXP_FONTS={"liliana":"d09GMk9UVE8AACKMAA0AAAAAVUwAACI3AAEAAAAAAAAAAAAAAA
       return m ? unpackState(m[0]) : null;
     }).catch(function () { return null; });
   }
+  /* v158: New starts empty at once. What was open is kept in this browser, the last five of them, and comes back with one press */
+  function hasWork(o) { return !!(o && (((o.items || []).length) || String(o.brief || '').trim() || (o.client || {}).name || (o.client || {}).company)); }
+  function kept() { var L = []; try { L = JSON.parse(localStorage.getItem('nmxp-drafts') || '[]'); if (!Array.isArray(L)) L = []; } catch (e) { L = []; } var pv = null; try { pv = JSON.parse(localStorage.getItem('nmxp-draft-prev') || 'null'); } catch (e) {} if (pv && hasWork(pv)) { L = L.filter(function (x) { return x.k !== keyOf(pv); }); L.unshift({ k: keyOf(pv), at: Date.now(), p: pv }); } return L.filter(function (x) { return x && x.p && x.k !== keyOf(P); }).slice(0, 5); }
+  function keyOf(o) { return (o.ref || '') + '|' + ((o.client || {}).company || (o.client || {}).name || ''); }
+  function nameOf(o) { return (o.client || {}).company || (o.client || {}).name || o.ref || 'Proposal'; }
   function stashDraft() {
-    try { if (P && (P.items.length || String(P.brief || '').trim() || P.client.name)) localStorage.setItem('nmxp-draft-prev', JSON.stringify(P)); } catch (e) {}
+    if (!hasWork(P)) return; var me = { k: keyOf(P), at: Date.now(), p: JSON.parse(JSON.stringify(P)) }, L = [me].concat(kept().filter(function (x) { return x.k !== me.k; })).slice(0, 5);
+    try { localStorage.removeItem('nmxp-draft-prev'); } catch (e) {} while (L.length) { try { localStorage.setItem('nmxp-drafts', JSON.stringify(L)); return; } catch (e) { L.pop(); } }
+  }
+  function keptHTML() { var L = kept(); return L.length ? '<div class="keptd"><span>' + (hasWork(P) ? 'Kept in this browser' : 'Go back to') + '</span>' + L.slice(0, 3).map(function (x) { return '<button type="button" class="btn btn--sm" data-kept="' + esc(x.k) + '">' + esc(nameOf(x.p)) + '</button>'; }).join('') + '</div>' : ''; }
+  function openKept(k) { var x = kept().filter(function (y) { return y.k === k; })[0]; if (!x) return; stashDraft(); closeJob(); P = Object.assign(blank(), x.p); migrate(); save(); VIEW = 'brief'; LASTVIEW = ''; drawView(); draw(); drawCloud(); toast(nameOf(P) + ' is open again.'); }
+  function freshStart() { stashDraft(); dls('nmxp-job', null); dls('nmxp-before', null); P = fresh(); P.ref = nextRef(); P.validTill = addDays(P.date, P.validDays); VIEW = 'brief'; save(); }
+  function startNew() {
+    var was = hasWork(P) ? nameOf(P) : ''; closeJob(); freshStart(); CARD = { pic: '', busy: false, step: '', err: '', rest: [], from: {}, other: {}, used: [] }; LASTVIEW = ''; drawView(); draw(); drawCloud(); claimRef(); toast(was ? 'A new, empty proposal. ' + was + ' is kept: its name is at the top.' : 'A new, empty proposal.');
   }
   function openState(o, how) {
     stashDraft();
@@ -1721,13 +1737,9 @@ window.NMXP_FONTS={"liliana":"d09GMk9UVE8AACKMAA0AAAAAVUwAACI3AAEAAAAAAAAAAAAAAA
   }
   /* ?id=…  opens a proposal from the dashboard; &copy=1 makes a fresh copy of it; ?new=1 starts a blank one. */
   function cloudParams() {
-    var q = new URLSearchParams(location.search), id = q.get('id'), copy = q.get('copy') === '1', fresh = q.get('new') === '1';
-    if (!id && !fresh) return;
+    var q = new URLSearchParams(location.search), id = q.get('id'), copy = q.get('copy') === '1';
+    if (!id) return;
     try { history.replaceState(null, '', location.pathname); } catch (e) {}
-    if (fresh) {
-      if ((P.items.length || P.client.name) && !P.cloudId && !confirm('Start a new proposal? The one open here is not in your dashboard yet; it is kept, and you can restore it from “Start again”.')) return;
-      stashDraft(); closeJob(); P = fresh(); P.ref = nextRef(); P.validTill = addDays(P.date, P.validDays); save(); VIEW = 'brief'; drawView(); draw(); drawCloud(); claimRef(); return;
-    }
     if (!cloudOn()) return;
     busy(true, 'Opening the proposal from your dashboard…');
     GATE.call('get', { id: id }).then(function (j) {
@@ -2856,6 +2868,7 @@ window.NMXP_FONTS={"liliana":"d09GMk9UVE8AACKMAA0AAAAAVUwAACI3AAEAAAAAAAAAAAAAAA
     if (t.id === 'outKeep') { dls('nmxp-out', JSON.stringify({ out: outList(), gst: gstMode() })); toast('New proposals start with this list.'); return true; }
     if (t.id === 'pasteOld') { desk('brief', briefPrompt()); JOB.sent = Date.now(); JOB.back = true; JOB.msg = ''; drawDesk(); pasteBtn(); return true; }
     if (t.id === 'msgReset') { P.msg = ''; save(); drawView(); return true; }
+    if (t.id === 'msgShort') { P.msg = tight(theMessage()); save(); drawView(); return true; }
     if (t.id === 'aiBetter') { askBetter(); return true; }
     if (t.id === 'aiUndo') { undoBrief(); return true; }
     if (t.id === 'askCopy') { $('#askSt').textContent = copyNow(askMessage()) ? 'Copied.' : 'Couldn’t copy.'; return true; }
@@ -3545,8 +3558,7 @@ window.NMXP_FONTS={"liliana":"d09GMk9UVE8AACKMAA0AAAAAVUwAACI3AAEAAAAAAAAAAAAAAA
     card('Start again', '', '<div class="row">' +
       '<button class="btn" type="button" id="saveDraft">Save a copy to a file</button>' +
       '<button class="btn" type="button" id="openDraft">Open a saved or sent proposal</button>' +
-      (function () { try { return localStorage.getItem('nmxp-draft-prev') ? '<button class="btn" type="button" id="restorePrev">Restore the previous draft</button>' : ''; } catch (e) { return ''; } })() +
-      '<button class="link" type="button" id="resetAll">Clear everything</button>' + (P.cloudId ? '<button class="link danger" type="button" id="cloudDel">Delete this proposal</button>' : '') + '</div>');
+      '<button class="link" type="button" id="resetAll">Clear everything</button>' + (P.cloudId ? '<button class="link danger" type="button" id="cloudDel">Delete this proposal</button>' : '') + '</div>' + keptHTML().replace('class="keptd"', 'class="keptd" style="margin:14px 0 0"'));
   }
 
   function viewSend() {
@@ -3595,7 +3607,7 @@ window.NMXP_FONTS={"liliana":"d09GMk9UVE8AACKMAA0AAAAAVUwAACI3AAEAAAAAAAAAAAAAAA
   function drawView() {
     VIEW = ALIAS[VIEW] || VIEW; if (!VIEWS[VIEW]) VIEW = 'brief';
     var v = VIEWS[VIEW], y = window.scrollY, open = $$('#view details').map(function (d) { return d.open; });
-    $('#view').innerHTML = '<div class="vh"><div><h2>' + esc(v.label) + '</h2><p>' + esc(v.sub) + '</p></div></div>' + RENDER[VIEW]() + navRow() + (VIEW === 'brief' || VIEW === 'send' ? '<div class="cloud-m"></div>' : '');
+    $('#view').innerHTML = '<div class="vh"><div><h2>' + esc(v.label) + '</h2><p>' + esc(v.sub) + '</p></div></div>' + (VIEW === 'brief' ? keptHTML() : '') + RENDER[VIEW]() + navRow() + (VIEW === 'brief' || VIEW === 'send' ? '<div class="cloud-m"></div>' : '');
     drawNav(); var cm = $('.cloud-m'); if (cm) drawCloud();
     if (LASTVIEW === VIEW) { var ds = $$('#view details'); if (ds.length === open.length) ds.forEach(function (d, i) { d.open = open[i]; }); growBoxes(); window.scrollTo(0, y); }   // a press on the same step keeps the place
     else window.scrollTo(0, 0);
@@ -3783,7 +3795,7 @@ window.NMXP_FONTS={"liliana":"d09GMk9UVE8AACKMAA0AAAAAVUwAACI3AAEAAAAAAAAAAAAAAA
   var AI_CHAT = (function () { try { return localStorage.getItem('nmxp-chat') || 'chatgpt'; } catch (e) { return 'chatgpt'; } })();
   function chatOf(id) { return CHATS.filter(function (c) { return c[0] === id; })[0] || CHATS[0]; }
 
-  var MSG_RULES = 'Hi and their first name, then who I am in a few words. One thing I saw on their page, the one idea I would start with, which option I would take and its price, and one question they can answer in a line. Plain, short sentences with contractions. No “hope you are well”, no “please find attached”, no bold, no links, no emoji, no reference number, nothing that could go to another client.';
+  var MSG_RULES = 'ONE short paragraph, 25 to 40 words, no line breaks: it has to fit on a phone screen without scrolling. Hi and their first name, who I am in two or three words, then the ONE thing that makes it theirs (something I saw on their page, or the idea I would start with, never both), the option I would take with its price if there is room, and one question they can answer in a few words. Everything else is in the file. Plain, short sentences with contractions, the way people type on a phone. No “hope you are well”, no “please find attached”, no bold, no links, no emoji, no reference number, nothing that could go to another client.';
   var WHAT = {
     intro: { label: 'the opening', n: '35 to 55 words',
       ask: 'Write one compact paragraph addressed to the client by first name. Say what you understood, what this proposal covers and what happens next. No pitch or generic claims.' },
@@ -3793,7 +3805,7 @@ window.NMXP_FONTS={"liliana":"d09GMk9UVE8AACKMAA0AAAAAVUwAACI3AAEAAAAAAAAAAAAAAA
       ask: 'Write the next steps: three or four lines, one per line, each starting with a verb. Practical and short. No numbering.' },
     ideas: { label: 'the first ideas', n: 'three ideas, one or two sentences each',
       ask: 'Think of three first ideas we could start with, each made from something this client really has (a product, a material, a process, a place, a customer) and fitting the work we offer. Give each a title of three to six words, a colon, then what people would see.' },
-    msg: { label: 'the WhatsApp message', n: '45 to 75 words, in three or four short paragraphs separated by \\n\\n',
+    msg: { label: 'the WhatsApp message', n: '25 to 40 words, one short paragraph without line breaks',
       ask: 'It is the message that goes with the proposal, sent from my own phone (I am ' + ((D.people[0] || {}).name || 'Neeraj') + '). Write it the way I would type it to someone I have spoken to. ' + MSG_RULES }
   };
 
@@ -4117,7 +4129,7 @@ window.NMXP_FONTS={"liliana":"d09GMk9UVE8AACKMAA0AAAAAVUwAACI3AAEAAAAAAAAAAAAAAA
       intro: 'One paragraph of 35 to 55 words',
       scope: 'One paragraph of 45 to 80 words',
       next: 'Three or four next steps separated by \\n, each starting with a verb',
-      msg: 'The WhatsApp message I send with the file, 45 to 75 words, short paragraphs separated by \\n\\n',
+      msg: 'The WhatsApp message I send with the file: one short paragraph, 25 to 40 words, no line breaks',
       questions: ['Three to five questions for the client. Each answer would change the work or the price']
     };
     return [ONE_BLOCK,
@@ -4140,7 +4152,7 @@ window.NMXP_FONTS={"liliana":"d09GMk9UVE8AACKMAA0AAAAAVUwAACI3AAEAAAAAAAAAAAAAAA
         '- Compact, natural paragraphs. Never one sentence per line.\n' +
         '- Intro: one paragraph, 35 to 55 words, using the client’s first name once. Start with what they are doing or what they asked for, not with thanks for the opportunity. Say what this proposal covers and what happens next.\n' +
         '- Scope: one paragraph, 45 to 80 words: their situation, what stands in the way, and what success looks like. Use what you found. Don’t list our services there.\n' +
-        '- msg is the WhatsApp message that goes with the file, from my own phone, 45 to 75 words. ' + MSG_RULES + '\n' +
+        '- msg is the WhatsApp message that goes with the file, from my own phone. ' + MSG_RULES + '\n' +
         '- Don’t repeat prices anywhere else; the proposal shows them already. Promise no results, reach, sales or dates.\n' +
         '- Avoid filler and the words leverage, robust, seamless, elevate, empower, unlock, bespoke, synergy, game-changer, considered, curated, engaging, high-quality, visually consistent, strong presence, ready-to-use.',
       'TONE\n' + 'Pick the tone that fits the client’s own brand and trade (for example premium for luxury, consultative for B2B, friendly for consumer food) and return its key. Now set to: ' + P.tone + '.\n' + Object.keys(TONES).map(function (k) { return '- ' + k + ': ' + TONES[k]; }).join('\n'),
@@ -4295,7 +4307,7 @@ window.NMXP_FONTS={"liliana":"d09GMk9UVE8AACKMAA0AAAAAVUwAACI3AAEAAAAAAAAAAAAAAA
       P.attachments.push({ key: uid(), kind: 'site', auto: true, url: u, label: plainText(r.label || host), note: plainText(r.why), pkg: hit ? hit.key : 'all' });
     });
     ['intro', 'scope'].forEach(function (k) { var t = keepProse(j[k]); if (t && t !== '…') P[k] = t; });
-    var mg = String(j.msg || '').replace(/\\n/g, '\n').split(/\n+/).map(keepProse).filter(Boolean).join('\n\n'); if (mg && mg !== '…' && !isConfirm(mg)) P.msg = mg;
+    var mg = String(j.msg || '').replace(/\\n/g, '\n').split(/\n+/).map(keepProse).filter(Boolean).join('\n'); if (mg && mg !== '…' && !isConfirm(mg)) P.msg = tight(mg);
     var nx = Array.isArray(j.next) ? j.next.join('\n') : String(j.next || ''); nx = nx.replace(/\\n/g, '\n').split('\n').map(function (x) { return plainText(x).replace(/^\d+[.)]\s*/, ''); }).filter(function (x) { return x && !saysSecret(x); }).join('\n'); if (nx && nx !== '…') P.next = nx;
     P.aiUnknowns = keepRows(j.questions).concat(keepRows(j.unknowns), ask).filter(function (t, i, a) { return a.indexOf(t) === i; });
     applyOut();
@@ -4363,7 +4375,7 @@ window.NMXP_FONTS={"liliana":"d09GMk9UVE8AACKMAA0AAAAAVUwAACI3AAEAAAAAAAAAAAAAAA
     var w = WHAT[kind]; if (!w) return null;
     return { title: 'Write ' + w.label, check: function (j) { var v = j[kind]; if (blankish(Array.isArray(v) ? v.join('') : v)) return { bad: 'The answer has no text for ' + w.label + '.', fix: FIXMSG }; var s = saysSecret(Array.isArray(v) ? v.join(' ') : v); return s ? { bad: 'It still mentions “' + s.t + '”.', fix: '“' + s.t + '” must not appear anywhere. Send the same answer without it, in the same ```json code block.' } : null; },
       plain: true, sum: function (j) { var v = String(Array.isArray(j[kind]) ? j[kind].join(' ') : j[kind] || ''); return v.split(/\s+/).filter(Boolean).length + ' words'; },
-      use: function (j) { var v = Array.isArray(j[kind]) ? rowsOf(j[kind]).join('\n') : plainText(String(j[kind] || '').replace(/\\n/g, '\n').replace(/\n/g, '\u0001')).replace(/ ?\u0001 ?/g, '\n'); P[kind] = kind === 'intro' || kind === 'scope' ? capParas(v) : kind === 'msg' ? v.split(/\n+/).join('\n\n') : v; save(); drawView(); draw(); toast('Added. Read it as an editor before you send it.'); } };
+      use: function (j) { var v = Array.isArray(j[kind]) ? rowsOf(j[kind]).join('\n') : plainText(String(j[kind] || '').replace(/\\n/g, '\n').replace(/\n/g, '\u0001')).replace(/ ?\u0001 ?/g, '\n'); P[kind] = kind === 'intro' || kind === 'scope' ? capParas(v) : kind === 'msg' ? tight(v) : v; save(); drawView(); draw(); toast('Added. Read it as an editor before you send it.'); } };
   }
   var FIXMSG = 'That answer can’t be read by my tool. Send the same answer again, keeping everything you found, as ONE ```json code block in this chat and nothing else: exactly the JSON format from my first message, same keys and spelling, every key kept, double quotes, no trailing commas, no line breaks inside strings, no notes before or after it, and not in a canvas, artifact or file. If it is long, shorten the text inside the fields so the JSON is complete.';
 
@@ -4721,28 +4733,32 @@ window.NMXP_FONTS={"liliana":"d09GMk9UVE8AACKMAA0AAAAAVUwAACI3AAEAAAAAAAAAAAAAAA
   }
   function drawCard() { var el = $('#bc'); if (el) el.innerHTML = cardHTML(); }
 
-  /* ================================================================ v157: the message that goes with it
-     It is sent from a phone, so it is built from what is only true for this client: something seen on their
-     page, the first idea, the option we would take, one question. The AI writes one too when it fills the proposal in.
-     Either way it sits in a box and can be changed before anything opens. */
+  /* ================================================================ v157, v158: the message that goes with it
+     It is read on a phone, so it is one short block: hello, the one thing that is only true for them, the option we would
+     take, one question. The rest is in the file. */
   function softStart(t) { return /^(The|Your|Their|There|A|An|It|Only|Most|No|None|One|Two|Three|Every|Each|On|In|Who|What|When|Where|Which|Why|How|Is|Are|Do|Does|Did|Can|Could|Will|Would|Have|Has|Should|Shall)\b/.test(t) ? t.charAt(0).toLowerCase() + t.slice(1) : t; }
   function stop(t) { t = String(t || '').trim(); return /[.!?…]$/.test(t) ? t : t + '.'; }
+  function wc(t) { return String(t || '').split(/\s+/).filter(Boolean).length; }
+  function tight(t) {                                                     // one block; what is too long loses its middle, never the hello or the question
+    var S = String(t || '').split(/\n+/).map(function (x) { return x.trim(); }).filter(Boolean).map(function (x, i, L) { return i === L.length - 1 || /[.!?…:,]$/.test(x) ? x : x + '.'; }).join(' ').replace(/\s+/g, ' ').replace(/^((?:Hi|Hello|Hey|Namaste)\b[^.,!?]{0,30})\.\s/i, '$1, ').trim().match(/[^.!?…]+(?:[.!?…]+(?=\s|$)|[.!?…](?=\S)[^.!?…]*)*[.!?…]*\s*/g) || [];
+    S = S.map(function (x) { return x.trim(); }).filter(Boolean); while (S.length > 3 && wc(S.join(' ')) > 48) { var at = 1; for (var i = 1; i < S.length - 1; i++) if (wc(S[i]) >= wc(S[at])) at = i; S.splice(at, 1); } return S.join(' ');
+  }
   function ownMessage() {
     var c = P.client, first = (c.name || '').split(' ')[0], me = (P.by.name || 'Neeraj').split(' ')[0], t = totals(), r = P.research || {}, L = [];
-    var saw = realLines(r.observations).filter(function (x) { return x.length < 170 && !saysSecret(x); })[0];
-    var idea = P.design.showIdeas === false ? '' : realLines(P.ideas).filter(function (x) { return !saysSecret(x); })[0], m = idea && idea.match(/^([^:]{3,60}):\s+(.+)$/);
-    var q = (P.aiUnknowns || []).filter(function (x) { return /\?$/.test(x) && x.length < 130 && !saysSecret(x) && !/estimate|price list/i.test(x); })[0];
-    L.push('Hi' + (first ? ' ' + first : '') + ', ' + me + ' here from ' + D.studio.name + '.');
-    L.push('I’ve put the proposal' + (c.company ? ' for ' + c.company : '') + ' together.' + (saw ? ' I went through your page first, and one thing stayed with me: ' + stop(softStart(saw)) : ''));
-    if (idea) L.push('What I’d start with is “' + (m ? m[1] : idea.replace(/[.\s]+$/, '')) + '”.' + (m ? ' ' + stop(m[2]) : ''));
-    if (t.total) L.push(t.hasAlternatives ? 'There are ' + word(t.packageOptions).toLowerCase() + ' options in it. If it were me, I’d take the one at ' + priceLine(t.math) + '.' : 'It comes to ' + priceLine(t.math) + '.');
-    L.push(q ? 'Read it when you have ten minutes. One thing I’d like to know: ' + softStart(q) : 'Read it when you have ten minutes and tell me what you’d change.');
-    return L.join('\n\n');
+    var saw = realLines(r.observations).filter(function (x) { return wc(x) < 15 && !saysSecret(x); })[0];
+    var idea = P.design.showIdeas === false ? '' : realLines(P.ideas).filter(function (x) { return !saysSecret(x); })[0], m = idea && idea.match(/^([^:]{3,60}):\s+(.+)$/), nm = idea ? (m ? m[1] : idea.replace(/[.\s]+$/, '')) : '';
+    var q = (P.aiUnknowns || []).filter(function (x) { return /\?$/.test(x) && wc(x) < 14 && !saysSecret(x) && !/estimate|price list/i.test(x); })[0], price = t.total ? priceLine(t.math) : '';
+    L.push('Hi' + (first ? ' ' + first : '') + ', ' + me + ' here with the proposal' + (c.company ? ' for ' + c.company : '') + '.');
+    if (nm && wc(nm) < 9) L.push('I’d start with “' + nm + '”' + (price ? t.hasAlternatives ? ' and take the option at ' + price : ', and it comes to ' + price : '') + '.');
+    else { if (saw) L.push(stop(saw)); if (price) L.push(t.hasAlternatives ? 'I’d take the option at ' + price + '.' : 'It comes to ' + price + '.'); }
+    L.push(q ? 'One question: ' + softStart(q) : 'What would you change?');
+    return L.join(' ');
   }
   function theMessage() { return String(P.msg || '').trim() || ownMessage(); }
+  function msgLen() { var t = theMessage(), n = wc(t), long = n > 50 || /\n/.test(t); return n + ' words' + (long ? ', long for a phone. <button class="link" type="button" id="msgShort">Make it shorter</button>' : ', one look on a phone.'); }
   function sendCard() {
     return card('Send it', 'Goes with the file. Change it until it sounds like you.',
-      '<label class="f"><textarea id="msgBox" rows="9" aria-label="The message">' + esc(theMessage()) + '</textarea></label>' +
+      '<label class="f"><textarea id="msgBox" rows="4" aria-label="The message">' + esc(theMessage()) + '</textarea></label>' + '<p class="hint" id="msgLen" style="margin:-4px 0 12px">' + msgLen() + '</p>' +
       '<div class="row"><button class="btn btn--go" type="button" id="waIt">Open WhatsApp</button><button class="btn" type="button" id="mailIt">Open an email</button>' +
         '<button class="link" type="button" data-ai="msg">Write it with AI</button>' + (P.msg ? '<button class="link" type="button" id="msgReset">Start it again</button>' : '') + '</div>' +
       '<p class="hint" style="margin:12px 0 0">' + (String(P.client.phone || '').replace(/\D/g, '').length > 9 ? '' : 'There’s no phone number yet, so WhatsApp will ask you to pick the chat. ') + 'Attach the PDF in the chat; a link can’t carry it.</p>');
@@ -4889,7 +4905,7 @@ window.NMXP_FONTS={"liliana":"d09GMk9UVE8AACKMAA0AAAAAVUwAACI3AAEAAAAAAAAAAAAAAA
 
   /* ================================================================ wiring */
   function onInput(e) {
-    if (e.target.id === 'msgBox') { P.msg = e.target.value; growBoxes(e.target); save(); return; }
+    if (e.target.id === 'msgBox') { P.msg = e.target.value; growBoxes(e.target); save(); var ml = $('#msgLen'); if (ml) ml.innerHTML = msgLen(); return; }
     var t = e.target, p = t.getAttribute('data-p'); if (t.tagName === 'TEXTAREA') growBoxes(t);
     if (p) {
       var v = t.type === 'checkbox' ? t.checked : (t.type === 'number' ? Number(t.value) : t.value);
@@ -5103,23 +5119,21 @@ window.NMXP_FONTS={"liliana":"d09GMk9UVE8AACKMAA0AAAAAVUwAACI3AAEAAAAAAAAAAAAAAA
       download(new Blob([JSON.stringify(P, null, 1)], { type: 'application/json' }), fileName('nmxproposal.json')); return;
     }
     if (t.id === 'openDraft' || t.id === 'openSent') { pickProposalFile(); return; }
-    if (t.id === 'restorePrev') {
-      try { var pv = JSON.parse(localStorage.getItem('nmxp-draft-prev') || 'null'); if (pv) { localStorage.removeItem('nmxp-draft-prev'); P = Object.assign(blank(), pv); migrate(); save(); drawView(); draw(); drawCloud(); toast('Previous draft restored.'); } } catch (er) {}
-      return;
-    }
+    if (t.id === 'newP') { startNew(); return; }
+    if (t.hasAttribute && t.hasAttribute('data-kept')) { openKept(t.getAttribute('data-kept')); return; }
     if (t.id === 'cloudIn') { askSignIn(); return; }
     if (t.id === 'cloudOut') { if (GATE) GATE.signOut().then(function () { drawCloud(); if (VIEW === 'send') drawView(); toast('Signed out of the dashboard on this device.'); if (HOSTED) location.reload(); }); return; }
     if (t.id === 'cloudDel') {
       if (!confirm('Delete the proposal' + (P.client.company || P.client.name ? ' for ' + (P.client.company || P.client.name) : '') + '?\n\nIt goes from your dashboard and the Sheet, with its saved versions and timeline. This can’t be undone.')) return;
       busy(true, 'Deleting…'); GATE.call('delete', { id: P.cloudId }).then(function (j) {
-        busy(false); if (j && j.ok) { dls('nmxp-draft-prev', null); dls('nmxp-before', null); closeJob(); P = fresh(); P.ref = nextRef(); P.validTill = addDays(P.date, P.validDays); VIEW = 'brief'; save(); drawView(); draw(); drawCloud(); claimRef(); toast('Deleted.'); return; }
+        busy(false); if (j && j.ok) { dls('nmxp-draft-prev', null); dls('nmxp-before', null); try { localStorage.setItem('nmxp-drafts', JSON.stringify(kept().filter(function (x) { return x.k !== keyOf(P); }))); } catch (e) {} closeJob(); P = fresh(); P.ref = nextRef(); P.validTill = addDays(P.date, P.validDays); VIEW = 'brief'; save(); drawView(); draw(); drawCloud(); claimRef(); toast('Deleted.'); return; }
         toast(/unknown request/i.test((j && j.error) || '') ? 'Your backend can’t delete yet: paste the new Code-Proposals first. Until then, archive it in the dashboard.' : (j && j.error) || 'It wasn’t deleted. Try again.', true);
       }).catch(function () { busy(false); toast('Could not reach the dashboard, so nothing was deleted.', true); }); return;
     }
     if (t.id === 'cloudSaveNow') { cloudSave('saved', ''); return; }
     if ((a = t.getAttribute('data-sent'))) { cloudSave('sent', a); return; }
     if (t.id === 'resetAll') {
-      if (!confirm('Clear everything and start a new proposal? Save a copy first if you want to keep this one.')) return;
+      if (!confirm('Clear everything and start a new proposal? This one stays in this browser, under its name.')) return;
       stashDraft(); closeJob(); CARD = { pic: '', busy: false, step: '', err: '', rest: [], from: {}, other: {}, used: [] }; P = fresh(); P.ref = nextRef(); P.validTill = addDays(P.date, P.validDays); VIEW = 'brief'; try { localStorage.removeItem('nmxp-draft'); } catch (e) {}
       drawView(); draw(); drawCloud(); claimRef(); return;
     }
@@ -5206,8 +5220,9 @@ window.NMXP_FONTS={"liliana":"d09GMk9UVE8AACKMAA0AAAAAVUwAACI3AAEAAAAAAAAAAAAAAA
     rasterIcons(function () { draw(); });
     $('#logo').src = D.logo; document.addEventListener('dragover', dragCard); document.addEventListener('dragleave', dragCard); document.addEventListener('drop', dragCard);
     loadPB();
-    var had = load();
+    var had = load(), anew = new URLSearchParams(location.search).get('new') === '1';
     if (!had) { P = fresh(); P.ref = nextRef(); P.validTill = addDays(P.date, P.validDays); }
+    if (anew) { freshStart(); had = false; try { history.replaceState(null, '', location.pathname); } catch (e) {} }      // v158: before anything is drawn, so the last one never shows
     document.addEventListener('input', onInput);
     document.addEventListener('change', onChange);
     document.addEventListener('click', onClick);
@@ -5218,8 +5233,8 @@ window.NMXP_FONTS={"liliana":"d09GMk9UVE8AACKMAA0AAAAAVUwAACI3AAEAAAAAAAAAAAAAAA
     $('#snapDate').textContent = human(D.snapshotDate);
     drawView(); draw(); drawCloud();
     if (GATE) GATE.onAuthLost = function () { drawCloud(); if (HOSTED) askSignIn(); };
-    if (HOSTED && GATE) { GATE.require({ logo: D.logo, title: 'Proposal Creator' }).then(function () { drawCloud(); drawView(); cloudParams(); resumeJob(); }); return; }
-    cloudParams(); resumeJob();
+    if (HOSTED && GATE) { GATE.require({ logo: D.logo, title: 'Proposal Creator' }).then(function () { drawCloud(); drawView(); if (anew) claimRef(); cloudParams(); resumeJob(); }); return; }
+    if (anew) claimRef(); cloudParams(); resumeJob();
     if (had) toast('Picked up where you left off.');
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();

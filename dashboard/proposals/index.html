@@ -237,7 +237,7 @@ dl.facts dd{text-align:right;font-weight:600;word-break:break-word}
 .in{border:0;background:var(--cream);border-radius:15px;padding:12px 14px}.in:focus{outline:0;box-shadow:0 0 0 3px color-mix(in srgb,var(--orange) 28%,transparent)}
 .seg button{font-weight:500}.opt.rec{background:color-mix(in srgb,var(--orange) 16%,var(--surface))}.tbl tr.rec td{background:color-mix(in srgb,var(--orange) 12%,var(--surface))}
 .toast{border-radius:18px;font-weight:500;padding:14px 20px}.fab{box-shadow:0 14px 30px -14px rgba(24,29,48,.6)!important}
-#dMsg{min-height:120px;line-height:1.6;margin-bottom:12px}
+#dMsg{min-height:84px;line-height:1.6;margin-bottom:12px}
 .danger{color:var(--bad)}.ic.del{color:var(--muted)}.ic.del:hover{color:var(--bad)}
 .ask{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:20px;background:rgba(17,20,30,.5)}
 .ask>div{background:var(--surface);border-radius:28px;padding:26px 28px 24px;width:min(440px,100%)}
@@ -459,15 +459,16 @@ dl.facts dd{text-align:right;font-weight:600;word-break:break-word}
   function low(t) { t = String(t || '').trim(); return /^(Who|What|When|Where|Which|Why|How|Is|Are|Do|Does|Did|Can|Could|Will|Would|Have|Has|Should|Before|By|In|The|End|Early|Mid|Late)\b/.test(t) ? t.charAt(0).toLowerCase() + t.slice(1) : t; }
   function followText(x) {
     var hi = 'Hi' + ((x.client || '').trim() ? ' ' + first(x) : '') + ', ', w = workOf(x), who = x.company ? ' for ' + x.company : '', m = MORE[x.id] || {}, when = saidWhen(x.sentAt || x.date), n = x.followups || 0;
-    if (x.status === 'Won') return hi + 'how is it going with ' + w + '? If there’s something you’d like done differently, tell me and I’ll change it.';
-    if (x.status === 'Lost') return hi + 'I hope ' + w + who + ' worked out well. If something new comes up, I’d be glad to hear about it.';
-    if (x.status === 'Draft' && !x.sentAt) return hi + 'I’m finishing the proposal' + who + '. ' + (m.q ? 'One thing before I send it: ' + low(m.q) : 'Is there anything you want in it that we haven’t talked about?');
-    if (expired(x)) return hi + 'the prices I gave you' + who + ' ran until ' + human(x.validTill) + '. Shall I keep them as they are for another two weeks, or has something changed on your side?';
-    if (x.status === 'In talks') return hi + 'coming back to ' + w + who + '. ' + (m.q ? 'I’m still wondering: ' + low(m.q) : 'Is there anything you still need from me to decide?');
-    if (n === 0) return hi + 'did you get a chance to read what I sent you ' + when + '? ' + (m.idea ? 'The part I’d love to start with is “' + m.idea + '”.' + (m.detail ? ' ' + m.detail : '') + '\n\n' : '') + (m.q ? 'And one question from my side: ' + low(m.q) : 'If you’d rather start smaller, say so and I’ll cut it down.');
-    if (n === 1) return hi + 'me again, about ' + w + who + '. If something in there doesn’t fit, the price or the amount of work, just tell me and I’ll change it. What would make it easier for you?';
-    if (n === 2) return hi + 'I don’t want to keep nudging you. Do you still want ' + w + who + (/^(by|before|in|early|mid|late|within|end)\b/i.test(m.time || '') ? ' ' + low(m.time) : '') + ', or should I ask again next month?';
-    return hi + 'I’ll leave it here for now. When ' + (x.company || 'this') + ' picks it up again, message me and we carry on from the same plan.';
+    /* v158: a line or two, so it is read in one look */
+    if (x.status === 'Won') return hi + 'how is it going with ' + w + '? Anything you’d like done differently?';
+    if (x.status === 'Lost') return hi + 'how did ' + w + ' turn out in the end? If something new comes up, I’d be glad to help.';
+    if (x.status === 'Draft' && !x.sentAt) return hi + 'your proposal is nearly ready. ' + (m.q ? 'One thing first: ' + low(m.q) : 'Anything you want in it that we haven’t talked about?');
+    if (expired(x)) return hi + 'the prices I gave you ran until ' + human(x.validTill) + '. Shall I keep them for two more weeks?';
+    if (x.status === 'In talks') return hi + 'back to ' + w + who + '. ' + (m.q ? 'One question: ' + low(m.q) : 'Is there anything you still need from me to decide?');
+    if (n === 0) return hi + 'did you get to read what I sent ' + when + '? ' + (m.q ? 'One question: ' + low(m.q) : m.idea ? 'I’d love to start with “' + m.idea + '”.' : 'If you’d rather start smaller, just say so.');
+    if (n === 1) return hi + 'me again about ' + w + who + '. If the price or the amount of work doesn’t fit, tell me which and I’ll change it.';
+    if (n === 2) return hi + 'should I still keep time for ' + w + who + (/^(by|before|in|early|mid|late|within|end)\b/i.test(m.time || '') ? ' ' + low(m.time) : '') + ', or ask again next month?';
+    return hi + 'I’ll leave it here for now. When it comes up again, message me and we carry on from the same plan.';
   }
   function loadMore(id) {                                          // the idea, the open question and the date, from the proposal itself
     if (MORE[id] || !G.signedIn()) return; MORE[id] = {};
@@ -480,7 +481,7 @@ dl.facts dd{text-align:right;font-weight:600;word-break:break-word}
       MORE[id] = m; var b = $('#dMsg'); if (b && OPEN === id && TYPED[id] == null) { b.value = followText(itemOf(id)); grow(b); }
     }).catch(function () { delete MORE[id]; });
   }
-  function grow(a) { a.style.height = 'auto'; a.style.height = Math.max(120, a.scrollHeight + 2) + 'px'; }
+  function grow(a) { a.style.height = 'auto'; a.style.height = Math.max(84, a.scrollHeight + 2) + 'px'; }
   function followMail(x) {
     var sub = 'Re: The proposal' + (x.company ? ' for ' + x.company : '');
     return { sub: sub, body: (TYPED[x.id] != null ? TYPED[x.id] : followText(x)) + '\n\nNeeraj\nNMX Labs\nlabsnmx.com' };

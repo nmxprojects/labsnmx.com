@@ -1185,10 +1185,17 @@ window.nmxInsightsLine = function () {
     '- A real interface or web page cannot be generated honestly. For "kind": "screenshot", the prompt is "SCREENSHOT: take it from <URL>: <exactly what to capture and what to highlight>".',
     '- "alt" says plainly what is in the picture, under 125 characters, never starting with "image of". "shows" says in under 25 words what the reader learns from it.',
     '- TABLES: wherever the post compares options, prices, plans, specs, timelines or results, research the real figures and add a {"t": "table", "rows": [...]} block in the body: a header row, 2 to 6 columns, up to 12 rows, short cells, the citation [n] in the cell a number comes from, and "—" where a figure is not published. Never invent a figure. Do not also make a picture of the same data.',
+    'HOW MUCH THERE IS TO LOOK AT (rich, and still a piece to read):',
+    '- No piece goes out as words only. Counting pictures, embedded posts, videos, tables and charts together, and the cover not at all: one or two under 750 words, two to four up to 1,400, three to six above that. A recap, a ranking or a comparison shows each thing it takes apart, one for each, up to eight in all.',
+    '- Choose in this order: the thing itself as its maker published it (the film on YouTube, the reel, the post), then a real picture or screen, then a table or a chart for figures, and a made picture only for what nobody can photograph.',
+    '- When the words are about an advert, a film, a reel or a post, the reader should be able to watch or see it right there: put its official address in "embeds", with "who" and "after". Four live ones at most in a piece, because each slows a phone down; link the others.',
+    '- Spread them. About 350 words is the longest stretch without anything, nothing stands before the second paragraph, and two never follow each other without a few lines between them.',
+    '- Each has a reason the reader notices: the paragraph before it says what to look at. What the text never talks about is decoration, so leave it out. If nothing real can be found for a piece, start an item in "to_check" with "MEDIA:" and say where you looked; never fill the gap with a made-up picture of a real thing.',
     '',
     'TAG THE PEOPLE AND BRANDS (technoX, every write-up):',
     '- For every celebrity, creator, founder, brand and show the piece names, find their own accounts: YouTube channel, Instagram, X, LinkedIn and official site. Open each one and confirm it is official (verified, or linked from their official site). Never a fan page, a parody account or a guess.',
     '- List them in "people" (name, Person or Organization, a role under 12 words, links). The page shows them under "Who’s in this story" and tells Google who the page is about.',
+    '- WHO IS A WHO: the box holds four at most, so put the person or the brand the story is really about first, then only those a reader would want to follow afterwards. A campaign, an advert, a film, an award or its jury, an event, a report and a publication are not a who: they never go in "people". They go in "links", which links their name where the text mentions it. One address for each platform, the account itself; never two pages of the same website.',
     '- In the social captions, tag their official @handles where the post is genuinely about them: Instagram and Threads @handle in the caption, X @handle, LinkedIn @mention of the person or company page. At most 3 tags a caption, only the people and brands central to the story. Suggest an Instagram collaborator in "to_check" as "COLLAB: @handle" when they are the subject.',
     '- Tag for relevance, never for reach alone: nobody mentioned only in passing. Never imply that a person or brand endorses NMX Labs or the post. Never generate or alter a real person’s face, voice or likeness with AI (the Delhi High Court has ordered AI-generated likenesses taken down again and again in 2026, cricketers included); use their official photo unaltered and credited, only where the story is about them, or embed their own post.'
   ].join('\n');
@@ -3520,6 +3527,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
     var c = P.sources.filter(function (s) { return s.url; }).map(function (s) { return s.url; }); if (c.length) o.citation = c;
     var kw = tagsFor(P); if (kw.length) o.keywords = kw.join(', ');                                    // v11
     var ab = N.peopleLD(P); if (ab) o.about = ab;                                                       // v21: who's in this story
+    var mn = N.peopleLD(P, true); if (mn) o.mentions = mn;                                               // v158: named in it, not what it is about
     var al = N.authorLinks(P.author); if (!al.length && a.instagram) al = [a.instagram];                 // v27: the handle on file is the default
     if (al.length) o.author.sameAs = al;                                                                // v21: the author's own profiles
     return o;
@@ -3654,10 +3662,11 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       var hr = t.querySelectorAll('thead tr'); if (hr.length !== 1) return false;
       return Array.prototype.every.call(t.querySelectorAll('td,th'), simple);
     }
+    P.people = N.peopleFromLD(doc);                                                                       // v158: everyone the page tells Google about, also those the box leaves out
     Array.prototype.forEach.call(prose.children, function (el) {
       var tag = el.tagName.toLowerCase(), id = el.id || '';
       if (grabTail(el, tag)) return;
-      if (tag === 'section' && el.classList.contains('sx-people')) { P.people = N.peopleFromSection(el); return; }        // v21
+      if (tag === 'section' && el.classList.contains('sx-people')) { P.people = N.peopleJoin(N.peopleFromSection(el), P.people); return; }        // v21, v158
       if (tag === 'figure' && el.classList.contains('sx')) { var sxb = N.socialFromFigure(el); P.blocks.push(sxb || block('html', { html: el.outerHTML })); return; }
       if (tag === 'h2' && id === 'notes') { mode = 'notes'; return; }
       if (mode === 'notes') {
@@ -3773,7 +3782,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
     s = updateLD(s, /^(BlogPosting|NewsArticle|Article)$/, function (o) {                                     // v21: either type
       if (!o) return null;
       o['@type'] = N.articleType(P);
-      var ab = N.peopleLD(P); if (ab) o.about = ab; else delete o.about;
+      var ab = N.peopleLD(P); if (ab) o.about = ab; else delete o.about; var mn = N.peopleLD(P, true); if (mn) o.mentions = mn; else delete o.mentions;
       var al = N.authorLinks(P.author); if (!al.length) { var ia = (D.authors[P.author] || {}).instagram; if (ia) al = [ia]; }   // v27
       if (al.length && o.author && !Array.isArray(o.author)) o.author.sameAs = al;
       o.headline = P.title; o.description = desc; o.dateModified = P.modified; o.wordCount = wordCount(P);
@@ -4129,14 +4138,32 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
     return out;
   }
   function people(P) { return (P.people || []).filter(function (x) { return x && String(x.name || '').trim(); }); }
+  /* v158: one address for each platform. The account, not three spellings of it, and one website: its front page */
+  function oneEach(L) {
+    var by = {}, out = []; cleanLinks(L).forEach(function (u) { var k = (linkKind(u) || ['web', 'Website'])[1], was = by[k]; if (!was) { by[k] = u; return out.push(k); } if (k === 'Website') { var p = function (z) { try { return new URL(z).pathname.replace(/\/$/, '').length; } catch (e) { return 99; } }; if (p(u) < p(was)) by[k] = u; } });
+    var O = ['Website', 'Instagram', 'YouTube', 'X', 'LinkedIn']; return out.sort(function (a, b) { var x = O.indexOf(a), y = O.indexOf(b); return (x < 0 ? 9 : x) - (y < 0 ? 9 : y); }).map(function (k) { return by[k]; });
+  }
+  /* v158 (30 Dec 2026): WHO belongs in the box.
+     At most four: people, and the brands the story is really about. Everything else keeps its link where the text names it, and Google is told the story mentions it. */
+  var THING = /\b(awards?|honou?rs|prize|festival|lions|one asia|the one show|spikes asia|effies?|abbys?|abby one|d&ad|clios?|pencils?|summit|conference|expo|report|index|survey|study|census|campaign india|adweek|ad age|afaqs|exchange4media|brand equity|financial express|economic times|times of india|the hindu|mint|moneycontrol|the drum|storyboard18|social samosa|medianews4u|best media info|bestmediainfo|reuters|pti)\b/i;
+  var THINGR = /^(?:(?:an?|the)\s+)?(?:[\w’'&.-]+\s+){0,5}?(?:campaigns?|adverts?|ads?|ad films?|films?|commercials?|awards?|award shows?|competition|jury|festival|summit|conference|report|survey|ranking|magazine|publication|publisher|newspaper|journal|news (?:site|outlet|portal|website)|trade (?:title|press|publication|magazine)|spot|jingle|series|song)\b/i;
+  var HUMAN = /\b(founder|co-founder|director|ceo|cmo|cto|chief|head|editor|writer|actor|actress|creator|cricketer|designer|manager|president|singer|artist|host|author|comedian|film-?maker|chair\w*|partner|lead|strategist|copywriter|photographer|professor|influencer|player|captain|minister)\b/i;
+  function isThing(x) { var d = String(x.desc || '').trim(); if (HUMAN.test(d) && x.type !== 'Organization') return false; return !!x.thing || THING.test(x.name) || THINGR.test(d) && !HUMAN.test(d) && !/\b(agency|company|brand|maker|studio|platform|bank|retailer|start-?up|app)\b/i.test(d); }
+  function bodyOf(P) { return ' ' + (P.blocks || []).map(function (b) { return [b.html || ''].concat(b.items || [], [].concat.apply([], b.rows || [])).join(' '); }).concat(P.takeaways || []).join(' ').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').toLowerCase() + ' '; }
+  function named(t, n) { n = String(n || '').toLowerCase().replace(/\s+/g, ' ').trim(); var c = 0, i = -1; if (n.length < 2) return 0; while ((i = t.indexOf(n, i + 1)) > -1) if (!/[a-z0-9]/.test(t.charAt(i - 1)) && !/[a-z0-9]/.test(t.charAt(i + n.length))) c++; return c; }
+  function weigh(P, x, T) { T = T || bodyOf(P); var top = named(' ' + [P.title, P.dek, P.seoTitle].join(' ').replace(/<[^>]+>/g, ' ').toLowerCase() + ' ', x.name), n = named(T, x.name), so = cleanLinks(x.links).some(function (u) { return (linkKind(u) || [])[1] !== 'Website'; }), man = x.type !== 'Organization'; return { top: top, n: n, so: so, man: man, s: (top ? 6 : 0) + Math.min(n, 6) + (man ? 2 : 0) + (so ? 2 : 0) }; }
+  function peopleBox(P) {
+    var L = people(P).filter(function (x) { return cleanLinks(x.links).length || String(x.desc || '').trim(); }), T = bodyOf(P), few = L.length < 3, W = L.map(function (x, i) { var w = weigh(P, x, T); return { x: x, i: i, s: w.s, ok: x.box === true || x.box !== false && !isThing(x) && (T.length < 200 || !!w.top || (w.man || few) && w.n > 0 || w.so && w.n > 1) }; });
+    return W.filter(function (w) { return w.ok; }).sort(function (a, b) { return (b.x.box === true) - (a.x.box === true) || b.s - a.s || a.i - b.i; }).slice(0, 4).sort(function (a, b) { return b.s - a.s || a.i - b.i; }).map(function (w) { return w.x; });
+  }
+  function whyOut(P, x) { if (x.box === false) return 'You left it out.'; if (isThing(x)) return 'A campaign, an award or a magazine, so it stays in the text.'; var w = weigh(P, x); return !w.n && !w.top ? 'The text doesn’t name it.' : !w.top && !w.so ? 'Named in passing, with only a website.' : 'Four others are closer to the story.'; }
   function peopleHTML(P) {
-    var list = people(P).filter(function (x) { return cleanLinks(x.links).length || String(x.desc || '').trim(); });
-    if (!list.length) return '';
+    var list = peopleBox(P); if (!list.length) return '';
     return '\n<section class="sx-people" aria-label="Who’s in this story">\n<p class="sx-people-h">Who’s in this story</p>\n' + list.map(function (x) {
-      var ls = cleanLinks(x.links);
-      return '<div class="sx-person" data-type="' + (x.type === 'Organization' ? 'Organization' : 'Person') + '"><p class="sx-pn">' + escT(String(x.name).trim()) + '</p>' +
+      var ls = oneEach(x.links).slice(0, 4), n = String(x.name).trim();
+      return '<div class="sx-person" data-type="' + (x.type === 'Organization' ? 'Organization' : 'Person') + '"><p class="sx-pn">' + escT(n) + '</p>' +
         (String(x.desc || '').trim() ? '<p class="sx-pd">' + escT(String(x.desc).trim()) + '</p>' : '') +
-        (ls.length ? '<p class="sx-pl">' + ls.map(function (u) { var k = linkKind(u) || ['web', 'Website']; return '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + ICON[k[0]] + k[1] + '</a>'; }).join('') + '</p>' : '') + '</div>';
+        (ls.length ? '<p class="sx-pl">' + ls.map(function (u) { var k = linkKind(u) || ['web', 'Website'], t = k[1] === 'Website' ? n + '’s website' : n + ' on ' + k[1]; return '<a href="' + esc(u) + '" target="_blank" rel="noopener" aria-label="' + esc(t) + '" title="' + esc(t) + '">' + ICON[k[0]] + '</a>'; }).join('') + '</p>' : '') + '</div>';
     }).join('\n') + '\n</section>';
   }
   function peopleFromSection(el) {
@@ -4145,16 +4172,27 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
         desc: ((d.querySelector('.sx-pd') || {}).textContent || '').trim(), links: Array.prototype.map.call(d.querySelectorAll('.sx-pl a[href]'), function (a) { return a.getAttribute('href'); }) };
     });
   }
-  function peopleLD(P) {
-    var list = people(P); if (!list.length) return null;
-    var out = list.map(function (x) {
-      var o = { '@type': x.type === 'Organization' ? 'Organization' : 'Person', name: String(x.name).trim() };
-      if (String(x.desc || '').trim()) o.description = String(x.desc).trim();
-      var ls = cleanLinks(x.links); if (ls.length) o.sameAs = ls;
-      return o;
-    });
+  function ldOf(x) {
+    var o = { '@type': isThing(x) ? 'Thing' : x.type === 'Organization' ? 'Organization' : 'Person', name: String(x.name).trim() };
+    if (String(x.desc || '').trim()) o.description = String(x.desc).trim();
+    var ls = oneEach(x.links); if (ls.length) o.sameAs = ls;
+    return o;
+  }
+  function peopleLD(P, rest) {                                             // about: who the story is about. mentions (v158): everyone else it names
+    var box = peopleBox(P), list = rest ? people(P).filter(function (x) { return box.indexOf(x) < 0 && x.box !== true && named(bodyOf(P), x.name) > 0; }).slice(0, 12) : box; if (!list.length) return null;
+    var out = list.map(ldOf);
     return out.length === 1 ? out[0] : out;
   }
+  function peopleFromLD(doc) {                                             // editing a live post: the page's own data, so nobody gets lost
+    var out = []; Array.prototype.forEach.call(doc.querySelectorAll('script[type="application/ld+json"]'), function (s) { var o; try { o = JSON.parse(s.textContent); } catch (e) { return; } if (!o || !o.headline) return;
+      ['about', 'mentions'].forEach(function (k) { [].concat(o[k] || []).forEach(function (x) { if (!x || !x.name || out.some(function (y) { return y.name === x.name; })) return; var r = { name: x.name, type: x['@type'] === 'Organization' ? 'Organization' : x['@type'] === 'Person' ? 'Person' : 'Organization', desc: x.description || '', links: [].concat(x.sameAs || []) }; if (x['@type'] === 'Thing') r.thing = true; if (k === 'mentions') r.box = false; out.push(r); }); }); });
+    return out;
+  }
+  function peopleJoin(sec, ld) {
+    ld = (ld || []).slice(); var keep = sec.length <= 4; sec.forEach(function (x) { var m = ld.filter(function (y) { return y.name === x.name; })[0]; if (m) { x.links = oneEach(x.links.concat(m.links)); if (m.thing) x.thing = true; ld.splice(ld.indexOf(m), 1); } if (keep) x.box = true; });
+    ld.forEach(function (y) { if (keep) y.box = false; }); return sec.concat(ld);
+  }
+  N.oneEach = oneEach; N.peopleBox = peopleBox; N.whyOut = whyOut; N.isThing = isThing; N.peopleFromLD = peopleFromLD; N.peopleJoin = peopleJoin;
 
   /* ---------------------------------------------------------------- Google: article type, publish time, author links */
   var NEWS_CATS = { 'design-news': 1, 'brand-stories': 1, global: 1 };
@@ -4194,7 +4232,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
   };
 
   /* ---------------------------------------------------------------- styles for the page preview and the tool */
-  N.SX_CSS = ":root{--sx-v:20}\n.prose .sx{margin:2.2em auto;max-width:560px}\n.sx-embed{display:flex;justify-content:center;align-items:flex-start}\n.sx-embed>*{width:100%;max-width:540px}\n.sx .instagram-media,.sx .twitter-tweet,.sx iframe.instagram-media{margin:0 auto!important;min-width:0!important}\n.prose .sx blockquote.sx-fallback{border:1px solid var(--line);border-left:1px solid var(--line);border-radius:18px;padding:0;margin:0;font-size:16px;color:var(--ink);background:var(--surface,#fff);overflow:hidden}\n.sx-fallback a{display:grid;grid-template-columns:48px minmax(0,1fr);column-gap:14px;row-gap:2px;align-items:center;padding:18px 20px;text-decoration:none;color:inherit}\n.sx-fallback a:hover .sx-l2{text-decoration:underline}\n.sx-ic{grid-row:span 2;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;color:#fff;background:#111110}\n.sx-ic svg{width:24px;height:24px;fill:currentColor}\n.sx--instagram .sx-ic{background:linear-gradient(45deg,#f9a03f,#e1306c 50%,#833ab4)}\n.sx--x .sx-ic{background:#111110}\n.sx--linkedin .sx-ic{background:#0a66c2}\n.sx--youtube .sx-ic{background:#ff0033}\n.sx-l1{font-weight:700;line-height:1.3}\n.sx-l2{font-size:14px;color:var(--muted)}\n.sx-li{display:block;width:100%;max-width:540px;margin:0 auto;border:1px solid var(--line);border-radius:14px;background:#fff}\n.sx .video-frame{width:100%}\n.sx .video-frame--short{aspect-ratio:9/16;max-width:360px;margin:0 auto}\n.prose .sx figcaption{margin-top:10px;font-size:14px;line-height:1.5;color:var(--muted);text-align:center}\n.sx-cap{color:var(--ink)}\n.sx-src{white-space:nowrap}\n.sx-on .sx-fallback{display:none}\n.prose .sx-people{margin:2.4em 0 0;border-radius:22px;padding:20px 22px;background:var(--cream);color:var(--ink)}\n.sx-people-h{margin:0 0 10px;font-size:13px;font-weight:700;letter-spacing:.02em;opacity:.72}\n.sx-person+.sx-person{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}\n.prose .sx-pn{margin:0;font-family:var(--font-display);font-size:24px;line-height:1.1}\n.prose .sx-pd{margin:4px 0 0;font-size:15px;line-height:1.5}\n.prose .sx-pl{margin:10px 0 0;display:flex;flex-wrap:wrap;gap:8px}\n.sx-pl a{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:6px 12px;background:var(--surface,#fff);color:var(--ink)}\n.sx-pl a:hover{border-color:var(--ink)}\n.sx-pl svg{width:15px;height:15px;fill:currentColor}\n";
+  N.SX_CSS = ":root{--sx-v:20}\n.prose .sx{margin:2.2em auto;max-width:560px}\n.sx-embed{display:flex;justify-content:center;align-items:flex-start}\n.sx-embed>*{width:100%;max-width:540px}\n.sx .instagram-media,.sx .twitter-tweet,.sx iframe.instagram-media{margin:0 auto!important;min-width:0!important}\n.prose .sx blockquote.sx-fallback{border:1px solid var(--line);border-left:1px solid var(--line);border-radius:18px;padding:0;margin:0;font-size:16px;color:var(--ink);background:var(--surface,#fff);overflow:hidden}\n.sx-fallback a{display:grid;grid-template-columns:48px minmax(0,1fr);column-gap:14px;row-gap:2px;align-items:center;padding:18px 20px;text-decoration:none;color:inherit}\n.sx-fallback a:hover .sx-l2{text-decoration:underline}\n.sx-ic{grid-row:span 2;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;color:#fff;background:#111110}\n.sx-ic svg{width:24px;height:24px;fill:currentColor}\n.sx--instagram .sx-ic{background:linear-gradient(45deg,#f9a03f,#e1306c 50%,#833ab4)}\n.sx--x .sx-ic{background:#111110}\n.sx--linkedin .sx-ic{background:#0a66c2}\n.sx--youtube .sx-ic{background:#ff0033}\n.sx-l1{font-weight:700;line-height:1.3}\n.sx-l2{font-size:14px;color:var(--muted)}\n.sx-li{display:block;width:100%;max-width:540px;margin:0 auto;border:1px solid var(--line);border-radius:14px;background:#fff}\n.sx .video-frame{width:100%}\n.sx .video-frame--short{aspect-ratio:9/16;max-width:360px;margin:0 auto}\n.prose .sx figcaption{margin-top:10px;font-size:14px;line-height:1.5;color:var(--muted);text-align:center}\n.sx-cap{color:var(--ink)}\n.sx-src{white-space:nowrap}\n.sx-on .sx-fallback{display:none}\n.prose .sx-people{margin:2.2em 0 0;border-radius:22px;padding:16px 20px 6px;background:var(--cream);color:var(--ink)}\n.prose .sx-people-h{margin:0 0 4px;font-size:14px;line-height:1.4;font-weight:600;color:var(--ink);opacity:.72}\n.sx-person{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;align-items:center;padding:10px 0}\n.sx-person+.sx-person{border-top:1px solid var(--line)}\n.prose .sx-pn{grid-column:1;margin:0;font-family:var(--font-body);font-size:17px;font-weight:600;line-height:1.3}\n.prose .sx-pd{grid-column:1;margin:1px 0 0;font-size:14.5px;line-height:1.4;color:var(--muted)}\n.prose .sx-pl{grid-column:2;grid-row:1/span 2;margin:0;display:flex;gap:6px}\n.sx-pl a{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;font-size:0;text-decoration:none;background:var(--surface,#fff);color:var(--ink)}\n.sx-pl a:hover,.sx-pl a:focus-visible{background:var(--ink);color:var(--cream)}\n.sx-pl svg{width:16px;height:16px;fill:currentColor}\n@media (max-width:480px){.prose .sx-people{padding:14px 16px 4px}.sx-pl a:nth-child(n+4){display:none}}\n";
   N.V21_CSS = ".pov-v{font-family:var(--font-display);font-style:normal;font-size:20px;line-height:1.45;letter-spacing:-.005em}\n.pov-cell:nth-child(1) .pov-v{font-size:clamp(22px,2.3vw,27px);line-height:1.38}\n.angle p:not(.angle-label){font-family:var(--font-display);font-size:19px;line-height:1.5}\n.nw-take{font-family:var(--font-display);font-size:16.5px;line-height:1.5}\n.nw-take strong{font-family:var(--font-body)}\n" + N.SX_CSS;
   N.SX_JS = "/* NMX Labs \u00b7 social posts in articles (v20, 29 Nov 2026). Written by Content Blog Creator v21; the same file every time.\n   Each <figure class=\"sx\"> in a post holds a plain link card to the original Instagram, X, LinkedIn or YouTube post, so the\n   page is complete without this script. When a card comes near the screen, this loads that platform's own embed script\n   (Instagram's embed.js or X's widgets.js) once, and the live post replaces the card. LinkedIn and YouTube are ordinary\n   lazy iframes. If a platform's script is blocked, the link card simply stays. No cookies or keys of ours are involved. */\n(function () {\n  'use strict';\n  if (window.NMX_SX_LOADED) return; window.NMX_SX_LOADED = true;\n  var doc = document;\n  // site.css from v20 carries these styles; an older site.css gets them from here.\n  if (!getComputedStyle(doc.documentElement).getPropertyValue('--sx-v')) {\n    var st = doc.createElement('style'); st.id = 'sx-css'; st.textContent = \":root{--sx-v:20}\\n.prose .sx{margin:2.2em auto;max-width:560px}\\n.sx-embed{display:flex;justify-content:center;align-items:flex-start}\\n.sx-embed>*{width:100%;max-width:540px}\\n.sx .instagram-media,.sx .twitter-tweet,.sx iframe.instagram-media{margin:0 auto!important;min-width:0!important}\\n.prose .sx blockquote.sx-fallback{border:1px solid var(--line);border-left:1px solid var(--line);border-radius:18px;padding:0;margin:0;font-size:16px;color:var(--ink);background:var(--surface,#fff);overflow:hidden}\\n.sx-fallback a{display:grid;grid-template-columns:48px minmax(0,1fr);column-gap:14px;row-gap:2px;align-items:center;padding:18px 20px;text-decoration:none;color:inherit}\\n.sx-fallback a:hover .sx-l2{text-decoration:underline}\\n.sx-ic{grid-row:span 2;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;color:#fff;background:#111110}\\n.sx-ic svg{width:24px;height:24px;fill:currentColor}\\n.sx--instagram .sx-ic{background:linear-gradient(45deg,#f9a03f,#e1306c 50%,#833ab4)}\\n.sx--x .sx-ic{background:#111110}\\n.sx--linkedin .sx-ic{background:#0a66c2}\\n.sx--youtube .sx-ic{background:#ff0033}\\n.sx-l1{font-weight:700;line-height:1.3}\\n.sx-l2{font-size:14px;color:var(--muted)}\\n.sx-li{display:block;width:100%;max-width:540px;margin:0 auto;border:1px solid var(--line);border-radius:14px;background:#fff}\\n.sx .video-frame{width:100%}\\n.sx .video-frame--short{aspect-ratio:9/16;max-width:360px;margin:0 auto}\\n.prose .sx figcaption{margin-top:10px;font-size:14px;line-height:1.5;color:var(--muted);text-align:center}\\n.sx-cap{color:var(--ink)}\\n.sx-src{white-space:nowrap}\\n.sx-on .sx-fallback{display:none}\\n.prose .sx-people{margin:2.4em 0 0;border-radius:22px;padding:20px 22px;background:var(--cream);color:var(--ink)}\\n.sx-people-h{margin:0 0 10px;font-size:13px;font-weight:700;letter-spacing:.02em;opacity:.72}\\n.sx-person+.sx-person{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}\\n.prose .sx-pn{margin:0;font-family:var(--font-display);font-size:24px;line-height:1.1}\\n.prose .sx-pd{margin:4px 0 0;font-size:15px;line-height:1.5}\\n.prose .sx-pl{margin:10px 0 0;display:flex;flex-wrap:wrap;gap:8px}\\n.sx-pl a{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:6px 12px;background:var(--surface,#fff);color:var(--ink)}\\n.sx-pl a:hover{border-color:var(--ink)}\\n.sx-pl svg{width:15px;height:15px;fill:currentColor}\"; doc.head.appendChild(st);\n  }\n  var SRC = { instagram: 'https://www.instagram.com/embed.js', x: 'https://platform.twitter.com/widgets.js' }, got = {};\n  function dark() { var t = doc.documentElement.getAttribute('data-theme'); return t === 'dark' || (t !== 'light' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches); }\n  function load(kind) {\n    if (got[kind]) return got[kind];\n    got[kind] = new Promise(function (ok, no) { var s = doc.createElement('script'); s.async = true; s.src = SRC[kind]; s.onload = ok; s.onerror = no; doc.body.appendChild(s); });\n    return got[kind];\n  }\n  function show(fig) {\n    var kind = fig.getAttribute('data-sx');\n    if (!SRC[kind] || fig.getAttribute('data-sx-done')) return;\n    fig.setAttribute('data-sx-done', '1');\n    if (kind === 'x') { var q = fig.querySelector('blockquote.twitter-tweet'); if (q && dark()) q.setAttribute('data-theme', 'dark'); }\n    load(kind).then(function () {\n      if (kind === 'instagram' && window.instgrm && instgrm.Embeds) instgrm.Embeds.process();\n      if (kind === 'x' && window.twttr && twttr.widgets) return twttr.widgets.load(fig);\n    }).catch(function () { fig.removeAttribute('data-sx-done'); });\n  }\n  function start() {\n    var figs = Array.prototype.slice.call(doc.querySelectorAll('figure.sx[data-sx=\"instagram\"], figure.sx[data-sx=\"x\"]'));\n    if (!figs.length) return;\n    if (!('IntersectionObserver' in window)) { figs.forEach(show); return; }\n    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { io.unobserve(e.target); show(e.target); } }); }, { rootMargin: '800px 0px' });\n    figs.forEach(function (f) { io.observe(f); });\n  }\n  if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', start); else start();\n})();\n";
   var st = document.createElement('style');
@@ -4782,7 +4820,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       return { id: b.id, t: b.t, keep: true, about: about.slice(0, 400) };
     });
   }
-  function frGate(qs) { return function (o) { return window.NMX_FRAME ? window.NMX_FRAME.gate(o, qs) : null; }; }   // v156: does the answer open with the answer?
+  function frGate(qs, rev) { return function (o) { var a = window.NMX_FRAME ? window.NMX_FRAME.gate(o, qs) : null, M = window.NMX_MEDIA; return M && !rev ? M.join([a, M.gate(o)]) : a; }; }   // v156: does the answer open with the answer? v158: and is there anything to look at?
   function revisePrompt(P, g, kw, aud) {
     var goals = goalLines(g, kw, humanFlags(P)), rewrite = g.interesting || g.seo || g.answers || g.human || g.visuals, bodyOn = rewrite || g.fresh;
     var oldAngle = P.blocks.filter(function (b) { return b.t === 'angle'; })[0], oldPov = P.blocks.filter(function (b) { return b.t === 'pov'; })[0];
@@ -5328,11 +5366,11 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
     (people || []).forEach(function (p) {
       if (!p || !String(p.name || '').trim()) return;
       var name = String(p.name).trim(), ls = (Array.isArray(p.links) ? p.links : [p.links]).map(ok).filter(Boolean);
-      var pl = (players || []).filter(function (x) { return key(x.name) === key(name); })[0]; if (pl && ls.indexOf(pl.url) < 0) ls.push(pl.url);
+      var pl = (players || []).filter(function (x) { return key(x.name) === key(name); })[0]; if (pl && ls.indexOf(pl.url) < 0) ls.push(pl.url); ls = N.oneEach(ls);
       var have = list.filter(function (x) { return key(x.name) === key(name); })[0];
-      if (have) { have.links = (have.links || []).concat(ls.filter(function (u) { return (have.links || []).indexOf(u) < 0; })); if (!String(have.desc || '').trim() && p.role) have.desc = String(p.role).trim(); return; }
+      if (have) { have.links = N.oneEach((have.links || []).concat(ls.filter(function (u) { return (have.links || []).indexOf(u) < 0; }))); if (!String(have.desc || '').trim() && p.role) have.desc = String(p.role).trim(); return; }
       if (!ls.length) return;
-      list.push({ name: name, type: /org|brand|company|show/i.test(p.type || '') ? 'Organization' : 'Person', desc: String(p.role || p.desc || '').trim().slice(0, 120), links: ls.slice(0, 6) });
+      list.push({ name: name, type: /person|creator|founder|human|celebrity/i.test(p.type || '') || !p.type ? 'Person' : 'Organization', desc: String(p.role || p.desc || '').trim().slice(0, 120), links: ls.slice(0, 6), thing: /campaign|award|event|film|advert|publication|report|festival|other|thing/i.test(p.type || '') || undefined });
     });
     P.people = list.slice(0, 12);
   };
@@ -5465,7 +5503,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       if (!Object.keys(gg).some(function (k) { return k !== 'search' && gg[k]; })) return N.toast('Tick at least one thing to improve.', true);
       var kw = ($('[data-aikw]', el) || {}).value || '', aud = ($('[data-aiaud]', el) || {}).value || '';
       busy(true, gg.search ? 'The AI is reading the post and checking the web…' : 'The AI is reading the post…');
-      askAI({ system: SYSTEM(), prompt: revisePrompt(P1, gg, kw.trim(), aud.trim()), search: gg.search ? 6 : 0, max: 16000, title: 'Revise with any AI', check: a === 'revise' && (gg.interesting || gg.seo || gg.answers || gg.human) ? frGate([P1.ask, kw]) : null }).then(function (r) {
+      askAI({ system: SYSTEM(), prompt: revisePrompt(P1, gg, kw.trim(), aud.trim()), search: gg.search ? 6 : 0, max: 16000, title: 'Revise with any AI', check: a === 'revise' && (gg.interesting || gg.seo || gg.answers || gg.human) ? frGate([P1.ask, kw], true) : null }).then(function (r) {
         busy(false); var j = parseJSON(r.text);
         if (a === 'povonly' || a === 'angleonly') j.blocks = null;
         review(P1, j, gg, mode, function () { me.render(); });
@@ -6862,14 +6900,17 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
     // v21: who's in this story (given to Google as "about"), news or guide, and the author's own profile links
     function peopleStep(P) {
       var list = P.people && P.people.length ? P.people : [], h = '';
-      h += '<p class="hint" style="margin:0">The creator, person or brand the post is about. Their profiles show in a “Who’s in this story” box at the end of the post, and Google gets them as <code>about</code> with <code>sameAs</code>, which ties your post to that person in search and AI answers. Add their actual posts in Content with <b>+ Add here › Social post</b>.</p>';
+      h += '<p class="hint" style="margin:0">The creator, person or brand the post is about. Their profiles show in a “Who’s in this story” box at the end of the post, and Google gets them as <code>about</code> with <code>sameAs</code>, which ties your post to that person in search and AI answers. Add their actual posts in Content with <b>+ Add here › Social post</b>. The box holds four at most: people, and brands the story is really about.</p>';
+      var inBox = N.peopleBox(P), others = list.filter(function (x) { return inBox.indexOf(x) < 0 && String(x.name || '').trim() && x.box !== true; });      // v158
       list.forEach(function (x, i) {
-        h += '<div class="pp"><div class="row"><b style="font-size:13px">' + (i ? 'Also in this story' : 'Who it’s about') + '</b><button class="link" type="button" data-act="ppdel" data-i="' + i + '">Remove</button></div>' +
+        if (others.indexOf(x) > -1) return;
+        h += '<div class="pp"><div class="row"><b style="font-size:13px">' + (inBox.indexOf(x) > 0 || !inBox.length && i ? 'Also in this story' : 'Who it’s about') + '</b>' + (String(x.name || '').trim() ? '<button class="link" type="button" data-act="ppbox" data-i="' + i + '">Leave out of the box</button>' : '') + '<button class="link" type="button" data-act="ppdel" data-i="' + i + '">Remove</button></div>' +
           '<div class="two"><label class="f"><span>Name</span><input type="text" data-pp="name" data-i="' + i + '" value="' + esc(x.name || '') + '" placeholder="Sujal Jaiswar"></label>' +
           '<label class="f"><span>A person or a brand?</span><select data-pp="type" data-i="' + i + '"><option value="Person"' + (x.type !== 'Organization' ? ' selected' : '') + '>Person</option><option value="Organization"' + (x.type === 'Organization' ? ' selected' : '') + '>Brand or company</option></select></label></div>' +
           '<label class="f"><span>Who they are <small>one line, shown in the box</small></span><input type="text" data-pp="desc" data-i="' + i + '" value="' + esc(x.desc || '') + '" placeholder="Filmmaker and AI creator from Bengaluru, behind the Desi Batman series"></label>' +
           '<label class="f"><span>Their profiles <small>one link per line: Instagram, X, LinkedIn, YouTube, website</small></span><textarea data-pp="links" data-i="' + i + '" rows="3" placeholder="https://www.instagram.com/sujaljaiswar/&#10;https://youtube.com/@sujaljaiswar">' + escT((x.links || []).join('\n')) + '</textarea></label></div>';
       });
+      if (others.length) h += '<div class="pp-o"><b>Named in the story, not in the box</b><span>Their names are linked where the text mentions them, and Google is told the story names them.</span>' + others.map(function (x) { var i = list.indexOf(x); return '<div><span><b>' + escT(x.name) + '</b> ' + escT(N.whyOut(P, x)) + '</span><button class="link" type="button" data-act="ppbox" data-i="' + i + '">Put in the box</button><button class="link" type="button" data-act="ppdel" data-i="' + i + '">Remove</button></div>'; }).join('') + '</div>';
       h += '<div class="row"><button class="btn btn--sm" type="button" data-act="ppadd">' + (list.length ? 'Add another person or brand' : 'Add who it’s about') + '</button></div>';
       var at = N.articleType(P);
       h += '<div class="gopt"><label class="f"><span>How Google files it <small>' + (P.articleType ? 'your choice' : 'picked from the category; change it if it’s wrong') + '</small></span><select data-f="articleType">' +
@@ -7106,9 +7147,9 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       var P = getP(), t = e.target.closest('[data-act],[data-cmd],[data-add],[data-when],[data-aiadd],[data-aipick],[data-aisugclose],[data-picuse]'); if (!t) return;
       var act = t.getAttribute('data-act');
       if (act === 'regauto') { P.regions = null; me.render(); return; }                // v9
-      if (act === 'ppadd' || act === 'ppdel') {                                           // v21: who's in this story
+      if (act === 'ppadd' || act === 'ppdel' || act === 'ppbox') {                         // v21: who's in this story; v158: in the box or not
         P.people = P.people || [];
-        if (act === 'ppadd') P.people.push({ name: '', type: 'Person', desc: '', links: [] }); else P.people.splice(Number(t.getAttribute('data-i')), 1);
+        if (act === 'ppadd') P.people.push({ name: '', type: 'Person', desc: '', links: [], box: true }); else if (act === 'ppbox') { var bx = P.people[Number(t.getAttribute('data-i'))]; if (bx) bx.box = N.peopleBox(P).indexOf(bx) < 0; } else P.people.splice(Number(t.getAttribute('data-i')), 1);
         $('#ppBox', root).innerHTML = peopleStep(P); refresh(); if (act === 'ppadd') { var pin = $$('[data-pp="name"]', root).pop(); if (pin) pin.focus(); } return;
       }
       if (t.hasAttribute('data-when')) {
@@ -7273,8 +7314,11 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
     function doExport(act, G) {
       var P = getP(), st = $('#expSt', root), c = N.check(P);
       if (c.errs.length) { N.toast(c.errs[0], true); return; }
+      if (/^(site|zip|write)$/.test(act) && !(G && (G.read || G.seen)) && window.NMX_MEDIA && window.NMX_MEDIA.look(P).state === 'bare' && P.mode !== 'edit') {      // v158: words only? He is asked once
+        return window.NMX_MEDIA.stop(P).then(function (ok) { if (ok) doExport(act, Object.assign({}, G || {}, { seen: true, ask: !G })); });
+      }
       if (/^(site|zip|write)$/.test(act) && !(G && G.read) && window.NMX_READ && P.blocks.some(function (b) { return b.t === 'img'; })) {                  // v131: a made-up picture where the real one belongs
-        return window.NMX_READ.gate(P).then(function (ok) { if (ok) doExport(act, Object.assign({}, G || {}, { read: true, ask: !G })); });
+        return window.NMX_READ.gate(P).then(function (ok) { if (ok) doExport(act, Object.assign({}, G || {}, { read: true, ask: !G || !!G.ask })); });
       }
       if (act === 'site' && (!G || G.ask) && window.NMX_SLOT && P.mode === 'new' && P.when !== 'back' && !P.savedToSite) {      // v131: “why no warning or pop-up”: planned for later, so he is asked first
         busy(true, 'Checking the calendar…');
@@ -14275,8 +14319,13 @@ window.Mp4Muxer = Mp4Muxer;
     ['case', 'Case study', 'One company, what they did and what it cost them. Needs a real company and published detail.'],
     ['article', 'Article', 'A subject explained properly: what changed, why it matters, what to do. The everyday one.'],
     ['howto', 'Practical guide', 'Steps a reader follows this week, with the decisions and the traps called out.'],
-    ['opinion', 'Argument', 'A position we are willing to defend, with the strongest case against it answered.']
+    ['opinion', 'Argument', 'A position we are willing to defend, with the strongest case against it answered.'],
+    ['recap', 'Recap', 'The ones worth remembering from a year, a season or an event, and why they stayed.'],
+    ['compare', 'Comparison', 'Two or more things side by side, and which one to take when.'],
+    ['numbers', 'By the numbers', 'A handful of real figures, each with what it means.'],
+    ['story', 'Story', 'One person, brand or object, from the moment something changed to today.']
   ];
+  function okF(f) { return FORMATS.some(function (x) { return x[0] === f; }); }                           // v158
   var DEPTH = [['auto', 'As long as it deserves'], ['600', 'Short, 500 to 700 words'], ['1400', 'Standard, 1,200 to 1,600 words'], ['2000', 'In depth, 1,800 to 2,400 words']];   // v131: the Santa post had to fill 1,200 words
 
   /* ---------------------------------------------------------------- where the radar hunts */
@@ -14304,7 +14353,7 @@ window.Mp4Muxer = Mp4Muxer;
 
 
   /* ---------------------------------------------------------------- state */
-  var BR = { q: '', link: '', take: '', as: 'auto', n: 5, notes: {}, fmt: 'auto', fmt2: '', author: '', topic: '', angle: '', depth: 'auto', readers: 'in', cat: '', idea: null, dir: null };
+  var BR = { q: '', tones: [], tw: '', put: [], hand: {}, say: {}, use: null, link: '', take: '', as: 'auto', n: 5, notes: {}, fmt: 'auto', fmt2: '', author: '', topic: '', angle: '', depth: 'auto', readers: 'in', cat: '', idea: null, dir: null };
   var BI = { at: '', searched: '', note: '', watchlist: [], rejected: '', items: [], fresh: '30', bar: '85', pick: -1 };   // v131: nothing under 85
   try { var sv = JSON.parse(sessionStorage.getItem('nmx-blogresearch2') || 'null'); if (sv) BR = Object.assign(BR, sv); } catch (e) {}
   try { var si = JSON.parse(localStorage.getItem('nmx-blogradar') || sessionStorage.getItem('nmx-blogradar') || 'null'); if (si && si.items) BI = Object.assign(BI, si, { fresh: '30', bar: '85', q: '' }); } catch (e) {}
@@ -14615,6 +14664,30 @@ window.Mp4Muxer = Mp4Muxer;
       'The first two sentences: the claim, and the strongest reason for it.',
       'Then the order: the evidence for it; the strongest case against it, put as well as its own supporters would put it; why we still hold the position, or where we concede; and what we would change our mind about.',
       'The claim has to be one a sensible person could oppose. If nobody could disagree with it, it is not an argument, and the draft has failed.'
+    ].join('\n'),
+    recap: [                                                              // v158
+      'FORMAT: RECAP. The ones worth remembering from a year, a season or an event. It is a choice somebody made, not a list of everything that happened.',
+      'The first two sentences: name the two or three that stayed with people most, and say who says so (us, a jury, the numbers).',
+      'Then one section for each, five to nine in all, the strongest first or in the order they happened, whichever tells it better. Each one gets: what it was, in one plain sentence; the detail that made people talk; a figure or a reaction that proves it, with its date; and what to borrow from it. Show the thing itself in every section: the film, the post, the picture.',
+      'What tied the year together comes near the end, in one short section, only if the examples really show it. Say in one sentence how these were chosen, after the answer. Leave out the ones you cannot prove, however famous. Never rank by a number that was not published.'
+    ].join('\n'),
+    compare: [
+      'FORMAT: COMPARISON. The reader has to choose, or wants to know who did it better.',
+      'The first two sentences: which one, for whom, and the one reason that decides it.',
+      'Then a table with the points that really decide, the same points for each, with dates on every price and figure. Then each option in its own section: where it is better, where it lets people down, who should take it. Then the case where the answer flips.',
+      'Be fair: the weaker one gets its best argument too. No option is recommended for a reason we cannot show.'
+    ].join('\n'),
+    numbers: [
+      'FORMAT: BY THE NUMBERS. Five to eight real figures that together tell the story.',
+      'The first two sentences: the figure that says most, and what it means in plain words.',
+      'Then one short section for each figure. Its heading holds the number. Under it: what was counted, by whom and when; what it means in something a reader knows (a day, a shop, a phone bill); and what it does not prove. Put the ones that belong together in a table or a chart.',
+      'Never an estimate, never a figure without its source, and never two figures compared that were counted in different ways, unless you say so.'
+    ].join('\n'),
+    story: [
+      'FORMAT: STORY. One person, brand or object, followed from the moment something changed to where it stands today.',
+      'The first two sentences: what happened in the end, and what the reader can take from it. Then go back to the moment it started.',
+      'Then in the order things happened: what they wanted, what stood in the way, what they tried first, what it cost, the decision that turned it, and what followed. Keep to real people, real dates and real places from the sources. What someone thought or said is only there if they said so, with the source.',
+      'Headings carry the story on by themselves. If an important year or reason is not known, move on without a remark about it, and put the gap in "to_check".'
     ].join('\n')
   };
 
@@ -14644,21 +14717,21 @@ window.Mp4Muxer = Mp4Muxer;
     var cats = D.categories.map(function (c) { return c[0] + ' (' + c[1] + ')'; }).join(', ');
     var recent = N.postsList().slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; }).slice(0, 25)
       .map(function (p) { return '- ' + p.title + ' (/blog/' + p.slug + '/)'; }).join('\n');
-    var _w = Number((dirChosen() || {}).words) || 0, len = BR.depth === '600' ? '500 to 700' : BR.depth === '2000' ? '1,800 to 2,400' : BR.depth === '1400' ? '1,200 to 1,600' : _w >= 300 ? Math.round(_w * 0.85 / 50) * 50 + ' to ' + (Math.round(_w * 1.15 / 50) * 50).toLocaleString('en-IN') : '700 to 1,000';
-    var who = BR.readers === 'global'
+    var _w = Number((dirChosen() || {}).words) || 0, AK = ask(), len = AK.depth === '600' ? '500 to 700' : AK.depth === '2000' ? '1,800 to 2,400' : AK.depth === '1400' ? '1,200 to 1,600' : _w >= 300 ? Math.round(_w * 0.85 / 50) * 50 + ' to ' + (Math.round(_w * 1.15 / 50) * 50).toLocaleString('en-IN') : '700 to 1,000';
+    var who = AK.readers === 'global'
       ? 'Marketers and brand teams worldwide, with India as one market among several.'
       : 'Founders and marketing teams at Indian brands first, then the wider world. Indian examples lead; global ones follow.';
     return [
       'Research this subject on the web and write a finished NMX Labs blog post about it.',
       '', 'THE SUBJECT, in the editor’s own words: ' + BR.topic.trim(),
       BR.angle.trim() ? 'THE ANGLE WE WANT: ' + BR.angle.trim() : 'No angle has been set: find the one that is genuinely useful and not already written everywhere.',
-      String(BR.take || '').trim() ? 'HIS OWN TAKE, to start from and to test: “' + String(BR.take).trim() + '”' : '',
+      takeOf() ? 'HIS OWN TAKE, to start from and to test: “' + takeOf() + '”' : '',
       String(BR.note || '').trim() ? 'THE EDITOR ASKED FOR THIS CHANGE to the approach below, and it comes first: “' + String(BR.note).trim() + '”' : '',
       '', 'READERS: ' + who,
       'Today is ' + N.human(N.todayIST()) + ' (India).',
       window.nmxInsightsLine(),                                                                 // v49
       '', SHAPES[shape()]
-    ].concat(BR.idea ? leadBlock() : []).concat(foundBlock()).concat(dirBlock()).concat([
+    ].concat(SAY().forWriter(AK)).concat(BR.idea ? leadBlock() : []).concat(foundBlock()).concat(dirBlock()).concat([
       '', '== RESEARCH ==',
       'Search the web before writing. Go to primary sources: the company newsroom or product blog, the regulator or the filing, the documentation, the person who announced it. Trade coverage is for confirming a fact and for finding the primary source, never as the source itself.',
       'Everything factual in the draft must come from a page you actually opened. Number every one in "sources" and cite it in the text as [1], [2]. If you could not verify something, leave it out and name it in "to_check".',
@@ -14666,7 +14739,7 @@ window.Mp4Muxer = Mp4Muxer;
       '', '== WHO IS WRITING ==', voiceOf(defaultAuthor()),
       '', HUMAN,
       '', '== THE PIECE ==',
-      'Length ' + len + ' words' + (BR.depth === 'auto' || !BR.depth ? ', and shorter if the story is told sooner: never stretch it to reach a number' : '') + '. The summary (dek) answers, in two or three sentences, what this is and why the reader should care. Then sections with H2s. Short paragraphs. At most one bullet list unless the format above asks for more.',
+      'Length ' + len + ' words' + (AK.depth === 'auto' || !AK.depth ? ', and shorter if the story is told sooner: never stretch it to reach a number' : '') + '. The summary (dek) answers, in two or three sentences, what this is and why the reader should care. Then sections with H2s. Short paragraphs. At most one bullet list unless the format above asks for more.',
       'Pick the best category slug from: ' + cats + (BR.cat ? '\nWe would use "' + BR.cat + '" unless the research says otherwise.' : ''),
       'Our recent posts. Link to one with [text](/blog/slug/) only where it genuinely helps the reader, and do not cover the same ground again:\n' + recent,
       '', 'Answer with this JSON and nothing else:',
@@ -14675,7 +14748,7 @@ window.Mp4Muxer = Mp4Muxer;
       '  "angle": { "title": "", "paragraphs": [""] }, ' + NR.POV_SPEC + ',',
       '  "faq": [ { "q": "", "a": "" } ], "sources": [ { "text": "Publisher, date: what it says", "url": "https://" } ],',
       '  ' + NR.SOCIAL_SPEC + ', "to_check": ["anything to verify, and every gap where no number is published"] }'
-    ]).join('\n');
+    ]).concat(SAY().any(AK) ? ['', SAY().last(AK)] : []).join('\n');
   }
 
   /* ================================================================ the screen (v131, 25 Dec 2026)
@@ -14693,7 +14766,19 @@ window.Mp4Muxer = Mp4Muxer;
   var MIN = 85, MAX = { originality: 20, evidence: 20, relevance: 15, discovery: 15, implications: 10, timeliness: 10, discussion: 10 };
   var PARTS = [['originality', 'Original'], ['evidence', 'Proven'], ['relevance', 'For our readers'], ['discovery', 'Unexpected'], ['implications', 'Matters'], ['timeliness', 'Good moment'], ['discussion', 'Gets people talking']];
   function total(s) { if (!s || typeof s !== 'object') return Number(s) || 0; var n = 0, any = false; Object.keys(MAX).forEach(function (k) { if (s[k] != null && s[k] !== '') { any = true; n += Math.max(0, Math.min(MAX[k], Number(s[k]) || 0)); } }); return any ? Math.round(n) : Number(s.total) || 0; }   // the parts are added here, not taken from the AI's own sum
-  function subject() { return String(BR.q || '').trim(); }
+  /* v158: what he asked for. Pressed by hand it counts as pressed; otherwise it is read out of “Topic - … Tone and style - …”, and shown back to him */
+  var SY = null; function SAY() { return SY || (SY = window.NMX_SAY); }
+  var RD = { t: null, r: null }; function typed() { if (RD.t !== BR.q) { RD.t = BR.q; RD.r = SAY().read(BR.q); } return RD.r; }
+  function ask(form) {
+    if (BR.use && !form) return BR.use;                                   // the approach he picked, in the tone he picked it in
+    var r = typed(), h = BR.hand || {}, W = [r.tone, String(BR.tw || '').trim()].filter(Boolean).join('; ');
+    return { topic: r.topic, tones: h.tones ? BR.tones || [] : r.tones.length ? r.tones : fromWords(BR.tw), words: W, hand: !!(h.tones && (BR.tones || []).length && W), put: h.put ? BR.put || [] : r.put, fmt: h.fmt || BR.fmt !== 'auto' ? BR.fmt : r.fmt || 'auto', depth: h.depth || BR.depth !== 'auto' ? BR.depth : r.depth || 'auto', readers: h.readers || BR.readers !== 'in' ? BR.readers : r.readers || BR.readers };
+  }
+  function fromWords(t) { return t ? SAY().read('Topic: x\nTone: ' + t).tones : []; }
+  function takeOf() { return [String(BR.take || '').trim(), typed().take].filter(Boolean).join('. '); }
+  function again(a) { clearAsk(); if (!a) return; BR.tones = a.tones || []; BR.put = a.put || []; BR.tw = a.words || ''; if (a.fmt) BR.fmt = a.fmt; if (a.depth) BR.depth = a.depth; if (a.readers) BR.readers = a.readers; BR.hand = { tones: 1, put: 1 }; }
+  function clearAsk() { BR.tones = []; BR.put = []; BR.tw = ''; BR.hand = {}; BR.use = null; BR.fmt = 'auto'; }
+  function subject() { return String(typed().topic || '').trim(); }
   function linkIn(t) { var m = /https?:\/\/[^\s<>"“”]+/i.exec(String(t || '')); return m ? m[0].replace(/[).,;]+$/, '') : ''; }
   var HEARD = /\b(i (?:just |also )?(?:heard|read somewhere|saw somewhere)|heard (?:that|about|from)|someone (?:said|told)|people are saying|they say|apparently|supposedly|reportedly|is it true|rumou?rs?|sun[aei] (?:hai|tha|h)\b|sunne (?:me|mein)|kya (?:yeh |ye )?sach)/i;
   function kind() { if (BR.as && BR.as !== 'auto') return BR.as; var t = subject(), l = linkIn(t); if (HEARD.test(t)) return 'heard'; if (l && t.replace(l, '').trim().length < 25) return 'link'; return 'subject'; }
@@ -14702,18 +14787,18 @@ window.Mp4Muxer = Mp4Muxer;
   /* ---- the prompt: check it, read around it, then N ways to write it */
   function part(T, a, b) { var i = T.indexOf(a), j = b ? T.indexOf(b, i + 5) : T.length; return i < 0 ? '' : T.slice(i, j < 0 ? T.length : j).trim(); }   // the radar's own rules, word for word
   function approachPrompt(more) {
-    var T = ideaPrompt({ q: '', fresh: 'any', want: 1, readers: BR.readers, terr: [], hunt: [] }), k = kind(), l = BR.link || linkIn(BR.q), a = defaultAuthor(), au = D.authors[a] || {}, n = Number(BR.n) || 5;
-    var O = (window.NMX_PIC && window.NMX_PIC.ORIGINAL) || '', fm = FORMATS.filter(function (f) { return f[0] === BR.fmt; })[0];
+    var AK = ask(true), T = ideaPrompt({ q: '', fresh: 'any', want: 1, readers: AK.readers, terr: [], hunt: [] }), k = kind(), l = BR.link || linkIn(BR.q), a = defaultAuthor(), au = D.authors[a] || {}, n = Number(BR.n) || 5;
+    var O = (window.NMX_PIC && window.NMX_PIC.ORIGINAL) || '', fm = FORMATS.filter(function (f) { return f[0] === AK.fmt; })[0], toned = AK.tones.length || AK.words;
     return ['⟦ROOM:b⟧',
       (window.NMX_PRINCIPLES_RESEARCH ? window.NMX_PRINCIPLES_RESEARCH + '\n' : ''),
       'You are the editor at NMX Labs (labsnmx.com: marketing, advertising, branding, design and AI, for Indian and global readers). Today is ' + N.human(N.todayIST()) + ' (India).',
       'Neeraj wants to write one blog post, about one thing. Understand it properly first. Then bring him ' + n + ' different ways to write it, so he can pick the one he would want to read himself. The subject is his and it is settled: never swap it for a better one and never widen it into a trend piece.',
       '', 'WHAT HE WANTS TO WRITE ABOUT, in his words: “' + subject() + '”',
       l ? 'THE PAGE TO START FROM (open it and read it first): ' + l : '',
-      String(BR.take || '').trim() ? 'HIS OWN TAKE (start from it, test it, and tell him plainly if the facts disagree): “' + String(BR.take).trim() + '”' : '',
+      takeOf() ? 'HIS OWN TAKE (start from it, test it, and tell him plainly if the facts disagree): “' + takeOf() + '”' : '',
       k === 'heard' ? 'He heard this somewhere, so nothing in it is a fact yet. Check it before anything else.' : k === 'link' ? 'He came across this page. Find out what is really behind it, and whether it is true.' : 'He simply wants to write about it. It needs no news peg. If there is a claim inside it, check that too.',
-      'READERS: ' + (BR.readers === 'global' ? 'marketers, founders, designers and agency people worldwide, with India as one market among several.' : 'founders and marketing teams at Indian brands first, then advertising, design and agency people, then the wider world.'),
-      'Signed by: ' + (au.name || 'the studio') + '.', window.nmxInsightsLine ? window.nmxInsightsLine() : ''].concat(BR.idea ? leadBlock() : []).concat([
+      'READERS: ' + (AK.readers === 'global' ? 'marketers, founders, designers and agency people worldwide, with India as one market among several.' : 'founders and marketing teams at Indian brands first, then advertising, design and agency people, then the wider world.'),
+      'Signed by: ' + (au.name || 'the studio') + '.', window.nmxInsightsLine ? window.nmxInsightsLine() : ''].concat(SAY().forWriter(AK)).concat(BR.idea ? leadBlock() : []).concat([
       '', '== 1. KNOW IT BEFORE YOU PITCH IT ==',
       '1. Pin down exactly what it is: who, what, when, how much. If it is a claim, write the exact claim in "claim".',
       '2. Find the ORIGIN: the company’s, platform’s, regulator’s or brand’s own page, filing or announcement, or the named person’s own post. Search widely: official newsrooms, product blogs, changelogs, filings (MCA, SEBI, SEC), regulators, the people’s own X and LinkedIn posts, credible trade press, and what practitioners are saying. Use at least 6 different searches.',
@@ -14733,15 +14818,16 @@ window.Mp4Muxer = Mp4Muxer;
       '1. They must differ in stance and structure, not only in headline: a different person at the centre, a different question answered, a different place to start. At least one must be unlike anything already published on the subject.',
       '2. "starts" is the first two or three sentences exactly as they would be printed, in full sentences, in the voice of HOW THIS SHOULD SOUND at the top, made of facts you found. Not a description of an opening. The first two answer "question", the way HOW EVERY POST IS BUILT asks, and each approach answers a question of its own. Neeraj chooses by reading these, so write each as if it were already going out.',
       '3. "point" is what a reader goes away with and could tell a friend, in one plain sentence. If you can’t write that sentence, drop the approach.',
-      '4. Pick the tone from the subject: serious subjects stay measured; light or cultural ones may carry dry wit. Fair to the people in it, always.',
+      toned ? '4. The tone is decided (THE TONE AND STYLE NEERAJ ASKED FOR, above). Every headline, every "starts" and every "point" is already written in it, so that he can hear it. The approaches differ in what they say, not in whether they follow the tone. Fair to the people in it, always.' : '4. Pick the tone from the subject: serious subjects stay measured; light or cultural ones may carry dry wit. Fair to the people in it, always. Where the subject allows it, let one approach be clearly lighter than the rest and one clearly bolder, so that he has a choice of tone too.',
       '5. "voice" is one of: "plain (mostly impersonal)", "studio we", "author I, sparingly". Even with "author I", "I" appears at most three times. Choose by what the piece needs and say why in one line.',
       '6. "words" is as long as the story deserves and no longer: 400 to 600 for a small thing, 700 to 1,000 for most, more only when there really is that much to tell. Never stretch a story to fill a length.',
-      '7. "pictures" lists what each approach needs to show, in order: "original" for anything that exists (say what and on which page), "made" only for an idea or a feeling nobody can photograph, "table" for figures. As few as the piece needs. None is a fine answer.',
+      '7. "pictures" lists what each approach needs to show, in order: "original" for anything that exists (say what and on which page), "made" only for an idea or a feeling nobody can photograph, "table" for figures, "post" for the official film, reel or post itself, embedded where the words talk about it (its address goes in "page"). As few as the piece needs, and never none: a reader should have something to look at about every 350 words. For a recap or a comparison, one for each thing it takes apart.',
       '8. "seo" is the search plan for that approach. Use what you actually saw while searching (autocomplete, People also ask, related searches, who ranks). State honestly how crowded it is. We cannot promise a ranking, so never say we will rank.',
       '9. "send" is an editorial judgement of who would forward it, to whom, on which app, and the line they would quote with it. It is not a forecast. Never promise reach. An approach that needs a claim we cannot verify scores low.',
       '10. Name the research cost honestly: what extra evidence this approach needs.',
-      fm ? '11. He asked for this kind of piece: ' + fm[1] + ' (' + fm[2] + '). Every approach is that kind.' : '11. "format" is the shape that suits the approach: case (one company, what they did), article (a subject explained), howto (steps a reader follows), opinion (a position we defend). Mix them.',
+      fm ? '11. He asked for this kind of piece: ' + fm[1] + ' (' + fm[2] + '). Every approach is that kind.' : '11. "format" is the shape that suits the approach: case (one company, what they did), article (a subject explained), howto (steps a reader follows), opinion (a position we defend), recap (the ones worth remembering, and why), compare (side by side, with a verdict), numbers (a few figures that tell it), story (one person, brand or object, from the moment something changed). Mix them.',
       '12. Recommend one and say why in a sentence.',
+      '13. "also" is the same opening said in two other tones' + (toned ? ', one calmer than he asked for and one that goes a step further' : ' that suit the subject') + ', so that he can hear the difference and choose. The same facts in the same order, only the voice changes, and the answer still comes first.',
       'STYLES TO DRAW ON (mix or adapt, do not just list them):', STYLE_MENU.map(function (x) { return '- ' + x; }).join('\n'),
       'AN APPROACH SCORES LOW, AND SAYS WHY IN "held", when: somebody has already published that argument and we would add nothing; it is a press release or a product launch with no second thought attached to it; its only evidence is one comment, one post or one screenshot, with nothing independent behind it; it is general ("why storytelling matters"); it repeats a post of ours; or it rests on a page you could not open. It still comes back, as complete as the others, because Neeraj reads these too and may write one anyway. What never comes back is anything you made up.',
       more && more.length ? 'HE HAS SEEN THESE ALREADY, so bring different ones: ' + more.map(function (x) { return '“' + plain(x.headline) + '”'; }).join('; ') + '.' : '',
@@ -14760,23 +14846,24 @@ window.Mp4Muxer = Mp4Muxer;
       '  "sources": [ { "n": 1, "title": "Publisher or account: what it is", "url": "https://", "published": "" } ],',
       '  "recommended": "a1", "recommended_why": "one sentence",',
       '  "approaches": [ { "id": "a1", "name": "3 to 6 words", "question": "what this reader would type or ask, in their own words", "headline": "specific, sentence case, under 90 characters, not clickbait", "starts": "the first two or three sentences, as they would be printed", "point": "", "for": "who exactly it is for", "send": "who would send it to whom, and what they would write with it, under 30 words", "share_on": ["WhatsApp", "LinkedIn", "Instagram", "X"],',
-      '      "format": "case | article | howto | opinion", "style": "one phrase", "tone": "serious | measured | dry wit | warm | playful", "voice": "", "voice_why": "under 20 words", "angle": "the argument in one sentence", "words": 800,',
-      '      "pictures": [ { "what": "", "source": "original | made | table", "page": "https:// if original" } ], "needs": "under 25 words", "risk": "under 25 words", "already_covered": "the closest existing piece and how this differs, or: nothing found",',
+      '      "also": [ { "tone": "another tone, in 1 to 3 words", "starts": "the same opening, said that way" } ],',
+      '      "format": "case | article | howto | opinion | recap | compare | numbers | story", "style": "one phrase", "tone": "' + (toned ? 'the tone he asked for, as this approach uses it, in 1 to 4 words' : 'serious | measured | dry wit | warm | playful | bold') + '", "voice": "", "voice_why": "under 20 words", "angle": "the argument in one sentence", "words": 800,',
+      '      "pictures": [ { "what": "", "source": "original | made | table | post", "page": "https:// if original or post" } ], "needs": "under 25 words", "risk": "under 25 words", "already_covered": "the closest existing piece and how this differs, or: nothing found",',
       '      "score": { "total": 0, "originality": 0, "evidence": 0, "relevance": 0, "discovery": 0, "implications": 0, "timeliness": 0, "discussion": 0 }, "score_why": "under 25 words: what earns it, and what holds it back", "held": "what holds it back, if it scores under ' + MIN + ', else empty", "lift": "what would lift it over the line, else empty",',
       '      "seo": { "target_query": "the exact phrase a person would type into Google for this", "intent": "informational | comparison | how-to | news | decision", "also_asked": ["3 to 5 real People-also-ask style questions"], "related": ["3 to 5 related searches or terms seen moving"], "surfaces": ["where this could be shown: Google Search | Discover | Top stories | AI Overviews | YouTube"], "surfaces_why": "under 30 words", "fit": "strong | medium | weak", "fit_why": "under 25 words: how crowded the results are and where we could get in, from what you saw. No search volumes: do not invent numbers.", "title_tag": "under 60 characters", "meta": "under 155 characters" } } ],',
       '  "left_out": [ { "headline": "", "angle": "the argument in one sentence", "score": 0, "why": "under 20 words" } ],',
-      '  "no_results": "ONLY if you found no way at all to write it: one sentence on exactly what you searched and what stood in the way" }']).filter(function (x, i, L) { return !(x === '' && L[i - 1] === ''); }).join('\n');
+      '  "no_results": "ONLY if you found no way at all to write it: one sentence on exactly what you searched and what stood in the way" }', SAY().last(AK)]).filter(function (x, i, L) { return !(x === '' && L[i - 1] === ''); }).join('\n');
   }
   function run(more) {
-    readBox(); if (!subject() && !BR.link) { N.toast('Say what you want to write about first.', true); var q = $('#brQ', sec); if (q) q.focus(); return; }
+    readBox(); BR.use = null; if (!subject() && !BR.link) { N.toast('Say what you want to write about first.', true); var q = $('#brQ', sec); if (q) q.focus(); return; }
     var k = kind(), old = more && RES && RES.j ? RES.j.approaches || [] : [], gone = more && RES && RES.j ? RES.j.gone || [] : [], q0 = subject();
     NR.busy(true, k === 'heard' ? 'Checking what you heard, then finding the ways to write it…' : k === 'link' ? 'Reading the page and everything around it…' : 'Reading around it, then finding the ways to write it…');
     NR.ask({ system: NR.SYSTEM(), prompt: approachPrompt(old.concat(gone)), search: 14, max: 24000, title: (BR.n || 5) + ' ways to write it, with any AI', exploring: q0.replace(/\s+/g, ' ').slice(0, 170) }).then(function (r) {
       var j = NR.parseJSON(r.text), L = (j.approaches || j.items || []).filter(function (x) { return x && x.headline; }); NR.busy(false);
       if (!L.length && !(j.found || []).length) { N.toast(plain(j.no_results) || 'No approaches came back. Try again, or say a little more about it.', true); return; }
-      L.forEach(function (x, i) { x.id = 'a' + (old.length + i + 1) + '-' + Date.now().toString(36).slice(-3); x._t = total(x.score); if (['case', 'article', 'howto', 'opinion'].indexOf(x.format) < 0) x.format = 'article'; });
+      L.forEach(function (x, i) { x.id = 'a' + (old.length + i + 1) + '-' + Date.now().toString(36).slice(-3); x._t = total(x.score); if (!okF(x.format)) x.format = 'article'; });
       var rec = L[(parseInt(String(j.recommended || '').replace(/\D/g, ''), 10) || 1) - 1]; L.forEach(function (x) { x._rec = x === rec && x._t >= MIN; });
-      if (old.length) { RES.j.approaches = old.concat(L); RES.j.left_out = (RES.j.left_out || []).concat(j.left_out || []); RES.at = Date.now(); } else { shelve(); OLD = OLD.filter(function (x) { return x.q !== q0; }); keepOld(); j.approaches = L; RES = { q: q0, link: BR.link || '', kind: k, at: Date.now(), j: j, idea: BR.idea || null, take: BR.take || '' }; }
+      if (old.length) { RES.j.approaches = old.concat(L); RES.j.left_out = (RES.j.left_out || []).concat(j.left_out || []); RES.at = Date.now(); } else { shelve(); OLD = OLD.filter(function (x) { return x.q !== q0; }); keepOld(); j.approaches = L; RES = { q: q0, link: BR.link || '', kind: k, at: Date.now(), j: j, idea: BR.idea || null, take: takeOf(), ask: ask(true) }; }
       keepRes(); draw(); var el = $('#bwRes', sec); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
       var ok = L.filter(function (x) { return x._t >= MIN; }).length; N.toast(ok ? ok + (ok === 1 ? ' way' : ' ways') + ' to write it' + (L.length > ok ? ', and ' + (L.length - ok) + ' under ' + MIN + ' below' : '') + '. Read the first lines and pick one.' : 'Nothing reached ' + MIN + ' this time. All of them are here in full, with what holds them back.');
     }).catch(function (e) { NR.busy(false); if (!e || !e.stopped) N.toast((e && e.message) || 'The AI didn’t answer.', true); });
@@ -14790,8 +14877,15 @@ window.Mp4Muxer = Mp4Muxer;
       (j.not_proven || []).length ? 'Never state anything under "not_proven" as a fact.' : '', (j.out_there || []).length ? 'Other people have written about this (listed in "out_there"). Don’t repeat them: give the reader what is in "missing".' : '',
       (j.originals || []).length ? 'THE REAL THINGS TO SHOW are in "originals". Use them for the pictures ("source": "original") where the words are about them.' : '', plain(j.people) ? 'Where you use what people say, quote at most one short phrase, name the platform and link the thread in sources. A comment is a voice, never evidence on its own.' : ''].filter(Boolean);
   }
+  function toneOf(x) {                                                    // v158: the tone he left the card on: { i: -1 as it stands, 0.. one of "also", or a key }
+    var v = (BR.say || {})[x.id], al = (x.also || []).filter(function (y) { return y && plain(y.starts) && plain(y.tone); }).slice(0, 3); if (v == null || v === '-1') return { v: '-1', L: al }; if (/^\d+$/.test(v) && al[v]) return { v: v, L: al, tone: plain(al[v].tone), starts: plain(al[v].starts) };
+    var t = SAY().tone(v); return t ? { v: v, L: al, tone: t[1], key: v } : { v: '-1', L: al };
+  }
+  function askFor(x) {                                                    // what goes to the writer: his order as it stands now, or as it stood when this subject was looked into
+    var now = RES && RES.q === subject() ? ask(true) : (RES && RES.ask) || { tones: [], words: '', put: [], fmt: 'auto', depth: 'auto', readers: BR.readers }, t = toneOf(x), a = Object.assign({}, now); if (t.v !== '-1') { a.tones = t.key ? [t.key] : fromWords(t.tone); a.words = t.key ? '' : t.tone; a.hand = false; } a.chosen = t.v !== '-1'; return a;
+  }
   function pick(id) {                                                     // v156: whatever it scored
-    var x = ((RES && RES.j && RES.j.approaches) || []).filter(function (a) { return a.id === id; })[0]; if (!x) return;
+    var x = ((RES && RES.j && RES.j.approaches) || []).filter(function (a) { return a.id === id; })[0]; if (!x) return; BR.use = null; var AF = askFor(x), tn = toneOf(x); if (tn.v !== '-1') x = Object.assign({}, x, { tone: tn.tone, starts: tn.starts || x.starts || x.opening, _again: !tn.starts }); BR.use = AF;
     BR.topic = RES.q || plain(x.headline); BR.angle = plain(x.angle || x.point || ''); BR.fmt2 = x.format; BR.idea = RES.idea || null; BR.dir = { key: dirKey(), options: [x], pick: x.id, ok: true }; BR.note = String(BR.notes && BR.notes[id] || ''); save(); doWrite();
   }
 
@@ -14799,22 +14893,67 @@ window.Mp4Muxer = Mp4Muxer;
   var ICO = { heard: '<path d="M4 9.5v5h3l4 3.5V6L7 9.5zM15 9a4 4 0 0 1 0 6M17.5 6.5a8 8 0 0 1 0 11"/>', link: '<path d="M10 14a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.7-5.7L12 7M14 10a4 4 0 0 0-6-.4l-3 3a4 4 0 0 0 5.7 5.7L12 17"/>', subject: '<path d="M4 20l1-4.200L15.800 5l3.200 3.200L8.200 19zM13.500 7.300l3.200 3.200"/>' };
   function ico(k) { return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + ICO[k] + '</svg>'; }
   function chips(name, L, cur) { return '<div class="bw-ch" role="radiogroup">' + L.map(function (x) { return '<label class="' + (String(x[0]) === String(cur) ? 'on' : '') + '"' + (x[2] ? ' title="' + esc(x[2]) + '"' : '') + '><input type="radio" name="' + name + '" value="' + esc(x[0]) + '"' + (String(x[0]) === String(cur) ? ' checked' : '') + '>' + escT(x[1]) + '</label>'; }).join('') + '</div>'; }
-  function saysHTML() { var t = subject(), k = kind(); if (!t) return '<span>Something you heard, a subject you like, a question, or a link. A line is enough.</span>'; return ico(k) + '<span><b>' + KINDS[k][0] + '.</b> ' + KINDS[k][1] + '</span>'; }
+  function saysHTML() { var t = subject(), k = kind(); if (!t) return '<span>Something you heard, a subject you like, a question, or a link. A line is enough.</span>'; return ico(k) + '<div><span><b>' + KINDS[k][0] + '.</b> ' + KINDS[k][1] + '</span>' + readHTML() + '</div>'; }
   function slotHTML() { var s = window.NMX_SLOT && window.NMX_SLOT.held && window.NMX_SLOT.held('blog'); if (!s) return ''; var d = s.day ? new Date(s.day + 'T12:00:00+05:30').toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' }) : ''; return '<p class="br-slot">For <b>' + escT(d + (s.time ? ', ' + window.NMX_SLOT.t12(s.time) : '')) + '</b> on your calendar. <button type="button" class="link" data-bwslot>Not for that</button></p>'; }
+  /* ---- v158: the form. Topic, tone, kind of piece and what goes in it: press them, or write them in your own words. Both are understood, and shown back */
+  function many(name, L, cur) { return '<div class="bw-ch bw-many" role="group" aria-label="' + (name === 'bwTone' ? 'Tone' : 'Put in it') + '">' + L.map(function (x) { var on = cur.indexOf(x[0]) > -1; return '<label class="' + (on ? 'on' : '') + '"' + (name === 'bwTone' ? ' title="' + esc(x[2]) + '"' : '') + '><input type="checkbox" name="' + name + '" value="' + esc(x[0]) + '"' + (on ? ' checked' : '') + '>' + escT(x[1]) + '</label>'; }).join('') + '</div>'; }
+  function hearHTML(a) {
+    var T = a.tones.map(function (k) { return SAY().tone(k); }).filter(Boolean); if (!T.length) return a.words ? '<span>The desk goes by your own words.</span>' : '<span>Pick one or two, or let the desk pick what suits the subject.</span>';
+    return T.map(function (t) { return '<span><b>' + escT(t[1]) + '</b> sounds like: “' + escT(t[4]) + '”</span>'; }).join('');
+  }
+  function readHTML() {                                                    // what the desk understood from his own lines, in one sentence
+    var r = typed(), k = ask(true), f = FORMATS.filter(function (x) { return x[0] === k.fmt; })[0], T = SAY().said(k), P0 = k.put.map(function (y) { return (SAY().PUT.filter(function (z) { return z[0] === y; })[0] || ['', ''])[1].toLowerCase(); }); if (!r.labelled && !r.tone) return '';
+    return '<span class="bw-read"><b>Understood.</b> The topic is “' + escT(r.topic.replace(/\.$/, '')) + '”' + (T ? ', the tone ' + escT(T.toLowerCase()) : '') + (f ? ', as ' + (/^a /.test(f[1].toLowerCase()) || f[0] === 'numbers' ? '' : /^[aeiou]/i.test(f[1]) ? 'an ' : 'a ') + escT(f[1].toLowerCase()) : '') + (P0.length ? ', with ' + escT(P0.length > 1 ? P0.slice(0, -1).join(', ') + ' and ' + P0[P0.length - 1] : P0[0]) : '') + '. Your own words go along as you wrote them.</span>';
+  }
+  function sumOf() {
+    var a = defaultAuthor(), k = ask(true), sum = []; if (k.depth !== 'auto') sum.push((DEPTH.filter(function (d) { return d[0] === k.depth; })[0] || ['', ''])[1].split(',')[0]); if (k.readers === 'global') sum.push('Worldwide'); if (BR.as && BR.as !== 'auto') sum.push(KINDS[BR.as][0]); sum.push('Signed by ' + ((D.authors[a] || {}).name || a)); if (takeOf()) sum.push('Your take added'); return sum.join(', ');
+  }
+  /* subjects to start from: what is coming up, what the desk already found, and questions that hold all year */
+  var ALLYEAR = ['Which Indian ads worked without a celebrity?', 'Do festival discounts still sell, or do they only move the sale?', 'Why do app notifications talk like friends now?', 'What makes people keep a brand’s paper bag?', 'When does a rebrand pay off, and when doesn’t it?', 'What do people really do with the QR code on a pack?', 'How do small shops sell through WhatsApp Status?', 'Can AI write a line people remember?', 'Why are so many new logos round and soft?', 'What does a jingle still do for a brand?', 'Who still opens a newsletter, and why?', 'What makes a shop sign work from a moving scooter?', 'Why do brands answer trolls, and when should they not?', 'What makes someone save a post instead of liking it?', 'How does a premium pack feel premium in the hand?'], TP = 0, TPO = false;
+  function topicList() {
+    var now = N.todayIST(), end = new Date(Date.now() + 45 * 864e5).toISOString().slice(0, 10), have = N.postsList().map(function (p) { return String(p.title || '').toLowerCase(); }), M = ((window.NMX_DESK && window.NMX_DESK.cal && window.NMX_DESK.cal.moments) || []).map(function (m) { return { d: m.d || m[0], n: String(m.n || m[1] || '').replace(/ ~$/, ''), a: String(m.angle || m[4] || '') }; }).filter(function (m) { return m.a && m.d >= now && m.d <= end; }).map(function (m) { return [m.a, 'For ' + m.n]; });
+    var R0 = (BI.items || []).filter(function (x) { return total(x.score) >= MIN && !x.turned_down; }).slice(0, 4).map(function (x) { return [plain(x.headline), 'From the radar']; }), E = ALLYEAR.map(function (t) { return [t, '']; }), out = [];
+    while (M.length || R0.length || E.length) { out = out.concat(M.splice(0, 2), R0.splice(0, 1)); out = out.concat(E.splice(0, 5 - out.length % 5)); }
+    return out.filter(function (x) { return x[0] && have.indexOf(x[0].toLowerCase()) < 0; });
+  }
+  function topicsHTML() {
+    if (subject() && !TPO) return '<button type="button" class="link" id="bwTopics">Show me other topics</button>';
+    var L = topicList(), n = L.length; if (!n) return ''; var at = TP % n, S0 = L.slice(at, at + 5); if (S0.length < 5) S0 = S0.concat(L.slice(0, 5 - S0.length)); return '<span>Or start from</span><div>' + S0.map(function (x) { return '<button type="button" data-bwtopic' + (x[1] ? ' title="' + esc(x[1]) + '"' : '') + '>' + escT(x[0]) + '</button>'; }).join('') + '<button type="button" class="link" id="bwTopics">Show others</button></div>';
+  }
+  function topicsDraw() { var p = $('.bw-tp', sec); if (p) p.innerHTML = topicsHTML(); }
+  function topicIn(t) { var r = typed(); TPO = false; BR.q = t + (r.labelled && r.tone ? '\nTone and style - ' + r.tone : ''); if (r.labelled) BR.q = 'Topic - ' + BR.q; BR.idea = null; BR.link = ''; BR.use = null; save(); var q = $('#brQ', sec); if (q) { q.value = BR.q; q.focus(); } var s = $('#bwSays', sec); if (s) s.innerHTML = saysHTML(); syncAsk(); topicsDraw(); }
+  /* a press: two tones at most, and from then on the press counts, not the words */
+  function askPress(el) {
+    var tone = el.name === 'bwTone', a = ask(true), L = (tone ? a.tones : a.put).slice(), k = el.value; readBox(); if (el.checked) { L.push(k); if (tone && L.length > 2) L.shift(); if (tone && k === 'serious') L = ['serious']; else if (tone) L = L.filter(function (x) { return x !== 'serious'; }); } else L = L.filter(function (x) { return x !== k; });
+    BR.hand = BR.hand || {}; BR.hand[tone ? 'tones' : 'put'] = 1; BR[tone ? 'tones' : 'put'] = L; BR.use = null; save(); syncAsk(); var s = $('#bwSays', sec); if (s) s.innerHTML = saysHTML();
+  }
+  function syncAsk() {                                                    // the chips follow what he types until he presses one himself
+    if (!sec) return; var a = ask(true), set = function (name, on) { $$('input[name="' + name + '"]', sec).forEach(function (r) { r.checked = on(r.value); r.parentNode.classList.toggle('on', r.checked); }); };
+    set('bwTone', function (v) { return a.tones.indexOf(v) > -1; }); set('bwPut', function (v) { return a.put.indexOf(v) > -1; }); set('bwFmt', function (v) { return v === a.fmt; }); set('bwLen', function (v) { return v === a.depth; }); set('bwRd', function (v) { return v === a.readers; });
+    var h = $('.bw-hear', sec), m = $('.bw .bw-more > summary small', sec); if (h) h.innerHTML = hearHTML(a); if (m) m.textContent = sumOf();
+  }
   function askHTML() {
-    var a = defaultAuthor(), sum = [];
-    if (BR.fmt !== 'auto') sum.push((FORMATS.filter(function (f) { return f[0] === BR.fmt; })[0] || ['', ''])[1]); if (BR.depth !== 'auto') sum.push((DEPTH.filter(function (d) { return d[0] === BR.depth; })[0] || ['', ''])[1].split(',')[0]); if (BR.readers === 'global') sum.push('Worldwide'); if (BR.as && BR.as !== 'auto') sum.push(KINDS[BR.as][0]); sum.push('Signed by ' + ((D.authors[a] || {}).name || a)); if (String(BR.take || '').trim()) sum.push('Your take added');
-    return '<div class="card bw"><label class="bw-q"><span>What do you want to write about?</span><textarea id="brQ" rows="3" placeholder="I heard Zomato is closing its 10-minute food app&#10;Why every railway board in India uses the same lettering&#10;A link">' + escT(BR.q || '') + '</textarea></label>' +
-      '<p class="bw-says" id="bwSays">' + saysHTML() + '</p>' + slotHTML() +
+    var a = defaultAuthor(), k = ask(true);
+    return '<div class="card bw"><label class="bw-q"><span>What do you want to write about?</span><textarea id="brQ" rows="3" placeholder="I heard Zomato is closing its 10-minute food app&#10;Why every railway board in India uses the same lettering&#10;Topic - …  Tone and style - …">' + escT(BR.q || '') + '</textarea></label>' +
+      '<p class="bw-says" id="bwSays">' + saysHTML() + '</p>' + slotHTML() + '<div class="bw-tp">' + topicsHTML() + '</div>' +
+      '<div class="bw-f bw-main"><div><span>Tone</span>' + many('bwTone', SAY().TONES, k.tones) + '</div><p class="bw-hear" aria-live="polite">' + hearHTML(k) + '</p>' +
+      '<div><span>Kind of piece</span>' + chips('bwFmt', [['auto', 'Desk decides']].concat(FORMATS.map(function (f) { return [f[0], f[1], f[2]]; })), k.fmt) + '</div>' +
+      '<div><span>Put in it</span>' + many('bwPut', SAY().PUT, k.put) + '</div>' +
+      '<label class="f"><span>In your own words <small>how it should sound, what it should have</small></span><input class="in" type="text" id="bwTw" value="' + esc(BR.tw || '') + '" placeholder="quirky, a bit naughty, with stats that make people look twice"></label></div>' +
       '<div class="bw-row"><div class="bw-n"><span>Ways to write it</span>' + chips('bwN', [[3, '3'], [5, '5'], [8, '8']], BR.n || 5) + '</div><button class="btn btn--go" type="button" id="bwGo">Find the approaches</button><button class="btn" type="button" id="bwBrief">See the brief</button></div>' +
-      '<details class="bw-more"' + (BR.more ? ' open' : '') + '><summary>More choices <small>' + escT(sum.join(', ')) + '</small></summary><div class="bw-f">' +
-      '<div><span>Kind of piece</span>' + chips('bwFmt', [['auto', 'Let the desk decide']].concat(FORMATS.map(function (f) { return [f[0], f[1], f[2]]; })), BR.fmt) + '</div>' +
-      '<div><span>Length</span>' + chips('bwLen', DEPTH.map(function (d) { return [d[0], d[1].split(',')[0], d[1]]; }), BR.depth) + '</div>' +
-      '<div><span>Readers</span>' + chips('bwRd', [['in', 'India first'], ['global', 'Worldwide']], BR.readers) + '</div>' +
+      '<details class="bw-more"' + (BR.more ? ' open' : '') + '><summary>More choices <small>' + escT(sumOf()) + '</small></summary><div class="bw-f">' +
+      '<div><span>Length</span>' + chips('bwLen', DEPTH.map(function (d) { return [d[0], d[1].split(',')[0], d[1]]; }), k.depth) + '</div>' +
+      '<div><span>Readers</span>' + chips('bwRd', [['in', 'India first'], ['global', 'Worldwide']], k.readers) + '</div>' +
       '<div><span>Signed by</span>' + chips('bwWho', authorKeys().map(function (k) { return [k, (D.authors[k] || {}).name || k, (D.authors[k] || {}).role || '']; }), a) + '</div>' +
       '<div><span>Treat it as</span>' + chips('bwAs', [['auto', 'Work it out']].concat(['heard', 'subject', 'link'].map(function (k) { return [k, KINDS[k][0]]; })), BR.as || 'auto') + '</div>' +
       '<label class="f"><span>Your own take <small>what you think about it already, in any words</small></span><textarea class="in" id="bwTake" rows="2" placeholder="I think people forgive a late order, but not a silent one">' + escT(BR.take || '') + '</textarea></label></div></details></div>';
   }
+  /* the same opening in another tone, on each approach */
+  function toneRow(x) {
+    var t = toneOf(x), own = plain(x.tone) || 'As it stands', cap = function (s) { return s.charAt(0).toUpperCase() + s.slice(1); }, btn = function (v, s) { return '<button type="button" data-bwsay="' + esc(x.id) + '" data-v="' + v + '" aria-pressed="' + (t.v === String(v)) + '">' + escT(cap(s)) + '</button>'; };
+    return '<div class="bw-tn"><span>Tone</span>' + btn(-1, own) + t.L.map(function (y, i) { return btn(i, plain(y.tone)); }).join('') + '<select data-bwtone="' + esc(x.id) + '" aria-label="Another tone for this approach"><option value="-1">Another tone</option>' + SAY().TONES.map(function (y) { return '<option value="' + y[0] + '"' + (t.v === y[0] ? ' selected' : '') + '>' + escT(y[1]) + '</option>'; }).join('') + '</select>' + (t.key ? '<small>The writer says these lines again in that tone.</small>' : '') + '</div>';
+  }
+  function sayAs(id, v) { BR.say = BR.say || {}; BR.say[id] = String(v); save(); var x = ((RES && RES.j.approaches) || []).filter(function (a) { return a.id === id; })[0], c = $('[data-bwap="' + id + '"]', sec); if (!x || !c) return; var t = toneOf(x), p = $('.bw-st', c), r = $('.bw-tn', c), nb; if (p) p.textContent = t.starts || plain(x.starts || x.opening || ''); if (r) { r.insertAdjacentHTML('afterend', toneRow(x)); nb = r.nextSibling; r.remove(); var f = $('[aria-pressed="true"]', nb) || $('select', nb); if (f) f.focus(); } }
   function cite(a) { var S0 = (RES.j.sources || []); return (a || []).map(function (n) { var x = S0.filter(function (y) { return Number(y.n) === Number(n); })[0]; return x && /^https?:/.test(x.url || '') ? ' <a href="' + esc(x.url) + '" target="_blank" rel="noopener" title="' + esc(plain(x.title || '')) + '">[' + n + ']</a>' : ''; }).join(''); }
   function lnk(u, t) { return /^https?:/i.test(u || '') ? '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + escT(plain(t || host(u))) + '</a>' : escT(plain(t || '')); }
   var VERD = { confirmed: ['True', 'ok'], partly: ['Partly true', 'mid'], unconfirmed: ['Not confirmed', 'mid'], wrong: ['Not true', 'no'] };
@@ -14834,12 +14973,12 @@ window.Mp4Muxer = Mp4Muxer;
     var s = x.seo || {}, P = (x.pictures || []).filter(function (p) { return p && plain(p.what); }), low = x._t < MIN, f = (FORMATS.filter(function (y) { return y[0] === x.format; })[0] || FORMATS[1])[1], sc = x.score && typeof x.score === 'object' ? x.score : {};
     var meta = [f, plain(x.tone), Number(x.words) ? 'about ' + Number(x.words).toLocaleString('en-IN') + ' words' : '', plain(x['for']) ? 'for ' + plain(x['for']).replace(/^for\s+/i, '') : ''].filter(Boolean).join(', ');
     return '<article class="card bw-ap' + (low ? ' low' : '') + '" data-bwap="' + esc(x.id) + '"><header><span class="bw-nm">' + escT(plain(x.name || x.style || '')) + (x._rec ? '<em>The desk’s pick</em>' : '') + '</span><details class="bw-sc"><summary aria-label="Score ' + x._t + ' of 100"><b>' + x._t + '</b></summary><div>' + PARTS.map(function (p) { var v = Math.max(0, Math.min(MAX[p[0]], Number(sc[p[0]]) || 0)); return '<p><span>' + p[1] + '</span><i style="--v:' + (v / MAX[p[0]]).toFixed(2) + '"></i><b>' + v + '/' + MAX[p[0]] + '</b></p>'; }).join('') + (plain(x.score_why) ? '<small>' + escT(plain(x.score_why)) + '</small>' : '') + '</div></details></header>' +
-      '<h3>' + escT(plain(x.headline)) + '</h3>' + (plain(x.question) ? '<p class="bw-qn"><b>It answers</b> ' + escT(plain(x.question)) + '</p>' : '') + (plain(x.starts || x.opening || '') ? '<p class="bw-st">' + escT(plain(x.starts || x.opening || '')) + '</p>' : '') +
+      '<h3>' + escT(plain(x.headline)) + '</h3>' + (plain(x.question) ? '<p class="bw-qn"><b>It answers</b> ' + escT(plain(x.question)) + '</p>' : '') + (plain(x.starts || x.opening || '') ? '<p class="bw-st">' + escT(toneOf(x).starts || plain(x.starts || x.opening || '')) + '</p>' + toneRow(x) : '') +
       (low && plain(x.held || x.score_why) ? '<p class="bw-hold"><b>What holds it back</b> ' + escT(plain(x.held || x.score_why)) + (plain(x.lift) ? '<br><b>What would lift it</b> ' + escT(plain(x.lift)) : '') + '</p>' : '') +
       (plain(x.point) ? '<p class="bw-pt"><b>They go away with</b> ' + escT(plain(x.point)) + '</p>' : '') + (plain(x.send || x.viral_why) ? '<p class="bw-pt"><b>Who sends it</b> ' + escT(plain(x.send || x.viral_why)) + '</p>' : '') +
       '<p class="bw-me">' + escT(meta.charAt(0).toUpperCase() + meta.slice(1)) + '</p>' +
       '<details class="bw-more"><summary>Google, pictures and what it needs</summary>' + (plain(s.target_query) ? '<p><b>People would type</b> “' + escT(plain(s.target_query)) + '”' + (plain(s.fit) ? ', a ' + escT(plain(s.fit)) + ' fit' + (plain(s.fit_why) ? ': ' + escT(plain(s.fit_why)) : '') : '') + '</p>' : '') + ((s.also_asked || []).length ? '<p><b>They also ask</b> ' + s.also_asked.map(function (q) { return escT(plain(q)); }).join(' ') + '</p>' : '') + ((s.surfaces || []).length ? '<p><b>Could show up in</b> ' + s.surfaces.map(function (q) { return escT(plain(q)); }).join(', ') + (plain(s.surfaces_why) ? ': ' + escT(plain(s.surfaces_why)) : '') + '</p>' : '') +
-        (P.length ? '<p><b>Pictures</b></p><ul>' + P.map(function (p) { return '<li>' + (/orig/i.test(p.source) ? 'The real one: ' : /table/i.test(p.source) ? 'A table: ' : 'To make: ') + escT(plain(p.what)) + (/^https?:/.test(p.page || '') ? ' <a href="' + esc(p.page) + '" target="_blank" rel="noopener">' + escT(host(p.page)) + '</a>' : '') + '</li>'; }).join('') + '</ul>' : '') +
+        (P.length ? '<p><b>Pictures</b></p><ul>' + P.map(function (p) { return '<li>' + (/orig/i.test(p.source) ? 'The real one: ' : /table/i.test(p.source) ? 'A table: ' : /post/i.test(p.source) ? 'Embedded: ' : 'To make: ') + escT(plain(p.what)) + (/^https?:/.test(p.page || '') ? ' <a href="' + esc(p.page) + '" target="_blank" rel="noopener">' + escT(host(p.page)) + '</a>' : '') + '</li>'; }).join('') + '</ul>' : '') +
         (plain(x.needs || x.research_cost) ? '<p><b>Still needs</b> ' + escT(plain(x.needs || x.research_cost)) + '</p>' : '') + (plain(x.risk) ? '<p><b>Careful</b> ' + escT(plain(x.risk)) + '</p>' : '') + (plain(x.already_covered) && !/^nothing found/i.test(plain(x.already_covered)) ? '<p><b>Closest piece</b> ' + escT(plain(x.already_covered)) + '</p>' : '') + '</details>' +
       '<div class="bw-row"><button class="btn btn--go" type="button" data-bwpick="' + esc(x.id) + '">Write this one</button><input class="in" type="text" data-bwnote="' + esc(x.id) + '" value="' + esc((BR.notes || {})[x.id] || '') + '" placeholder="Anything to change? Say it here" aria-label="Anything to change in this approach"><button class="link bw-no" type="button" data-bwno="' + esc(x.id) + '">Throw away</button></div></article>';
   }
@@ -14870,9 +15009,9 @@ window.Mp4Muxer = Mp4Muxer;
   }
   function draw() {
     if (!sec) return;
-    sec.innerHTML = '<div class="vh"><div><h1>Blog Research</h1><p>Say what you want to write about. The desk checks it, listens to what people say about it, and shows you different ways to write it.</p></div></div>' + askHTML() + resHTML() + radarHTML();
+    sec.innerHTML = '<div class="vh"><div><h1>Blog Research</h1><p>Say what you want to write about and how it should sound. The desk checks it, listens to what people say about it, and shows you different ways to write it.</p></div></div>' + askHTML() + resHTML() + radarHTML();
   }
-  function readBox() { var q = $('#brQ', sec), t = $('#bwTake', sec); if (q) { if (BR.idea && BR.q !== q.value) BR.idea = null; BR.q = q.value; } if (t) BR.take = t.value; BR.link = linkIn(BR.q); save(); }
+  function readBox() { var q = $('#brQ', sec), t = $('#bwTake', sec), tw = $('#bwTw', sec); if (tw) BR.tw = tw.value; if (q) { if (BR.idea && BR.q !== q.value) BR.idea = null; BR.q = q.value; } if (t) BR.take = t.value; BR.link = linkIn(BR.q); save(); }
 
   /* ---------------------------------------------------------------- the screen */
 
@@ -14930,7 +15069,7 @@ window.Mp4Muxer = Mp4Muxer;
     var bits = scoreBits(x);
     var flags = chk.e.map(function (m) { return '<span class="ng-flag ng-flag--e">' + escT(m) + '</span>'; }).join('') +
       chk.w.map(function (m) { return '<span class="ng-flag">' + escT(m) + '</span>'; }).join('');
-    var fmt = ['case', 'article', 'howto', 'opinion'].indexOf(x.format) > -1 ? x.format : 'article';
+    var fmt = okF(x.format) ? x.format : 'article';
     var fmtName = (FORMATS.filter(function (f) { return f[0] === fmt; })[0] || FORMATS[1])[1];
     return '<article class="rd ng' + (chk.e.length ? ' ng--blocked' : '') + (BI.pick === i ? ' br-picked' : '') + '">' +
       '<div class="rd-top"><span class="br-score' + cls + '">' + (total || '—') + '</span>' +
@@ -15049,7 +15188,7 @@ window.Mp4Muxer = Mp4Muxer;
     BR.idea = x; BI.pick = i;
     BR.topic = plain(x.one_line || x.headline || '');
     BR.angle = plain(x.angle || '');
-    if (['case', 'article', 'howto', 'opinion'].indexOf(x.format) > -1) BR.fmt = x.format;
+    if (okF(x.format)) BR.fmt = x.format;
     save(); saveIdeas();
     return x;
   }
@@ -15077,10 +15216,10 @@ window.Mp4Muxer = Mp4Muxer;
     var o = dirChosen(); if (!o || !BR.dir.ok) return [];
     return ['', '== THE DIRECTION THE EDITOR CONFIRMED (final, follow it) ==',
       plain(o.name) ? 'The approach: ' + plain(o.name) + '.' : '',
-      'Style: ' + plain(o.style) + '. Tone: ' + plain(o.tone) + '. Voice: ' + plain(o.voice) + (plain(o.voice_why) ? ' (' + plain(o.voice_why) + ')' : '') + '.',
+      'Style: ' + plain(o.style) + '. Tone: ' + plain(o.tone) + (SAY().any({ tones: ask().tones, words: ask().words }) ? ' (and THE TONE AND STYLE NEERAJ ASKED FOR, above, decides)' : '') + '. Voice: ' + plain(o.voice) + (plain(o.voice_why) ? ' (' + plain(o.voice_why) + ')' : '') + '.',
       'Working headline (improve the wording if you can, keep the idea): ' + plain(o.headline),
       'The argument: ' + plain(o.angle),
-      plain(o.starts) ? 'HOW IT STARTS. The editor chose this approach for these lines, so begin with them (put a fact right if your research changes it, keep the sound and the order): “' + plain(o.starts) + '”' : plain(o.opening) ? 'How it opens: ' + plain(o.opening) : '',
+      plain(o.starts) ? 'HOW IT STARTS. The editor chose this approach for these lines, so begin with them (put a fact right if your research changes it, keep the sound and the order): “' + plain(o.starts) + '”' + (o._again ? ' He has since asked for another tone (' + plain(o.tone) + '): keep the facts and the order of these lines and say them again in that tone.' : '') : plain(o.opening) ? 'How it opens: ' + plain(o.opening) : '',
       plain(o.question) ? 'THE READER’S QUESTION (the first two sentences answer it): “' + plain(o.question) + '”' + (window.NMX_FRAME && plain(o.starts) && !window.NMX_FRAME.verdict(o.question, o.starts).ok ? ' The lines above don’t answer it yet: put the answer in front of them.' : '') : '',
       plain(o.point) ? 'What the reader goes away with: ' + plain(o.point) : '', plain(o['for']) ? 'Who it is written for: ' + plain(o['for']) : '',
       (o.pictures || []).length ? 'Pictures planned for it (originals first): ' + JSON.stringify(o.pictures) : '',
@@ -15088,7 +15227,7 @@ window.Mp4Muxer = Mp4Muxer;
       plain(o.send || o.viral_why) ? 'Why people would share it (serve this with real content, never with clickbait): ' + plain(o.send || o.viral_why) : '',
       heldBack(o),
       'Voice rule: mostly plain statements. "I" at most three times in the whole post, only for the author\u2019s judgement, never "I found" or "I could not find". "We" only for real studio work. Never both in one paragraph.',
-      'Keep the tone for the whole piece: ' + (/serious|measured/i.test(o.tone || '') ? 'no jokes, no sarcasm.' : 'wit is allowed, but never at the expense of a fact, a person or a community.')
+      'Keep the tone for the whole piece: ' + (SAY().light(ask()) ? 'wit is wanted, in every section, but never at the expense of a fact, a person or a community.' : /serious|measured/i.test(o.tone || '') ? 'no jokes, no sarcasm.' : 'wit is allowed, but never at the expense of a fact, a person or a community.')
     ].filter(Boolean);
   }
 
@@ -15188,7 +15327,7 @@ window.Mp4Muxer = Mp4Muxer;
 
   /* ---- choosing a subject from the radar, and writing */
   function useIdea(i) {
-    if (!adopt(i)) return; var x = BI.items[i]; BR.q = plain(x.headline || '') + (plain(x.one_line) ? '. ' + plain(x.one_line) : ''); BR.take = ''; BR.as = 'subject'; BR.idea = x; save(); draw(); window.scrollTo(0, 0);
+    if (!adopt(i)) return; var x = BI.items[i]; BR.q = plain(x.headline || '') + (plain(x.one_line) ? '. ' + plain(x.one_line) : ''); BR.take = ''; BR.as = 'subject'; BR.idea = x; var f0 = BR.fmt; clearAsk(); BR.fmt = f0; save(); draw(); window.scrollTo(0, 0);
     var keep = BR.idea; run(); BR.idea = keep; save();
   }
   function doWrite() {
@@ -15200,8 +15339,8 @@ window.Mp4Muxer = Mp4Muxer;
       system: NR.SYSTEM(),
       prompt: brPrompt(),
       search: fm === 'case' ? 14 : 12,
-      max: BR.depth === '2000' ? 28000 : 22000,
-      title: 'Write the ' + fmtName.toLowerCase() + ' with any AI', check: function (o) { return window.NMX_FRAME ? window.NMX_FRAME.gate(o, [(dirChosen() || {}).question]) : null; }
+      max: ask().depth === '2000' ? 28000 : 22000,
+      title: 'Write the ' + fmtName.toLowerCase() + ' with any AI', check: function (o) { var g = window.NMX_FRAME ? window.NMX_FRAME.gate(o, [(dirChosen() || {}).question]) : null, M = window.NMX_MEDIA; return M ? M.join([g, M.gate(o), SAY().gate(o, ask())]) : g; }
     }).then(function (r) {
       var P = NR.postFromJSON(NR.parseJSON(r.text)), j = (RES && RES.j) || {}, x0 = { official_posts: (BR.idea && BR.idea.official_posts || []).concat(j.official_posts || []), players: (BR.idea && BR.idea.players || []).concat(j.players || []) };
       P.author = defaultAuthor();                                   // the byline follows the voice it was written in
@@ -15213,12 +15352,12 @@ window.Mp4Muxer = Mp4Muxer;
         ((D.authors[P.author] || {}).name || 'you') + '. Read it as a reader before it goes out: the check is at the end.');
     }).catch(function (e) { NR.busy(false); N.toast(e.message, !e.stopped); });
   }
-  function shape() { return ['case', 'article', 'howto', 'opinion'].indexOf(BR.fmt2) > -1 ? BR.fmt2 : ['case', 'article', 'howto', 'opinion'].indexOf(BR.fmt) > -1 ? BR.fmt : 'article'; }
+  function shape() { return okF(BR.fmt2) ? BR.fmt2 : okF(ask().fmt) ? ask().fmt : 'article'; }
   function hide() { if (sec && !sec.hidden) { sec.hidden = true; btn.setAttribute('aria-current', 'false'); } }
 
   // v48, v131: the Trend radar, the Flywheel and News Research send a subject here; the desk looks at it straight away
   window.NMX_BR_PUSH = function (t) {
-    BR.q = String(t.title || '').trim() + (t.where ? ' (' + (/^https?:|linkedin|creator/i.test(t.where) ? t.where : 'trending on ' + t.where) + ')' : ''); BR.take = String(t.angle || '').trim(); BR.link = linkIn(BR.q); BR.as = 'auto'; BR.idea = null; BR.dir = null; save();
+    BR.q = String(t.title || '').trim() + (t.where ? ' (' + (/^https?:|linkedin|creator/i.test(t.where) ? t.where : 'trending on ' + t.where) + ')' : ''); BR.take = String(t.angle || '').trim(); BR.link = linkIn(BR.q); BR.as = 'auto'; BR.idea = null; BR.dir = null; clearAsk(); save();
     if (btn) btn.click(); if (subject()) run();
   };
 
@@ -15250,22 +15389,24 @@ window.Mp4Muxer = Mp4Muxer;
     sec.addEventListener('input', function (e) {
       var t = e.target, nid = t.getAttribute('data-bwnote');
       if (nid) { BR.notes = BR.notes || {}; BR.notes[nid] = t.value; return save(); }
-      if (t.id === 'brQ' || t.id === 'bwTake') { readBox(); if (t.id === 'brQ') { var s = $('#bwSays', sec); if (s) s.innerHTML = saysHTML(); } }
+      if (t.id === 'brQ' || t.id === 'bwTake' || t.id === 'bwTw') { readBox(); BR.use = null; if (t.id !== 'bwTake') { var s = $('#bwSays', sec); if (s) s.innerHTML = saysHTML(); syncAsk(); if (t.id === 'brQ') { var had = !!$('.bw-tp button[data-bwtopic]', sec); if (had === !!subject() && !TPO) topicsDraw(); if (!subject()) TPO = false; } } }
     });
     sec.addEventListener('change', function (e) {
+      if (e.target.name === 'bwTone' || e.target.name === 'bwPut') return askPress(e.target); if (e.target.hasAttribute('data-bwtone')) return sayAs(e.target.getAttribute('data-bwtone'), e.target.value);
       var t = e.target, to = { bwN: 'n', bwFmt: 'fmt', bwLen: 'depth', bwRd: 'readers', bwWho: 'author', bwAs: 'as' }[t.name];
-      if (to) { readBox(); BR[to] = to === 'n' ? Number(t.value) : t.value; BR.more = !!($('.bw-more', sec) || {}).open; if (to === 'fmt') BR.fmt2 = ''; save(); $$('input[name="' + t.name + '"]', sec).forEach(function (r) { r.parentNode.classList.toggle('on', r.checked); }); var s = $('#bwSays', sec), m = $('#bwMore', sec); if (s) s.innerHTML = saysHTML(); if (m) m.textContent = 'Find ' + (BR.n || 5) + ' more'; return; }
+      if (to) { readBox(); BR[to] = to === 'n' ? Number(t.value) : t.value; BR.more = !!($('.bw-more', sec) || {}).open; if (to === 'fmt') BR.fmt2 = ''; if (/^(fmt|depth|readers)$/.test(to)) { BR.hand = BR.hand || {}; BR.hand[to] = 1; BR.use = null; } save(); syncAsk(); $$('input[name="' + t.name + '"]', sec).forEach(function (r) { r.parentNode.classList.toggle('on', r.checked); }); var s = $('#bwSays', sec), m = $('#bwMore', sec); if (s) s.innerHTML = saysHTML(); if (m) m.textContent = 'Find ' + (BR.n || 5) + ' more'; return; }
       if (t.hasAttribute('data-brhunt') || t.hasAttribute('data-brterr')) { var cp = t.closest('.chip'); if (cp) cp.classList.toggle('on', t.checked); tickedTerritory(); tickedHunt(); }
     });
     sec.addEventListener('keydown', function (e) { if (e.target.id === 'brQ' && e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); run(); } });
     sec.addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b || b.disabled) return;
       if (b.hasAttribute('data-bwpick')) return pick(b.getAttribute('data-bwpick'));
+      if (b.hasAttribute('data-bwtopic')) return topicIn(b.textContent); if (b.id === 'bwTopics') { if (subject() && !TPO) TPO = true; else TP += 5; return topicsDraw(); } if (b.hasAttribute('data-bwsay')) return sayAs(b.getAttribute('data-bwsay'), b.getAttribute('data-v'));      // v158
       if (b.hasAttribute('data-bwno')) return throwOut(((RES && RES.j.approaches) || []).filter(function (a) { return a.id === b.getAttribute('data-bwno'); })[0]);      // v156
       if (b.hasAttribute('data-bwout')) { var oa = fromOut(Number(b.getAttribute('data-bwout'))); keepRes(); draw(); return oa ? pick(oa.id) : null; }
       if (b.hasAttribute('data-bwoutno')) return throwOut(fromOut(Number(b.getAttribute('data-bwoutno'))));
       if (b.hasAttribute('data-bwback')) { var gb = (RES.j.gone || []).splice(Number(b.getAttribute('data-bwback')), 1)[0]; if (gb) RES.j.approaches = (RES.j.approaches || []).concat([gb]); keepRes(); return draw(); }
-      if (b.hasAttribute('data-bwold')) { var oi = Number(b.getAttribute('data-bwold')), or = OLD.splice(oi, 1)[0]; if (!or) return; shelve(); RES = or; BR.q = or.q; BR.link = or.link || ''; BR.take = or.take || ''; BR.idea = or.idea || null; keepOld(); keepRes(); save(); draw(); var re = $('#bwRes', sec); if (re) re.scrollIntoView({ block: 'start' }); return; }
+      if (b.hasAttribute('data-bwold')) { var oi = Number(b.getAttribute('data-bwold')), or = OLD.splice(oi, 1)[0]; if (!or) return; shelve(); RES = or; BR.q = or.q; BR.link = or.link || ''; BR.take = or.take || ''; BR.idea = or.idea || null; again(or.ask); keepOld(); keepRes(); save(); draw(); var re = $('#bwRes', sec); if (re) re.scrollIntoView({ block: 'start' }); return; }
       if (b.hasAttribute('data-bwoldno')) { var ox = OLD[Number(b.getAttribute('data-bwoldno'))]; if (!ox || !confirm('Throw away everything found for “' + ox.q + '”?')) return; OLD = OLD.filter(function (x) { return x !== ox; }); keepOld(); return draw(); }
       if (b.hasAttribute('data-brno')) { var ix = BI.items.splice(Number(b.getAttribute('data-brno')), 1)[0]; if (ix) BI.gone = [ix].concat(BI.gone || []).slice(0, 40); BI.pick = -1; saveIdeas(); draw(); return N.toast('Thrown away. It’s under “Thrown away” if you change your mind.'); }
       if (b.hasAttribute('data-brback')) { var ib = (BI.gone || []).splice(Number(b.getAttribute('data-brback')), 1)[0]; if (ib) BI.items.push(ib); saveIdeas(); return draw(); }
@@ -15289,7 +15430,7 @@ window.Mp4Muxer = Mp4Muxer;
     var i = -1; BI.items.forEach(function (y, n) { if (y === x || plain(y.headline) === plain(x.headline)) i = n; });
     if (i < 0) { BI.items.unshift(x); i = 0; } BI.open = true; saveIdeas();
     if (btn) btn.click(); if (!res) { useIdea(i); return true; }
-    adopt(i); BR.q = res.q || plain(x.headline); BR.take = res.take || ''; BR.as = 'subject'; BR.idea = BI.items[i]; RES = res; RES.at = Date.now(); keepRes(); save(); draw();
+    adopt(i); again(res.ask); BR.q = res.q || plain(x.headline); BR.take = res.take || ''; BR.as = 'subject'; BR.idea = BI.items[i]; RES = res; RES.at = Date.now(); keepRes(); save(); draw();
     var el = $('#bwRes', sec); if (el) el.scrollIntoView({ block: 'start' }); return true;
   }
   window.NMX_BLOG = { review: { radar: function () { return BI; }, result: function () { return RES; }, check: ideaCheck, score: scoreOf, open: reviewOpen }, prompt: function (o) { var was = Object.assign({}, BR); Object.assign(BR, o || {}); var t = approachPrompt([]); BR = was; return t; }, write: function (r, o) { var was = Object.assign({}, BR), w = RES; RES = r; Object.assign(BR, o || {}); var t = brPrompt(); BR = was; RES = w; return t; }, total: total, kind: function (q) { var was = BR.q, a = BR.as; BR.q = q; BR.as = 'auto'; var k = kind(); BR.q = was; BR.as = a; return k; } };
@@ -28658,7 +28799,7 @@ html body,body .app,main{background:var(--cv-page)}
 
   /* ---------------------------------------------------------------- the card */
   function html(P) {
-    var L = look(P), j = ST[key(P)], h = '<div class="rdr"><div class="rdr-t"><div><h4>Read it as a reader</h4><p>' + (L.words ? L.say + ', about ' + L.mins + (L.mins === 1 ? ' minute.' : ' minutes.') : 'Nothing to read yet.') + '</p></div>' + (L.words > 60 ? '<button class="btn btn--sm btn--ink" type="button" data-rdr="ask">' + (j ? 'Read it again' : 'Read it through with AI') + '</button>' : '') + '</div>';
+    var L = look(P), j = ST[key(P)], h = (window.NMX_MEDIA ? window.NMX_MEDIA.html(P) : '') + '<div class="rdr"><div class="rdr-t"><div><h4>Read it as a reader</h4><p>' + (L.words ? L.say + ', about ' + L.mins + (L.mins === 1 ? ' minute.' : ' minutes.') : 'Nothing to read yet.') + '</p></div>' + (L.words > 60 ? '<button class="btn btn--sm btn--ink" type="button" data-rdr="ask">' + (j ? 'Read it again' : 'Read it through with AI') + '</button>' : '') + '</div>';
     L.pics.forEach(function (x) { h += '<div class="rdr-p"><span>' + (x.kind === 'get' ? 'Picture ' + x.n + ' should show the real thing: ' + e(cut(x.what, 130)) + '.' : x.kind === 'whose' ? 'Picture ' + x.n + ' says “' + e(x.what.replace(/\.$/, '')) + '”, but not whose picture it is. If it isn’t the real one from ' + e(x.who) + ', change it.' : 'Picture ' + x.n + (x.has ? ' is' : ' would be') + ' made up, but the words are about something people can see' + (x.who ? ' at ' + e(x.who) : '') + (x.what ? ': “' + e(x.what) + '”' : '') + '.') + '</span><button class="btn btn--sm" type="button" data-rdr="pic" data-id="' + e(x.id) + '">Show the real one</button></div>'; });
     if (j) {
       var left = j.blocks.filter(function (x) { return !x.done; }); h += '<dl>' + [['What they came to find out', j.asked], ['After two sentences', j.feel], ['Where they would stop', j.stop], ['What they’d tell a friend', j.tell], ['What they’d doubt', j.believe]].filter(function (r) { return r[1]; }).map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + e(r[1]) + '</dd></div>'; }).join('') + '</dl>';
@@ -28691,6 +28832,195 @@ html body,body .app,main{background:var(--cv-page)}
     return window.NMX_SLOT.choose((L.length === 1 ? 'Picture ' + x.n + ' isn’t' : L.length + ' pictures aren’t') + ' the real thing', 'The words are about something people can see' + (x.who ? ' at ' + x.who : '') + (x.what ? ' (“' + x.what + '”)' : '') + ', and the picture was made up. Readers notice.', [{ t: 'Get the real one', small: 'I’ll look on the pages this post is based on.', v: 'get', go: true }, { t: 'Publish it as it is', small: 'It stays credited as our illustration.', v: 'on' }]).then(function (v) { if (v === 'on') { ASKED[k] = 1; return true; } if (v === 'get' && B) B.picture(x.id); return false; });
   }
   window.NMX_READ = { look: look, pics: pics, mount: mount, draw: draw, prompt: prompt, gate: gate, state: function (P) { return ST[key(P)]; } };
+})();
+</script>
+<script>/* v158 (30 Dec 2026): WHAT WAS ASKED FOR: topic, tone, kind of piece, and what goes in it.
+   It is written as “Topic - … Tone and style - …” into one box, or by pressing a tone, a kind of piece and what goes in it. Either way it is read
+   here once, shown back to him, and it goes word for word to the research, the approaches, the writer and the check on the answer. */
+(function () {
+  'use strict';
+  /* key, name, what it means (for him), how to write it (for the AI), the same small fact said that way (ours, so he can hear it) */
+  var TONES = [
+    ['plain', 'Straight', 'Clear, nothing extra', 'Straight: say it in the fewest plain words that are still friendly. No jokes, no build-up.', 'Most people buy an umbrella after the first rain, not before it.'],
+    ['warm', 'Warm', 'A friend who knows the subject', 'Warm: talk to one reader who has had this problem. Notice how it feels before you explain how it works.', 'The first rain always comes down on the day the umbrella is still at the shop.'],
+    ['witty', 'Dry wit', 'Says it with a straight face', 'Dry wit: state the odd truth calmly and let the reader notice that it is funny. Never explain the joke, never add an exclamation mark.', 'Umbrellas sell best to people who are already wet.'],
+    ['quirky', 'Quirky and punchy', 'Odd details, quick turns', 'Quirky and punchy: quick lines beside longer ones, one odd but true detail in every section, numbers that make people look twice, headings somebody would say out loud. The fun comes out of the facts, so nobody has to decode it.', 'One good cloud sells more umbrellas than a month of adverts, and it doesn’t send an invoice.'],
+    ['cheeky', 'Cheeky', 'A little naughty, fine at the office', 'Cheeky: tease the habit, the product or the situation, and ourselves. A double meaning is welcome when nobody would mind hearing it read out at work. Never tease a person’s body, gender, faith, caste, region, accent or money. One good tease in a section is enough, and each sits on a real fact.', 'We all promise to be careful next time. Then it pours, and there we are again, soaked and sorry.'],
+    ['story', 'Storyteller', 'One moment, then what it means', 'Storyteller: carry the piece through real people and real moments from the sources, in the order things happened. After the answer in the first two sentences, start at the moment something changed.', 'The umbrella seller outside the station waits all of May. In June he sells out before the second train.'],
+    ['bold', 'Bold', 'Takes a side and says so', 'Bold: take a position early, say it without “perhaps”, and carry the proof right behind it. Name the best argument against it and answer it fairly.', 'Stop advertising umbrellas in May. Nobody listens until they are wet.'],
+    ['serious', 'Serious', 'No jokes at all', 'Serious: measured and exact, with no wordplay and no irony. Every claim stands beside its source.', 'Umbrella sales rise after the first rain, so shops that order early carry the cost for weeks.']
+  ];
+  var PUT = [
+    ['stats', 'Numbers', 'Real figures, each with its date and its source: at least one in every main section where a real one exists, and the most surprising one in the first two paragraphs. Say what each number means for the reader.'],
+    ['examples', 'Real examples', 'Every point stands on a real, named example with its date. No “a brand”, no “imagine a company”.'],
+    ['voices', 'What people say', 'What real people said about it, with the platform named and the thread linked: one short phrase each, never a made-up reaction.'],
+    ['table', 'A table', 'One table that puts the main things side by side, with the figures that decide between them.'],
+    ['posts', 'Posts and videos', 'The official post, reel or film for each thing the piece takes apart, put in "embeds" where the words mention it. Up to four in all; the rest as links.'],
+    ['pics', 'Real pictures', 'The real thing in pictures (the advert, the pack, the screen, the shop), from its own page, wherever the words describe something people can see.'],
+    ['todo', 'Something to try', 'One thing a reader can do this week with what they already have, said so exactly that they could start today.']
+  ];
+  /* ---------------------------------------------------------------- reading what he typed */
+  var LAB = [
+    ['tone', '(?:tone|style|voice|vibe|mood)(?:\\s*(?:and|&|\\+|/|,)\\s*(?:tone|style|voice|vibe|mood|feel))?'],
+    ['topic', '(?:the )?(?:topic|subject|title|headline)'],
+    ['fmt', '(?:format|kind(?: of (?:piece|post|article))?|type(?: of (?:piece|post|article))?)'],
+    ['size', '(?:length|word count|words)'],
+    ['readers', '(?:readers?|audience|who (?:it.s |is it )?for|for whom)'],
+    ['put', '(?:include|add|put in(?: it)?|must have|show)'],
+    ['take', '(?:my (?:own )?(?:take|view|angle|point)|angle|take)']
+  ];
+  var RX = new RegExp('(^|[\\n;|.]\\s*|,\\s+)(' + LAB.map(function (l) { return '(?:' + l[1] + ')'; }).join('|') + ')\\s*(?:[:=]|\\s[-–—]|[-–—]\\s)\\s*', 'gi');
+  var WORDS = [
+    ['cheeky', /\b(naughty|cheeky|savage|sassy|spicy|flirty|roast(?:y|ing)?|shararat\w*|double meaning)\b/i],
+    ['quirky', /\b(quirky|punchy|snappy|fun|funny|playful|witty like zomato|zomato|swiggy|blinkit|zepto|masaled\w*|catchy|lively|zany|crazy|mazedaar|mast)\b/i],
+    ['witty', /\b(wit|witty|dry|sarcas\w+|humou?r\w*|clever|irony|ironic|tongue[- ]in[- ]cheek)\b/i],
+    ['warm', /\b(warm|friendly|conversational|casual|human|gentle|relatable|chatty)\b/i],
+    ['story', /\b(story|stories|storytell\w*|narrative|cinematic|emotional)\b/i],
+    ['bold', /\b(bold|opinionated|provocative|contrarian|blunt|fearless|no[- ]nonsense|strong opinion)\b/i],
+    ['serious', /\b(serious|formal|sober|respectful|professional|analytical|corporate|measured)\b/i],
+    ['plain', /\b(plain|straight(?:forward)?|clear|neutral|to the point|crisp|simple)\b/i]
+  ];
+  var KIND = [
+    ['recap', /\b(recap|round[- ]?up|year in|wrap(?:ped|[- ]?up)?|best of|look back|highlights|top \d+|listicle)\b/i],
+    ['compare', /\b(compar\w+|versus|vs\.?|side by side|head to head|which is better)\b/i],
+    ['howto', /\b(how[- ]?to|guide|step by step|steps|tutorial|checklist)\b/i],
+    ['case', /\b(case study|teardown|break ?down of one)\b/i],
+    ['opinion', /\b(opinion|argument|rant|hot take|debate)\b/i],
+    ['story', /\b(the story of|one story|biograph\w+|journey of)\b/i],
+    ['numbers', /\b(by the numbers|in numbers|all numbers|numbers only|data story)\b/i]
+  ];
+  var PUTW = [['stats', /\b(stats?|statistics|numbers?|figures|data)\b/i], ['examples', /\b(examples?|case studies)\b/i], ['voices', /\b(quotes?|reactions?|comments|what people (?:say|think)|voices)\b/i], ['table', /\b(tables?|side by side|comparison chart)\b/i],
+    ['posts', /\b(videos?|reels?|embeds?|embedded|posts|tweets|films?)\b/i], ['pics', /\b(pictures?|photos?|images?|screenshots?|visuals?|media)\b/i], ['todo', /\b(tips?|takeaways?|action|try|to[- ]?dos?|steps to)\b/i]];
+  function sq(t) { return String(t || '').replace(/\s+/g, ' ').replace(/^[\s,;:.|–—-]+|[\s,;|–—-]+$/g, '').trim(); }
+  function found(L, t) { return L.map(function (w) { var m = w[1].exec(t); return m ? { k: w[0], at: m.index } : null; }).filter(Boolean).sort(function (a, b) { return a.at - b.at; }).map(function (x) { return x.k; }); }
+  function read(text) {
+    text = String(text || ''); if (/^\s*(?:topic|subject)\s*[-–—]\S/i.test(text)) text = text.replace(/(^|\n)(\s*(?:topic|subject|tone(?:\s*(?:and|&)\s*style)?|style|length|readers|format))\s*[-–—](?=\S)/gi, '$1$2: ');   // “Topic-Diwali ads”
+    var out = { topic: '', tone: '', tones: [], fmt: '', put: [], depth: '', readers: '', take: '', labelled: false }, cuts = [], m; RX.lastIndex = 0;
+    while ((m = RX.exec(text))) { var lab = m[2].trim(), key = LAB.filter(function (l) { return new RegExp('^(?:' + l[1] + ')$', 'i').test(lab); })[0]; if (key) cuts.push({ k: key[0], from: m.index + m[1].length, at: RX.lastIndex }); if (RX.lastIndex === m.index) RX.lastIndex++; }
+    if (cuts.length && !(cuts.length === 1 && cuts[0].from === 0 && cuts[0].k !== 'topic')) {                   // “Style: why …” alone is a subject, not an order
+      var head = sq(text.slice(0, cuts[0].from)), got = {}; cuts.forEach(function (c, i) { var v = sq(text.slice(c.at, i + 1 < cuts.length ? cuts[i + 1].from : text.length)); if (v) got[c.k] = got[c.k] ? got[c.k] + ', ' + v : v; });
+      out.topic = sq([got.topic, head].filter(Boolean).join('. ')); if (out.topic) { out.labelled = true; out.tone = got.tone || ''; out.take = got.take || ''; out.fmtw = got.fmt || ''; out.sizew = got.size || ''; out.readw = got.readers || ''; out.putw = got.put || ''; }
+    }
+    if (!out.labelled) {
+      out.topic = text.trim(); var h = /(?:^|[.;,\n]\s*|\s)(?:please\s+)?(?:make|keep|write)\s+it\s+([^.;\n]{3,90})\s*[.!]?\s*$/i.exec(text) || /(?:^|[.;,\n]\s*|\s)in an?\s+([a-z ,&'’-]{3,50}?\s(?:tone|style|voice|way))\s*[.!]?\s*$/i.exec(text);
+      if (h && found(WORDS, h[1]).length) { var left = sq(text.slice(0, h.index)); if (left.split(/\s+/).length > 1) { out.topic = left; out.tone = sq(h[1]); } }
+    }
+    var w = [out.tone, out.fmtw].filter(Boolean).join(', '); out.tones = found(WORDS, out.tone).slice(0, 2); out.fmt = found(KIND, w)[0] || (/\b(the (?:year|month|season|week) in|year in review|recap|round[- ]?up|(?:best|top \d+) .{0,50}\b(?:of|from) (?:20\d\d|the year|all time))\b/i.test(out.topic) ? 'recap' : '');
+    out.put = found(PUTW, [out.tone, out.putw].filter(Boolean).join(', ')); var s = [out.sizew, out.tone, out.fmtw].filter(Boolean).join(', '), n = /(\d[\d,]{2,5})\s*words?\b/i.exec(s) || (out.sizew && /(\d[\d,]{2,5})/.exec(out.sizew));
+    if (n) { n = Number(n[1].replace(/,/g, '')); out.depth = n < 950 ? '600' : n < 1700 ? '1400' : '2000'; } else if (/\b(short|quick read|brief)\b/i.test(s)) out.depth = '600'; else if (/\b(in[- ]?depth|long|detailed|deep)\b/i.test(s)) out.depth = '2000';
+    if (/\b(world ?wide|global|international|usa|us readers|everyone everywhere)\b/i.test(out.readw || '')) out.readers = 'global'; else if (/\bindia/i.test(out.readw || '')) out.readers = 'in';
+    return out;
+  }
+  function by(L, k) { return L.filter(function (x) { return x[0] === k; })[0]; }
+  function names(ks) { return (ks || []).map(function (k) { return (by(TONES, k) || ['', ''])[1]; }).filter(Boolean); }
+  function light(a) { var t = (a && a.tones) || []; return t.some(function (k) { return /^(quirky|cheeky|witty)$/.test(k); }); }
+  function any(a) { return !!(a && ((a.tones || []).length || a.words || (a.put || []).length)); }
+  function said(a) { return names(a.tones).map(function (x, i) { return i ? x.toLowerCase() : x; }).join(', '); }
+  /* ---------------------------------------------------------------- what the AI is told */
+  function forWriter(a) {
+    if (!any(a)) return []; var T = (a.tones || []).map(function (k) { return by(TONES, k); }).filter(Boolean), P = (a.put || []).map(function (k) { return by(PUT, k); }).filter(Boolean), L = ['', '== THE TONE AND STYLE NEERAJ ASKED FOR (decided, not a suggestion) =='];
+    if (a.words) L.push('In his own words: “' + a.words + '”');
+    if (T.length) L.push('Tone: ' + said(a) + '. ' + T.map(function (t) { return t[3]; }).join(' '));
+    if (T.length || a.words) {
+      L.push('HOW THIS SHOULD SOUND gives way to this on one point only: how playful, how quick and how bold the words are. Everything else in it stays, and so does HOW EVERY POST IS BUILT: the first two sentences still answer the reader, the English stays simple, every fact keeps its source.' + (light(a) || a.words && /fun|quirk|naught|punch|playful|witty|cheek/i.test(a.words) ? ' A careful, even-toned draft is a wrong answer here: if a stranger couldn’t tell from any paragraph which tone was asked for, write that paragraph again.' : ''));
+      L.push('Carry the tone through the headline, the summary, the headings, the captions and the social posts, not only through the opening. Keep it the same from start to finish.');
+      if (/\b(zomato|swiggy|blinkit|zepto|netflix|amul|cred|durex|fevicol|like \w+|\w+ style)\b/i.test(a.words || '')) L.push('Where he names a brand as the model, take its energy: quick, familiar, knowing what people really do. Never its own lines or jokes, its characters or its look, and never say in the text that it is written like that brand.');
+      if (light(a)) L.push('The joke stands on the fact, so the fact comes first or sits inside it. Where the subject touches a death, an illness, an accident, abuse, someone’s faith or a community, leave the jokes out of that part and say so in "to_check".');
+    }
+    if (P.length) L.push('He wants these in it:', P.map(function (p) { return '- ' + p[1] + ': ' + p[2]; }).join('\n'), 'If one of them can’t be done honestly for this subject, leave it out and say why in "to_check".');
+    return L;
+  }
+  function last(a) {
+    if (!any(a)) return ''; var q = [], n = said(a);
+    if (n || a.words) q.push('Is it in the tone he asked for (' + (n || '“' + a.words + '”') + ') in the headline, in every section and in the last line? Rewrite the paragraphs that fell back into a neutral voice.');
+    if ((a.put || []).length) q.push('Is everything he wants in it really there: ' + a.put.map(function (k) { return (by(PUT, k) || ['', ''])[1].toLowerCase(); }).join(', ') + '?');
+    return 'AND WHAT HE ASKED FOR: ' + q.join(' ');
+  }
+  /* the answer, before it is used: did what he asked for come back? */
+  function flat(o) { var s = []; (function w(x) { if (typeof x === 'string') s.push(x); else if (Array.isArray(x)) x.forEach(w); else if (x && typeof x === 'object') Object.keys(x).forEach(function (k) { if (k !== 'url' && k !== 'embeds' && k !== 'visuals') w(x[k]); }); })(o.blocks || []); return s.join(' '); }
+  function gate(o, a) {
+    if (!o || !Array.isArray(o.blocks) || !a || !(a.put || []).length || !o.blocks.some(function (x) { return x && /^p$/i.test(x.t || ''); })) return null; var miss = [], has = function (k) { return a.put.indexOf(k) > -1; }, note = JSON.stringify(o.to_check || []);
+    var fig = (flat(o).replace(/\[\d+\]/g, ' ').replace(/\b(?:19|20)\d\d\b/g, ' ').match(/(?:₹|\$|€|£)\s?\d|\b\d[\d,.]*\s?(?:%|per cent|percent|million|billion|crore|lakh|times|x\b|views|people|stores|cities|days|hours|minutes|seconds)/gi) || []).length;
+    if (has('stats') && fig < 3) miss.push(['numbers (it has ' + (fig || 'none') + ')', 'Find real figures for the main sections, each with its date and source, and put the most surprising one in the first two paragraphs.']);
+    if (has('table') && !o.blocks.some(function (x) { return x && x.t === 'table' && (x.rows || []).length > 1; }) && !/table/i.test(note)) miss.push(['a table', 'Add one table that puts the main things side by side.']);
+    if (has('posts') && !(o.embeds || []).length && !/EMBED|video|post/i.test(note)) miss.push(['a post or a video', 'Find the official posts, reels or films the piece talks about and put their addresses in "embeds".']);
+    if (has('pics') && !(o.visuals || []).some(function (v) { return v && !/^cover$/i.test(String(v.where || '')); }) && !/picture|photo|image/i.test(note)) miss.push(['a picture inside the piece', 'Plan the real pictures in "visuals", each with the page that shows it.']);
+    if (!miss.length) return null; var names0 = miss.map(function (m) { return m[0]; });
+    return { bad: 'You asked for ' + names0.join(' and ') + ', and it isn’t in the answer.', fix: 'Neeraj asked for something your draft doesn’t have yet:\n' + miss.map(function (m) { return '- ' + m[0].charAt(0).toUpperCase() + m[0].slice(1) + '. ' + m[1]; }).join('\n') + '\nIf one of these really can’t be found, say so in "to_check" and leave it out. Never make one up.' };
+  }
+  window.NMX_SAY = { TONES: TONES, PUT: PUT, read: read, names: names, said: said, light: light, any: any, forWriter: forWriter, last: last, gate: gate, tone: function (k) { return by(TONES, k); } };
+})();
+</script>
+<script>/* v158 (30 Dec 2026): SOMETHING TO LOOK AT, IN MEASURE. A planned picture that was never filled is left out of the page without a sound.
+   This counts what a post really shows, says where the longest stretch without anything is, and speaks up before a post goes out bare or overloaded. */
+(function () {
+  'use strict';
+  var D = document;
+  function plain(h) { return String(h == null ? '' : h).replace(/<sup[\s\S]*?<\/sup>/g, '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&#?\w+;/g, ' ').replace(/\s+/g, ' ').trim(); }
+  function n0(t) { t = plain(t); return t ? t.split(' ').length : 0; }
+  function e(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function cut(s, n) { s = plain(s); return s.length > n ? s.slice(0, n - 1).replace(/\s+\S*$/, '') + '…' : s; }
+  function words(b) { return b.t === 'ul' || b.t === 'ol' ? n0((b.items || []).join(' ')) : n0(b.html) + (b.t === 'pov' || b.t === 'angle' ? n0((b.items || []).join(' ')) : 0); }
+  function kind(b) {                                                    // what a reader would see here, or nothing
+    if (b.t === 'img') return b.a || b.url ? 'pic' : ''; if (b.t === 'social') return b.splat ? (b.splat === 'youtube' ? 'video' : 'post') : ''; if (b.t === 'video') return 'video';
+    if (b.t === 'table') return (b.rows || []).length > 1 ? 'table' : ''; if (b.t === 'html') return /<(?:svg|canvas|img|iframe|video|table)\b/i.test(b.html || '') ? 'chart' : ''; return '';
+  }
+  function range(w) { return w < 450 ? [0, 1] : w < 750 ? [1, 2] : w < 1400 ? [2, 4] : w < 2200 ? [3, 6] : [4, 8]; }
+  function look(P) {
+    var B = P.blocks || [], W = 0, C = { pic: 0, video: 0, post: 0, table: 0, chart: 0 }, empty = [], run = 0, start = -1, head = '', gap = { words: 0, i: -1, id: '', after: '', head: '' }, back = 0, prev = -9, mid = null, sect = 0;
+    var close = function () { if (run > gap.words) { gap = { words: run, i: mid ? mid.i : start, id: mid ? mid.id : '', after: mid ? mid.text : '', head: head }; } run = 0; mid = null; };
+    B.forEach(function (b, i) {
+      var k = kind(b), w = ['p', 'ul', 'ol', 'quote', 'angle', 'pov', 'tried'].indexOf(b.t) > -1 ? words(b) : 0; if (b.t === 'h2') sect++;
+      if (b.t === 'img' && !b.a && !b.url && (b.gprompt || b.gshows)) empty.push({ id: b.id, what: (b.orig && b.orig.what) || b.gshows || b.galt || b.alt || 'a picture', real: b.gsrc === 'original' });
+      if (k) { C[k]++; if (i - prev === 1) back++; prev = i; close(); return; }
+      if (b.t === 'h2') head = plain(b.html); W += w; if (!w) return; if (!run) start = i; run += w; if (b.t === 'p' || b.t === 'ul' || b.t === 'ol') { if (!mid || run - w < 260) mid = { i: i, id: b.id, text: b.html || (b.items || []).join(' ') }; }
+    }); close();
+    var all = C.pic + C.video + C.post + C.table + C.chart, R = range(W), live = C.post + C.video, hi = Math.max(R[1], Math.min(9, sect + 1));
+    var state = W < 120 ? 'none' : !all && R[0] ? 'bare' : all < R[0] ? 'few' : all > hi || live > 5 || back > 2 ? 'much' : gap.words > 520 ? 'gap' : 'good';
+    return { words: W, count: C, all: all, live: live, empty: empty, want: [R[0], hi], gap: gap, back: back, state: state };
+  }
+  function list(C) { var o = [], p = function (n, a, b) { if (n) o.push(n + ' ' + (n === 1 ? a : b)); }; p(C.pic, 'picture', 'pictures'); p(C.video, 'video', 'videos'); p(C.post, 'post', 'posts'); p(C.table, 'table', 'tables'); p(C.chart, 'chart', 'charts'); return o.length > 1 ? o.slice(0, -1).join(', ') + ' and ' + o[o.length - 1] : o[0] || ''; }
+  function lines(P) {
+    var L = look(P), n = L.empty.length, emp = n ? (n === 1 ? 'One planned picture is still empty' : n + ' planned pictures are still empty') + (n === 1 ? ' and would be left out' : ' and would be left out') : '';
+    if (L.state === 'none') return null; var has = list(L.count), h, s = '';
+    if (L.state === 'bare') { h = 'Nothing to look at yet, only words'; s = 'At about ' + (Math.round(L.words / 50) * 50).toLocaleString('en-IN') + ' words, ' + L.want[0] + ' to ' + L.want[1] + ' things to look at keep people reading.'; }
+    else if (L.state === 'few') { h = has.charAt(0).toUpperCase() + has.slice(1) + ', a little thin'; s = 'Around ' + L.want[0] + ' to ' + L.want[1] + ' suit this length.'; }
+    else if (L.state === 'much') { h = has.charAt(0).toUpperCase() + has.slice(1) + ', more than it needs'; s = L.live > 5 ? 'Each live post and video slows the page on a phone. Keep the ones people came for.' : L.back > 2 ? 'Several stand right after each other. A few lines between them give each its reason.' : 'Take out the ones nobody would miss.'; }
+    else { h = has.charAt(0).toUpperCase() + has.slice(1); s = L.state === 'gap' ? '' : 'A good amount for this length.'; }
+    if ((L.state === 'gap' || L.state === 'few' && L.gap.words > 520)) s = (s ? s + ' ' : '') + 'The longest stretch without anything is about ' + (Math.round(L.gap.words / 50) * 50) + ' words' + (L.gap.head ? ', under “' + cut(L.gap.head, 60) + '”' : '') + '.';
+    return { L: L, head: h, say: s, empty: emp };
+  }
+  function html(P) {                                                    // sits on top of “Read it as a reader”
+    var x = lines(P); if (!x) return ''; var L = x.L, need = L.state === 'bare' || L.state === 'few' || L.state === 'gap';
+    return '<div class="md' + (L.state === 'good' ? ' ok' : L.state === 'bare' ? ' no' : '') + '"><div><b>' + e(x.head) + '</b>' + (x.say ? '<span>' + e(x.say) + '</span>' : '') + (x.empty ? '<span>' + e(x.empty) + '.</span>' : '') + '</div>' +
+      (L.empty.length || need && L.gap.i > -1 ? '<div class="row">' + (L.empty.length ? '<button class="btn btn--sm" type="button" data-rdr="pic" data-id="' + e(L.empty[0].id) + '">Fill the ' + (L.empty.length > 1 ? 'first one' : 'picture') + '</button>' : '') + (need && L.gap.i > -1 ? '<button class="btn btn--sm" type="button" data-aiadd="suggest" data-at="' + (L.gap.i + 1) + '">Ask what fits there</button>' : '') + '</div>' : '') + '</div>';
+  }
+  function warns(P) {
+    var x = lines(P); if (!x) return []; var L = x.L, o = [], q = L.empty.length;
+    if (L.state === 'bare') o.push('This post has nothing to look at below the cover' + (q ? ': its ' + (q === 1 ? 'one planned picture is' : q + ' planned pictures are') + ' still empty, and empty ones are left out.' : '. Add a real picture, the post or video it talks about, or a table.'));
+    else if (q) o.push((q === 1 ? 'One planned picture is' : q + ' planned pictures are') + ' still empty and will be left out: ' + L.empty.slice(0, 3).map(function (y) { return cut(y.what, 60).replace(/\.$/, ''); }).join('; ') + '.');
+    if (L.state === 'much') o.push(x.head + '. ' + x.say); return o;
+  }
+  var ASKED = {};
+  function stop(P) {                                                    // once for each post, before it goes out
+    var L = look(P), k = (P.slug || P.title || '') + L.empty.length; if (L.state !== 'bare' || P.mode === 'edit' || ASKED[k] || !window.NMX_SLOT || !window.NMX_SLOT.choose) return Promise.resolve(true); var q = L.empty.length;
+    return window.NMX_SLOT.choose('There’s nothing to look at in this post', 'It has about ' + (Math.round(L.words / 50) * 50).toLocaleString('en-IN') + ' words below the cover and no picture, post, video or table.' + (q ? ' ' + (q === 1 ? 'One picture is planned' : q + ' pictures are planned') + ' but empty.' : ''),
+      [{ t: q ? 'Fill the pictures' : 'Add something', small: q ? 'I’ll open the first one and look for the real thing.' : 'I’ll take you to the longest stretch of words.', v: 'add', go: true }, { t: 'Publish it as it is', small: 'It goes out with words only.', v: 'on' }]).then(function (v) { if (v === 'on') { ASKED[k] = 1; return true; } if (v === 'add') setTimeout(function () { var b = D.querySelector('.md [data-rdr="pic"]') || D.querySelector('.md [data-aiadd]'); var bx = D.querySelector('.md'); if (bx) { var st = bx.closest('.step'); if (st) st.classList.remove('closed'); bx.scrollIntoView({ block: 'center' }); } if (q && b) b.click(); else if (b) b.focus(); }, 60); return false; });
+  }
+  /* the answer, before it is used */
+  function gate(o) {
+    if (!o || !Array.isArray(o.blocks)) return null; var W = 0, tab = 0; o.blocks.forEach(function (x) { if (!x) return; if (x.t === 'table' && (x.rows || []).length > 1) tab++; else W += n0(x.text) + (Array.isArray(x.items) ? n0(x.items.join(' ')) : 0); });
+    if (W < 500 || !o.blocks.some(function (x) { return x && /^p$/i.test(x.t || ''); }) || /"?MEDIA:/i.test(JSON.stringify(o.to_check || []))) return null;
+    var inside = (o.visuals || []).filter(function (v) { return v && !/^cover$/i.test(String(v.where || '').trim()) && (v.prompt || v.original); }).length, emb = (o.embeds || []).filter(function (x) { return /^https?:/.test(String((x && x.url) || x || '')); }).length; if (inside + emb + tab) return null;
+    return { bad: 'It came back as words only: no picture, post, video or table inside the piece.', fix: 'The piece has about ' + W + ' words and nothing to look at. Go through it section by section and ask what the reader would want to see there: the advert or film itself (its official YouTube, Instagram, X or LinkedIn address in "embeds"), the real picture or screen (in "visuals", "source": "original", with the page that shows it), or the figures side by side (a {"t": "table"} block). Add ' + range(W)[0] + ' to ' + range(W)[1] + ' in all, spread through the piece, and only what the words really talk about. If nothing real can be found, start an item in "to_check" with "MEDIA:" and say where you looked.' };
+  }
+  /* several checks, one message to send back */
+  function join(L) {
+    L = L.filter(Boolean); if (!L.length) return null; if (L.length === 1 && /Send the whole answer again/.test(L[0].fix)) return L[0]; var end = 'Keep every fact, link and source number right, and change nothing that already works. Send the whole answer again as ONE ```json code block in this chat and nothing else: the same keys, every field filled.';
+    return { bad: L.map(function (x) { return x.bad.replace(/ One short message fixes it\.$/, ''); }).join(' ') + ' One short message fixes it.', fix: L.map(function (x, i) { return (L.length > 1 ? (i + 1) + ') ' : '') + x.fix.replace(/\n\nSend the whole answer again as ONE[\s\S]*$/, ''); }).join('\n\n') + '\n\n' + end };
+  }
+  window.NMX_MEDIA = { look: look, lines: lines, html: html, warns: warns, stop: stop, gate: gate, join: join, range: range };
+  var N = window.NMX; if (N && N.check && !N.check.v158) { var ck = N.check; N.check = function (P) { var c = ck(P); try { warns(P).forEach(function (w) { if (c.warns.indexOf(w) < 0) c.warns.push(w); }); } catch (x) {} return c; }; for (var k in ck) N.check[k] = ck[k]; N.check.v158 = 1; }
 })();
 </script>
 <script>/* v136 (25 Dec 2026): PROMOTE. A rough line in, a whole promotion out: idea, picture and video prompts, motion, voice, captions, and the open post window.
@@ -29851,6 +30181,15 @@ html[data-crt="dark"] body .ay-in.on .ay-m{background:#d94a3f!important;color:#f
 .opt.fr{display:block}
 .aiStep{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}.aiStep>.fr-n{margin:-6px 0 0}#dlg{margin:auto}
 .rm-fh{font-size:15.5px;line-height:1.45;font-weight:600;margin:20px 0 6px}.rm-fp{margin:0 0 7px;font-size:14.6px;line-height:1.55}
+/* v158: topic, tone and style; something to look at; who is in the box */
+.bw-main{margin-top:20px;gap:16px}.bw-main>.bw-hear{margin:-8px 0 0 118px;display:grid;gap:3px;font-size:14px;line-height:1.5;color:#6b7083;max-width:46em}.bw-hear b{font-weight:550;color:#565b6e}
+.bw-main>div{display:grid;grid-template-columns:104px minmax(0,1fr);gap:6px 14px;align-items:start}.bw-main>div>span{padding-top:12px;min-width:0}.bw-main .bw-ch{justify-self:start}.bw-tp{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline;font-size:14px;color:#6b7083}.bw-tp>span{min-width:104px}.bw-tp>div{display:flex;flex-wrap:wrap;gap:6px;flex:1;min-width:260px}
+.bw-tp button:not(.link){border:0;background:#f5f6fa;color:#3f4559;border-radius:14px;padding:8px 13px;font:inherit;font-size:14px;line-height:1.35;text-align:left;cursor:pointer}.bw-tp button:not(.link):hover{background:#e9ebf3}
+.bw-says>div{display:grid;gap:4px}
+.bw-tn{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:-2px 0 14px;font-size:14px;color:#6b7083}.bw-tn>span{margin-right:4px}.bw-tn button,.bw-tn select{border:0;background:#f5f6fa;color:#565b6e;border-radius:14px;padding:7px 13px;font:inherit;font-size:14px;cursor:pointer}.bw-tn button[aria-pressed=true]{background:#1f2330;color:#fff}.bw-tn small{flex:1 1 100%;font-size:13.5px}
+.md{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#fdf0dc;color:#5c3b0d;border-radius:20px;padding:14px 18px;margin:0 0 12px;font-size:14.4px;line-height:1.5}.md.ok{background:#e7f3ea;color:#1d4a2b}.md>div:first-child{flex:1 1 300px;display:grid;gap:2px}.md b{font-weight:550;font-size:15px}.md .row{margin:0;gap:8px}
+.pp-o{display:grid;gap:8px;background:#f5f6fa;border-radius:18px;padding:14px 16px;margin:0 0 12px;font-size:14px;line-height:1.5}.pp-o>b{font-weight:550}.pp-o>span{color:#6b7083}.pp-o>div{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;border-top:1px solid rgba(31,35,48,.08);padding-top:8px}.pp-o>div>span{flex:1 1 220px;color:#6b7083}.pp-o>div>span b{color:#1f2330;font-weight:550}
+@media (max-width:760px){.bw-main>div{grid-template-columns:minmax(0,1fr)}.bw-main>div>span{padding-top:0}.bw-main>.bw-hear{margin:-6px 0 0}.bw-tp>span{min-width:100%}.bw-tp button:not(.link){flex:1 1 100%}.bw-tn select{flex:1 1 auto}.md .row,.md .row .btn{width:100%}}
 .bw-qn{margin:0 0 10px;color:#565b6e;font-size:15px;line-height:1.5;max-width:44em}.bw-qn b,.bw-hold b,.bw-hw b,.bw-out p b{font-weight:550}
 .bw-hold{margin:0 0 14px;background:#fdf0dc;color:#5c3b0d;border-radius:16px;padding:11px 15px;font-size:14.6px;line-height:1.55;max-width:52em}
 .bw-no{flex:none;color:#6b7083}.bw-lowh{margin:18px 4px 0}.bw-lowh h2,.bw-lowh h3{margin:0;font-size:21px;font-weight:550;letter-spacing:-.01em}.bw-lowh h3{font-size:17px}.bw-lowh small{font-weight:400;color:#6b7083;font-size:.8em;margin-left:4px}.bw-lowh p{margin:4px 0 0;color:#6b7083;font-size:14.6px;line-height:1.5}

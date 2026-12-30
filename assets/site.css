@@ -951,15 +951,18 @@ img{max-width:100%;display:block}
 .sx-cap{color:var(--ink)}
 .sx-src{white-space:nowrap}
 .sx-on .sx-fallback{display:none}
-.prose .sx-people{margin:2.4em 0 0;border-radius:22px;padding:20px 22px;background:var(--cream);color:var(--ink)}
-.sx-people-h{margin:0 0 10px;font-size:13px;font-weight:700;letter-spacing:.02em;opacity:.72}
-.sx-person+.sx-person{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
-.prose .sx-pn{margin:0;font-family:var(--font-display);font-size:24px;line-height:1.1}
-.prose .sx-pd{margin:4px 0 0;font-size:15px;line-height:1.5}
-.prose .sx-pl{margin:10px 0 0;display:flex;flex-wrap:wrap;gap:8px}
-.sx-pl a{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:6px 12px;background:var(--surface,#fff);color:var(--ink)}
-.sx-pl a:hover{border-color:var(--ink)}
-.sx-pl svg{width:15px;height:15px;fill:currentColor}
+/* v158: one small row each, icons only */
+.prose .sx-people{margin:2.2em 0 0;border-radius:22px;padding:16px 20px 6px;background:var(--cream);color:var(--ink)}
+.prose .sx-people-h{margin:0 0 4px;font-size:14px;line-height:1.4;font-weight:600;color:var(--ink);opacity:.72}
+.sx-person{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;align-items:center;padding:10px 0}
+.sx-person+.sx-person{border-top:1px solid var(--line)}
+.prose .sx-pn{grid-column:1;margin:0;font-family:var(--font-body);font-size:17px;font-weight:600;line-height:1.3}
+.prose .sx-pd{grid-column:1;margin:1px 0 0;font-size:14.5px;line-height:1.4;color:var(--muted)}
+.prose .sx-pl{grid-column:2;grid-row:1/span 2;margin:0;display:flex;gap:6px}
+.sx-pl a{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;font-size:0;text-decoration:none;background:var(--surface,#fff);color:var(--ink)}
+.sx-pl a:hover,.sx-pl a:focus-visible{background:var(--ink);color:var(--cream)}
+.sx-pl svg{width:16px;height:16px;fill:currentColor}
+@media (max-width:480px){.prose .sx-people{padding:14px 16px 4px}.sx-pl a:nth-child(n+4){display:none}}
 
 
 /* ==========================================================================
