@@ -85,7 +85,6 @@
 @media (max-width:640px){
   .bb{--bb-r:22px;--bb-gap:10px;margin-bottom:40px}
   .bb-head{margin-bottom:14px}
-  .bb-grid--latest,.bb-grid--tag{grid-template-columns:1fr 1fr}
   .bb-body{padding:12px 13px 14px;gap:6px}
   .bb-title{font-size:15.5px;line-height:1.22}
   .bb-hook{font-size:13px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
@@ -95,7 +94,6 @@
   .bb-t--lead .bb-body{padding:18px 18px 20px}
   .bb-t--lead .bb-title{font-size:27px}
   .bb-t--lead .bb-hook{font-size:14.5px;-webkit-line-clamp:4}
-  .bb-grid--latest>.bb-t--lead>a{min-height:400px}
   .bb-t--wide>a{flex-direction:column}
   .bb-t--wide .bb-img{flex:none;aspect-ratio:16/9;min-height:0}
   .bb-t--text .bb-body{padding:16px}
@@ -111,16 +109,7 @@
 .bb-archive:not(.bb-filtering)>li.bb-dup{display:none}
 .bb-anchor{display:block;position:relative;top:-96px;height:0}
 .bt-hook{display:block;font-size:14px;line-height:1.45;color:rgba(17,17,16,.72)}
-@media (max-width:640px){
-  .post-list.bento.bb-archive{grid-template-columns:1fr 1fr;gap:10px}
-  .post-list.bento.bb-archive>.bt,.post-list.bento.bb-archive>.bt--side{grid-column:span 1}
-  .post-list.bento.bb-archive>.bt--lead,.post-list.bento.bb-archive>.bt--w{grid-column:span 2}
-  .bb-archive .bt a{border-radius:20px}
-  .bb-archive .bt:not(.bt--lead):not(.bt--w) .bt-body{padding:12px 13px 14px;gap:6px}
-  .bb-archive .bt:not(.bt--lead):not(.bt--w) .bt-title{font-size:15.5px}
-  .bb-archive .bt:not(.bt--lead):not(.bt--w) .bt-dek{display:none}
-  .bb-archive .bt-hook{font-size:13px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-}
+/* v159: phones, see the end of site.css: tall cards to swipe through */
 
 /* tags at the end of a post */
 .post-tags{max-width:var(--measure,680px);margin:4px auto 28px;padding-top:18px;border-top:1px solid var(--line,rgba(17,17,16,.1))}
@@ -170,14 +159,3 @@
 .bb-watch small{display:block;font-size:12.5px;color:rgba(250,249,246,.7)}
 .bb-watch:hover{background:#ff5a2b}
 @media (prefers-reduced-motion:reduce){.bb-srow img{transition:none}}
-
-/* v150 (29 Dec 2026): on a phone two cards side by side left 140 px for a headline. Small cards stand one under another now: the picture
-   on the left, uncut, and the headline beside it. The large ones stay as they are. */
-@media (max-width:620px){
-  .bb-grid--latest>.bb-t--card,.bb-grid--tag>.bb-t--card,.post-list.bento.bb-archive>.bt:not(.bt--lead):not(.bt--w){grid-column:1/-1}
-  .bb-grid--latest>.bb-t--card>a,.bb-grid--tag>.bb-t--card>a,.bb-archive .bt:not(.bt--lead):not(.bt--w) a{display:grid;grid-template-columns:minmax(0,38%) minmax(0,1fr);gap:0 14px;align-items:center;min-height:0;padding:12px}
-  .bb-grid--latest>.bb-t--card .bb-img,.bb-grid--tag>.bb-t--card .bb-img,.bb-archive .bt:not(.bt--lead):not(.bt--w) .bt-img{aspect-ratio:16/9;height:auto;border-radius:10px;align-self:start}
-  .bb-grid--latest>.bb-t--card .bb-body,.bb-grid--tag>.bb-t--card .bb-body,.bb-archive .bt:not(.bt--lead):not(.bt--w) .bt-body{padding:0;gap:5px}
-  .bb-grid--latest>.bb-t--card .bb-hook,.bb-grid--tag>.bb-t--card .bb-hook,.bb-archive .bt:not(.bt--lead):not(.bt--w) .bt-hook{display:none}
-  .bb-grid--latest>.bb-t--card .bb-title,.bb-grid--tag>.bb-t--card .bb-title,.bb-archive .bt:not(.bt--lead):not(.bt--w) .bt-title{font-size:16px;line-height:1.25}
-}

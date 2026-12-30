@@ -69,6 +69,10 @@ homepage and blog describe the publication first.
 v73 (11 Dec 2026, scripts/dash_v73.py): dashboard/pages.json (each live page's name, so the dashboard says "Homepage"
 instead of "/") and, once a week on GitHub, dashboard/devices/ (phone names from Google Play's device list).
 
+v159 (30 Dec 2026): sources stand behind one small mark instead of rows of numbers, and videos and social posts stand on a tablet that loads nothing
+until it is pressed (scripts/embeds_v159.py, last of all, on every post and news page). On phones the blog's posts are tall cards to swipe through
+(end of assets/site.css). Bare [1] numbers are gone from key takeaways, structured data and the news cards. The Creator gives every picture a file name
+of its own again, and the two posts where one picture stood under other captions are put right.
 v158 (30 Dec 2026): “Who's in this story” in live posts is made small and holds only who the story is about (scripts/people_v158.py); assets/site.css
 has the new look. The Creator: tone, kind of piece and what goes in it can be chosen in Blog Research, a post shows how much there is to look at before
 it goes out, and the Proposal Creator starts empty when New is pressed.
@@ -204,6 +208,11 @@ try:
 except Exception as _e:
     partners_v151 = None
     print('::warning::partners_v151.py missing or broken: ' + str(_e))
+try:
+    import embeds_v159    # v159: quiet sources, videos and posts on a tablet
+except Exception as _e:
+    embeds_v159 = None
+    print('::warning::embeds_v159.py missing or broken: ' + str(_e))
 try:
     import people_v158    # v158: who's in this story, small, and only who it is about
 except Exception as _e:
@@ -1256,6 +1265,11 @@ def main():
     try:                                                                # v36: one footer on every page, always
         import sync_chrome; sync_chrome.main()
     except Exception as e: print('footer sync skipped:', e)
+    if embeds_v159:                                                    # v159: after every page is written
+        try: embeds_v159.run()
+        except Exception as e: print('v159 sources and tablets skipped: ' + str(e))
+        CHANGED.extend(embeds_v159.WRITTEN)
+        for note in embeds_v159.NOTES: print('v159: ' + note)
     if content_v139:                                                   # v139: after every page is written
         try: content_v139.consent()
         except Exception as e: print('::warning::v139 consent skipped: ' + str(e))

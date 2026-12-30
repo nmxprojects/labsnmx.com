@@ -2,7 +2,8 @@
    Each <figure class="sx"> in a post holds a plain link card to the original Instagram, X, LinkedIn or YouTube post, so the
    page is complete without this script. When a card comes near the screen, this loads that platform's own embed script
    (Instagram's embed.js or X's widgets.js) once, and the live post replaces the card. LinkedIn and YouTube are ordinary
-   lazy iframes. If a platform's script is blocked, the link card simply stays. No cookies or keys of ours are involved. */
+   lazy iframes. If a platform's script is blocked, the link card simply stays. No cookies or keys of ours are involved.
+   v159 (30 Dec 2026): a video on the tablet (.dv[data-yt]) is one still and a link; YouTube's own player takes its place when it is pressed. */
 (function () {
   'use strict';
   if (window.NMX_SX_LOADED) return; window.NMX_SX_LOADED = true;
@@ -28,11 +29,18 @@
       if (kind === 'x' && window.twttr && twttr.widgets) return twttr.widgets.load(fig);
     }).catch(function () { fig.removeAttribute('data-sx-done'); });
   }
+  doc.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('.dv[data-yt] .dv-p'); if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var d = a.closest('.dv'), id = d.getAttribute('data-yt'), f; if (!/^[\w-]{11}$/.test(id)) return; e.preventDefault();
+    var b = doc.createElement('div'); b.className = 'dv-p'; f = doc.createElement('iframe'); f.title = d.getAttribute('data-title') || 'Video on YouTube';
+    f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen'; f.referrerPolicy = 'strict-origin-when-cross-origin'; f.allowFullscreen = true;
+    f.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&playsinline=1&rel=0'; b.appendChild(f); a.replaceWith(b); f.focus();
+  });
   function start() {
     var figs = Array.prototype.slice.call(doc.querySelectorAll('figure.sx[data-sx="instagram"], figure.sx[data-sx="x"]'));
     if (!figs.length) return;
     if (!('IntersectionObserver' in window)) { figs.forEach(show); return; }
-    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { io.unobserve(e.target); show(e.target); } }); }, { rootMargin: '800px 0px' });
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { io.unobserve(e.target); show(e.target); } }); }, { rootMargin: '500px 0px' });
     figs.forEach(function (f) { io.observe(f); });
   }
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', start); else start();

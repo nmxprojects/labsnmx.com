@@ -172,3 +172,26 @@
     lBtn.focus({ preventScroll: true });
   }
 })();
+
+/* v159 (30 Dec 2026): sources. One mark after a sentence; pressing it opens a small card with the sources behind it, taken from the list at the
+   end of the post. Escape, the cross or a press beside it closes it. Without this script the mark jumps to that list. */
+(function () {
+  var box = null, by = null;
+  function close(back) { if (!box) return; box.remove(); box = null; if (by) { by.setAttribute('aria-expanded', 'false'); if (back) by.focus(); by = null; } }
+  function open(a) {
+    var L = (a.getAttribute('data-n') || '').split(' ').map(function (n) { var li = document.getElementById('note-' + n), x = li && li.querySelector('a:not(.back)'); if (!li) return null; var c = li.cloneNode(true); c.querySelectorAll('.back').forEach(function (y) { y.remove(); }); return { t: c.textContent.replace(/^\s*\[?\d+\]?[.:]?\s*/, '').replace(/\s+/g, ' ').trim(), u: x ? x.href : '#note-' + n }; }).filter(Boolean); if (!L.length) return false;
+    close(); by = a; a.setAttribute('aria-expanded', 'true'); box = document.createElement('div'); box.className = 'srcs'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', L.length === 1 ? 'Source' : 'Sources');
+    var h = document.createElement('div'), s = document.createElement('span'), c = document.createElement('button'), ul = document.createElement('ul'); h.className = 'srcs-h'; s.textContent = L.length === 1 ? 'Where this comes from' : L.length + ' sources for this'; c.type = 'button'; c.setAttribute('aria-label', 'Close'); c.textContent = '×'; c.addEventListener('click', function () { close(true); }); h.append(s, c);
+    L.forEach(function (x) { var li = document.createElement('li'), l = document.createElement('a'), m = /^([^:]{3,90}):\s+(.+)$/.exec(x.t), b = document.createElement('b'), t = document.createElement('span'); l.href = x.u; if (/^https?:/.test(l.getAttribute('href')) && l.host !== location.host) { l.target = '_blank'; l.rel = 'noopener'; } b.textContent = m ? m[1] : x.t; l.appendChild(b); if (m) { t.textContent = m[2].charAt(0).toUpperCase() + m[2].slice(1); l.appendChild(t); } li.appendChild(l); ul.appendChild(li); });
+    box.append(h, ul); document.body.appendChild(box);
+    if (getComputedStyle(box).position === 'absolute') { var r = a.getBoundingClientRect(), w = box.offsetWidth, H = box.offsetHeight, y = r.bottom + 10; if (y + H > innerHeight - 12 && r.top - H - 10 > 70) y = r.top - H - 10; box.style.left = Math.max(16, Math.min(r.left + r.width / 2 - w / 2, document.documentElement.clientWidth - w - 16)) + scrollX + 'px'; box.style.top = y + scrollY + 'px'; }
+    c.focus({ preventScroll: true }); return true;
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('sup.fns > a'); if (a) { if (e.metaKey || e.ctrlKey || e.shiftKey) return; if (a === by) { e.preventDefault(); return close(true); } if (open(a)) e.preventDefault(); return; }
+    if (box && !box.contains(e.target)) close();
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && box) close(true); });
+  if (/^#note-\d+$/.test(location.hash) || !document.querySelector('sup.fns')) return;
+  document.querySelectorAll('sup.fns > a').forEach(function (a) { a.setAttribute('aria-haspopup', 'dialog'); a.setAttribute('aria-expanded', 'false'); });
+})();

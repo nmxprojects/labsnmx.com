@@ -434,8 +434,9 @@ img{max-width:100%;display:block}
 .toc a{color:var(--ink);text-decoration:none}
 .toc a:hover{color:var(--orange);text-decoration:underline}
 .byline .checked{color:var(--sage)}
-.prose sup.fn{font-size:.68em;line-height:0;margin-left:1px;font-weight:600}
-.prose sup.fn a{text-decoration:none;color:var(--orange);padding:0 1px}
+/* v159: numbers only where a page still has them (tables of older posts, the Creator's preview while it loads); live posts carry one small mark, see .fns below */
+.prose sup.fn{font-size:.62em;line-height:0;margin-left:1px;font-weight:500}
+.prose sup.fn a{text-decoration:none;color:var(--muted);padding:0 1px}
 .prose sup.fn a:hover{text-decoration:underline}
 .prose sup.fn--img a{color:var(--muted)}
 .prose h2.notes-h,.prose h3.notes-h{font-family:var(--font-body);font-size:19px;font-weight:700;letter-spacing:0;margin-top:2.2em}
@@ -1343,3 +1344,98 @@ main .bb--latest .bb-head h2{font-size:clamp(26px,2.600vw,36px)}
 /* v151: a piece made with a brand says so under the names, before anything else */
 .ptn{margin:22px 0 0;padding:14px 18px;border-radius:14px;background:var(--cream);color:var(--ink);font-size:15.5px;line-height:1.55;max-width:var(--measure)}
 .ptn b{font-weight:600;margin-right:2px}
+
+/* v159 (30 Dec 2026): sources. One small grey link mark after a sentence, however many sources it has; pressing it shows them in a small
+   card (assets/blog.js). Without the script it jumps to the list at the end of the post. */
+.prose sup.fns{font-size:1em;line-height:0;margin:0;vertical-align:baseline;white-space:nowrap}
+/* an inline box with room for the mark, and the mark laid into it: that way it can never slip to the next line on its own */
+.prose sup.fns a{position:relative;display:inline;margin:0;padding:0 0 0 13px;color:var(--muted);opacity:.75;text-decoration:none}
+.prose sup.fns a::before{content:'';position:absolute;inset:-9px -9px -7px}
+.prose sup.fns a::after{content:'\2060'}
+.prose sup.fns a:hover,.prose sup.fns a[aria-expanded=true]{color:var(--ink);opacity:1}
+.prose sup.fns a:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:4px}
+.prose sup.fns svg{position:absolute;left:1px;top:0;width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.prose .notes li{scroll-margin-top:110px}
+.srcs{position:absolute;z-index:70;width:min(380px,calc(100vw - 32px));max-height:min(380px,62vh);overflow:auto;overscroll-behavior:contain;padding:8px;border-radius:20px;background:var(--surface,#fff);color:var(--ink);border:1px solid var(--line);box-shadow:0 12px 34px rgba(17,17,16,.12);font-family:var(--font-body);font-size:14.5px;line-height:1.42;text-align:left}
+.srcs-h{display:flex;align-items:center;justify-content:space-between;padding:6px 6px 4px 12px;font-size:13.5px;font-weight:600;color:var(--muted)}
+.srcs-h button{width:34px;height:34px;border:0;border-radius:50%;background:none;color:inherit;font-size:20px;line-height:1;cursor:pointer}
+.srcs-h button:hover{background:var(--line-soft,rgba(17,17,16,.06));color:var(--ink)}
+.srcs ul{list-style:none;margin:0;padding:0}
+.srcs li a{display:block;padding:10px 12px;border-radius:13px;color:inherit;text-decoration:none}
+.srcs li a:hover,.srcs li a:focus-visible{background:var(--cream)}
+.srcs li b{display:block;font-weight:600}.srcs li span{color:var(--muted)}
+@media (max-width:560px){.srcs{position:fixed;left:12px!important;right:12px;top:auto!important;bottom:calc(12px + env(safe-area-inset-bottom,0px));width:auto;max-height:56vh;border-radius:26px;padding:10px}}
+
+/* v159 (30 Dec 2026): videos and posts stand on a tablet. The frame is a few lines of CSS, no picture; the player of the platform loads when
+   somebody presses play, and until then there is one still. Our own drawing: no maker's mark, no invented numbers. */
+.prose .sx.sx--dv,.prose figure.video--dv,.prose figure.src-card--dv{max-width:none;margin:2.4em 0}
+.dv{position:relative;max-width:680px;margin:0 auto;padding:13px;border-radius:32px;background:#18181a;box-shadow:inset 0 0 0 1.5px #57575c,inset 0 0 0 4px #0b0b0c}
+.dv::before{content:'';position:absolute;top:5px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#30343f}
+.dv-s{position:relative;overflow:hidden;border-radius:20px;background:#fff;color:#0f0f0f;font-family:var(--font-body,Inter,system-ui,sans-serif);--dvm:#606060;--dvf:#f2f2f2}
+.dv-bar{display:flex;align-items:center;gap:14px;height:48px;padding:0 16px}
+.dv-bar img{width:100px;height:22px;flex:none}.dv-bar .dv-d{display:none}
+.dv-bar svg{width:22px;height:22px;flex:none;fill:currentColor}
+.dv-w{font-size:15px;font-weight:600}
+.dv-q{flex:1;max-width:280px;height:30px;margin:0 auto;padding:0 14px;border-radius:15px;background:var(--dvf);color:var(--dvm);font-size:13.5px;line-height:30px;overflow:hidden}
+.dv-u{width:28px;height:28px;border-radius:50%;background:var(--dvf);margin-left:auto}
+.dv--yt .dv-u{margin-left:0}
+.dv-p{position:relative;display:block;aspect-ratio:16/9;background:#000;overflow:hidden}
+.prose .dv-p img,.dv-p img{display:block;width:100%;height:100%;object-fit:cover;border-radius:0;margin:0}
+.dv-p .yt-play{width:62px;height:44px;transition:transform .2s}.dv-p:hover .yt-play{transform:translate(-50%,-50%) scale(1.07)}
+.dv-p:focus-visible{outline:3px solid var(--orange,#ff5a2b);outline-offset:-3px}
+.dv-p iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.dv-i{padding:13px 16px 15px}
+.dv-t{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:16.5px;font-weight:600;line-height:1.3;letter-spacing:-.005em}
+.dv-c{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:14.5px;font-weight:500}
+.dv-a{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:50%;background:var(--dvf);color:var(--dvm);font-weight:600}
+.dv-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prose a.dv-b,a.dv-b{flex:none;padding:8px 14px;border-radius:999px;background:var(--dvf);color:inherit;font-size:13.5px;font-weight:600;text-decoration:none}
+.dv-b:hover{filter:brightness(.95)}
+.dv--short{max-width:330px}.dv--short .dv-p{aspect-ratio:9/16}.dv--short .dv-q{display:none}.dv--short .dv-u{margin-left:auto}.dv--short .dv-c{flex-wrap:wrap}
+/* a post: the platform's own embed in the middle of the screen */
+.dv--post{max-width:600px}.dv--post .sx-embed{padding:4px 14px 18px}.dv--post .dv-s{background:#fff}
+.dv--post .sx-embed>*{max-width:520px}.dv--post iframe.sx-li{display:block;width:100%;border:0}
+.sx--dv figcaption,.video--dv figcaption,.src-card--dv figcaption{text-align:center}
+:root[data-theme="dark"] .dv{box-shadow:inset 0 0 0 1.5px #6b6b72,inset 0 0 0 4px #0b0b0c}
+:root[data-theme="dark"] .dv--yt .dv-s,:root[data-theme="dark"] .dv--x .dv-s{background:#0f0f0f;color:#f1f1f1;--dvm:#aaa;--dvf:#272727}
+:root[data-theme="dark"] .dv--yt .dv-l{display:none}:root[data-theme="dark"] .dv--yt .dv-d{display:block}
+@media (max-width:560px){.dv{padding:9px;border-radius:26px}.dv::before{top:3px;width:4px;height:4px}.dv-s{border-radius:18px}.dv-bar{height:42px;padding:0 13px;gap:12px}.dv-i{padding:11px 13px 13px}.dv-t{font-size:15.5px}.dv-q{max-width:none}.dv-p .yt-play{width:54px;height:38px}.dv--post .sx-embed{padding:2px 8px 12px}}
+@media (prefers-reduced-motion:reduce){.dv-p .yt-play{transition:none}}
+@media print{.srcs{display:none}}
+/* the same tablet in a news story */
+.nb-d-body .sx--dv figcaption{margin-top:12px;font-size:13px;line-height:1.45;text-align:center}
+.nb-d-body .sx--dv .sx-src{color:inherit;opacity:.75;white-space:normal;overflow-wrap:anywhere}
+.nb-d-body .dv--post .sx blockquote.sx-fallback,.nb-d-body .dv--post blockquote.sx-fallback{border-radius:14px;overflow:hidden}
+
+/* v159 (30 Dec 2026): on a phone the posts are tall cards you swipe through, one row for each part of the page: the words on top, the
+   whole cover at the foot, the next card already showing. Nothing moves by itself. The Learn pages keep their own layout. */
+@media (max-width:700px){
+  .bb .bb-grid--latest,.bb .bb-grid--tag,.mr-grid,.pick-list,.post-list.bento{--sw:min(79vw,340px);display:flex;flex-wrap:nowrap;align-items:stretch;gap:12px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;
+    margin-inline:calc(50% - 50vw);padding:2px 20px 6px;scroll-padding-inline:20px}
+  .post-list.bento.bb-archive{gap:12px;margin-bottom:44px}
+  .bb-grid--latest::-webkit-scrollbar,.bb-grid--tag::-webkit-scrollbar,.mr-grid::-webkit-scrollbar,.pick-list::-webkit-scrollbar,.post-list.bento::-webkit-scrollbar{display:none}
+  .bb-grid--latest>.bb-t,.bb-grid--tag>.bb-t,.mr-top,.mr-list>li,.mr-watch,.pick-list>li,.post-list.bento>.bt{flex:0 0 var(--sw);min-width:0;scroll-snap-align:start}
+  .post-list.bento>.bt[hidden]{display:none}
+  .bb-grid--latest>.bb-t>a,.bb-grid--tag>.bb-t>a,.bb-grid--latest>.bb-t--lead>a,.mr-top,.mr-list>li>a,.mr-watch,.pick-list>li>a,.post-list.bento>.bt a{display:flex;flex-direction:column;height:100%;min-height:calc(var(--sw)*1.4);padding:0;gap:0;border-radius:28px;overflow:hidden}
+  /* words first */
+  .bb-grid--latest>.bb-t .bb-body,.bb-grid--tag>.bb-t .bb-body,.mr-top-body,.mr-watch-body,.pick-list>li>a>span,.post-list.bento>.bt .bt-body{order:0;flex:1 1 auto;margin:0;padding:22px 22px 16px;gap:9px}
+  .bb-grid--latest>.bb-t .bb-title,.bb-grid--tag>.bb-t .bb-title,.mr-top-title,.mr-list b,.mr-watch-title,.pick-list b,.post-list.bento>.bt .bt-title{font-family:var(--font-display,Inter,system-ui,sans-serif);font-weight:400;font-size:25px;line-height:1.1;letter-spacing:-.02em;max-width:none;text-wrap:balance}
+  .bb-grid--latest>.bb-t .bb-hook,.bb-grid--tag>.bb-t .bb-hook,.mr-top-dek,.post-list.bento>.bt .bt-hook,.post-list.bento>.bt .bt-dek{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font-size:14.5px;line-height:1.42}
+  .post-list.bento.bb-archive>.bt:not(.bt--lead):not(.bt--w) .bt-dek,.post-list.bento>.bt .bt-hook~.bt-dek{display:none}
+  .bb-grid--latest>.bb-t .bb-meta,.bb-grid--tag>.bb-t .bb-meta,.mr-top-meta,.mr-list small,.post-list.bento>.bt .bt-meta{margin-top:auto;padding-top:4px;font-size:12.5px}
+  /* the cover whole, at the foot */
+  .bb-grid--latest>.bb-t .bb-img,.bb-grid--tag>.bb-t .bb-img,.mr-top-img,.mr-watch-img,.post-list.bento>.bt .bt-img{order:1;position:relative;inset:auto;flex:none;width:100%;height:auto;min-height:0;aspect-ratio:16/9}
+  .bb-grid--latest>.bb-t--lead .bb-img::after{content:none}
+  .bb-grid--latest>.bb-t--lead .bb-cat{background:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding:0;color:rgba(255,255,255,.7)}
+  /* most read: the place in the list stands where the subject stands on the others */
+  .mr-list{display:contents}.mr-list li+li{border-top:0}
+  .mr-list>li>a{background:var(--surface,#fff);align-items:stretch}
+  .mr-n,.mr-rank{font-size:44px;line-height:.9;text-align:left}.mr-list .mr-n{padding:22px 22px 0}
+  .mr-list>li>a>span:not(.mr-n){display:flex;flex-direction:column;gap:9px;flex:1 1 auto;padding:10px 22px 16px}
+  .mr-list img,.pick-list img{order:1;flex:none;width:100%;height:auto;aspect-ratio:16/9;border-radius:0}
+  /* picked for you: the row runs to the edges of its own box */
+  .pick{overflow:hidden}.pick-list{--sw:min(72vw,310px);margin-inline:-16px;padding-inline:16px;scroll-padding-inline:16px}
+  .pick-list>li>a{min-height:calc(var(--sw)*1.24)}.pick-list b{font-size:22px}
+  :root[data-theme="dark"] .bb-grid--latest>.bb-t--lead>a,:root[data-theme="dark"] .bb-grid--latest>.bb-t--more>a,:root[data-theme="dark"] .mr-top{background:#1d1c19}
+  :root[data-theme="dark"] .bb-grid--latest>.bb-t>a,:root[data-theme="dark"] .post-list.bento>.bt a{box-shadow:none}
+}
