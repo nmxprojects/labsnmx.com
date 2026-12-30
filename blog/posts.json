@@ -1,7 +1,32 @@
 {
- "updated": "2026-12-24",
+ "updated": "2026-12-30",
  "site": "https://labsnmx.com",
  "posts": [
+  {
+   "slug": "five-indian-ad-campaigns-that-kept-winning-in-2026",
+   "title": "Five Indian ad campaigns that kept winning in 2026",
+   "url": "https://labsnmx.com/blog/five-indian-ad-campaigns-that-kept-winning-in-2026/",
+   "date": "2026-12-30",
+   "dek": "One campaign built its story around family support, another turned everyday complaints into a searchable business tool. The other three found their audience through shared training, daily commutes and outdoor advertising.",
+   "takeaways": [
+    "Goel TMT’s Band Baaja Bitiya received 23 category placements across four programmes, plus the separate Piyush Pandey Polaris Award [1][2][3][4][5][6][7][8][9].",
+    "Razorpay’s Fix My Itch has 18 confirmed category placements across Good Ads Matter, Digital Crest and Kyoorius. Its Kyoorius entry describes an Itch Index containing more than 15,000 problems [1][2][12][13][14][15][16][17][18][19].",
+    "HDFC ERGO’s Playable received five category placements, while Spotify Commute received eight and an APAC Effie finalist place [2][20][21][23].",
+    "Spotify Commute launched on 6 June 2025. Its 2026 recognition is a later award result, not a 2026 campaign launch [22]."
+   ],
+   "category": "Brand stories",
+   "track": "studio",
+   "author": "Aanya Sharma",
+   "read_min": 7,
+   "image": "https://labsnmx.com/assets/blog/five-indian-ad-campaigns-that-kept-winning-in-2026.jpg",
+   "thumb": "https://labsnmx.com/assets/blog/five-indian-ad-campaigns-that-kept-winning-in-2026.jpg",
+   "thumb_small": "https://labsnmx.com/assets/blog/five-indian-ad-campaigns-that-kept-winning-in-2026-640.webp",
+   "regions": [
+    "in"
+   ],
+   "most_read": 0,
+   "live_at": "2026-12-30T11:50:33Z"
+  },
   {
    "slug": "the-office-secret-santa-problem-starts-with-a-name",
    "title": "Zepto Secret Santa: How a Wishlist Solves Office Gifting",
@@ -1008,31 +1033,6 @@
    ],
    "most_read": 0,
    "live_at": "2026-09-24T03:30:00Z"
-  },
-  {
-   "slug": "trademark-registration-india-founders",
-   "title": "Trademarking your brand name in India: a founder’s guide to classes, fees and timelines",
-   "url": "https://labsnmx.com/blog/trademark-registration-india-founders/",
-   "date": "2026-09-17",
-   "dek": "You can design a beautiful brand on a name someone else already owns. A trademark search and filing early on costs little compared to a rebrand later.",
-   "takeaways": [
-    "Search before you design: check the IP India database in every class you’ll trade in.",
-    "Government e-filing fees are ₹4,500 per class for individuals, startups and small enterprises, ₹9,000 for others.",
-    "After filing come examination, publication and a four-month opposition window; plan for a year or more.",
-    "Use ™ once you’ve applied; use ® only after the mark is registered."
-   ],
-   "category": "Branding",
-   "track": "studio",
-   "author": "Aanya",
-   "read_min": 4,
-   "image": "https://labsnmx.com/assets/blog/trademark-registration-india-founders.jpg",
-   "thumb": "https://labsnmx.com/assets/blog/trademark-registration-india-founders.jpg",
-   "thumb_small": "https://labsnmx.com/assets/blog/trademark-registration-india-founders-640.webp",
-   "regions": [
-    "in"
-   ],
-   "most_read": 0,
-   "live_at": "2026-09-17T03:30:00Z"
   }
  ]
 }
