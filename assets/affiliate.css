@@ -1,4 +1,4 @@
-/* v164: the affiliate page, the brands on it, and their boxes inside an article or a lesson */
+/* v165: the affiliate page, the brands on it, and their boxes inside an article or a lesson */
 .af{padding-bottom:clamp(64px,8vw,120px)}
 .af-top{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(280px,.75fr);gap:clamp(32px,6vw,96px);align-items:center;padding:clamp(28px,5vw,72px) 0 clamp(48px,7vw,96px)}
 .af-top h1{font-family:var(--font-display);font-weight:400;font-size:clamp(44px,6.4vw,92px);line-height:.96;letter-spacing:-.04em;margin:18px 0 22px;text-wrap:balance}
@@ -12,6 +12,11 @@
 .af-r dl{margin:0;display:grid;gap:26px}.af-r dt{font-weight:600;font-size:19px;line-height:1.3;margin-bottom:5px}.af-r dd{margin:0;font-size:16.5px;line-height:1.6;max-width:62ch;color:var(--ink)}.af-r a{color:inherit;text-underline-offset:3px}
 .af-b{margin-top:clamp(56px,7vw,104px);padding:clamp(28px,4vw,56px);border-radius:32px;background:#000f52;color:#fff;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:end}
 .af-b .af-h{margin-bottom:14px}.af-b p{margin:0 0 12px;font-size:16.5px;line-height:1.6;max-width:56ch}.af-b p:last-child{margin:0}.af-b .go{display:inline-flex;align-items:center;min-height:48px;padding:0 24px;border-radius:999px;background:#fff;color:#000f52;font-weight:600;text-decoration:none}.af-b .go:hover{background:#e6e9fb}.af-b .go:focus-visible{outline:3px solid #fff;outline-offset:3px}
+
+/* the line that says so, under the buttons of an article and above its key takeaways: one small word on a pill, then one sentence. No box of its own */
+#affiliate-label{display:flex;gap:6px 14px;align-items:baseline;margin:20px 0 26px;padding:0;background:none;border-radius:0;max-width:var(--measure,820px);font-size:15.5px;line-height:1.55;color:var(--ink)}
+#affiliate-label a{flex:none;padding:3px 12px;border-radius:99px;background:var(--cream,#f1eee7);color:var(--ink);font-size:13.5px;font-weight:500;line-height:1.5;text-decoration:none}#affiliate-label a:hover{text-decoration:underline;text-underline-offset:3px}#affiliate-label a:focus-visible{outline:2px solid var(--ink);outline-offset:2px}#affiliate-label strong{font-weight:600}
+.article-head:has(#affiliate-label) .takeaways{margin-top:0}
 
 /* a brand's box: the shape of our newsletter box, the brand's logo and colours, two lines, and one of our cartoons behind the edge */
 .prd{position:relative;max-width:520px;margin:34px 0;padding-top:104px;color:var(--si);line-height:1.4}.prd:empty{display:none}
@@ -30,6 +35,6 @@
 .af-a{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:10px}.af-a a{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;font-weight:500;font-size:16px;line-height:1.35;text-decoration:none}.af-a span:only-child,.af-a a:hover span{text-decoration:underline;text-underline-offset:3px}.af-a a:focus-visible{outline:3px solid currentColor;outline-offset:4px;border-radius:10px}.af-a img{width:112px;height:63px;object-fit:cover;border-radius:10px;display:block;margin:0}
 
 @media (max-width:760px){.af-top,.af-r,.af-b,.af-i{grid-template-columns:minmax(0,1fr)}.af-top{gap:40px;padding-top:16px}.af-b{align-items:start}.af-u{padding-top:0}}
-@media (max-width:560px){.prd{margin:30px 0;padding-top:84px}.prd .prd-k{height:94px;left:14px}.prd-b{border-radius:18px;padding:16px}.prd .prd-h{font-size:22px}.prd .prd-s,.prd-a span,.prd-c i{display:none}.prd .prd-a{padding:0 22px}.prd-c{font-size:14.5px;gap:8px;padding:0 12px}}
+@media (max-width:560px){#affiliate-label{display:block;font-size:15px;margin:18px 0 22px}#affiliate-label a{display:inline-block;margin:0 8px 0 0}.prd{margin:30px 0;padding-top:84px}.prd .prd-k{height:94px;left:14px}.prd-b{border-radius:18px;padding:16px}.prd .prd-h{font-size:22px}.prd .prd-s,.prd-a span,.prd-c i{display:none}.prd .prd-a{padding:0 22px}.prd-c{font-size:14.5px;gap:8px;padding:0 12px}}
 @media print{.prd .prd-k{display:none}.prd{padding-top:0}}
 .af-own{position:relative;z-index:50;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:center;padding:12px 20px;background:#000f52;color:#fff;font:500 15px/1.45 var(--font-body)}.af-own p{margin:0}.af-own a{color:#fff;font-weight:600;text-underline-offset:4px}

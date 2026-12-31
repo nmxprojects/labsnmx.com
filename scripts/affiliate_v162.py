@@ -16,7 +16,7 @@ import base64, datetime, glob, hashlib, html, json, os, re, urllib.parse
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WRITTEN, NOTES = [], []
 MON = 'January February March April May June July August September October November December'.split()
-CSS, JS = '<link rel="stylesheet" href="/assets/affiliate.css?v=164">', '<script src="/assets/affiliate.js?v=164" defer></script>'
+CSS, JS = '<link rel="stylesheet" href="/assets/affiliate.css?v=165">', '<script src="/assets/affiliate.js?v=165" defer></script>'
 
 
 def e(t): return html.escape(str('' if t is None else t), quote=True)
@@ -36,6 +36,7 @@ def today(): return (datetime.datetime.now(datetime.timezone.utc) + datetime.tim
 def host(u):
     m = re.match(r'https?://(?:www\.)?([^/?#:]+)', str(u or ''), re.I); return m[1].lower() if m else ''
 def col(c, d): return c if re.fullmatch(r'#[0-9a-fA-F]{6}', str(c or '')) else d
+def gift(b): g = str(b.get('gives') or '').strip(); return g + ' off' if re.fullmatch(r'(?:flat\s+)?(?:[₹$€£]\s?[\d.,]+|[\d.,]+\s?%)', g, re.I) else g
 def on(b): return not b.get('until') or b['until'] >= today()
 
 
@@ -119,7 +120,7 @@ def card(b, i, o=None):
     t = 'until ' + short(b['until']) if c and b.get('until') else ''; a = out(b, p['id'], p.get('url')); n = e(b['name'])
     return ((f'<img class="prd-k" src="{e(m)}" alt="" loading="lazy" decoding="async">' if m else '') + '<div class="prd-b"><div class="prd-t">' + (logo(b, 'prd-l') or f'<span class="prd-m">{n}</span>') + f'<span class="prd-g">Affiliate</span></div><p class="prd-h">{e(h)}</p>'
             + (f'<p class="prd-s">{e(w)}</p>' if w else '') + '<div class="prd-f">'
-            + (f'<button type="button" class="prd-c" data-code="{e(b["code"])}" data-brand="{e(b["id"])}"><strong>{e(b["code"])}</strong><span>{e(b.get("gives") or "our code")}{"<i> " + e(t) + "</i>" if t else ""}</span><em data-say aria-live="polite">Copy</em></button>' if c else f'<a class="prd-c" tabindex="-1" aria-hidden="true" {a}>{e(host(p["url"]))}</a>')
+            + (f'<button type="button" class="prd-c" data-code="{e(b["code"])}" data-brand="{e(b["id"])}"><strong>{e(b["code"])}</strong><span>{e(gift(b) or "our code")}{"<i> " + e(t) + "</i>" if t else ""}</span><em data-say aria-live="polite">Copy</em></button>' if c else f'<a class="prd-c" tabindex="-1" aria-hidden="true" {a}>{e(host(p["url"]))}</a>')
             + f'<a class="prd-a" {a}>Visit<span> {n}</span></a></div></div>')
 def shelf(b, used=()):
     return (f'<section class="af-i" id="{e(b["id"])}" aria-label="{e(b["name"])}">\n<aside class="prd" style="{colours(b)}">{card(b, "shop", {"k": "page"})}</aside>\n<div class="af-u">' + (f'<p>{e(b["what"])}</p>' if b.get('what') else '') + (f'<p>{e(b["tried"])}</p>' if b.get('tried') else '')
@@ -185,7 +186,7 @@ def private():
     s = re.sub(r'<script\b[^>]*\bsrc="[^"]*(?:googletagmanager|adsbygoogle|/assets/nmx\.js|cookie-consent)[^"]*"[^>]*></script>\n?', '', s); s = re.sub(r'<script>window\.dataLayer=[\s\S]*?</script>\n?|<!-- NMX consent mode[\s\S]*?-->\n?|<meta name="google-adsense-account"[^>]*>\n?', '', s)
     s = re.sub(r'<!--NAV v39-->[\s\S]*?<!--/NAV-->', '<a href="/blog/">Blog</a><a href="/news/">News</a><a href="/learn/">Learn</a><a href="/services/">Services</a><a href="/clients/">Clients</a><a href="/about/">About</a><a href="/contact/">Contact</a>', s, count=1)
     by = '<li><a href="/editorial-standards/">Editorial standards</a></li>'; foot = re.sub(r'<li><a href="/affiliate/">[^<]*</a></li>', '', read('scripts/partials/footer.html').strip()).replace(by, by + '<li><a href="/dashboard/affiliate/">Affiliate links and codes</a></li>', 1); s = re.sub(r'<footer class="site-footer[\s\S]*?</footer>', lambda _: foot, s, count=1)
-    s = s.replace('</body>', '<script src="/dashboard/gate.js?v=1"></script>\n<script src="/dashboard/affiliate/view.js?v=164" defer></script>\n</body>', 1)
+    s = s.replace('</body>', '<script src="/dashboard/gate.js?v=1"></script>\n<script src="/dashboard/affiliate/view.js?v=165" defer></script>\n</body>', 1)
     assert 'view.js' in s and 'gtag(' not in s and 'fbq(' not in s and 'adsbygoogle' not in s
     write('dashboard/affiliate/index.html', s)
 
@@ -198,10 +199,10 @@ HEAD = re.compile(r'\n?<link rel="stylesheet" href="/assets/affiliate\.css\?v=\d
 
 SRC = re.compile(r'<p class="sources">[\s\S]*?</p>|<li id="note-\d+">[\s\S]*?</li>|<blockquote class="source-quote">[\s\S]*?</blockquote>|<(?:cite|figcaption)\b[\s\S]*?</(?:cite|figcaption)>')
 def names(L): return L[0] if len(L) == 1 else ', '.join(L[:-1]) + ' and ' + L[-1]
-def label(L, lesson):
-    n = names([e(b['name']) for b in L])
-    return (f'<p class="ptn" id="affiliate-label"><b>Affiliate</b> This {"lesson" if lesson else "article"} has affiliate links to {n}. If you buy through one, {"that" if len(L) > 1 else "the"} brand pays us a small commission. You don’t pay more, and what we think of it is our own.'
-            + ''.join(f' With the code <strong>{e(b["code"])}</strong> you get {e(b["gives"]) if b.get("gives") else "a discount"} at {e(b["name"])}{" until " + day(b["until"]) if b.get("until") else ""}.' for b in L if b.get('code') and on(b)) + '</p>')
+def label(L):
+    """may be said with a smile, but it has to say that the brand pays us"""
+    return (f'<p class="ptn" id="affiliate-label"><a href="/affiliate/">Affiliate</a><span>Buy something through our {names([e(b["name"]) for b in L])} links and they pay for our chai. It won’t cost you a rupee more, and our opinion isn’t on the menu.'
+            + ''.join(f' <strong>{e(b["code"])}</strong> gets you {e(gift(b)) or "a discount"}{" at " + e(b["name"]) if len(L) > 1 else ""}{" until " + day(b["until"]) if b.get("until") else ""}.' for b in L if b.get('code') and on(b)) + '</span></p>')
 def counts(b): return bool(way(b) or (b.get('code') and on(b)))
 
 def inline(html_, B, got):
@@ -263,8 +264,8 @@ def cards(B):
         out_ = SLOT.sub(fill, t)
         if got:
             L = [B[k] for k in got]; lesson = rel.startswith('learn/')
-            m = re.search(r'<main[^>]*>[\s\S]*?</header>', out_) if lesson else re.search(r'<div class="byline">.*?</div>', out_, re.S)
-            if m: out_ = out_[:m.end()] + '\n  ' + label(L, lesson) + out_[m.end():]
+            m = re.search(r'<main[^>]*>[\s\S]*?</header>', out_) if lesson else re.search(r'<div class="byline">.*?</div>(?:\s*<div class="tools"[^>]*>.*?</div>)?', out_, re.S)          # under the names and the buttons, above the key takeaways
+            if m: out_ = out_[:m.end()] + '\n  ' + label(L) + out_[m.end():]
             else: NOTES.append(rel + ': no place for the word Affiliate, so nothing in it is paid'); out_ = AUTO.sub('', out_); out_ = SLOT.sub(lambda m: re.sub(r' style="[^"]*"| aria-label="[^"]*"', '', m[0].split('>')[0]) + '></aside>', out_); out_ = inline(out_, {k: dict(v, live=False) for k, v in B.items()}, {}); got = {}
         if got:
             out_ = out_.replace('</head>', '\n' + CSS + '\n' + JS + '</head>', 1) if '/assets/affiliate.css' not in out_ else out_

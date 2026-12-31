@@ -69,6 +69,8 @@ homepage and blog describe the publication first.
 v73 (11 Dec 2026, scripts/dash_v73.py): dashboard/pages.json (each live page's name, so the dashboard says "Homepage"
 instead of "/") and, once a week on GitHub, dashboard/devices/ (phone names from Google Play's device list).
 
+v165 (31 Dec 2026): the line that says Affiliate stands under an article's buttons and says it in our own words (scripts/affiliate_v162.py). Articles are wider on a desktop, and
+the tablet around videos and posts has a new frame (assets/site.css).
 v164 (31 Dec 2026): a brand's box in articles and lessons in the shape of the newsletter box, with the brand's logo and colours (scripts/affiliate_v162.py). It stands after
 the part that links to the brand, or where the article puts it.
 v163 (31 Dec 2026): affiliate links. /affiliate/ names every brand that pays us a share of a sale and leads to its own page; a card can stand in any article or

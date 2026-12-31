@@ -88,15 +88,15 @@ SAMPLE = '''<!DOCTYPE html>
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=2">
 %(fonts)s
 <link rel="stylesheet" href="/assets/site.css">
-<link rel="stylesheet" href="/assets/sample.css?v=164">
-<link rel="stylesheet" href="/assets/affiliate.css?v=164">
+<link rel="stylesheet" href="/assets/sample.css?v=165">
+<link rel="stylesheet" href="/assets/affiliate.css?v=165">
 </head>
 <body class="smp" data-api="%(api)s">
 <header class="smp-top wrap"><a href="/" aria-label="NMX Labs, home"><img src="/assets/logo.png" alt="NMX Labs" height="22"></a><button type="button" class="smp-pdf" id="smpPdf" hidden>Save as PDF</button></header>
 <main class="wrap" id="smp" aria-live="polite"><p class="smp-wait" role="status">Opening the preview…</p></main>
 <noscript><p class="wrap">This preview needs JavaScript. Write to nmxprojects@gmail.com and we’ll send it as a PDF.</p></noscript>
-<script src="/assets/affiliate.js?v=164"></script>
-<script src="/assets/sample.js?v=164"></script>
+<script src="/assets/affiliate.js?v=165"></script>
+<script src="/assets/sample.js?v=165"></script>
 </body>
 </html>
 '''

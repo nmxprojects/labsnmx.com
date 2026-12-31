@@ -1,4 +1,4 @@
-/* v164 (31 Dec 2026): a brand's box, in an article, in a lesson and on the affiliate page: small, in the shape of our newsletter box, with the brand's logo and colours, two lines at
+/* v165 (31 Dec 2026): a brand's box, in an article, in a lesson and on the affiliate page: small, in the shape of our newsletter box, with the brand's logo and colours, two lines at
    the most, and one of our own cartoons looking over it. One drawing for the private page (/dashboard/affiliate/), the page a brand gets to see (/sample/), the Affiliate section
    and the Creator's preview; the public pages get the same markup from scripts/affiliate_v162.py. Copies a code, remembers nothing about anybody, and counts a copied code or an
    opened shop the way the site counts everything else. */
@@ -19,6 +19,7 @@
   function host(u) { var m = /^https?:\/\/(?:www\.)?([^\/?#:]+)/i.exec(String(u || '')); return m ? m[1].toLowerCase() : ''; }
   function col(c, d) { return /^#[0-9a-f]{6}$/i.test(c || '') ? c : d; }
   function short(d) { var x = day(d).split(' '); return x[1] ? x[0] + ' ' + x[1].slice(0, 3) : ''; }
+  function gift(b) { var g = String(b.gives || '').trim(); return /^(?:flat\s+)?(?:[₹$€£]\s?[\d.,]+|[\d.,]+\s?%)$/i.test(g) ? g + ' off' : g; }          // “20%” reads “20% off”
   function on(b) { return !b.until || b.until >= today(); }                       // a code that has run out is no longer offered
 
   /* what a press does for this brand, chosen in the Affiliate section: 'code' (a discount code), 'link' (the brand's own affiliate link), 'both', 'mark' (its page with our name
@@ -50,7 +51,7 @@
     b = deal(b); o = o || {}; var shop = id === 'shop', p = shop ? { id: 'shop', name: b.name, url: b.url } : (b.products || []).filter(function (x) { return x.id === id; })[0]; if (!p) return '';
     var m = who((o.k || '') + b.id, o.c), h = fits(o.h, 48) || (shop && fits(b.bh, 48)) || p.name, w = fits(o.s, 72) || (shop ? fits(b.bs, 72) || fits(b.what, 72) : fits(p.price ? p.price + (p.on ? ' on ' + day(p.on) : '') : p.what, 72)), c = b.code && on(b), t = c && b.until ? 'until ' + short(b.until) : '', a = out(b, p.id, p.url);
     return (m ? '<img class="prd-k" src="' + e(m) + '" alt="" loading="lazy" decoding="async">' : '') + '<div class="prd-b"><div class="prd-t">' + (logo(b, 'prd-l') || '<span class="prd-m">' + e(b.name) + '</span>') + '<span class="prd-g">Affiliate</span></div><p class="prd-h">' + e(h) + '</p>' + (w ? '<p class="prd-s">' + e(w) + '</p>' : '') + '<div class="prd-f">' +
-      (c ? '<button type="button" class="prd-c" data-code="' + e(b.code) + '" data-brand="' + e(b.id) + '"><strong>' + e(b.code) + '</strong><span>' + e(b.gives || 'our code') + (t ? '<i> ' + e(t) + '</i>' : '') + '</span><em data-say aria-live="polite">Copy</em></button>' : '<a class="prd-c" tabindex="-1" aria-hidden="true" ' + a + '>' + e(host(p.url)) + '</a>') +
+      (c ? '<button type="button" class="prd-c" data-code="' + e(b.code) + '" data-brand="' + e(b.id) + '"><strong>' + e(b.code) + '</strong><span>' + e(gift(b) || 'our code') + (t ? '<i> ' + e(t) + '</i>' : '') + '</span><em data-say aria-live="polite">Copy</em></button>' : '<a class="prd-c" tabindex="-1" aria-hidden="true" ' + a + '>' + e(host(p.url)) + '</a>') +
       '<a class="prd-a" ' + a + '>Visit<span> ' + e(b.name) + '</span></a></div></div>';
   }
   /* on the affiliate page: the same box, and beside it what doesn't belong into it */
@@ -59,17 +60,17 @@
     return '<section class="af-i" id="' + e(b.id) + '" aria-label="' + e(b.name) + '">\n<aside class="prd" style="' + vars(b) + '">' + c + '</aside>\n<div class="af-u">' + (b.what ? '<p>' + e(b.what) + '</p>' : '') + (b.tried ? '<p>' + e(b.tried) + '</p>' : '') +
       (used.length ? '<p>We wrote about it:</p><ul class="af-a">' + used.slice(0, 3).map(function (u) { return '<li><a href="' + e(u.path) + '">' + (u.pic ? '<img src="' + e(u.pic) + '" alt="" loading="lazy" decoding="async">' : '') + '<span>' + e(u.title) + '</span></a></li>'; }).join('') + '</ul>' : '') + '</div>\n</section>';
   }
-  /* the line above an article or a lesson. "pays" is about a sale, so it may only stand for brands that pay per sale */
-  function label(L, lesson) {
+  /* the line above an article or a lesson, under its buttons. It may be said with a smile, but it has to say that the brand pays us, and it may only stand for brands that do */
+  function label(L) {
     L = L.map(deal); var N = L.map(function (b) { return e(b.name); }), n = N.length > 1 ? N.slice(0, -1).join(', ') + ' and ' + N[N.length - 1] : N[0], C = L.filter(function (b) { return b.code && on(b); });
-    return '<p class="ptn" id="affiliate-label"><b>Affiliate</b> This ' + (lesson ? 'lesson' : 'article') + ' has affiliate links to ' + n + '. If you buy through one, ' + (L.length > 1 ? 'that' : 'the') + ' brand pays us a small commission. You don’t pay more, and what we think of it is our own.' +
-      C.map(function (b) { return ' With the code <strong>' + e(b.code) + '</strong> you get ' + (b.gives ? e(b.gives) : 'a discount') + ' at ' + e(b.name) + (b.until ? ' until ' + day(b.until) : '') + '.'; }).join('') + '</p>';
+    return '<p class="ptn" id="affiliate-label"><a href="/affiliate/">Affiliate</a><span>Buy something through our ' + n + ' links and they pay for our chai. It won’t cost you a rupee more, and our opinion isn’t on the menu.' +
+      C.map(function (b) { return ' <strong>' + e(b.code) + '</strong> gets you ' + (e(gift(b)) || 'a discount') + (L.length > 1 ? ' at ' + e(b.name) : '') + (b.until ? ' until ' + day(b.until) : '') + '.'; }).join('') + '</span></p>';
   }
   /* does a press on a link in the text count for us? */
   function counts(b) { b = deal(b); return !!(way(b) || (b.code && on(b))); }
   function at(b, u) { var h = host(u), m = host(b.url); return !!h && (h === m || h.slice(-m.length - 1) === '.' + m || (b.link && u === b.link)); }
   /* a whole article with everything on it, for the previews. off() takes off what the build has put on; fill() puts it on for these brands, live or not. The same steps as in the build */
-  var SRC = /<p class="sources">[\s\S]*?<\/p>|<li id="note-\d+">[\s\S]*?<\/li>|<blockquote class="source-quote">[\s\S]*?<\/blockquote>|<(?:cite|figcaption)\b[\s\S]*?<\/(?:cite|figcaption)>/g, SLOT = /<aside class="prd"[^>]*?data-prd="([a-z0-9-]+)\/([a-z0-9-]+)"[^>]*>[\s\S]*?<\/aside>/gi;
+  var HEAD = /<div class="byline">[\s\S]*?<\/div>(?:\s*<div class="tools"[^>]*>[\s\S]*?<\/div>)?/, SRC = /<p class="sources">[\s\S]*?<\/p>|<li id="note-\d+">[\s\S]*?<\/li>|<blockquote class="source-quote">[\s\S]*?<\/blockquote>|<(?:cite|figcaption)\b[\s\S]*?<\/(?:cite|figcaption)>/g, SLOT = /<aside class="prd"[^>]*?data-prd="([a-z0-9-]+)\/([a-z0-9-]+)"[^>]*>[\s\S]*?<\/aside>/gi;
   function un(t) { return String(t || '').replace(/&quot;/g, '"').replace(/&#(?:x27|39);/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&'); }
   function words(t) { var h = / data-h="([^"]*)"/.exec(t), s = / data-s="([^"]*)"/.exec(t), c = / data-c="([^"]*)"/.exec(t); return { h: h ? un(h[1]) : '', s: s ? un(s[1]) : '', c: c ? un(c[1]) : '' }; }
   function off(html) {
@@ -88,7 +89,8 @@
     B.forEach(function (b) { if (!counts(b)) return; var L = links(html, b); if (!L.length) return; got[b.id] = 1; if (b.box !== 'off' && html.indexOf('data-prd="' + b.id + '/') < 0) { var i = spot(html, L); html = html.slice(0, i) + '<aside class="prd" data-prd="' + b.id + '/shop" data-auto></aside>\n' + html.slice(i); } });
     html = html.replace(SLOT, function (m, x, i) { var b = B.filter(function (y) { return y.id === x.toLowerCase(); })[0], c = b ? card(b, i.toLowerCase(), Object.assign(words(m.split('>')[0]), { k: key })) : ''; if (c) got[b.id] = 1; return m.split('>')[0].replace(/ style="[^"]*"| aria-label="[^"]*"/g, '') + (c ? ' style="' + vars(b) + '" aria-label="Affiliate link"' : '') + '>' + c + '</aside>'; });
     var L = B.filter(function (b) { return got[b.id]; }); if (!L.length) return html;
-    return (html.indexOf('/assets/affiliate.css') < 0 ? html.replace('</head>', '<link rel="stylesheet" href="/assets/affiliate.css?v=164"></head>') : html).replace(/<div class="byline">[\s\S]*?<\/div>/, function (m) { return m + '\n  ' + label(L); });
+    if (html.indexOf('/assets/affiliate.css') < 0) html = html.replace('</head>', '<link rel="stylesheet" href="/assets/affiliate.css?v=165"></head>'); if (html.indexOf('/assets/affiliate.js') < 0) html = html.replace('</body>', '<script src="/assets/affiliate.js?v=165"><\/script></body>');          // the code can be copied in a preview too
+    var up = L.every(function (b) { return b.live || b.state === 'live'; }); return html.replace(HEAD, function (m) { return m + '\n  ' + (up ? label(L) : label(L).replace('"/affiliate/"', '"/dashboard/affiliate/"')); });
   }
   window.NMX_SHELF = { shelf: shelf, card: card, deal: deal, off: off, fill: fill, links: links, words: words, light: light, kind: kind, label: label, counts: counts, at: at, vars: vars, logo: logo, cast: cast, nick: nick, buy: buy, strip: strip, way: way, day: day, on: on };
 
@@ -98,7 +100,10 @@
     if (b) {
       var c = b.getAttribute('data-code'), say = b.querySelector('[data-say]'), was = say.getAttribute('data-was') || say.textContent; say.setAttribute('data-was', was);
       var ok = function () { say.textContent = 'Copied'; b.classList.remove('on'); void b.offsetWidth; b.classList.add('on'); clearTimeout(b.__t); b.__t = setTimeout(function () { say.textContent = was; b.classList.remove('on'); }, 2600); ev('aff_copy', b.getAttribute('data-brand') + '|' + c); }, no = function () { say.textContent = 'Write it down: ' + c; };
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(c).then(ok, no); else no(); return;
+      var old = function () {                                              // a browser that keeps the clipboard shut: the way that always worked
+        var i = document.createElement('textarea'), done = false; i.value = c; i.setAttribute('readonly', ''); i.style.cssText = 'position:fixed;left:-99px;top:0;width:1px;height:1px;opacity:0;font-size:16px'; document.body.appendChild(i); i.select(); i.setSelectionRange(0, c.length); try { done = document.execCommand('copy'); } catch (q) {} i.remove(); b.focus({ preventScroll: true }); if (done) ok(); else no();
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(c).then(ok, old); else old(); return;
     }
     a = t.closest && t.closest('a[data-aff]'); if (a) { ev('aff_click', a.getAttribute('data-aff')); return; }
   });
