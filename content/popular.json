@@ -1,12 +1,12 @@
 {
  "_how": "Readers per post over the last 30 days, refreshed by the daily build. Counts only: no personal data.",
- "updated": "2026-12-30",
+ "updated": "2026-12-31",
  "window_days": 30,
  "items": [
   {
    "slug": "openai-skydive-usage-limits-the-cost-of-idle-listening",
-   "readers": 44,
-   "views": 53
+   "readers": 46,
+   "views": 55
   },
   {
    "slug": "desi-batman-viral-sujal-jaiswar-ai-content",
@@ -56,7 +56,7 @@
   {
    "slug": "adobe-max-2026-sneaks-explained",
    "readers": 6,
-   "views": 8
+   "views": 7
   },
   {
    "slug": "ultraviolette-sells-ev-design-its-779-crore-plant-now-has-to",
@@ -94,14 +94,14 @@
    "views": 21
   },
   {
+   "slug": "five-indian-ad-campaigns-that-kept-winning-in-2026",
+   "readers": 3,
+   "views": 5
+  },
+  {
    "slug": "spotifys-advertiser-wrapped-is-a-planning-tool-not-proof-of",
    "readers": 3,
    "views": 4
-  },
-  {
-   "slug": "quick-commerce-brand-war-blinkit-zepto-instamart",
-   "readers": 3,
-   "views": 3
   }
  ],
  "youtube": "https://www.youtube.com/channel/UC-Y-8OmJ7tm285GW8VNRBwQ"

@@ -15,7 +15,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="/assets/blog/generative-video-d2c-ads-veo-firefly.webp" fetchpriority="high">
 <link rel="stylesheet" href="/assets/site.css">
 <link rel="alternate" type="application/rss+xml" title="NMX Labs Blog" href="https://labsnmx.com/blog/feed.xml">
@@ -192,13 +192,13 @@ fbq('track', 'PageView');
 <nav class="toc" aria-label="In this article"><details open><summary>In this article</summary><ol><li><a href="#changed">What changed in 2026</a></li><li><a href="#good-for">What AI video is good for in a D2C ad</a></li><li><a href="#tried">We tried it: what a 15-second reel really costs</a></li><li><a href="#test-brief">A one-afternoon test brief</a></li><li><a href="#pick">So which should a small brand use?</a></li><li><a href="#bottom-line">The bottom line</a></li></ol></details></nav>
 <div class="prose">
 
-<p>If you run ads for a D2C brand, you’ve probably been pitched AI video at least once this year: a perfect product reveal, a model who never needs a reshoot, a whole campaign made over a weekend. Some of that is real. Some of it falls apart the moment your actual packaging has to appear on screen.</p>
+<p>If you run ads for a D2C brand, you’ve probably been pitched AI video at least once this year: a perfect product reveal, a model who never needs a reshoot, a whole campaign made over a weekend. Some of that is <em>real</em>. Some of it falls apart the moment your actual packaging has to appear on screen.</p>
 <p>This post skips the demo reels. <mark class="hl">It covers what changed in 2026, which shots AI video is genuinely good for in a small brand’s ads, what a reel actually costs once you count retries, and a test you can run in one afternoon before committing a budget.</mark></p>
 <figure class="brand-strip"><ul><li><img src="https://cdn.simpleicons.org/google/4285F4" alt="Google logo" width="120" height="44" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-fallback="/assets/brands/google.webp" data-credit="credit-3" data-credit-local="Google logo, a trademark of Google LLC, shown for identification only. Image: copy from the NMX Labs image library (supplied by our editor; the web version didn’t load)." onerror="this.onerror=null;this.src=this.dataset.fallback;var c=document.getElementById(this.dataset.credit);if(c)c.querySelector('.ct').innerHTML=this.dataset.creditLocal;"><span>Google<sup class="fn fn--img"><a href="#credit-3">*3</a></sup></span></li><li><img src="https://cdn.simpleicons.org/adobe/FF0000" alt="Adobe logo" width="120" height="44" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-fallback="/assets/brands/adobe.webp" data-credit="credit-4" data-credit-local="Adobe logo, a trademark of Adobe Inc., shown for identification only. Image: copy from the NMX Labs image library (supplied by our editor; the web version didn’t load)." onerror="this.onerror=null;this.src=this.dataset.fallback;var c=document.getElementById(this.dataset.credit);if(c)c.querySelector('.ct').innerHTML=this.dataset.creditLocal;"><span>Adobe<sup class="fn fn--img"><a href="#credit-4">*4</a></sup></span></li></ul><figcaption>Brands in this story. Where each logo comes from is listed in the image credits at the end of this post; trademarks belong to their owners.</figcaption></figure>
 <h2 id="changed">What changed in 2026</h2>
 <h3>Sora is gone</h3>
 <p>OpenAI told developers in March 2026 that it would discontinue Sora. <mark class="hl">The consumer app closed on 26 April 2026 and the Sora 2 API was switched off on 24 September 2026, with no replacement announced</mark><sup class="fn fns"><a href="#note-4" id="ref-4" data-n="4 5" aria-label="2 sources"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 14.5l5-5M8 11l-2.3 2.3a3.5 3.5 0 0 0 5 5L13 16M16 13l2.3-2.3a3.5 3.5 0 0 0-5-5L11 8"/></svg></a><i id="ref-5"></i></sup>. Teams that had built workflows, templates or client promises around it had a few months to move.</p>
-<p>The lesson isn’t about OpenAI. It’s that AI video models are products, and products get discontinued. Treat any single model as a supplier you might lose, and keep your prompts, reference images and storyboards in a form you can take to another tool.</p>
+<p>The lesson isn’t about <em>OpenAI</em>. It’s that AI video models are products, and products get discontinued. Treat any single model as a supplier you might lose, and keep your prompts, reference images and storyboards in a form you can take to another tool.</p>
 <h3>Veo got cheaper</h3>
 <p>Google released Veo 3.1 in October 2025 and added Veo 3.1 Lite, a lower-cost tier for text-to-video and image-to-video, in preview on 2 April 2026<sup class="fn fns"><a href="#note-1" id="ref-1" data-n="1 2" aria-label="2 sources"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 14.5l5-5M8 11l-2.3 2.3a3.5 3.5 0 0 0 5 5L13 16M16 13l2.3-2.3a3.5 3.5 0 0 0-5-5L11 8"/></svg></a><i id="ref-2"></i></sup>. At launch, Veo 3.1 and Sora 2 were among the most expensive video models to run<sup class="fn fns"><a href="#note-3" id="ref-3" data-n="3" aria-label="Source"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 14.5l5-5M8 11l-2.3 2.3a3.5 3.5 0 0 0 5 5L13 16M16 13l2.3-2.3a3.5 3.5 0 0 0-5-5L11 8"/></svg></a></sup>. The Lite tier changes the maths for short social clips, where 720p is often enough.</p>
 <h3>Firefly became a marketplace, with different rules inside it</h3>
@@ -216,7 +216,7 @@ fbq('track', 'PageView');
 <tr><td><strong>Concept tests:</strong> rough versions of three ideas before you pay for a shoot</td><td><strong>Product claims:</strong> “before and after”, results, ingredients in action</td></tr>
 <tr><td><strong>Backgrounds</strong> behind real product footage you shot yourself</td><td><strong>Hands holding the product</strong> where the exact label must be readable</td></tr>
 </tbody></table></div>
-<p>The pattern: generate the world around the product, film the product. Your real packaging, shot on a phone in good light, plus an AI-generated setting, beats a fully generated ad where the bottle changes shape between frames.</p>
+<p>The pattern: generate the world <em>around</em> the product, <em>film</em> the product. Your real packaging, shot on a phone in good light, plus an AI-generated setting, beats a fully generated ad where the bottle changes shape between frames.</p>
 <p>Whatever you generate, check how the platform will label it. Meta can add an “AI info” label to ads made or edited with AI, and we covered what triggers it in a <a href="/blog/meta-ai-info-labels-ai-creative/">separate post</a><sup class="fn fns"><a href="#note-9" id="ref-9" data-n="9" aria-label="Source"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 14.5l5-5M8 11l-2.3 2.3a3.5 3.5 0 0 0 5 5L13 16M16 13l2.3-2.3a3.5 3.5 0 0 0-5-5L11 8"/></svg></a></sup>.</p>
 <h2 id="tried">We tried it: what a 15-second reel really costs</h2>
 <section class="tried" aria-labelledby="tried-h">
@@ -237,7 +237,7 @@ fbq('track', 'PageView');
 <p>Before you change your production process, run this test on one real product. It takes about four hours and tells you more than any comparison article, including this one.</p>
 <ol>
 <li><strong>Pick one existing ad</strong> that performed well, so you have a benchmark.</li>
-<li><strong>Write three shot prompts</strong> for B-roll only: setting, texture and one transition. Keep the product out of them.</li>
+<li><strong>Write three shot prompts</strong> for B-roll only: setting, texture and one transition. Keep the <em>product</em> out of them.</li>
 <li><strong>Generate each prompt in two tools</strong>, with the same reference image, and log attempts until you have one keeper per shot.</li>
 <li><strong>Film the product yourself</strong> against a plain background, then cut a new version of the ad that mixes your footage with the AI shots.</li>
 <li><strong>Run both versions</strong> as a small split test on Meta with the same budget and audience for a week.</li>
@@ -254,7 +254,7 @@ fbq('track', 'PageView');
 <tr><td>Need a guaranteed look every month</td><td>A real shoot, with AI only for backgrounds</td><td>Models change and disappear<sup class="fn fns"><a href="#note-5" id="ref-5-2" data-n="5" aria-label="Source"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 14.5l5-5M8 11l-2.3 2.3a3.5 3.5 0 0 0 5 5L13 16M16 13l2.3-2.3a3.5 3.5 0 0 0-5-5L11 8"/></svg></a></sup></td></tr>
 </tbody></table></div>
 <h2 id="bottom-line">The bottom line</h2>
-<p>Generative video is genuinely useful for small brands, just not in the way the demos suggest. It’s a cheap, fast source of B-roll, settings and transitions around a product you filmed yourself. It isn’t a replacement for your packaging, your people or your claims. And as Sora’s shutdown showed, it isn’t a supplier you can depend on forever. Build the workflow so that the model is replaceable, and the brand isn’t.</p>
+<p>Generative video is genuinely useful for small brands, just not in the way the <em>demos</em> suggest. It’s a cheap, fast source of B-roll, settings and transitions around a product you filmed yourself. It isn’t a replacement for your packaging, your people or your claims. And as Sora’s shutdown showed, it isn’t a supplier you can depend on forever. Build the workflow so that the model is replaceable, and the brand isn’t.</p>
 
 <p data-v37-bridge>For the Adobe side, see what is live in Firefly right now. For stills, see <a href="/blog/ai-product-photography-d2c/">how we split AI product photography between the scene and the product</a>.</p>
 <h2 id="notes" class="notes-h">Notes and sources</h2>
