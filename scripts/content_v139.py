@@ -245,7 +245,9 @@ def fix_content():
         p = 'blog/%s/index.html' % slug
         if not os.path.exists(os.path.join(ROOT, p)): continue
         s = t = rd(p)
-        for a, b in TEXT.get(slug, []):
+        # v160: these went in on 26 December 2026. From the first v160 build on (content/marks.json is there) a passage that was rewritten or taken out in the
+        # Creator stays that way; before, it was put in a second time.
+        for a, b in ([] if os.path.exists(os.path.join(ROOT, 'content', 'marks.json')) else TEXT.get(slug, [])):
             if b and b in s: continue
             s = s.replace(a, b)
         words = s != t                                                 # a new title alone is no new date

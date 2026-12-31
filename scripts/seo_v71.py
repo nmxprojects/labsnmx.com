@@ -56,6 +56,7 @@ def article_text(page):
     j = min([x for x in stops if x > i] or [len(page)])
     t = page[i:j]
     t = re.sub(r'<script\b.*?</script>|<style\b.*?</style>|<figure\b.*?</figure>|<!--.*?-->', ' ', t, flags=re.S)
+    t = re.sub(r'</?(?:em|mark|strong|b|i)>', '', t)                       # v160: italics and highlights are no change of words
     t = re.sub(r'<[^>]+>', ' ', t)
     t = html.unescape(t).replace('’', "'").replace('‘', "'").replace('“', '"').replace('”', '"')
     return re.sub(r'\s+', ' ', t).strip()

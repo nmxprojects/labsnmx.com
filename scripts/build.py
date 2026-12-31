@@ -69,6 +69,10 @@ homepage and blog describe the publication first.
 v73 (11 Dec 2026, scripts/dash_v73.py): dashboard/pages.json (each live page's name, so the dashboard says "Homepage"
 instead of "/") and, once a week on GitHub, dashboard/devices/ (phone names from Google Play's device list).
 
+v160 (31 Dec 2026): blog posts and news pages load the real italic, posts that were live get the words that should stand out (italics and a
+highlighted sentence, chosen by hand, not a word changed, once per post: scripts/marks_v160.py and content/marks.json), and the list of contents no
+longer shows a number twice. The Creator: tone, what stands out and how much to change are asked right after an upload and again at the end, "Read it
+and tell it again" tells the whole piece anew by the framework, and every blog prompt now asks for a piece people want to finish.
 v159 (30 Dec 2026): sources stand behind one small mark instead of rows of numbers, and videos and social posts stand on a tablet that loads nothing
 until it is pressed (scripts/embeds_v159.py, last of all, on every post and news page). On phones the blog's posts are tall cards to swipe through
 (end of assets/site.css). Bare [1] numbers are gone from key takeaways, structured data and the news cards. The Creator gives every picture a file name
@@ -213,6 +217,11 @@ try:
 except Exception as _e:
     embeds_v159 = None
     print('::warning::embeds_v159.py missing or broken: ' + str(_e))
+try:
+    import marks_v160     # v160: real italics, words that stand out, contents without double numbers
+except Exception as _e:
+    marks_v160 = None
+    print('::warning::marks_v160.py missing or broken: ' + str(_e))
 try:
     import people_v158    # v158: who's in this story, small, and only who it is about
 except Exception as _e:
@@ -1270,6 +1279,11 @@ def main():
         except Exception as e: print('v159 sources and tablets skipped: ' + str(e))
         CHANGED.extend(embeds_v159.WRITTEN)
         for note in embeds_v159.NOTES: print('v159: ' + note)
+    if marks_v160:                                                     # v160: right after it, on the finished pages
+        try: marks_v160.run()
+        except Exception as e: print('v160 italics skipped: ' + str(e))
+        CHANGED.extend(marks_v160.WRITTEN)
+        for note in marks_v160.NOTES: print('v160: ' + note)
     if content_v139:                                                   # v139: after every page is written
         try: content_v139.consent()
         except Exception as e: print('::warning::v139 consent skipped: ' + str(e))
