@@ -1,28 +1,24 @@
-/* v163 (31 Dec 2026): a brand on the affiliate page, and the product cards. One drawing for his private page (/dashboard/affiliate/), the page a brand gets to see
-   (/sample/) and the Creator's preview; the public pages get the same markup from scripts/affiliate_v162.py, which reads the bottle and jar shapes from here. Copies a code, remembers
-   nothing about anybody, and counts a copied code or an opened shop the way the site counts everything else. */
+/* v164 (31 Dec 2026): a brand's box, in an article, in a lesson and on the affiliate page: small, in the shape of our newsletter box, with the brand's logo and colours, two lines at
+   the most, and one of our own cartoons looking over it. One drawing for the private page (/dashboard/affiliate/), the page a brand gets to see (/sample/), the Affiliate section
+   and the Creator's preview; the public pages get the same markup from scripts/affiliate_v162.py. Copies a code, remembers nothing about anybody, and counts a copied code or an
+   opened shop the way the site counts everything else. */
 (function () {
   'use strict';
-  var SHAPES = /*SHAPES*/{
-    "jar": "<rect class=\"a\" x=\"24\" y=\"88\" width=\"72\" height=\"22\" rx=\"5\"/><path class=\"b\" d=\"M20 110h80v34a12 12 0 0 1-12 12H32a12 12 0 0 1-12-12z\"/><rect class=\"c\" x=\"34\" y=\"122\" width=\"52\" height=\"20\" rx=\"2\"/>",
-    "tube": "<path class=\"b\" d=\"M28 22h64l-9 108H37z\"/><path class=\"a\" d=\"M26 14h68v10H26zM40 130h40v20a6 6 0 0 1-6 6H46a6 6 0 0 1-6-6z\"/><path class=\"c\" d=\"M39 52h42l-3.500 44H42.500z\"/>",
-    "dropper": "<path class=\"a\" d=\"M52 18a8 8 0 0 1 16 0v18H52z\"/><rect class=\"a\" x=\"45\" y=\"36\" width=\"30\" height=\"18\" rx=\"3\"/><path class=\"b\" d=\"M46 54h28v5c8 3 12 8 12 16v69a12 12 0 0 1-12 12H46a12 12 0 0 1-12-12V75c0-8 4-13 12-16z\"/><rect class=\"c\" x=\"42\" y=\"92\" width=\"36\" height=\"40\" rx=\"2\"/>",
-    "pump": "<path class=\"a\" d=\"M36 14h32a6 6 0 0 1 6 6v6H64v16h-9V26H36zM46 42h28v16H46z\"/><path class=\"b\" d=\"M42 58h36c6 0 10 4 10 10v76a12 12 0 0 1-12 12H44a12 12 0 0 1-12-12V68c0-6 4-10 10-10z\"/><rect class=\"c\" x=\"41\" y=\"84\" width=\"38\" height=\"46\" rx=\"2\"/>",
-    "spray": "<path class=\"a\" d=\"M44 24a8 8 0 0 1 8-8h16a8 8 0 0 1 8 8v32H44z\"/><path class=\"b\" d=\"M40 56h40c4 0 6 2 6 6v82a12 12 0 0 1-12 12H46a12 12 0 0 1-12-12V62c0-4 2-6 6-6z\"/><rect class=\"c\" x=\"42\" y=\"80\" width=\"36\" height=\"50\" rx=\"2\"/>",
-    "stick": "<path class=\"a\" d=\"M46 40a6 6 0 0 1 6-6h16a6 6 0 0 1 6 6v44H46z\"/><path class=\"b\" d=\"M43 84h34v66a6 6 0 0 1-6 6H49a6 6 0 0 1-6-6z\"/><rect class=\"c\" x=\"50\" y=\"100\" width=\"20\" height=\"36\" rx=\"2\"/>",
-    "set": "<path class=\"a\" d=\"M23 52h16v14H23zM76 84h34v12H76z\"/><path class=\"b\" d=\"M20 66h22c5 0 8 3 8 8v72a10 10 0 0 1-10 10H22a10 10 0 0 1-10-10V74c0-5 3-8 8-8zM72 96h42v50a10 10 0 0 1-10 10H82a10 10 0 0 1-10-10z\"/><path class=\"a\" d=\"M54 108h14v48H54z\"/><path class=\"c\" d=\"M19 88h24v38H19zM80 110h26v24H80z\"/>",
-    "box": "<path class=\"b\" d=\"M18 62h84v94H18z\"/><path class=\"a\" d=\"M12 44h96v20H12z\"/><path class=\"c\" d=\"M52 44h16v112H52z\"/>",
-    "book": "<path class=\"b\" d=\"M28 40h64a4 4 0 0 1 4 4v108a4 4 0 0 1-4 4H28z\"/><path class=\"a\" d=\"M20 46a6 6 0 0 1 6-6h8v116h-8a6 6 0 0 1-6-6z\"/><path class=\"c\" d=\"M46 62h38v30H46z\"/>",
-    "app": "<rect class=\"b\" x=\"16\" y=\"68\" width=\"88\" height=\"88\" rx=\"22\"/><path class=\"c\" d=\"M38 98h44v10H38zM38 118h28v10H38z\"/>",
-    "bag": "<path class=\"a\" d=\"M38 64V48a22 22 0 0 1 44 0v16h-9V48a13 13 0 0 0-26 0v16z\"/><path class=\"b\" d=\"M22 62h76l7 94H15z\"/><rect class=\"c\" x=\"41\" y=\"94\" width=\"38\" height=\"30\" rx=\"2\"/>",
-    "thing": "<path class=\"b\" d=\"M60 40c26 0 44 22 44 58 0 34-18 58-44 58s-44-24-44-58c0-36 18-58 44-58z\"/><path class=\"c\" d=\"M36 92h48v16H36z\"/>"
-  }/*END*/;
+  /* our cartoons: the pictures in /assets/mascots/, as the build lists them. A public page never asks for the list, its box is finished */
+  var CAST = ['chirpy_blue_bird_variant', 'dada_dev', 'kabir', 'young_man_coral_hoodie'].map(function (n) { return '/assets/mascots/small/' + n + '.webp'; }), ASKED = 0;
+  function cast() {
+    if (!ASKED) { ASKED = 1; try { fetch('/assets/mascots/cast.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (j) { if (j && j.cast && j.cast.length && String(j.cast) !== String(CAST)) { CAST = j.cast; document.dispatchEvent(new CustomEvent('nmx-cast')); } }).catch(function () {}); } catch (x) {} }
+    return CAST.filter(function (u) { return !/-xmas\./i.test(u); });
+  }
+  function nick(u) { return u.replace(/^.*\/|\.\w+$/g, ''); }
+  function who(k, c) { var L = cast(), n = 0, i, f = L.filter(function (u) { return c && nick(u) === c; })[0]; if (f || !L.length) return f || ''; k = String(k || ''); for (i = 0; i < k.length; i++) n = (n * 31 + k.charCodeAt(i)) % 9973; return L[n % L.length]; }   // the same one for the same article, another one for the next
   var MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   function e(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#x27;' }[c]; }); }
   function day(d) { var m = /^(\d{4})-(\d\d)-(\d\d)/.exec(String(d || '')); return m ? Number(m[3]) + ' ' + MON[Number(m[2]) - 1] + ' ' + m[1] : ''; }
   function today() { return new Date(Date.now() + 198e5).toISOString().slice(0, 10); }
   function host(u) { var m = /^https?:\/\/(?:www\.)?([^\/?#:]+)/i.exec(String(u || '')); return m ? m[1].toLowerCase() : ''; }
   function col(c, d) { return /^#[0-9a-f]{6}$/i.test(c || '') ? c : d; }
+  function short(d) { var x = day(d).split(' '); return x[1] ? x[0] + ' ' + x[1].slice(0, 3) : ''; }
   function on(b) { return !b.until || b.until >= today(); }                       // a code that has run out is no longer offered
 
   /* what a press does for this brand, chosen in the Affiliate section: 'code' (a discount code), 'link' (the brand's own affiliate link), 'both', 'mark' (its page with our name
@@ -42,22 +38,26 @@
     b = deal(b); u = strip(b, u || b.url); var w = way(b), m; if (w === 'one') return b.link; if (w === 'end') return u.replace(/(#.*)?$/, function (h) { return (u.split('#')[0].indexOf('?') > -1 ? '&' : '?') + /\?([^#]+)/.exec(b.link)[1] + h; });
     if (w === 'discount') { m = /^(https?:\/\/[^\/]+)(\/.*)?$/i.exec(u); var c = (/\/discount\/([^?#\/]+)/i.exec(b.link || '') || [])[1] || encodeURIComponent(b.code); return m[1] + '/discount/' + c + (m[2] && m[2] !== '/' ? '?redirect=' + encodeURIComponent(m[2]).replace(/%2F/g, '/') : ''); } return u;
   }
-  function draw(k) { return '<svg viewBox="0 0 120 160" aria-hidden="true" focusable="false">' + (SHAPES[k] || SHAPES.thing) + '</svg>'; }
-  function vars(b) { return '--sf:' + col(b.bg, '#e4e7f2') + ';--si:' + col(b.ink, '#000f52') + ';--s1:' + col(b.c1, col(b.ink, '#000f52')) + ';--s2:' + col(b.c2, '#8a93c9') + ';--s3:' + col(b.c3, '#ffffff'); }
-  function pic(b, p) { return /^\/assets\/[\w\/.-]+\.(?:webp|png|jpe?g)$/.test(p.img || '') ? '<img src="' + e(p.img) + '" alt="" loading="lazy" decoding="async">' : draw(p.kind); }
+  function light(c) { return (parseInt(c.slice(1, 3), 16) * 299 + parseInt(c.slice(3, 5), 16) * 587 + parseInt(c.slice(5, 7), 16) * 114) / 1000; }
+  function vars(b) { return '--sf:' + col(b.bg, '#e4e7f2') + ';--si:' + col(b.ink, '#000f52') + ';--sw:' + (light(col(b.ink, '#000f52')) < 150 ? '#ffffff' : '#111110'); }
+  var PIC = /^(?:\/assets\/[\w\/.-]+\.(?:webp|png|jpe?g)(?:\?v=\w+)?|data:image\/(?:webp|png|jpeg);base64,[A-Za-z0-9+\/=]+)$/;
+  function logo(b, c) { return PIC.test(b.logo || '') ? '<img class="' + c + '" src="' + e(b.logo) + '" alt="' + e(b.name) + '" decoding="async">' : ''; }
   function out(b, id, u) { return 'href="' + e(buy(b, u)) + '" target="_blank" rel="sponsored noopener" data-aff="' + e(b.id + '|' + id) + '"'; }
-  function tag(b) {
-    b = deal(b); var g = b.gives ? e(b.gives) : '', t = b.until && on(b) ? (g ? ' until ' : 'Until ') + day(b.until) : '';
-    return b.code && on(b) ? '<button type="button" class="tg" data-code="' + e(b.code) + '" data-brand="' + e(b.id) + '"><span class="tg-b"><span class="tg-g">' + (g + t || 'Our code') + '</span><strong>' + e(b.code) + '</strong><span class="tg-s" data-say aria-live="polite">Tap to copy</span></span></button>' : '';
+  /* the box. o.h and o.s are the headline and the line written for this one article, o.c is the cartoon he chose for it, o.k is the page it stands on. Without words of its own
+     the brand's two lines stand there. A line too long for the box is left out, never cut */
+  function fits(t, n) { t = String(t || '').replace(/\s+/g, ' ').trim(); return t.length <= n ? t : ''; }
+  function card(b, id, o) {
+    b = deal(b); o = o || {}; var shop = id === 'shop', p = shop ? { id: 'shop', name: b.name, url: b.url } : (b.products || []).filter(function (x) { return x.id === id; })[0]; if (!p) return '';
+    var m = who((o.k || '') + b.id, o.c), h = fits(o.h, 48) || (shop && fits(b.bh, 48)) || p.name, w = fits(o.s, 72) || (shop ? fits(b.bs, 72) || fits(b.what, 72) : fits(p.price ? p.price + (p.on ? ' on ' + day(p.on) : '') : p.what, 72)), c = b.code && on(b), t = c && b.until ? 'until ' + short(b.until) : '', a = out(b, p.id, p.url);
+    return (m ? '<img class="prd-k" src="' + e(m) + '" alt="" loading="lazy" decoding="async">' : '') + '<div class="prd-b"><div class="prd-t">' + (logo(b, 'prd-l') || '<span class="prd-m">' + e(b.name) + '</span>') + '<span class="prd-g">Affiliate</span></div><p class="prd-h">' + e(h) + '</p>' + (w ? '<p class="prd-s">' + e(w) + '</p>' : '') + '<div class="prd-f">' +
+      (c ? '<button type="button" class="prd-c" data-code="' + e(b.code) + '" data-brand="' + e(b.id) + '"><strong>' + e(b.code) + '</strong><span>' + e(b.gives || 'our code') + (t ? '<i> ' + e(t) + '</i>' : '') + '</span><em data-say aria-live="polite">Copy</em></button>' : '<a class="prd-c" tabindex="-1" aria-hidden="true" ' + a + '>' + e(host(p.url)) + '</a>') +
+      '<a class="prd-a" ' + a + '>Visit<span> ' + e(b.name) + '</span></a></div></div>';
   }
-  /* one brand: who it is, its code if there is one, and the way to its own page. A press anywhere on it goes there */
+  /* on the affiliate page: the same box, and beside it what doesn't belong into it */
   function shelf(b, used) {
-    return '<section class="sf" id="' + e(b.id) + '" style="' + vars(b) + '" aria-labelledby="sf-' + e(b.id) + '">\n<div class="sf-n"><h2 id="sf-' + e(b.id) + '">' + e(b.name) + '</h2>' + (b.what ? '<p>' + e(b.what) + '</p>' : '') + (b.tried ? '<p class="sf-t">' + e(b.tried) + '</p>' : '') + '<p class="sf-w"><a class="sf-go" ' + out(b, 'shop', b.url) + '>Visit ' + e(b.name) + '</a></p></div>' + tag(b) + '\n' +
-      ((used || []).length ? '<p class="sf-u">Where we wrote about it: ' + used.map(function (u) { return '<a href="' + e(u.path) + '">' + e(u.title) + '</a>'; }).join(', ') + '</p>\n' : '') + '</section>';
-  }
-  function card(b, id) {
-    b = deal(b); var shop = id === 'shop', p = shop ? { id: 'shop', name: b.name, what: b.what, kind: 'bag', url: b.url } : (b.products || []).filter(function (x) { return x.id === id; })[0]; if (!p) return '';
-    return '<span class="prd-v">' + pic(b, p) + '</span><div class="prd-x"><p class="prd-n">' + e(p.name) + '</p>' + (p.what ? '<p class="prd-w">' + e(p.what) + '</p>' : '') + (p.price ? '<p class="prd-p">' + e(p.price) + ' at ' + e(b.name) + (p.on ? ' on ' + day(p.on) : '') + '</p>' : '') + '<p class="prd-b"><a ' + out(b, p.id, p.url) + '>' + (shop ? 'Visit ' : 'See it at ') + e(b.name) + '</a>' + (b.code && on(b) ? '<button type="button" data-code="' + e(b.code) + '" data-brand="' + e(b.id) + '"><span data-say aria-live="polite">Copy code ' + e(b.code) + '</span></button>' + (b.gives ? '<span>' + e(b.gives) + '</span>' : '') : '') + '</p><p class="prd-s">Affiliate link. If you buy through it, ' + e(b.name) + ' pays us a small commission.</p></div>';
+    used = used || []; var c = card(b, 'shop', { k: 'page' });
+    return '<section class="af-i" id="' + e(b.id) + '" aria-label="' + e(b.name) + '">\n<aside class="prd" style="' + vars(b) + '">' + c + '</aside>\n<div class="af-u">' + (b.what ? '<p>' + e(b.what) + '</p>' : '') + (b.tried ? '<p>' + e(b.tried) + '</p>' : '') +
+      (used.length ? '<p>We wrote about it:</p><ul class="af-a">' + used.slice(0, 3).map(function (u) { return '<li><a href="' + e(u.path) + '">' + (u.pic ? '<img src="' + e(u.pic) + '" alt="" loading="lazy" decoding="async">' : '') + '<span>' + e(u.title) + '</span></a></li>'; }).join('') + '</ul>' : '') + '</div>\n</section>';
   }
   /* the line above an article or a lesson. "pays" is about a sale, so it may only stand for brands that pay per sale */
   function label(L, lesson) {
@@ -68,7 +68,29 @@
   /* does a press on a link in the text count for us? */
   function counts(b) { b = deal(b); return !!(way(b) || (b.code && on(b))); }
   function at(b, u) { var h = host(u), m = host(b.url); return !!h && (h === m || h.slice(-m.length - 1) === '.' + m || (b.link && u === b.link)); }
-  window.NMX_SHELF = { shelf: shelf, card: card, deal: deal, kind: kind, label: label, counts: counts, at: at, vars: vars, draw: draw, buy: buy, strip: strip, way: way, day: day, on: on, kinds: Object.keys(SHAPES) };
+  /* a whole article with everything on it, for the previews. off() takes off what the build has put on; fill() puts it on for these brands, live or not. The same steps as in the build */
+  var SRC = /<p class="sources">[\s\S]*?<\/p>|<li id="note-\d+">[\s\S]*?<\/li>|<blockquote class="source-quote">[\s\S]*?<\/blockquote>|<(?:cite|figcaption)\b[\s\S]*?<\/(?:cite|figcaption)>/g, SLOT = /<aside class="prd"[^>]*?data-prd="([a-z0-9-]+)\/([a-z0-9-]+)"[^>]*>[\s\S]*?<\/aside>/gi;
+  function un(t) { return String(t || '').replace(/&quot;/g, '"').replace(/&#(?:x27|39);/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&'); }
+  function words(t) { var h = / data-h="([^"]*)"/.exec(t), s = / data-s="([^"]*)"/.exec(t), c = / data-c="([^"]*)"/.exec(t); return { h: h ? un(h[1]) : '', s: s ? un(s[1]) : '', c: c ? un(c[1]) : '' }; }
+  function off(html) {
+    html = html.replace(/<aside class="prd" data-prd="[^"]*" data-auto[^>]*>[\s\S]*?<\/aside>\n?/g, '').replace(/\n?[ \t]*<p class="ptn" id="affiliate-label">[\s\S]*?<\/p>/, '');
+    return html.replace(/<a\b[^>]*\bdata-aff="[a-z0-9-]+\|text"[^>]*>/gi, function (t) { var to = / data-to="([^"]*)"/.exec(t); if (to) t = t.replace(/\bhref="[^"]*"/, 'href="' + to[1] + '"'); return t.replace(/ data-(?:aff|to)="[^"]*"/g, '').replace(/ rel="sponsored ?([^"]*)"/, function (m, r) { return r ? ' rel="' + r + '"' : ''; }); });
+  }
+  function spot(h, L) {                                                            // after the part in which the brand is first linked; not in the opening if it comes up again later
+    var f = h.search(/<h2 id="(?!kt"|faq"|notes")/), i = L.filter(function (x) { return x > f; })[0]; if (i == null) i = L[0]; var r = h.slice(i).search(/<h2\b|<section\b/), p = h.indexOf('</p>', i); return r > -1 ? i + r : p > -1 ? p + 4 : h.length;
+  }
+  function links(html, b) {                                                        // where the text links to the brand. Sources and quotes don't count
+    var a = html.indexOf('<article'), z = html.lastIndexOf('</article>'), t = html.replace(SRC, function (m) { return m.replace(/[\s\S]/g, ' '); }), L = [], re = /<a\b[^>]*\bhref="(https?:[^"]*)"[^>]*>/gi, m; if (a < 0 || z < a) { a = 0; z = html.length; }
+    while ((m = re.exec(t))) if (m.index > a && m.index < z && !/ class="/.test(m[0]) && at(b, un(m[1]))) L.push(m.index); return L;
+  }
+  function fill(html, B) {
+    var got = {}, key = (/<link rel="canonical" href="[^"]*\/([a-z0-9-]+)\/"/.exec(html) || [])[1] || ''; html = off(html); B = B.filter(function (b) { return b && b.id && b.name && b.url; });
+    B.forEach(function (b) { if (!counts(b)) return; var L = links(html, b); if (!L.length) return; got[b.id] = 1; if (b.box !== 'off' && html.indexOf('data-prd="' + b.id + '/') < 0) { var i = spot(html, L); html = html.slice(0, i) + '<aside class="prd" data-prd="' + b.id + '/shop" data-auto></aside>\n' + html.slice(i); } });
+    html = html.replace(SLOT, function (m, x, i) { var b = B.filter(function (y) { return y.id === x.toLowerCase(); })[0], c = b ? card(b, i.toLowerCase(), Object.assign(words(m.split('>')[0]), { k: key })) : ''; if (c) got[b.id] = 1; return m.split('>')[0].replace(/ style="[^"]*"| aria-label="[^"]*"/g, '') + (c ? ' style="' + vars(b) + '" aria-label="Affiliate link"' : '') + '>' + c + '</aside>'; });
+    var L = B.filter(function (b) { return got[b.id]; }); if (!L.length) return html;
+    return (html.indexOf('/assets/affiliate.css') < 0 ? html.replace('</head>', '<link rel="stylesheet" href="/assets/affiliate.css?v=164"></head>') : html).replace(/<div class="byline">[\s\S]*?<\/div>/, function (m) { return m + '\n  ' + label(L); });
+  }
+  window.NMX_SHELF = { shelf: shelf, card: card, deal: deal, off: off, fill: fill, links: links, words: words, light: light, kind: kind, label: label, counts: counts, at: at, vars: vars, logo: logo, cast: cast, nick: nick, buy: buy, strip: strip, way: way, day: day, on: on };
 
   function ev(t, d) { try { if (typeof window.nmxEvent === 'function') window.nmxEvent(t, d); } catch (x) {} }
   document.addEventListener('click', function (x) {

@@ -3680,7 +3680,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       var tag = el.tagName.toLowerCase(), id = el.id || '';
       if (grabTail(el, tag)) return;
       if (tag === 'section' && el.classList.contains('sx-people')) { P.people = N.peopleJoin(N.peopleFromSection(el), P.people); return; }        // v21, v158
-      if (tag === 'aside' && el.classList.contains('prd') && window.NMX_PRD) { P.blocks.push(block('html', { html: window.NMX_PRD.slot(el.getAttribute('data-prd') || '') })); return; }   // v162: only which product; the build draws the card again
+      if (tag === 'aside' && el.classList.contains('prd') && window.NMX_PRD) { P.blocks.push(block('html', { html: window.NMX_PRD.again(el) })); return; }   // v164: which brand and the words for this post; the build draws the box again
       if (tag === 'figure' && el.classList.contains('sx')) { var sxb = N.socialFromFigure(el); P.blocks.push(sxb || block('html', { html: el.outerHTML })); return; }
       if (tag === 'h2' && id === 'notes') { mode = 'notes'; return; }
       if (mode === 'notes') {
@@ -4846,7 +4846,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
   N.aiTell = function (P, me, mode, look) {
     var LF = window.NMX_LIFE, was = wasOf(P), n0 = P.sources.length; if (!LF) return Promise.resolve();
     busy(true, 'The AI is reading it as a viewer and telling it again…');
-    return askAI({ system: SYSTEM(), prompt: tellPrompt(P, look), search: 0, max: 20000, title: 'Read it as a viewer with any AI', check: function (o) { var M = window.NMX_MEDIA, F = window.NMX_FRAME, L = LF.tellGate(P, o, was).concat(F ? [F.gate(o, [P.ask])] : []).concat(window.NMX_CITE ? [window.NMX_CITE.gate(o, n0)] : []); return M ? M.join(L) : L.filter(Boolean)[0] || null; } }).then(function (r) {
+    return askAI({ system: SYSTEM(), prompt: tellPrompt(P, look) + (window.NMX_PRD ? window.NMX_PRD.forPost(P, true) : ''), search: 0, max: 20000, title: 'Read it as a viewer with any AI', check: function (o) { var M = window.NMX_MEDIA, F = window.NMX_FRAME, L = LF.tellGate(P, o, was).concat(F ? [F.gate(o, [P.ask])] : []).concat(window.NMX_CITE ? [window.NMX_CITE.gate(o, n0)] : []); return M ? M.join(L) : L.filter(Boolean)[0] || null; } }).then(function (r) {
       busy(false); var j = parseJSON(r.text); j.told = true; j.n0 = n0; j.got = r.got; review(P, j, {}, mode, function () { me.render(); }, me); return j;
     }).catch(function (x) { busy(false); if (!x || !x.stopped) N.toast((x && x.message) || 'The AI didn’t answer.', true); });
   };
@@ -4914,7 +4914,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       if (b.t === 'ul' || b.t === 'ol') return { id: b.id, t: b.t, items: (b.items || []).map(toMd).filter(Boolean) };
       if (b.t === 'quote' && N.text(b.cite || '')) return { id: b.id, t: 'quote', text: toMd(b.html), cite: toMd(b.cite) };   // v32
       if (TEXT[b.t]) return { id: b.id, t: b.t, text: toMd(b.html) };
-      var about = b.t === 'img' ? (b.alt || N.text(b.cap || '') || 'picture') : b.t === 'video' ? (b.vtitle || 'video') : b.t === 'social' ? 'social post: ' + (N.SX_NAME[b.splat] || '') + ' ' + (b.shandle || '') + ' ' + N.text(b.cap || '') : b.t === 'table' ? 'table: ' + (b.rows[0] || []).map(N.text).join(' | ') : b.t === 'tried' ? 'How we checked this: ' + toMd(String(b.html || '').replace(/\n/g, ' ')) : 'embedded element';
+      var about = b.t === 'img' ? (b.alt || N.text(b.cap || '') || 'picture') : b.t === 'video' ? (b.vtitle || 'video') : b.t === 'social' ? 'social post: ' + (N.SX_NAME[b.splat] || '') + ' ' + (b.shandle || '') + ' ' + N.text(b.cap || '') : b.t === 'table' ? 'table: ' + (b.rows[0] || []).map(N.text).join(' | ') : b.t === 'tried' ? 'How we checked this: ' + toMd(String(b.html || '').replace(/\n/g, ' ')) : b.t === 'html' && window.NMX_PRD && window.NMX_PRD.idIn(b.html) ? 'the box of the brand ' + window.NMX_PRD.idIn(b.html).split('/')[0] + ', stays where the text about it ends' : 'embedded element';
       return { id: b.id, t: b.t, keep: true, about: about.slice(0, 400) };
     });
   }
@@ -5006,7 +5006,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       if (x.keep) { var k = byId[x.keep]; if (k && !used[k.id] && !TEXT[k.t]) { out.push(k); used[k.id] = 1; } return; }
       if (x.t === 'angle_here') return out.push({ __m: 'angle' });
       if (x.t === 'pov_here') return out.push({ __m: 'pov' });
-      if (x.t === 'product') { var pb0 = window.NMX_PRD && window.NMX_PRD.block(x.id); if (pb0) out.push(pb0); return; }                                          // v162
+      if (x.t === 'product') { var pb0 = window.NMX_PRD && window.NMX_PRD.block(x.id, x), br0 = pb0 && window.NMX_PRD.idIn(pb0.html).split('/')[0]; if (pb0 && !orig.concat(out).some(function (y) { return y.t === 'html' && window.NMX_PRD.idIn(y.html).split('/')[0] === br0; })) out.push(pb0); return; }   // v164: one box for each brand
       if (x.t && (x.text || x.items || x.rows)) { var tb = textBlock(x); if (N.text(tb.html || '') || (tb.items || []).length || tb.t === 'table') out.push(tb); }
     });
     // anything Claude forgot to keep goes back next to what came before it
@@ -5301,7 +5301,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
     if (b.t === 'table') return '[table: ' + (b.rows || []).slice(0, 4).map(function (r) { return r.map(N.text).join(' | '); }).join(' / ') + ']';
     if (b.t === 'social') return '[embedded ' + (N.SX_NAME && N.SX_NAME[b.splat] || 'social') + ' post ' + (b.surl || '') + ']';
     if (b.t === 'video') return '[video: ' + (b.vtitle || '') + ']';
-    if (b.t === 'html') return window.NMX_PRD && window.NMX_PRD.idIn(b.html) ? '[Affiliate link ' + window.NMX_PRD.idIn(b.html) + ']' : '[HTML block]';
+    if (b.t === 'html') return window.NMX_PRD && window.NMX_PRD.idIn(b.html) ? '[Affiliate box ' + window.NMX_PRD.idIn(b.html) + ']' : '[HTML block]';
     if (b.t === 'angle') return '[the untold angle: ' + (b.title || '') + ']';
     if (b.t === 'pov') return '[our first-person view]';
     return N.text(b.html || (b.items || []).join(' • '));
@@ -5490,7 +5490,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
     P.takeaways = (j.takeaways || []).map(plain).filter(Boolean).slice(0, 4); while (P.takeaways.length < 3) P.takeaways.push('');
     P.sources = ft.sources;
     P.faq = (j.faq || []).filter(function (f) { return f && f.q; }).map(function (f) { return { q: plain(f.q), a: fromMd(f.a || '') }; });
-    var list = (j.blocks || j.sections || []).map(function (x) { return x && x.t === 'angle_here' ? { __m: 'angle' } : x && x.t === 'pov_here' ? { __m: 'pov' } : x && x.t === 'product' ? (window.NMX_PRD ? window.NMX_PRD.block(x.id) : null) : x && (x.text || x.items || x.rows) ? textBlock(x) : null; }).filter(Boolean);
+    var list = (j.blocks || j.sections || []).map(function (x) { return x && x.t === 'angle_here' ? { __m: 'angle' } : x && x.t === 'pov_here' ? { __m: 'pov' } : x && x.t === 'product' ? (window.NMX_PRD ? window.NMX_PRD.block(x.id, x) : null) : x && (x.text || x.items || x.rows) ? textBlock(x) : null; }).filter(Boolean);
     P.blocks = place(list, angleBlock(j.angle), povBlock(j.pov));
     P.social = j.social || null; P.aiKeywords = j.keywords || null; P.focusKeyword = plain(j.focus_keyword || ''); P.aiToCheck = j.to_check || []; if (CI) CI.note(P, ft.lost); takePlan(P, j);
     P.faqAt = -1;
@@ -5580,6 +5580,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       h = '<div class="rd-top"></div><h3 class="rd-or">Or choose what to work on</h3>' + h + '<div class="f"><span>What to improve <small>your facts, citations, pictures, tables and “How we checked this” always stay</small></span><div class="chips">' +
         GOALS.map(function (x) { return '<label class="chip' + (g[x[0]] ? ' on' : '') + '" title="' + esc(x[2]) + '"><input type="checkbox" data-aigoal="' + x[0] + '"' + (g[x[0]] ? ' checked' : '') + '>' + escT(x[1]) + '</label>'; }).join('') + '</div></div>' +
         '<label class="f"><span>What would people ask? <small>the first two lines of the post answer this</small></span><input class="in" type="text" data-aiask maxlength="240" value="' + esc(P.ask || '') + '" placeholder="What does a logo cost in India, and what do I get for it?"></label>' +
+        (window.NMX_PRD && mode !== 'case' ? window.NMX_PRD.option(P) : '') +                                       // v164
         '<div class="fr-box" aria-live="polite">' + (window.NMX_FRAME ? window.NMX_FRAME.html(P) : '') + '</div>' +
         '<div class="two"><label class="f"><span>Focus keyword <small>optional; the AI picks one if empty</small></span><input class="in" type="text" data-aikw value="' + esc(P.focusKeyword || '') + '" placeholder="e.g. Meta ads budget India"></label>' +
         '<label class="f"><span>Written for <small>optional</small></span><input class="in" type="text" data-aiaud value="' + esc(lsGet('nmx-ai-aud') || '') + '" placeholder="founders and marketers at Indian D2C brands"></label></div>' +
@@ -5606,13 +5607,14 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       if (a === 'radar') { openNewsResearch(); return; }
       if (a === 'undo') { var u = UNDO.get(getP()); if (u) { Object.assign(getP(), u); UNDO.delete(getP()); me.render(); N.toast('Back to how it was before the AI changes.'); } return; }
       if (a === 'lines') return firstLines(getP(), me);
+      if (/^aff/.test(a || '')) return window.NMX_PRD.act(a, t, getP(), me, { ask: askAI, system: SYSTEM, serialize: serialize, fromMd: fromMd, plain: plain, busy: busy, parse: parseJSON, keep: function (q) { UNDO.set(q, snap(q)); } });   // v164
       var P1 = getP(), gg = goals();
       if (a === 'povonly') gg = { pov: true, search: false };
       if (a === 'angleonly') gg = { angle: true, search: gg.search };
       if (!Object.keys(gg).some(function (k) { return k !== 'search' && gg[k]; })) return N.toast('Tick at least one thing to improve.', true);
       var kw = ($('[data-aikw]', el) || {}).value || '', aud = ($('[data-aiaud]', el) || {}).value || '';
       var n1 = P1.sources.length; busy(true, gg.search ? 'The AI is reading the post and checking the web…' : 'The AI is reading the post…');
-      askAI({ system: SYSTEM(), prompt: revisePrompt(P1, gg, kw.trim(), aud.trim()), search: gg.search ? 6 : 0, max: 16000, title: 'Revise with any AI', check: a === 'revise' && (gg.interesting || gg.seo || gg.answers || gg.human) ? frGate([P1.ask, kw], true, n1) : function (o) { return window.NMX_CITE ? window.NMX_CITE.gate(o, n1) : null; } }).then(function (r) {
+      askAI({ system: SYSTEM(), prompt: revisePrompt(P1, gg, kw.trim(), aud.trim()) + (window.NMX_PRD ? window.NMX_PRD.forPost(P1) : ''), search: gg.search ? 6 : 0, max: 16000, title: 'Revise with any AI', check: a === 'revise' && (gg.interesting || gg.seo || gg.answers || gg.human) ? frGate([P1.ask, kw], true, n1) : function (o) { return window.NMX_CITE ? window.NMX_CITE.gate(o, n1) : null; } }).then(function (r) {
         busy(false); var j = parseJSON(r.text); j.n0 = n1; j.got = r.got;
         if (a === 'povonly' || a === 'angleonly') j.blocks = null;
         review(P1, j, gg, mode, function () { me.render(); });
@@ -6599,7 +6601,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
   };
   var TYPES = [['h2', 'Heading'], ['h3', 'Subheading'], ['p', 'Paragraph'], ['ul', 'Bullet list'], ['ol', 'Numbered list'], ['quote', 'Quote'], ['tried', 'How we checked this']];
   var AIADD = [['suggest', 'Suggest what fits here'], ['img', 'Picture'], ['table', 'Table'], ['list', 'List'], ['quote', 'Quote or key fact'], ['html', 'Chart or graphic'], ['embed', 'Social post or video']];   // v73
-  var ADD = [['h2', 'Heading'], ['h3', 'Subheading'], ['p', 'Paragraph'], ['ul', 'Bullet list'], ['ol', 'Numbered list'], ['quote', 'Quote'], ['prd', 'Affiliate link'], ['img', 'Picture (upload)'], ['imglink', 'Picture from a link or Drive'], ['video', 'Video: YouTube, Drive or link'], ['social', 'Social post: Instagram, X, LinkedIn, YouTube'], ['vupload', 'Video (upload)'], ['table', 'Table'], ['tried', 'How we checked this'], ['angle', 'The angle nobody’s covering'], ['pov', 'From where we sit (first person)'], ['html', 'HTML (advanced)']];
+  var ADD = [['h2', 'Heading'], ['h3', 'Subheading'], ['p', 'Paragraph'], ['ul', 'Bullet list'], ['ol', 'Numbered list'], ['quote', 'Quote'], ['prd', 'Affiliate box'], ['img', 'Picture (upload)'], ['imglink', 'Picture from a link or Drive'], ['video', 'Video: YouTube, Drive or link'], ['social', 'Social post: Instagram, X, LinkedIn, YouTube'], ['vupload', 'Video (upload)'], ['table', 'Table'], ['tried', 'How we checked this'], ['angle', 'The angle nobody’s covering'], ['pov', 'From where we sit (first person)'], ['html', 'HTML (advanced)']];
   function busy(on, t) { $('#busy').hidden = !on; if (t) $('#busyT').textContent = t; }
   function fail(e) { busy(false); console.error(e); N.toast((e && e.message) || String(e), true); }
 
@@ -6690,13 +6692,17 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       $$('button', this).forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); box.classList.toggle('phone', b.getAttribute('data-w') === 'p');
     });
     box.querySelector('[data-open]').addEventListener('click', function () { if (last) window.open(URL.createObjectURL(new Blob([last], { type: 'text/html' })), '_blank'); });
-    return {
-      show: function (html) {
+    N.dress = function (html) {                                                                              // v164: also for the Affiliate section
         if (N.EXTRA_CSS) html = html.replace('</head>', '<style>' + N.EXTRA_CSS + '</style></head>');   // v19
         if (N.V21_CSS) html = html.replace('</head>', '<style>' + N.V21_CSS + '</style></head>');        // v21: your font in opinion sections, social posts
         if (window.NMX_PRD) html = window.NMX_PRD.fill(html);                                             // v162
         if (window.NMX_LOOK) { html = window.NMX_LOOK.on(html); if (html.indexOf('blockquote:not([class])') < 0) html = html.replace('</head>', '<style>' + window.NMX_LOOK.css + '</style></head>'); }      // v159
         if (N.SX_JS && /<figure class="sx |class="dv /.test(html)) html = html.replace('</body>', '<script>' + N.SX_JS + '<\/script></body>');
+        return html;
+    };
+    return {
+      show: function (html) {
+        html = N.dress(html);
         if (!frame) { stage.innerHTML = ''; frame = document.createElement('iframe'); frame.title = 'Preview of the post'; stage.appendChild(frame); }
         var y = 0; try { y = frame.contentWindow.scrollY; } catch (e) {}
         frame.onload = function () { try { frame.contentWindow.scrollTo(0, y); } catch (e) {} };
@@ -6923,7 +6929,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
     function blockHTML(b, i, P) {
       var text = ['h2', 'h3', 'p', 'quote', 'tried'].indexOf(b.t) > -1, list = b.t === 'ul' || b.t === 'ol';
       var head = '<div class="bh">' + (text || list ? '<select data-act="type" aria-label="Block type">' + TYPES.map(function (t) { return '<option value="' + t[0] + '"' + (t[0] === b.t ? ' selected' : '') + '>' + t[1] + '</option>'; }).join('') + '</select>'
-        : '<b style="color:var(--ink)">' + (b.t === 'html' && window.NMX_PRD && window.NMX_PRD.idIn(b.html) ? 'Affiliate link' : { img: 'Picture', table: 'Table', html: 'HTML', video: 'Video', angle: 'The angle nobody’s covering', pov: 'From where we sit (first person)', social: 'Social post' }[b.t]) + '</b>') + '<span class="sp"></span>' +
+        : '<b style="color:var(--ink)">' + (b.t === 'html' && window.NMX_PRD && window.NMX_PRD.idIn(b.html) ? 'Affiliate box' : { img: 'Picture', table: 'Table', html: 'HTML', video: 'Video', angle: 'The angle nobody’s covering', pov: 'From where we sit (first person)', social: 'Social post' }[b.t]) + '</b>') + '<span class="sp"></span>' +
         (text || list ? '<button class="ib tb" type="button" data-cmd="bold" title="Bold">B</button><button class="ib tb" type="button" data-cmd="italic" title="Italic"><i>I</i></button><button class="ib tb" type="button" data-cmd="link" title="Link">Link</button><button class="ib tb" type="button" data-cmd="cite" title="Cite a source: adds [n]">[n]</button><button class="ib tb" type="button" data-cmd="mark" title="Highlight the line that matters" style="background:rgba(204,236,40,.45)">Highlight</button>' : '') +
         '<button class="ib" type="button" data-act="up" title="Move up">' + ICON.up + '</button><button class="ib" type="button" data-act="down" title="Move down">' + ICON.down + '</button><button class="ib" type="button" data-act="del" title="Delete">' + ICON.del + '</button></div>';
       var body = '';
@@ -28813,14 +28819,15 @@ html body,body .app,main{background:var(--cv-page)}
 })();
 </script>
 
-<script>/* v163 (31 Dec 2026): affiliate links in an article. A brand that pays per sale is kept in the Affiliate section; here the brand itself ("brand/shop") or one of its products
-   can be put between two paragraphs (Add, then “Affiliate link”), and the writing desk offers them when a subject names the brand. In the post stands only <aside class="prd" data-prd="brand/product">;
-   the site's build turns it into the card, writes Affiliate above the first line and marks the links, and takes all of it away again when the brand goes. window.NMX_PRD. */
+<script>/* v164 (31 Dec 2026): affiliate brands in an article. A brand that pays per sale is kept in the Affiliate section. In the post stands a normal link to it, and at the most
+   <aside class="prd" data-prd="brand/shop" data-h="headline" data-s="line" data-c="cartoon"> where its box should be; without that the box stands after the part that links to the brand.
+   The site's build draws the box, writes Affiliate above the first line and makes the links ours, and takes all of it away again when the brand goes. The writing desk and
+   Blog story offer the brands, and the AI works them into the story. window.NMX_PRD. */
 (function () {
   'use strict';
   var N = window.NMX, D = document, KEY = 'nmx-aff-room', PUB = null, AT = 0; if (!N) return;
   function e(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function S() { return window.NMX_SHELF; }
+  function S() { var s = window.NMX_SHELF; return s && s.cast ? s : null; }          // an older copy of the box, still in the browser, is left alone
   function kept() { try { return JSON.parse(localStorage.getItem(KEY) || 'null') || {}; } catch (x) { return {}; } }
   function brands() {                                                       // the ones being prepared and the ones on the site
     var L = (kept().L || []).filter(function (b) { return b && b.id && b.name; }), have = {}; L.forEach(function (b) { have[b.id] = 1; });
@@ -28831,39 +28838,50 @@ html body,body .app,main{background:var(--cv-page)}
     if (Date.now() - AT < 6e4 || !window.NMX_DASH) return; AT = Date.now();
     window.NMX_DASH.call('ox', {}).then(function (j) { if (!j || !j.ok) return; var o = kept(); o.up = {}; o.L = (j.items || []).filter(function (i) { return /^aff:/.test(i.id) && i.data; }).map(function (i) { o.up[i.data.id] = i.up; return i.data; }); try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (x) {} if (done) done(); }).catch(function () {});
   }
-  function goods(b) { return [{ id: 'shop', name: b.name, what: b.what || '', kind: 'bag', url: b.url, price: '' }].concat(b.products || []); }                   // the brand itself comes first
+  function goods(b) { return [{ id: 'shop', name: b.name, what: b.what || '', url: b.url, price: '' }].concat(b.products || []); }                   // the brand itself comes first
   function find(id) { var p = String(id || '').toLowerCase().split('/'), b = brands().filter(function (x) { return x.id === p[0]; })[0], q = b && goods(b).filter(function (x) { return x.id === p[1]; })[0]; return q ? { b: b, p: q } : null; }
-  function slot(id) { return '<aside class="prd" data-prd="' + e(id) + '"></aside>'; }
+  var LONG = { h: 48, s: 72 };                                              // as much as the box holds: two short lines
+  function slot(id, o) { o = o || {}; return '<aside class="prd" data-prd="' + e(id) + '"' + ['h', 's', 'c'].map(function (k) { return o[k] ? ' data-' + k + '="' + e(o[k]) + '"' : ''; }).join('') + '></aside>'; }
+  function again(el) { var o = {}; ['h', 's', 'c'].forEach(function (k) { o[k] = el.getAttribute('data-' + k) || ''; }); return slot(el.getAttribute('data-prd') || '', o); }      // an article opened again: the build has drawn the box, he gets the row
+  function clean(t, n) { t = String(t || '').replace(/<[^>]+>|[*_=`]{1,2}|\s*\[\d+\]/g, '').replace(/\s+/g, ' ').trim(); return t.length <= n ? t : ''; }
   function idIn(h) { var m = /^\s*<aside class="prd"[^>]*data-prd="([a-z0-9-]+\/[a-z0-9-]+)"/i.exec(String(h || '')); return m ? m[1] : ''; }
-  function block(id) { id = String(id || '').trim().toLowerCase(); return /^[a-z0-9-]+\/[a-z0-9-]+$/.test(id) && find(id) ? N.block('html', { html: slot(id) }) : null; }
+  function block(id, x) { id = String(id || '').trim().toLowerCase(); if (/^[a-z0-9-]+$/.test(id)) id += '/shop'; x = x || {}; return /^[a-z0-9-]+\/[a-z0-9-]+$/.test(id) && (find(id) || none(id)) ? N.block('html', { html: slot(id, { h: clean(x.headline, LONG.h), s: clean(x.line, LONG.s), c: x.cartoon || '' }) }) : null; }
+  function none(id) { var p = String(id).split('/'); return p[1] === 'none' && brands().filter(function (b) { return b.id === p[0]; })[0]; }
+  function key() { var p = window.NMX_APP && window.NMX_APP.S && window.NMX_APP.S.P; return (p && p.slug) || ''; }                            // the same cartoon here as on the page
+  function box(b, id, w) { return '<div class="prd" data-crt-zone="dark" style="' + S().vars(b) + '">' + S().card(b, id, Object.assign({ k: key() }, w)).replace(/ data-(?:aff|code)="[^"]*"/g, '').replace(/<(a|button) /g, '<$1 tabindex="-1" ').replace(/href="[^"]*"/g, 'href="' + e(b.url) + '"') + '</div>'; }
 
   /* in the editor: what it is, instead of a line of HTML */
   function row(h) {
-    var id = idIn(h); if (!id) return ''; var x = find(id), off = x && x.b.state !== 'live';
-    return '<div class="pr-b">' + (x && S() ? '<span style="' + S().vars(x.b) + '">' + S().draw(x.p.kind) + '</span>' : '') + '<div><b>' + e(x ? x.p.name : id) + '</b><p>' + (x ? e(x.p.id === 'shop' ? 'Leads to their own page' : [x.p.price, x.b.name].filter(Boolean).join(' at ')) + (off ? '. ' + e(x.b.name) + ' isn’t on the live page yet, so readers don’t see this card until it is.' : '. The code, our link and the word Affiliate at the top come by themselves.') : 'This product isn’t in the Affiliate room any more, so readers don’t see it.') + '</p></div><textarea data-k="raw" hidden>' + e(h) + '</textarea></div>';
+    var id = idIn(h); if (!id) return ''; var no = none(id), x = find(id), w = S() ? S().words(h) : {}, off = x && x.b.state !== 'live', raw = '<textarea data-k="raw" hidden>' + e(h) + '</textarea></div>';
+    if (no) return '<div class="pr-b"><div><b>No box for ' + e(no.name) + ' in this article</b><p>Its links in the text still count. Delete this row to have the box back.</p></div>' + raw;
+    if (!x || !S()) return '<div class="pr-b"><div><b>' + e(id) + '</b><p>This brand isn’t in the Affiliate section any more, so readers don’t see it.</p></div>' + raw;
+    var G = goods(x.b), left = function (k) { return ' <small data-prleft="' + k + '">' + room(w[k], k) + '</small>'; };
+    return '<div class="pr-b pr-x" data-prbox="' + e(id) + '">' + box(x.b, x.p.id, w) + '<div class="pr-w2"><label class="f"><span>Headline' + left('h') + '</span><input class="in" data-prw="h" maxlength="' + LONG.h + '" value="' + e(w.h) + '" placeholder="' + e((x.p.id === 'shop' && x.b.bh) || x.p.name) + '"></label><label class="f"><span>One line below it' + left('s') + '</span><input class="in" data-prw="s" maxlength="' + LONG.s + '" value="' + e(w.s) + '" placeholder="' + e((x.p.id === 'shop' && x.b.bs) || 'Can stay empty') + '"></label>' +
+      (G.length > 1 ? '<label class="f"><span>Leads to</span><select class="in" data-prw="id">' + G.map(function (p) { return '<option value="' + e(p.id) + '"' + (p.id === x.p.id ? ' selected' : '') + '>' + e(p.id === 'shop' ? 'Its own front page' : p.name) + '</option>'; }).join('') + '</select></label>' : '') +
+      '<div class="f"><span>Your cartoon</span><div class="pr-k" role="group" aria-label="Your cartoon"><button type="button" data-prwho="" aria-pressed="' + !w.c + '">Any</button>' + S().cast().map(function (u) { var n = S().nick(u); return '<button type="button" data-prwho="' + e(n) + '" aria-pressed="' + (w.c === n) + '" aria-label="' + e(n.replace(/[_-]+/g, ' ')) + '"><img src="' + e(u) + '" alt=""></button>'; }).join('') + '</div></div></div>' +
+      (off ? '<p>' + e(x.b.name) + ' isn’t live yet, so readers don’t see this box until it is.</p>' : '') + raw;
   }
+  function room(t, k) { return LONG[k] - String(t || '').length + ' characters left'; }
+  function typed(el) {                                                     // a word, the page or the cartoon changed in the row: the post gets it, the box shows it
+    var r = el.closest('[data-prbox]'), raw = r && r.querySelector('[data-k="raw"]'); if (!raw) return; var id = r.getAttribute('data-prbox').split('/'), w = S().words(raw.value), g = el.getAttribute('data-prw');
+    if (g === 'id') id[1] = el.value; else if (g) w[g] = el.value.replace(/\s+/g, ' ').trim(); else { w.c = el.getAttribute('data-prwho'); [].forEach.call(r.querySelectorAll('[data-prwho]'), function (x) { x.setAttribute('aria-pressed', String(x === el)); }); }
+    r.setAttribute('data-prbox', id.join('/')); raw.value = slot(id.join('/'), w); var x = find(id.join('/')), p = r.querySelector('.prd'), l = g && r.querySelector('[data-prleft="' + g + '"]'); if (l) l.textContent = room(el.value, g); if (x && p) p.outerHTML = box(x.b, x.p.id, w);
+    raw.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+  D.addEventListener('input', function (ev) { if (ev.target.hasAttribute && ev.target.hasAttribute('data-prw')) typed(ev.target); }, true);
+  D.addEventListener('click', function (ev) { var b = ev.target.closest && ev.target.closest('[data-prwho]'); if (b) return typed(b); if (ev.target.closest && ev.target.closest('[data-prbox] .prd')) ev.preventDefault(); }, true);
   /* the links to a brand in the text itself. In the post they are normal links; the build makes them ours while the brand is live. Opened again, they are normal links again */
-  function off(html) {
-    return html.indexOf('data-aff=') < 0 ? html : html.replace(/<a\b[^>]*\bdata-aff="[a-z0-9-]+\|text"[^>]*>/gi, function (t) { var to = / data-to="([^"]*)"/.exec(t); if (to) t = t.replace(/\bhref="[^"]*"/, 'href="' + to[1] + '"'); return t.replace(/ data-(?:aff|to)="[^"]*"/g, '').replace(/ rel="sponsored ?([^"]*)"/, function (m, r) { return r ? ' rel="' + r + '"' : ''; }); });
-  }
-  function linked(html) {
-    var a = html.indexOf('<article'), z = html.lastIndexOf('</article>'), t = (a > -1 && z > a ? html.slice(a, z) : html).replace(/<p class="sources">[\s\S]*?<\/p>|<li id="note-\d+">[\s\S]*?<\/li>|<blockquote class="source-quote">[\s\S]*?<\/blockquote>|<(?:cite|figcaption)\b[\s\S]*?<\/(?:cite|figcaption)>/g, ''), U = (t.match(/<a\b[^>]*\bhref="https?:[^"]*"/gi) || []).map(function (x) { return /href="([^"]*)"/.exec(x)[1].replace(/&amp;/g, '&'); });
-    return brands().filter(function (b) { return S().counts(b) && U.some(function (u) { return S().at(b, u); }); });
-  }
-  /* in the preview: the card and the line above the text as readers get them, also for a brand that is still waiting */
-  function fill(html) {
-    if (!S()) return html; var in_ = {}, L = [];
-    html = html.replace(/<aside class="prd"[^>]*data-prd="([a-z0-9-]+\/[a-z0-9-]+)"[^>]*>[\s\S]*?<\/aside>/gi, function (m, id) { var x = find(id); if (!x) return ''; in_[x.b.id] = 1; return '<aside class="prd" style="' + S().vars(x.b) + '">' + S().card(x.b, x.p.id) + '</aside>'; });
-    linked(html).forEach(function (b) { in_[b.id] = 1; }); L = brands().filter(function (b) { return in_[b.id]; }); if (!L.length || html.indexOf('id="affiliate-label"') > -1) return html;
-    return html.replace('</head>', '<link rel="stylesheet" href="/assets/affiliate.css?v=163"></head>').replace(/(<div class="byline">[\s\S]*?<\/div>)/, function (m) { return m + S().label(L); });
-  }
+  function off(html) { return S() ? S().off(html) : html; }
+  function linked(html) { return S() ? brands().filter(function (b) { return S().links(html, b).length; }) : []; }
+  /* in the preview: the box and the line above the text as readers get them, also for a brand that is still waiting */
+  function fill(html) { return S() ? S().fill(html, brands()) : html; }
 
   /* choosing one */
   function pick() {
     return new Promise(function (ok) {
-      var o = D.createElement('div'), was = D.activeElement, q = ''; o.className = 'px-ov'; o.innerHTML = '<section class="px pr-w" role="dialog" aria-modal="true" aria-labelledby="prT" tabindex="-1"><header><div><h2 id="prT">Where should it lead?</h2><p>Only where it belongs to what the paragraph before it says.</p></div><button type="button" class="px-x" data-x aria-label="Close">×</button></header><div class="pr-q"><input type="search" placeholder="Find a product" aria-label="Find a product" autocomplete="off"></div><div class="pr-l"></div></section>'; D.body.appendChild(o);
+      var o = D.createElement('div'), was = D.activeElement, q = ''; o.className = 'px-ov'; o.innerHTML = '<section class="px pr-w" role="dialog" aria-modal="true" aria-labelledby="prT" tabindex="-1"><header><div><h2 id="prT">Where should the box lead?</h2><p>Put it where the paragraph before it has just talked about the brand.</p></div><button type="button" class="px-x" data-x aria-label="Close">×</button></header><div class="pr-q"><input type="search" placeholder="Find a brand or a product" aria-label="Find a brand or a product" autocomplete="off"></div><div class="pr-l"></div></section>'; D.body.appendChild(o);
       function list() {
-        var L = brands(), n = 0, h = L.map(function (b) { var P = goods(b).filter(function (p) { return !q || (p.name + ' ' + p.what + ' ' + p.group + ' ' + b.name).toLowerCase().indexOf(q) > -1; }); n += P.length; return P.length ? '<h3>' + e(b.name) + (b.state !== 'live' ? ' <small>not live yet</small>' : '') + '</h3><div>' + P.map(function (p) { return '<button type="button" data-id="' + e(b.id + '/' + p.id) + '">' + (S() ? '<span style="' + S().vars(b) + '">' + S().draw(p.kind) + '</span>' : '') + '<b>' + e(p.name) + '</b><small>' + e([p.what, p.price].filter(Boolean).join(', ')) + '</small></button>'; }).join('') + '</div>' : ''; }).join('');
+        var L = brands(), n = 0, h = L.map(function (b) { var P = goods(b).filter(function (p) { return !q || (p.name + ' ' + p.what + ' ' + p.group + ' ' + b.name).toLowerCase().indexOf(q) > -1; }); n += P.length; return P.length ? '<h3>' + (S() && S().logo(b, 'pr-lg') ? '<span data-crt-zone="dark" style="' + S().vars(b) + '">' + S().logo(b, 'pr-lg') + '</span>' : e(b.name)) + (b.state !== 'live' ? ' <small>not live yet</small>' : '') + '</h3><div>' + P.map(function (p) { return '<button type="button" data-id="' + e(b.id + '/' + p.id) + '">' + '<b>' + e(p.id === 'shop' ? 'Its own front page' : p.name) + '</b><small>' + e([p.what, p.price].filter(Boolean).join(', ')) + '</small></button>'; }).join('') + '</div>' : ''; }).join('');
         o.querySelector('.pr-l').innerHTML = n ? h : '<p class="px-p">' + (L.length ? 'Nothing with that name.' : 'No brand yet. Add one under <a href="#affiliate" data-x>Affiliate</a>.') + '</p>';
       }
       function shut(v) { o.remove(); D.removeEventListener('keydown', key, true); if (was && was.isConnected) was.focus({ preventScroll: true }); ok(v); }
@@ -28876,30 +28894,122 @@ html body,body .app,main{background:var(--cv-page)}
   /* the writing desk: named in the subject, or pressed by him */
   function named(t) { t = ' ' + String(t || '').toLowerCase() + ' '; return brands().filter(function (b) { var h = (/^https?:\/\/(?:www\.)?([^\/]+)/i.exec(b.url || '') || [])[1] || ''; return (h && t.indexOf(h.toLowerCase()) > -1) || new RegExp('[^a-z0-9]' + b.name.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '[^a-z0-9]').test(t); }).map(function (b) { return b.id; }); }
   function chosen(BR) { return Array.isArray(BR.aff) ? BR.aff.filter(function (id) { return brands().some(function (b) { return b.id === id; }); }) : named([BR.q, BR.take, BR.link && BR.link.url || BR.link, BR.idea && BR.idea.headline].filter(function (x) { return typeof x === 'string'; }).join(' ')); }
-  var WAY = [['story', 'In the story'], ['card', 'As a card'], ['both', 'Both']];
-  function ways(BR, on) { return '<div class="pr-c" role="group" aria-label="How it comes in" data-prways' + (on.length ? '' : ' hidden') + '>' + WAY.map(function (w) { return '<button type="button" data-prway="' + w[0] + '" aria-pressed="' + ((BR.affHow || 'story') === w[0]) + '">' + w[1] + '</button>'; }).join('') + '</div>'; }
-  function chips(BR) { var L = brands(); if (!L.length) return ''; var on = chosen(BR); return '<div><span>Affiliate links to</span><div class="pr-g"><div class="pr-c" role="group" aria-label="Affiliate links to">' + L.map(function (b) { return '<button type="button" data-prchip="' + e(b.id) + '" aria-pressed="' + (on.indexOf(b.id) > -1) + '" title="' + (b.state === 'live' ? 'Pays you per sale' : 'Not live yet') + '">' + e(b.name) + '</button>'; }).join('') + '</div>' + ways(BR, on) + '</div></div>'; }
-  function forWriter(BR) {
-    var on = chosen(BR), L = brands().filter(function (b) { return on.indexOf(b.id) > -1; }), w = BR.affHow || 'story'; if (!L.length) return '';
-    var B0 = L[0], story = w !== 'card', cards = w !== 'story';
-    return '\n\nA BRAND IN THIS ARTICLE. ' + L.map(function (b) { return b.name; }).join(' and ') + (L.length > 1 ? ' pay' : ' pays') + ' us a small commission when a reader buys through us. Our site says so above the first line by itself, so the text doesn’t mention it, nor any code.\n' +
-      L.map(function (b) { return b.name + ' (' + b.url + ')' + (b.what ? ': ' + b.what : '') + (cards ? '\nid | what it leads to | what it is | price:\n' + goods(b).map(function (p) { return '- ' + b.id + '/' + p.id + ' | ' + p.name + ' | ' + (p.what || '') + ' | ' + (p.price || ''); }).join('\n') : (b.products || []).length ? '\nWhat it sells, with prices (use one or two that make the point, never the list):\n' + b.products.map(function (p) { return '- ' + p.name + ' | ' + (p.what || '') + ' | ' + (p.price || ''); }).join('\n') : '') + (b.tried ? '\nWhere we stand with it: “' + b.tried + '” Never write as if we had done more than that.' : ''); }).join('\n') +
-      (story ? '\n- IT COMES INTO THE STORY, IT ISN’T PLACED IN IT. First find out what ' + B0.name + ' really does differently: open its own site and its own posts, and look for one thing a reader would tell a friend about (a name, a scene, a detail on the pack, a decision others didn’t take). Build the piece around a question of the subject. ' + B0.name + ' arrives where it is the best example of what the section says, after the bigger names have shown the contrast, and gets one section of its own at the most.' +
-        '\n- The reader gets curious from facts they can picture, not from adjectives. Link its name once where it first matters, inside a sentence, as <a href="' + B0.url + '">' + B0.name + '</a>, and at most once more where a reader would naturally want to look for themselves. No button words (“shop now”, “check it out”, “buy here”).' +
-        '\n- Leave the brand out in your head: the piece must still answer its question. If it falls apart, it is an advert, so write it again.' : '') +
-      (cards ? '\n- Where a product really belongs to what a paragraph says, add {"t": "product", "id": "' + B0.id + '/' + goods(B0)[0].id + '"} as a block of its own in "blocks", right after that paragraph. ' + (story ? 'One' : 'One to three') + ' in the whole piece, never before the third paragraph, never two in a row, only ids from this list.' +
-        '\n- The id that ends in /shop is the brand’s own page: use it when the text is about the brand, a product’s id when it is about that product.' : '') +
-      '\n- It stays an article. It answers its question for somebody who buys nothing, looks at other ways and other makers too, and says who the product isn’t for or what the brand leaves open. No “must-have”, no urging, no praise without a reason.' +
-      '\n- What a product does is what the brand says: “' + B0.name + ' says …”. In our own words we never promise anything about skin, health, weight, money or age, and we never say that something lightens, cures, treats or repairs. If a claim matters to the reader, look for independent evidence and say what you found, also when there is none.' +
+  function chips(BR) { var L = brands(); if (!L.length) return ''; var on = chosen(BR); return '<div><span>Affiliate <small>the AI works it into the story</small></span><div class="pr-g"><div class="pr-c" role="group" aria-label="Affiliate brand">' + L.map(function (b) { return '<button type="button" data-prchip="' + e(b.id) + '" aria-pressed="' + (on.indexOf(b.id) > -1) + '" title="' + (b.state === 'live' ? 'Pays you per sale' : 'Not live yet') + '">' + e(b.name) + '</button>'; }).join('') + '</div>' + '</div></div>'; }
+  /* what every AI is told about a brand, whether it writes a new article, revises one or only works the brand in */
+  function facts(L) {
+    return L.map(function (b) { return b.name + ' (' + b.url + ')' + (b.what ? ': ' + b.what : '') + ((b.products || []).length ? '\nWhat it sells, with prices (use one or two that make the point, never the list):\n' + b.products.map(function (p) { return '- ' + p.name + ' | ' + (p.what || '') + ' | ' + (p.price || '') + (p.on && S() ? ' on ' + S().day(p.on) : '') + ' | id ' + b.id + '/' + p.id; }).join('\n') : '') + (b.tried ? '\nWhere we stand with it: “' + b.tried + '” Never write as if we had done more than that.' : ''); }).join('\n');
+  }
+  function link(b) { return '[' + b.name + '](' + b.url + ')'; }
+  function fair(b) {
+    return '\n- It stays an article. It answers its question for somebody who buys nothing, looks at other ways and other makers too, and says who the product isn’t for or what the brand leaves open. No “must-have”, no urging, no praise without a reason.' +
+      '\n- What a product does is what the brand says: “' + b.name + ' says …”. In our own words we never promise anything about skin, health, weight, money or age, and we never say that something lightens, cures, treats or repairs. If a claim matters to the reader, look for independent evidence and say what you found, also when there is none.' +
       '\n- Prices only from this list or from the brand’s page, with the day.';
   }
-  function wayshow(on) { [].forEach.call(D.querySelectorAll('[data-prways]'), function (x) { x.hidden = !on.length; }); }
+  var BOX = 'a headline of at most 40 characters and a line of at most 65. They pick up what the text has just told, as a fact or a small surprise in plain words, so that a reader who liked the story wants to see the brand. No slogan of theirs, no “discover”, no promise, no price, no exclamation mark';
+  function forWriter(BR) {
+    var on = chosen(BR), L = brands().filter(function (b) { return on.indexOf(b.id) > -1; }); if (!L.length) return '';
+    var B0 = L[0], boxes = L.filter(function (b) { return b.box !== 'off'; });
+    return '\n\nA BRAND IN THIS ARTICLE. ' + L.map(function (b) { return b.name; }).join(' and ') + (L.length > 1 ? ' pay' : ' pays') + ' us a small commission when a reader buys through us. Our site says so above the first line by itself, so the text doesn’t mention it, nor any code.\n' + facts(L) +
+      '\n- IT COMES INTO THE STORY, IT ISN’T PLACED IN IT. First find out what ' + B0.name + ' really does differently: open its own site and its own posts, and look for one thing a reader would tell a friend about (a name, a scene, a detail on the pack, a decision others didn’t take). Build the piece around a question of the subject. ' + B0.name + ' arrives where it is the best example of what the section says, after the bigger names have shown the contrast, and gets one section of its own at the most.' +
+      '\n- The reader gets curious from facts they can picture, not from adjectives. Link its name once where it first matters, inside a sentence, as ' + link(B0) + ', and at most once more where a reader would naturally want to look for themselves. No button words (“shop now”, “check it out”, “buy here”).' +
+      '\n- Leave the brand out in your head: the piece must still answer its question. If it falls apart, it is an advert, so write it again.' +
+      (boxes.length ? '\n- After the paragraph that says the most about the brand, our site shows a small box with its logo that leads to it. Add it once' + (boxes.length > 1 ? ' for each brand' : '') + ' as a block of its own in "blocks": {"t": "product", "id": "' + boxes[0].id + '/shop", "headline": "", "line": ""}. Never before the third paragraph, and never two in a row. You write ' + BOX + '. The id that ends in /shop is the brand’s own page; when the paragraph is about one product, take that product’s id from the list.' : '') + fair(B0);
+  }
+
+  /* ---- Blog story: the brand for the article that is open */
+  function mine(P, b) {                                                    // the paragraphs that link to it, and the box he or the AI has placed
+    var o = { ids: [], box: -1, none: false, times: 0 }; if (!b || !S()) return o; (P.blocks || []).forEach(function (x, i) {
+      if (x.t === 'html') { var id = idIn(x.html); if (id.split('/')[0] === b.id) { o.box = i; o.none = id.split('/')[1] === 'none'; } return; }
+      var h = (x.html || '') + (x.items || []).join(' '), n = 0, m, re = /<a\b[^>]*href="([^"]+)"/gi; if (x.t === 'img' || x.t === 'social' || x.t === 'video') return; while ((m = re.exec(h))) if (S().at(b, m[1].replace(/&amp;/g, '&'))) n++; if (n) { o.ids.push(x.id); o.times += n; }
+    }); return o;
+  }
+  function choice(P) { var L = brands(), b = L.filter(function (x) { return x.id === P.affb; })[0]; return P.affb === '' ? null : b || L.filter(function (x) { return mine(P, x).times || mine(P, x).box > -1; })[0] || null; }
+  function part(P, i) { for (; i >= 0; i--) if (P.blocks[i] && P.blocks[i].t === 'h2') return N.text(P.blocks[i].html || ''); return ''; }
+  function end(P, i) { for (i = i + 1; i < P.blocks.length; i++) if (/^(h2|angle|pov|tried)$/.test(P.blocks[i].t)) return i; return P.blocks.length; }          // where the part around block i is over: the place the site gives the box by itself
+  function spot(P, m) { var top = -1, i, at = m.ids.map(function (id) { return P.blocks.map(function (b) { return b.id; }).indexOf(id); }); for (i = 0; i < P.blocks.length; i++) if (P.blocks[i].t === 'h2') { top = i; break; } i = at.filter(function (x) { return x > top; })[0]; return end(P, i == null ? at[0] : i); }
+  function option(P) {
+    var L = brands(), b = choice(P), m = mine(P, b), h = '<div class="f pr-ai"><span>Affiliate <small>a brand that pays you per sale, worked into the story by the AI</small></span>'; refresh(function () { var o = D.querySelector('.pr-ai'); if (o && brands().length !== L.length) o.outerHTML = option(P); });
+    if (!L.length) return h + '<p class="hint">No brand yet. Add one under <a href="#affiliate">Affiliate</a>.</p></div>';
+    h += '<div class="pr-c" role="group" aria-label="Affiliate brand">' + L.map(function (x) { return '<button type="button" data-ai="affb" data-b="' + e(x.id) + '" aria-pressed="' + !!(b && b.id === x.id) + '">' + e(x.name) + '</button>'; }).join('') + '</div>'; if (!b) return h + '</div>';
+    var w = m.box > -1 && !m.none ? S().words(P.blocks[m.box].html) : {}, id = m.box > -1 && !m.none ? idIn(P.blocks[m.box].html).split('/')[1] : 'shop', where = m.none ? '' : m.box > -1 ? part(P, m.box) : m.times ? part(P, spot(P, m) - 1) : '', shown = !m.none && (m.box > -1 || (m.times && b.box !== 'off'));
+    return h + '<p class="hint">' + (m.times ? e(b.name) + ' is linked ' + (m.times === 1 ? 'once' : m.times === 2 ? 'twice' : m.times + ' times') + ' in this article.' : e(b.name) + ' isn’t in this article yet.') + (b.state !== 'live' && (m.times || shown) ? ' Readers see its box and the word Affiliate once the brand is live.' : '') + (shown ? ' The box stands' + (where ? ' at the end of “' + e(where) + '”' : ' in the opening') + ':' : m.none ? ' You left its box out.' : '') + '</p>' + (shown ? box(b, id, w) : '') +
+      '<div class="row"><button class="btn btn--go" type="button" data-ai="affin">' + (m.times ? 'Make it sit more naturally' : 'Work it in with AI') + '</button>' + (shown && m.box < 0 ? '<button class="btn" type="button" data-ai="affown">Give the box its own words</button>' : '') + (shown ? '<button class="btn" type="button" data-ai="affno">Leave the box out here</button>' : m.times ? '<button class="btn" type="button" data-ai="affyes">Show its box</button>' : '') + '</div></div>';
+  }
+  function put(P, i, nb) { if (P.faqAt >= i && P.faqAt > -1) P.faqAt++; P.blocks.splice(i, 0, nb); }
+  function take(P, i) { if (P.faqAt > i) P.faqAt--; P.blocks.splice(i, 1); }
+  function act(a, t, P, me, K) {
+    var b = choice(P), m = mine(P, b);
+    if (a === 'affb') { var id = t.getAttribute('data-b'); P.affb = b && b.id === id ? '' : id; var o = t.closest('.pr-ai'); if (o) o.outerHTML = option(P); return; }
+    if (!b) return; if (a === 'affin') return work(P, b, me, K, false); K.keep(P);
+    if (a === 'affown') put(P, spot(P, m), block(b.id + '/shop', { headline: b.bh || '', line: b.bs || '' })); if (a === 'affno') { if (m.box > -1) P.blocks[m.box] = block(b.id + '/none'); else put(P, spot(P, m), block(b.id + '/none')); } if (a === 'affyes') { if (m.box > -1) take(P, m.box); else put(P, spot(P, m), block(b.id + '/shop')); }
+    me.render(); N.toast(a === 'affown' ? 'The box is a row of its own in the article now. Change its words there, or move it.' : a === 'affno' ? 'No box in this article. The links stay.' : 'The box is back.');
+  }
+
+  /* only the brand, for an article that is fine otherwise */
+  function workPrompt(P, b, K, force) {
+    var m = mine(P, b), n = P.sources.length;
+    return ['Work ' + b.name + ' into this post so that it reads as if it had been part of the story from the start. Everything else in the post stays as it is.', '',
+      'THE BRAND: ' + facts([b]), 'WHY IT IS HERE: it pays us a small commission when a reader buys through us. Our site says so above the first line by itself, so your text doesn’t mention it, nor any code.', '',
+      m.times ? 'IT IS ALREADY IN THE POST, in the blocks with these ids: ' + m.ids.join(', ') + '. Read those passages as a stranger. Where do they sound like an advert, or like something that was put in later? Write them again so that they don’t, and put their ids into "replaces".\n' : undefined,
+      '1. Open ' + b.url + ', its newest posts, and two or three pages that others wrote about it. Look for one thing that it does differently and that a reader would tell a friend about: a name, a scene, a detail on the pack, a decision others didn’t take. Use only what you read there. List every new page in "new_sources" and number it from ' + (n + 1) + ' upwards.',
+      '2. Read the post and find the one place where this thing is the best example of what a section says, or a surprising answer to it. Not the opening, not the last lines, and not a list of brands. "after" is the id of the block that your text follows.',
+      '3. Write one or two paragraphs of 40 to 90 words, in the voice of the post and by the rules above. The first sentence carries on the thought of the block before it: it is about the subject, not about the brand. The reader meets ' + b.name + ' through something it did, in a scene or a fact they can picture, and gets curious without being told to.',
+      '4. Link its name once, where it first matters, inside a sentence: ' + link(b) + '. No button words (“shop now”, “check it out”, “buy here”).',
+      '5. If a paragraph next to yours has to change so that the two flow, send it again in "text" and put its id into "replaces". Every fact, link and citation number in it stays.',
+      force ? '6. Neeraj has decided that it goes in, although it isn’t an obvious fit. Find the place where it is least in the way, keep it to one short paragraph, and stay with what is true.' : '6. Take your text out again in your head. Does the post lose an example it needed? Then it belongs. Is nothing missing? Then it would be an advert: answer "fits": false, say in "why" in one sentence what an article would have to be about for ' + b.name + ' to belong in it, and leave the rest empty. That is a good answer.',
+      '7. THE BOX. At the end of that part a small box with its logo leads to the brand. For it you write ' + BOX + '.', '', 'THE RULES FOR A BRAND THAT PAYS US:' + fair(b), '',
+      'THE HEADLINE: ' + P.title, 'THE POST: ' + JSON.stringify(K.serialize(P)), 'SOURCES: ' + P.sources.map(function (s, i) { return (i + 1) + '. ' + (s.text || '') + (s.url ? ' (' + s.url + ')' : ''); }).join(' | '), '',
+      'Answer with this JSON:', '{ "fits": true, "why": "one sentence: why here", "after": "id", "text": ["paragraph one", "paragraph two, or leave it out"], "replaces": ["id, or leave it empty"], "box": { "headline": "", "line": "" }, "new_sources": [ { "text": "Publisher, date: what it says", "url": "https://" } ] }'].filter(function (x) { return x !== undefined; }).join('\n');
+  }
+  function said(j) { return (Array.isArray(j.text) ? j.text : [j.text]).map(function (t) { return String(t || '').trim(); }).filter(Boolean).slice(0, 4); }
+  var PUSH = /\b(shop now|buy now|buy here|check (?:it|them|this) out|must[- ]have|game[- ]chang\w+|look no further|discover the)\b/i, CLAIM = /[^.!?]*\b(?:lighten|whiten|brighten|cure|heal|treat|repair|detox|reverse|remove)\w*\b[^.!?]*[.!?]?/gi;
+  function gate(b, n) {
+    return function (o) {
+      if (!o || typeof o !== 'object' || Array.isArray(o) || o.fits === false) return null; var T = said(o), all = T.join(' '), re = /\]\((https?:[^)\s]+)\)/g, m, hit = 0, bx = o.box || {}, push = PUSH.exec(all); while ((m = re.exec(all))) if (S().at(b, m[1])) hit++;
+      if (!T.length) return { bad: 'The answer has no text to put in.', fix: '"text" is empty. Send the whole JSON again with your one or two paragraphs in it, or answer "fits": false.' };
+      if (!hit) return { bad: 'It forgot the link to ' + b.name + '.', fix: 'Your text doesn’t link to ' + b.name + '. Write its name once as ' + link(b) + ', inside a sentence, and send the whole JSON again.' };
+      if (push) return { bad: 'It sounds like an advert: “' + push[0] + '”.', fix: '“' + push[0] + '” is advert talk. Say what the brand did instead, and send the whole JSON again.' };
+      if (String(bx.headline || '').trim().length > LONG.h || String(bx.line || '').trim().length > LONG.s) return { bad: 'The words for the box are too long for it.', fix: 'The box holds a headline of at most 40 characters and a line of at most 65. Shorten them and send the whole JSON again.' };
+      return window.NMX_CITE ? window.NMX_CITE.gate({ opening: T, new_sources: o.new_sources }, n) : null;
+    };
+  }
+  function work(P, b, me, K, force) {
+    var n = P.sources.length; K.busy(true, 'The AI is reading the post and looking at ' + b.name + '…');
+    return K.ask({ system: K.system(), prompt: '⟦ROOM:b⟧' + workPrompt(P, b, K, force), search: 6, max: 6000, title: 'Work ' + b.name + ' in with any AI', check: gate(b, n) }).then(function (r) { K.busy(false); var j = K.parse(r.text); j.n0 = n; review(P, b, j, me, K, force); }).catch(function (x) { K.busy(false); if (!x || !x.stopped) N.toast((x && x.message) || 'The AI didn’t answer.', true); });
+  }
+  function review(P, b, j, me, K, force) {
+    var dlg = D.getElementById('dlg'), out = D.getElementById('dlgBody'), T = said(j), shut = function () { dlg.close(); }; out.style.maxHeight = '86vh'; out.style.overflow = 'auto';
+    if (j.fits === false || !T.length) {
+      out.innerHTML = '<h2>' + e(b.name) + ' doesn’t belong in this one, says the AI</h2><p>' + e(K.plain(j.why || 'It found no place where the story would need it.')) + '</p><p class="hint">Readers notice when a brand is pushed in. You can still have it if you want it there.</p><div class="row"><button class="btn btn--go" type="button" data-prno>Leave it out</button>' + (force ? '' : '<button class="btn" type="button" data-prforce>Put it in anyway</button>') + '</div>';
+      out.querySelector('[data-prno]').onclick = shut; var f = out.querySelector('[data-prforce]'); if (f) f.onclick = function () { shut(); work(P, b, me, K, true); }; if (!dlg.open) dlg.showModal(); return;
+    }
+    var ids = P.blocks.map(function (x) { return String(x.id); }), gone = (j.replaces || []).map(String).filter(function (x) { var y = P.blocks[ids.indexOf(x)]; return y && y.t === 'p'; }), at = gone.length ? ids.indexOf(gone[0]) : ids.indexOf(String(j.after || '')), w = j.box || {}, wd = { h: clean(w.headline, LONG.h), s: clean(w.line, LONG.s) }, m = mine(P, b), claims = [];
+    T.forEach(function (t) { (t.replace(/\]\([^)]*\)|[[*=]/g, '').match(CLAIM) || []).forEach(function (c) { if (claims.length < 3) claims.push(c.trim()); }); }); if (at < 0) at = Math.max(0, end(P, P.blocks.length > 3 ? 3 : 0) - 1); var h = part(P, at);
+    out.innerHTML = '<h2>' + e(b.name) + ' in the story</h2><p class="hint">' + (h ? 'In the part “' + e(h) + '”. ' : '') + e(K.plain(j.why || '')) + '</p>' +
+      '<div class="opt pr-new">' + (gone.length ? '<p class="hint" style="margin:0">Now</p>' + gone.map(function (x) { return '<p><s>' + e(N.text(P.blocks[ids.indexOf(x)].html || '')) + '</s></p>'; }).join('') + '<p class="hint" style="margin:0">New</p>' : '<p class="pr-was">' + e(N.text(P.blocks[at].html || (P.blocks[at].items || []).join(' ')).slice(-220)) + '</p>') + T.map(function (t) { return '<p>' + K.fromMd(t) + '</p>'; }).join('') + '</div>' +
+      (claims.length ? '<div class="opt" style="background:#fff8e6"><h3>Check before you publish</h3><p style="margin:0">Is it clear that this is what the brand says, and not we?</p><ul class="got">' + claims.map(function (c) { return '<li>' + e(c) + '</li>'; }).join('') + '</ul></div>' : '') +
+      (m.none ? '' : '<label class="chip on" style="width:100%;border-radius:12px"><input type="checkbox" data-prbx checked> <span>And its box at the end of that part, with these words</span></label>' + box(b, 'shop', wd)) +
+      '<div class="row"><button class="btn btn--go" type="button" data-prok>Put it in</button><button class="btn" type="button" data-prno>Keep mine</button></div>';
+    out.querySelector('[data-prno]').onclick = shut; out.querySelector('[data-prok]').onclick = function () { var c = out.querySelector('[data-prbx]'); putIn(P, b, j, T, gone, at, c && c.checked ? wd : null, K); shut(); me.render(); N.toast(b.name + ' is in. You can undo it from the AI desk.'); };
+    if (!dlg.open) dlg.showModal();
+  }
+  function putIn(P, b, j, T, gone, at, wd, K) {
+    var CI = window.NMX_CITE, IK = window.NMX_INK, before = P.blocks.slice(), i, nb, m; K.keep(P); P.blocks = before.slice(); P.affb = b.id;
+    if (CI) { var ft = CI.fit(P, { opening: T, new_sources: j.new_sources || j.sources }, j.n0); T = ft.j.opening; CI.note(P, ft.lost); }
+    var after = gone.length ? null : P.blocks[at]; if (gone.length) { i = at; P.blocks.slice().forEach(function (x) { if (gone.indexOf(String(x.id)) > -1) take(P, P.blocks.indexOf(x)); }); } else i = P.blocks.indexOf(after) + 1;
+    nb = T.map(function (t) { return N.block('p', { html: K.fromMd(t) }); }); nb.forEach(function (x, k) { put(P, i + k, x); }); if (IK) IK.keepOld(P, before);
+    if (!wd) return; m = mine(P, b); if (m.box > -1) { var id = idIn(P.blocks[m.box].html), old = S().words(P.blocks[m.box].html); P.blocks[m.box] = N.block('html', { html: slot(id, { h: wd.h || old.h, s: wd.s || old.s, c: old.c }) }); } else { i = P.blocks.indexOf(nb[nb.length - 1]); put(P, end(P, i < 0 ? at : i), block(b.id + '/shop', { headline: wd.h, line: wd.s })); }
+  }
+  /* for the prompts that write the whole post again: the brand he has chosen comes in, one that is in it already stays in it */
+  function forPost(P, told) {
+    var L = brands().filter(function (b) { return mine(P, b).times; }), b = choice(P); if (b && !L.length) return told ? '' : forWriter({ aff: [b.id] });
+    return L.length ? '\n\nA BRAND THAT PAYS US IS IN THIS POST. ' + L.map(function (x) { return x.name + ' is linked ' + (mine(P, x).times === 1 ? 'once' : 'in ' + mine(P, x).times + ' places') + ' as ' + link(x); }).join('; ') + '. Keep ' + (L.length > 1 || mine(P, L[0]).times > 1 ? 'these links' : 'this link') + ', with exactly this address, in the sentence that tells what the brand did, and add no more of them. Our site says above the first line that it is an affiliate link, so the text doesn’t.' + fair(L[0]) : '';
+  }
   D.addEventListener('click', function (ev) {
-    var w = ev.target.closest && ev.target.closest('[data-prway]'); if (w && window.NMX_PRD.desk) { window.NMX_PRD.desk().affHow = w.getAttribute('data-prway'); [].forEach.call(D.querySelectorAll('[data-prway]'), function (x) { x.setAttribute('aria-pressed', String(x === w)); }); return; }
-    var b = ev.target.closest && ev.target.closest('[data-prchip]'); if (!b || !window.NMX_PRD.desk) return; var BR = window.NMX_PRD.desk(), id = b.getAttribute('data-prchip'), on = chosen(BR); BR.aff = on.indexOf(id) > -1 ? on.filter(function (x) { return x !== id; }) : on.concat([id]); b.setAttribute('aria-pressed', String(BR.aff.indexOf(id) > -1)); wayshow(BR.aff);
+    var b = ev.target.closest && ev.target.closest('[data-prchip]'); if (!b || !window.NMX_PRD.desk) return; var BR = window.NMX_PRD.desk(), id = b.getAttribute('data-prchip'), on = chosen(BR); BR.aff = on.indexOf(id) > -1 ? on.filter(function (x) { return x !== id; }) : on.concat([id]); b.setAttribute('aria-pressed', String(BR.aff.indexOf(id) > -1));
   });
-  D.addEventListener('input', function (ev) { if (ev.target.id !== 'brQ' || !window.NMX_PRD.desk) return; setTimeout(function () { var on = chosen(window.NMX_PRD.desk()); wayshow(on); [].forEach.call(D.querySelectorAll('[data-prchip]'), function (b) { b.setAttribute('aria-pressed', String(on.indexOf(b.getAttribute('data-prchip')) > -1)); }); }, 60); });
-  window.NMX_PRD = { brands: brands, block: block, slot: slot, idIn: idIn, row: row, fill: fill, off: off, linked: linked, pick: pick, chips: chips, forWriter: forWriter, chosen: chosen, refresh: refresh, desk: null };
+  D.addEventListener('input', function (ev) { if (ev.target.id !== 'brQ' || !window.NMX_PRD.desk) return; setTimeout(function () { var on = chosen(window.NMX_PRD.desk()); [].forEach.call(D.querySelectorAll('[data-prchip]'), function (b) { b.setAttribute('aria-pressed', String(on.indexOf(b.getAttribute('data-prchip')) > -1)); }); }, 60); });
+  window.NMX_PRD = { brands: brands, block: block, slot: slot, again: again, idIn: idIn, row: row, fill: fill, off: off, linked: linked, pick: pick, chips: chips, forWriter: forWriter, forPost: forPost, option: option, act: act, chosen: chosen, refresh: refresh, desk: null };
   setTimeout(function () { if (kept().L) AT = Date.now(); refresh(); AT = 0; }, 9000);          // the sheet is asked only when this browser has no list yet; the picker always asks
 })();
 </script>
@@ -30289,8 +30399,9 @@ html body,body .app,main{background:var(--cv-page)}
 })();
 </script>
 <script src="/dashboard/creator/find-pick.js?v=152"></script>
-<script src="/assets/affiliate.js?v=163"></script>
-<script src="/dashboard/affiliate.js?v=163"></script>
+<link rel="stylesheet" href="/assets/affiliate.css?v=164">
+<script src="/assets/affiliate.js?v=164"></script>
+<script src="/dashboard/affiliate.js?v=164"></script>
 <script src="/dashboard/creator/outreachx-phone.js?v=155"></script>
 <script src="/dashboard/creator/outreachx.js?v=155"></script>
 <script>/* v122 (22 Dec 2026): the shell. Today (the first screen), search and commands, settings, help, and the phone layout. */
@@ -30961,8 +31072,8 @@ html[data-crt="dark"] body .ay-in.on .ay-m{background:#d94a3f!important;color:#f
 .px-am{margin-top:6px}.px-am p{margin:0 0 7px}.px-am>div{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.px-am img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:7px;display:block}.px-am img.me{outline:2px solid #000f52;outline-offset:2px}
 @media (max-width:760px){.cv-seen{float:none;width:auto;display:flex;gap:10px;align-items:center;margin:0 0 10px}.cv-seen img{width:96px;height:60px;margin:0}.cv-more li{align-items:flex-start}}
 @media (prefers-reduced-motion:reduce){.cv-row img{transition:none}}
-.pr-b{display:flex;gap:14px;align-items:center}.pr-b>span,.pr-l button>span{flex:none;display:grid;place-items:end center;width:64px;height:76px;border-radius:14px;background:var(--sf);overflow:hidden}.pr-b svg,.pr-l svg{height:62px;width:auto;display:block}.pr-b svg .a,.pr-l svg .a{fill:var(--s2)}.pr-b svg .b,.pr-l svg .b{fill:var(--s1)}.pr-b svg .c,.pr-l svg .c{fill:var(--s3)}.pr-b b{font-size:15px}.pr-b p{margin:3px 0 0;font-size:13.5px;line-height:1.45;color:#5b6274;max-width:56ch}
-.px.pr-w{width:min(760px,100%)}.pr-q{padding:0 26px 10px}.pr-q input{width:100%;box-sizing:border-box;font:inherit;font-size:15px;border:0;border-radius:14px;background:#f3f4f8;color:inherit;padding:13px 15px}.pr-l{overflow:auto;padding:4px 26px 26px;min-height:0}.pr-l h3{font-family:inherit;font-size:15px;font-weight:600;margin:16px 0 8px}.pr-l h3 small{font-weight:400;color:#5b6274}.pr-l>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:6px}.pr-l button{appearance:none;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;display:grid;grid-template-columns:64px minmax(0,1fr);gap:2px 12px;align-items:center;padding:8px;border-radius:18px}.pr-l button>span{grid-row:1/3}.pr-l button b{align-self:end;font-size:14.5px;font-weight:600;line-height:1.25}.pr-l button small{align-self:start;font-size:13px;line-height:1.4;color:#5b6274}.pr-l button:hover{background:#f3f4f8}.pr-l button:focus-visible{outline:2px solid #5b7fbf}
+.pr-b,.pr-ai,#dlgBody{--font-display:Liliana,Inter,system-ui,sans-serif;--font-body:Inter,system-ui,sans-serif}.pr-b b{font-size:15px}.pr-b>p,.pr-b>div>p{margin:3px 0 0;font-size:13.5px;line-height:1.45;color:#5b6274;max-width:62ch}.pr-x{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}.pr-x .prd,.pr-ai .prd,#dlgBody .prd{margin:0}.pr-ai .prd{margin:2px 0 12px}.pr-ai .hint{margin:8px 0 10px}#dlgBody .prd{margin:6px 0 14px}.pr-w2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px 16px}.pr-w2 .f{align-content:start;min-width:0}.pr-w2 select{width:100%;min-width:0}.pr-w2 small{font-weight:400;color:#5b6274}.pr-k{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.pr-k button{appearance:none;font:inherit;font-size:13.5px;border:0;border-radius:14px;height:52px;min-width:52px;padding:4px 10px;background:#f1f2f7;color:#1f2330;cursor:pointer;display:grid;place-items:center}.pr-k img{height:44px;width:auto;display:block}.pr-k button[aria-pressed="true"]{box-shadow:inset 0 0 0 2px currentColor}.pr-k button:focus-visible{outline:2px solid #5b7fbf;outline-offset:2px}#dlgBody .pr-new p{font-size:15.5px;line-height:1.6;color:inherit;margin:0 0 10px}#dlgBody .pr-new .pr-was,#dlgBody .pr-new s{color:#5b6274}.pr-was::before{content:"… "}:root:is([data-crt],:not([data-crt])) .prd .prd-g{background:rgba(255,255,255,.55);color:#14141a}:root:is([data-crt],:not([data-crt])) .prd .prd-c{background:rgba(255,255,255,.8);color:#33333b}:root:is([data-crt],:not([data-crt])) .prd .prd-c strong{color:#14141a}:root:is([data-crt],:not([data-crt])) .prd p{color:inherit}
+.px.pr-w{width:min(760px,100%)}.pr-q{padding:0 26px 10px}.pr-q input{width:100%;box-sizing:border-box;font:inherit;font-size:15px;border:0;border-radius:14px;background:#f3f4f8;color:inherit;padding:13px 15px}.pr-l{overflow:auto;padding:4px 26px 26px;min-height:0}.pr-l h3{font-family:inherit;font-size:15px;font-weight:600;margin:16px 0 8px}.pr-l h3 small{font-weight:400;color:#5b6274}.pr-l h3 span{display:inline-grid;place-items:center;height:40px;padding:0 14px;border-radius:12px;background:var(--sf);margin-right:8px}.pr-l .pr-lg{height:22px;width:auto;display:block}.pr-l>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:6px}.pr-l button{appearance:none;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;display:grid;gap:2px;align-content:start;padding:10px 14px;border-radius:16px}.pr-l button b{font-size:14.5px;font-weight:600;line-height:1.25}.pr-l button small{font-size:13px;line-height:1.4;color:#5b6274}.pr-l button:hover{background:#f3f4f8}.pr-l button:focus-visible{outline:2px solid #5b7fbf}
 .pr-g{display:grid;gap:8px}.pr-c{display:flex;flex-wrap:wrap;gap:6px}.pr-c[hidden]{display:none}.pr-c button{font:inherit;font-size:13.5px;font-weight:500;border:0;border-radius:999px;padding:9px 14px;background:#f1f2f7;color:#1f2330;cursor:pointer}.pr-c button[aria-pressed="true"]{background:#1f2330;color:#fff}
 @media (max-width:760px){.pr-q{padding:0 18px 8px}.pr-l{padding:4px 18px 24px}.pr-l>div{grid-template-columns:minmax(0,1fr)}}
 .px-bd{overflow:auto;min-height:0;flex:1;padding:16px 4px 4px 2px;display:grid;gap:14px;align-content:start;scrollbar-width:thin}

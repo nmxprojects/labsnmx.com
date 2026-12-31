@@ -69,6 +69,8 @@ homepage and blog describe the publication first.
 v73 (11 Dec 2026, scripts/dash_v73.py): dashboard/pages.json (each live page's name, so the dashboard says "Homepage"
 instead of "/") and, once a week on GitHub, dashboard/devices/ (phone names from Google Play's device list).
 
+v164 (31 Dec 2026): a brand's box in articles and lessons in the shape of the newsletter box, with the brand's logo and colours (scripts/affiliate_v162.py). It stands after
+the part that links to the brand, or where the article puts it.
 v163 (31 Dec 2026): affiliate links. /affiliate/ names every brand that pays us a share of a sale and leads to its own page; a card can stand in any article or
 lesson, and such a piece says Affiliate at the top (scripts/affiliate_v162.py, from content/partners.json, written by the Affiliate section of the Creator).
 The page, its footer link and its place in the sitemap exist only while a brand is switched on. Until then only the owner sees it, at /dashboard/affiliate/.

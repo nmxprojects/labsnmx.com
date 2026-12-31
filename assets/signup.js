@@ -193,6 +193,9 @@
     return fetch('/assets/mascots/cast.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : { cast: [] }; })
       .then(function (j) { var c = (j && j.cast) || []; sstore('nxs-cast', JSON.stringify(c)); return c; }).catch(function () { return []; });
   }
+  function apart(c) {                                          // v164: a brand's box on the same page has one of them already
+    var u = $$('.prd .prd-k').map(function (i) { return i.getAttribute('src'); }), r = c.filter(function (x) { return u.indexOf(x) < 0; }); return r.length ? r : c;
+  }
   function inSeason(c) {                                       // "-xmas" pictures only from 14 Dec to 5 Jan, and preferred then
     var x = c.filter(function (u) { return /-xmas\./i.test(u); }), rest = c.filter(function (u) { return !/-xmas\./i.test(u); });
     return xmas() && x.length ? x.concat(Math.random() < 0.3 ? rest : []) : rest;
@@ -298,7 +301,8 @@
     var kids = Array.prototype.slice.call(prose.children).filter(function (k) { return !/^(SCRIPT|STYLE)$/.test(k.tagName); });
     if (kids.length < 7) return null;
     var mid = kids.length / 2, best = null, bd = 1e9;
-    kids.forEach(function (k, i) { if (i >= 3 && i <= kids.length - 3 && k.tagName === 'H2') { var d = Math.abs(i - mid); if (d < bd) { bd = d; best = k; } } });
+    var by = function (i) { return [i - 1, i, i + 1].some(function (j) { return kids[j] && kids[j].classList.contains('prd'); }); };   // v164: not beside a brand's box
+    kids.forEach(function (k, i) { if (i >= 3 && i <= kids.length - 3 && k.tagName === 'H2' && !by(i)) { var d = Math.abs(i - mid); if (d < bd) { bd = d; best = k; } } });
     if (best) return best;
     var p = kids[Math.round(mid)]; return p && p.tagName === 'P' ? p.nextElementSibling : null;
   }
@@ -324,7 +328,7 @@
     }
     if (units.length) {
       addCss(); units.forEach(seen);
-      loadCast().then(function (c) { CAST = inSeason(c); units.forEach(withCast); });   // v2: the character, once the list is read
+      loadCast().then(function (c) { CAST = apart(inSeason(c)); units.forEach(withCast); });   // v2: the character, once the list is read
     }
   }
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', place); else place();
