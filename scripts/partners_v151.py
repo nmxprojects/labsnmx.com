@@ -21,7 +21,7 @@ def entries():
     except FileNotFoundError: return {}
     except Exception as e:
         NOTES.append('content/partners.json can’t be read: ' + str(e)); return None          # leave every label as it is
-    return {k: v for k, v in d.items() if re.fullmatch(r'[a-z0-9-]{3,90}', k) and isinstance(v, dict) and str(v.get('name') or '').strip()}
+    return {k: v for k, v in d.items() if re.fullmatch(r'[a-z0-9-]{3,90}', k) and not k.startswith('aff-') and isinstance(v, dict) and str(v.get('name') or '').strip()}
 
 
 def host(u):
@@ -88,13 +88,15 @@ SAMPLE = '''<!DOCTYPE html>
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=2">
 %(fonts)s
 <link rel="stylesheet" href="/assets/site.css">
-<link rel="stylesheet" href="/assets/sample.css?v=151">
+<link rel="stylesheet" href="/assets/sample.css?v=163">
+<link rel="stylesheet" href="/assets/affiliate.css?v=163">
 </head>
 <body class="smp" data-api="%(api)s">
 <header class="smp-top wrap"><a href="/" aria-label="NMX Labs, home"><img src="/assets/logo.png" alt="NMX Labs" height="22"></a><button type="button" class="smp-pdf" id="smpPdf" hidden>Save as PDF</button></header>
 <main class="wrap" id="smp" aria-live="polite"><p class="smp-wait" role="status">Opening the preview…</p></main>
 <noscript><p class="wrap">This preview needs JavaScript. Write to nmxprojects@gmail.com and we’ll send it as a PDF.</p></noscript>
-<script src="/assets/sample.js?v=151"></script>
+<script src="/assets/affiliate.js?v=163"></script>
+<script src="/assets/sample.js?v=163"></script>
 </body>
 </html>
 '''

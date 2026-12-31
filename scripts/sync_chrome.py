@@ -31,7 +31,10 @@ def _paths():
 PATHS = _paths()
 
 def partial():
-    return open(os.path.join(ROOT, 'scripts', 'partials', 'footer.html'), encoding='utf-8').read().strip()
+    s = open(os.path.join(ROOT, 'scripts', 'partials', 'footer.html'), encoding='utf-8').read().strip()
+    aff, by = '<li><a href="/affiliate/">Affiliate links and codes</a></li>', '<li><a href="/editorial-standards/">Editorial standards</a></li>'; s = s.replace(aff, '')   # v163: the link comes and goes with the page
+    if os.path.exists(os.path.join(ROOT, 'affiliate', 'index.html')): s = s.replace(by, by + aff, 1)
+    return s
 
 
 def sync(path, foot):

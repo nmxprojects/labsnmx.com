@@ -169,6 +169,7 @@
       return j;
     });
   }
+  window.NMX_ADMIN = { api: api, esc: function (t) { return esc(t); }, raw: function () { return RAW; }, ready: function () { var G = window.NMXGATE; return !!((G && G.signedIn()) || KEY); } };   // v163
   function show(id) { ['login', 'noBackend', 'dash'].forEach(function (x) { $(x).hidden = x !== id; }); }
   function section(p) { p = String(p || ''); return /^\/blog\//.test(p) ? 'Blog' : /^\/learn\//.test(p) ? 'Learn' : /^\/play\//.test(p) ? 'Play' : (p === '/' || p === '/index.html') ? 'Home' : /^\/(tools|dashboard)\//.test(p) ? 'Tools' : p ? 'Other pages' : 'Unknown'; }
   function nextFrame(fn) { requestAnimationFrame(function () { requestAnimationFrame(fn); }); }
@@ -1244,7 +1245,7 @@
     push_check_yes: 'Confirmed notifications arrive', push_check_no: 'Said a test notification didn’t show', push_guide: 'Opened the fix-it steps',
     signup_shown: 'Saw the email sign-up card', signup_dismiss: 'Said “Not now” to the email card', n60_card_shown: 'Saw the news60 full-page card', n60_card_close: 'Closed the news60 card', n60_card_skip: 'Swiped past the news60 card', n60_like: 'Liked a news60 story', n60_share: 'Shared a news60 story',   // v31
     video_play: 'Played a video', video_time: 'Watched a video', video_out: 'Went on to YouTube', video_seen: 'Had the video player on screen', heart: 'Gave it a heart', after_seen: 'Reached the end', after_bar: 'Saw the heart and Send bar', line_open: 'Tapped a highlighted line', follow_shown: 'Was offered a place to follow', follow_tap: 'Tapped Follow', follow_no: 'Closed the follow offer', news_end: 'Read to the last news60 story',   // v131
-    resume: 'Went on reading where they had stopped', role_told: 'Said what they do' };   // v132
+    resume: 'Went on reading where they had stopped', role_told: 'Said what they do', aff_click: 'Went to a brand that pays us', aff_copy: 'Copied a brand’s code' };   // v132
   var VIA = { read_prompt: 'the coffee pop-up while reading', end_card: 'the “Get the next post” card at the end of a post', follow: 'the Follow button', bell: 'the Follow button',
     custom: 'a Follow link on the page', api: 'a Follow link on the page', social_card: 'the follow pop-up' };
   function evText(t, det) {
@@ -1255,6 +1256,7 @@
     if (t === 'follow_click' || t === 'follow_tap') return 'Tapped Follow on ' + (name[p[0]] || p[0]);
     if (/^video_(play|time|out)$/.test(t)) { var vt = (VT || {})[p[0]], vn = vt ? '“' + vt.title + '”' : 'a video', pl = p[1] === 'home' ? ' on the homepage' : ' in Videos'; if (!VT) loadVids(); return t === 'video_play' ? 'Played ' + vn + pl + (p[2] === 'next' ? ', it followed by itself' : '') : t === 'video_out' ? 'Went on to YouTube for ' + vn : 'Watched ' + vn + ' for ' + dur(Number(p[2]) || 0) + (Number(p[3]) ? ', up to ' + p[3] + '% of it' : ''); }
     if (t === 'follow_shown') return 'Was offered ' + (name[p[0]] || p[0]) + (p[1] === 'heart' ? ' after a heart' : p[1] === 'send' || p[1] === 'share' ? ' after sending it on' : '');
+    if (t === 'aff_click' || t === 'aff_copy') return t === 'aff_copy' ? 'Copied the code ' + (p[1] || '') : 'Opened ' + (/^(shop|text)$/.test(p[1]) ? 'the page of ' : String(p[1] || '').replace(/-/g, ' ') + ' at ') + String(p[0] || '').replace(/-/g, ' ');   // v163
     if (t === 'share') return 'Shared it via ' + (name[p[0]] || p[0]);
     if (t === 'prompt_shown') return /social_card/.test(p[0]) ? 'Saw the follow pop-up' : 'Saw the reading pop-up';
     if (t === 'push_subscribe') return 'Turned on notifications' + (p[1] ? ' from ' + (VIA[p[1]] || p[1]) : '');
@@ -1349,7 +1351,7 @@
     endcard_seen: 'finished reading a post', quiz_complete: 'finished a quiz', game_end: 'finished a game', lesson_done: 'finished a lesson', save: 'saved a post', ask: 'asked the assistant',
     lead: 'sent an enquiry', app_installed: 'installed the app', push_check_yes: 'confirmed notifications arrive', push_check_no: 'said a notification didn’t show',
     push_guide: 'opened the fix-it steps', push_denied: 'blocked notifications', follow_open: 'opened Follow',
-    email_subscribe: 'subscribed by email', share: 'shared a page', follow_click: 'tapped a follow link' };
+    email_subscribe: 'subscribed by email', aff_click: 'went to a brand that pays us', aff_copy: 'copied a brand’s code', share: 'shared a page', follow_click: 'tapped a follow link' };
   var seen = {};
   function drawLive(L) {
     var ev = L.events || [], nowS = Date.now() / 1000, active = {};
@@ -1567,7 +1569,7 @@
     if (!quiet) { $('updated').textContent = 'Loading…'; if (!RAW) { $('dash').classList.add('ad-loading'); OVER = false; FIRST = first(); } }
     return api({ op: 'raw', days: '120' }).then(function (d) {
       if (d && d.ok) {
-        var y = window.scrollY, was = KEPT; KEPT = false; RAW = d; RAW._full = Date.now(); STATS = null; dropOwner(); tapSet(); markMine(); renderStatic(d); QUIET = !!quiet || was; try { render(); } finally { QUIET = false; }
+        var y = window.scrollY, was = KEPT; KEPT = false; RAW = d; RAW._full = Date.now(); STATS = null; dropOwner(); tapSet(); markMine(); renderStatic(d); QUIET = !!quiet || was; try { render(); } finally { QUIET = false; } document.dispatchEvent(new CustomEvent('nmx-data'));
         if (was) rest_(); quietly(keep); if (quiet || was) window.scrollTo(0, y); if (quiet) return;
         pollDelta(); after_(); return;
       }
@@ -2117,9 +2119,9 @@
      The dashboard is split into rooms that follow how you use it: how the site is doing (Overview), who reads
      (Audience), who follows (Subscribers), what goes out (Publish), who wants to work with you (Leads), the school
      (Learn and Play) and the machinery (Settings). The period and filters apply to every room that has numbers. */
-  var PANES = ['overview', 'audience', 'subscribers', 'publish', 'leads', 'outreach', 'settings'];
-  var NO_FILTERS = { publish: 1, settings: 1, outreach: 1 };
-  var PANE_TITLE = { audience: 'Readers', subscribers: 'Subscribers', publish: 'Publish', leads: 'Leads and proposals', outreach: 'Outreach', settings: 'Settings' };
+  var PANES = ['overview', 'audience', 'subscribers', 'publish', 'leads', 'outreach', 'affiliate', 'settings'];
+  var NO_FILTERS = { publish: 1, settings: 1, outreach: 1, affiliate: 1 };
+  var PANE_TITLE = { audience: 'Readers', subscribers: 'Subscribers', publish: 'Publish', leads: 'Leads and proposals', outreach: 'Outreach', affiliate: 'Affiliate', settings: 'Settings' };
   var PANE = 'overview';
   function greet() { var h = new Date(Date.now() + IST).getUTCHours(); return (h < 5 ? 'Up late' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening') + ', Neeraj'; }
   function setPane(p, scroll) {
@@ -2137,6 +2139,7 @@
     if (scroll !== false) window.scrollTo({ top: 0, behavior: REDUCED ? 'auto' : 'smooth' });
     if (p === 'leads') { loadProposals(); loadLearners(); }
     if (p === 'outreach') loadOutreach();
+    document.dispatchEvent(new CustomEvent('nmx-pane', { detail: p }));                                    // v163: rooms in files of their own (dashboard/affiliate.js)
     if (p === 'audience') loadRg();                                                                        // v132
     var had = LATER.some(function (j) { return j[0] === p; }); room_(p);
     if (!had && MODEL && MODEL.trend) { if (p === 'subscribers') drawGrowth(MODEL); if (p === 'overview') drawTrend(MODEL); }   // drawn at the width they now have

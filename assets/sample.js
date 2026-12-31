@@ -43,6 +43,9 @@
         f.ta = ta; li.appendChild(d); li.appendChild(yn); li.appendChild(ta); ul.appendChild(li);
       }); s.appendChild(ul); return s;
     }
+    if (P.aff && window.NMX_SHELF) {                                      // v163: how a brand stands on the affiliate page, and inside an article
+      var S = window.NMX_SHELF, w = el('div', 'af-s smp-aff'); w.innerHTML = S.shelf(P.aff); a.appendChild(w); a.appendChild(el('p', 'smp-in', 'And inside an article:')); var ca = el('aside', 'prd'); ca.setAttribute('style', S.vars(P.aff)); ca.innerHTML = S.card(P.aff, 'shop'); a.appendChild(ca);
+    }
     if (P.html) { var pr = el('div', 'prose'), doc = new DOMParser().parseFromString('<body>' + P.html + '</body>', 'text/html'); clean(doc.body, pr); a.appendChild(pr); }
     box.appendChild(a);
     var z = el('section', 'smp-say'), fm = el('form'), t1 = el('textarea'), t2 = el('input'), hp = el('input'), go = el('button', 'smp-go'), st = el('p', 'smp-st'), lab = function (x, n) { var L = el('label', '', x); L.appendChild(n); return L; };

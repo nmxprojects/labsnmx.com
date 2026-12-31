@@ -69,6 +69,10 @@ homepage and blog describe the publication first.
 v73 (11 Dec 2026, scripts/dash_v73.py): dashboard/pages.json (each live page's name, so the dashboard says "Homepage"
 instead of "/") and, once a week on GitHub, dashboard/devices/ (phone names from Google Play's device list).
 
+v163 (31 Dec 2026): affiliate links. /affiliate/ names every brand that pays us a share of a sale and leads to its own page; a card can stand in any article or
+lesson, and such a piece says Affiliate at the top (scripts/affiliate_v162.py, from content/partners.json, written by the Affiliate section of the Creator).
+The page, its footer link and its place in the sitemap exist only while a brand is switched on. Until then only the owner sees it, at /dashboard/affiliate/.
+v162 (31 Dec 2026): covers start with an idea (the Creator).
 v161 (31 Dec 2026): the Creator only, and a source list that shows each number once. An answer whose text cites a page it doesn't name is stopped, every
 shape of source list is read, and a number without a page never reaches the text. Italics, highlighted lines and big lines are put in by the Creator
 itself, at once. "Read it as a viewer" has its name back, and twelve points of the framework are measured on every post, before and after.
@@ -215,6 +219,11 @@ try:
 except Exception as _e:
     partners_v151 = None
     print('::warning::partners_v151.py missing or broken: ' + str(_e))
+try:
+    import affiliate_v162    # v163: affiliate brands, product cards and their label
+except Exception as _e:
+    affiliate_v162 = None
+    print('::warning::affiliate_v162.py missing or broken: ' + str(_e))
 try:
     import embeds_v159    # v159: quiet sources, videos and posts on a tablet
 except Exception as _e:
@@ -840,7 +849,7 @@ def build_html_sitemap(published, live_cats):
         + '<h2>Premium courses</h2><ul><li><a href="/learn/premium-pass/">The Premium pass and how to get it</a></li>' + ''.join(f'<li><a href="{u}">{esc(t)}</a></li>' for u, t in PREMIUM_LINKS) + '</ul>'
         + school_list() + '<h2>Creator school</h2><ul><li><a href="/learn/">All lessons</a></li>'
         + ''.join(f'<li><a href="{u}">{esc(t)}</a></li>' for u, t in LESSON_LINKS) + '<li><a href="/play/">Play: quizzes and games</a></li></ul>'
-        '<h2>Policies</h2><ul><li><a href="/editorial-standards/">Editorial standards</a></li><li><a href="/privacy-policy.html">Privacy policy</a></li><li><a href="/terms/">Terms</a></li></ul></div>')
+        '<h2>Policies</h2><ul><li><a href="/editorial-standards/">Editorial standards</a></li>' + ('<li><a href="/affiliate/">Affiliate links and codes</a></li>' if affiliate_v162 and affiliate_v162.live() else '') + '<li><a href="/privacy-policy.html">Privacy policy</a></li><li><a href="/terms/">Terms</a></li></ul></div>')
     by_cat = collections.OrderedDict((c, [p for p in published if p['category'] == c]) for c in CATEGORIES if c in live_cats)
     groups = list(by_cat.items()); half = (len(groups) + 1) // 2
     for chunk in (groups[:half], groups[half:]):
@@ -1211,6 +1220,11 @@ def main():
         except Exception as e: print('v151 partner labels skipped: ' + str(e))
         CHANGED.extend(partners_v151.WRITTEN)
         for note in partners_v151.NOTES: print('v151: ' + note)
+    if affiliate_v162:                                                 # v163: after the pages are written, before the sitemaps
+        try: affiliate_v162.run()
+        except Exception as e: print('::warning::v163 affiliate pages skipped: ' + str(e))
+        CHANGED.extend(affiliate_v162.WRITTEN)
+        for note in affiliate_v162.NOTES: print('v163: ' + note)
     if blog_v136:                                                      # v136: what the blog is called
         try: blog_v136.title()
         except Exception as e: print('v136 blog title skipped: ' + str(e))

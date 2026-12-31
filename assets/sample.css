@@ -19,3 +19,5 @@
 .smp-gap{background:var(--cream);border-radius:18px;padding:22px 24px;font-size:15px;line-height:1.5;color:var(--muted);margin:32px 0}
 @media (max-width:640px){.smp-f li{grid-template-columns:minmax(0,1fr)}.smp-yn button{flex:1}.smp-say{padding:24px 18px;border-radius:22px;margin-top:48px}.smp-for{margin-top:36px}}
 @media print{@page{margin:16mm 14mm}html,.smp{background:#fff!important}.smp-pdf,.smp-yn,.smp-say,.smp-f textarea[hidden]{display:none!important}.smp .wrap{padding-left:0;padding-right:0;max-width:none}.smp .video-frame{display:none}.smp-vid:after{content:"Video: " attr(data-link)}.smp main{padding-bottom:0}.smp img{break-inside:avoid}.smp h2,.smp h3{break-after:avoid}.smp-top{padding-top:0}.smp-for{margin-top:20px}.ptn,.smp-gap{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+/* v163: a brand’s place in the preview is as wide as on the real page */
+.smp-aff{width:min(1052px,calc(100vw - 40px));margin:36px 0 0;position:relative;left:50%;transform:translateX(-50%)}.smp-in{margin:44px 0 0;font-size:16.5px}@media print{.smp-aff{width:auto;left:0;transform:none}.sf{break-inside:auto}.sf-l>li{break-inside:avoid}}

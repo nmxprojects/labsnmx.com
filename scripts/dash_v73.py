@@ -25,7 +25,7 @@ MIN_MODELS = 20000          # a download with fewer rows than this is treated as
 # Names for the main sections, used instead of their longer <title>s.
 FIXED = {'/': 'Homepage', '/blog/': 'Blog', '/news/': 'News', '/learn/': 'Learn', '/play/': 'Play', '/services/': 'Services',
          '/clients/': 'Clients', '/about/': 'About', '/contact/': 'Contact', '/saved/': 'Saved posts', '/web-stories/': 'Web Stories',
-         '/videos/': 'Videos', '/editorial-standards/': 'Editorial standards', '/privacy-policy.html': 'Privacy policy',
+         '/videos/': 'Videos', '/editorial-standards/': 'Editorial standards', '/affiliate/': 'Affiliate links and codes', '/privacy-policy.html': 'Privacy policy',
          '/unsubscribe/': 'Unsubscribe page', '/sitemap/': 'Sitemap page', '/tools/': 'Tools'}
 
 
