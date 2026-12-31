@@ -342,6 +342,14 @@ def contents(h):
     return TOC.sub(lambda m: re.sub(r'(<li\b[^>]*>\s*<a\b[^>]*>)\s*\d{1,2}[.)]\s+(?=\S)', r'\1', m[0]) if '<ol' in m[0] else m[0], h)
 
 
+NOTE = re.compile(r'(<li id="note-\d+"[^>]*>\s*(?:<a\b[^>]*>)?)\s*\[\d{1,2}\]\s+')
+
+
+def notes(h):
+    """v161: the list of sources counts by itself too: no "1. [1]"""
+    return NOTE.sub(r'\1', h)
+
+
 def run():
     try: done = json.load(open(KEEP, encoding='utf-8'))
     except (OSError, ValueError): done = {}
@@ -349,7 +357,7 @@ def run():
     for f in sorted(glob.glob(os.path.join(ROOT, 'blog', '*', 'index.html')) + glob.glob(os.path.join(ROOT, 'news', '**', '*.html'), recursive=True)):
         h = open(f, encoding='utf-8').read(); slug = os.path.basename(os.path.dirname(f)); z = OLD_FONT.sub(NEW_FONT, h)
         if os.sep + 'blog' + os.sep in f and body(z):
-            z = contents(z)
+            z = notes(contents(z))
             if slug in MARKS and slug not in done:
                 y = z; k = 0
                 for line in MARKS[slug]:

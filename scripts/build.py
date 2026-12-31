@@ -69,6 +69,9 @@ homepage and blog describe the publication first.
 v73 (11 Dec 2026, scripts/dash_v73.py): dashboard/pages.json (each live page's name, so the dashboard says "Homepage"
 instead of "/") and, once a week on GitHub, dashboard/devices/ (phone names from Google Play's device list).
 
+v161 (31 Dec 2026): the Creator only, and a source list that shows each number once. An answer whose text cites a page it doesn't name is stopped, every
+shape of source list is read, and a number without a page never reaches the text. Italics, highlighted lines and big lines are put in by the Creator
+itself, at once. "Read it as a viewer" has its name back, and twelve points of the framework are measured on every post, before and after.
 v160 (31 Dec 2026): blog posts and news pages load the real italic, posts that were live get the words that should stand out (italics and a
 highlighted sentence, chosen by hand, not a word changed, once per post: scripts/marks_v160.py and content/marks.json), and the list of contents no
 longer shows a number twice. The Creator: tone, what stands out and how much to change are asked right after an upload and again at the end, "Read it
