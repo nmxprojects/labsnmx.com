@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-30",
+ "updated": "2027-01-02",
  "posts": {
   "whatsapp-scheduled-messages-feature-latest-updates": {
    "hook": "WhatsApp messages can now arrive two weeks after you hit send, even with your phone off. What else quietly changed?"
@@ -247,6 +247,15 @@
    ],
    "saved_at": "2026-12-30T12:00:21Z",
    "hook": "A film collected 23 category placements. A founder tool collected 18. The trophies are easy to count; public memory isn't."
+  },
+  "can-paid-ads-win-a-10m-b2b-client-not-on-their-own": {
+   "tags": [
+    "Growth playbook",
+    "B2B",
+    "Not"
+   ],
+   "saved_at": "2027-01-02T09:06:07Z",
+   "hook": "Your ad gets a meeting. The shortlist may already be set, and the people approving the budget may never click."
   }
  }
 }
