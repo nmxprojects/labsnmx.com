@@ -27,7 +27,7 @@ gtag('consent','default',{ad_storage:d,ad_user_data:d,ad_personalization:d,analy
 <link rel="stylesheet" href="/assets/studio.css?v=150">
 <link rel="stylesheet" href="/assets/labs.css?v=150">
 <link rel="stylesheet" href="/assets/learn-shop.css?v=150">
-<link rel="stylesheet" href="/assets/pass-room.css?v=150">
+<link rel="stylesheet" href="/assets/pass-room.css?v=168">
 <link rel="stylesheet" href="/assets/peek.css?v=150">
 <script>(function(d){var p=null;try{p=JSON.parse(localStorage.getItem('nmx-studio-pass')||'null')}catch(e){}if(!(p&&(p.t||p.l)))d.add('nopass');if(!(p&&p.t&&p.q!==0))d.add('noprem');if(!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)&&'IntersectionObserver'in window)d.add('mo')})(document.documentElement.classList)</script>
 <link rel="alternate" type="application/rss+xml" title="NMX Labs Blog" href="https://labsnmx.com/blog/feed.xml">
@@ -109,7 +109,10 @@ gtag('consent','default',{ad_storage:d,ad_user_data:d,ad_personalization:d,analy
  "hasPart": {
   "@type": "WebPageElement",
   "isAccessibleForFree": false,
-  "cssSelector": ".sl-in"
+  "cssSelector": [
+   ".sl-in",
+   ".pd-a"
+  ]
  }
 }
 </script>
@@ -166,8 +169,9 @@ fbq('track', 'PageView');
 <!-- End Meta Pixel Code -->
 <script>(function(){try{var t=localStorage.getItem('nmx-theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
 <script defer src="/assets/school.js"></script>
-<script defer src="/assets/pass-room.js?v=150"></script>
-<script defer src="/assets/learn-pass.js?v=150"></script>
+<script defer src="/assets/pass-room.js?v=168"></script>
+<script defer src="/assets/learn-pass.js?v=168"></script>
+<script defer src="/assets/google-ask.js?v=168"></script>
 <script type="module" src="/assets/labs.js?v=150"></script>
 <script defer src="/assets/paths.js?v=150"></script>
 <script defer src="/assets/learn-shop.js?v=150"></script>
