@@ -1345,7 +1345,7 @@ main .bb--latest .bb-head h2{font-size:clamp(26px,2.600vw,36px)}
 .ptn{margin:22px 0 0;padding:14px 18px;border-radius:14px;background:var(--cream);color:var(--ink);font-size:15.5px;line-height:1.55;max-width:var(--measure)}
 .ptn b{font-weight:600;margin-right:2px}
 
-/* v159 (30 Dec 2026): sources. One small grey link mark after a sentence, however many sources it has; pressing it shows them in a small
+/* v159 (30 Dec 2026): sources. One small star (v166) after a sentence, however many sources it has; pressing it shows them in a small
    card (assets/blog.js). Without the script it jumps to the list at the end of the post. */
 .prose sup.fns{font-size:1em;line-height:0;margin:0;vertical-align:baseline;white-space:nowrap}
 /* an inline box with room for the mark, and the mark laid into it: that way it can never slip to the next line on its own */
@@ -1354,7 +1354,7 @@ main .bb--latest .bb-head h2{font-size:clamp(26px,2.600vw,36px)}
 .prose sup.fns a::after{content:'\2060'}
 .prose sup.fns a:hover,.prose sup.fns a[aria-expanded=true]{color:var(--ink);opacity:1}
 .prose sup.fns a:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:4px}
-.prose sup.fns svg{position:absolute;left:1px;top:0;width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.prose sup.fns svg{position:absolute;left:1px;top:-2px;width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.7;stroke-linecap:round;stroke-linejoin:round}
 .prose .notes li{scroll-margin-top:110px}
 .srcs{position:absolute;z-index:70;width:min(380px,calc(100vw - 32px));max-height:min(380px,62vh);overflow:auto;overscroll-behavior:contain;padding:8px;border-radius:20px;background:var(--surface,#fff);color:var(--ink);border:1px solid var(--line);box-shadow:0 12px 34px rgba(17,17,16,.12);font-family:var(--font-body);font-size:14.5px;line-height:1.42;text-align:left}
 .srcs-h{display:flex;align-items:center;justify-content:space-between;padding:6px 6px 4px 12px;font-size:13.5px;font-weight:600;color:var(--muted)}

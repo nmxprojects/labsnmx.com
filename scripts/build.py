@@ -69,6 +69,8 @@ homepage and blog describe the publication first.
 v73 (11 Dec 2026, scripts/dash_v73.py): dashboard/pages.json (each live page's name, so the dashboard says "Homepage"
 instead of "/") and, once a week on GitHub, dashboard/devices/ (phone names from Google Play's device list).
 
+v166 (2 Jan 2027): the small mark behind a fact that opens its sources is a star now (scripts/embeds_v159.py), a brand's box is as wide as the text and can
+have its own look (scripts/affiliate_v162.py), and /sample/ can show a whole article before it goes live.
 v165 (31 Dec 2026): the line that says Affiliate stands under an article's buttons and says it in our own words (scripts/affiliate_v162.py). Articles are wider on a desktop, and
 the tablet around videos and posts has a new frame (assets/site.css).
 v164 (31 Dec 2026): a brand's box in articles and lessons in the shape of the newsletter box, with the brand's logo and colours (scripts/affiliate_v162.py). It stands after

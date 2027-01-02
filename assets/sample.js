@@ -1,4 +1,4 @@
-/* v151: opens a private preview with the key in the link (labsnmx.com/sample/#…). The key never leaves this page except to our own backend,
+/* v166: opens a private preview with the key in the link (labsnmx.com/sample/#…). The key never leaves this page except to our own backend,
    and nothing on this page counts visitors or loads ads. */
 (function () {
   'use strict';
@@ -27,7 +27,51 @@
     if (tall) { w.style.aspectRatio = '9/16'; w.style.maxWidth = '360px'; w.style.margin = '0 auto'; } i.src = m[1] === 'youtube' ? 'https://www.youtube-nocookie.com/embed/' + m[2] : 'https://drive.google.com/file/d/' + m[2] + '/preview';
     i.title = title || 'The video'; i.loading = 'lazy'; i.allowFullscreen = true; i.setAttribute('allow', 'fullscreen; encrypted-media; picture-in-picture'); i.referrerPolicy = 'strict-origin-when-cross-origin'; f.setAttribute('data-link', m[1] === 'youtube' ? 'https://youtu.be/' + m[2] : 'https://drive.google.com/file/d/' + m[2] + '/view'); w.appendChild(i); f.appendChild(w); return f;
   }
+  /* v166: a whole article. Its own tags, classes and drawings come through; scripts, frames and forms don't, and a link to another page of ours is only its words */
+  var TAG = /^(P|H[1-6]|UL|OL|LI|A|STRONG|B|EM|I|BR|HR|BLOCKQUOTE|FIGURE|FIGCAPTION|IMG|TABLE|CAPTION|COLGROUP|COL|THEAD|TBODY|TFOOT|TR|TH|TD|SUP|SUB|DIV|SECTION|ASIDE|HEADER|NAV|SPAN|MARK|SMALL|TIME|CITE|Q|CODE|PRE|DL|DT|DD|DETAILS|SUMMARY|S|DEL|INS|ABBR|BUTTON)$/, DRAW = /^(svg|g|path|rect|circle|ellipse|line|polyline|polygon|text|tspan|title|desc|defs|lineargradient|stop|clippath)$/i, CASE = { lineargradient: 'linearGradient', clippath: 'clipPath' };
+  function rich(from, to) {
+    Array.prototype.forEach.call(from.childNodes, function (n) {
+      if (n.nodeType === 3) return void to.appendChild(D.createTextNode(n.nodeValue)); if (n.nodeType !== 1) return; var svg = n.namespaceURI === 'http://www.w3.org/2000/svg', t = n.tagName, c, u;
+      if (svg ? !DRAW.test(t) : !TAG.test(t)) return /^(SCRIPT|STYLE|IFRAME|OBJECT|EMBED|TEMPLATE|FORM|INPUT|TEXTAREA|SELECT|LINK|META|BASE)$/i.test(t) || svg ? undefined : rich(n, to);
+      if (t === 'A') { u = n.getAttribute('href') || ''; if (/^\/(?!\/)/.test(u) || /^https?:\/\/(www\.)?labsnmx\.com/i.test(u)) t = 'SPAN'; }
+      if (t === 'IMG') { u = n.getAttribute('src') || ''; if (!/^(data:image\/(jpeg|png|webp|gif);base64,|https:\/\/labsnmx\.com\/assets\/|\/assets\/|https:\/\/i\.ytimg\.com\/)/.test(u)) return; }
+      c = svg ? D.createElementNS(n.namespaceURI, CASE[t.toLowerCase()] || t) : D.createElement(t);
+      Array.prototype.forEach.call(n.attributes, function (a) {
+        var k = a.name.toLowerCase(), v = a.value; if (/^on/.test(k) || /^(srcset|sizes|target|rel|name|action|formaction|srcdoc|ping|contenteditable|autofocus|tabindex)$/.test(k) || /(?:javascript|vbscript)\s*:/i.test(v)) return;
+        if (k === 'href' || k === 'xlink:href') { if (svg || t !== 'A') return; if (/^#[\w-]+$/.test(v)) { c.setAttribute('href', v); return; } if (/^https?:\/\//i.test(v)) { c.href = v; c.target = '_blank'; c.rel = 'noopener noreferrer'; } return; }
+        if (k === 'style' && /url\s*\(|expression|@import|position\s*:\s*fixed/i.test(v)) return; if (k === 'src' && t !== 'IMG') return; if (/^data-/.test(k) && !/^data-(code|say|brand|n)$/.test(k)) return; try { c.setAttribute(a.name, v); } catch (x) {}
+      });
+      if (t === 'BUTTON') { if (!/^[\w-]{2,40}$/.test(n.getAttribute('data-code') || '')) return rich(n, to); c.type = 'button'; } rich(n, c); to.appendChild(c);
+    });
+  }
+  function article(j) {
+    var P = j.page, notes = [], who = j.name || ''; box.textContent = ''; D.title = P.title + ' | Preview'; D.getElementById('smpPdf').hidden = false; D.body.classList.add('smp-a');
+    var top = el('p', 'smp-for'); top.appendChild(el('b', '', who ? 'A preview for ' + who + '. ' : 'A preview. ')); top.appendChild(D.createTextNode('We’re going to publish this article on our website. It isn’t public yet, so please don’t pass the link on. Is something not right? Press that part and write what it should say. The link works until ' + day(j.until) + '.')); box.appendChild(top);
+    var a = el('article'), doc = new DOMParser().parseFromString('<body>' + P.html + '</body>', 'text/html'); a.id = 'article'; rich(doc.body, a); box.appendChild(a);
+    var bar = el('div', 'smp-bar'), bs = el('span'), bb = el('button', '', 'Send'); bb.type = 'button'; bar.hidden = true; bar.appendChild(bs); bar.appendChild(bb); D.body.appendChild(bar);
+    a.addEventListener('click', function (ev) {
+      var t = ev.target, k = t.closest('a'), h; if (k) { h = k.getAttribute('href') || ''; if (h.charAt(0) === '#') { ev.preventDefault(); var to = D.getElementById(h.slice(1)); if (to) to.scrollIntoView({ block: 'center' }); } return; } if (t.closest('button,summary,.smp-nt') || String(window.getSelection && window.getSelection()).trim()) return;
+      var b = t.closest('.prose li,.prose p,.prose h2,.prose h3,.prose blockquote,.prose table,.prose figure,.takeaways li,.article-head h1,.article-head .dek,.post-hero'); if (!b || b.closest('.prd,.toc,.dv')) return; var was = notes.filter(function (x) { return x.el === b; })[0]; if (was) return was.ta.focus(); note(b);
+    });
+    function note(b) {
+      var w = el('div', 'smp-nt'), ta = el('textarea'), x = el('button', '', 'Take it out'), o = { el: b, ta: ta, was: (b.textContent.replace(/\s+/g, ' ').trim() || (b.querySelector('img') || {}).alt || 'the picture').slice(0, 110) }; ta.rows = 2; ta.placeholder = 'What should it say?'; ta.setAttribute('aria-label', 'What should it say instead of: ' + o.was); x.type = 'button'; x.addEventListener('click', function () { notes.splice(notes.indexOf(o), 1); w.remove(); b.classList.remove('smp-on'); word(); }); ta.addEventListener('input', word);
+      w.appendChild(ta); w.appendChild(x); var at = b.closest('ul,ol,.table-scroll') || b; if (b.tagName === 'LI') b.appendChild(w); else at.parentNode.insertBefore(w, at.nextSibling); b.classList.add('smp-on'); notes.push(o); word(); ta.focus({ preventScroll: true }); w.scrollIntoView({ block: 'nearest' });
+    }
+    function said() { return notes.filter(function (o) { return o.ta.value.trim(); }); }
+    var z = el('section', 'smp-say'), fm = el('form'), t1 = el('textarea'), t2 = el('input'), hp = el('input'), go = el('button', 'smp-go'), st = el('p', 'smp-st'), lab = function (q, n) { var l = el('label', '', q); l.appendChild(n); return l; }; z.id = 'answer';
+    z.appendChild(el('h2', '', 'Is it all right like this?')); z.appendChild(el('p', '', j.answered ? 'You sent an answer on ' + day(j.answered) + '. You can send another one.' : 'One press is enough if nothing has to change.'));
+    t1.rows = 3; t2.type = 'text'; t2.autocomplete = 'given-name'; t2.maxLength = 60; hp.type = 'text'; hp.tabIndex = -1; hp.autocomplete = 'off'; hp.name = 'website'; hp.className = 'smp-hp'; hp.setAttribute('aria-hidden', 'true'); go.type = 'submit'; st.setAttribute('role', 'status');
+    fm.appendChild(lab('Anything else you’d like to change?', t1)); if (!who) fm.appendChild(lab('Your name', t2)); fm.appendChild(hp); fm.appendChild(go); fm.appendChild(st); z.appendChild(fm); box.appendChild(z);
+    function word() { var n = said().length, w = n || t1.value.trim(); go.textContent = w ? 'Send my changes' : 'It’s all right'; bar.hidden = !n; bs.textContent = n === 1 ? 'One note' : n + ' notes'; } word(); t1.addEventListener('input', word); bb.addEventListener('click', function () { z.scrollIntoView({ block: 'start' }); go.focus({ preventScroll: true }); });
+    fm.addEventListener('submit', function (ev) {
+      ev.preventDefault(); var L = said().map(function (o) { return '“' + o.was + (o.was.length > 109 ? '…' : '') + '”\nshould say: ' + o.ta.value.replace(/\s+/g, ' ').trim(); }); if (t1.value.trim()) L.push(t1.value.trim()); go.disabled = true; st.textContent = 'Sending…';
+      post({ action: 'sample_say', k: key, v: L.length ? 'change' : 'ok', text: L.join('\n\n').slice(0, 9000), name: who || t2.value.trim(), website: hp.value }).then(function (r) {
+        go.disabled = false; if (r && r.ok) { fm.hidden = true; bar.hidden = true; notes = []; var th = el('p', 'smp-st', 'Thank you' + (who || t2.value.trim() ? ', ' + (who || t2.value.trim()) : '') + '. Neeraj has your answer.'); th.tabIndex = -1; z.appendChild(th); th.focus(); } else st.textContent = r && r.error === 'closed' ? 'This preview has been closed in the meantime. Please answer our message instead.' : 'That didn’t go through. Please try again in a few minutes, or answer our message.';
+      }).catch(function () { go.disabled = false; st.textContent = 'That didn’t go through. Please check your connection and try again.'; });
+    });
+  }
   function show(j) {
+    if (j.page && j.page.kind === 'article') return article(j);
     var P = j.page || {}, facts = (P.facts || []).filter(function (f) { return f && f.v; }), marks = {}; box.textContent = ''; D.title = P.title + ' | A private preview'; D.getElementById('smpPdf').hidden = false;
     var top = el('p', 'smp-for'); top.appendChild(el('b', '', 'A private preview for ' + j.brand + '. ')); top.appendChild(D.createTextNode((P.by || 'Neeraj') + ' from NMX Labs made this page for you. It isn’t public yet, so please keep the link to yourselves. It works until ' + day(j.until) + '.')); box.appendChild(top);
     var a = el('article'), h = el('header', 'article-head'); a.id = 'article'; h.appendChild(el('h1', '', P.title)); if (P.dek) h.appendChild(el('p', 'dek', P.dek));
@@ -62,10 +106,10 @@
     });
   }
   function open() {
-    if (!key) return say('This link isn’t complete', 'Please open the whole link from our mail. It ends in a long row of letters and numbers.');
+    if (!key) return say('This link isn’t complete', 'Please open the whole link from our message. It ends in a long row of letters and numbers.');
     post({ action: 'sample', k: key, own: own }).then(function (j) {
       if (j && j.ok && j.page) return show(j); var e = j && j.error;
-      if (e === 'closed') say('This preview is closed', 'We’ve taken it down, most likely because the piece is live. You’ll find it on labsnmx.com.'); else if (e === 'over') say('This preview has run out', 'Answer our mail and we’ll open it again.'); else if (e === 'none') say('We can’t find this preview', 'Please check that the whole link was opened, or answer our mail.'); else say('The preview didn’t open just now', 'Please try again in a few minutes, or answer our mail.');
+      if (e === 'closed') say('This preview is closed', 'We’ve taken it down. If you still need it, answer our message.'); else if (e === 'over') say('This preview has run out', 'Answer our message and we’ll open it again.'); else if (e === 'none') say('We can’t find this preview', 'Please check that the whole link was opened, or answer our message.'); else say('The preview didn’t open just now', 'Please try again in a few minutes, or answer our message.');
     }).catch(function () { say('The preview didn’t open', 'Please check your connection and reload the page.'); });
   }
   D.getElementById('smpPdf').addEventListener('click', function () { window.print(); }); window.addEventListener('hashchange', function () { location.reload(); }); open();

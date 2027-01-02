@@ -1,4 +1,4 @@
-/* v165 (31 Dec 2026): a brand's box, in an article, in a lesson and on the affiliate page: small, in the shape of our newsletter box, with the brand's logo and colours, two lines at
+/* v166 (2 Jan 2027): a brand's box, in an article, in a lesson and on the affiliate page: as wide as the text, in the shape of our newsletter box, with the brand's logo and colours, two lines at
    the most, and one of our own cartoons looking over it. One drawing for the private page (/dashboard/affiliate/), the page a brand gets to see (/sample/), the Affiliate section
    and the Creator's preview; the public pages get the same markup from scripts/affiliate_v162.py. Copies a code, remembers nothing about anybody, and counts a copied code or an
    opened shop the way the site counts everything else. */
@@ -11,7 +11,7 @@
     return CAST.filter(function (u) { return !/-xmas\./i.test(u); });
   }
   function nick(u) { return u.replace(/^.*\/|\.\w+$/g, ''); }
-  function who(k, c) { var L = cast(), n = 0, i, f = L.filter(function (u) { return c && nick(u) === c; })[0]; if (f || !L.length) return f || ''; k = String(k || ''); for (i = 0; i < k.length; i++) n = (n * 31 + k.charCodeAt(i)) % 9973; return L[n % L.length]; }   // the same one for the same article, another one for the next
+  function who(k, c) { var L = cast(), n = 0, i, f = L.filter(function (u) { return c && nick(u) === c; })[0]; if (c === 'none' || f || !L.length) return f || ''; k = String(k || ''); for (i = 0; i < k.length; i++) n = (n * 31 + k.charCodeAt(i)) % 9973; return L[n % L.length]; }   // the same one for the same article, another one for the next
   var MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   function e(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#x27;' }[c]; }); }
   function day(d) { var m = /^(\d{4})-(\d\d)-(\d\d)/.exec(String(d || '')); return m ? Number(m[3]) + ' ' + MON[Number(m[2]) - 1] + ' ' + m[1] : ''; }
@@ -40,7 +40,17 @@
     if (w === 'discount') { m = /^(https?:\/\/[^\/]+)(\/.*)?$/i.exec(u); var c = (/\/discount\/([^?#\/]+)/i.exec(b.link || '') || [])[1] || encodeURIComponent(b.code); return m[1] + '/discount/' + c + (m[2] && m[2] !== '/' ? '?redirect=' + encodeURIComponent(m[2]).replace(/%2F/g, '/') : ''); } return u;
   }
   function light(c) { return (parseInt(c.slice(1, 3), 16) * 299 + parseInt(c.slice(3, 5), 16) * 587 + parseInt(c.slice(5, 7), 16) * 114) / 1000; }
-  function vars(b) { return '--sf:' + col(b.bg, '#e4e7f2') + ';--si:' + col(b.ink, '#000f52') + ';--sw:' + (light(col(b.ink, '#000f52')) < 150 ? '#ffffff' : '#111110'); }
+  /* how it looks. The default is the brand's own: its two colours, as wide as the text, soft corners, no border, any of our cartoons on the left. b.look (the brand) and l (one
+     article) change single things: "pal:dark;side:right;w:small;line:2;round:32;c:kabir". scripts/affiliate_v162.py reads the same words */
+  var LOOK = { pal: /^(?:brand|soft|dark|white|#[0-9a-f]{6}-#[0-9a-f]{6})$/i, c: /^[a-z0-9_-]{1,60}$/i, side: /^(?:left|right)$/, w: /^(?:full|small)$/, line: /^[0-6]$/, round: /^(?:[0-9]|[1-3][0-9])$/ };
+  function look() { var o = {}; [].forEach.call(arguments, function (t) { String(t || '').split(';').forEach(function (x) { var i = x.indexOf(':'), k = x.slice(0, i), v = x.slice(i + 1); if (i > 0 && LOOK.hasOwnProperty(k) && LOOK[k].test(v)) o[k] = v; }); }); return o; }
+  function mix(c, k) { return '#' + [1, 3, 5].map(function (i) { var v = parseInt(c.slice(i, i + 2), 16); return ('0' + Math.floor(v + (255 - v) * k + 0.5).toString(16)).slice(-2); }).join(''); }
+  function vars(b, l) {
+    var o = look(b.look, l), f = col(b.bg, '#e4e7f2'), i = col(b.ink, '#000f52'), p = o.pal || 'brand', t, n = o.line || (p === 'white' ? '2' : '0');
+    if (p === 'dark') { t = f; f = i; i = t; } if (p === 'soft') f = mix(f, 0.55); if (p === 'white') f = '#ffffff'; if (p.charAt(0) === '#') { f = p.slice(0, 7).toLowerCase(); i = p.slice(8).toLowerCase(); }
+    return '--sf:' + f + ';--si:' + i + ';--sw:' + (light(i) < 150 ? '#ffffff' : '#111110') + (n !== '0' ? ';--sb:' + n + 'px' : '') + (o.round && o.round !== '20' ? ';--sr:' + o.round + 'px' : '') + (o.w === 'small' ? ';--sx:520px' : '') + (o.side === 'right' ? ';--kl:auto;--kr:28px' : '') + (o.c === 'none' ? ';--kp:0px' : '') +
+      (light(f) < 120 ? ';--sc:#ffffff;--lb:' + col(b.bg, '#e4e7f2') + ';--lp:5px 10px;--lr:10px' : light(f) > 246 ? ';--sc:' + mix(i, 0.92) : '');          // on a dark box the logo keeps a light plate, on a white one the code gets a tint
+  }
   var PIC = /^(?:\/assets\/[\w\/.-]+\.(?:webp|png|jpe?g)(?:\?v=\w+)?|data:image\/(?:webp|png|jpeg);base64,[A-Za-z0-9+\/=]+)$/;
   function logo(b, c) { return PIC.test(b.logo || '') ? '<img class="' + c + '" src="' + e(b.logo) + '" alt="' + e(b.name) + '" decoding="async">' : ''; }
   function out(b, id, u) { return 'href="' + e(buy(b, u)) + '" target="_blank" rel="sponsored noopener" data-aff="' + e(b.id + '|' + id) + '"'; }
@@ -49,7 +59,7 @@
   function fits(t, n) { t = String(t || '').replace(/\s+/g, ' ').trim(); return t.length <= n ? t : ''; }
   function card(b, id, o) {
     b = deal(b); o = o || {}; var shop = id === 'shop', p = shop ? { id: 'shop', name: b.name, url: b.url } : (b.products || []).filter(function (x) { return x.id === id; })[0]; if (!p) return '';
-    var m = who((o.k || '') + b.id, o.c), h = fits(o.h, 48) || (shop && fits(b.bh, 48)) || p.name, w = fits(o.s, 72) || (shop ? fits(b.bs, 72) || fits(b.what, 72) : fits(p.price ? p.price + (p.on ? ' on ' + day(p.on) : '') : p.what, 72)), c = b.code && on(b), t = c && b.until ? 'until ' + short(b.until) : '', a = out(b, p.id, p.url);
+    var m = who((o.k || '') + b.id, o.c || look(b.look, o.l).c), h = fits(o.h, 48) || (shop && fits(b.bh, 48)) || p.name, w = fits(o.s, 72) || (shop ? fits(b.bs, 72) || fits(b.what, 72) : fits(p.price ? p.price + (p.on ? ' on ' + day(p.on) : '') : p.what, 72)), c = b.code && on(b), t = c && b.until ? 'until ' + short(b.until) : '', a = out(b, p.id, p.url);
     return (m ? '<img class="prd-k" src="' + e(m) + '" alt="" loading="lazy" decoding="async">' : '') + '<div class="prd-b"><div class="prd-t">' + (logo(b, 'prd-l') || '<span class="prd-m">' + e(b.name) + '</span>') + '<span class="prd-g">Affiliate</span></div><p class="prd-h">' + e(h) + '</p>' + (w ? '<p class="prd-s">' + e(w) + '</p>' : '') + '<div class="prd-f">' +
       (c ? '<button type="button" class="prd-c" data-code="' + e(b.code) + '" data-brand="' + e(b.id) + '"><strong>' + e(b.code) + '</strong><span>' + e(gift(b) || 'our code') + (t ? '<i> ' + e(t) + '</i>' : '') + '</span><em data-say aria-live="polite">Copy</em></button>' : '<a class="prd-c" tabindex="-1" aria-hidden="true" ' + a + '>' + e(host(p.url)) + '</a>') +
       '<a class="prd-a" ' + a + '>Visit<span> ' + e(b.name) + '</span></a></div></div>';
@@ -72,7 +82,7 @@
   /* a whole article with everything on it, for the previews. off() takes off what the build has put on; fill() puts it on for these brands, live or not. The same steps as in the build */
   var HEAD = /<div class="byline">[\s\S]*?<\/div>(?:\s*<div class="tools"[^>]*>[\s\S]*?<\/div>)?/, SRC = /<p class="sources">[\s\S]*?<\/p>|<li id="note-\d+">[\s\S]*?<\/li>|<blockquote class="source-quote">[\s\S]*?<\/blockquote>|<(?:cite|figcaption)\b[\s\S]*?<\/(?:cite|figcaption)>/g, SLOT = /<aside class="prd"[^>]*?data-prd="([a-z0-9-]+)\/([a-z0-9-]+)"[^>]*>[\s\S]*?<\/aside>/gi;
   function un(t) { return String(t || '').replace(/&quot;/g, '"').replace(/&#(?:x27|39);/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&'); }
-  function words(t) { var h = / data-h="([^"]*)"/.exec(t), s = / data-s="([^"]*)"/.exec(t), c = / data-c="([^"]*)"/.exec(t); return { h: h ? un(h[1]) : '', s: s ? un(s[1]) : '', c: c ? un(c[1]) : '' }; }
+  function words(t) { var h = / data-h="([^"]*)"/.exec(t), s = / data-s="([^"]*)"/.exec(t), c = / data-c="([^"]*)"/.exec(t), l = / data-l="([^"]*)"/.exec(t); return { h: h ? un(h[1]) : '', s: s ? un(s[1]) : '', c: c ? un(c[1]) : '', l: l ? un(l[1]) : '' }; }
   function off(html) {
     html = html.replace(/<aside class="prd" data-prd="[^"]*" data-auto[^>]*>[\s\S]*?<\/aside>\n?/g, '').replace(/\n?[ \t]*<p class="ptn" id="affiliate-label">[\s\S]*?<\/p>/, '');
     return html.replace(/<a\b[^>]*\bdata-aff="[a-z0-9-]+\|text"[^>]*>/gi, function (t) { var to = / data-to="([^"]*)"/.exec(t); if (to) t = t.replace(/\bhref="[^"]*"/, 'href="' + to[1] + '"'); return t.replace(/ data-(?:aff|to)="[^"]*"/g, '').replace(/ rel="sponsored ?([^"]*)"/, function (m, r) { return r ? ' rel="' + r + '"' : ''; }); });
@@ -87,12 +97,12 @@
   function fill(html, B) {
     var got = {}, key = (/<link rel="canonical" href="[^"]*\/([a-z0-9-]+)\/"/.exec(html) || [])[1] || ''; html = off(html); B = B.filter(function (b) { return b && b.id && b.name && b.url; });
     B.forEach(function (b) { if (!counts(b)) return; var L = links(html, b); if (!L.length) return; got[b.id] = 1; if (b.box !== 'off' && html.indexOf('data-prd="' + b.id + '/') < 0) { var i = spot(html, L); html = html.slice(0, i) + '<aside class="prd" data-prd="' + b.id + '/shop" data-auto></aside>\n' + html.slice(i); } });
-    html = html.replace(SLOT, function (m, x, i) { var b = B.filter(function (y) { return y.id === x.toLowerCase(); })[0], c = b ? card(b, i.toLowerCase(), Object.assign(words(m.split('>')[0]), { k: key })) : ''; if (c) got[b.id] = 1; return m.split('>')[0].replace(/ style="[^"]*"| aria-label="[^"]*"/g, '') + (c ? ' style="' + vars(b) + '" aria-label="Affiliate link"' : '') + '>' + c + '</aside>'; });
+    html = html.replace(SLOT, function (m, x, i) { var b = B.filter(function (y) { return y.id === x.toLowerCase(); })[0], w = words(m.split('>')[0]), c = b ? card(b, i.toLowerCase(), Object.assign(w, { k: key })) : ''; if (c) got[b.id] = 1; return m.split('>')[0].replace(/ style="[^"]*"| aria-label="[^"]*"/g, '') + (c ? ' style="' + vars(b, w.l) + '" aria-label="Affiliate link"' : '') + '>' + c + '</aside>'; });
     var L = B.filter(function (b) { return got[b.id]; }); if (!L.length) return html;
-    if (html.indexOf('/assets/affiliate.css') < 0) html = html.replace('</head>', '<link rel="stylesheet" href="/assets/affiliate.css?v=165"></head>'); if (html.indexOf('/assets/affiliate.js') < 0) html = html.replace('</body>', '<script src="/assets/affiliate.js?v=165"><\/script></body>');          // the code can be copied in a preview too
+    if (html.indexOf('/assets/affiliate.css') < 0) html = html.replace('</head>', '<link rel="stylesheet" href="/assets/affiliate.css?v=166"></head>'); if (html.indexOf('/assets/affiliate.js') < 0) html = html.replace('</body>', '<script src="/assets/affiliate.js?v=166"><\/script></body>');          // the code can be copied in a preview too
     var up = L.every(function (b) { return b.live || b.state === 'live'; }); return html.replace(HEAD, function (m) { return m + '\n  ' + (up ? label(L) : label(L).replace('"/affiliate/"', '"/dashboard/affiliate/"')); });
   }
-  window.NMX_SHELF = { shelf: shelf, card: card, deal: deal, off: off, fill: fill, links: links, words: words, light: light, kind: kind, label: label, counts: counts, at: at, vars: vars, logo: logo, cast: cast, nick: nick, buy: buy, strip: strip, way: way, day: day, on: on };
+  window.NMX_SHELF = { shelf: shelf, card: card, deal: deal, off: off, fill: fill, links: links, words: words, light: light, look: look, kind: kind, label: label, counts: counts, at: at, vars: vars, logo: logo, cast: cast, nick: nick, buy: buy, strip: strip, way: way, day: day, on: on };
 
   function ev(t, d) { try { if (typeof window.nmxEvent === 'function') window.nmxEvent(t, d); } catch (x) {} }
   document.addEventListener('click', function (x) {

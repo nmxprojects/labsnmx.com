@@ -16,7 +16,7 @@ import base64, datetime, glob, hashlib, html, json, os, re, urllib.parse
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WRITTEN, NOTES = [], []
 MON = 'January February March April May June July August September October November December'.split()
-CSS, JS = '<link rel="stylesheet" href="/assets/affiliate.css?v=165">', '<script src="/assets/affiliate.js?v=165" defer></script>'
+CSS, JS = '<link rel="stylesheet" href="/assets/affiliate.css?v=166">', '<script src="/assets/affiliate.js?v=166" defer></script>'
 
 
 def e(t): return html.escape(str('' if t is None else t), quote=True)
@@ -86,13 +86,31 @@ def nick(u): return re.sub(r'^.*/|\.\w+$', '', u)
 def who(k, c=''):
     """the same cartoon for the same article, another one for the next"""
     L = cast(); f = next((u for u in L if c and nick(u) == c), ''); n = 0
-    if f or not L: return f
+    if c == 'none' or f or not L: return f
     for x in k: n = (n * 31 + ord(x)) % 9973
     return L[n % len(L)]
 def short(d): x = day(d).split(' '); return x[0] + ' ' + x[1][:3] if len(x) > 1 else ''
 def fits(t, n): t = re.sub(r'\s+', ' ', str(t or '')).strip(); return t if len(t) <= n else ''
 def light(c): return (int(c[1:3], 16) * 299 + int(c[3:5], 16) * 587 + int(c[5:7], 16) * 114) / 1000
-def colours(b): i = col(b.get('ink'), '#000f52'); return f"--sf:{col(b.get('bg'), '#e4e7f2')};--si:{i};--sw:{'#ffffff' if light(i) < 150 else '#111110'}"
+LOOK = {'pal': r'(?i:brand|soft|dark|white|#[0-9a-f]{6}-#[0-9a-f]{6})', 'c': r'(?i:[a-z0-9_-]{1,60})', 'side': 'left|right', 'w': 'full|small', 'line': '[0-6]', 'round': '[0-9]|[1-3][0-9]'}
+def look(*a):
+    """how the box looks: b['look'] for the brand, data-l for one article, the same words as in assets/affiliate.js"""
+    o = {}
+    for t in a:
+        for x in str(t or '').split(';'):
+            k, _, v = x.partition(':')
+            if k in LOOK and re.fullmatch(LOOK[k], v): o[k] = v
+    return o
+def mix(c, k): return '#' + ''.join('%02x' % int(v + (255 - v) * k + .5) for v in (int(c[i:i + 2], 16) for i in (1, 3, 5)))
+def colours(b, l=''):
+    o = look(b.get('look'), l); f, i, p = col(b.get('bg'), '#e4e7f2'), col(b.get('ink'), '#000f52'), o.get('pal', 'brand'); n = o.get('line') or ('2' if p == 'white' else '0')
+    if p == 'dark': f, i = i, f
+    if p == 'soft': f = mix(f, .55)
+    if p == 'white': f = '#ffffff'
+    if p[0] == '#': f, i = p[:7].lower(), p[8:].lower()
+    return (f"--sf:{f};--si:{i};--sw:{'#ffffff' if light(i) < 150 else '#111110'}" + (f';--sb:{n}px' if n != '0' else '') + (f";--sr:{o['round']}px" if o.get('round', '20') != '20' else '')
+            + (';--sx:520px' if o.get('w') == 'small' else '') + (';--kl:auto;--kr:28px' if o.get('side') == 'right' else '') + (';--kp:0px' if o.get('c') == 'none' else '')
+            + (f";--sc:#ffffff;--lb:{col(b.get('bg'), '#e4e7f2')};--lp:5px 10px;--lr:10px" if light(f) < 120 else f';--sc:{mix(i, .92)}' if light(f) > 246 else ''))
 PIC = re.compile(r'/assets/[\w/.-]+\.(?:webp|png|jpe?g)(?:\?v=\w+)?')
 def logo(b, c): return f'<img class="{c}" src="{e(b["logo"])}" alt="{e(b["name"])}" decoding="async">' if PIC.fullmatch(str(b.get('logo') or '')) else ''
 def pictures(B):
@@ -115,7 +133,7 @@ def out(b, i, u=''): return f'href="{e(buy(b, u))}" target="_blank" rel="sponsor
 def card(b, i, o=None):
     o = o or {}; shop = i == 'shop'; p = {'id': 'shop', 'name': b['name'], 'url': b['url']} if shop else next((x for x in b.get('products') or [] if x.get('id') == i), None)
     if not p: return ''
-    m = who((o.get('k') or '') + b['id'], o.get('c') or ''); h = fits(o.get('h'), 48) or (shop and fits(b.get('bh'), 48)) or p['name']; c = b.get('code') and on(b)
+    m = who((o.get('k') or '') + b['id'], o.get('c') or look(b.get('look'), o.get('l')).get('c') or ''); h = fits(o.get('h'), 48) or (shop and fits(b.get('bh'), 48)) or p['name']; c = b.get('code') and on(b)
     w = fits(o.get('s'), 72) or (fits(b.get('bs'), 72) or fits(b.get('what'), 72) if shop else fits(p['price'] + (' on ' + day(p['on']) if p.get('on') else '') if p.get('price') else p.get('what'), 72))
     t = 'until ' + short(b['until']) if c and b.get('until') else ''; a = out(b, p['id'], p.get('url')); n = e(b['name'])
     return ((f'<img class="prd-k" src="{e(m)}" alt="" loading="lazy" decoding="async">' if m else '') + '<div class="prd-b"><div class="prd-t">' + (logo(b, 'prd-l') or f'<span class="prd-m">{n}</span>') + f'<span class="prd-g">Affiliate</span></div><p class="prd-h">{e(h)}</p>'
@@ -186,7 +204,7 @@ def private():
     s = re.sub(r'<script\b[^>]*\bsrc="[^"]*(?:googletagmanager|adsbygoogle|/assets/nmx\.js|cookie-consent)[^"]*"[^>]*></script>\n?', '', s); s = re.sub(r'<script>window\.dataLayer=[\s\S]*?</script>\n?|<!-- NMX consent mode[\s\S]*?-->\n?|<meta name="google-adsense-account"[^>]*>\n?', '', s)
     s = re.sub(r'<!--NAV v39-->[\s\S]*?<!--/NAV-->', '<a href="/blog/">Blog</a><a href="/news/">News</a><a href="/learn/">Learn</a><a href="/services/">Services</a><a href="/clients/">Clients</a><a href="/about/">About</a><a href="/contact/">Contact</a>', s, count=1)
     by = '<li><a href="/editorial-standards/">Editorial standards</a></li>'; foot = re.sub(r'<li><a href="/affiliate/">[^<]*</a></li>', '', read('scripts/partials/footer.html').strip()).replace(by, by + '<li><a href="/dashboard/affiliate/">Affiliate links and codes</a></li>', 1); s = re.sub(r'<footer class="site-footer[\s\S]*?</footer>', lambda _: foot, s, count=1)
-    s = s.replace('</body>', '<script src="/dashboard/gate.js?v=1"></script>\n<script src="/dashboard/affiliate/view.js?v=165" defer></script>\n</body>', 1)
+    s = s.replace('</body>', '<script src="/dashboard/gate.js?v=1"></script>\n<script src="/dashboard/affiliate/view.js?v=166" defer></script>\n</body>', 1)
     assert 'view.js' in s and 'gtag(' not in s and 'fbq(' not in s and 'adsbygoogle' not in s
     write('dashboard/affiliate/index.html', s)
 
@@ -248,7 +266,7 @@ def cards(B):
         if add:                                                                           # before the lesson's sources, or at its end
             k = next((x for x in (t.find('<section class="sl-src"'), t.find('<nav class="lesson-nav"'), t.rfind('</main>')) if x > -1), -1)
             if k > -1: t = t[:k] + ''.join(f'<aside class="prd" data-prd="{b}/{i}" data-auto></aside>\n' for b, i in add) + t[k:]
-        W = lambda t: ''.join(m[0] for m in re.finditer(r' data-[hsc]="[^"]*"', t))
+        W = lambda t: ''.join(m[0] for m in re.finditer(r' data-[hscl]="[^"]*"', t))
         t = SLOT.sub(lambda m: f'<aside class="prd" data-prd="{m[1].lower()}/{m[2].lower()}"' + (' data-auto' if ' data-auto' in m[0].split('>')[0] else '') + W(m[0].split('>')[0]) + '></aside>', HEAD.sub('', LABEL.sub('', t)))
         a, z = t.find('<article'), t.rfind('</article>')
         if a > -1 and z > a:
@@ -258,9 +276,9 @@ def cards(B):
                 i = spot(x, [m.start() for m in re.finditer(r'<a\b[^>]* data-aff="' + re.escape(k) + r'\|text"', x)]); x = x[:i] + f'<aside class="prd" data-prd="{k}/shop" data-auto></aside>\n' + x[i:]
             t = t[:a] + x + t[z:]
         def fill(m):
-            b, i = m[1].lower(), m[2].lower(); x = B.get(b); h = m[0].split('>')[0]; o = {k: html.unescape(v) for k, v in re.findall(r' data-([hsc])="([^"]*)"', h)}; o['k'] = slug; c = card(x, i, o) if x and x.get('live') else ''
+            b, i = m[1].lower(), m[2].lower(); x = B.get(b); h = m[0].split('>')[0]; o = {k: html.unescape(v) for k, v in re.findall(r' data-([hscl])="([^"]*)"', h)}; o['k'] = slug; c = card(x, i, o) if x and x.get('live') else ''
             if c: got.setdefault(b, []).append(i)
-            return h + (f' style="{colours(x)}" aria-label="Affiliate link"' if c else '') + f'>{c}</aside>'
+            return h + (f' style="{colours(x, o.get("l", ""))}" aria-label="Affiliate link"' if c else '') + f'>{c}</aside>'
         out_ = SLOT.sub(fill, t)
         if got:
             L = [B[k] for k in got]; lesson = rel.startswith('learn/')

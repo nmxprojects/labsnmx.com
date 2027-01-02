@@ -15,7 +15,8 @@ import glob, html, json, os, re, urllib.parse, urllib.request
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 KEEP = os.path.join(ROOT, 'content', 'embeds.json')
 WRITTEN, NOTES = [], []
-MARK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 14.5l5-5M8 11l-2.3 2.3a3.5 3.5 0 0 0 5 5L13 16M16 13l2.3-2.3a3.5 3.5 0 0 0-5-5L11 8"/></svg>'
+MARK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v17M4.6 7.75l14.8 8.5M19.4 7.75 4.6 16.25"/></svg>'
+CHAIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 14.5l5-5M8 11l-2.3 2.3a3.5 3.5 0 0 0 5 5L13 16M16 13l2.3-2.3a3.5 3.5 0 0 0-5-5L11 8"/></svg>'          # until 1 January 2027
 PLAY = '<svg class="yt-play" viewBox="0 0 68 48" aria-hidden="true"><path d="M66.5 7.7a8.5 8.5 0 0 0-6-6C55.2.3 34 .3 34 .3s-21.2 0-26.5 1.4a8.5 8.5 0 0 0-6 6C0 13 0 24 0 24s0 11 1.5 16.3a8.5 8.5 0 0 0 6 6C12.8 47.7 34 47.7 34 47.7s21.2 0 26.5-1.4a8.5 8.5 0 0 0 6-6C68 35 68 24 68 24s0-11-1.5-16.3z" fill="#ff0000"/><path d="M45 24 27 14v20z" fill="#fff"/></svg>'
 NAME = {'instagram': 'Instagram', 'x': 'X', 'linkedin': 'LinkedIn', 'youtube': 'YouTube'}
 def _icon(n):                                                               # the site's own copies, assets/icons/brand
@@ -82,8 +83,8 @@ def mark(m):
 
 
 def sources(h):
-    h = RUN.sub(mark, h)
-    return h.replace('Numbered markers in the text link here.', 'The small link marks in the text open these sources.') if 'class="fn fns"' in h else h
+    h = RUN.sub(mark, h).replace(CHAIN, MARK); say = 'The small stars in the text open these sources.'
+    return h.replace('Numbered markers in the text link here.', say).replace('The small link marks in the text open these sources.', say) if 'class="fn fns"' in h else h
 
 
 # ---------------------------------------------------------------- 2. the tablet
@@ -177,7 +178,7 @@ def run():
     n = [0, 0]
     for f in sorted(glob.glob(os.path.join(ROOT, 'blog', '*', 'index.html')) + glob.glob(os.path.join(ROOT, 'news', '**', '*.html'), recursive=True)):
         h = open(f, encoding='utf-8').read()
-        if '<sup class="fn">' not in h and '<figure class="' not in h and not BARE.search(h): continue
+        if '<sup class="fn">' not in h and CHAIN not in h and '<figure class="' not in h and not BARE.search(h): continue
         try: a = bare(sources(pictures(os.path.basename(os.path.dirname(f)), h))); z = devices(a)
         except Exception as x: NOTES.append(f'{os.path.relpath(f, ROOT)} left as it is: {x}'); continue
         if z != h:

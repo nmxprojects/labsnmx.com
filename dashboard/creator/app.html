@@ -5580,8 +5580,8 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       h = '<div class="rd-top"></div><h3 class="rd-or">Or choose what to work on</h3>' + h + '<div class="f"><span>What to improve <small>your facts, citations, pictures, tables and “How we checked this” always stay</small></span><div class="chips">' +
         GOALS.map(function (x) { return '<label class="chip' + (g[x[0]] ? ' on' : '') + '" title="' + esc(x[2]) + '"><input type="checkbox" data-aigoal="' + x[0] + '"' + (g[x[0]] ? ' checked' : '') + '>' + escT(x[1]) + '</label>'; }).join('') + '</div></div>' +
         '<label class="f"><span>What would people ask? <small>the first two lines of the post answer this</small></span><input class="in" type="text" data-aiask maxlength="240" value="' + esc(P.ask || '') + '" placeholder="What does a logo cost in India, and what do I get for it?"></label>' +
-        (window.NMX_PRD && mode !== 'case' ? window.NMX_PRD.option(P) : '') +                                       // v164
         '<div class="fr-box" aria-live="polite">' + (window.NMX_FRAME ? window.NMX_FRAME.html(P) : '') + '</div>' +
+        (window.NMX_PRD && mode !== 'case' ? window.NMX_PRD.option(P) : '') +                                       // v164
         '<div class="two"><label class="f"><span>Focus keyword <small>optional; the AI picks one if empty</small></span><input class="in" type="text" data-aikw value="' + esc(P.focusKeyword || '') + '" placeholder="e.g. Meta ads budget India"></label>' +
         '<label class="f"><span>Written for <small>optional</small></span><input class="in" type="text" data-aiaud value="' + esc(lsGet('nmx-ai-aud') || '') + '" placeholder="founders and marketers at Indian D2C brands"></label></div>' +
         '<div class="row"><button class="btn btn--go" type="button" data-ai="revise">Revise with AI</button>' +
@@ -6685,13 +6685,14 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
 
   /* ================================================================ preview pane */
   function Preview(box) {
-    box.innerHTML = '<div class="pv-bar"><strong>Live preview</strong><div class="seg"><button type="button" aria-pressed="true" data-w="d">Desktop</button><button type="button" aria-pressed="false" data-w="p">Phone</button></div><button class="btn btn--sm" type="button" data-open>Open in a tab</button></div><div class="pv-stage"><p class="pv-empty">Your post shows up here exactly as it will look on labsnmx.com.</p></div>';
+    box.innerHTML = '<div class="pv-bar"><strong>Live preview</strong><div class="seg"><button type="button" aria-pressed="true" data-w="d">Desktop</button><button type="button" aria-pressed="false" data-w="p">Phone</button></div><button class="btn btn--sm" type="button" data-open>Open in a tab</button><button class="btn btn--sm" type="button" data-share>Share preview</button></div><div class="pv-stage"><p class="pv-empty">Your post shows up here exactly as it will look on labsnmx.com.</p></div>';
     var stage = box.querySelector('.pv-stage'), frame = null, last = '';
     box.querySelector('.seg').addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b) return;
       $$('button', this).forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); box.classList.toggle('phone', b.getAttribute('data-w') === 'p');
     });
     var tab = Object.keys(window.NMX_TAB = window.NMX_TAB || {}).length + 1; window.NMX_TAB[tab] = function () { return last || ''; };          // v165: /dashboard/preview/ asks for the page here, also when it is reloaded
+    box.querySelector('[data-share]').addEventListener('click', function () { if (!last) return toast('Write something first.', true); if (!window.NMX_SHARE) return toast('This part hasn’t loaded. Reload the Creator.', true); window.NMX_SHARE.open({ html: function () { return last; }, btn: this }); });          // v166: only the article, on a private page, for the people you name
     box.querySelector('[data-open]').addEventListener('click', function () { if (!last) return; if (/(^|\.)labsnmx\.com$/.test(location.hostname)) window.open('/dashboard/preview/?n=' + tab, '_blank'); else window.open(URL.createObjectURL(new Blob([last], { type: 'text/html' })), '_blank'); });
     N.dress = function (html) {                                                                              // v164: also for the Affiliate section
         if (N.EXTRA_CSS) html = html.replace('</head>', '<style>' + N.EXTRA_CSS + '</style></head>');   // v19
@@ -6707,7 +6708,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
         if (!frame) { stage.innerHTML = ''; frame = document.createElement('iframe'); frame.title = 'Preview of the post'; stage.appendChild(frame); }
         var y = 0; try { y = frame.contentWindow.scrollY; } catch (e) {}
         frame.onload = function () { try { frame.contentWindow.scrollTo(0, y); } catch (e) {} };
-        frame.srcdoc = html; last = html;
+        frame.srcdoc = html; last = html; if (window.NMX_SHARE) window.NMX_SHARE.look(box.querySelector('[data-share]'), (/<link rel="canonical" href="[^"]*\/([a-z0-9-]+)\/"/.exec(html) || [])[1] || '');
       }
     };
   }
@@ -28820,8 +28821,8 @@ html body,body .app,main{background:var(--cv-page)}
 })();
 </script>
 
-<script>/* v165 (31 Dec 2026): affiliate brands in an article. A brand that pays per sale is kept in the Affiliate section. In the post stands a normal link to it, and at the most
-   <aside class="prd" data-prd="brand/shop" data-h="headline" data-s="line" data-c="cartoon"> where its box should be; without that the box stands after the part that links to the brand.
+<script>/* v166 (2 Jan 2027): affiliate brands in an article. A brand that pays per sale is kept in the Affiliate section. In the post stands a normal link to it, and at the most
+   <aside class="prd" data-prd="brand/shop" data-h="headline" data-s="line" data-c="cartoon" data-l="how it looks here"> where its box should be; without that the box stands after the part that links to the brand.
    The site's build draws the box, writes Affiliate above the first line and makes the links ours, and takes all of it away again when the brand goes. The writing desk and
    Blog story offer the brands, and the AI works them into the story. window.NMX_PRD. */
 (function () {
@@ -28842,14 +28843,14 @@ html body,body .app,main{background:var(--cv-page)}
   function goods(b) { return [{ id: 'shop', name: b.name, what: b.what || '', url: b.url, price: '' }].concat(b.products || []); }                   // the brand itself comes first
   function find(id) { var p = String(id || '').toLowerCase().split('/'), b = brands().filter(function (x) { return x.id === p[0]; })[0], q = b && goods(b).filter(function (x) { return x.id === p[1]; })[0]; return q ? { b: b, p: q } : null; }
   var LONG = { h: 48, s: 72 };                                              // as much as the box holds: two short lines
-  function slot(id, o) { o = o || {}; return '<aside class="prd" data-prd="' + e(id) + '"' + ['h', 's', 'c'].map(function (k) { return o[k] ? ' data-' + k + '="' + e(o[k]) + '"' : ''; }).join('') + '></aside>'; }
-  function again(el) { var o = {}; ['h', 's', 'c'].forEach(function (k) { o[k] = el.getAttribute('data-' + k) || ''; }); return slot(el.getAttribute('data-prd') || '', o); }      // an article opened again: the build has drawn the box, he gets the row
+  function slot(id, o) { o = o || {}; return '<aside class="prd" data-prd="' + e(id) + '"' + ['h', 's', 'c', 'l'].map(function (k) { return o[k] ? ' data-' + k + '="' + e(o[k]) + '"' : ''; }).join('') + '></aside>'; }
+  function again(el) { var o = {}; ['h', 's', 'c', 'l'].forEach(function (k) { o[k] = el.getAttribute('data-' + k) || ''; }); return slot(el.getAttribute('data-prd') || '', o); }      // an article opened again: the build has drawn the box, he gets the row
   function clean(t, n) { t = String(t || '').replace(/<[^>]+>|[*_=`]{1,2}|\s*\[\d+\]/g, '').replace(/\s+/g, ' ').trim(); return t.length <= n ? t : ''; }
   function idIn(h) { var m = /^\s*<aside class="prd"[^>]*data-prd="([a-z0-9-]+\/[a-z0-9-]+)"/i.exec(String(h || '')); return m ? m[1] : ''; }
   function block(id, x) { id = String(id || '').trim().toLowerCase(); if (/^[a-z0-9-]+$/.test(id)) id += '/shop'; x = x || {}; return /^[a-z0-9-]+\/[a-z0-9-]+$/.test(id) && (find(id) || none(id)) ? N.block('html', { html: slot(id, { h: clean(x.headline, LONG.h), s: clean(x.line, LONG.s), c: x.cartoon || '' }) }) : null; }
   function none(id) { var p = String(id).split('/'); return p[1] === 'none' && brands().filter(function (b) { return b.id === p[0]; })[0]; }
   function key() { var p = window.NMX_APP && window.NMX_APP.S && window.NMX_APP.S.P; return (p && p.slug) || ''; }                            // the same cartoon here as on the page
-  function box(b, id, w) { return '<div class="prd" data-crt-zone="dark" style="' + S().vars(b) + '">' + S().card(b, id, Object.assign({ k: key() }, w)).replace(/ data-aff="[^"]*"/g, '').replace(/<(a|button) /g, '<$1 tabindex="-1" ').replace(/href="[^"]*"/g, 'href="' + e(b.url) + '"') + '</div>'; }
+  function box(b, id, w) { return '<div class="prd" data-crt-zone="dark" style="' + S().vars(b, [(w || {}).l, (w || {}).c ? 'c:' + w.c : ''].join(';')) + '">' + S().card(b, id, Object.assign({ k: key() }, w)).replace(/ data-aff="[^"]*"/g, '').replace(/<(a|button) /g, '<$1 tabindex="-1" ').replace(/href="[^"]*"/g, 'href="' + e(b.url) + '"') + '</div>'; }
 
   /* in the editor: what it is, instead of a line of HTML */
   function row(h) {
@@ -28859,18 +28860,22 @@ html body,body .app,main{background:var(--cv-page)}
     var G = goods(x.b), left = function (k) { return ' <small data-prleft="' + k + '">' + room(w[k], k) + '</small>'; };
     return '<div class="pr-b pr-x" data-prbox="' + e(id) + '">' + box(x.b, x.p.id, w) + '<div class="pr-w2"><label class="f"><span>Headline' + left('h') + '</span><input class="in" data-prw="h" maxlength="' + LONG.h + '" value="' + e(w.h) + '" placeholder="' + e((x.p.id === 'shop' && x.b.bh) || x.p.name) + '"></label><label class="f"><span>One line below it' + left('s') + '</span><input class="in" data-prw="s" maxlength="' + LONG.s + '" value="' + e(w.s) + '" placeholder="' + e((x.p.id === 'shop' && x.b.bs) || 'Can stay empty') + '"></label>' +
       (G.length > 1 ? '<label class="f"><span>Leads to</span><select class="in" data-prw="id">' + G.map(function (p) { return '<option value="' + e(p.id) + '"' + (p.id === x.p.id ? ' selected' : '') + '>' + e(p.id === 'shop' ? 'Its own front page' : p.name) + '</option>'; }).join('') + '</select></label>' : '') +
-      '<div class="f"><span>Your cartoon</span><div class="pr-k" role="group" aria-label="Your cartoon"><button type="button" data-prwho="" aria-pressed="' + !w.c + '">Any</button>' + S().cast().map(function (u) { var n = S().nick(u); return '<button type="button" data-prwho="' + e(n) + '" aria-pressed="' + (w.c === n) + '" aria-label="' + e(n.replace(/[_-]+/g, ' ')) + '"><img src="' + e(u) + '" alt=""></button>'; }).join('') + '</div></div></div>' +
+      '</div>' + (window.NMX_AFF && window.NMX_AFF.looks ? '<details class="pr-lk"' + (w.l || w.c ? ' open' : '') + '><summary>How it looks in this article</summary>' + window.NMX_AFF.looks(x.b, both(w), true) + '</details>' : '') +
       (off ? '<p>' + e(x.b.name) + ' isn’t live yet, so readers don’t see this box until it is.</p>' : '') + raw;
   }
+  function both(w) { return [w.l, w.c ? 'c:' + w.c : ''].filter(Boolean).join(';'); }
+  D.addEventListener('nmx-look', function (ev) {                            // another colour, cartoon or border, only in this article
+    var r = ev.target.closest && ev.target.closest('[data-prbox]'), raw = r && r.querySelector('[data-k="raw"]'); if (!raw) return; var w = S().words(raw.value), L = ev.detail.look.split(';').filter(Boolean); w.c = (L.filter(function (x) { return /^c:/.test(x); })[0] || '').slice(2); w.l = L.filter(function (x) { return !/^c:/.test(x); }).join(';');
+    var id = r.getAttribute('data-prbox'), x = find(id), p = r.querySelector('.prd'); raw.value = slot(id, w); if (x && p) p.outerHTML = box(x.b, x.p.id, w); raw.dispatchEvent(new Event('input', { bubbles: true }));
+  });
   function room(t, k) { return LONG[k] - String(t || '').length + ' characters left'; }
   function typed(el) {                                                     // a word, the page or the cartoon changed in the row: the post gets it, the box shows it
     var r = el.closest('[data-prbox]'), raw = r && r.querySelector('[data-k="raw"]'); if (!raw) return; var id = r.getAttribute('data-prbox').split('/'), w = S().words(raw.value), g = el.getAttribute('data-prw');
-    if (g === 'id') id[1] = el.value; else if (g) w[g] = el.value.replace(/\s+/g, ' ').trim(); else { w.c = el.getAttribute('data-prwho'); [].forEach.call(r.querySelectorAll('[data-prwho]'), function (x) { x.setAttribute('aria-pressed', String(x === el)); }); }
+    if (g === 'id') id[1] = el.value; else w[g] = el.value.replace(/\s+/g, ' ').trim();
     r.setAttribute('data-prbox', id.join('/')); raw.value = slot(id.join('/'), w); var x = find(id.join('/')), p = r.querySelector('.prd'), l = g && r.querySelector('[data-prleft="' + g + '"]'); if (l) l.textContent = room(el.value, g); if (x && p) p.outerHTML = box(x.b, x.p.id, w);
     raw.dispatchEvent(new Event('input', { bubbles: true }));
   }
   D.addEventListener('input', function (ev) { if (ev.target.hasAttribute && ev.target.hasAttribute('data-prw')) typed(ev.target); }, true);
-  D.addEventListener('click', function (ev) { var b = ev.target.closest && ev.target.closest('[data-prwho]'); if (b) typed(b); }, true);
   /* the links to a brand in the text itself. In the post they are normal links; the build makes them ours while the brand is live. Opened again, they are normal links again */
   function off(html) { return S() ? S().off(html) : html; }
   function linked(html) { return S() ? brands().filter(function (b) { return S().links(html, b).length; }) : []; }
@@ -28934,7 +28939,7 @@ html body,body .app,main{background:var(--cv-page)}
     h += '<div class="pr-c" role="group" aria-label="Affiliate brand">' + L.map(function (x) { return '<button type="button" data-ai="affb" data-b="' + e(x.id) + '" aria-pressed="' + !!(b && b.id === x.id) + '">' + e(x.name) + '</button>'; }).join('') + '</div>'; if (!b) return h + '</div>';
     var w = m.box > -1 && !m.none ? S().words(P.blocks[m.box].html) : {}, id = m.box > -1 && !m.none ? idIn(P.blocks[m.box].html).split('/')[1] : 'shop', where = m.none ? '' : m.box > -1 ? part(P, m.box) : m.times ? part(P, spot(P, m) - 1) : '', shown = !m.none && (m.box > -1 || (m.times && b.box !== 'off'));
     return h + '<p class="hint">' + (m.times ? e(b.name) + ' is linked ' + (m.times === 1 ? 'once' : m.times === 2 ? 'twice' : m.times + ' times') + ' in this article.' : e(b.name) + ' isn’t in this article yet.') + (b.state !== 'live' && (m.times || shown) ? ' Readers see its box and the word Affiliate once the brand is live.' : '') + (shown ? ' The box stands' + (where ? ' at the end of “' + e(where) + '”' : ' in the opening') + ':' : m.none ? ' You left its box out.' : '') + '</p>' + (shown ? box(b, id, w) : '') +
-      '<div class="row"><button class="btn btn--go" type="button" data-ai="affin">' + (m.times ? 'Make it sit more naturally' : 'Work it in with AI') + '</button>' + (shown && m.box < 0 ? '<button class="btn" type="button" data-ai="affown">Give the box its own words</button>' : '') + (shown ? '<button class="btn" type="button" data-ai="affno">Leave the box out here</button>' : m.times ? '<button class="btn" type="button" data-ai="affyes">Show its box</button>' : '') + '</div></div>';
+      '<div class="row"><button class="btn btn--go" type="button" data-ai="affin">' + (m.times ? 'Make it sit more naturally' : 'Work it in with AI') + '</button>' + (shown && m.box < 0 ? '<button class="btn" type="button" data-ai="affown">Give it its own words and look</button>' : '') + (shown ? '<button class="btn" type="button" data-ai="affno">Leave the box out here</button>' : m.times ? '<button class="btn" type="button" data-ai="affyes">Show its box</button>' : '') + '</div></div>';
   }
   function put(P, i, nb) { if (P.faqAt >= i && P.faqAt > -1) P.faqAt++; P.blocks.splice(i, 0, nb); }
   function take(P, i) { if (P.faqAt > i) P.faqAt--; P.blocks.splice(i, 1); }
@@ -28943,7 +28948,7 @@ html body,body .app,main{background:var(--cv-page)}
     if (a === 'affb') { var id = t.getAttribute('data-b'); P.affb = b && b.id === id ? '' : id; var o = t.closest('.pr-ai'); if (o) o.outerHTML = option(P); return; }
     if (!b) return; if (a === 'affin') return work(P, b, me, K, false); K.keep(P);
     if (a === 'affown') put(P, spot(P, m), block(b.id + '/shop', { headline: b.bh || '', line: b.bs || '' })); if (a === 'affno') { if (m.box > -1) P.blocks[m.box] = block(b.id + '/none'); else put(P, spot(P, m), block(b.id + '/none')); } if (a === 'affyes') { if (m.box > -1) take(P, m.box); else put(P, spot(P, m), block(b.id + '/shop')); }
-    me.render(); N.toast(a === 'affown' ? 'The box is a row of its own in the article now. Change its words there, or move it.' : a === 'affno' ? 'No box in this article. The links stay.' : 'The box is back.');
+    me.render(); N.toast(a === 'affown' ? 'The box is a row of its own in the article now. Change its words and its look there, or move it.' : a === 'affno' ? 'No box in this article. The links stay.' : 'The box is back.');
   }
 
   /* only the brand, for an article that is fine otherwise */
@@ -28999,7 +29004,7 @@ html body,body .app,main{background:var(--cv-page)}
     if (CI) { var ft = CI.fit(P, { opening: T, new_sources: j.new_sources || j.sources }, j.n0); T = ft.j.opening; CI.note(P, ft.lost); }
     var after = gone.length ? null : P.blocks[at]; if (gone.length) { i = at; P.blocks.slice().forEach(function (x) { if (gone.indexOf(String(x.id)) > -1) take(P, P.blocks.indexOf(x)); }); } else i = P.blocks.indexOf(after) + 1;
     nb = T.map(function (t) { return N.block('p', { html: K.fromMd(t) }); }); nb.forEach(function (x, k) { put(P, i + k, x); }); if (IK) IK.keepOld(P, before);
-    if (!wd) return; m = mine(P, b); if (m.box > -1) { var id = idIn(P.blocks[m.box].html), old = S().words(P.blocks[m.box].html); P.blocks[m.box] = N.block('html', { html: slot(id, { h: wd.h || old.h, s: wd.s || old.s, c: old.c }) }); } else { i = P.blocks.indexOf(nb[nb.length - 1]); put(P, end(P, i < 0 ? at : i), block(b.id + '/shop', { headline: wd.h, line: wd.s })); }
+    if (!wd) return; m = mine(P, b); if (m.box > -1) { var id = idIn(P.blocks[m.box].html), old = S().words(P.blocks[m.box].html); P.blocks[m.box] = N.block('html', { html: slot(id, { h: wd.h || old.h, s: wd.s || old.s, c: old.c, l: old.l }) }); } else { i = P.blocks.indexOf(nb[nb.length - 1]); put(P, end(P, i < 0 ? at : i), block(b.id + '/shop', { headline: wd.h, line: wd.s })); }
   }
   /* for the prompts that write the whole post again: the brand he has chosen comes in, one that is in it already stays in it */
   function forPost(P, told) {
@@ -29358,8 +29363,12 @@ html body,body .app,main{background:var(--cv-page)}
     }
     return h + '</div>';
   }
-  function draw() { if (!B) return; var P = B.get(), x = [B.box].concat(B.more || []).filter(function (b) { return b && b.isConnected; }); if (!P || !x.length) return; var h = html(P); x.forEach(function (b) { b.innerHTML = h; }); if (window.NMX_FRAME) window.NMX_FRAME.draw(P, B.root); }
-  function also(box) { if (!B || !box) return; B.more = [box]; box.innerHTML = html(B.get()); wire(box, B); }                                 // v160: the same card at the AI desk
+  function draw() { if (!B) return; var P = B.get(), x = [B.box].concat(B.more || []).filter(function (b) { return b && b.isConnected; }); if (!P || !x.length) return; var h = html(P), up = (B.more || []).some(function (b) { return b && b.isConnected; }); x.forEach(function (b) { b.innerHTML = up && b === B.box ? brief(P) : h; }); if (window.NMX_FRAME) window.NMX_FRAME.draw(P, B.root); }
+  function brief(P) {                                                       // v166: what is still open, and the way to it
+    var L = look(P), j = ST[key(P)], t = [L.words ? L.say : 'Nothing to read yet']; if (j) { var n = j.blocks.filter(function (x) { return !x.done; }).length; if (n) t.push(n + (n === 1 ? ' suggested change is waiting' : ' suggested changes are waiting')); } else if (L.items.length) t.push(L.items.length + (L.items.length === 1 ? ' line a reader may trip over' : ' lines a reader may trip over')); if (L.pics.length) t.push(L.pics.length + (L.pics.length === 1 ? ' picture to look at' : ' pictures to look at'));
+    return '<div class="rdr rdr--s"><p><b>How it reads</b> ' + e(t.join(', ')) + '.</p><button class="btn btn--sm" type="button" data-rdr="desk">Open the AI desk</button></div>';
+  }
+  function also(box) { if (!B || !box) return; B.more = [box]; box.innerHTML = html(B.get()); wire(box, B); if (B.box && B.box.isConnected) B.box.innerHTML = brief(B.get()); }                                 // v160: the card stands at the AI desk
   function mount(o) { B = o; draw(); if (o.box.__rdr) return; o.box.__rdr = true; var T = 0; o.root.addEventListener('focusout', function () { clearTimeout(T); T = setTimeout(function () { if (B === o && !D.querySelector('.px-ov') && !(D.activeElement && D.activeElement.closest && D.activeElement.closest('.lf'))) draw(); }, 600); });
     wire(o.box, o); }
   function inkSay(P, k, on) {                                            // v161: what the chip has just done
@@ -29369,7 +29378,7 @@ html body,body .app,main{background:var(--cv-page)}
   function wire(box, o) {
     box.addEventListener('change', function (ev) { var t = ev.target, LF = window.NMX_LIFE; if (!LF || !t.hasAttribute || !t.hasAttribute('data-lf')) return; ev.stopPropagation(); var P = o.get(), k = t.getAttribute('data-lf'), v = t.value, on = t.checked, ink = k === 'mark' && window.NMX_INK; if (ink) o.read(); if (LF.change(P, t)) { if (ink) { o.redraw(); inkSay(P, v, on); } draw(); var f = box.querySelector('[data-lf="' + k + '"][value="' + v + '"]'); if (f) f.focus({ preventScroll: true }); } });
     box.addEventListener('click', function (ev) {
-      var b = ev.target.closest('[data-rdr]'); if (!b) return; var a = b.getAttribute('data-rdr'), id = b.getAttribute('data-id'), P = B.get(), j = ST[key(P)], find = function () { return j.blocks.filter(function (x) { return x.id === id; })[0]; }; ev.stopPropagation();
+      var b = ev.target.closest('[data-rdr]'); if (!b) return; if (b.getAttribute('data-rdr') === 'desk') { var ds = (B.more || [])[0], st = ds && ds.closest('.step'); if (st) st.classList.remove('closed'); if (ds) (st || ds).scrollIntoView({ block: 'start', behavior: 'smooth' }); return; } var a = b.getAttribute('data-rdr'), id = b.getAttribute('data-id'), P = B.get(), j = ST[key(P)], find = function () { return j.blocks.filter(function (x) { return x.id === id; })[0]; }; ev.stopPropagation();
       if (a === 'ask') return ask(); if (a === 'go') return show(id); B.read(); if (a === 'tell') return N.aiTell(P, B.me, B.mode, look(P)); if (a === 'marks') return N.aiMarks(P, B.me);
       if (a === 'one') { put(P, find()); B.redraw(); return draw(); } if (a === 'keep') { find().done = true; return draw(); }
       if (a === 'all') { var n = 0; j.blocks.forEach(function (x) { if (!x.done && !x.lost.length) { put(P, x); n++; } }); B.redraw(); draw(); var L = j.blocks.filter(function (x) { return !x.done; }).length; return N.toast(n + (n === 1 ? ' change is' : ' changes are') + ' in.' + (L ? ' ' + L + ' left for you: ' + (L === 1 ? 'it drops' : 'they drop') + ' a source.' : '')); }
@@ -29391,9 +29400,9 @@ html body,body .app,main{background:var(--cv-page)}
 <script>/* v159 (30 Dec 2026): how sources, videos and posts look on the site. The Creator keeps writing and reading them the plain way; scripts/embeds_v159.py
    dresses the page when it goes up. "on" does the same for the preview here, "off" takes it off again when a live post is opened, so nothing is lost. */
 (function () {
-  var MARK = "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M9.5 14.5l5-5M8 11l-2.3 2.3a3.5 3.5 0 0 0 5 5L13 16M16 13l2.3-2.3a3.5 3.5 0 0 0-5-5L11 8\"/></svg>", PLAY = "<svg class=\"yt-play\" viewBox=\"0 0 68 48\" aria-hidden=\"true\"><path d=\"M66.5 7.7a8.5 8.5 0 0 0-6-6C55.2.3 34 .3 34 .3s-21.2 0-26.5 1.4a8.5 8.5 0 0 0-6 6C0 13 0 24 0 24s0 11 1.5 16.3a8.5 8.5 0 0 0 6 6C12.8 47.7 34 47.7 34 47.7s21.2 0 26.5-1.4a8.5 8.5 0 0 0 6-6C68 35 68 24 68 24s0-11-1.5-16.3z\" fill=\"#ff0000\"/><path d=\"M45 24 27 14v20z\" fill=\"#fff\"/></svg>";
+  var MARK = "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3.5v17M4.6 7.75l14.8 8.5M19.4 7.75 4.6 16.25\"/></svg>", PLAY = "<svg class=\"yt-play\" viewBox=\"0 0 68 48\" aria-hidden=\"true\"><path d=\"M66.5 7.7a8.5 8.5 0 0 0-6-6C55.2.3 34 .3 34 .3s-21.2 0-26.5 1.4a8.5 8.5 0 0 0-6 6C0 13 0 24 0 24s0 11 1.5 16.3a8.5 8.5 0 0 0 6 6C12.8 47.7 34 47.7 34 47.7s21.2 0 26.5-1.4a8.5 8.5 0 0 0 6-6C68 35 68 24 68 24s0-11-1.5-16.3z\" fill=\"#ff0000\"/><path d=\"M45 24 27 14v20z\" fill=\"#fff\"/></svg>";
   var IC = {"instagram": "<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\"><path fill=\"currentColor\" d=\"M7.2 2.5h9.6a4.7 4.7 0 0 1 4.7 4.7v9.6a4.7 4.7 0 0 1-4.7 4.7H7.2a4.7 4.7 0 0 1-4.7-4.7V7.2a4.7 4.7 0 0 1 4.7-4.7Zm0 2.1a2.6 2.6 0 0 0-2.6 2.6v9.6a2.6 2.6 0 0 0 2.6 2.6h9.6a2.6 2.6 0 0 0 2.6-2.6V7.2a2.6 2.6 0 0 0-2.6-2.6H7.2Z\"/><path fill=\"currentColor\" d=\"M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10Zm0 2.1a2.9 2.9 0 1 1 0 5.8 2.9 2.9 0 0 1 0-5.8ZM17.4 5.8a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4Z\"/></svg>", "x": "<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\"><path fill=\"currentColor\" d=\"M18.9 2.5h3.2l-7 8 8.2 11h-6.4l-5-6.6-5.8 6.6H2.8l7.5-8.6L2.5 2.5h6.6l4.5 6 5.3-6Zm-1.1 17h1.8L8 4.4H6.1l11.7 15.1Z\"/></svg>", "linkedin": "<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\"><path fill=\"currentColor\" d=\"M5.2 8.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM3.5 10h3.4v10.5H3.5V10Zm5.5 0h3.3v1.4h.1a3.6 3.6 0 0 1 3.2-1.7c3.4 0 4 2.2 4 5v5.8h-3.4v-5.1c0-1.2 0-2.8-1.7-2.8s-2 1.3-2 2.7v5.2H9V10Z\"/></svg>"}, NAME = { instagram: 'Instagram', x: 'X', linkedin: 'LinkedIn', youtube: 'YouTube' };
-  var WAS = 'Numbered markers in the text link here.', IS = 'The small link marks in the text open these sources.';
+  var WAS = 'Numbered markers in the text link here.', IS = 'The small stars in the text open these sources.';
   function e(t) { return String(t || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
   function un(t) { return String(t || '').replace(/&quot;/g, '"').replace(/&#0?39;|&#x27;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&'); }
   function at(s, k) { var m = new RegExp(k + '="([^"]*)"').exec(s); return m ? un(m[1]) : ''; }
@@ -29408,7 +29417,7 @@ html body,body .app,main{background:var(--cv-page)}
   function has(c, k) { return (' ' + c + ' ').indexOf(' ' + k + ' ') > -1; }
   function capOf(s) { var m = /<figcaption\b[\s\S]*?<\/figcaption>/.exec(s); return m ? m[0] : ''; }
   function on(h) {
-    h = String(h).replace(/family=Inter:wght@400;500;600;700&/g, 'family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&').replace(/(?:\s*<sup class="fn"><a href="[^"]*#note-\d+"[^>]*>\s*\[?\d+\]?\s*<\/a><\/sup>)+/g, function (run) {
+    h = String(h).replace(/<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9\.5 14\.5l5-5M8 11l-2\.3 [^"]*"\/><\/svg>/g, MARK).replace('The small link marks in the text', 'The small stars in the text').replace(/family=Inter:wght@400;500;600;700&/g, 'family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&').replace(/(?:\s*<sup class="fn"><a href="[^"]*#note-\d+"[^>]*>\s*\[?\d+\]?\s*<\/a><\/sup>)+/g, function (run) {
       var seen = [], ids = []; run.replace(/<a href="[^"]*#note-(\d+)"([^>]*)>/g, function (m, n, r) { if (seen.indexOf(n) < 0) seen.push(n); ids.push(at(r, 'id')); });
       return '<sup class="fn fns"><a href="#note-' + seen[0] + '"' + (ids[0] ? ' id="' + ids[0] + '"' : '') + ' data-n="' + seen.join(' ') + '" aria-label="' + (seen.length === 1 ? 'Source' : seen.length + ' sources') + '">' + MARK + '</a>' + ids.slice(1).map(function (i) { return i ? '<i id="' + i + '"></i>' : ''; }).join('') + '</sup>';
     });
@@ -30400,11 +30409,12 @@ html body,body .app,main{background:var(--cv-page)}
 })();
 </script>
 <script src="/dashboard/creator/find-pick.js?v=152"></script>
-<link rel="stylesheet" href="/assets/affiliate.css?v=165">
-<script src="/assets/affiliate.js?v=165"></script>
-<script src="/dashboard/affiliate.js?v=165"></script>
+<link rel="stylesheet" href="/assets/affiliate.css?v=166">
+<script src="/assets/affiliate.js?v=166"></script>
+<script src="/dashboard/affiliate.js?v=166"></script>
 <script src="/dashboard/creator/outreachx-phone.js?v=155"></script>
 <script src="/dashboard/creator/outreachx.js?v=155"></script>
+<script src="/dashboard/creator/share.js?v=166"></script>
 <script>/* v122 (22 Dec 2026): the shell. Today (the first screen), search and commands, settings, help, and the phone layout. */
 (function () {
   'use strict';
@@ -31073,7 +31083,7 @@ html[data-crt="dark"] body .ay-in.on .ay-m{background:#d94a3f!important;color:#f
 .px-am{margin-top:6px}.px-am p{margin:0 0 7px}.px-am>div{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.px-am img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:7px;display:block}.px-am img.me{outline:2px solid #000f52;outline-offset:2px}
 @media (max-width:760px){.cv-seen{float:none;width:auto;display:flex;gap:10px;align-items:center;margin:0 0 10px}.cv-seen img{width:96px;height:60px;margin:0}.cv-more li{align-items:flex-start}}
 @media (prefers-reduced-motion:reduce){.cv-row img{transition:none}}
-.pr-b,.pr-ai,#dlgBody{--font-display:Liliana,Inter,system-ui,sans-serif;--font-body:Inter,system-ui,sans-serif}.pr-b b{font-size:15px}.pr-b>p,.pr-b>div>p{margin:3px 0 0;font-size:13.5px;line-height:1.45;color:#5b6274;max-width:62ch}.pr-x{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}.pr-x .prd,.pr-ai .prd,#dlgBody .prd{margin:0}.pr-ai .prd{margin:2px 0 12px}.pr-ai .hint{margin:8px 0 10px}#dlgBody .prd{margin:6px 0 14px}.pr-w2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px 16px}.pr-w2 .f{align-content:start;min-width:0}.pr-w2 select{width:100%;min-width:0}.pr-w2 small{font-weight:400;color:#5b6274}.pr-k{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.pr-k button{appearance:none;font:inherit;font-size:13.5px;border:0;border-radius:14px;height:52px;min-width:52px;padding:4px 10px;background:#f1f2f7;color:#1f2330;cursor:pointer;display:grid;place-items:center}.pr-k img{height:44px;width:auto;display:block}.pr-k button[aria-pressed="true"]{box-shadow:inset 0 0 0 2px currentColor}.pr-k button:focus-visible{outline:2px solid #5b7fbf;outline-offset:2px}#dlgBody .pr-new p{font-size:15.5px;line-height:1.6;color:inherit;margin:0 0 10px}#dlgBody .pr-new .pr-was,#dlgBody .pr-new s{color:#5b6274}.pr-was::before{content:"… "}:root:is([data-crt],:not([data-crt])) .prd .prd-g{background:rgba(255,255,255,.55);color:#14141a}:root:is([data-crt],:not([data-crt])) .prd .prd-c{background:rgba(255,255,255,.8);color:#33333b}:root:is([data-crt],:not([data-crt])) .prd .prd-c strong{color:#14141a}:root:is([data-crt],:not([data-crt])) .prd p{color:inherit}
+.pr-b,.pr-ai,#dlgBody{--font-display:Liliana,Inter,system-ui,sans-serif;--font-body:Inter,system-ui,sans-serif}.pr-b b{font-size:15px}.pr-b>p,.pr-b>div>p{margin:3px 0 0;font-size:13.5px;line-height:1.45;color:#5b6274;max-width:62ch}.pr-x{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}.pr-x .prd,.pr-ai .prd,#dlgBody .prd{margin:0}.pr-ai .prd{margin:2px 0 12px}.pr-ai .hint{margin:8px 0 10px}#dlgBody .prd{margin:6px 0 14px}.pr-w2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px 16px}.pr-w2 .f{align-content:start;min-width:0}.pr-w2 select{width:100%;min-width:0}.pr-w2 small{font-weight:400;color:#5b6274}.pr-k{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.pr-k button{appearance:none;font:inherit;font-size:13.5px;border:0;border-radius:14px;height:52px;min-width:52px;padding:4px 10px;background:#f1f2f7;color:#1f2330;cursor:pointer;display:grid;place-items:center}.pr-k img{height:44px;width:auto;display:block}.pr-k button[aria-pressed="true"]{box-shadow:inset 0 0 0 2px currentColor}.pr-k button:focus-visible{outline:2px solid #5b7fbf;outline-offset:2px}#dlgBody .pr-new p{font-size:15.5px;line-height:1.6;color:inherit;margin:0 0 10px}#dlgBody .pr-new .pr-was,#dlgBody .pr-new s{color:#5b6274}.pr-was::before{content:"… "}:root:is([data-crt],:not([data-crt])) .prd .prd-g{background:var(--sc,rgba(255,255,255,.7));color:#14141a}:root:is([data-crt],:not([data-crt])) .prd .prd-c{background:var(--sc,rgba(255,255,255,.84));color:#33333b}.blocks{grid-template-columns:minmax(0,1fr)}.blk .bb>div:has(>.povc){grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))!important}.povc,.povc input{min-width:0;max-width:100%;box-sizing:border-box}.pr-lk>summary{cursor:pointer;font-size:14px;font-weight:500;padding:6px 0}.pr-lk[open]>summary{margin-bottom:10px}:root:is([data-crt],:not([data-crt])) .prd .prd-c strong{color:#14141a}:root:is([data-crt],:not([data-crt])) .prd p{color:inherit}
 .px.pr-w{width:min(760px,100%)}.pr-q{padding:0 26px 10px}.pr-q input{width:100%;box-sizing:border-box;font:inherit;font-size:15px;border:0;border-radius:14px;background:#f3f4f8;color:inherit;padding:13px 15px}.pr-l{overflow:auto;padding:4px 26px 26px;min-height:0}.pr-l h3{font-family:inherit;font-size:15px;font-weight:600;margin:16px 0 8px}.pr-l h3 small{font-weight:400;color:#5b6274}.pr-l h3 span{display:inline-grid;place-items:center;height:40px;padding:0 14px;border-radius:12px;background:var(--sf);margin-right:8px}.pr-l .pr-lg{height:22px;width:auto;display:block}.pr-l>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:6px}.pr-l button{appearance:none;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;display:grid;gap:2px;align-content:start;padding:10px 14px;border-radius:16px}.pr-l button b{font-size:14.5px;font-weight:600;line-height:1.25}.pr-l button small{font-size:13px;line-height:1.4;color:#5b6274}.pr-l button:hover{background:#f3f4f8}.pr-l button:focus-visible{outline:2px solid #5b7fbf}
 .pr-g{display:grid;gap:8px}.pr-c{display:flex;flex-wrap:wrap;gap:6px}.pr-c[hidden]{display:none}.pr-c button{font:inherit;font-size:13.5px;font-weight:500;border:0;border-radius:999px;padding:9px 14px;background:#f1f2f7;color:#1f2330;cursor:pointer}.pr-c button[aria-pressed="true"]{background:#1f2330;color:#fff}
 @media (max-width:760px){.pr-q{padding:0 18px 8px}.pr-l{padding:4px 18px 24px}.pr-l>div{grid-template-columns:minmax(0,1fr)}}
@@ -31124,7 +31134,7 @@ html[data-crt="dark"] body .ay-in.on .ay-m{background:#d94a3f!important;color:#f
 @media (max-width:760px){.bw-cols{grid-template-columns:1fr}.bw-ap h3{font-size:21px}.bw-st{font-size:16px}.bw-n{width:100%}.bw-row .btn{flex:1}.bw-f>div>span{min-width:100%}.bw-ch{max-width:100%}.bw-sc>div{width:min(290px,78vw)}}
 /* v131: read it as a reader */
 .rdr{background:#f5f6fa;border-radius:22px;padding:18px 20px;margin:0 0 14px;display:grid;gap:14px;font-size:14.4px;line-height:1.55}
-.rdr-t{display:flex;gap:14px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}.rdr h4{margin:0;font-size:16px;font-weight:550}.rdr p{margin:0}.rdr-t p{color:#6b7083}
+.rdr--s{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:14px 18px}.rdr--s p{flex:1 1 260px}.rdr--s b{font-weight:550;margin-right:6px}.rdr-t{display:flex;gap:14px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}.rdr h4{margin:0;font-size:16px;font-weight:550}.rdr p{margin:0}.rdr-t p{color:#6b7083}
 .rdr details summary{cursor:pointer;color:#565b6e}.rdr ul{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:12px}.rdr li button{border:0;background:transparent;font:inherit;color:#1f2330;text-align:left;padding:0;cursor:pointer}.rdr li button:hover{text-decoration:underline;text-underline-offset:3px;text-decoration-color:#c4c8d6}.rdr li small,.rdr-c small{display:block;color:#6b7083;font-size:13.2px;margin-top:2px}.rdr-c small b{color:#94571d;font-weight:500}
 .rdr-p{display:flex;gap:14px;align-items:center;justify-content:space-between;background:#fdf0dc;color:#5c3b0d;border-radius:16px;padding:12px 16px}.rdr-p .btn{flex:none}
 .rdr dl{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:12px 26px}.rdr dt{color:#6b7083;font-size:13.2px}.rdr dd{margin:0}
