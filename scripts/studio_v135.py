@@ -190,7 +190,7 @@ ROOM = f'<link rel="stylesheet" href="/assets/pass-room.css?v=168">\n'
 SEEN = "<script>(function(d){var p=null;try{p=JSON.parse(localStorage.getItem('nmx-studio-pass')||'null')}catch(e){}if(!(p&&(p.t||p.l)))d.add('nopass');if(!(p&&p.t&&p.q!==0))d.add('noprem');if(!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)&&'IntersectionObserver'in window)d.add('mo')})(document.documentElement.classList)</script>\n"
 def head_hub():
     return HEAD + '<noscript><style>.hs .toy,.hs-nv,.hs-tb{display:none!important}.learn3 .hs-p[hidden]{display:block!important}.hs-ps{position:static!important}</style></noscript>\n'
-JS_PASS = f'<script defer src="/assets/pass-room.js?v=168"></script>\n<script defer src="/assets/learn-pass.js?v=168"></script>\n<script defer src="/assets/google-ask.js?v=168"></script>\n'
+JS_PASS = f'<script defer src="/assets/pass-room.js?v=168"></script>\n<script defer src="/assets/learn-pass.js?v=168"></script>\n<script defer src="/assets/google-ask.js?v=169"></script>\n'
 JS_HUB = f'<script defer src="/assets/house.js?v={VER}"></script>\n' + JS_PASS + f'<script defer src="/assets/peek.js?v={VER}"></script>\n' + '<script defer src="/assets/school.js"></script>\n<script defer src="/assets/likes.js"></script>\n'
 JS_COURSE = '<script defer src="/assets/school.js"></script>\n' + JS_PASS + f'<link rel="stylesheet" href="/assets/labs.css?v={VER}">\n<script type="module" src="/assets/labs.js?v={VER}"></script>\n<script defer src="/assets/peek.js?v={VER}"></script>\n'
 

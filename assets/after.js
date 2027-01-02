@@ -304,5 +304,5 @@
     }, { threshold: 0.4 }).observe(box);
   }
   W.NMX_AFTER = { next: next, picture: picture, box: box };
-  if (!q('script[src*="/assets/google-ask.js"]')) { var gs = D.createElement('script'); gs.src = '/assets/google-ask.js?v=168'; D.body.appendChild(gs); }            // v168: a word on Google, under this block
+  if (!q('script[src*="/assets/google-ask.js"]')) { var gs = D.createElement('script'); gs.src = '/assets/google-ask.js?v=169'; D.body.appendChild(gs); }            // v168: a word on Google, under this block
 })();

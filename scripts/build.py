@@ -69,6 +69,7 @@ homepage and blog describe the publication first.
 v73 (11 Dec 2026, scripts/dash_v73.py): dashboard/pages.json (each live page's name, so the dashboard says "Homepage"
 instead of "/") and, once a week on GitHub, dashboard/devices/ (phone names from Google Play's device list).
 
+v169 (2 Jan 2027): the Google box asks for ratings with our own link and shows a code to scan on computers.
 v168 (2 Jan 2027): nothing of a lesson shows without the Workshop pass, a small box with Google's logo where a piece ends (google_v168.py), and new words for the
        affiliate boxes.
 v167 (2 Jan 2027): sources carry a plain asterisk in the text's own letters, a brand's box says underneath what we get and nothing stands at the start of an
