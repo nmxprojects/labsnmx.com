@@ -67,13 +67,16 @@
   /* ---------------- the form: one question at a time */
   var MAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   function digits(s) { return String(s || '').replace(/\D/g, ''); }
+  var STEPS = {};
   function form(f) {
     // the four questions: 0 email, 1 code, 2 name, 3 phone
     var at = 0, tick = '', wait = 0, S = $$('.spf-s', f), dots = $$('.spf-dots li', f), msg = $('.spf-m', f), next = $('[data-next]', f), back = $('[data-back]', f), re = $('[data-resend]', f), where = f.getAttribute('data-pass-form');
     function say(t, ok) { msg.textContent = t || ''; msg.classList.toggle('ok', !!ok); }
     function mail() { return f.email.value.trim(); }
+    function step(k) { var w = ['', 'mail', 'code', 'name'][k]; if (w && !STEPS[w]) { STEPS[w] = 1; count('pass_step', w + '|' + location.pathname); } }      // v168: how far people get, never what they typed
     function now() { var d = digits(f.phone.value); return { name: f.name.value.trim().replace(/\s+/g, ' '), email: at > 0 || MAIL.test(mail()), phone: d.length >= 7 ? d.slice(-2) : '' }; }
     function go(n, quiet) {
+      if (!quiet) for (var k = at + 1; k <= n; k++) step(k);
       at = n; S.forEach(function (s, i) { s.hidden = i !== n; }); dots.forEach(function (d, i) { d.classList.toggle('on', i <= n); }); var w = f.closest('[data-pass-ask]'); if (w) w.classList.toggle('at-2', n === 3); back.hidden = n === 0; back.textContent = n === 1 ? 'Other address' : 'Back'; next.textContent = n === 3 ? 'Make my pass' : n === 1 ? 'Check the code' : n ? 'Next' : 'Continue'; say('');
       if (n === 1) { $('[data-mail]', f).textContent = mail(); cool(); }
       if (!quiet) { var i = $('input', S[n]); if (i) i.focus({ preventScroll: true }); tell('step', { n: Math.max(0, n - 1) }); }

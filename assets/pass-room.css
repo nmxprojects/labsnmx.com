@@ -13,6 +13,8 @@ main>.psc,.rm>.psc{width:auto}.psc#open,.psc#pass{scroll-margin-top:-15px!import
 .psc-w{list-style:none;margin:0 0 26px;padding:0}.psc-w li{padding:0 0 16px}.psc-w li+li{padding-top:16px;border-top:1px solid rgba(17,17,16,.16)}.psc-w b{display:block;font-family:var(--font-display);font-weight:400;font-size:25px;line-height:1.1;letter-spacing:-.015em}.psc-w span{display:block;font-size:15.5px;line-height:1.45;margin-top:5px;color:#45433e}.psc-w+*{padding-top:22px;border-top:2px solid #111110}
 /* the code from the inbox */
 .spf .spf-code{font-size:30px!important;font-weight:600!important;letter-spacing:.34em;text-align:center;padding:14px 0 14px .34em!important;font-variant-numeric:tabular-nums}.spf-code::placeholder{color:rgba(17,17,16,.2);opacity:1}.spf-h [data-mail]{overflow-wrap:anywhere;color:var(--ink)}.spf-h [data-resend]{font:inherit;font-weight:600;color:var(--ink);background:none;border:0;padding:6px 0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.spf-h [data-resend]:disabled{color:var(--muted);text-decoration:none;cursor:default;font-weight:500}
+/* v168: and nothing of the lesson stands above it. Without a pass there is the title, what the lesson is about, the piece to try and the pass */
+.nopass article:has(.psc--s)>:is(.pd-a,.csb,.scx,.prose,.nxs-wrap,.post-hero),.nopass article:has(.psc--s) :is(#listenBtn,#summaryBtn,#quickSummary){display:none!important}
 /* nothing goes on below the pass until it's there */
 .nopass .psc--s~*,.noprem .psc--p~*,.nopass main :not(.rm):has(>.psc--s)~*,.noprem .pl li:nth-child(n+3){display:none!important}
 html:not(.noprem) .prem-out{display:none!important}

@@ -99,15 +99,14 @@
     ['bell', 'Shall we tell you when the next one is up?', 'A small note from this browser. One tap switches it off again.', 'Notify me', '', canBell],
     ['instagram', 'We post stories like this on Instagram', 'With the pictures, a few times a week.', 'Follow', 'https://www.instagram.com/_nmxlabs/'],
     ['role', 'What do you do?', 'One tap, so we can send you what fits. No name, no email.', '', '', canAsk],
-    ['youtube', 'Would you rather watch?', 'We tell some of these stories on YouTube in a minute.', 'Subscribe', 'https://www.youtube.com/channel/UC-Y-8OmJ7tm285GW8VNRBwQ?sub_confirmation=1'],
-    ['google', 'See us sooner on Google', 'Add NMX Labs to your favourites and Google can show you our stories more often.', 'Add to favorites', 'https://www.google.com/preferences/favorites?q=labsnmx.com']
+    ['youtube', 'Would you rather watch?', 'We tell some of these stories on YouTube in a minute.', 'Subscribe', 'https://www.youtube.com/channel/UC-Y-8OmJ7tm285GW8VNRBwQ?sub_confirmation=1']
   ], KEY = 'nmx-after';
   function next(why) {
     var st = rd(KEY), n = q('.af-n', box), g;
     if (!n.hidden || visit('nmx-after') || Date.now() - (st.no || 0) < 30 * 864e5) return;
     g = PLACES.filter(function (x) { return !st[x[0]] && (!x[5] || x[5]()); })[0]; if (!g) return;
     visit('nmx-after', '1'); st[g[0]] = Date.now(); wr(KEY, st); ev('follow_shown', g[0] + '|' + why + '|' + path);
-    n.innerHTML = (g[0] === 'google' || g[0] === 'role' ? ic('star') : g[0] === 'bell' ? ic('bell') : logo(g[0])) + '<div><b>' + g[1] + '</b><span>' + g[2] + '</span></div>' +
+    n.innerHTML = (g[0] === 'role' ? ic('star') : g[0] === 'bell' ? ic('bell') : logo(g[0])) + '<div><b>' + g[1] + '</b><span>' + g[2] + '</span></div>' +
       (g[0] === 'role' ? '' : g[0] === 'bell' ? '<button type="button" class="af-b go" data-af="bell">' + g[3] + '</button>' : '<a class="af-b go" href="' + g[4] + '" target="_blank" rel="noopener" data-af="follow" data-k="' + g[0] + '">' + g[3] + '</a>') +
       '<button type="button" class="af-x" data-af="no" aria-label="No thanks">' + ic('x') + '</button>' +
       (g[0] === 'role' ? '<div class="af-ro" role="group" aria-label="What do you do?">' + ROLES.map(function (r) { return '<button type="button" class="af-b" data-af="role" data-k="' + r[0] + '">' + r[1] + '</button>'; }).join('') + '</div>' : '');
@@ -305,4 +304,5 @@
     }, { threshold: 0.4 }).observe(box);
   }
   W.NMX_AFTER = { next: next, picture: picture, box: box };
+  if (!q('script[src*="/assets/google-ask.js"]')) { var gs = D.createElement('script'); gs.src = '/assets/google-ask.js?v=168'; D.body.appendChild(gs); }            // v168: a word on Google, under this block
 })();

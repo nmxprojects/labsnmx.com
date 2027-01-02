@@ -5412,8 +5412,10 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       : { has_picture: !!(b.a || b.url), picture_link: b.a ? '' : live(b.url), alt: b.alt || '', caption: N.text(b.cap || ''), credit: b.credit || '', shows: b.gshows || '', prompt: b.gprompt || '', size: b.gsize || '' };
     var prompt = [
       'Check ' + (cover ? 'the cover picture (1200 × 675; it is the share card, the Google Discover image and the list thumbnail)' : 'one picture in this blog post') + ' for labsnmx.com and improve it.',
+      'This is a question about a picture. Answer in words, with the JSON below. Don’t make a picture now, even if a picture tool is switched on in this chat.',   // v168
       'The picture is attached. Look at it closely: what it shows, any text in it (spelling, size, whether it is readable on a phone), the figures against the post and its sources, colours, crop and clutter.',
       wish ? 'THE WRITER WANTS: “' + wish + '”. Make the edit prompt and the new picture do this first.' : '',
+      'IF MORE PICTURES ARE ATTACHED THAN THE ONE YOU CHECK, they are the editor’s own references. Say in "saw" what they show, too. Both prompts then follow them in layout, light, colours and mood and call them “the attached reference”; where a reference and the standard below disagree, the reference wins. Its brand, product, words and person stay out.',   // v168
       'Judge it against our EDITORIAL STANDARD: ' + (window.NMXDesk && NMXDesk.EDITORIAL || '') + ' List anything that makes it look AI-generated (floating 3D icons or tiles, glowing lines, a glossy render, torn paper or a big headline nobody asked for, a laptop-and-plant desk, drawn logos or brand names, fake screen text). If anything is on that list, recommend "replace" and write the new prompt to the standard.',   // v86
       'Recommend one: "keep" (it works as it is), "edit" (keep this picture and fix parts of it) or "replace" (a different picture would serve ' + (cover ? 'the post' : 'this spot') + ' clearly better).',
       'Whatever you recommend, ALWAYS write both prompts, so the writer can choose:',
@@ -5433,7 +5435,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       'The ' + (cover ? 'cover' : 'picture') + ' now:', '```json', JSON.stringify(cur, null, 1), '```'
     ].join('\n');
     return picData(srcNow).then(function (img) {
-     return askAI({ system: SYSTEM(), prompt: prompt.replace('The picture is attached. ', img ? 'The picture is attached. ' : 'The picture should be attached; if it isn’t, open "picture_link". '), search: 0, max: 4000, title: 'Improve this picture with any AI',
+     return askAI({ system: SYSTEM(), prompt: prompt.replace('The picture is attached. ', img ? 'The picture is attached. ' : 'The picture should be attached; if it isn’t, open "picture_link". '), search: 0, max: 4000, title: 'Improve this picture with any AI', picref: true,
        check: function (o) { var B = window.NMX_COVER; if (!B || !o || typeof o !== 'object') return null; var s = String(o.saw || ''); return /^\s*(?:no|none|there is no|i (?:can|do|did)n[’']t|not)\b/i.test(s) || B.blind(o.alt) || B.blind(o.why) ? { bad: 'The AI never saw your picture, so it can’t judge it. Copy the picture, paste it in the same chat and send the message below.', fix: 'The ' + (cover ? 'cover' : 'picture') + ' is attached now. Look at it and send the whole JSON again, with "saw" saying what is in it.' } : null; },          // v162
        image: img ? { data: img.data, type: img.type } : null, attach: img ? img.url : cur.picture_link, attachName: ((cover ? 'cover' : 'picture') + '-' + (P.slug || 'post')).replace(/[^a-z0-9-]+/gi, '-') + '.jpg' }).then(function (r) {
       var j = parseJSON(r.text), v = String(j.verdict || '').toLowerCase();
@@ -6912,7 +6914,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
     function coverBox(P) {
       var a = P.hero.a, src = a ? (a.preview || a.thumb) : (P.hero.url ? N.SITE + P.hero.url : '');
       var docImgs = P.blocks.filter(function (b) { return b.t === 'img' && b.a; });
-      var btns = '<div class="row" style="margin-top:8px"><button class="btn btn--sm btn--ink" type="button" data-act="coverwin">' + (src ? 'Change it' : window.NMX_COVER ? 'Find a cover idea' : 'Choose the picture') + '</button><button class="btn btn--sm" type="button" data-act="cover">' + (src ? 'Upload a new cover' : 'Upload a cover image') + '</button><button class="btn btn--sm" type="button" data-act="coverlink">From a link / Drive</button><button class="btn btn--sm" type="button" data-act="coverai">Improve with AI</button>' +
+      var btns = '<div class="row" style="margin-top:8px"><button class="btn btn--sm btn--ink" type="button" data-act="coverwin">' + (src ? 'Change it' : window.NMX_COVER ? 'Find a cover idea' : 'Choose the picture') + '</button><button class="btn btn--sm" type="button" data-act="cover">' + (src ? 'Upload a new cover' : 'Upload a cover image') + '</button><button class="btn btn--sm" type="button" data-act="coverlink">From a link / Drive</button><button class="btn btn--sm" type="button" data-act="coverref">From my reference</button><button class="btn btn--sm" type="button" data-act="coverai">Improve with AI</button>' +
         (docImgs.length ? '<select class="in" style="width:auto;font-size:12.5px;padding:7px 10px" data-act="coverfrom"><option value="">Use a picture from the post…</option>' + docImgs.map(function (b, i) { return '<option value="' + b.id + '">Picture ' + (i + 1) + (b.alt ? ': ' + escT(b.alt.slice(0, 40)) : '') + '</option>'; }).join('') + '</select>' : '') + '</div>';
       if (!src && N.ensureThumb) N.ensureThumb(P);                                                       // v65: a cover brief as soon as there is a title
       if (!src) return (P.heroGen && P.heroGen.gprompt ? visBrief(P.heroGen, 'hero') : '<div class="empty-img" data-needs="Add a cover: 1200 × 675, for Google Discover and every share.">No cover yet. Give the post a title for a ready cover prompt, pick a picture, or use one from your document.</div>') + btns;
@@ -6949,7 +6951,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
         var gnewOn = !!(b.gnew && src && b.gnewOf === N.picKey(b));                                         // v73: a suggested replacement
         body = (gnewOn ? '<div class="gnew"><span><b>Suggested new picture.</b> ' + escT(b.gnew) + '</span><button class="link" type="button" data-act="gnewoff">Keep the current one</button></div>' : '') +
           (b.gprompt && (!src || gnewOn) ? visBrief(b, '') : '') + '<div class="imgrow"><div>' + (src ? '<img src="' + esc(src) + '" alt="">' : '<div class="empty-img">' + (b.linkErr ? 'No picture yet. ' + escT(b.linkErr) + (b.linkSrc ? '<br><small>' + escT(b.linkSrc) + '</small>' : '') : 'No picture') + '</div>') +
-          '<div class="row" style="margin-top:6px"><button class="btn btn--sm btn--ink" type="button" data-act="picwin">' + (src ? 'Change it' : 'Choose the picture') + '</button><button class="btn btn--sm" type="button" data-act="replace">' + (src ? 'Upload new' : 'Upload') + '</button><button class="btn btn--sm" type="button" data-act="imglink">From a link / Drive</button><button class="btn btn--sm" type="button" data-act="picai">Improve with AI</button>' + (b.a && mode === 'new' ? '<button class="link" type="button" data-act="ascover">Use as cover</button>' : '') + '</div></div>' +
+          '<div class="row" style="margin-top:6px"><button class="btn btn--sm btn--ink" type="button" data-act="picwin">' + (src ? 'Change it' : 'Choose the picture') + '</button><button class="btn btn--sm" type="button" data-act="replace">' + (src ? 'Upload new' : 'Upload') + '</button><button class="btn btn--sm" type="button" data-act="imglink">From a link / Drive</button><button class="btn btn--sm" type="button" data-act="picref">From my reference</button><button class="btn btn--sm" type="button" data-act="picai">Improve with AI</button>' + (b.a && mode === 'new' ? '<button class="link" type="button" data-act="ascover">Use as cover</button>' : '') + '</div></div>' +
           '<div style="display:grid;gap:8px"><label class="f"><span>Alt text <small>what it shows</small></span><input type="text" data-k="alt" value="' + esc(b.alt) + '"></label>' +
           '<div class="f"><span>Caption <small>optional, shown under the picture</small></span><div class="ce in" contenteditable="true" data-k="cap" data-ph="Caption">' + (b.cap || '') + '</div></div>' +
           '<div class="two"><label class="f"><span>Credit <small>listed under Image credits</small></span><input type="text" data-k="credit" value="' + esc(b.credit) + '"></label><label class="f"><span>Credit link <small>optional</small></span><input type="url" data-k="creditUrl" value="' + esc(b.creditUrl || '') + '" placeholder="https://…"></label></div>' +
@@ -7122,16 +7124,16 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       p.slice(3).filter(function (x) { return /[\d₹$€%]/.test(x); }).concat(p.slice(3)).forEach(function (x) { if (n < 2600 && out.indexOf(x) < 0) { out.push(x.slice(0, 420)); n += Math.min(420, x.length); } });
       return [(P.takeaways || []).filter(Boolean).length ? 'WHAT A READER TAKES AWAY: ' + P.takeaways.filter(Boolean).map(function (x) { return N.text(x); }).join(' | ') : '', h.length ? 'ITS PARTS: ' + h.join(' | ') : '', out.length ? 'FROM THE TEXT:\n' + out.map(function (x) { return '- ' + x; }).join('\n') : ''].filter(Boolean).join('\n');
     }
-    function picWin(P, b) {
+    function picWin(P, b, tab) {
       if (!window.NMX_PIC) return; var g = b || P.heroGen || {}, o = g.orig, at = b ? P.blocks.indexOf(b) : -1, head = '', T = function (x) { return x ? N.text(x.html || (x.items || []).join('. ')) : ''; };
       for (var k = at; k >= 0; k--) if (P.blocks[k].t === 'h2') { head = T(P.blocks[k]); break; }
       var wh = String(b ? b.gsize || '1200x675' : '1200x675').split('x').map(Number), seen = {}, pages = (P.originals || []).map(function (q) { return { url: q.page, title: q.what }; }).concat((P.sources || []).map(function (q) { return { url: q.url, title: q.text }; })).filter(function (q) { if (!/^https?:/.test(q.url || '') || seen[q.url]) return false; seen[q.url] = 1; return true; });
-      window.NMX_PIC.open({ key: 'post:' + (P.slug || N.slugify(P.title || 'draft', 60)) + ':' + (b ? b.id : 'cover'), title: b ? 'the picture after “' + T(P.blocks[at - 1]).slice(0, 46) + '…”' : 'the cover', about: { piece: P.title, kind: b ? 'a picture inside a blog post' : 'the cover of a blog post, also its share card', heading: b ? head : P.title, more: b ? '' : coverMore(P), body: b ? T(P.blocks[at - 1]) || g.gshows || '' : P.dek || '', after: b ? T(P.blocks[at + 1]).slice(0, 300) : '' }, size: wh, ratio: deskRatio(wh.join('x')), room: '', slug: b ? '' : P.slug || '',
+      window.NMX_PIC.open({ tab: tab || '', key: 'post:' + (P.slug || N.slugify(P.title || 'draft', 60)) + ':' + (b ? b.id : 'cover'), title: b ? 'the picture after “' + T(P.blocks[at - 1]).slice(0, 46) + '…”' : 'the cover', about: { piece: P.title, kind: b ? 'a picture inside a blog post' : 'the cover of a blog post, also its share card', heading: b ? head : P.title, more: b ? '' : coverMore(P), body: b ? T(P.blocks[at - 1]) || g.gshows || '' : P.dek || '', after: b ? T(P.blocks[at + 1]).slice(0, 300) : '' }, size: wh, ratio: deskRatio(wh.join('x')), room: '', slug: b ? '' : P.slug || '',
         pages: pages, from: P.blocks.filter(function (q) { return q !== b && q.t === 'img' && (q.a || q.url); }).map(function (q) { return { src: q.a ? q.a.thumb : /^https?:/.test(q.url) ? q.url : N.SITE + q.url, label: q.alt || '', credit: q.credit || '' }; }), want: o && (o.what || o.page) ? { what: o.what, page: o.page } : null, prompt: /^SCREENSHOT:/i.test(g.gprompt || '') ? '' : g.gprompt || '',
         now: function () { var q = b || P.hero; return q.a ? q.a.preview || q.a.thumb : q.url ? (/^https?:/.test(q.url) ? q.url : N.SITE + q.url) : ''; }, own: function () { return b ? !!(b.a || b.url) : !!P.hero.a; }, credit: function () { return b ? b.credit || '' : P.hero.credit || ''; }, canBase: true, clearLabel: 'Take it off',
         set2: function (m) { return N.makeAsset(m.blob, 'picture.jpg').then(function (a) {
           var cr = m.made ? 'Illustration by NMX Labs' : m.credit || '', q = b || P.hero; q.a = a; if (b) { b.w = a.w; b.h = a.h; if (/^https?:/.test(b.url || '')) b.url = ''; b.gsrc = m.made ? 'made' : 'original'; } else if (P.heroGen) P.heroGen.gsrc = m.made ? 'made' : 'original';
-          if (cr && (!q.credit || q.credit === q.autoCredit || q.credit === 'Illustration by NMX Labs' || m.credit)) { q.credit = cr; q.creditUrl = m.creditUrl || ''; } q.autoCredit = cr; if (m.alt || !String(q.alt || '').trim()) q.alt = (m.alt || g.galt || g.gshows || '').slice(0, 125);
+          if (cr && (!q.credit || q.credit === q.autoCredit || q.credit === 'Illustration by NMX Labs' || m.credit)) { q.credit = cr; q.creditUrl = m.creditUrl || ''; } q.autoCredit = cr; if (m.alt || m.newAlt || !String(q.alt || '').trim()) q.alt = (m.alt || (m.newAlt ? '' : g.galt || g.gshows) || '').slice(0, 125);
           if (b) redrawBlocks(); else { redrawCover(); var ha = $('[data-f="hero.alt"]', root); if (ha) ha.value = P.hero.alt; var hc = $('[data-f="hero.credit"]', root); if (hc) hc.value = P.hero.credit; } }); },
         clear: function () { if (b) { b.a = null; b.url = ''; b.credit = ''; b.creditUrl = ''; redrawBlocks(); } else { P.hero.a = null; redrawCover(); } },
         said: function (x) { if (x.prompt && b) { if (!/^SCREENSHOT:/i.test(b.gprompt || '')) b.gprompt = x.prompt; } else if (x.prompt && P.heroGen) { P.heroGen.gprompt = x.prompt; P.heroGen.edited = true; } }, setWant: function (w) { g.orig = { what: w.what, page: w.page, image: '', credit: '' }; if (b) { b.gsrc = 'original'; b.gprompt = 'SCREENSHOT: take it from ' + (w.page || 'the official page') + ': ' + w.what; } }, closed: function () { if (b) redrawBlocks(); else redrawCover(); } });
@@ -7321,7 +7323,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       if (act === 'picai' || act === 'coverai') {                                                          // v74
         readAllBlocks(); var px = act === 'picai' ? blk(t) : null; if (act === 'picai' && !px) return;
         var ha0 = $('[data-f="hero.alt"]', root); if (ha0 && act === 'coverai') getP().hero.alt = ha0.value;
-        var after0 = px ? px.el : $('#coverBox', root);
+        var after0 = px ? px.el : $('#coverBox', root); N.REF_GO = function () { picWin(getP(), px ? px.b : null, 'ref'); };            // v168: the way from the helper window to his own reference
         busy(true, 'The AI is checking this ' + (px ? 'picture' : 'cover') + '…');
         N.aiPicture(getP(), px ? px.i : 'cover').then(function (r) { busy(false); showPicSug(r, act === 'picai' ? ($('.blk[data-id="' + r.id + '"]', root) || after0) : $('#coverBox', root)); }).catch(function (e2) { busy(false); if (!e2 || !e2.stopped) fail(e2); });
         return;
@@ -7371,6 +7373,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
       if (act === 'gencopy') { readBlock(x); copyText(genText(x.b, { base: x.b.gbase ? fullURL(picNow(x.b, '')) : '' })); return; }                               // v63
       if (act === 'up' || act === 'down') { readBlock(x); var j = x.i + (act === 'up' ? -1 : 1); if (j < 0 || j >= P.blocks.length) return; P.blocks.splice(j, 0, P.blocks.splice(x.i, 1)[0]); redrawBlocks(); return; }
       if (act === 'del') { if ((N.text(x.b.html) || x.b.a || x.b.url) && !confirm('Delete this block?')) return; P.blocks.splice(x.i, 1); if (P.faqAt > x.i) P.faqAt--; redrawBlocks(); return; }
+      if (act === 'picref') { readBlock(x); return picWin(P, x.b, 'ref'); }                                // v168
       if (act === 'picwin') { readBlock(x); return picWin(P, x.b); }                                       // v131
       if (act === 'replace') { N.pickImage().then(function (f) { if (!f) return; busy(true, 'Reading the picture…'); N.makeAsset(f, f.name).then(function (a) { readBlock(x); x.b.a = a; x.b.w = a.w; x.b.h = a.h; if (!String(x.b.alt || '').trim() && (x.b.galt || x.b.gshows)) x.b.alt = (x.b.galt || x.b.gshows).slice(0, 125); busy(false); redrawBlocks(); }).catch(fail); }); return; }
       if (act === 'imglink') { readBlock(x); linkPicture(x.b).then(function (ok) { if (ok) redrawBlocks(); }); return; }
@@ -7383,6 +7386,7 @@ len1=val.length;len1>k;k++)item=val[k],childNode={},childNode[key]=item,lastChil
         if (act === 'row-' && r.length > 1) r.pop(); if (act === 'col-' && w > 1) r.forEach(function (row) { row.pop(); });
         redrawBlocks(); return;
       }
+      if (act === 'coverref') { readAllBlocks(); return picWin(P, null, 'ref'); }                          // v168
       if (act === 'coverwin') { readAllBlocks(); return picWin(P, null); }                                  // v131
       if (act === 'cover') { N.pickImage().then(function (f) { if (!f) return; busy(true, 'Reading the picture…'); N.makeAsset(f, f.name).then(function (a) { P.hero.a = a; if (P.heroGen && !String(P.hero.alt || '').trim()) { var ha = $('[data-f="hero.alt"]', root); P.hero.alt = (P.heroGen.galt || P.heroGen.gshows || '').slice(0, 125); if (ha) ha.value = P.hero.alt; } busy(false); redrawCover(); }).catch(fail); }); return; }
       if (act === 'coverlink') {
@@ -15592,7 +15596,7 @@ window.Mp4Muxer = Mp4Muxer;
   });
   nav.appendChild(en);
   // v52: the research desk comes first
-  var GROUPS = [['Plan', ['today', 'review', 'sheet:aanya', 'calendar', 'analysis', 'google']], ['Find', ['scoop', 'flywheel', 'newsresearch', 'blogresearch', 'ytideas', 'trends']], ['Make', ['promote', 'outreachx', 'affiliate', 'news', 'new', 'sx:stories', 'social', 'sheet:room', 'publish']],   // v122: by what you are doing
+  var GROUPS = [['Plan', ['today', 'review', 'sheet:aanya', 'calendar', 'analysis', 'google', 'learners']], ['Find', ['scoop', 'flywheel', 'newsresearch', 'blogresearch', 'ytideas', 'trends']], ['Make', ['promote', 'outreachx', 'affiliate', 'news', 'new', 'sx:stories', 'social', 'sheet:room', 'publish']],   // v122: by what you are doing
     ['Manage', ['editnews', 'edit', 'videos', 'home', 'remove', 'files', 'principles']]];   // v65: Remove; v101: YouTube ideas
   function find(k) {
     var kids = nav.children;
@@ -26172,7 +26176,7 @@ html body,body .app,main{background:var(--cv-page)}
   function ask(o, note, k) {
     K = k || K;
     return new Promise(function (res, rej) {
-      var title = clean(o.label || o.title) || 'Ask the AI', tpl = k.prompt, rk = window.NMX_ROOM ? window.NMX_ROOM.kindOf(tpl) : null, j = { id: 'j' + Date.now() + (seq++), check: o.check, title: title, tpl: tpl, rk: rk, seed: '', prompt: rk ? window.NMX_ROOM.fill(tpl) : tpl, json: o.json !== false, search: o.search || 0, attach: o.attach, attachName: o.attachName, note: note || '',
+      var title = clean(o.label || o.title) || 'Ask the AI', tpl = k.prompt, rk = window.NMX_ROOM ? window.NMX_ROOM.kindOf(tpl) : null, j = { id: 'j' + Date.now() + (seq++), check: o.check, title: title, tpl: tpl, rk: rk, seed: '', prompt: rk ? window.NMX_ROOM.fill(tpl) : tpl, json: o.json !== false, search: o.search || 0, attach: o.attach, attachName: o.attachName, picref: !!o.picref, note: note || '',
         parse: k.parse, readText: o.readText, res: res, rej: rej, at: Date.now(), sent: 0, text: '', state: 'new', view: view(), keys: keysIn(k.prompt), write: k.write };
       if (rk && rk.k === 'b' && j.json) { j.kw = words2(); j.prompt = seal(j, j.prompt); }                                // v161
       var prev = HIST.filter(function (h) { return h.title === title && h.answer && Date.now() - h.up < 864e5; })[0]; if (prev) j.prev = prev;
@@ -26280,7 +26284,7 @@ html body,body .app,main{background:var(--cv-page)}
     } else {
       h += inside(j) + tellHTML(j) + '<div class="aid-step' + (j.sent ? ' did' : '') + '"><button type="button" class="aid-go' + (j.sent ? ' soft' : '') + '" data-ad="send" data-pp="open">' + (j.sent ? 'Copy it again and open ' : 'Copy the prompt and open ') + e(c[1]) + '</button>' +
         '<div class="aid-mini"><select data-ad="chat" data-pp="chat" aria-label="Which AI chat">' + K.CHATS.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === c[0] ? ' selected' : '') + '>' + e(x[1]) + '</option>'; }).join('') + '</select><button type="button" class="aid-link" data-ad="copy" data-pp="copy">Copy only</button><button type="button" class="aid-link" data-ad="see">' + (j.see ? 'Hide the prompt' : 'See the prompt') + '</button></div>' +
-        (j.attach ? '<div class="aid-att"><img src="' + e(j.attach) + '" alt=""><p class="aid-p"><b>The AI needs this picture too.</b> Copy it and paste it in the chat, before the prompt or right after it.<br><button type="button" class="aid-go soft" data-attcopy="' + e(j.attach) + '">Copy the picture</button> <a href="' + e(j.attach) + '" download="' + e(j.attachName || 'picture.jpg') + '" target="_blank" rel="noopener">or download it</a></p></div>' : '') +
+        (j.attach ? '<div class="aid-att"><img src="' + e(j.attach) + '" alt=""><p class="aid-p"><b>The AI needs this picture too.</b> Copy it and paste it in the chat, before the prompt or right after it.<br><button type="button" class="aid-go soft" data-attcopy="' + e(j.attach) + '">Copy the picture</button> <a href="' + e(j.attach) + '" download="' + e(j.attachName || 'picture.jpg') + '" target="_blank" rel="noopener">or download it</a></p></div>' : '') + (j.picref ? '<p class="aid-p">This one only judges the picture, in words, so leave “Create image” off.' + (window.NMX_REF && window.NMX.REF_GO ? ' <button type="button" class="aid-link" data-ad="myref">Want it to look like a picture of yours? Start from your reference</button>' : '') + '</p>' : '') +
         (j.msg ? '<p class="aid-p" role="status">' + j.msg + '</p>' : '') + (j.prev && !j.sent ? '<p class="aid-p">An answer to this from ' + ago(j.prev.up) + ' is still here. <button type="button" class="aid-link" data-ad="prev">Use that one</button></p>' : '') + '</div>' +
         '<div class="aid-drop' + (j.back ? ' hot' : '') + '"><button type="button" class="aid-paste" data-ad="paste">' + (j.more || j.cutoff ? 'Paste the rest' : 'Paste the answer') + '</button><small>' + (j.sent && autoOn() ? 'Copy the answer and come back: once you allow it, I pick it up myself.' : (matchMedia('(pointer:coarse)').matches ? 'Copy the answer in the chat, come back and tap this.' : 'Or press Ctrl V anywhere on this page.')) + '</small>' +
         '<textarea data-ad="answer" data-pp="answer" rows="2" placeholder="It can also go here" aria-label="The AI’s answer"></textarea></div>' +
@@ -26306,6 +26310,7 @@ html body,body .app,main{background:var(--cv-page)}
       var b = ev.target.closest('button'); if (!b) return; var j = job(CUR), a = b.getAttribute('data-ad'); if (!j) return;
       if (b.hasAttribute('data-adtab')) { stop(j); CUR = b.getAttribute('data-adtab'); return draw(); }
       if (b.hasAttribute('data-adw')) { var w = b.getAttribute('data-adw'); j.picks = j.picks || []; if (j.picks.indexOf(w) > -1) j.picks = j.picks.filter(function (x) { return x !== w; }); else j.picks.push(w); return draw(); }
+      if (a === 'myref') { drop(j); if (window.NMX.REF_GO) window.NMX.REF_GO(); return; }                                    // v168
       if (a === 'send') return send(j, true); if (a === 'copy') return send(j, false); if (a === 'paste') return paste();
       if (a === 'min') { stop(j); MIN = true; return draw(); } if (a === 'drop') return drop(j);
       if (a === 'use') { var t = el.querySelector('[data-ad="answer"]'); if (t && t.value.trim()) { j.text = t.value; read(j); if (!j.ok) return draw(); } return use(j); }
@@ -26836,7 +26841,7 @@ html body,body .app,main{background:var(--cv-page)}
       '<div class="gl-c"><h3>Nine things to look at after an update</h3><ol class="gg-9">' + nine().map(function (x) { return '<li><button type="button" data-ggto="' + x[3] + '">' + dot(x[2]) + '<span><b>' + e(x[0]) + '</b><small>' + e(x[1]) + '</small></span></button></li>'; }).join('') + '</ol></div>' +
       '<div class="gl-c" id="ggFix"><h3>Fix these first</h3>' + (F.length ? '<ol class="gg-f">' + F.map(function (x, i) { return '<li><span><b>' + e(x.t) + '</b><small>' + e(x.s) + '</small></span>' + b_('data-ggdo="' + i + '"', x.a[2], i === 0) + '</li>'; }).join('') + '</ol>' : '<p>' + (S.c ? 'Nothing is waiting. Look again after the next update.' : e(S.cErr || 'Reading the site’s own list…')) + '</p>') + '</div>' +
       '<div class="gl-c" id="ggAI"><h3>The full check-up</h3>' + (A ? '<p class="gg-say">' + e(A.read) + '</p>' + (A.fixes.length ? '<ol class="gg-f">' + A.fixes.map(function (x, i) { var u = String(x.page || '').replace(/^https?:\/\/[^/]+/, ''), p = P().filter(function (q) { return q.u === u; })[0]; return '<li><span><b>' + e(x.do) + '</b><small>' + e([p ? '“' + cut(name(p), 70) + '”' : u, x.why, x.time].filter(Boolean).map(function (s) { s = String(s).trim().replace(/\.$/, ''); return s.charAt(0).toUpperCase() + s.slice(1); }).join('. ')) + '.' + '</small></span>' + (p && isPost(p) ? b_('data-ggfresh="' + e(u) + '"', 'Open the post') : u ? '<a class="btn btn--sm" href="' + e(u) + '" target="_blank" rel="noopener">Open the page</a>' : '') + '</li>'; }).join('') + '</ol>' : '') + (A.searches.length ? '<details class="gg-de"><summary>What the live results show for ' + n_(A.searches.length, 'search', 'searches') + '</summary><ul class="gg-s">' + A.searches.map(function (x) { return '<li><b>' + e(x.search) + '</b><span>' + e([x.wins, x.shows, x.gap].filter(Boolean).join(' ')) + (/^https:/.test(x.link || '') ? ' <a href="' + e(x.link) + '" target="_blank" rel="noopener">See it</a>' : '') + '</span></li>'; }).join('') + '</ul></details>' : '') + (A.leave.length ? '<p class="gl-ft">Leave alone: ' + e(A.leave.map(function (x) { var u = String(x.page || '').replace(/^https?:\/\/[^/]+/, ''), p = P().filter(function (q) { return q.u === u; })[0]; return p ? '“' + cut(name(p), 60) + '”' : u; }).join(', ')) + '.</p>' : '') : '<p>Your AI gets everything on this screen and opens the live results for our main searches: what people want now, who stands above us, and what to fix in which order.' + (S.sc ? '' : ' It says more once Search Console is read.') + '</p>') + '<div class="row">' + b_('id="ggAsk"' + (S.aiBusy ? ' disabled' : ''), S.aiBusy ? 'Waiting for the reply…' : A ? 'Do it again' : 'Start the check-up', !A) + (A ? '<small>From ' + nice(new Date(A.at + IST).toISOString().slice(0, 10)) + '</small>' : '') + '</div>' + (S.aiMsg ? '<p class="gl-ft">' + e(S.aiMsg) + '</p>' : '') + '</div>' +
-      '<div class="gl-c"><h3>What Google asks for, and how we hold it<small>each name opens Google’s own page about it</small></h3><ul class="gg-9 gg-ru">' + rules().map(function (x) { return '<li><div>' + dot(x[0]) + '<span><b><a href="' + x[3] + '" target="_blank" rel="noopener">' + e(x[1]) + '</a></b><small>' + e(x[2]) + '</small></span></div></li>'; }).join('') + '</ul></div>';
+      '<div class="gl-c"><h3>What Google asks for, and how we hold it<small>each name opens Google’s own page about it</small></h3><ul class="gg-9 gg-ru">' + rules().map(function (x) { return '<li><div>' + dot(x[0]) + '<span><b><a href="' + x[3] + '" target="_blank" rel="noopener">' + e(x[1]) + '</a></b><small>' + e(x[2]) + '</small></span></div></li>'; }).join('') + '</ul></div>' + (window.NMX_RATE ? window.NMX_RATE.html() : '');
   }
   function pagesRoom() {
     if (!S.c) return '<div class="gl-c"><h3>Our pages</h3><p>' + e(S.cErr || 'Reading the site’s own list…') + '</p></div>';
@@ -28518,7 +28523,7 @@ html body,body .app,main{background:var(--cv-page)}
   }
   function link() {                                                     // …/creator/#find=youtube:Topic, from the phone app: opens the desk with the topic in the box, starts nothing
     var sl = /^#slot=([^&]{3,140})$/.exec(location.hash); if (sl) { var id0 = safe(function () { return decodeURIComponent(sl[1]); }, ''), n0 = 0; safe(function () { history.replaceState(null, '', location.pathname + location.search); }); (function go0() { if (K() && K().work && SH().toIdeas) return K().work(id0).catch(function (er) { N.toast('That entry couldn’t be opened: ' + er.message, true); }); if (n0++ < 60) setTimeout(go0, 300); })(); return; }      // v131
-    var m = /^#find=(youtube|news|blog):(.{1,600})$/.exec(location.hash), w = /^#open=(today|review|google|calendar|ytideas|analysis|flywheel|scoop|news|newsresearch|blogresearch|new|stories|social|publish|trends|home|settings|room)$/.exec(location.hash), n = 0, t = ''; if (!m && !w) return; if (m) t = safe(function () { return decodeURIComponent(m[2]); }, ''); safe(function () { history.replaceState(null, '', location.pathname + location.search); }); if (m && !t) return;
+    var m = /^#find=(youtube|news|blog):(.{1,600})$/.exec(location.hash), w = /^#open=(today|review|learners|google|calendar|ytideas|analysis|flywheel|scoop|news|newsresearch|blogresearch|new|stories|social|publish|trends|home|settings|room)$/.exec(location.hash), n = 0, t = ''; if (!m && !w) return; if (m) t = safe(function () { return decodeURIComponent(m[2]); }, ''); safe(function () { history.replaceState(null, '', location.pathname + location.search); }); if (m && !t) return;
     (function go() { if (SH().toIdeas && K()) return take(w ? { screen: w[1] } : { screen: { youtube: 'ytideas', news: 'newsresearch', blog: 'blogresearch' }[m[1]], topic: B.cut(t, 300) }); if (n++ < 60) setTimeout(go, 300); })();
   }
   function fabDot() { if (fab) fab.classList.toggle('dot', !S.open && A.msgs.some(function (m) { return m.state === 'failed' && !m.off; })); }
@@ -29129,13 +29134,14 @@ html body,body .app,main{background:var(--cv-page)}
     return h;
   }
   function draw() {
-    if (!box) return; var t = S.tab, CV = window.NMX_COVER, T = (CV ? [['idea', 'Ideas']] : []).concat([['real', 'The real thing'], ['make', 'Make one']]).concat((A.from || []).length ? [['post', 'From the post']] : []);
-    $('.px-tb', box).innerHTML = T.map(function (x) { return '<button type="button" role="tab" data-pxt="' + x[0] + '" aria-selected="' + (x[0] === t) + '">' + x[1] + '</button>'; }).join('');
-    var bd = $('.px-bd', box), top = bd.scrollTop; bd.innerHTML = t === 'idea' && CV ? CV.html(A, S.cv) : t === 'real' ? realHTML() : t === 'post' ? postHTML() : makeHTML(); if (t === 'idea') bd.scrollTop = top; side();
+    if (!box) return; var t = S.tab, CV = window.NMX_COVER, T = (CV ? [['idea', 'Ideas']] : []).concat([['real', 'The real thing'], ['make', 'Make one']]).concat(window.NMX_REF ? [['ref', 'From my reference']] : []).concat((A.from || []).length ? [['post', 'From the post']] : []);
+    $('.px-tb', box).innerHTML = T.map(function (x) { return '<button type="button" role="tab" data-pxt="' + x[0] + '" aria-selected="' + (x[0] === t) + '">' + x[1] + '</button>'; }).join(''); var on1 = $('.px-tb [aria-selected=true]', box); if (on1) $('.px-tb', box).scrollLeft = Math.max(0, on1.offsetLeft - $('.px-tb', box).offsetLeft - 60);
+    var bd = $('.px-bd', box), top = bd.scrollTop; bd.innerHTML = t === 'idea' && CV ? CV.html(A, S.cv) : t === 'real' ? realHTML() : t === 'post' ? postHTML() : t === 'ref' && window.NMX_REF ? window.NMX_REF.html(A, S.rf) : makeHTML(); if (t === 'ref') bd.scrollTop = top; if (t === 'idea') bd.scrollTop = top; side();
   }
   function hx() {                                                        // v162: what the ideas tab may use of this window
     var me = A, keepIt = function () { var c = Object.assign({}, S.cv, { asking: false, at: Date.now() }); keep('opt:' + me.key + ':cover', c); };
-    return { draw: function () { if (box && A === me) draw(); }, save: keepIt, later: function () { clearTimeout(S.cvT); S.cvT = setTimeout(keepIt, 500); }, toast: toast, api: api, copy: copyText,
+    return { put: put, files: pickFiles, fromClip: fromClipboard, copyImage: copyImage, shrink: shrink, data: data, saveRef: function () { var c = Object.assign({}, S.rf, { at: Date.now() }); delete c.tm; keep('opt:' + me.key + ':ref', c); },          // v168
+      draw: function () { if (box && A === me) draw(); }, save: keepIt, later: function () { clearTimeout(S.cvT); S.cvT = setTimeout(keepIt, 500); }, toast: toast, api: api, copy: copyText,
       clip: function (m, then) { return fromClipboard().then(function (L) { return put(L[0], m); }).then(then, function (x) { toast(x.message, true); }); }, grab: function (u, p) { return N.grabImage ? N.grabImage({ kind: 'web', src: u, image: u, page: p || u, isImage: true }) : fetch(u).then(function (r) { return r.blob(); }); } };
   }
   function side() {
@@ -29180,16 +29186,17 @@ html body,body .app,main{background:var(--cv-page)}
 
   function shut() { if (!box) return; box.remove(); box = null; seq++; D.removeEventListener('keydown', key, true); D.removeEventListener('paste', onPaste, true); var c = A && A.closed; if (backTo && backTo.isConnected) backTo.focus({ preventScroll: true }); if (c) c(); }
   function key(ev) { if (ev.key === 'Escape' && !D.querySelector('dialog[open]') && !D.querySelector('.ai-desk:not([hidden])')) { ev.stopPropagation(); shut(); } }
-  function onPaste(ev) { if (!box || !ev.clipboardData) return; var f = [].slice.call(ev.clipboardData.files || []).filter(function (x) { return /^image\//.test(x.type); }); if (!f.length) return; ev.preventDefault(); put(f[0], { made: /make|idea/.test(S.tab), alt: S.alt || '' }); }
+  function onPaste(ev) { if (!box || !ev.clipboardData) return; var f = [].slice.call(ev.clipboardData.files || []).filter(function (x) { return /^image\//.test(x.type); }); if (!f.length) return; ev.preventDefault(); if (S.tab === 'ref' && window.NMX_REF) return window.NMX_REF.paste(f, A, S.rf, hx()); put(f[0], { made: /make|idea|ref/.test(S.tab), alt: S.alt || '' }); }
   function click(ev) {
     if (ev.target === box) return shut(); var b = ev.target.closest('button'); if (!b || b.disabled) return; var g = function (n) { return b.getAttribute(n); }, a = g('data-px');
     if (b.hasAttribute('data-pxx')) return shut(); if (b.hasAttribute('data-pxt')) { S.tab = g('data-pxt'); draw(); $('.px-bd', box).scrollTop = 0; if (S.tab === 'idea' && window.NMX_COVER) window.NMX_COVER.open(hx()); return; }
     if (S.tab === 'idea' && window.NMX_COVER && window.NMX_COVER.click(b, A, S.cv, hx())) return;          // v162
+    if (S.tab === 'ref' && window.NMX_REF && window.NMX_REF.click(b, A, S.rf, hx())) return;                 // v168
     if (b.hasAttribute('data-pxuse')) return useUrl(g('data-pxuse'), g('data-page'), g('data-site'), g('data-alt')); if (b.hasAttribute('data-pxfrom')) { var f = A.from[Number(g('data-pxfrom'))]; return fetch(f.src).then(function (r) { return r.blob(); }).then(function (x) { return put(x, { credit: f.credit || '', alt: f.label || '' }); }); }
     if (b.hasAttribute('data-pxcopy')) { b.disabled = true; return copyImage(g('data-pxcopy')).then(function () { b.disabled = false; toast('Picture copied. Paste it into your image AI in its turn.'); }, function () { b.disabled = false; window.open(g('data-pxcopy'), '_blank', 'noopener'); toast('This browser wouldn’t copy it, so it opened in a new tab: right-click it and choose Copy image.', true); }); }
     if (b.hasAttribute('data-pxdel')) { S.refs.splice(Number(g('data-pxdel')), 1); save(); return draw(); }
-    if (a === 'look') return look(); if (a === 'ai') return aiPrompt(); if (a === 'link') return link(); if (a === 'upload') return pickFiles().then(function (F) { if (F[0]) return put(F[0], { made: /make|idea/.test(S.tab), alt: S.alt || '' }); });
-    if (a === 'paste') return fromClipboard().then(function (L) { return put(L[0], { made: /make|idea/.test(S.tab), alt: S.alt || '' }); }, function (x) { toast(x.message, true); });
+    if (a === 'look') return look(); if (a === 'ai') return aiPrompt(); if (a === 'link') return link(); if (a === 'upload') return pickFiles().then(function (F) { if (F[0]) return put(F[0], { made: /make|idea|ref/.test(S.tab), alt: S.alt || '' }); });
+    if (a === 'paste') return fromClipboard().then(function (L) { return put(L[0], { made: /make|idea|ref/.test(S.tab), alt: S.alt || '' }); }, function (x) { toast(x.message, true); });
     if (a === 'copy') { save(); var K = desk(), r = ref(); if (K && r) K.used(r.file, A.setKey || A.key); return copyText(finalPrompt(), 'Prompt copied. In your image AI, paste the pictures under it first, in their order, then the prompt.'); }
     if (a === 'addref') return pickFiles(true).then(addRefs); if (a === 'pasteref') return fromClipboard().then(addRefs, function (x) { toast(x.message, true); });
     if (a === 'logo') { S.logo = !S.logo; save(); return draw(); } if (a === 'nobase') { S.base = null; return draw(); } if (a === 'base') { S.tab = 'make'; S.base = { src: A.now(), url: /^https?:/.test(A.now()) ? A.now() : 'the picture I attach', credit: A.credit ? A.credit() : '' }; S.tab = 'make'; return draw(); }
@@ -29200,14 +29207,15 @@ html body,body .app,main{background:var(--cv-page)}
     function go(e2) { var dx = (e2.clientX - x) / r.width, dy = (e2.clientY - y) / r.height; x = e2.clientX; y = e2.clientY; me.move(dx * 1.6, dy * 1.6); if (!busy) { busy = true; requestAnimationFrame(function () { busy = false; var c = me.preview && me.preview(); if (c && box) { pv.innerHTML = ''; pv.appendChild(c); } }); } }
     function end() { D.removeEventListener('pointermove', go); D.removeEventListener('pointerup', end); D.removeEventListener('pointercancel', end); me.move(0, 0, true); } D.addEventListener('pointermove', go); D.addEventListener('pointerup', end); D.addEventListener('pointercancel', end);
   }
-  function input(ev) { var t = ev.target; if (S.tab === 'idea' && window.NMX_COVER && window.NMX_COVER.input(t, S.cv, hx())) return; var x = t.getAttribute('data-pxs'), n = t.getAttribute('data-pxnote'); if (n != null) { S.refs[Number(n)].note = t.value; clearTimeout(S.t); S.t = setTimeout(save, 500); return; } if (t.getAttribute('data-px') === 'whole') { if (ev.type === 'change') { A.whole(t.checked); side(); } return; } if (!x) return; S[x] = t.value; clearTimeout(S.t); S.t = setTimeout(save, 400); if (t.tagName === 'SELECT') { if (x !== 'ref' && !S.touched) S.prompt = ''; draw(); } else if (x === 'prompt') S.touched = true; }
+  function input(ev) { var t = ev.target; if (S.tab === 'ref' && window.NMX_REF && window.NMX_REF.input(t, A, S.rf, hx())) return; if (S.tab === 'idea' && window.NMX_COVER && window.NMX_COVER.input(t, S.cv, hx())) return; var x = t.getAttribute('data-pxs'), n = t.getAttribute('data-pxnote'); if (n != null) { S.refs[Number(n)].note = t.value; clearTimeout(S.t); S.t = setTimeout(save, 500); return; } if (t.getAttribute('data-px') === 'whole') { if (ev.type === 'change') { A.whole(t.checked); side(); } return; } if (!x) return; S[x] = t.value; clearTimeout(S.t); S.t = setTimeout(save, 400); if (t.tagName === 'SELECT') { if (x !== 'ref' && !S.touched) S.prompt = ''; draw(); } else if (x === 'prompt') S.touched = true; }
   /* o: { key, title, about: { piece, heading, body, kind, before, after }, size: [w, h], ratio, room, pages: [{url,title}], from: [{src,label}], want: { what, page },
           set: { n, name, line, others }, setKey, setRef, news, now(), own(), credit(), preview() -> canvas, set2(m), clear(), clearLabel, said(m), setWant(w), closed(), tab } */
   function open(o) {
-    var cover = /:cover$/.test(o.key || ''); shut(); A = o; S = { cv: {}, tab: o.tab || (cover && !(o.want && o.want.what) && window.NMX_COVER ? 'idea' : '') || (o.want && o.want.what ? 'real' : (o.pages || []).length ? 'real' : 'make'), refs: [], logo: false, prompt: o.prompt || '', ref: '', shot: '', look: '', wish: '' }; backTo = D.activeElement;
+    var cover = /:cover$/.test(o.key || ''); shut(); A = o; S = { cv: {}, rf: {}, tab: o.tab || (cover && !(o.want && o.want.what) && window.NMX_COVER ? 'idea' : '') || (o.want && o.want.what ? 'real' : (o.pages || []).length ? 'real' : 'make'), refs: [], logo: false, prompt: o.prompt || '', ref: '', shot: '', look: '', wish: '' }; backTo = D.activeElement;
     box = D.createElement('div'); box.className = 'px-ov'; box.innerHTML = '<section class="px" role="dialog" aria-modal="true" aria-labelledby="pxT" tabindex="-1"><header><div><h2 id="pxT">' + e(cut(o.title.charAt(0).toUpperCase() + o.title.slice(1), 80)) + '</h2><p>' + e(cut((o.about || {}).heading || (o.about || {}).body || (o.about || {}).piece || '', 110)) + '</p></div><button type="button" class="px-x" data-pxx aria-label="Close">×</button></header><div class="px-g"><aside><div class="px-pv" style="aspect-ratio:' + o.size[0] + '/' + o.size[1] + '"></div><div class="px-has"></div><div class="px-row px-up"><button type="button" class="px-b" data-px="upload">Upload</button><button type="button" class="px-b" data-px="paste">Paste</button></div></aside><div class="px-r"><div class="px-tb" role="tablist"></div><div class="px-bd"></div></div></div></section>';
-    D.body.appendChild(box); box.addEventListener('click', click); box.addEventListener('input', input); box.addEventListener('change', input); box.addEventListener('pointerdown', drag); D.addEventListener('keydown', key, true); D.addEventListener('paste', onPaste, true); draw(); $('.px', box).focus({ preventScroll: true });
+    D.body.appendChild(box); box.addEventListener('click', click); box.addEventListener('input', input); box.addEventListener('change', input); box.addEventListener('pointerdown', drag); ['dragover', 'dragleave', 'drop'].forEach(function (x) { box.addEventListener(x, function (ev) { if (S.tab === 'ref' && window.NMX_REF) window.NMX_REF.drop(ev, A, S.rf, hx()); }); }); D.addEventListener('keydown', key, true); D.addEventListener('paste', onPaste, true); draw(); $('.px', box).focus({ preventScroll: true });
     var me = box; kept(k('make')).then(function (v) { if (!v || box !== me) return; ['shot', 'look', 'wish', 'ref', 'refs', 'logo', 'alt'].forEach(function (x) { if (v[x] != null) S[x] = v[x]; }); if (!o.prompt && v.prompt) S.prompt = v.prompt; S.refs = S.refs || []; draw(); });
+    kept('opt:' + o.key + ':ref').then(function (v) { if (!v || box !== me || (S.rf.L || []).length) return; S.rf = v; if (S.tab === 'ref') draw(); });                // v168
     if (window.NMX_COVER) kept('opt:' + o.key + ':cover').then(function (v) { if (box !== me) return; if (v) { S.cv = Object.assign(v, S.cv, { asking: false }); if (S.tab === 'idea') draw(); } if (S.tab === 'idea') window.NMX_COVER.open(hx()); });   // v162
   }
   window.NMX_PIC = { open: open, close: shut, keep: keep, kept: kept, shrink: shrink, copyText: copyText, ORIGINAL: ORIGINAL, brand: brand, host: host, promptFor: function (o, s) { var A0 = A, S0 = S; A = o; S = Object.assign({ refs: [], logo: false, prompt: '', ref: '', shot: '', look: '' }, s || {}); var t = finalPrompt(); A = A0; S = S0; return t; } };
@@ -30416,8 +30424,8 @@ html body,body .app,main{background:var(--cv-page)}
 </script>
 <script src="/dashboard/creator/find-pick.js?v=152"></script>
 <link rel="stylesheet" href="/assets/affiliate.css?v=167">
-<script src="/assets/affiliate.js?v=167"></script>
-<script src="/dashboard/affiliate.js?v=167"></script>
+<script src="/assets/affiliate.js?v=168"></script>
+<script src="/dashboard/affiliate.js?v=168"></script>
 <script src="/dashboard/creator/outreachx-phone.js?v=155"></script>
 <script src="/dashboard/creator/approvals.js?v=167"></script>
 <script src="/dashboard/creator/outreachx.js?v=167"></script>
@@ -30425,6 +30433,9 @@ html body,body .app,main{background:var(--cv-page)}
 <script src="/dashboard/creator/share.js?v=167"></script>
 <script src="/dashboard/creator/edits.js?v=167"></script>
 <script src="/dashboard/creator/talk.js?v=167"></script>
+<script src="/dashboard/creator/refs.js?v=168"></script>
+<script src="/dashboard/creator/rate.js?v=168"></script>
+<script src="/dashboard/creator/learners.js?v=168"></script>
 <script>/* v122 (22 Dec 2026): the shell. Today (the first screen), search and commands, settings, help, and the phone layout. */
 (function () {
   'use strict';
@@ -30548,7 +30559,7 @@ html body,body .app,main{background:var(--cv-page)}
   function n_(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
   function facts() {
     var F = window.NMX_FLY, Y = window.NMX_YT_IDEAS, A = window.NMX_AIDESK;
-    return { rev: window.NMX_REVIEW ? safe(window.NMX_REVIEW.facts, null) : null, goog: window.NMX_GOOG ? safe(window.NMX_GOOG.today, null) : null, scoop: window.NMX_SCOOP ? safe(window.NMX_SCOOP.facts, null) : null, fly: F ? safe(F.facts, null) : null, yt: Y && Y.brief ? safe(Y.brief, null) : null, th: Y && Y.threads ? safe(Y.threads, []) : [], aa: window.NMX_DESK && window.NMX_DESK.aanya ? safe(window.NMX_DESK.aanya, null) : null, jobs: A ? A.jobs() : [], lost: A ? A.lost() : [], queue: safe(function () { return window.NMX_NEWS.NS.queue; }, []) || [], draft: DRAFT,
+    return { rev: window.NMX_REVIEW ? safe(window.NMX_REVIEW.facts, null) : null, goog: window.NMX_GOOG ? safe(window.NMX_GOOG.today, null) : null, lrn: window.NMX_LRN ? safe(window.NMX_LRN.today, null) : null, scoop: window.NMX_SCOOP ? safe(window.NMX_SCOOP.facts, null) : null, fly: F ? safe(F.facts, null) : null, yt: Y && Y.brief ? safe(Y.brief, null) : null, th: Y && Y.threads ? safe(Y.threads, []) : [], aa: window.NMX_DESK && window.NMX_DESK.aanya ? safe(window.NMX_DESK.aanya, null) : null, jobs: A ? A.jobs() : [], lost: A ? A.lost() : [], queue: safe(function () { return window.NMX_NEWS.NS.queue; }, []) || [], draft: DRAFT,
       post: safe(function () { return N.postsList().filter(function (p) { return p.status === 'published' && p.date <= N.todayIST(); }).sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); })[0]; }, null) };
   }
   function steps(f) {                                                // everything that could be next, most urgent first
@@ -30559,6 +30570,7 @@ html body,body .app,main{background:var(--cv-page)}
     if (f.scoop) add(90, f.scoop.n === 1 ? 'A story just broke at the source' : f.scoop.n + ' stories broke in the last few hours', '“' + cut(f.scoop.one.title, 110) + '”, ' + f.scoop.one.source + ', ' + since(f.scoop.one.seen) + '.', f.scoop.n === 1 ? 'Write it first' : 'See them', function () { if (f.scoop.n === 1) window.NMX_SCOOP.write(f.scoop.one); else go('scoop'); });   // v123
     if (f.rev && f.rev.n) add(89, 'Review ' + [f.rev.news ? n_(f.rev.news, 'news story', 'news stories') : '', f.rev.blog ? n_(f.rev.blog, 'blog topic', 'blog topics') : '', f.rev.cm ? n_(f.rev.cm, 'comment', 'comments') : ''].filter(Boolean).join(' and '), f.rev.news || f.rev.blog ? 'Researched, checked and waiting for your yes or no.' : 'A reader wrote to you. It shows on the site once you say yes.', 'Review them', function () { go('review'); });   // v132
     if (f.goog) add(f.goog.w, f.goog.t, f.goog.s, f.goog.b, f.goog.go);                      // v133
+    if (f.lrn) add(f.lrn.w, f.lrn.t, f.lrn.s, f.lrn.b, f.lrn.go);                          // v168
     if (f.queue.length) add(88, 'Publish ' + n_(f.queue.length, 'news story', 'news stories'), 'Written and in your upload list. They go live when you save them to the site.', 'Review and save', function () { go('news'); });
     if (f.fly && f.fly.on) {
       if (f.fly.sent) add(84, 'Write up ' + n_(f.fly.sent, 'story you picked', 'stories you picked'), 'Sent from the Flywheel and waiting in News Research.', 'Write them', function () { go('newsresearch'); });
@@ -30620,7 +30632,7 @@ html body,body .app,main{background:var(--cv-page)}
   }
 
   /* ---------------------------------------------------------------- the frame: rail, top bar, thumb bar */
-  var GROUP = { find: ['Find', ['scoop', 'flywheel', 'newsresearch', 'blogresearch', 'ytideas', 'trends']], make: ['Make', ['promote', 'outreachx', 'affiliate', 'news', 'new', 'stories', 'social', 'room', 'publish']], plan: ['Plan', ['review', 'calendar', 'analysis', 'google']] };
+  var GROUP = { find: ['Find', ['scoop', 'flywheel', 'newsresearch', 'blogresearch', 'ytideas', 'trends']], make: ['Make', ['promote', 'outreachx', 'affiliate', 'news', 'new', 'stories', 'social', 'room', 'publish']], plan: ['Plan', ['review', 'calendar', 'analysis', 'google', 'learners']] };
   function groupOf(v) { for (var k in GROUP) if (GROUP[k][1].indexOf(v) > -1) return k; return v === 'today' ? 'today' : 'menu'; }
   function navSheet(k) {
     var all = k === 'menu' ? $$('.rail .nav button').filter(function (b) { return !/^(today)$/.test(b.getAttribute('data-view')); }) : GROUP[k][1].map(navBtn).filter(Boolean), tip = function (b) { return (b.getAttribute('data-gd-tip') || '').replace(/^(Find|Plan|Spread|Learn|Site|Make): ?/, ''); };
@@ -30637,6 +30649,7 @@ html body,body .app,main{background:var(--cv-page)}
     if (window.NMX_PUB) window.NMX_PUB.mount();                         // v126
     if (window.NMX_REVIEW) window.NMX_REVIEW.mount();                   // v132
     if (window.NMX_GOOG) window.NMX_GOOG.mount();                       // v133
+    if (window.NMX_LRN) window.NMX_LRN.mount();                         // v168
     if (window.NMX_PROMO) window.NMX_PROMO.mount();                     // v136
     if (window.NMX_OX) window.NMX_OX.mount(); if (window.NMX_AFF) window.NMX_AFF.mount();                           // v151: OutreachX (dashboard/creator/outreachx.js)
     if (window.NMX_SCOOP) window.NMX_SCOOP.mount();                     // v123: before the rail is read

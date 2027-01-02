@@ -69,6 +69,8 @@ homepage and blog describe the publication first.
 v73 (11 Dec 2026, scripts/dash_v73.py): dashboard/pages.json (each live page's name, so the dashboard says "Homepage"
 instead of "/") and, once a week on GitHub, dashboard/devices/ (phone names from Google Play's device list).
 
+v168 (2 Jan 2027): nothing of a lesson shows without the Workshop pass, a small box with Google's logo where a piece ends (google_v168.py), and new words for the
+       affiliate boxes.
 v167 (2 Jan 2027): sources carry a plain asterisk in the text's own letters, a brand's box says underneath what we get and nothing stands at the start of an
 article, /first-look/ is the page people get to read an article before it is out (they can change it there), and links in comments are links.
 v166 (2 Jan 2027): the small mark behind a fact that opens its sources is a star now (scripts/embeds_v159.py), a brand's box is as wide as the text and can
@@ -232,6 +234,11 @@ try:
 except Exception as _e:
     firstlook_v167 = None
     print('::warning::firstlook_v167.py missing or broken: ' + str(_e))
+try:
+    import google_v168      # v168: /assets/google.json, the link people can rate us at
+except Exception as _e:
+    google_v168 = None
+    print('::warning::google_v168.py missing or broken: ' + str(_e))
 try:
     import comments_v167    # v167: Like, Reply and Share under every comment
 except Exception as _e:
@@ -1314,6 +1321,11 @@ def main():
         except Exception as e: print('v159 sources and tablets skipped: ' + str(e))
         CHANGED.extend(embeds_v159.WRITTEN)
         for note in embeds_v159.NOTES: print('v159: ' + note)
+    if google_v168:                                                    # v168
+        try: google_v168.run()
+        except Exception as e: print('v168 Google link skipped: ' + str(e))
+        CHANGED.extend(google_v168.WRITTEN)
+        for note in google_v168.NOTES: print('v168: ' + note)
     if comments_v167:                                                  # v167: after every page is written
         try: comments_v167.run()
         except Exception as e: print('v167 comments skipped: ' + str(e))

@@ -236,7 +236,7 @@ def build_lesson(x, lessons):
     if gated:
         try:
             import school_v137 as sc; g_ts = sc.data(dt.datetime.now(IST).date().isoformat())
-            wall = '</div>\n<div class="shp wl">' + sc.gate(g_ts, 'read', 'Read on', f'The rest of this lesson opens with your Workshop pass, and so do the {sum(len(t["lessons"]) for t in g_ts)} hands-on lessons.') + '</div>\n<div class="sl-in wl-in" id="practice"><p class="hi" data-hi hidden tabindex="-1"></p><div class="prose">\n'
+            wall = '</div>\n<div class="shp wl">' + sc.gate(g_ts, 'read', 'Open this lesson', f'Your Workshop pass opens it, and the {sum(len(t["lessons"]) for t in g_ts)} hands-on lessons with it.') + '</div>\n<div class="sl-in wl-in" id="practice"><p class="hi" data-hi hidden tabindex="-1"></p><div class="prose">\n'
             prose = prose[:cut[1]] + wall + prose[cut[1]:]; pcss = sc.CSS + '<style>.wl .gt{margin-top:44px}.wl-in{padding-top:0!important}.wl-in>.prose{margin-top:0}</style>\n'; pjs = sc.PASS + f'<script defer src="/assets/learn-shop.js?v={sc.VER}"></script>\n'
         except Exception as e: gated = False; print('written lesson stays open: ' + str(e))
     body = f'''<main class="wrap">
@@ -274,7 +274,7 @@ def build_lesson(x, lessons):
               {'@type': 'ListItem', 'position': 2, 'name': 'Learn', 'item': SITE + '/learn/'},
               {'@type': 'ListItem', 'position': 3, 'name': cs['title'], 'item': SITE + '/learn/' + x['course'] + '/'},
               {'@type': 'ListItem', 'position': 4, 'name': x['short'], 'item': SITE + url}]}]
-    if gated: ld[0]['isAccessibleForFree'] = False; ld[0]['hasPart'] = {'@type': 'WebPageElement', 'isAccessibleForFree': False, 'cssSelector': '.sl-in'}
+    if gated: ld[0]['isAccessibleForFree'] = False; ld[0]['hasPart'] = {'@type': 'WebPageElement', 'isAccessibleForFree': False, 'cssSelector': ['.sl-in', '.prose']}
     if quiz:                                                            # v6: the lesson quiz as schema.org Quiz
         ld.append({'@context': 'https://schema.org', '@type': 'Quiz', 'name': 'Check yourself: ' + x['short'], 'educationalLevel': 'Beginner',
                    'about': {'@type': 'Thing', 'name': cs['title']}, 'isPartOf': SITE + url,

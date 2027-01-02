@@ -111,7 +111,7 @@ import studio_v135 as _st
 GATE_JS = _st.ROOM + _st.PEEK + _st.SEEN
 CSS = f'<link rel="stylesheet" href="/assets/studio.css?v={VER}">\n<link rel="stylesheet" href="/assets/labs.css?v={VER}">\n<link rel="stylesheet" href="/assets/learn-shop.css?v={VER}">\n' + GATE_JS
 JS = f'<script type="module" src="/assets/labs.js?v={VER}"></script>\n<script defer src="/assets/paths.js?v={VER}"></script>\n<script defer src="/assets/learn-shop.js?v={VER}"></script>\n'
-PASS = f'<script defer src="/assets/pass-room.js?v={VER}"></script>\n<script defer src="/assets/learn-pass.js?v={VER}"></script>\n'
+PASS = f'<script defer src="/assets/pass-room.js?v=168"></script>\n<script defer src="/assets/learn-pass.js?v=168"></script>\n<script defer src="/assets/google-ask.js?v=168"></script>\n'
 AI = 'AI tools help us with research and first drafts. We check the facts against their sources before anything goes live.'
 def small(ps, tag='div'): return ''.join(f'<details><summary>{esc(q)}</summary><p>{esc(a)}</p></details>' for q, a in ps)
 
@@ -186,7 +186,7 @@ def lesson(BL, t, i, ts, vids):
            'isPartOf': {'@type': 'Course', 'name': t['title'], 'description': t['desc'], 'url': f"{SITE}/learn/{t['slug']}/", 'provider': ORG}, 'citation': [u for n, u in l.get('src', [])]},
           crumbs(('Home', '/'), ('Learn', '/learn/'), (t['title'], f"/learn/{t['slug']}/"), (l['short'], url))]
     if not l.get('src'): ld[0].pop('citation')
-    if not free: ld[0]['hasPart'] = {'@type': 'WebPageElement', 'isAccessibleForFree': False, 'cssSelector': '.sl-in'}          # the part that opens with a sign-up
+    if not free: ld[0]['hasPart'] = {'@type': 'WebPageElement', 'isAccessibleForFree': False, 'cssSelector': ['.sl-in', '.pd-a']}          # the part that opens with a sign-up
     ti = l['title'] if len(l['title']) > 50 else l['title'] + ' | NMX Labs'
     out(BL, f"learn/{l['slug']}/index.html", url, ti, clip(l['ans']), body, ld, share('l', l['slug']), 'article', '<script defer src="/assets/school.js"></script>\n' + PASS)
 

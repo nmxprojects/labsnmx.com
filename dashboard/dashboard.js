@@ -202,7 +202,7 @@
     indexRaw(); var SX = RAW._s;                                                                  // v10: channels and readers
     function chOf(r) { var x = SX[r[3]]; return x ? x.ch || '' : ''; }
     var CHS = {}; function chBucket(k) { return CHS[k] || (CHS[k] = { ses: {}, prev: {}, people: {}, days: zero() }); } CH_PINNED.forEach(chBucket);
-    var RD_P = {};
+    var RD_P = {}, PASSED = {};
     var GS = {}, AUTO = {}, LV = lvNew(), VW = vwNew();                                            // v131, v132
     function visitOk(r, skipCh) {
       return !(NOAUTO && looksAuto(SX[r[3]])) && !(F.dev && D(r[9]) !== F.dev) && !(F.br && D(r[10]) !== F.br) && !(F.co && D(r[12]) !== F.co) &&
@@ -219,7 +219,7 @@
     var dayPeople = {}, ev = {}, evDetail = [], clicks = {}, taps = 0, prevTaps = 0;
     var school = { learnViews: 0, playViews: 0, lessons: {}, quiz: 0, quizScore: 0, quizMax: 0, games: {}, done: 0 };
     RAW.visits.forEach(function (r) {
-      var ms = r[0] * 1000, type = D(r[1]), vid = D(r[2]);
+      var ms = r[0] * 1000, type = D(r[1]), vid = D(r[2]); if (vid && (type === 'learn_pass' || type === 'learn_back')) PASSED[r[2]] = 1;      // v168: whenever it was
       if (vid && !(vid in V.firstSeen)) V.firstSeen[vid] = ms;
       if (type === 'push_click') { var c = D(r[13]); clicks[c] = (clicks[c] || 0) + 1; if (ms >= start && ms <= end) taps++; else if (ms >= prevStart && ms <= prevEnd) prevTaps++; return; }
       if (type === 'pageview' && ms >= start && ms <= end && looksAuto(SX[r[3]])) AUTO[r[3]] = 1;
@@ -234,7 +234,7 @@
       lvAdd(LV, type, D(r[4]), D(r[13]), D(r[8]), vid || r[3], r[3]); if (type.indexOf('video_') === 0) vwAdd(VW, type, D(r[13]), vid || r[3], ms);
       if (type === 'pageview') {
         GS[r[3]] = 1; var day = dk(ms), p = D(r[4]); V.pv++; if (day in V.views) V.views[day]++;
-        if (vid && D(r[3])) { var rp = RD_P[r[2]] || (RD_P[r[2]] = { ses: {}, days: {}, pv: 0, last: 0, r: r }); rp.ses[r[3]] = 1; rp.days[day] = 1; rp.pv++; if (r[0] >= rp.last) { rp.last = r[0]; rp.r = r; } }
+        if (vid && D(r[3])) { var rp = RD_P[r[2]] || (RD_P[r[2]] = { ses: {}, days: {}, pv: 0, last: 0, r: r }); rp.ses[r[3]] = 1; rp.days[day] = 1; rp.pv++; (rp.at || (rp.at = [])).push([r[0], p]); if (r[0] >= rp.last) { rp.last = r[0]; rp.r = r; } }
         if (vid) { if (!(vid in V.uniq)) { V.uniq[vid] = 1; bump(V.dev, D(r[9])); bump(V.co, D(r[12])); } dayPeople[day + '|' + vid] = day; }
         if (D(r[3]) && !V.ses[D(r[3])]) { var tc = tsOf(r); V.ts[tc] = (V.ts[tc] || 0) + 1; if (!F.ts || F.ts === tc) bump(V.tsDet, (F.ts ? '' : tc + ' · ') + (tsDetOf(r) || (tc === 'Direct' ? 'typed, bookmarked or shared in an app' : 'not recorded'))); }
         if (D(r[3])) V.ses[D(r[3])] = 1;
@@ -247,6 +247,10 @@
         if (type === 'quiz_complete') { school.quiz++; var m = /\|(\d+)\/(\d+)/.exec(D(r[13])); if (m) { school.quizScore += +m[1]; school.quizMax += +m[2]; } bump(school.games, 'Quiz: ' + D(r[13]).split('|')[0]); }
         if (type === 'game_end') bump(school.games, D(r[13]).split('|')[0]);
         if (type === 'lesson_done') school.done++;
+        if (/^(pass_seen|pass_step|learn_pass|learn_back)$/.test(type)) {                          // v168: how far people get with the Workshop pass, each browser once
+          var ps = school.pass || (school.pass = { seen: {}, mail: {}, code: {}, name: {}, got: {}, back: {} }), pd = D(r[13]).split('|'), pk = type === 'learn_pass' ? 'got' : type === 'learn_back' ? 'back' : type === 'pass_step' ? pd[0] : pd[1] === 'premium' ? '' : 'seen';
+          if (ps[pk]) ps[pk][vid || r[3]] = 1;
+        }
       }
     });
     Object.keys(dayPeople).forEach(function (k) { V.people[dayPeople[k]]++; });
@@ -313,6 +317,7 @@
       return { vid: Number(k), id: D(k), visits: sids.length, days: Object.keys(p.days).length, pv: p.pv, secs: secs, last: p.last, co: D(p.r[12]), dev: D(p.r[9]), br: D(p.r[10]),
         os: D(p.r[11]), md: cleanMd(D(p.r[16])), ov: cleanOv(D(p.r[17])), sc: cleanSc(D(p.r[18])),   // v19: model, OS version, screen (v20: checked)
         src: f.td || f.tc || 'Direct', every: every(j, sids), first: f.a || p.last,
+        read: p.at.sort(function (a, b) { return b[0] - a[0]; }).map(function (x) { return x[1]; }).filter(function (x, i, a) { return a.indexOf(x) === i; }), pass: !!PASSED[k], auto: sids.every(function (x) { return looksAuto(SX[x]); }),   // v168: what they opened, newest first
         sub: types.push_subscribe && types.email_subscribe ? 'Notifications + email' : types.push_subscribe ? 'Notifications' : types.email_subscribe ? 'Email' : '' };
     }).sort(function (a, b) { return b.visits - a.visits || b.last - a.last; });
     var tsRows = function (o) { var tot = 0; TS.forEach(function (k) { tot += o[k] || 0; }); return TS.map(function (k) { return [k + (tot ? ' · ' + Math.round((o[k] || 0) / tot * 100) + '%' : ''), o[k] || 0]; }); };
@@ -546,7 +551,7 @@
     nextFrame(function () { el.querySelectorAll('div[data-o]').forEach(function (c, i) { c.style.transitionDelay = (i % 24) * 12 + 'ms'; c.style.opacity = c.getAttribute('data-o'); }); });
   }
   function school(m) {
-    var s = m.school;
+    drawSteps(m); var s = m.school;
     if (!s) { $('schoolSub').textContent = 'Shows up with Code-Blog.gs v5.'; $('schoolChips').innerHTML = ''; bars('lessons', []); bars('games', []); return; }
     $('schoolSub').textContent = num(s.learnViews) + ' lesson page views and ' + num(s.playViews) + ' Play page views in this view.';
     $('schoolChips').innerHTML = [[num(s.done), 'lessons finished'], [num(s.quiz), 'quizzes completed'], [s.quizMax ? Math.round(s.quizScore / s.quizMax * 100) + '%' : '–', 'average quiz score']]
@@ -1183,7 +1188,7 @@
   var RD = { mode: 'returning', q: '', k: 'visits', d: -1, n: 50, list: [] };
   var RD_SORT = [['visits', 'Most visits', -1, 'Fewest visits'], ['last', 'Last seen, newest first', -1, 'Last seen, oldest first'], ['first', 'New readers first', -1, 'Oldest readers first'], ['secs', 'Longest time on site', -1, 'Shortest time on site'], ['pv', 'Most pages', -1, 'Fewest pages'], ['days', 'Most days', -1, 'Fewest days'],
     ['co', 'Country, A to Z', 1, 'Country, Z to A'], ['src', 'First came from, A to Z', 1, 'First came from, Z to A'], ['sub', 'Subscribers first', -1, 'Subscribers last'], ['name', 'Name or ID, A to Z', 1, 'Name or ID, Z to A']];
-  try { var rs_ = JSON.parse(localStorage.getItem('nmx-rd-sort') || 'null'); if (rs_ && RD_SORT.some(function (x) { return x[0] === rs_.k; })) { RD.k = rs_.k; RD.d = rs_.d === 1 ? 1 : -1; } var rm_ = localStorage.getItem('nmx-rd-mode'); if (/^(returning|all|subs|known)$/.test(rm_ || '')) RD.mode = rm_; } catch (e) {}
+  try { var rs_ = JSON.parse(localStorage.getItem('nmx-rd-sort') || 'null'); if (rs_ && RD_SORT.some(function (x) { return x[0] === rs_.k; })) { RD.k = rs_.k; RD.d = rs_.d === 1 ? 1 : -1; } var rm_ = localStorage.getItem('nmx-rd-mode'); if (/^(returning|all|subs|known|learn)$/.test(rm_ || '')) RD.mode = rm_; } catch (e) {}
   function rdVal(r) { if (RD.k === 'name') { var w = whoOf(r.id); return w && (w.name || w.email) ? '0' + (w.name || w.email).toLowerCase() : '1' + r.id; } return RD.k === 'sub' ? (r.sub ? r.sub.length : 0) : RD.k === 'co' ? (r.co || '~') : r[RD.k]; }
   function rdSorted(L) { var d = RD.d, t = RD.k === 'co' || RD.k === 'src' || RD.k === 'name'; return L.map(function (r) { return [rdVal(r), r]; }).sort(function (a, b) { return (t ? String(a[0]).localeCompare(String(b[0])) : (a[0] || 0) - (b[0] || 0)) * d || b[1].last - a[1].last; }).map(function (x) { return x[1]; }); }
   function rdPick(k, d) { RD.k = k; RD.d = d; RD.n = 50; try { localStorage.setItem('nmx-rd-sort', JSON.stringify({ k: k, d: d })); } catch (e) {} if (MODEL) drawReaders(MODEL); var b = $('readers').closest('.ad-scroll'); if (b) b.scrollTop = 0; }
@@ -1197,13 +1202,13 @@
   function whoOf(id) { var p = RAW && RAW.people && RAW.people[id]; return p ? { name: p[0] || '', email: p[1] || '', phone: p[2] || '', from: p[3] || '' } : null; }
   function drawReaders(m) {
     var body = $('readers'); if (!body) return;
-    if (!m.readers) { body.innerHTML = '<tr><td colspan="9" class="ad-empty">Shows up with Code-Blog.gs v5 or later.</td></tr>'; return; }
+    if (!m.readers) { body.innerHTML = '<tr><td colspan="10" class="ad-empty">Shows up with Code-Blog.gs v5 or later.</td></tr>'; return; }
     var q = RD.q.toLowerCase(), list = m.readers.filter(function (r) {
       var w = whoOf(r.id);
       if (RD.mode === 'returning' && r.visits < 2) return false;
       if (RD.mode === 'subs' && !r.sub) return false;
-      if (RD.mode === 'known' && !w) return false;
-      return !q || (r.id + ' ' + r.co + ' ' + r.dev + ' ' + r.br + ' ' + r.src + ' ' + r.md + ' ' + phoneName(r).short + (w ? ' ' + w.name + ' ' + w.email + ' ' + w.phone : '')).toLowerCase().indexOf(q) > -1;
+      if (RD.mode === 'known' && !w) return false; if (RD.mode === 'learn' && !r.read.some(function (p) { return section(p) === 'Learn'; })) return false;
+      return !q || (r.id + ' ' + r.co + ' ' + r.dev + ' ' + r.br + ' ' + r.src + ' ' + r.md + ' ' + phoneName(r).short + ' ' + r.read.map(pageName).join(' ') + (w ? ' ' + w.name + ' ' + w.email + ' ' + w.phone : '')).toLowerCase().indexOf(q) > -1;
     });
     list = rdSorted(list); RD.list = list; rdHead(); var SHOW = list.slice(0, RD.n);
     devNeed(SHOW.map(function (r) { return r.os === 'iOS' ? '' : r.md; }));   // v30: phone names for the rows shown
@@ -1217,7 +1222,7 @@
     $('rdSub').textContent = num(list.length) + ' readers in this view' + ((RAW.owners || []).length && !SHOW_MINE ? ' (your own ' + ((RAW.owners || []).length === 1 ? 'device is' : (RAW.owners || []).length + ' devices are') + ' left out)' : '') + '. Tap a reader to see their whole journey. Hover over anything to see what it means.';
     body.innerHTML = list.length ? SHOW.map(rdRow).join('') + rdMore() : RDNONE();
   }
-  function rdMore() { var n = RD.list.length - RD.n; return n > 0 ? '<tr class="ad-moretr"><td colspan="9"><button type="button" class="ad-btn" id="rdMoreB">Show ' + num(Math.min(50, n)) + ' more of ' + num(n) + '</button></td></tr>' : ''; }
+  function rdMore() { var n = RD.list.length - RD.n; return n > 0 ? '<tr class="ad-moretr"><td colspan="10"><button type="button" class="ad-btn" id="rdMoreB">Show ' + num(Math.min(50, n)) + ' more of ' + num(n) + '</button></td></tr>' : ''; }
   function rdAdd() { var b = $('rdMoreB'), t; if (!b) return; t = b.closest('tr'); var L = RD.list.slice(RD.n, RD.n + 50); RD.n += 50; devNeed(L.map(function (r) { return r.os === 'iOS' ? '' : r.md; })); t.insertAdjacentHTML('beforebegin', L.map(rdRow).join('') + rdMore()); t.remove(); }
   function rdRow(r) {
       var w = whoOf(r.id), idCell = w && (w.name || w.email || w.phone) ? '<span class="ad-who">' + esc(w.name || w.email || w.phone) + (w.name && (w.email || w.phone) ? '<small>' + esc(w.email || w.phone) + '</small>' : '') + '</span>'
@@ -1228,12 +1233,17 @@
         '<td class="n" data-x="' + esc(num(r.visits) + ' visit' + (r.visits === 1 ? '' : 's') + ' in this view. A visit is one sitting; a new one starts after 30 minutes away.' + (r.every ? ' On average they come back ' + r.every + '.' : '')) + '"><b>' + num(r.visits) + '</b>' + (r.every ? '<br><small>' + esc(r.every) + '</small>' : '') + '</td>' +
         '<td class="n" data-x="' + esc(r.days === 1 ? 'All their visits in this view were on one day.' : 'They visited on ' + num(r.days) + ' different days in this view.') + '">' + num(r.days) + '</td>' +
         '<td class="n" data-x="' + esc(durLong(r.secs) + ' of active time across their visits in this view' + (r.visits > 1 ? ', about ' + durLong(r.secs / r.visits) + ' a visit' : '') + '. Time counts only while the tab is open and they’re scrolling, tapping or typing.') + '">' + dur(r.secs) + '</td>' +
-        '<td class="n" data-x="' + esc(num(r.pv) + ' page' + (r.pv === 1 ? '' : 's') + ' opened, repeats included. Tap the reader to see which.') + '">' + num(r.pv) + '</td>' +
+        '<td class="n" data-x="' + esc(num(r.pv) + ' page' + (r.pv === 1 ? '' : 's') + ' opened, repeats included. Tap the reader to see which.') + '">' + num(r.pv) + '</td>' + rdRead(r) +
         '<td data-x="' + esc(srcExplain(r.src)) + '">' + esc(r.src) + '</td><td data-x="' + esc('Last page view: ' + fullWhen(r.last)) + '">' + when(r.last) + '</td>' +
         '<td data-x="' + esc(r.sub ? 'Subscribed to ' + r.sub.toLowerCase().replace('notifications', 'browser notifications') + '.' : 'Not on the email list and no browser notifications yet.') + '">' + (r.sub ? '<span class="ad-pill ok">' + esc(r.sub) + '</span>' : '<span class="ad-pill">Not yet</span>') + '</td></tr>';
   }
+  // v168: what they opened, and whether they got past the pass. A visit that looks like a program says so
+  function rdRead(r) {
+    var n = r.read.length, L = r.read.some(function (p) { return /^\/learn\/[^/]+\//.test(p); }), t = r.read.slice(0, 12).map(pageName).join('\n') + (n > 12 ? '\nand ' + num(n - 12) + ' more' : '');
+    return '<td class="ad-rdp" data-x="' + esc(t) + '"><span>' + esc(pageName(r.read[0])) + '</span>' + (n > 1 ? '<small>and ' + num(n - 1) + ' more</small>' : '') + (r.pass ? '<small>Has the Workshop pass</small>' : L ? '<small>No pass yet</small>' : '') + (r.auto ? '<small>Looks automatic</small>' : '') + '</td>';
+  }
   function RDNONE() {
-    return '<tr><td colspan="9" class="ad-empty">' + (RD.mode === 'returning' ? 'Nobody has come back more than once in this view yet.' : RD.mode === 'known' ? 'Nobody in this view has typed their name or email into one of your forms yet. They show here once they sign up, comment or send an enquiry (needs Code-Blog.gs v13).' : 'No readers match this view.') + '</td></tr>';
+    return '<tr><td colspan="10" class="ad-empty">' + (RD.mode === 'returning' ? 'Nobody has come back more than once in this view yet.' : RD.mode === 'learn' ? 'Nobody opened a page of Learn in this view.' : RD.mode === 'known' ? 'Nobody in this view has typed their name or email into one of your forms yet. They show here once they sign up, comment or send an enquiry (needs Code-Blog.gs v13).' : 'No readers match this view.') + '</td></tr>';
   }
 
   // The journey of one reader, across everything the Sheet still holds (up to 120 days), whatever the period.
@@ -1241,6 +1251,7 @@
     push_subscribe: 'Turned on notifications', email_subscribe: 'Subscribed by email', push_denied: 'Blocked notifications', push_unsubscribe: 'Turned notifications off',
     follow_open: 'Opened Follow', follow_click: 'Tapped a follow link', share: 'Shared the page', save: 'Saved the post', unsave: 'Removed a saved post', quiz_complete: 'Finished a quiz',
     game_end: 'Finished a game', lesson_done: 'Finished the lesson', ask: 'Asked the assistant', assistant_open: 'Opened the assistant', lead: 'Sent an enquiry',
+    pass_seen: 'Saw the pass in Learn', learn_pass: 'Got the Workshop pass', learn_back: 'Opened their pass again', google_seen: 'Saw the Google box', google_rate: 'Went to rate us on Google', google_add: 'Went to add us on Google', google_no: 'Closed the Google box',   // v168
     endcard_seen: 'Reached the end of the post', push_click: 'Tapped a notification', app_installed: 'Installed the app', app_open: 'Opened the installed app',
     push_check_yes: 'Confirmed notifications arrive', push_check_no: 'Said a test notification didn’t show', push_guide: 'Opened the fix-it steps',
     signup_shown: 'Saw the email sign-up card', signup_dismiss: 'Said “Not now” to the email card', n60_card_shown: 'Saw the news60 full-page card', n60_card_close: 'Closed the news60 card', n60_card_skip: 'Swiped past the news60 card', n60_like: 'Liked a news60 story', n60_share: 'Shared a news60 story',   // v31
@@ -1257,6 +1268,7 @@
     if (/^video_(play|time|out)$/.test(t)) { var vt = (VT || {})[p[0]], vn = vt ? '“' + vt.title + '”' : 'a video', pl = p[1] === 'home' ? ' on the homepage' : ' in Videos'; if (!VT) loadVids(); return t === 'video_play' ? 'Played ' + vn + pl + (p[2] === 'next' ? ', it followed by itself' : '') : t === 'video_out' ? 'Went on to YouTube for ' + vn : 'Watched ' + vn + ' for ' + dur(Number(p[2]) || 0) + (Number(p[3]) ? ', up to ' + p[3] + '% of it' : ''); }
     if (t === 'follow_shown') return 'Was offered ' + (name[p[0]] || p[0]) + (p[1] === 'heart' ? ' after a heart' : p[1] === 'send' || p[1] === 'share' ? ' after sending it on' : '');
     if (t === 'aff_click' || t === 'aff_copy') return t === 'aff_copy' ? 'Copied the code ' + (p[1] || '') : 'Opened ' + (/^(shop|text)$/.test(p[1]) ? 'the page of ' : String(p[1] || '').replace(/-/g, ' ') + ' at ') + String(p[0] || '').replace(/-/g, ' ');   // v163
+    if (t === 'pass_step') return { mail: 'Typed their email for the pass', code: 'Typed the right code for the pass', name: 'Typed their name for the pass' }[p[0]] || 'Went on with the pass';
     if (t === 'share') return 'Shared it via ' + (name[p[0]] || p[0]);
     if (t === 'prompt_shown') return /social_card/.test(p[0]) ? 'Saw the follow pop-up' : 'Saw the reading pop-up';
     if (t === 'push_subscribe') return 'Turned on notifications' + (p[1] ? ' from ' + (VIA[p[1]] || p[1]) : '');
@@ -1351,7 +1363,7 @@
     endcard_seen: 'finished reading a post', quiz_complete: 'finished a quiz', game_end: 'finished a game', lesson_done: 'finished a lesson', save: 'saved a post', ask: 'asked the assistant',
     lead: 'sent an enquiry', app_installed: 'installed the app', push_check_yes: 'confirmed notifications arrive', push_check_no: 'said a notification didn’t show',
     push_guide: 'opened the fix-it steps', push_denied: 'blocked notifications', follow_open: 'opened Follow',
-    email_subscribe: 'subscribed by email', aff_click: 'went to a brand that pays us', aff_copy: 'copied a brand’s code', share: 'shared a page', follow_click: 'tapped a follow link' };
+    email_subscribe: 'subscribed by email', aff_click: 'went to a brand that pays us', aff_copy: 'copied a brand’s code', learn_pass: 'got the Workshop pass', google_rate: 'went to rate us on Google', share: 'shared a page', follow_click: 'tapped a follow link' };
   var seen = {};
   function drawLive(L) {
     var ev = L.events || [], nowS = Date.now() / 1000, active = {};
@@ -2350,6 +2362,11 @@
 
   /* ================================================================ v35 (25 Dec 2026): learners with a Workshop pass (until 28 December: studio pass)
      From the Learners tab of the Sheet (Code-Blog v50). Contact only the people with a yes under "May contact"; the others agreed to get access, no more. */
+  // v168: where people stop on the way to the pass
+  function drawSteps(m) {
+    var b = $('learnSteps'); if (!b) return; var P = (m.school || {}).pass, n = function (k) { return Object.keys((P || {})[k] || {}).length; }; if (!P) { b.innerHTML = '<p class="ad-sub" style="margin:0 0 12px">Nobody has looked at the pass in this period.</p>'; return; }
+    b.innerHTML = '<div class="ad-chips">' + [['seen', 'saw the pass', 'Browsers that had the pass on screen. They can read the title of a lesson, not the lesson.'], ['mail', 'typed their email', 'We sent them a six-digit code.'], ['code', 'typed the right code', 'The address is theirs.'], ['name', 'typed their name', 'Only the phone number was missing.'], ['got', 'got the pass', 'New learners. Each one is in the list below.'], ['back', 'came back with theirs', 'They had a pass and opened it on another device or browser.']].map(function (x) { return '<span class="ad-chip" data-x="' + esc(x[2]) + '"><b>' + num(n(x[0])) + '</b>' + x[1] + '</span>'; }).join('') + '</div>';
+  }
   var LRN = null, LRN_AT = 0, LRN_B = 0;
   function loadLearners(force) {
     var box = $('learners'), sub = $('learnersSub'); if (!box || LRN_B || (!force && LRN && Date.now() - LRN_AT < 5 * 60000)) return; LRN_B = 1; if (!LRN) box.innerHTML = '<tr><td colspan="11">Loading…</td></tr>';

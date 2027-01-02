@@ -4,6 +4,8 @@
 // 3. Reports delivered / expired / failed back (action=push_report); expired subscribers are never tried again
 // v127 (23 Dec 2026): when its own campaign is out, it asks for the next one that is waiting (action=push_next) until none is
 // left. GitHub keeps only one waiting run and drops the others, so an alert used to get lost when three were asked for at once.
+// v168 (2 Jan 2027): this log is public. Alerts to your own phone can carry a name (a new learner, somebody who commented), so for those the log says only
+// what kind of alert it was. quiet=1 tells the backend that this version keeps titles out of it.
 import webpush from 'web-push';
 import { appendFileSync } from 'node:fs';
 
@@ -43,13 +45,14 @@ async function api(params, method = 'GET') {
 }
 
 async function send(id) {
-  const job = await api({ action: 'push_job', campaign: id });
+  const job = await api({ action: 'push_job', campaign: id, quiet: '1' });
   if (!job.ok) {
     if (/already/.test(String(job.error))) { console.log(`${id}: an earlier run has sent it.`); return; }
     throw new Error(`Backend: ${job.error || 'unknown error'}`);
   }
   const c = job.campaign, subs = job.subscribers || [];
-  console.log(`Campaign ${c.id} (${c.type}): "${c.title}" → ${subs.length} subscriber(s)`);
+  const mine = /^own/.test(String(c.id)), shown = mine ? 'An alert for your own devices' : clip(c.title, 90);
+  console.log(`Campaign ${c.id} (${c.type}): ${mine ? shown : `"${shown}"`} → ${subs.length} subscriber(s)`);
   const base = {
     title: clip(c.title, 90),
     body: clip(c.body, 200),
@@ -86,7 +89,7 @@ async function send(id) {
   if (failed.some((f) => f.status === 403 || f.status === 401)) {
     console.log('::warning::403/401 from push services usually means the VAPID keys in GitHub secrets differ from VAPID_PUBLIC_KEY in assets/nmx.js.');
   }
-  if (env.GITHUB_STEP_SUMMARY) appendFileSync(env.GITHUB_STEP_SUMMARY, `### ${base.title}\n\nCampaign \`${c.id}\` (${c.type}) to ${subs.length} subscriber(s). ${summary}\n\n`);
+  if (env.GITHUB_STEP_SUMMARY) appendFileSync(env.GITHUB_STEP_SUMMARY, `### ${shown}\n\nCampaign \`${c.id}\` (${c.type}) to ${subs.length} subscriber(s). ${summary}\n\n`);
 }
 
 let id = clip(env.CAMPAIGN_ID, 40);

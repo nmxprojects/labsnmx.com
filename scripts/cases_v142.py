@@ -106,7 +106,7 @@ def story(BL, c, cs, ts):
            'datePublished': c['date'], 'dateModified': c.get('modified', c['date']), 'inLanguage': 'en', 'isAccessibleForFree': free, 'educationalLevel': LV[c['level']], 'learningResourceType': ['Case study', 'Interactive exercise'], 'interactivityType': 'active', 'educationalUse': 'practice',
            'timeRequired': BL.iso_minutes(c['min']), 'teaches': c['short'], 'keywords': [t[0] for t in c['tools'] if t[3]] + ['AI marketing'], 'author': ORG, 'publisher': ORG, 'isPartOf': {'@type': 'Course', 'name': 'Mill Street', 'description': DESC, 'url': SITE + URL, 'provider': ORG}, 'citation': [u for a, u in c['src']]},
           sc.crumbs(('Home', '/'), ('Learn', '/learn/'), ('Mill Street', URL), (c['short'], url))]
-    if not free: ld[0]['hasPart'] = {'@type': 'WebPageElement', 'isAccessibleForFree': False, 'cssSelector': '.sl-in'}
+    if not free: ld[0]['hasPart'] = {'@type': 'WebPageElement', 'isAccessibleForFree': False, 'cssSelector': ['.sl-in', '.pd-a', '.scx']}
     if pt: ld[0]['sponsor'] = {'@type': 'Organization', 'name': pt['name'], 'url': pt['url']}
     out(BL, f"learn/{c['slug']}/index.html", url, c['seo_title'], c['seo_desc'], body, ld, share(c), 'article')
 

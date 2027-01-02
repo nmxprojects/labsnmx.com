@@ -301,10 +301,10 @@
     var kids = Array.prototype.slice.call(prose.children).filter(function (k) { return !/^(SCRIPT|STYLE)$/.test(k.tagName); });
     if (kids.length < 7) return null;
     var mid = kids.length / 2, best = null, bd = 1e9;
-    var by = function (i) { return [i - 1, i, i + 1].some(function (j) { return kids[j] && kids[j].classList.contains('prd'); }); };   // v164: not beside a brand's box
+    var by = function (i) { return [i - 1, i, i + 1].some(function (j) { return kids[j] && /(^| )prd(-n)?( |$)/.test(kids[j].className); }); };   // v164: not beside a brand's box; v168: nor beside the line under it
     kids.forEach(function (k, i) { if (i >= 3 && i <= kids.length - 3 && k.tagName === 'H2' && !by(i)) { var d = Math.abs(i - mid); if (d < bd) { bd = d; best = k; } } });
     if (best) return best;
-    var p = kids[Math.round(mid)]; return p && p.tagName === 'P' ? p.nextElementSibling : null;
+    var p = kids[Math.round(mid)]; return p && p.tagName === 'P' && !by(Math.round(mid)) ? p.nextElementSibling : null;
   }
   function place() {
     if (SUBSCRIBED) return;

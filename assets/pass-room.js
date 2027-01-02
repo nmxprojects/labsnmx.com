@@ -18,6 +18,9 @@
     }, { passive: true });
   });
 
+  // v168: a button that leads into the lesson leads to the pass while the lesson is closed
+  D.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('main a[href^="#"]'), t, g; if (!a || a.hash.length < 2 || !H.classList.contains('nopass')) return; t = D.getElementById(a.hash.slice(1)); g = $('.psc--s'); if (!t || !g || !g.offsetHeight || t.getClientRects().length) return; e.preventDefault(); g.scrollIntoView({ behavior: move ? 'smooth' : 'auto', block: 'start' }); });
+
   /* ---------------- the passes: three.js comes only when one is near, and only where it can run; everywhere else the picture stays */
   var KEYS = $$('[data-key3]'), lib = null, who = '', c_ = navigator.connection || {}, can = !(c_.saveData || /(^|-)2g$/.test(c_.effectiveType || '') || (navigator.deviceMemory && navigator.deviceMemory < 2));
   if (can) try { can = !!(W.WebGL2RenderingContext && D.createElement('canvas').getContext('webgl2')); } catch (e) { can = false; }

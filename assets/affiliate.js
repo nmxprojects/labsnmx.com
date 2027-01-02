@@ -71,8 +71,8 @@
       (used.length ? '<p>We wrote about it:</p><ul class="af-a">' + used.slice(0, 3).map(function (u) { return '<li><a href="' + e(u.path) + '">' + (u.pic ? '<img src="' + e(u.pic) + '" alt="" loading="lazy" decoding="async">' : '') + '<span>' + e(u.title) + '</span></a></li>'; }).join('') + '</ul>' : '') + '</div>\n</section>';
   }
   /* v167: nothing about money stands at the start of an article. Under the box stands who the brand is to us and what we get, in two plain sentences. It may only stand for brands that have agreed to it */
-  function note(b) { return '<p class="prd-n">' + e(b.name) + ' is an NMX Labs partner. When you shop through this box, we earn a share and you pay nothing extra.</p>'; }
-  var WORD = ' <small class="prd-w">(affiliate link: we earn a share)</small>';                      // a piece without a box: beside its first link that earns us something
+  function note(b) { return '<p class="prd-n">A slice of every order from this box keeps NMX Labs going, font arguments included. It costs you nothing extra.</p>'; }
+  var WORD = ' <small class="prd-w">(affiliate link, it keeps us going)</small>';                      // a piece without a box: beside its first link that earns us something
   /* does a press on a link in the text count for us? */
   function counts(b) { b = deal(b); return !!(way(b) || (b.code && on(b))); }
   function at(b, u) { var h = host(u), m = host(b.url); return !!h && (h === m || h.slice(-m.length - 1) === '.' + m || (b.link && u === b.link)); }
