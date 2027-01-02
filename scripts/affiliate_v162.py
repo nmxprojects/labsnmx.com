@@ -1,4 +1,5 @@
-"""v164 (31 Dec 2026): the affiliate page, a brand's box in articles and lessons, and the word "Affiliate" at the top of every piece that has one.
+"""v167 (2 Jan 2027): the affiliate page and a brand's box in articles and lessons. Nothing about it stands at the start of a piece any more: the box carries the word
+"Affiliate", and right under it stands what we get. Only links after the box are paid ones, so nobody presses one before having been told.
 content/partners.json also holds the brands that pay us a share of a sale: {"aff-<brand>": {"name", "url", "live", "link", "code", "gives", "until", "what", "tried",
 "logo" (a small picture as a data address), "bh", "bs" (the two lines of its box), "box", "bg", "ink", "shopify", "products": [...], "lessons": {...}}}.
 The Affiliate section of the Creator and the dashboard writes it; nothing about a brand that hasn't said yes is ever in this file, and what a brand pays us never is.
@@ -6,8 +7,8 @@ The Affiliate section of the Creator and the dashboard writes it; nothing about 
   page()   /affiliate/ exists only while at least one brand is switched on, and so do its links in the footer and the sitemap. Until then the address answers 404.
            /dashboard/affiliate/ is the same page for the owner alone: it opens after his sign-in and gets its brands from the private sheet.
   card()   the box: the shape of our newsletter box, the brand's logo and colours, two lines at the most, and one of our cartoons (/assets/mascots/) looking over it.
-  cards()  a normal link to a live brand in the text of an article carries our address and rel="sponsored"; the piece gets its label under the names, and the brand's box
-           stands after the part that brings it up. <aside class="prd" data-prd="brand/product"></aside> puts the box in one place instead ("brand/shop" is the brand itself,
+  cards()  a normal link to a live brand in the text of an article, after the box, carries our address and rel="sponsored"; the brand's box stands after the part that brings
+           it up. A piece without the box says "(affiliate link: we earn a share)" beside its first paid link instead. <aside class="prd" data-prd="brand/product"></aside> puts the box in one place instead ("brand/shop" is the brand itself,
            "brand/none" means no box); data-h and data-s are the two lines written for this article, data-c is a cartoon chosen for it. When a brand is taken off, all of it goes.
 Every line of markup is the same as in assets/affiliate.js; t/shelf.py compares the two.
 """
@@ -16,7 +17,7 @@ import base64, datetime, glob, hashlib, html, json, os, re, urllib.parse
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WRITTEN, NOTES = [], []
 MON = 'January February March April May June July August September October November December'.split()
-CSS, JS = '<link rel="stylesheet" href="/assets/affiliate.css?v=166">', '<script src="/assets/affiliate.js?v=166" defer></script>'
+CSS, JS = '<link rel="stylesheet" href="/assets/affiliate.css?v=167">', '<script src="/assets/affiliate.js?v=167" defer></script>'
 
 
 def e(t): return html.escape(str('' if t is None else t), quote=True)
@@ -146,16 +147,16 @@ def shelf(b, used=()):
 
 
 # ---------------------------------------------------------------- the page
-TITLE, DESC = 'Affiliate links and codes', 'Codes and links from brands that pay NMX Labs a share when you buy through us: which brands, what you save, and what they can’t buy.'
+TITLE, DESC = 'Affiliate links and codes', 'The brands NMX Labs partners with, and the links and codes that come with them: what you save, what we earn, and what no brand can buy.'
 MAIL = 'mailto:nmxprojects@gmail.com?subject=Our%20product%20on%20your%20affiliate%20page'
 
 def body(L, used):
-    shelves = '<div class="af-s" id="afBrands">\n' + '\n'.join(shelf(b, used.get(b['id'], [])) for b in L) + '\n</div>'
+    shelves = '<div class="afp-s" id="afBrands">\n' + '\n'.join(shelf(b, used.get(b['id'], [])) for b in L) + '\n</div>'
     return f'''<main class="wrap af">
 <header class="af-top">
 <div><p class="crumbs"><a href="/">Home</a> / Affiliate</p>
-<h1>Buy through us and the brand pays us. You don’t.</h1>
-<p class="lead">Some products we write about come with a link or a code. If you use it, the brand gives us a small part of the sale. Your price stays the same, or drops if there’s a code.</p></div>
+<h1>The brands we partner with</h1>
+<p class="lead">We write about products anyway. Some of their makers are NMX Labs partners: when you shop through one of these boxes, we earn a share and you pay nothing extra. With a code you pay less.</p></div>
 <div class="rc" role="img" aria-label="An example receipt. Face toner 599 rupees, our code takes off 60, you pay 539. The brand gives us a small part of the 539. Extra for you: 0."><div aria-hidden="true">
 <h2>An example</h2>
 <dl><div><dt>Face toner</dt><dd>₹599</dd></div><div><dt>Our code</dt><dd>−₹60</dd></div><div class="t"><dt>You pay</dt><dd>₹539</dd></div>
@@ -163,12 +164,12 @@ def body(L, used):
 <p>Thank you for reading</p></div></div>
 </header>
 {shelves}
-<section class="af-r" aria-labelledby="af-r"><h2 class="af-h" id="af-r">What a brand can’t buy</h2>
+<section class="afp-r" aria-labelledby="afp-r"><h2 class="af-h" id="afp-r">What a brand can’t buy</h2>
 <dl><div><dt>What we write</dt><dd>It can check facts such as prices before we publish. It can’t change what we think of the product.</dd></div>
 <div><dt>A kind word</dt><dd>If something disappointed us, the article says so, code or no code. If we haven’t tried it, we say that too.</dd></div>
-<div><dt>A quiet link</dt><dd>Every article and lesson with such a link says Affiliate at the top, before you’ve read a line. Our <a href="/editorial-standards/">editorial standards</a> hold for these pieces as well.</dd></div>
+<div><dt>A quiet link</dt><dd>A box that earns us something says Affiliate on it, with what we get right below. A link that stands alone says so beside it. Our <a href="/editorial-standards/">editorial standards</a> hold for these pieces as well.</dd></div>
 <div><dt>Our word for its promises</dt><dd>When a brand says what its product does, we tell you that it’s the brand talking.</dd></div></dl></section>
-<section class="af-b" aria-labelledby="af-b"><div><h2 class="af-h" id="af-b">You make something our readers could use?</h2><p>Tell us what it is, where people can buy it, and what a reader would get with your code.</p></div>
+<section class="afp-b" aria-labelledby="afp-b"><div><h2 class="af-h" id="afp-b">You make something our readers could use?</h2><p>Tell us what it is, where people can buy it, and what a reader would get with your code.</p></div>
 <div><p>If it fits what we write about, we look at it properly first. Then you give us a code or a link, and you pay only when somebody buys with it.</p><p><a class="go" href="{MAIL}">Write to us</a></p></div></section>
 </main>'''
 
@@ -204,7 +205,7 @@ def private():
     s = re.sub(r'<script\b[^>]*\bsrc="[^"]*(?:googletagmanager|adsbygoogle|/assets/nmx\.js|cookie-consent)[^"]*"[^>]*></script>\n?', '', s); s = re.sub(r'<script>window\.dataLayer=[\s\S]*?</script>\n?|<!-- NMX consent mode[\s\S]*?-->\n?|<meta name="google-adsense-account"[^>]*>\n?', '', s)
     s = re.sub(r'<!--NAV v39-->[\s\S]*?<!--/NAV-->', '<a href="/blog/">Blog</a><a href="/news/">News</a><a href="/learn/">Learn</a><a href="/services/">Services</a><a href="/clients/">Clients</a><a href="/about/">About</a><a href="/contact/">Contact</a>', s, count=1)
     by = '<li><a href="/editorial-standards/">Editorial standards</a></li>'; foot = re.sub(r'<li><a href="/affiliate/">[^<]*</a></li>', '', read('scripts/partials/footer.html').strip()).replace(by, by + '<li><a href="/dashboard/affiliate/">Affiliate links and codes</a></li>', 1); s = re.sub(r'<footer class="site-footer[\s\S]*?</footer>', lambda _: foot, s, count=1)
-    s = s.replace('</body>', '<script src="/dashboard/gate.js?v=1"></script>\n<script src="/dashboard/affiliate/view.js?v=166" defer></script>\n</body>', 1)
+    s = s.replace('</body>', '<script src="/dashboard/gate.js?v=1"></script>\n<script src="/dashboard/affiliate/view.js?v=167" defer></script>\n</body>', 1)
     assert 'view.js' in s and 'gtag(' not in s and 'fbq(' not in s and 'adsbygoogle' not in s
     write('dashboard/affiliate/index.html', s)
 
@@ -212,15 +213,12 @@ def private():
 # ---------------------------------------------------------------- inside the pieces
 SLOT = re.compile(r'<aside class="prd"[^>]*?data-prd="([a-z0-9-]+)/([a-z0-9-]+)"[^>]*>[\s\S]*?</aside>')
 AUTO = re.compile(r'<aside class="prd" data-prd="[^"]*" data-auto[^>]*>[\s\S]*?</aside>\n?')
-LABEL = re.compile(r'\n?[ \t]*<p class="ptn" id="affiliate-label">[\s\S]*?</p>')
+LABEL = re.compile(r'\n?[ \t]*<p class="ptn" id="affiliate-label">[\s\S]*?</p>|<p class="prd-n">[\s\S]*?</p>\n?| <small class="prd-w">[\s\S]*?</small>')          # the line above the text was there until 2 January 2027
 HEAD = re.compile(r'\n?<link rel="stylesheet" href="/assets/affiliate\.css\?v=\d+">\n?<script src="/assets/affiliate\.js\?v=\d+" defer></script>')
 
 SRC = re.compile(r'<p class="sources">[\s\S]*?</p>|<li id="note-\d+">[\s\S]*?</li>|<blockquote class="source-quote">[\s\S]*?</blockquote>|<(?:cite|figcaption)\b[\s\S]*?</(?:cite|figcaption)>')
-def names(L): return L[0] if len(L) == 1 else ', '.join(L[:-1]) + ' and ' + L[-1]
-def label(L):
-    """may be said with a smile, but it has to say that the brand pays us"""
-    return (f'<p class="ptn" id="affiliate-label"><a href="/affiliate/">Affiliate</a><span>Buy something through our {names([e(b["name"]) for b in L])} links and they pay for our chai. It won’t cost you a rupee more, and our opinion isn’t on the menu.'
-            + ''.join(f' <strong>{e(b["code"])}</strong> gets you {e(gift(b)) or "a discount"}{" at " + e(b["name"]) if len(L) > 1 else ""}{" until " + day(b["until"]) if b.get("until") else ""}.' for b in L if b.get('code') and on(b)) + '</span></p>')
+def note(b): return f'<p class="prd-n">{e(b["name"])} is an NMX Labs partner. When you shop through this box, we earn a share and you pay nothing extra.</p>'
+WORD = ' <small class="prd-w">(affiliate link: we earn a share)</small>'
 def counts(b): return bool(way(b) or (b.get('code') and on(b)))
 
 def inline(html_, B, got):
@@ -242,10 +240,21 @@ def inline(html_, B, got):
     keep = []; html_ = SRC.sub(lambda m: keep.append(m[0]) or f'\x00{len(keep) - 1}\x00', html_)
     return re.sub(r'\x00(\d+)\x00', lambda m: keep[int(m[1])], re.sub(r'<a\b[^>]*>', link, html_))
 
+def lead(h, L):
+    """the first link to the brand, not one in the opening if it comes up again later"""
+    f = re.search(r'<h2 id="(?!kt"|faq"|notes")', h); f = f.start() if f else -1; return next((x for x in L if x > f), L[0])
 def spot(h, L):
-    """after the part in which the brand is first linked; not in the opening if it comes up again later"""
-    f = re.search(r'<h2 id="(?!kt"|faq"|notes")', h); f = f.start() if f else -1; i = next((x for x in L if x > f), L[0]); r = re.search(r'<h2\b|<section\b', h[i:]); p = h.find('</p>', i)
+    """after the part in which it stands"""
+    i = lead(h, L); r = re.search(r'<h2\b|<section\b', h[i:]); p = h.find('</p>', i)
     return i + r.start() if r else p + 4 if p > -1 else len(h)
+
+def quiet(x, k):
+    """the links to this brand in x are ordinary ones again"""
+    def one(m):
+        t = m[0]; to = re.search(r' data-to="([^"]*)"', t)
+        if to: t = re.sub(r'\bhref="[^"]*"', lambda _: f'href="{to[1]}"', t, count=1)
+        return re.sub(r' rel="sponsored ?([^"]*)"', lambda r: f' rel="{r[1]}"' if r[1] else '', re.sub(r' data-(?:aff|to)="[^"]*"', '', t))
+    return re.sub(r'<a\b[^>]* data-aff="' + re.escape(k) + r'\|text"[^>]*>', one, x)
 
 def face(s):
     """the small cover of an article, if it has one of its own"""
@@ -260,7 +269,7 @@ def cards(B):
         rel = os.path.relpath(p, ROOT).replace(os.sep, '/')
         with open(p, encoding='utf-8', newline='') as f: s = f.read()
         slug = rel.split('/')[1]; add = [(b['id'], i) for b in B.values() if b.get('live') for i in ((b.get('lessons') or {}).get(slug) or [])] if rel.startswith('learn/') else []
-        if 'data-prd=' not in s and not add and 'id="affiliate-label"' not in s and not any(host(b['url']) in s for b in B.values()): continue
+        if 'data-prd=' not in s and not add and 'id="affiliate-label"' not in s and 'class="prd-' not in s and not any(host(b['url']) in s for b in B.values()): continue
         path, got = '/' + rel[:-10], {}
         t = AUTO.sub('', s)
         if add:                                                                           # before the lesson's sources, or at its end
@@ -272,19 +281,17 @@ def cards(B):
         if a > -1 and z > a:
             x = inline(t[a:z], B, got)
             for k in list(got):                                                          # one box for each brand the text links to, unless the article says where it stands
-                if B[k].get('box') == 'off' or f'data-prd="{k}/' in t: continue
-                i = spot(x, [m.start() for m in re.finditer(r'<a\b[^>]* data-aff="' + re.escape(k) + r'\|text"', x)]); x = x[:i] + f'<aside class="prd" data-prd="{k}/shop" data-auto></aside>\n' + x[i:]
+                at = [m.start() for m in re.finditer(r'<a\b[^>]* data-aff="' + re.escape(k) + r'\|text"', x)]
+                if f'data-prd="{k}/none"' in t or B[k].get('box') == 'off' and f'data-prd="{k}/' not in t:          # no box: the word stands beside the link, and the ones before it earn nothing
+                    i = lead(x, at); j = x.find('</a>', i) + 4; x = quiet(x[:i], k) + x[i:j] + WORD + x[j:]; continue
+                if f'data-prd="{k}/' not in t: i = spot(x, at); x = x[:i] + f'<aside class="prd" data-prd="{k}/shop" data-auto></aside>\n' + x[i:]
+                i = x.find(f'data-prd="{k}/'); i = x.rfind('<aside', 0, i); x = quiet(x[:i], k) + x[i:] if i > -1 else x
             t = t[:a] + x + t[z:]
         def fill(m):
             b, i = m[1].lower(), m[2].lower(); x = B.get(b); h = m[0].split('>')[0]; o = {k: html.unescape(v) for k, v in re.findall(r' data-([hscl])="([^"]*)"', h)}; o['k'] = slug; c = card(x, i, o) if x and x.get('live') else ''
             if c: got.setdefault(b, []).append(i)
-            return h + (f' style="{colours(x, o.get("l", ""))}" aria-label="Affiliate link"' if c else '') + f'>{c}</aside>'
+            return h + (f' style="{colours(x, o.get("l", ""))}" aria-label="Affiliate link"' if c else '') + f'>{c}</aside>' + ('\n' + note(x) + '\n' if c else '')
         out_ = SLOT.sub(fill, t)
-        if got:
-            L = [B[k] for k in got]; lesson = rel.startswith('learn/')
-            m = re.search(r'<main[^>]*>[\s\S]*?</header>', out_) if lesson else re.search(r'<div class="byline">.*?</div>(?:\s*<div class="tools"[^>]*>.*?</div>)?', out_, re.S)          # under the names and the buttons, above the key takeaways
-            if m: out_ = out_[:m.end()] + '\n  ' + label(L) + out_[m.end():]
-            else: NOTES.append(rel + ': no place for the word Affiliate, so nothing in it is paid'); out_ = AUTO.sub('', out_); out_ = SLOT.sub(lambda m: re.sub(r' style="[^"]*"| aria-label="[^"]*"', '', m[0].split('>')[0]) + '></aside>', out_); out_ = inline(out_, {k: dict(v, live=False) for k, v in B.items()}, {}); got = {}
         if got:
             out_ = out_.replace('</head>', '\n' + CSS + '\n' + JS + '</head>', 1) if '/assets/affiliate.css' not in out_ else out_
             t = re.search(r'<h1[^>]*>([\s\S]*?)</h1>', out_); t = html.unescape(re.sub(r'<[^>]+>', '', t[1])).strip() if t else path
@@ -298,7 +305,7 @@ def cards(B):
 
 def standards(L):
     """the sentence about money on /editorial-standards/ has to be true on the day the first brand pays"""
-    s = read('editorial-standards/index.html'); a = 'So far no brand has paid to be featured here.'; b = 'Some brands pay us a commission when a reader buys through our link, and those pieces say “Affiliate” at the top. They’re all on our <a href="/affiliate/">affiliate page</a>. No brand has paid to be featured.'
+    s = read('editorial-standards/index.html'); a = 'So far no brand has paid to be featured here.'; b = 'Some brands are our partners: we earn a share when a reader buys through their box or link, and each of these says “Affiliate”. They’re all on our <a href="/affiliate/">affiliate page</a>. No brand has paid to be featured.'
     n = s.replace(a, b) if L else s.replace(b, a)
     if n != s: write('editorial-standards/index.html', n)
 

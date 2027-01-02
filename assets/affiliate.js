@@ -1,4 +1,4 @@
-/* v166 (2 Jan 2027): a brand's box, in an article, in a lesson and on the affiliate page: as wide as the text, in the shape of our newsletter box, with the brand's logo and colours, two lines at
+/* v167 (2 Jan 2027): a brand's box, in an article, in a lesson and on the affiliate page: as wide as the text, in the shape of our newsletter box, with the brand's logo and colours, two lines at
    the most, and one of our own cartoons looking over it. One drawing for the private page (/dashboard/affiliate/), the page a brand gets to see (/sample/), the Affiliate section
    and the Creator's preview; the public pages get the same markup from scripts/affiliate_v162.py. Copies a code, remembers nothing about anybody, and counts a copied code or an
    opened shop the way the site counts everything else. */
@@ -70,25 +70,23 @@
     return '<section class="af-i" id="' + e(b.id) + '" aria-label="' + e(b.name) + '">\n<aside class="prd" style="' + vars(b) + '">' + c + '</aside>\n<div class="af-u">' + (b.what ? '<p>' + e(b.what) + '</p>' : '') + (b.tried ? '<p>' + e(b.tried) + '</p>' : '') +
       (used.length ? '<p>We wrote about it:</p><ul class="af-a">' + used.slice(0, 3).map(function (u) { return '<li><a href="' + e(u.path) + '">' + (u.pic ? '<img src="' + e(u.pic) + '" alt="" loading="lazy" decoding="async">' : '') + '<span>' + e(u.title) + '</span></a></li>'; }).join('') + '</ul>' : '') + '</div>\n</section>';
   }
-  /* the line above an article or a lesson, under its buttons. It may be said with a smile, but it has to say that the brand pays us, and it may only stand for brands that do */
-  function label(L) {
-    L = L.map(deal); var N = L.map(function (b) { return e(b.name); }), n = N.length > 1 ? N.slice(0, -1).join(', ') + ' and ' + N[N.length - 1] : N[0], C = L.filter(function (b) { return b.code && on(b); });
-    return '<p class="ptn" id="affiliate-label"><a href="/affiliate/">Affiliate</a><span>Buy something through our ' + n + ' links and they pay for our chai. It won’t cost you a rupee more, and our opinion isn’t on the menu.' +
-      C.map(function (b) { return ' <strong>' + e(b.code) + '</strong> gets you ' + (e(gift(b)) || 'a discount') + (L.length > 1 ? ' at ' + e(b.name) : '') + (b.until ? ' until ' + day(b.until) : '') + '.'; }).join('') + '</span></p>';
-  }
+  /* v167: nothing about money stands at the start of an article. Under the box stands who the brand is to us and what we get, in two plain sentences. It may only stand for brands that have agreed to it */
+  function note(b) { return '<p class="prd-n">' + e(b.name) + ' is an NMX Labs partner. When you shop through this box, we earn a share and you pay nothing extra.</p>'; }
+  var WORD = ' <small class="prd-w">(affiliate link: we earn a share)</small>';                      // a piece without a box: beside its first link that earns us something
   /* does a press on a link in the text count for us? */
   function counts(b) { b = deal(b); return !!(way(b) || (b.code && on(b))); }
   function at(b, u) { var h = host(u), m = host(b.url); return !!h && (h === m || h.slice(-m.length - 1) === '.' + m || (b.link && u === b.link)); }
   /* a whole article with everything on it, for the previews. off() takes off what the build has put on; fill() puts it on for these brands, live or not. The same steps as in the build */
-  var HEAD = /<div class="byline">[\s\S]*?<\/div>(?:\s*<div class="tools"[^>]*>[\s\S]*?<\/div>)?/, SRC = /<p class="sources">[\s\S]*?<\/p>|<li id="note-\d+">[\s\S]*?<\/li>|<blockquote class="source-quote">[\s\S]*?<\/blockquote>|<(?:cite|figcaption)\b[\s\S]*?<\/(?:cite|figcaption)>/g, SLOT = /<aside class="prd"[^>]*?data-prd="([a-z0-9-]+)\/([a-z0-9-]+)"[^>]*>[\s\S]*?<\/aside>/gi;
+  var SRC = /<p class="sources">[\s\S]*?<\/p>|<li id="note-\d+">[\s\S]*?<\/li>|<blockquote class="source-quote">[\s\S]*?<\/blockquote>|<(?:cite|figcaption)\b[\s\S]*?<\/(?:cite|figcaption)>/g, SLOT = /<aside class="prd"[^>]*?data-prd="([a-z0-9-]+)\/([a-z0-9-]+)"[^>]*>[\s\S]*?<\/aside>/gi;
   function un(t) { return String(t || '').replace(/&quot;/g, '"').replace(/&#(?:x27|39);/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&'); }
   function words(t) { var h = / data-h="([^"]*)"/.exec(t), s = / data-s="([^"]*)"/.exec(t), c = / data-c="([^"]*)"/.exec(t), l = / data-l="([^"]*)"/.exec(t); return { h: h ? un(h[1]) : '', s: s ? un(s[1]) : '', c: c ? un(c[1]) : '', l: l ? un(l[1]) : '' }; }
   function off(html) {
-    html = html.replace(/<aside class="prd" data-prd="[^"]*" data-auto[^>]*>[\s\S]*?<\/aside>\n?/g, '').replace(/\n?[ \t]*<p class="ptn" id="affiliate-label">[\s\S]*?<\/p>/, '');
+    html = html.replace(/<aside class="prd" data-prd="[^"]*" data-auto[^>]*>[\s\S]*?<\/aside>\n?/g, '').replace(/\n?[ \t]*<p class="ptn" id="affiliate-label">[\s\S]*?<\/p>/, '').replace(/<p class="prd-n">[\s\S]*?<\/p>\n?| <small class="prd-w">[\s\S]*?<\/small>/g, '');
     return html.replace(/<a\b[^>]*\bdata-aff="[a-z0-9-]+\|text"[^>]*>/gi, function (t) { var to = / data-to="([^"]*)"/.exec(t); if (to) t = t.replace(/\bhref="[^"]*"/, 'href="' + to[1] + '"'); return t.replace(/ data-(?:aff|to)="[^"]*"/g, '').replace(/ rel="sponsored ?([^"]*)"/, function (m, r) { return r ? ' rel="' + r + '"' : ''; }); });
   }
-  function spot(h, L) {                                                            // after the part in which the brand is first linked; not in the opening if it comes up again later
-    var f = h.search(/<h2 id="(?!kt"|faq"|notes")/), i = L.filter(function (x) { return x > f; })[0]; if (i == null) i = L[0]; var r = h.slice(i).search(/<h2\b|<section\b/), p = h.indexOf('</p>', i); return r > -1 ? i + r : p > -1 ? p + 4 : h.length;
+  function lead(h, L) { var f = h.search(/<h2 id="(?!kt"|faq"|notes")/), i = L.filter(function (x) { return x > f; })[0]; return i == null ? L[0] : i; }          // the first link to the brand, not one in the opening if it comes up again later
+  function spot(h, L) {                                                            // after the part in which it stands
+    var i = lead(h, L), r = h.slice(i).search(/<h2\b|<section\b/), p = h.indexOf('</p>', i); return r > -1 ? i + r : p > -1 ? p + 4 : h.length;
   }
   function links(html, b) {                                                        // where the text links to the brand. Sources and quotes don't count
     var a = html.indexOf('<article'), z = html.lastIndexOf('</article>'), t = html.replace(SRC, function (m) { return m.replace(/[\s\S]/g, ' '); }), L = [], re = /<a\b[^>]*\bhref="(https?:[^"]*)"[^>]*>/gi, m; if (a < 0 || z < a) { a = 0; z = html.length; }
@@ -97,12 +95,13 @@
   function fill(html, B) {
     var got = {}, key = (/<link rel="canonical" href="[^"]*\/([a-z0-9-]+)\/"/.exec(html) || [])[1] || ''; html = off(html); B = B.filter(function (b) { return b && b.id && b.name && b.url; });
     B.forEach(function (b) { if (!counts(b)) return; var L = links(html, b); if (!L.length) return; got[b.id] = 1; if (b.box !== 'off' && html.indexOf('data-prd="' + b.id + '/') < 0) { var i = spot(html, L); html = html.slice(0, i) + '<aside class="prd" data-prd="' + b.id + '/shop" data-auto></aside>\n' + html.slice(i); } });
-    html = html.replace(SLOT, function (m, x, i) { var b = B.filter(function (y) { return y.id === x.toLowerCase(); })[0], w = words(m.split('>')[0]), c = b ? card(b, i.toLowerCase(), Object.assign(w, { k: key })) : ''; if (c) got[b.id] = 1; return m.split('>')[0].replace(/ style="[^"]*"| aria-label="[^"]*"/g, '') + (c ? ' style="' + vars(b, w.l) + '" aria-label="Affiliate link"' : '') + '>' + c + '</aside>'; });
+    html = html.replace(SLOT, function (m, x, i) { var b = B.filter(function (y) { return y.id === x.toLowerCase(); })[0], w = words(m.split('>')[0]), c = b ? card(b, i.toLowerCase(), Object.assign(w, { k: key })) : ''; if (c) got[b.id] = 1; return m.split('>')[0].replace(/ style="[^"]*"| aria-label="[^"]*"/g, '') + (c ? ' style="' + vars(b, w.l) + '" aria-label="Affiliate link"' : '') + '>' + c + '</aside>' + (c ? '\n' + note(b) + '\n' : ''); });
     var L = B.filter(function (b) { return got[b.id]; }); if (!L.length) return html;
-    if (html.indexOf('/assets/affiliate.css') < 0) html = html.replace('</head>', '<link rel="stylesheet" href="/assets/affiliate.css?v=166"></head>'); if (html.indexOf('/assets/affiliate.js') < 0) html = html.replace('</body>', '<script src="/assets/affiliate.js?v=166"><\/script></body>');          // the code can be copied in a preview too
-    var up = L.every(function (b) { return b.live || b.state === 'live'; }); return html.replace(HEAD, function (m) { return m + '\n  ' + (up ? label(L) : label(L).replace('"/affiliate/"', '"/dashboard/affiliate/"')); });
+    L.forEach(function (b) { if (html.indexOf('data-prd="' + b.id + '/') > -1 && html.indexOf('data-prd="' + b.id + '/none"') < 0) return; var q = links(html, b), i = q.length ? html.indexOf('</a>', lead(html, q)) : -1; if (i > -1) html = html.slice(0, i + 4) + WORD + html.slice(i + 4); });
+    if (html.indexOf('/assets/affiliate.css') < 0) html = html.replace('</head>', '<link rel="stylesheet" href="/assets/affiliate.css?v=167"></head>'); if (html.indexOf('/assets/affiliate.js') < 0) html = html.replace('</body>', '<script src="/assets/affiliate.js?v=167"><\/script></body>');          // the code can be copied in a preview too
+    return html;
   }
-  window.NMX_SHELF = { shelf: shelf, card: card, deal: deal, off: off, fill: fill, links: links, words: words, light: light, look: look, kind: kind, label: label, counts: counts, at: at, vars: vars, logo: logo, cast: cast, nick: nick, buy: buy, strip: strip, way: way, day: day, on: on };
+  window.NMX_SHELF = { shelf: shelf, card: card, deal: deal, off: off, fill: fill, links: links, words: words, light: light, look: look, kind: kind, note: note, counts: counts, at: at, vars: vars, logo: logo, cast: cast, nick: nick, buy: buy, strip: strip, way: way, day: day, on: on };
 
   function ev(t, d) { try { if (typeof window.nmxEvent === 'function') window.nmxEvent(t, d); } catch (x) {} }
   document.addEventListener('click', function (x) {

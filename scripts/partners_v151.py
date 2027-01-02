@@ -77,46 +77,66 @@ def labels():
     return n
 
 
+# /first-look/ is where people read an article before it is out. WhatsApp and mail programs show the name, the sentence and the picture below beside the link, and never the
+# article's own title: that stands only on the page, behind the key. /sample/ stays for the links that went out before 2 January 2027.
 SAMPLE = '''<!DOCTYPE html>
-<html lang="en">
+<html lang="en-IN">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>A private preview | NMX Labs</title>
+<title>Your first look | NMX Labs</title>
+<meta name="description" content="How the article will look on our website, before it’s out.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="NMX Labs">
+<meta property="og:title" content="Your first look">
+<meta property="og:description" content="How the article will look on our website, before it’s out.">
+<meta property="og:url" content="https://labsnmx.com/first-look/">
+<meta property="og:image" content="https://labsnmx.com/assets/first-look.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="NMX Labs: you’re reading it first">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=2">
 %(fonts)s
-<link rel="stylesheet" href="/assets/site.css">
-<link rel="stylesheet" href="/assets/sample.css?v=166">
-<link rel="stylesheet" href="/assets/affiliate.css?v=166">
+%(css)s
+<link rel="stylesheet" href="/assets/affiliate.css?v=167">
+<link rel="stylesheet" href="/assets/sample.css?v=167">
 </head>
 <body class="smp" data-api="%(api)s">
 <header class="smp-top wrap"><img src="/assets/logo.png" alt="NMX Labs" height="22"><button type="button" class="smp-pdf" id="smpPdf" hidden>Save as PDF</button></header>
-<main class="wrap" id="smp" aria-live="polite"><p class="smp-wait" role="status">Opening the preview…</p></main>
-<noscript><p class="wrap">This preview needs JavaScript. Answer our message and we’ll send it as a PDF.</p></noscript>
-<script src="/assets/affiliate.js?v=166"></script>
-<script src="/assets/sample.js?v=166"></script>
+<main class="wrap" id="smp" aria-live="polite"><p class="smp-wait" role="status">Opening it…</p></main>
+<template id="site">%(site)s</template>
+<noscript><p class="wrap">This page needs JavaScript. Answer our message and we’ll send it as a PDF.</p></noscript>
+<script src="/assets/affiliate.js?v=167"></script>
+<script src="/assets/changes.js?v=167"></script>
+<script src="/assets/sample.js?v=167"></script>
 </body>
 </html>
 '''
 
 
-def sample():
+def sample(site=None):
+    """site: what scripts/firstlook_v167.py takes from the newest finished article: style sheets, menu, footer. Called by that step, after everything else"""
+    if site is None: return 0
     try:
         with open(os.path.join(ROOT, 'dashboard', 'gate.js'), encoding='utf-8') as f: api = re.search(r"https://script\.google\.com/macros/s/[\w-]+/exec", f.read()).group(0)
         with open(os.path.join(ROOT, 'blog', 'index.html'), encoding='utf-8') as f: b = f.read()
     except Exception as e: NOTES.append('sample page left as it is: ' + str(e)); return 0
     fonts = '\n'.join(dict.fromkeys(re.findall(r'<link rel="preconnect"[^>]*>', b) + re.findall(r'<link[^>]*fonts\.googleapis\.com/css[^>]*>', b)))
-    page = SAMPLE % {'fonts': fonts, 'api': esc(api)}; p = os.path.join(ROOT, 'sample', 'index.html')
-    try:
-        with open(p, encoding='utf-8') as f: old = f.read()
-    except OSError: old = ''
-    if old == page: return 0
-    os.makedirs(os.path.dirname(p), exist_ok=True)
-    with open(p, 'w', encoding='utf-8', newline='\n') as f: f.write(page)
-    WRITTEN.append('sample/index.html'); return 1
+    page = SAMPLE % {'fonts': site.get('fonts') or fonts, 'api': esc(api), 'css': site['css'], 'site': site['site']}; n = 0
+    for d in ('first-look', 'sample'):
+        p = os.path.join(ROOT, d, 'index.html')
+        try:
+            with open(p, encoding='utf-8') as f: old = f.read()
+        except OSError: old = ''
+        if old == page: continue
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        with open(p, 'w', encoding='utf-8', newline='\n') as f: f.write(page)
+        WRITTEN.append(d + '/index.html'); n += 1
+    return n
 
 
 def run():
-    WRITTEN[:] = []; NOTES[:] = []; labels(); sample()
+    WRITTEN[:] = []; NOTES[:] = []; labels()

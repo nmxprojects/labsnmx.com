@@ -1,4 +1,4 @@
-/* v151: the private preview a brand can check (/sample/) */
+/* v167: the page somebody gets to see first (/first-look/, and /sample/ for older links) */
 .smp{background:var(--bg);color:var(--ink)}
 .smp-top{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-top:28px}.smp-top img{height:22px;width:auto;display:block}
 .smp button{font-family:inherit;cursor:pointer}
@@ -23,10 +23,34 @@
 .smp-aff{width:min(1052px,calc(100vw - 40px));margin:36px 0 0;position:relative;left:50%;transform:translateX(-50%)}@media print{.smp-aff{width:auto;left:0;transform:none}.af-i{break-inside:auto}}
 /* v166: a whole article. A part that is pressed gets a note under it */
 .smp-a .smp-for{max-width:var(--measure);padding:20px 24px;border-radius:20px;background:var(--cream);color:var(--ink);font-size:16px;line-height:1.55;margin-top:32px}
-.smp-a .prose :is(p,li,h2,h3,blockquote,table,figure):not(.prd *,.dv *,.toc *),.smp-a .takeaways li,.smp-a .article-head :is(h1,.dek),.smp-a .post-hero{cursor:pointer;border-radius:10px;transition:background .15s,box-shadow .15s}
-@media (hover:hover){.smp-a .prose :is(p,li,h2,h3,blockquote):not(:has(:is(p,li):hover)):not(.prd *,.dv *,.toc *):hover,.smp-a .takeaways li:hover,.smp-a .article-head :is(h1,.dek):hover{background:#ece8fb;box-shadow:0 0 0 8px #ece8fb}}
-.smp-a .smp-on{background:#ece8fb!important;box-shadow:0 0 0 8px #ece8fb!important}
-.smp-nt{max-width:var(--measure);margin:16px 0 26px;padding:12px;border-radius:18px;background:#ece8fb;display:flex;gap:8px;align-items:flex-end;cursor:default}.smp-nt textarea{flex:1;min-width:0;box-sizing:border-box;border:0;border-radius:12px;background:#fff;color:#14141a;font:400 16px/1.5 Inter,sans-serif;padding:11px 14px;resize:vertical}.smp-nt button{flex:none;border:0;background:none;color:#33215c;font-size:14.5px;min-height:44px;padding:0 10px;text-decoration:underline;text-underline-offset:3px}
 .smp-bar{position:fixed;z-index:60;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:16px;padding:8px 8px 8px 22px;border-radius:999px;background:#000f52;color:#fff;font:500 15px/1.3 Inter,sans-serif}.smp-bar[hidden]{display:none}.smp-bar button{border:0;border-radius:999px;background:#fff;color:#000f52;font-size:15px;font-weight:500;min-height:44px;padding:0 20px}
-@media (max-width:640px){.smp-nt{flex-direction:column;align-items:stretch}.smp-nt button{align-self:flex-end}.smp-a .smp-for{padding:16px 18px;font-size:15.5px}}
-@media print{.smp-nt,.smp-bar{display:none!important}.smp-a .smp-for{background:none;padding:0}}
+@media (max-width:640px){.smp-a .smp-for{padding:16px 18px;font-size:15.5px}}
+@media print{.smp-bar{display:none!important}.smp-a .smp-for{background:none;padding:0}}
+/* v167: changing the article where it stands */
+.smp-for p{margin:0 0 12px}.smp-for .smp-sm{font-size:15px}.fl-may [data-b]{cursor:text;outline:none;border-radius:6px;transition:box-shadow .12s}.fl-may img[data-b]{cursor:pointer}
+@media (hover:hover){.fl-may [data-b]:hover{box-shadow:0 0 0 6px rgba(0,15,82,.05)}}.smp-a [data-b]:focus-visible{box-shadow:0 0 0 3px #fff,0 0 0 5px #000f52}.smp-a .fl-now,.smp-a .fl-now:hover{box-shadow:0 0 0 8px #eef1fb,0 0 0 10px #000f52!important;background:#eef1fb}
+.smp-a ins{text-decoration:none;background:#cfeed8;color:#0d3d1f;border-radius:3px;box-shadow:0 0 0 1px #cfeed8}.smp-a del{text-decoration:line-through;text-decoration-thickness:1.5px;background:#fbdcd6;color:#7a2617;border-radius:3px}
+.smp-a .fl-cut{text-decoration:line-through;background:#fbdcd6;color:#7a2617}.smp-a img.fl-cut{opacity:.35;background:none}.smp-a td.fl-now,.smp-a th.fl-now{box-shadow:inset 0 0 0 2px #000f52!important}
+.fl-bar{position:absolute;z-index:80;display:flex;flex-wrap:wrap;gap:4px;max-width:calc(100vw - 20px);padding:6px;border-radius:18px;background:#111110;box-shadow:0 8px 24px rgba(17,17,16,.24)}.fl-bar[hidden]{display:none}.fl-bar button{border:0;border-radius:13px;background:none;color:#fff;font-size:14.5px;font-weight:500;min-height:40px;padding:0 14px}.fl-bar button:hover{background:rgba(255,255,255,.14)}.fl-bar .go{background:#fff;color:#111110}.fl-bar .go:hover{background:#e9e6df}
+.prose .fl-m,.fl-m{margin:14px 0 26px}.prose .fl-li{list-style:none;padding:0}.prose .fl-li::before,.prose .fl-li::marker{content:none}.fl-m p{cursor:pointer}.prose .fl-new{margin:0 0 14px}.fl-say,.prose .fl-say{margin:0;padding:14px 18px;border-radius:4px 18px 18px 18px;background:#eef1fb;color:#14204f;font-size:15.5px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}.fl-pic{margin:0 0 14px}.fl-pic img{display:block;max-width:min(420px,100%);height:auto;border-radius:12px;box-shadow:0 0 0 4px #cfeed8}.fl-pic figcaption{font-size:14.5px;color:var(--muted);margin-top:10px}
+.fl-f{margin:14px 0 28px;display:grid;gap:8px;justify-items:start}.fl-f textarea{width:100%;box-sizing:border-box;border:2px solid #000f52;border-radius:14px;padding:14px 16px;background:#eef1fb;color:var(--ink);font:inherit;line-height:1.6;resize:none;overflow:hidden;outline:none}.fl-f.say textarea{font-size:15.5px}.fl-f button{border:0;border-radius:999px;background:#111110;color:#fff;min-height:42px;padding:0 20px;font-size:14.5px;font-weight:500}
+.smp-bar{align-items:center;width:max-content;max-width:calc(100vw - 24px);box-sizing:border-box}.smp-bar button{white-space:nowrap;flex:none}@media (max-width:480px){.smp-bar{gap:12px;padding:6px 6px 6px 18px;font-size:14.4px}}.smp-bar span{font-variant-numeric:tabular-nums}
+@media print{.fl-bar,.smp-bar,.fl-f{display:none!important}}
+/* v167: the real page. Everything of ours floats over it and goes away again: a card at the start, a small bar, and the last question */
+.fl-x button{font-family:Inter,sans-serif;cursor:pointer}[data-off]{cursor:pointer}
+.fl-hi{position:fixed;z-index:70;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(520px,calc(100vw - 24px));box-sizing:border-box;padding:22px 24px;border-radius:24px;background:#000f52;color:#fff;font:400 16px/1.55 Inter,sans-serif;box-shadow:0 12px 40px rgba(0,15,82,.28)}.fl-hi p{margin:0 0 10px}.fl-hi b{font-weight:600}.fl-hi .fl-sm{font-size:14.4px;color:#cdd3ec;margin:0 0 16px}.fl-hi button{border:0;border-radius:999px;background:#fff;color:#000f52;font-size:15px;font-weight:500;min-height:44px;padding:0 22px}.fl-hi~.smp-bar{visibility:hidden}
+.smp-say.fl-x{position:fixed;z-index:75;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(520px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 40px);overflow:auto;box-sizing:border-box;margin:0;padding:26px;border-radius:26px;background:#fff;color:#111110;box-shadow:0 12px 40px rgba(17,17,16,.26)}.smp-say.fl-x[hidden]{display:none}.smp-say.fl-x h2{font-size:28px}.smp-say .smp-hp{position:absolute}.smp-no{border:0;border-radius:999px;background:none;color:#5c5c58;font-size:15px;font-weight:500;min-height:52px;padding:0 18px}
+.smp-a .comments :is(input,textarea){cursor:default}@media print{.fl-hi,.smp-say.fl-x{display:none!important}}
+/* the share part under an article, as assets/after.js draws it on the real page */
+.af{--b:#fff;--g:#efe9dd;--i:#111110;--m:#6f6d67;--k:#111110;--kt:#fff;margin:44px 0 40px;padding:26px;border-radius:28px;background:var(--g);color:var(--i);display:grid;gap:20px}
+.af *{box-sizing:border-box}
+.af .likes,.af .likes.likes--end{width:100%;margin:0;padding:0;border:0;display:flex;flex-wrap:wrap;gap:14px 18px;align-items:center;justify-content:space-between}
+.af .likes-h{flex:1 1 220px;margin:0;font-family:var(--font-display,inherit);font-weight:400;font-size:28px;line-height:1.12;letter-spacing:-.015em;color:var(--i)}
+.af .likes-row{flex:none;width:auto;gap:0}.af .like-say{display:none}
+.af-s{border-top:1px solid rgba(127,120,105,.26);padding-top:20px}.af .af-w{margin:0 0 14px;font-size:16px;line-height:1.5;color:var(--i)}
+.af-r{display:flex;flex-wrap:wrap;gap:8px}
+.af .af-b{appearance:none;border:0;font:600 14px/1 var(--font-body,Inter,sans-serif);display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:46px;padding:0 18px;border-radius:999px;background:var(--b);color:var(--i);text-decoration:none;cursor:pointer}
+.af .af-b.go{background:var(--k);color:var(--kt)}.af .af-b:disabled{opacity:.6;cursor:default}
+.af svg,.af-bar svg,.af-tip svg,.af-m svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}.af .like-heart svg{stroke:none}.af .like-heart .lh-line{stroke:currentColor}
+.af-lg{width:20px;height:20px;flex:none;background:currentColor;-webkit-mask:var(--l) center/contain no-repeat;mask:var(--l) center/contain no-repeat}
+@media (max-width:640px){.af{margin:36px -6px 34px;padding:22px 18px 18px;border-radius:26px;gap:18px}.af .likes-h{font-size:25px;flex-basis:100%}.af-s{padding-top:18px}.af-r{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.af-r .af-b{flex-direction:column;gap:8px;min-height:74px;padding:10px 4px;border-radius:20px;font-size:12.2px;line-height:1.2;text-align:center}}

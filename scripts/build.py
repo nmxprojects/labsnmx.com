@@ -69,6 +69,8 @@ homepage and blog describe the publication first.
 v73 (11 Dec 2026, scripts/dash_v73.py): dashboard/pages.json (each live page's name, so the dashboard says "Homepage"
 instead of "/") and, once a week on GitHub, dashboard/devices/ (phone names from Google Play's device list).
 
+v167 (2 Jan 2027): sources carry a plain asterisk in the text's own letters, a brand's box says underneath what we get and nothing stands at the start of an
+article, /first-look/ is the page people get to read an article before it is out (they can change it there), and links in comments are links.
 v166 (2 Jan 2027): the small mark behind a fact that opens its sources is a star now (scripts/embeds_v159.py), a brand's box is as wide as the text and can
 have its own look (scripts/affiliate_v162.py), and /sample/ can show a whole article before it goes live.
 v165 (31 Dec 2026): the line that says Affiliate stands under an article's buttons and says it in our own words (scripts/affiliate_v162.py). Articles are wider on a desktop, and
@@ -225,6 +227,16 @@ try:
 except Exception as _e:
     partners_v151 = None
     print('::warning::partners_v151.py missing or broken: ' + str(_e))
+try:
+    import firstlook_v167   # v167: /first-look/ with the menu, the footer and the styles of the newest article
+except Exception as _e:
+    firstlook_v167 = None
+    print('::warning::firstlook_v167.py missing or broken: ' + str(_e))
+try:
+    import comments_v167    # v167: Like, Reply and Share under every comment
+except Exception as _e:
+    comments_v167 = None
+    print('::warning::comments_v167.py missing or broken: ' + str(_e))
 try:
     import affiliate_v162    # v163: affiliate brands, product cards and their label
 except Exception as _e:
@@ -1302,6 +1314,11 @@ def main():
         except Exception as e: print('v159 sources and tablets skipped: ' + str(e))
         CHANGED.extend(embeds_v159.WRITTEN)
         for note in embeds_v159.NOTES: print('v159: ' + note)
+    if comments_v167:                                                  # v167: after every page is written
+        try: comments_v167.run()
+        except Exception as e: print('v167 comments skipped: ' + str(e))
+        CHANGED.extend(comments_v167.WRITTEN)
+        for note in comments_v167.NOTES: print('v167: ' + note)
     if marks_v160:                                                     # v160: right after it, on the finished pages
         try: marks_v160.run()
         except Exception as e: print('v160 italics skipped: ' + str(e))
@@ -1312,6 +1329,11 @@ def main():
         except Exception as e: print('::warning::v139 consent skipped: ' + str(e))
         CHANGED.extend(content_v139.WRITTEN)
         for note in content_v139.NOTES: print('v139: ' + note)
+    if firstlook_v167:                                                 # v167: from a finished page, so after all steps that change pages
+        try: firstlook_v167.run()
+        except Exception as e: print('v167 first look skipped: ' + str(e))
+        CHANGED.extend(firstlook_v167.WRITTEN)
+        for note in firstlook_v167.NOTES: print('v167: ' + note)
     if seo_v133:                                                       # v133: the finished pages, as the Creator's Google desk reads them
         try: seo_v133.audit(today)
         except Exception as e: print('v133 site check skipped: ' + str(e))
