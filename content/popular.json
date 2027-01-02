@@ -1,17 +1,17 @@
 {
  "_how": "Readers per post over the last 30 days, refreshed by the daily build. Counts only: no personal data.",
- "updated": "2026-12-31",
+ "updated": "2027-01-02",
  "window_days": 30,
  "items": [
   {
    "slug": "openai-skydive-usage-limits-the-cost-of-idle-listening",
-   "readers": 46,
-   "views": 55
+   "readers": 48,
+   "views": 57
   },
   {
    "slug": "desi-batman-viral-sujal-jaiswar-ai-content",
-   "readers": 29,
-   "views": 30
+   "readers": 23,
+   "views": 24
   },
   {
    "slug": "searching-for-nano-banana-3-several-top-results-arent",
@@ -24,11 +24,6 @@
    "views": 21
   },
   {
-   "slug": "cadbury-not-just-a-cadbury-ad-ai-personalisation",
-   "readers": 10,
-   "views": 15
-  },
-  {
    "slug": "youtubes-new-india-creator-shows-four-asks-of-brands",
    "readers": 10,
    "views": 14
@@ -39,24 +34,19 @@
    "views": 13
   },
   {
-   "slug": "rebrand-for-ai-agents-docker-futurebrand",
-   "readers": 9,
-   "views": 10
+   "slug": "cadbury-not-just-a-cadbury-ad-ai-personalisation",
+   "readers": 8,
+   "views": 13
   },
   {
-   "slug": "instagram-for-tv-india-reels-living-room-brands",
+   "slug": "rebrand-for-ai-agents-docker-futurebrand",
    "readers": 8,
-   "views": 8
+   "views": 9
   },
   {
    "slug": "apollo-tyres-runs-ai-in-its-plants-and-cricket-in-its-ads",
    "readers": 6,
    "views": 10
-  },
-  {
-   "slug": "adobe-max-2026-sneaks-explained",
-   "readers": 6,
-   "views": 7
   },
   {
    "slug": "ultraviolette-sells-ev-design-its-779-crore-plant-now-has-to",
@@ -72,6 +62,11 @@
    "slug": "fmcg-brands-shifting-tv-to-digital-advertising-india",
    "readers": 5,
    "views": 7
+  },
+  {
+   "slug": "adobe-max-2026-sneaks-explained",
+   "readers": 5,
+   "views": 6
   },
   {
    "slug": "amul-topical-ads-moment-marketing",
@@ -95,8 +90,13 @@
   },
   {
    "slug": "five-indian-ad-campaigns-that-kept-winning-in-2026",
-   "readers": 3,
-   "views": 5
+   "readers": 4,
+   "views": 7
+  },
+  {
+   "slug": "instagram-for-tv-india-reels-living-room-brands",
+   "readers": 4,
+   "views": 4
   },
   {
    "slug": "spotifys-advertiser-wrapped-is-a-planning-tool-not-proof-of",
