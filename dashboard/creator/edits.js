@@ -15,7 +15,7 @@
     var L = [], head = 'the opening', add = function (o) { o.t = o.rich ? words(o.get()) : bare(o.get()); if (o.t) L.push(o); };
     var line = function (b, k, name, i) { return { rich: 1, name: name, b: b, get: function () { return String(b[k] || '').split(/\n+/).filter(function (x) { return N.text(x); })[i]; }, set: function (v) { var A0 = String(b[k] || '').split(/\n+/).filter(function (x) { return N.text(x); }); if (v) A0[i] = v; else A0.splice(i, 1); b[k] = A0.join('\n'); } }; };
     add({ name: 'The headline', get: function () { return P.title; }, set: function (v) { if (v) P.title = v; }, top: 1 }); add({ name: 'The summary under the headline', get: function () { return P.dek; }, set: function (v) { P.dek = v; }, top: 1 });
-    (P.takeaways || []).forEach(function (x, i) { add({ name: 'Key takeaway ' + (i + 1), get: function () { return P.takeaways[i]; }, set: function (v) { P.takeaways[i] = v; }, top: 1 }); });
+    (P.takeaways || []).forEach(function (x, i) { add({ name: 'Key takeaway ' + (i + 1), get: function () { return P.takeaways[i]; }, set: function (v) { var r = (String(P.takeaways[i] || '').match(/\[\d{1,2}\](?!\()/g) || []).join(''); P.takeaways[i] = v && r && !/\[\d{1,2}\]/.test(v) ? v.replace(/([.!?…”’]*)\s*$/, ' ' + r + '$1') : v; }, top: 1 }); });
     (P.blocks || []).forEach(function (b) {
       var put = function (k) { return { rich: 1, b: b, get: function () { return b[k]; }, set: function (v) { if (v || k !== 'html') b[k] = v; else P.blocks.splice(P.blocks.indexOf(b), 1); } }; };
       if (b.t === 'h2' || b.t === 'h3') { head = '“' + N.text(b.html) + '”'; add(Object.assign(put('html'), { name: 'A heading' })); }

@@ -69,6 +69,8 @@ homepage and blog describe the publication first.
 v73 (11 Dec 2026, scripts/dash_v73.py): dashboard/pages.json (each live page's name, so the dashboard says "Homepage"
 instead of "/") and, once a week on GitHub, dashboard/devices/ (phone names from Google Play's device list).
 
+v170 (2 Jan 2027): every link to a video in an article plays on the page (assets/watch.js), the asterisk behind a fact stands high after the full stop and key
+       takeaways and quick answers have theirs (scripts/marks_v170.py), and covers can carry a headline and our logo (scripts/covers_v170.py).
 v169 (2 Jan 2027): the Google box asks for ratings with our own link and shows a code to scan on computers.
 v168 (2 Jan 2027): nothing of a lesson shows without the Workshop pass, a small box with Google's logo where a piece ends (google_v168.py), and new words for the
        affiliate boxes.
@@ -1236,6 +1238,10 @@ def main():
         except Exception as e: print('v150 cover credits skipped: ' + str(e))
         CHANGED.extend(covers_v150.WRITTEN)
         for note in covers_v150.NOTES: print('v150: ' + note)
+    try:                                                               # v170: covers with a headline
+        import covers_v170; covers_v170.run(); CHANGED.extend(covers_v170.WRITTEN)
+        for note in covers_v170.NOTES: print('v170: ' + note)
+    except Exception as _e: print('::warning::covers_v170: ' + str(_e))
     if people_v158:                                                    # v158: the box at the end of a post
         try: people_v158.run()
         except Exception as e: print('v158 story box skipped: ' + str(e))

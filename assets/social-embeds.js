@@ -3,7 +3,8 @@
    page is complete without this script. When a card comes near the screen, this loads that platform's own embed script
    (Instagram's embed.js or X's widgets.js) once, and the live post replaces the card. LinkedIn and YouTube are ordinary
    lazy iframes. If a platform's script is blocked, the link card simply stays. No cookies or keys of ours are involved.
-   v159 (30 Dec 2026): a video on the tablet (.dv[data-yt]) is one still and a link; YouTube's own player takes its place when it is pressed. */
+   v159 (30 Dec 2026): a video on the tablet (.dv[data-yt]) is one still and a link; YouTube's own player takes its place when it is pressed.
+   v170: assets/watch.js does that now, for every link to a video; this stays for pages without it. */
 (function () {
   'use strict';
   if (window.NMX_SX_LOADED) return; window.NMX_SX_LOADED = true;
@@ -30,7 +31,7 @@
     }).catch(function () { fig.removeAttribute('data-sx-done'); });
   }
   doc.addEventListener('click', function (e) {
-    var a = e.target.closest && e.target.closest('.dv[data-yt] .dv-p'); if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target.closest && e.target.closest('.dv[data-yt] .dv-p'); if (!a || window.NMX_WATCH || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     var d = a.closest('.dv'), id = d.getAttribute('data-yt'), f; if (!/^[\w-]{11}$/.test(id)) return; e.preventDefault();
     var b = doc.createElement('div'); b.className = 'dv-p'; f = doc.createElement('iframe'); f.title = d.getAttribute('data-title') || 'Video on YouTube';
     f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen'; f.referrerPolicy = 'strict-origin-when-cross-origin'; f.allowFullscreen = true;

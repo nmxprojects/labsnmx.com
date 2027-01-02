@@ -7,12 +7,16 @@
    own public answer (oEmbed), asked once for each video on GitHub and kept in content/embeds.json.
 3. Bare [1] and [2]. Key takeaways, the data search engines read, the news cards and the lists made for other tools carried them with nothing
    behind them. They go; the sentence in the text keeps its source.
+v170: the mark stands after the full stop, and key takeaways and quick answers have theirs (marks_v170.py). Any link to a video plays on the
+   page (assets/watch.js), so the button on the tablet says Watch.
 4. Two posts whose pictures had been saved under one name (see PICTURES): a picture never stands under another picture's caption.
 Running it again changes nothing.
 """
 import glob, html, json, os, re, urllib.parse, urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+try: import marks_v170
+except Exception: marks_v170 = None
 KEEP = os.path.join(ROOT, 'content', 'embeds.json')
 WRITTEN, NOTES = [], []
 MARK = ''          # the asterisk itself is written by assets/site.css, so that copied text and our lists stay clean
@@ -96,7 +100,7 @@ def video(vid, short=False, title='', who=''):
             '<div class="dv-bar" aria-hidden="true"><img class="dv-l" src="/assets/youtube-logo-light.svg" alt="" width="100" height="22" loading="lazy" decoding="async"><img class="dv-d" src="/assets/youtube-logo-dark.svg" alt="" width="100" height="22" loading="lazy" decoding="async"><span class="dv-q">Search</span><span class="dv-u"></span></div>'
             f'<a class="dv-p" href="{url}" target="_blank" rel="noopener" aria-label="Play: {e(name)}"><img src="{still}" alt="" width="{w}" height="{hh}" loading="lazy" decoding="async">{PLAY}</a>'
             f'<div class="dv-i"><span class="dv-t">{e(name)}</span><span class="dv-c">' + (f'<span class="dv-a" aria-hidden="true">{e(a[0].upper())}</span><span class="dv-n">{e(a)}</span>' if a else '<span class="dv-n"></span>')
-            + f'<a class="dv-b" href="{url}" target="_blank" rel="noopener">Watch on YouTube</a></span></div></div></div>')
+            + f'<a class="dv-b" href="{url}" target="_blank" rel="noopener" aria-label="Watch: {e(name)}">Watch</a></span></div></div></div>')
 
 
 def post(plat, inner):
@@ -137,6 +141,7 @@ BARE = re.compile(r'(?<=[\w.;!?%)…’”])\s*(?:\[\d{1,2}\])+(?!\()')
 
 def bare(h):
     """the numbers in brackets that lead nowhere"""
+    if marks_v170: h = marks_v170.brackets(h)
     h = re.sub(r'<section class="takeaways".*?</section>|<script type="application/ld\+json">.*?</script>', lambda m: BARE.sub('', m[0]), h, flags=re.S)
     return re.sub(r'<article class="nb-card.*?</article>', lambda m: re.sub(r'>[^<]+', lambda t: re.sub(r'\s*\[\d+(?:\s*[,\u2013-]\s*\d+)*\]', '', t[0]), m[0]), h, flags=re.S)
 
@@ -146,6 +151,9 @@ def devices(h):
     if not a: return h
     z = FIG.sub(figure, h[a.start():]); h = h[:a.start()] + z
     if ('class="dv dv--' in h) and '/assets/social-embeds.js' not in h: h = h.replace('</body>', '<script src="/assets/social-embeds.js" defer></script>\n</body>', 1)
+    if YT.search(h[a.start():]) and '/assets/watch.js' not in h: h = h.replace('</body>', '<script src="/assets/watch.js?v=170" defer></script>\n</body>', 1)
+    n = h.find('id="notes"'); n = n if n > -1 else len(h)
+    if YT.search(h[n:]): h = h.replace('Each source opens in a new tab. Facts', 'Each source opens in a new tab; videos play here. Facts')
     return h
 
 
@@ -179,8 +187,11 @@ def run():
     n = [0, 0]
     for f in sorted(glob.glob(os.path.join(ROOT, 'blog', '*', 'index.html')) + glob.glob(os.path.join(ROOT, 'news', '**', '*.html'), recursive=True)):
         h = open(f, encoding='utf-8').read()
-        if '<sup class="fn">' not in h and CHAIN not in h and STAR not in h and '<figure class="' not in h and not BARE.search(h): continue
-        try: a = bare(sources(pictures(os.path.basename(os.path.dirname(f)), h))); z = devices(a)
+        if '<sup class="fn">' not in h and CHAIN not in h and STAR not in h and '<figure class="' not in h and not YT.search(h) and not BARE.search(h): continue
+        try:
+            slug = os.path.basename(os.path.dirname(f)); a = bare(sources(pictures(slug, h)))
+            if marks_v170 and 'class="fn fns"' in a: a = marks_v170.told(slug, marks_v170.lift(a))
+            z = devices(a)
         except Exception as x: NOTES.append(f'{os.path.relpath(f, ROOT)} left as it is: {x}'); continue
         if z != h:
             open(f, 'w', encoding='utf-8').write(z); WRITTEN.append(os.path.relpath(f, ROOT)); n[0] += a != h; n[1] += z != a

@@ -1256,7 +1256,7 @@
     push_check_yes: 'Confirmed notifications arrive', push_check_no: 'Said a test notification didn’t show', push_guide: 'Opened the fix-it steps',
     signup_shown: 'Saw the email sign-up card', signup_dismiss: 'Said “Not now” to the email card', n60_card_shown: 'Saw the news60 full-page card', n60_card_close: 'Closed the news60 card', n60_card_skip: 'Swiped past the news60 card', n60_like: 'Liked a news60 story', n60_share: 'Shared a news60 story',   // v31
     video_play: 'Played a video', video_time: 'Watched a video', video_out: 'Went on to YouTube', video_seen: 'Had the video player on screen', heart: 'Gave it a heart', after_seen: 'Reached the end', after_bar: 'Saw the heart and Send bar', line_open: 'Tapped a highlighted line', follow_shown: 'Was offered a place to follow', follow_tap: 'Tapped Follow', follow_no: 'Closed the follow offer', news_end: 'Read to the last news60 story',   // v131
-    resume: 'Went on reading where they had stopped', role_told: 'Said what they do', aff_click: 'Went to a brand that pays us', aff_copy: 'Copied a brand’s code' };   // v132
+    resume: 'Went on reading where they had stopped', watch_play: 'Played a video in an article', role_told: 'Said what they do', aff_click: 'Went to a brand that pays us', aff_copy: 'Copied a brand’s code' };   // v132
   var VIA = { read_prompt: 'the coffee pop-up while reading', end_card: 'the “Get the next post” card at the end of a post', follow: 'the Follow button', bell: 'the Follow button',
     custom: 'a Follow link on the page', api: 'a Follow link on the page', social_card: 'the follow pop-up' };
   function evText(t, det) {

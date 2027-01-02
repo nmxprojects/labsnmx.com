@@ -112,6 +112,7 @@ SAMPLE = '''<!DOCTYPE html>
 <script src="/assets/affiliate.js?v=167"></script>
 <script src="/assets/changes.js?v=167"></script>
 <script src="/assets/sample.js?v=167"></script>
+<script src="/assets/watch.js?v=170"></script>
 </body>
 </html>
 '''

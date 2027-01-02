@@ -9,7 +9,8 @@
    v141 (27 Dec 2026): the logo never lies on words. A picture that already carries our name gets no second one; where a title
    stands in the corner, the logo gets a strip of its own above the picture, in the picture's own colour.
    v150 (29 Dec 2026): no list of file names any more. It kept the logo off a cover that had been replaced with a new picture. The build
-   marks a picture that has our logo inside it (data-named), by the picture itself (scripts/covers_v150.py). */
+   marks a picture that has our logo inside it (data-named), by the picture itself (scripts/covers_v150.py).
+   v170 (2 Jan 2027): a cover made with its headline and logo in the Creator (data-line) gets no second one. */
 (function () {
   'use strict';
   var doc = document;
@@ -51,7 +52,7 @@
     } catch (e) { return false; }
   }
   function mark(img) {
-    if (img.closest('.nmxm') || img.classList.contains('nmxm-logo') || img.naturalWidth && img.naturalWidth < 240 || img.hasAttribute('data-named')) return;
+    if (img.closest('.nmxm') || img.classList.contains('nmxm-logo') || img.naturalWidth && img.naturalWidth < 240 || img.hasAttribute('data-named') || img.hasAttribute('data-line')) return;
     var wrap = doc.createElement('span'); wrap.className = 'nmxm';
     img.parentNode.insertBefore(wrap, img); wrap.appendChild(img);
     var logo = doc.createElement('img'); logo.className = 'nmxm-logo'; logo.alt = ''; logo.setAttribute('aria-hidden', 'true'); logo.decoding = 'async';

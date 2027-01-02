@@ -1349,14 +1349,14 @@ main .bb--latest .bb-head h2{font-size:clamp(26px,2.600vw,36px)}
 .ptn{margin:22px 0 0;padding:14px 18px;border-radius:14px;background:var(--cream);color:var(--ink);font-size:15.5px;line-height:1.55;max-width:var(--measure)}
 .ptn b{font-weight:600;margin-right:2px}
 
-/* v167 (2 Jan 2027): sources. A plain asterisk in the text's own letters, set low after the sentence, however many sources it has; pressing it
+/* v170 (2 Jan 2027): sources. A small asterisk in the text's own letters, high after the full stop as in any printed page, however many sources it has; pressing it
    shows them in a small card (assets/blog.js). Without the script it jumps to the list at the end of the post. */
-.prose sup.fns{font-size:1em;line-height:0;margin:0;vertical-align:baseline;white-space:nowrap}
-.prose sup.fns a{position:relative;display:inline;margin:0;padding:0 0 0 .05em;font-size:.95em;vertical-align:-.34em;color:var(--muted);text-decoration:none}
-.prose sup.fns a::before{content:'';position:absolute;inset:-9px -9px -7px}
-.prose sup.fns a::after{content:'*'}
-.prose sup.fns a:hover,.prose sup.fns a[aria-expanded=true]{color:var(--ink)}
-.prose sup.fns a:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:4px}
+:is(.prose,.takeaways) sup.fns{font-size:1em;line-height:0;margin:0;vertical-align:baseline;white-space:nowrap}
+:is(.prose,.takeaways) sup.fns a{position:relative;display:inline;margin:0;padding:0 0 0 .04em;font-size:.8em;vertical-align:.13em;font-weight:400;font-style:normal;color:var(--muted);text-decoration:none}
+:is(.prose,.takeaways) sup.fns a::before{content:'';position:absolute;inset:-9px -9px -7px}
+:is(.prose,.takeaways) sup.fns a::after{content:'*'}
+:is(.prose,.takeaways) sup.fns a:hover,:is(.prose,.takeaways) sup.fns a[aria-expanded=true]{color:var(--ink)}
+:is(.prose,.takeaways) sup.fns a:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:4px}
 .prose .notes li{scroll-margin-top:110px}
 .srcs{position:absolute;z-index:70;width:min(380px,calc(100vw - 32px));max-height:min(380px,62vh);overflow:auto;overscroll-behavior:contain;padding:8px;border-radius:20px;background:var(--surface,#fff);color:var(--ink);border:1px solid var(--line);box-shadow:0 12px 34px rgba(17,17,16,.12);font-family:var(--font-body);font-size:14.5px;line-height:1.42;text-align:left}
 .srcs-h{display:flex;align-items:center;justify-content:space-between;padding:6px 6px 4px 12px;font-size:13.5px;font-weight:600;color:var(--muted)}
